@@ -18,6 +18,8 @@ use tilework_gpui::in_view::{LongList, Reveal};
 use tilework_gpui::table::Sort;
 use tilework_gpui::*;
 
+#[path = "shared/offscreen.rs"]
+mod offscreen;
 #[path = "gallery/pages.rs"]
 mod pages;
 #[path = "gallery/shots.rs"]

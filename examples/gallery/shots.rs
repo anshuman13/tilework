@@ -1,15 +1,13 @@
 //! The pictures of the gallery, drawn off screen: a light and a dark sheet of each group, and of the window itself.
 
 use std::path::Path;
-use std::sync::Arc;
-use std::task::{Poll, Waker};
-use std::time::Duration;
 
-use gpui_kit::test::{TestEventExt, TestWindowExt};
+use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
 use image::RgbaImage;
-use tilework_gpui::{Assets, Hooks, Mode, Theme, tokens};
+use tilework_gpui::{Mode, tokens};
 
+use super::offscreen::Shot;
 use super::pages::{Act, PAGES, Page, spot_bounds};
 use super::{Gallery, MODES};
 
@@ -19,11 +17,6 @@ const TALL: f32 = 4000.;
 // Room for a dialog or a menu over a short page.
 const OPEN_MIN: f32 = 460.;
 const WINDOW: Size<Pixels> = size(px(1100.), px(800.));
-
-/// 22 December 2026, so that the pictures are the same every day.
-fn now_ms() -> i64 {
-    1_797_940_800_000
-}
 
 pub fn write(dir: &Path) {
     std::fs::create_dir_all(dir).unwrap();
@@ -55,50 +48,13 @@ fn shots_of(i: usize, page: &Page, mode: Mode) -> Vec<RgbaImage> {
 }
 
 fn shoot(i: usize, size: Size<Pixels>, bare: bool, act: Option<&Act>, mode: Mode) -> (RgbaImage, Pixels) {
-    let text = platform::current_platform(true).text_system();
-    let mut cx = HeadlessAppContext::with_platform(text, Arc::new(Assets), platform::current_headless_renderer);
-    let opening = cx.update(|cx| {
-        gpui_kit::init(cx);
-        let hooks = Hooks {
-            now_ms,
-            ..Hooks::default()
-        };
-        tilework_gpui::init_with(hooks, cx);
-        // What fades in would be caught half way.
-        cx.set_reduce_motion(true);
-        Theme::follow(mode, WindowAppearance::Light, cx);
-        let bounds = Bounds {
-            origin: Point::default(),
-            size,
-        };
-        let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            focus: false,
-            show: false,
-            ..Default::default()
-        };
-        open_window(options, cx, move |window, cx| {
-            Theme::sync_components(window, cx);
-            cx.new(|cx| Gallery {
-                bare,
-                mode: MODES.iter().position(|m| *m == mode).unwrap(),
-                ..Gallery::new(i, window, cx)
-            })
-        })
+    let mut shot = Shot::open(size, mode, move |window, cx| Gallery {
+        bare,
+        mode: MODES.iter().position(|m| *m == mode).unwrap(),
+        ..Gallery::new(i, window, cx)
     });
-    cx.run_until_parked();
-    let (window, gallery) = ready(opening);
-    let frame = |cx: &mut HeadlessAppContext| {
-        cx.update_window(window, |_, window, cx| window.render_frame(cx))
-            .unwrap();
-        // Past the wait of a loading list and of a tooltip.
-        cx.advance_clock(Duration::from_millis(700));
-        cx.run_until_parked();
-    };
-    frame(&mut cx);
-    frame(&mut cx);
     if let Some(act) = act {
-        cx.update_window(window, |_, window, cx| {
+        shot.act(|window, cx| {
             let (name, button) = match *act {
                 Act::Click(name) | Act::ClickEnd(name) => (name, Some(MouseButton::Left)),
                 Act::RightClick(name) => (name, Some(MouseButton::Right)),
@@ -117,23 +73,16 @@ fn shoot(i: usize, size: Size<Pixels>, bare: bool, act: Option<&Act>, mode: Mode
                 window.pointer_down(at, button, cx);
                 window.pointer_up(at, button, cx);
             }
-        })
-        .unwrap();
-        cx.run_until_parked();
-        frame(&mut cx);
+        });
     }
-    cx.update_window(window, |_, window, cx| window.render_frame(cx))
-        .unwrap();
-    let end = cx.update(|cx| gallery.read(cx).end.get());
-    (cx.capture_screenshot(window).unwrap(), end)
+    let picture = shot.picture();
+    (picture, shot.end())
 }
 
-// Opening a window off screen waits for nothing.
-fn ready<T: 'static>(task: Task<Result<T>>) -> T {
-    let mut task = std::pin::pin!(task);
-    match task.as_mut().poll(&mut std::task::Context::from_waker(Waker::noop())) {
-        Poll::Ready(done) => done.unwrap(),
-        Poll::Pending => panic!("the window did not open"),
+impl Shot<Gallery> {
+    fn end(&mut self) -> Pixels {
+        let view = self.view.clone();
+        self.cx.update(|cx| view.read(cx).end.get())
     }
 }
 
