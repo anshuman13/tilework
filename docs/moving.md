@@ -17,6 +17,8 @@ These roles of AgentView's `colours.json` name a feature of that app. An app tha
 
 A second name (`link`, `focus` and `accentText` for `accent`) always has the colour of the first and cannot be set by itself.
 
+`AvColors.withAccent(accent, inverse)` sets an accent with its soft surface; `copy(accent = x)` leaves the soft surface as it was.
+
 ## Line icons
 
 AgentView draws 21 icon names as thin lines from its own file. The library uses Lucide icons under the same names, in a 24 x 24 box where AgentView has 20 x 20.
@@ -138,10 +140,12 @@ These files were moved from AgentView commit `462dbee8d`, and AgentView has chan
 **`Components.kt`**
 - The code size and wrap variables are gone; `Mono` reads `LocalTextOptions`.
 - `LocalSheetPadded` and `LocalRowFill` are internal.
+- `lazyGroup` provides the card's fill, so a swipe row in it has the colour of the card.
 - `ListRow` adds `swipeActions()` to its semantics, and a `compact` row is `Tokens.touch` high.
 
 **`Structure.kt`**
 - The four type aliases of Material types are gone; `SideDrawerState` is a class around Material's.
+- `AppScaffold` makes its own `toast` and `floor` when none are given.
 - `SwipeAction`, `LocalSwipeActions` and `Modifier.swipeActions()` are new; `SwipeRow` and `DragSwipeRow` provide the actions.
 
 `Layout.kt` only got `public` and descriptions. `Collect.kt` has only `WhileStarted` and `rememberBeat`; the rest stays in the app.

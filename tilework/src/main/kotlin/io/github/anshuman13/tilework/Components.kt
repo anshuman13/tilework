@@ -250,7 +250,8 @@ public fun <T> LazyListScope.lazyGroup(
     itemsIndexed(rows, key = { _, r -> key(r) }) { i, r ->
         Column(Modifier.groupSlice(i == 0, i == rows.lastIndex)) {
             if (i > 0) Hairline(lead = lead)
-            row(r)
+            val fill = if (LocalFlatGroups.current) LocalRowFill.current else av.groupCard
+            CompositionLocalProvider(LocalRowFill provides fill) { row(r) }
         }
     }
 }
