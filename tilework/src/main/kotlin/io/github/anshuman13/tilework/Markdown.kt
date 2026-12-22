@@ -1,0 +1,315 @@
+package io.github.anshuman13.tilework
+
+import android.util.LruCache
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.LinkInteractionListener
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+private const val PARSED_CACHE_SIZE = 64
+
+private const val STREAM_MS = 100L
+private val parsed = LruCache<String, List<MdBlock>>(PARSED_CACHE_SIZE)
+
+// What the app does with links and code blocks, handed down to nested blocks.
+@Immutable
+private class MdHooks(
+    val onLink: ((String) -> Unit)?,
+    val codeIsLink: (String) -> Boolean,
+    val codeBlock: (@Composable (text: String, lang: String, closed: Boolean) -> Unit)?
+)
+
+private val LocalMdHooks = staticCompositionLocalOf { MdHooks(null, { false }, null) }
+
+@Composable
+private fun inlineText(inlines: List<Inline>): AnnotatedString {
+    val c = av
+    val hooks = LocalMdHooks.current
+    return remember(inlines, c, hooks) {
+        val code = SpanStyle(fontFamily = MonoFont, fontSize = Tokens.fsSubheadline, background = c.hover)
+        annotate(inlines, code, TextLinkStyles(SpanStyle(color = c.link)), hooks.onLink, hooks.codeIsLink)
+    }
+}
+
+internal fun annotate(
+    inlines: List<Inline>,
+    code: SpanStyle,
+    link: TextLinkStyles,
+    onLink: ((String) -> Unit)?,
+    codeIsLink: (String) -> Boolean
+): AnnotatedString = buildAnnotatedString {
+    fun handled(target: String) = onLink?.let { LinkAnnotation.Clickable(target, link) { _ -> it(target) } }
+
+    // Without a handler a web link opens in the browser and any other target is plain text.
+    fun linkTo(url: String): LinkAnnotation? = if (opensInBrowser(url)) {
+        LinkAnnotation.Url(url, link, onLink?.let { LinkInteractionListener { _ -> it(url) } })
+    } else {
+        handled(decodedTarget(url))
+    }
+
+    fun walk(list: List<Inline>) {
+        for (i in list) when (i) {
+            is Inline.Text -> append(i.text)
+            is Inline.Code -> (if (codeIsLink(i.text)) handled(i.text) else null)?.let {
+                withLink(it) { withStyle(code) { append(i.text) } }
+            } ?: withStyle(code) { append(i.text) }
+            is Inline.Strong -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { walk(i.children) }
+            is Inline.Emph -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { walk(i.children) }
+            is Inline.Strike -> withStyle(
+                SpanStyle(textDecoration = TextDecoration.LineThrough)
+            ) { walk(i.children) }
+            is Inline.Link -> linkTo(i.url)?.let { withLink(it) { walk(i.children) } } ?: walk(i.children)
+            Inline.Break -> append('\n')
+        }
+    }
+    walk(inlines)
+}
+
+/**
+ * Shows Markdown text: headings, lists, quotes, tables, code and links.
+ *
+ * [streaming] is for a text that still grows; it is parsed at most ten times a second. [reading] uses the reading style
+ * for long texts.
+ *
+ * [onLink] gets every tapped link, also one to a file path. Without it, web links open in the browser and other links
+ * are plain text. [codeIsLink] picks inline code that is a link too.
+ *
+ * [codeBlock] draws a code block in place of [CodeBlock]; `closed` is false while the end of the block has not arrived.
+ */
+@Composable
+public fun Markdown(
+    text: String,
+    modifier: Modifier = Modifier,
+    streaming: Boolean = false,
+    reading: Boolean = false,
+    onLink: ((String) -> Unit)? = null,
+    codeIsLink: (String) -> Boolean = { false },
+    codeBlock: (@Composable (text: String, lang: String, closed: Boolean) -> Unit)? = null
+) {
+    val latest by rememberUpdatedState(text to streaming)
+    // Parsed off the main thread; a finished text is parsed once.
+    val blocks by produceState(parsed.get(text)) {
+        var last = 0L
+        snapshotFlow { latest }.collect { (_, live) ->
+            if (live) delay(last + STREAM_MS - System.currentTimeMillis())
+            val (t, still) = latest
+            last = System.currentTimeMillis()
+            value = parsed.get(t)
+                ?: withContext(Dispatchers.Default) { parseMarkdown(t) }.also { if (!still) parsed.put(t, it) }
+        }
+    }
+    val hooks = remember(onLink, codeIsLink, codeBlock) { MdHooks(onLink, codeIsLink, codeBlock) }
+    blocks?.let {
+        CompositionLocalProvider(LocalMdHooks provides hooks) { MdBlocks(it, modifier, reading) }
+    }
+}
+
+@Composable
+private fun MdBlocks(
+    blocks: List<MdBlock>,
+    modifier: Modifier = Modifier,
+    reading: Boolean = false,
+    muted: Boolean = false
+) {
+    Column(modifier) {
+        blocks.forEachIndexed { i, b ->
+            // A heading keeps a wider gap above it and a narrow one below.
+            val top = when { i == 0 -> 0.dp
+                b is MdBlock.Heading -> Tokens.mdHeadGap
+                blocks[i - 1] is MdBlock.Heading -> Tokens.sp4
+                else -> Tokens.mdGap }
+            Box(Modifier.padding(top = top)) { MdBlockView(b, reading, muted) }
+        }
+    }
+}
+
+@Composable
+private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
+    val color = when {
+        muted -> av.fgMuted
+        else -> av.fg
+    }
+    val body = (if (reading) Type.reading else Type.body).copy(color = color)
+    when (b) {
+        is MdBlock.Para -> Text(inlineText(b.inlines), style = body)
+        is MdBlock.Heading -> Text(
+            inlineText(b.inlines),
+            style = if (reading) {
+                body.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = if (b.level <= 1) body.fontSize * 1.25f else body.fontSize
+                )
+            } else {
+                (
+                    if (b.level <= 1) {
+                        Type.headline.copy(
+                            fontSize = Tokens.fsXl
+                        )
+                    } else {
+                        Type.headline
+                    }
+                    ).copy(color = body.color)
+            },
+        )
+        is MdBlock.Code ->
+            LocalMdHooks.current.codeBlock?.invoke(b.text, b.lang, b.closed) ?: CodeBlock(b.text, b.lang)
+        is MdBlock.Quote -> Row(Modifier.height(IntrinsicSize.Min)) {
+            Box(Modifier.width(Tokens.bar).fillMaxHeight().background(av.borderStrong))
+            MdBlocks(b.blocks, Modifier.padding(start = Tokens.sp6), reading, muted = true)
+        }
+        is MdBlock.Items -> Column(verticalArrangement = Arrangement.spacedBy(Tokens.mdItemGap)) {
+            b.items.forEachIndexed { n, item ->
+                Row {
+                    Text(
+                        if (b.ordered) "${b.start + n}." else "•",
+                        style = body,
+                        color = av.fgMuted,
+                        modifier = Modifier.width(Tokens.leadWidth).padding(start = Tokens.sp2)
+                    )
+                    MdBlocks(item, Modifier.weight(1f), reading, muted)
+                }
+            }
+        }
+        MdBlock.Rule -> HorizontalDivider(color = av.border, thickness = Tokens.hairline)
+        is MdBlock.Table -> TableView(b)
+    }
+}
+
+/**
+ * Code in a box with its language and a copy button. [colored] is the same text with syntax colours; [actions] come
+ * before the copy button.
+ */
+@Composable
+public fun CodeBlock(
+    text: String,
+    lang: String = "",
+    modifier: Modifier = Modifier,
+    colored: AnnotatedString? = null,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    val copyText = rememberCopyText()
+    val words = LocalStrings.current
+    val wrap = LocalTextOptions.current.codeWrap
+    val shape = RoundedCornerShape(Tokens.radiusLg)
+    val scroll = rememberScrollState()
+    Column(modifier.fillMaxWidth().clip(shape).border(BorderStroke(Tokens.hairline, av.border), shape)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = Tokens.sp6, end = Tokens.sp2),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(lang, style = Type.caption, color = av.fgMuted, modifier = Modifier.weight(1f))
+            actions()
+            IconBtn("copy", words.copyCode, { copyText(text, words.code) })
+        }
+        Text(
+            colored ?: AnnotatedString(text),
+            style = Mono,
+            color = av.fg,
+            softWrap = wrap,
+            modifier = Modifier.fillMaxWidth()
+                .then(if (wrap) Modifier else Modifier.edgeFade(scroll).horizontalScroll(scroll))
+                .padding(Tokens.sp6),
+        )
+    }
+}
+
+// Fades the side a horizontal scroller can still move toward, so a cut-off line reads as continuing.
+internal fun Modifier.edgeFade(state: ScrollState): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
+        drawContent()
+        val w = Tokens.sp12.toPx()
+        if (state.value > 0) {
+            drawRect(
+                Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), endX = w),
+                size = Size(w, size.height),
+                blendMode = BlendMode.DstIn
+            )
+        }
+        if (state.value < state.maxValue) {
+            val x = size.width - w
+            drawRect(
+                Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = x, endX = size.width),
+                topLeft = Offset(x, 0f),
+                size = Size(w, size.height),
+                blendMode = BlendMode.DstIn
+            )
+        }
+    }
+
+@Composable
+private fun TableView(t: MdBlock.Table) {
+    val cols = maxOf(t.header.size, t.rows.maxOfOrNull { it.size } ?: 0)
+    Column(Modifier.horizontalScroll(rememberScrollState())) {
+        val rows = (if (t.header.isEmpty()) emptyList() else listOf(t.header)) + t.rows
+        rows.forEachIndexed { r, row ->
+            Row {
+                for (c in 0 until cols) {
+                    Text(
+                        inlineText(row.getOrElse(c) { emptyList() }),
+                        style = Type.subheadline.copy(color = av.fg),
+                        fontWeight = if (r == 0 && t.header.isNotEmpty()) FontWeight.SemiBold else null,
+                        modifier = Modifier.width(
+                            Tokens.tableCell
+                        ).padding(top = Tokens.sp4, bottom = Tokens.sp4, end = Tokens.sp6),
+                    )
+                }
+            }
+            HorizontalDivider(
+                Modifier.width(Tokens.tableCell * cols),
+                color = if (r == 0 && t.header.isNotEmpty()) av.borderStrong else av.border,
+                thickness = Tokens.hairline
+            )
+        }
+    }
+}

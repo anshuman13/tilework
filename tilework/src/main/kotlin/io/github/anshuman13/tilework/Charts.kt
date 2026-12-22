@@ -1,0 +1,891 @@
+package io.github.anshuman13.tilework
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** One value on one day; [day] is an ISO date such as 2026-01-31. */
+public data class ChartPoint(public val day: String, public val value: Double)
+/** One line of a [LineChart]; a [label] puts its name beside the line or in the legend. */
+public data class ChartSeries(
+    public val key: String,
+    public val label: String = "",
+    public val color: Color,
+    public val points: List<ChartPoint>
+)
+/** A triangle on the first line of a [LineChart]: up for the [kind] "buy", down for any other. */
+public data class ChartMarker(public val day: String, public val kind: String, public val label: String = "")
+/** One bar of a [BarChart]. */
+public data class BarRow(public val key: String, public val label: String, public val value: Double)
+/** One step of a [CurveChart], with a value for each line; null leaves the line out there. */
+public data class CurvePoint(public val label: String, public val values: List<Double?>)
+/** The name and colour of one line of a [CurveChart] or one bar of [PairBars]. */
+public data class CurveLine(public val label: String, public val color: Color)
+/** One row of [PairBars], with a value for each series. */
+public data class PairRow(public val key: String, public val label: String, public val values: List<Double?>)
+
+private val LINE = Tokens.strokeBold
+private val SPARK_LINE = Tokens.stroke
+private val MARKER = Tokens.strokeBold * 5
+private val RING = Tokens.strokeBold
+private val BAR_H = Tokens.sp6
+private val SPARK_W = Tokens.sp16 * 2
+private val SPARK_H = Tokens.sp12
+private const val AREA_ALPHA = 0.16f
+private val tnum = TextStyle(fontFeatureSettings = "tnum")
+private val CHART_DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
+private fun chartDay(day: String) = runCatching { LocalDate.parse(day).format(CHART_DAY) }.getOrDefault(day)
+private fun epochDay(day: String) = runCatching { LocalDate.parse(day).toEpochDay() }.getOrDefault(0L)
+
+/** The colour of series number [i], from 0; after the sixth it is grey. */
+@Composable
+public fun chartColor(i: Int): Color = listOf(
+    av.chart1,
+    av.chart2,
+    av.chart3,
+    av.chart4,
+    av.chart5,
+    av.chart6
+).getOrElse(i) { av.fgMuted }
+
+// Plot geometry as fractions of the plot (x 0..1 by time, y 0.05..0.95 with the high at the top).
+// On log, equal vertical distances are equal percentage moves; a series with a value at or below zero stays linear.
+internal class LinePlot(val days: List<String>, val lo: Double, val hi: Double, log: Boolean = false) {
+    private val t0 = days.firstOrNull()?.let(::epochDay) ?: 0L
+    private val tSpan = if (days.size > 1) epochDay(days.last()) - t0 else 0L
+    private val f: (Double) -> Double = if (log && lo > 0) { v -> kotlin.math.ln(v) } else { v -> v }
+    private val flo = f(lo)
+    private val span = (f(hi) - flo).let { if (it == 0.0) 1.0 else it }
+    fun x(day: String): Float = if (tSpan == 0L) 0.5f else ((epochDay(day) - t0).toFloat() / tSpan)
+    fun y(v: Double): Float = (0.95 - (f(v) - flo) / span * 0.9).toFloat()
+}
+
+internal fun linePlot(series: List<ChartSeries>, baseline: Double? = null, log: Boolean = false): LinePlot {
+    val pts = series.flatMap { it.points }
+    val values = pts.map { it.value } + listOfNotNull(baseline)
+    return LinePlot(pts.map { it.day }.distinct().sorted(), values.minOrNull() ?: 0.0, values.maxOrNull() ?: 0.0, log)
+}
+
+internal fun spreadLabels(ys: List<Float>, gap: Float, max: Float): List<Float> {
+    val order = ys.indices.sortedBy { ys[it] }
+    val p = order.map { ys[it] }.toMutableList()
+    for (k in 1 until p.size) p[k] = maxOf(p[k], p[k - 1] + gap)
+    for (k in p.indices.reversed()) p[k] = maxOf(0f, minOf(p[k], if (k < p.size - 1) p[k + 1] - gap else max))
+    val out = ys.toMutableList()
+    order.forEachIndexed { k, i -> out[i] = p[k] }
+    return out
+}
+
+internal fun valueOn(points: List<ChartPoint>, day: String): Double? {
+    var v: Double? = null
+    for (p in points) {
+        if (p.day > day) break
+        v = p.value
+    }
+    return v
+}
+
+internal fun nearestDay(days: List<String>, frac: Float): String? {
+    if (days.isEmpty()) return null
+    val t0 = epochDay(days.first())
+    val t = t0 + frac * (epochDay(days.last()) - t0)
+    return days.minBy { kotlin.math.abs(epochDay(it) - t) }
+}
+
+private fun DrawScope.linePath(points: List<Pair<Float, Float>>, color: Color, width: Float, dashed: Boolean = false) {
+    if (points.isEmpty()) return
+    val path = Path()
+    points.forEachIndexed { i, (x, y) ->
+        if (i == 0) {
+            path.moveTo(
+                x * size.width,
+                y * size.height
+            )
+        } else {
+            path.lineTo(x * size.width, y * size.height)
+        }
+    }
+    if (points.size == 1) path.relativeLineTo(1f, 0f)
+    drawPath(
+        path,
+        color,
+        style = Stroke(
+            width,
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+            pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(width * 3, width * 2)) else null
+        )
+    )
+}
+
+private fun DrawScope.triangle(cx: Float, cy: Float, r: Float, up: Boolean, fill: Color, ring: Color, ringW: Float) {
+    val p = Path().apply {
+        if (up) {
+            moveTo(cx, cy - r)
+            lineTo(cx + r, cy + r * 0.8f)
+            lineTo(cx - r, cy + r * 0.8f)
+        } else {
+            moveTo(cx, cy + r)
+            lineTo(cx + r, cy - r * 0.8f)
+            lineTo(cx - r, cy - r * 0.8f)
+        }
+        close()
+    }
+    drawPath(p, ring, style = Stroke(ringW * 2, join = StrokeJoin.Round))
+    drawPath(p, fill)
+}
+
+/** The small colour square that names a series in a legend of your own. */
+@Composable
+public fun Swatch(color: Color, modifier: Modifier = Modifier): Unit = Box(
+    modifier.size(Tokens.sp4).clip(RoundedCornerShape(Tokens.radiusSm)).background(color)
+)
+
+/** Names and colours of the series, on one line that scrolls sideways; [LineChart] shows its own. */
+@Composable
+public fun Legend(series: List<ChartSeries>, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp6)
+    ) {
+        series.forEach { s ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Swatch(s.color)
+                Text(s.label, style = Type.caption, color = av.fg)
+            }
+        }
+    }
+}
+
+/** The line in place of a chart that has no values. */
+@Composable
+public fun ChartEmpty(modifier: Modifier = Modifier, text: String = LocalStrings.current.nothingToShow): Unit = Text(
+    text,
+    modifier.padding(vertical = Tokens.sp4),
+    style = Type.caption,
+    color = av.fgMuted
+)
+
+/** The line in place of a chart whose values are on the way. */
+@Composable
+public fun ChartLoading(modifier: Modifier = Modifier, text: String = LocalStrings.current.loading): Unit = Text(
+    text,
+    modifier.padding(vertical = Tokens.sp4).semantics { contentDescription = text },
+    style = Type.caption,
+    color = av.fgMuted
+)
+
+/** The first and last label of an axis, for a chart you draw yourself. */
+@Composable
+public fun Axis(start: String, end: String, modifier: Modifier = Modifier, vertical: Boolean = false) {
+    if (vertical) {
+        Column(modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(start, style = Type.caption.merge(tnum), color = av.fgMuted)
+            Text(end, style = Type.caption.merge(tnum), color = av.fgMuted)
+        }
+    } else {
+        Row(modifier.fillMaxWidth()) {
+            Text(start, Modifier.weight(1f), style = Type.caption, color = av.fgMuted)
+            Text(end, style = Type.caption, color = av.fgMuted)
+        }
+    }
+}
+
+/** One value in a [ChartTooltip]. */
+public data class TooltipRow(
+    public val key: String,
+    public val value: String,
+    public val label: String = "",
+    public val color: Color? = null
+)
+
+/** The values at the touched place, for a chart you draw yourself; [LineChart] shows its own. */
+@Composable
+public fun ChartTooltip(
+    title: String,
+    rows: List<TooltipRow>,
+    modifier: Modifier = Modifier,
+    notes: List<String> = emptyList()
+) {
+    Column(
+        modifier.background(av.raised, RoundedCornerShape(Tokens.radiusSm)).padding(Tokens.sp2),
+        verticalArrangement = Arrangement.spacedBy(Tokens.gapXs),
+    ) {
+        Text(title, style = Type.caption, color = av.fgMuted)
+        rows.forEach { r ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                r.color?.let { Swatch(it) }
+                if (r.label.isNotEmpty()) Text(r.label, style = Type.caption, color = av.fg)
+                Text(r.value, style = Type.caption.merge(tnum), color = av.fg)
+            }
+        }
+        notes.forEach { Text(it, style = Type.caption, color = av.fg) }
+    }
+}
+
+/** Values over days, one line for each series; a touch shows the values of that day. */
+@Composable
+public fun LineChart(
+    series: List<ChartSeries>,
+    format: (Double) -> String,
+    label: String,
+    markers: List<ChartMarker> = emptyList(),
+    baseline: Double? = null,
+    log: Boolean = false,
+    area: Boolean = false
+) {
+    val shown = series.filter { it.points.isNotEmpty() }
+    val plot = remember(shown, baseline, log) { linePlot(shown, baseline, log) }
+    if (plot.days.isEmpty()) {
+        ChartEmpty(text = LocalStrings.current.noValuesInRange)
+        return
+    }
+    val named = shown.filter { it.label.isNotEmpty() }
+    val legend = named.size > 3
+    var touch by remember { mutableStateOf<String?>(null) }
+    val base = av.chartGrid
+    val cross = av.fgMuted
+    val markerFill = av.fg
+    val ring = av.bg
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+        if (legend) Legend(named)
+        Text(format(plot.hi), style = Type.caption.merge(tnum), color = av.fgMuted)
+        Row(Modifier.fillMaxWidth().height(Tokens.spark), horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs)) {
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                Canvas(
+                    Modifier.fillMaxWidth().height(
+                        Tokens.spark
+                    ).semantics { contentDescription = label }.pointerInput(plot) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown()
+                            touch = nearestDay(plot.days, (down.position.x / size.width).coerceIn(0f, 1f))
+                            while (true) {
+                                val ev = awaitPointerEvent()
+                                val c = ev.changes.firstOrNull() ?: break
+                                if (!c.pressed) break
+                                touch = nearestDay(plot.days, (c.position.x / size.width).coerceIn(0f, 1f))
+                            }
+                            touch = null
+                        }
+                    },
+                ) {
+                    val by = plot.y(baseline ?: plot.lo) * size.height
+                    if (area && shown.size == 1 && shown[0].points.size > 1) {
+                        val pts = shown[0].points
+                        val fill = Path().apply {
+                            pts.forEachIndexed { i, p ->
+                                val px = plot.x(p.day) * size.width
+                                val py = plot.y(p.value) * size.height
+                                if (i == 0) moveTo(px, py) else lineTo(px, py)
+                            }
+                            lineTo(plot.x(pts.last().day) * size.width, by)
+                            lineTo(plot.x(pts.first().day) * size.width, by)
+                            close()
+                        }
+                        drawPath(fill, shown[0].color.copy(alpha = AREA_ALPHA))
+                    }
+                    drawLine(base, Offset(0f, by), Offset(size.width, by), Tokens.hairline.toPx())
+                    shown.forEach { s ->
+                        linePath(
+                            s.points.map { plot.x(it.day) to plot.y(it.value) },
+                            s.color,
+                            LINE.toPx()
+                        )
+                    }
+                    touch?.let { d ->
+                        val x = plot.x(d) * size.width
+                        drawLine(
+                            cross,
+                            Offset(x, 0f),
+                            Offset(x, size.height),
+                            Tokens.hairline.toPx()
+                        )
+                    }
+                    val first = shown.first().points
+                    markers.forEach { m ->
+                        val v = valueOn(first, m.day) ?: return@forEach
+                        triangle(
+                            plot.x(m.day) * size.width,
+                            plot.y(v) * size.height,
+                            MARKER.toPx() / 2,
+                            m.kind == "buy",
+                            markerFill,
+                            ring,
+                            RING.toPx()
+                        )
+                    }
+                }
+                touch?.let { d ->
+                    ChartTooltip(
+                        chartDay(d),
+                        shown.mapNotNull { s ->
+                            valueOn(s.points, d)?.let { TooltipRow(s.key, format(it), s.label, s.color) }
+                        },
+                        Modifier.align(if (plot.x(d) > 0.5f) Alignment.TopStart else Alignment.TopEnd),
+                        markers.filter { it.day == d && it.label.isNotEmpty() }.map { it.label },
+                    )
+                }
+            }
+            if (!legend && named.isNotEmpty()) {
+                val labelY = spreadLabels(named.map { plot.y(it.points.last().value) }, 0.14f, 1f)
+                Box(Modifier.fillMaxHeight()) {
+                    named.forEachIndexed { i, s ->
+                        Row(
+                            Modifier.offset(y = Tokens.spark * labelY[i] - Tokens.sp4),
+                            horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Swatch(s.color)
+                            Text(s.label, style = Type.caption, color = av.fg)
+                        }
+                    }
+                }
+            }
+        }
+        Text(format(plot.lo), style = Type.caption.merge(tnum), color = av.fgMuted)
+        Axis(chartDay(plot.days.first()), chartDay(plot.days.last()))
+    }
+}
+
+private fun barPath(x0: Float, w: Float, h: Float, rad: Float, neg: Boolean): Path {
+    val r = androidx.compose.ui.geometry.CornerRadius(rad)
+    val z = androidx.compose.ui.geometry.CornerRadius.Zero
+    return Path().apply {
+        addRoundRect(
+            androidx.compose.ui.geometry.RoundRect(
+                androidx.compose.ui.geometry.Rect(x0, 0f, x0 + w, h),
+                topLeft = if (neg) r else z,
+                bottomLeft = if (neg) r else z,
+                topRight = if (neg) z else r,
+                bottomRight = if (neg) z else r
+            )
+        )
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBar(
+    v: Double,
+    zero: Float,
+    span: Double,
+    color: Color,
+    base: Color
+) {
+    val zx = zero * size.width
+    val bw = (kotlin.math.abs(v) / span).toFloat() * size.width
+    if (bw > 0f) {
+        val rad = Tokens.sp2.toPx().coerceAtMost(bw / 2)
+        drawPath(barPath(if (v < 0) zx - bw else zx, bw, size.height, rad, v < 0), color)
+    }
+    drawLine(base, Offset(zx, 0f), Offset(zx, size.height), Tokens.hairline.toPx())
+}
+
+/** Compares named values, gains to the right and losses to the left; [plain] when the sign means nothing. */
+@Composable
+public fun BarChart(
+    rows: List<BarRow>,
+    format: (Double) -> String,
+    label: String,
+    onSelect: ((String) -> Unit)? = null,
+    plain: Boolean = false
+) {
+    if (rows.isEmpty()) {
+        ChartEmpty()
+        return
+    }
+    val lo = minOf(0.0, rows.minOf { it.value })
+    val hi = maxOf(0.0, rows.maxOf { it.value })
+    val span = if (hi - lo == 0.0) 1.0 else hi - lo
+    val zero = (-lo / span).toFloat()
+    Column(Modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+        rows.forEach { r -> BarLine(r, format(r.value), zero, span, plain, onSelect) }
+    }
+}
+
+@Composable
+private fun BarLine(
+    r: BarRow,
+    value: String,
+    zero: Float,
+    span: Double,
+    plain: Boolean,
+    onSelect: ((String) -> Unit)?
+) {
+    val tone = if (plain) 0.0 else Math.signum(r.value)
+    val bar = if (plain) av.primary else if (r.value < 0) av.loss else av.gain
+    val base = av.chartGrid
+    Row(
+        modifier = pickRow(onSelect, r.key),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+    ) {
+        OneLine(
+            r.label,
+            Modifier.width(Tokens.leadWidth * 3),
+            style = Type.caption,
+            color = av.fg,
+            inRow = onSelect != null
+        )
+        Canvas(Modifier.weight(1f).height(BAR_H)) { drawBar(r.value, zero, span, bar, base) }
+        Text(
+            if (tone > 0) "+$value" else value,
+            style = Type.caption.merge(tnum),
+            color = if (tone == 0.0) av.fg else bar
+        )
+    }
+}
+
+/** Compares two or more values in each row; a tap on a row shows the numbers. */
+@Composable
+public fun PairBars(rows: List<PairRow>, series: List<CurveLine>, format: (Double) -> String, label: String) {
+    if (rows.isEmpty()) {
+        ChartEmpty()
+        return
+    }
+    val hi = rows.flatMap { it.values }.maxOf { maxOf(0.0, it ?: 0.0) }.takeIf { it > 0 } ?: 1.0
+    var open by remember { mutableStateOf<String?>(null) }
+    Column(Modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+        Legend(series.map { ChartSeries(it.label, it.label, it.color, emptyList()) })
+        rows.forEach { r ->
+            Column(Modifier.fillMaxWidth().clickable { open = if (open == r.key) null else r.key }) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+                ) {
+                    OneLine(
+                        r.label,
+                        Modifier.width(Tokens.leadWidth * 3),
+                        style = Type.caption,
+                        color = av.fg,
+                        inRow = true
+                    )
+                    Canvas(Modifier.weight(1f).height(BAR_H + Tokens.gapXs * 3)) {
+                        val h = (size.height - Tokens.gapXs.toPx()) / series.size.coerceAtLeast(1)
+                        series.forEachIndexed { i, s ->
+                            val w = (maxOf(0.0, r.values.getOrNull(i) ?: 0.0) / hi).toFloat() * size.width
+                            if (w > 0f) {
+                                drawRoundRect(
+                                    s.color,
+                                    Offset(0f, i * (h + Tokens.gapXs.toPx())),
+                                    androidx.compose.ui.geometry.Size(w, h),
+                                    androidx.compose.ui.geometry.CornerRadius(Tokens.gapXs.toPx())
+                                )
+                            }
+                        }
+                    }
+                }
+                if (open == r.key) {
+                    Text(
+                        series.mapIndexed { i, s -> "${s.label} ${r.values.getOrNull(i)?.let(format) ?: "-"}" }
+                            .joinToString(" · "),
+                        Modifier.padding(start = Tokens.leadWidth * 3 + Tokens.sp4),
+                        style = Type.caption.merge(tnum),
+                        color = av.fgMuted,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** One part of a [ShareBar]; [share] is 0 to 1. */
+public data class ShareSlice(
+    public val key: String,
+    public val label: String,
+    public val value: Double,
+    public val share: Double
+)
+
+/** Shares of a whole as one split bar, with label, value and percent under it; hidden below [min] rows. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+public fun ShareBar(
+    label: String,
+    rows: List<ShareSlice>,
+    format: (Double) -> String,
+    modifier: Modifier = Modifier,
+    min: Int = 2
+) {
+    if (rows.size < min) return
+    Column(modifier) {
+        Row(
+            Modifier.fillMaxWidth().padding(
+                top = Tokens.sp4
+            ).height(Tokens.sp4).clip(RoundedCornerShape(Tokens.radiusPill)),
+            horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs)
+        ) {
+            rows.forEachIndexed { i, r ->
+                Box(
+                    Modifier.weight(r.share.toFloat().coerceAtLeast(0.005f)).fillMaxHeight().background(chartColor(i))
+                )
+            }
+        }
+        FlowRow(
+            Modifier.fillMaxWidth().padding(top = Tokens.sp2),
+            horizontalArrangement = Arrangement.spacedBy(Tokens.sp6),
+            verticalArrangement = Arrangement.spacedBy(Tokens.sp2),
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(label, style = Type.label, color = av.fgMuted)
+            rows.forEachIndexed { i, r ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Swatch(chartColor(i))
+                    Text(r.label, style = Type.caption, color = av.fg)
+                    Text(format(r.value), style = Type.caption.merge(tnum), color = av.fgMuted)
+                    Text("${Math.round(r.share * 100)}%", style = Type.caption.merge(tnum), color = av.fgMuted)
+                }
+            }
+        }
+    }
+}
+
+/** A small line without axes for a list row; [up] picks the gain or loss colour, null is grey. */
+@Composable
+public fun Sparkline(closes: List<Double>, up: Boolean?, modifier: Modifier = Modifier) {
+    val color = when (up) { true -> av.gain
+        false -> av.loss
+        null -> av.fgMuted }
+    Canvas(modifier.size(SPARK_W, SPARK_H)) {
+        val c = closes
+        if (c.size < 2) return@Canvas
+        val lo = c.min()
+        val span = (c.max() - lo).takeIf { it != 0.0 } ?: 1.0
+        linePath(
+            c.mapIndexed { i, v -> i.toFloat() / (c.size - 1) to (0.95 - (v - lo) / span * 0.9).toFloat() },
+            color,
+            SPARK_LINE.toPx()
+        )
+    }
+}
+
+/** Values over named steps in place of days; the first line is solid with dots, the others are dashed. */
+@Composable
+public fun CurveChart(points: List<CurvePoint>, lines: List<CurveLine>, format: (Double) -> String, label: String) {
+    val all = points.flatMap { it.values }.filterNotNull()
+    if (all.isEmpty() || lines.isEmpty()) {
+        ChartEmpty(text = LocalStrings.current.noValuesYet)
+        return
+    }
+    val lo = all.min()
+    val hi = all.max()
+    val span = if (hi - lo == 0.0) 1.0 else hi - lo
+    fun x(i: Int) = if (points.size > 1) i.toFloat() / (points.size - 1) else 0.5f
+    fun y(v: Double) = (0.95 - (v - lo) / span * 0.9).toFloat()
+    val base = av.chartGrid
+    val ring = av.bg
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+        Text(format(hi), style = Type.caption.merge(tnum), color = av.fgMuted)
+        BoxWithConstraints(Modifier.fillMaxWidth().height(Tokens.spark)) {
+            val h = maxHeight
+            Canvas(Modifier.fillMaxWidth().height(Tokens.spark).semantics { contentDescription = label }) {
+                val floor = 0.95f * size.height
+                drawLine(base, Offset(0f, floor), Offset(size.width, floor), Tokens.hairline.toPx())
+                lines.forEachIndexed { col, l ->
+                    linePath(
+                        points.mapIndexedNotNull { i, p -> p.values.getOrNull(col)?.let { x(i) to y(it) } },
+                        l.color,
+                        LINE.toPx(),
+                        dashed = col > 0
+                    )
+                }
+                points.forEachIndexed { i, p ->
+                    val v = p.values.firstOrNull() ?: return@forEachIndexed
+                    val c = Offset(x(i) * size.width, y(v) * size.height)
+                    drawCircle(ring, MARKER.toPx() / 2 + RING.toPx(), c)
+                    drawCircle(lines[0].color, MARKER.toPx() / 2, c)
+                }
+            }
+            lines.forEachIndexed { col, l ->
+                val at = if (col == 0) points.size - 1 else 0
+                val v = points.getOrNull(at)?.values?.getOrNull(col) ?: return@forEachIndexed
+                Row(
+                    Modifier.align(
+                        if (col == 0) Alignment.TopEnd else Alignment.TopStart
+                    ).offset(
+                        y = h * y(v) + if (y(v) < 0.3f) Tokens.sp4 else -Tokens.sp8
+                    ).background(
+                        ring.copy(alpha = 0.85f),
+                        RoundedCornerShape(Tokens.radiusSm)
+                    ).padding(horizontal = Tokens.gapXs),
+                    horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Swatch(l.color)
+                    Text(l.label, style = Type.caption, color = av.fg)
+                }
+            }
+        }
+        Text(format(lo), style = Type.caption.merge(tnum), color = av.fgMuted)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            points.forEach { Text(it.label, style = Type.caption, color = av.fgMuted) }
+        }
+    }
+}
+
+/** One tile of a [Treemap]; [step] is -3 to 3, from the largest loss to the largest gain. */
+public data class HeatTile(
+    public val key: String,
+    public val value: Double,
+    public val symbol: String,
+    public val pct: String,
+    public val step: Int,
+    public val title: String
+)
+internal data class HeatRect(
+    val key: String,
+    val x: Double,
+    val y: Double,
+    val w: Double,
+    val h: Double,
+    val tile: HeatTile,
+    val label: String
+)
+
+private const val GAP = 2.0
+private fun textWidth(t: String) = t.length * 7.0 + 8
+
+// Symbol and day % from 56x36 dp, the symbol alone from 32x20 dp, nothing below or when the text would not fit whole.
+internal fun tileLabel(w: Double, h: Double, symbol: String, pct: String): String = when {
+    w >= 56 && h >= 36 && w >= textWidth(symbol) && w >= textWidth(pct) -> "full"
+    w >= 32 && h >= 20 && w >= textWidth(symbol) -> "symbol"
+    else -> "none"
+}
+
+// Lays the tiles out one gap larger than the box and trims a gap off each tile's right and bottom, so tiles sit GAP
+// apart and flush with the box.
+internal fun heatLayout(tiles: List<HeatTile>, width: Double, height: Double): List<HeatRect> {
+    val by = tiles.associateBy { it.key }
+    return treemap(tiles.map { Tile(it.key, it.value) }, width + GAP, height + GAP).map { r ->
+        val tile = by.getValue(r.key)
+        val w = maxOf(0.0, r.w - GAP)
+        val h = maxOf(0.0, r.h - GAP)
+        HeatRect(r.key, r.x, r.y, w, h, tile, tileLabel(w, h, tile.symbol, tile.pct))
+    }
+}
+
+@Composable
+internal fun heatColor(step: Int) = when (step) {
+    -3 -> av.heatLoss3
+    -2 -> av.heatLoss2
+    -1 -> av.heatLoss1
+    1 -> av.heatGain1
+    2 -> av.heatGain2
+    3 -> av.heatGain3
+    else -> av.heat0
+}
+
+/** Tiles sized by value and coloured by change; a tap opens a tile, a long press shows its title below. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+public fun Treemap(tiles: List<HeatTile>, label: String, onOpen: (String) -> Unit) {
+    var readout by remember { mutableStateOf<String?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().semantics { contentDescription = label }) {
+            val width = maxWidth.value.toDouble()
+            val height = (width * 0.55).coerceIn(260.0, 440.0)
+            val rects = remember(tiles, width) { heatLayout(tiles, width, height) }
+            Box(Modifier.fillMaxWidth().height(height.dp)) {
+                rects.forEach { r ->
+                    Box(
+                        Modifier.offset(
+                            r.x.dp,
+                            r.y.dp
+                        ).size(
+                            r.w.dp,
+                            r.h.dp
+                        ).clip(RoundedCornerShape(Tokens.radiusSm)).background(heatColor(r.tile.step))
+                            .combinedClickable(
+                                onClickLabel = r.tile.title,
+                                onLongClick = { readout = r.tile.title }
+                            ) { onOpen(r.key) }
+                            .semantics { contentDescription = r.tile.title },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (r.label != "none") {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(r.tile.symbol, style = Type.caption, color = av.heatInk, maxLines = 1)
+                                if (r.label == "full") {
+                                    Text(
+                                        r.tile.pct,
+                                        style = Type.caption.merge(tnum),
+                                        color = av.heatInk,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        readout?.let { Text(it, style = Type.caption.merge(tnum), color = av.fg) }
+    }
+}
+
+private val LEGEND = listOf(1.0 to "-2%", 2.0 to "-1%", 3.5 to "0", 5.0 to "+1%", 6.0 to "+2%")
+
+/** What the colours of a [Treemap] mean; place it under the map. */
+@Composable
+public fun HeatLegend() {
+    val label = LocalStrings.current.heatLegend
+    Column(
+        Modifier.fillMaxWidth().semantics { contentDescription = label },
+        verticalArrangement = Arrangement.spacedBy(Tokens.gapXs)
+    ) {
+        Row(Modifier.fillMaxWidth().height(Tokens.sp4).clip(RoundedCornerShape(Tokens.radiusSm))) {
+            (-3..3).forEach { s -> Box(Modifier.weight(1f).fillMaxHeight().background(heatColor(s))) }
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val w = maxWidth
+            LEGEND.forEach { (at, text) ->
+                Text(
+                    text,
+                    Modifier.offset(x = w * (at / 7).toFloat() - Tokens.sp4),
+                    style = Type.caption.merge(tnum),
+                    color = av.fgMuted,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+// Squarified treemap geometry.
+internal data class Tile(val key: String, val value: Double)
+
+internal data class Rect(val key: String, val x: Double, val y: Double, val w: Double, val h: Double)
+
+private const val CENTS = 100.0
+private fun r2(n: Double) = Math.round(n * CENTS) / CENTS
+
+private fun worst(row: List<Double>, side: Double): Double {
+    val s = row.fold(0.0) { a, b -> a + b }
+    return maxOf(side * side * row.max() / (s * s), s * s / (side * side * row.min()))
+}
+
+internal fun treemap(tiles: List<Tile>, width: Double, height: Double): List<Rect> {
+    val items = tiles.filter { it.value > 0 }.sortedByDescending { it.value }
+    val total = items.fold(0.0) { a, t -> a + t.value }
+    if (total == 0.0 || width <= 0 || height <= 0) return emptyList()
+    val areas = items.map { it.value * width * height / total }
+    val out = mutableListOf<Rect>()
+    var x = 0.0
+    var y = 0.0
+    var w = width
+    var h = height
+    var i = 0
+    while (i < items.size) {
+        val side = minOf(w, h)
+        val row = mutableListOf(areas[i])
+        var j = i + 1
+        while (j < items.size && worst(row + areas[j], side) <= worst(row, side)) row.add(areas[j++])
+        val thick = row.fold(0.0) { a, b -> a + b } / side
+        val across = w >= h
+        var at = if (across) y else x
+        row.forEachIndexed { k, area ->
+            val len = area / thick
+            val key = items[i + k].key
+            out.add(
+                if (across) {
+                    Rect(
+                        key,
+                        r2(x),
+                        r2(at),
+                        r2(thick),
+                        r2(len)
+                    )
+                } else {
+                    Rect(key, r2(at), r2(y), r2(len), r2(thick))
+                }
+            )
+            at += len
+        }
+        if (across) {
+            x += thick
+            w -= thick
+        } else {
+            y += thick
+            h -= thick
+        }
+        i = j
+    }
+    return out
+}
+
+private fun pickRow(onSelect: ((String) -> Unit)?, key: String): Modifier =
+    if (onSelect == null) Modifier else Modifier.fillMaxWidth().heightIn(min = Tokens.touch).clickable { onSelect(key) }
+
+/**
+ * A sound level from 0 to 1 over time, newest on the right. [levels] is read while drawing, so only the line is
+ * redrawn.
+ */
+@Composable
+public fun LevelLine(levels: () -> List<Float>, modifier: Modifier = Modifier) {
+    val color = av.accentText
+    val label = LocalStrings.current.listening
+    Canvas(modifier.height(Tokens.sp12).semantics { contentDescription = label }) {
+        val step = Tokens.sp2.toPx()
+        val stroke = Tokens.strokeBold.toPx()
+        val now = levels()
+        for (i in 0 until (size.width / step).toInt()) {
+            val level = now.getOrElse(now.size - 1 - i) { 0f }
+            val half = maxOf(stroke / 2, level * (size.height - stroke) / 2)
+            val x = size.width - stroke / 2 - i * step
+            drawLine(color, Offset(x, center.y - half), Offset(x, center.y + half), stroke, StrokeCap.Round)
+        }
+    }
+}

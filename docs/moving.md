@@ -61,3 +61,29 @@ AgentView draws 21 icon names as thin lines from its own file. The library uses 
 | `state.currentSnackbarData?.dismiss()` | `state.dismiss()` |
 
 Words such as Cancel, Back and "Discard changes?" are fields of `Strings`, given to `TileworkTheme`.
+
+## Text size and code
+
+`TextOptions`, given to `TileworkTheme` as `text`, holds what were global variables.
+
+| AgentView | Library |
+|---|---|
+| `transcriptText = TextSize.Large` | `TextOptions(readingScale = 1.125f)` |
+| `transcriptDensity()` | `readingDensity()` |
+| `codeFontSize = 13` | `TextOptions(codeSize = 14.sp)`, one more than before |
+| `codeWrap = true` | `TextOptions(codeWrap = true)` |
+
+`Mono` can now only be read in a composable.
+
+## Markdown and code blocks
+
+| AgentView | Library |
+|---|---|
+| `LocalOpenFile` | `Markdown(onLink = ...)` gets the target, percent-decoded, with a line number still in it |
+| file paths in inline code | `Markdown(codeIsLink = ...)` picks them; a tap calls `onLink` |
+| `LocalDiagramCard` | `Markdown(codeBlock = ...)` draws the block; call `CodeBlock` for all others |
+| `LocalCodeColors` | `CodeBlock(colored = ...)`, inside `codeBlock` |
+| `LocalRunShell`, `runnable` | `CodeBlock(actions = { IconBtn(...) })`, inside `codeBlock` |
+| `fresh`, and new words that fade in | gone, because `StreamFade` stays in the app |
+
+`onLink` also gets web links. Open those with `LocalUriHandler`.

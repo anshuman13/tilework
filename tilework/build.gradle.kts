@@ -33,6 +33,9 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.12.4")
     implementation("androidx.core:core-ktx:1.17.0")
+    implementation("org.commonmark:commonmark:0.24.0")
+    implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")
+    implementation("org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
@@ -42,7 +45,7 @@ dependencies {
 android.sourceSets.getByName("test").kotlin.srcDir("../buildSrc/src/main/kotlin")
 
 tasks.withType<Test>().configureEach {
-    inputs.files(rootProject.fileTree("tokens"), fileTree("src/main/kotlin"))
+    inputs.files(rootProject.fileTree("tokens"), fileTree("src/main/kotlin"), fileTree("src/test/fixtures"))
         .withPropertyName("filesReadByTests").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 

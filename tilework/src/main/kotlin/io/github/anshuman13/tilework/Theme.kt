@@ -12,19 +12,26 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.core.view.WindowCompat
 import io.github.anshuman13.tilework.colors.AvColors
 import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.colors.LightColors
+import kotlin.math.roundToInt
 
 private const val FONT_LIGHT = 300
 private const val FONT_REGULAR = 400
@@ -57,6 +64,19 @@ private val typography = Typography(
 /** Which palette shows; [System] follows the phone's setting. */
 public enum class ThemeMode { System, Light, Dark }
 
+/**
+ * What a user may set for long texts and code: [readingScale] makes the text under [readingDensity] larger or smaller,
+ * [codeSize] is the size of code, and [codeWrap] wraps long code lines in place of scrolling them.
+ */
+@Immutable
+public data class TextOptions(
+    public val readingScale: Float = 1f,
+    public val codeSize: TextUnit = Tokens.fsMd,
+    public val codeWrap: Boolean = false
+)
+
+internal val LocalTextOptions = staticCompositionLocalOf { TextOptions() }
+
 /** Wrap the whole app in this once; every component reads its colours and words from it. */
 @Composable
 public fun TileworkTheme(
@@ -64,6 +84,7 @@ public fun TileworkTheme(
     light: AvColors = LightColors,
     mode: ThemeMode = ThemeMode.System,
     strings: Strings = Strings(),
+    text: TextOptions = TextOptions(),
     content: @Composable () -> Unit
 ) {
     val isDark = when (mode) {
@@ -103,6 +124,7 @@ public fun TileworkTheme(
     CompositionLocalProvider(
         LocalAv provides c,
         LocalStrings provides strings,
+        LocalTextOptions provides text,
         LocalTextSelectionColors provides selection
     ) {
         MaterialTheme(colorScheme = scheme, typography = typography, content = content)
@@ -113,4 +135,27 @@ private tailrec fun Context.activity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.activity()
     else -> null
+}
+
+// Android's font scale is a curve (large text grows less), so this scales the curve's result instead of
+// passing a bigger font scale to a plain Density, which would lose the curve.
+internal data class ScaledDensity(private val base: Density, private val scale: Float) : Density by base {
+    override val fontScale get() = base.fontScale * scale
+    override fun TextUnit.toDp(): Dp = with(base) { toDp() } * scale
+    override fun TextUnit.toPx(): Float = with(base) { toPx() } * scale
+    override fun TextUnit.roundToPx(): Int = toPx().roundToInt()
+    override fun Dp.toSp(): TextUnit = with(base) { (this@toSp / scale).toSp() }
+    override fun Float.toSp(): TextUnit = with(base) { (this@toSp / scale).toSp() }
+    override fun Int.toSp(): TextUnit = toFloat().toSp()
+}
+
+/**
+ * Provide this as `LocalDensity` around a long text, so it follows [TextOptions.readingScale] on top of Android's own
+ * font size; icons and spacing stay as they are.
+ */
+@Composable
+public fun readingDensity(): Density {
+    val base = LocalDensity.current
+    val scale = LocalTextOptions.current.readingScale
+    return remember(base, scale) { if (scale == 1f) base else ScaledDensity(base, scale) }
 }

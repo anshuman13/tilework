@@ -1,0 +1,427 @@
+package io.github.anshuman13.tilework
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.anshuman13.tilework.colors.AvColors
+import androidx.compose.material3.Text as M3Text
+
+/** One tab of [Tabs]. */
+public data class TabItem(public val id: String, public val label: String)
+
+/** Switches between views of one page; the row scrolls when the tabs do not fit. */
+@Composable
+public fun Tabs(items: List<TabItem>, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    val c = av
+    Column(modifier.fillMaxWidth()) {
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = Tokens.listPad),
+            horizontalArrangement = Arrangement.spacedBy(Tokens.sp8)
+        ) {
+            for (t in items) {
+                val on = t.id == selected
+                Column(
+                    Modifier.width(
+                        IntrinsicSize.Max
+                    ).heightIn(min = Tokens.touch).selectable(on, role = Role.Tab, onClick = { onSelect(t.id) }),
+                    verticalArrangement = Arrangement.Bottom,
+                ) {
+                    Box(
+                        Modifier.weight(1f, fill = false).padding(vertical = Tokens.sp6),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        M3Text(t.label, style = Type.subheadline, color = if (on) c.fg else c.fgMuted, maxLines = 1)
+                    }
+                    Box(
+                        Modifier.fillMaxWidth().height(
+                            Tokens.strokeBold
+                        ).clip(CircleShape).background(if (on) c.accent else c.bg.copy(alpha = 0f))
+                    )
+                }
+            }
+        }
+        HorizontalDivider(thickness = Tokens.hairline, color = c.border)
+    }
+}
+
+/** Where the text of a [Table] column sits; [End] for numbers. */
+public enum class ColumnAlign { Start, End, Center }
+/** The header, share of the width and alignment of one [Table] column. */
+public data class TableColumn(
+    public val header: String,
+    public val weight: Float = 1f,
+    public val align: ColumnAlign = ColumnAlign.Start
+)
+
+private fun ColumnAlign.text() = when (this) { ColumnAlign.Start -> TextAlign.Start
+    ColumnAlign.End -> TextAlign.End
+    ColumnAlign.Center -> TextAlign.Center }
+
+/** Short text in rows and columns; [empty] shows when there are no rows. */
+@Composable
+public fun Table(
+    columns: List<TableColumn>,
+    rows: List<List<String>>,
+    modifier: Modifier = Modifier,
+    empty: String? = null
+) {
+    val c = av
+
+    @Composable
+    fun Line(cells: List<String>, header: Boolean) = Row(
+        Modifier.fillMaxWidth().padding(vertical = Tokens.sp4),
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp6)
+    ) {
+        columns.forEachIndexed { i, col ->
+            M3Text(
+                cells.getOrElse(i) { "" },
+                Modifier.weight(col.weight),
+                style = if (header) Type.subheadline.copy(fontWeight = FontWeight.SemiBold) else Type.subheadline,
+                color = c.fg,
+                textAlign = col.align.text(),
+            )
+        }
+    }
+    Column(modifier.fillMaxWidth()) {
+        Line(columns.map { it.header }, header = true)
+        HorizontalDivider(thickness = Tokens.hairline, color = c.border)
+        if (rows.isEmpty() && empty != null) {
+            M3Text(
+                empty,
+                Modifier.fillMaxWidth().padding(vertical = Tokens.sp6),
+                style = Type.subheadline,
+                color = c.fgMuted,
+                textAlign = TextAlign.Center
+            )
+        }
+        rows.forEachIndexed { i, r ->
+            Line(r, header = false)
+            if (i < rows.lastIndex) HorizontalDivider(thickness = Tokens.hairline, color = c.border)
+        }
+    }
+}
+
+/** The colour of a [Progress] bar; [Ok] for finished work. */
+public enum class ProgressTone { Accent, Ok, Neutral }
+
+internal fun ProgressTone.color(c: AvColors) = when (this) { ProgressTone.Accent -> c.primary
+    ProgressTone.Ok -> c.ok
+    ProgressTone.Neutral -> c.fgMuted }
+
+internal fun progressFraction(
+    value: Float,
+    max: Float = 1f
+): Float = if (max <= 0f) 0f else (value / max).coerceIn(0f, 1f)
+
+/** How far a task is, when the end is known; use [Spinner] when it is not. */
+@Composable
+public fun Progress(
+    value: Float,
+    modifier: Modifier = Modifier,
+    max: Float = 1f,
+    small: Boolean = false,
+    tone: ProgressTone = ProgressTone.Accent
+) {
+    val m = modifier.fillMaxWidth().height(if (small) Tokens.strokeBold else Tokens.sp2).clip(CircleShape)
+    val c = av
+    LinearProgressIndicator(
+        { progressFraction(value, max) },
+        m,
+        color = tone.color(c),
+        trackColor = c.hover,
+        strokeCap = StrokeCap.Round,
+        gapSize = 0.dp,
+        drawStopIndicator = {}
+    )
+}
+
+/** A grey spinner for a short load. It draws every frame, so do not use it for long work. */
+@Composable
+public fun Spinner(modifier: Modifier = Modifier): Unit =
+    CircularProgressIndicator(
+        modifier.size(Tokens.iconMd),
+        color = av.fgMuted,
+        strokeWidth = Tokens.strokeBold
+    )
+
+/** How a change reads: a gain, a loss, none, or unknown. */
+public enum class StatTone { Gain, Loss, Flat, None }
+
+/** A change as text with its sign, made by [statChange]. */
+public data class StatChange(public val text: String, public val tone: StatTone)
+
+private const val TENTHS_PER_UNIT = 1000.0
+private const val TENTHS = 10
+
+/** The change from [base] to [value] in percent, for a [StatTile]; empty when there is no base. */
+public fun statChange(value: Double, base: Double?): StatChange {
+    val b = base?.takeIf { it != 0.0 && it.isFinite() }
+    val known = b != null && value.isFinite()
+    val tenths = if (known) Math.round((value - b) * TENTHS_PER_UNIT / kotlin.math.abs(b)) else 0L
+    val a = kotlin.math.abs(tenths)
+    return when {
+        !known -> StatChange("", StatTone.None)
+        tenths == 0L -> StatChange("0.0%", StatTone.Flat)
+        tenths > 0 -> StatChange("+${a / TENTHS}.${a % TENTHS}%", StatTone.Gain)
+        else -> StatChange("-${a / TENTHS}.${a % TENTHS}%", StatTone.Loss)
+    }
+}
+
+internal enum class MeterLevel { Ok, Near, Over }
+
+internal data class MeterState(val fraction: Float, val level: MeterLevel)
+
+internal const val METER_NEAR = 0.9
+private const val PERCENT = 100
+
+internal fun meterState(value: Double, limit: Double, near: Double = METER_NEAR): MeterState {
+    if (!(limit > 0.0) || !value.isFinite()) return MeterState(0f, MeterLevel.Ok)
+    val raw = value / limit
+    val level = when {
+        raw >= 1.0 -> MeterLevel.Over
+        raw >= near -> MeterLevel.Near
+        else -> MeterLevel.Ok
+    }
+    return MeterState(raw.coerceIn(0.0, 1.0).toFloat(), level)
+}
+
+internal fun StatTone.color(c: AvColors) = when (this) {
+    StatTone.Gain -> c.gain
+    StatTone.Loss -> c.loss
+    StatTone.Flat, StatTone.None -> c.fgMuted
+}
+
+/**
+ * One number with its label and the change that explains it; [tone] colours the number itself when it is a gain or
+ * loss.
+ */
+@Composable
+public fun StatTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    change: StatChange? = null,
+    note: String? = null,
+    tone: StatTone? = null
+) {
+    val c = av
+    Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+        Text(label, style = Type.caption, color = c.fgMuted)
+        val valueColor = tone?.takeIf { it == StatTone.Gain || it == StatTone.Loss }?.color(c) ?: c.fg
+        Text(value, style = Type.title, color = valueColor)
+        val text = change?.text.orEmpty()
+        if (text.isNotEmpty() || note != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+                if (text.isNotEmpty()) Text(text, style = Type.subheadline, color = change!!.tone.color(c))
+                if (note != null) Text(note, style = Type.subheadline, color = c.fgMuted)
+            }
+        }
+    }
+}
+
+/** A value against a limit; it turns to the warning colour at [near] and to the error colour at the limit. */
+@Composable
+public fun Meter(
+    label: String,
+    value: Double,
+    modifier: Modifier = Modifier,
+    limit: Double = 100.0,
+    amount: String? = null,
+    meta: String? = null,
+    mark: Double? = null,
+    near: Double = METER_NEAR
+) {
+    val c = av
+    val s = meterState(value, limit, near)
+    val fill = when (s.level) {
+        MeterLevel.Ok -> c.primary
+        MeterLevel.Near -> c.warn
+        MeterLevel.Over -> c.err
+    }
+    val shown = amount ?: "${Math.round(s.fraction * PERCENT)}%"
+    Column(
+        modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label $shown" },
+        verticalArrangement = Arrangement.spacedBy(Tokens.sp2)
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, style = Type.body, color = c.fg)
+            Text(shown, style = Type.body, color = c.fgMuted)
+        }
+        Box(Modifier.fillMaxWidth().height(Tokens.sp4), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.fillMaxWidth().height(Tokens.sp2).clip(CircleShape).background(c.hover)) {
+                Box(Modifier.fillMaxWidth(s.fraction).height(Tokens.sp2).clip(CircleShape).background(fill))
+            }
+            if (mark != null) {
+                Row(Modifier.fillMaxWidth()) {
+                    Box(Modifier.fillMaxWidth(meterState(mark, limit).fraction))
+                    Box(Modifier.width(Tokens.hairline).height(Tokens.sp4).background(c.fgMuted))
+                }
+            }
+        }
+        if (meta != null) Text(meta, style = Type.caption, color = c.fgMuted)
+    }
+}
+
+/** The colour of a value in a [KeyValueList]. */
+public enum class KeyValueTone { Gain, Loss, Muted }
+
+/** One row of a [KeyValueList]. */
+public data class KeyValueItem(
+    public val label: String,
+    public val value: String,
+    public val tone: KeyValueTone? = null
+)
+
+/** Facts about one thing, with the label at the start and the value at the end. */
+@Composable
+public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier) {
+    val c = av
+    Column(modifier.fillMaxWidth()) {
+        items.forEach { item ->
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = Tokens.touch).padding(horizontal = Tokens.listPad)
+                    .semantics(mergeDescendants = true) {},
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Tokens.sp6)
+            ) {
+                Text(
+                    item.label,
+                    Modifier.weight(1f),
+                    style = Type.body,
+                    color = c.fgMuted,
+                )
+                val color = when (item.tone) {
+                    KeyValueTone.Gain -> c.gain
+                    KeyValueTone.Loss -> c.loss
+                    KeyValueTone.Muted -> c.fgMuted
+                    null -> c.fg
+                }
+                Text(item.value, style = Type.body, color = color, textAlign = TextAlign.End)
+            }
+        }
+    }
+}
+
+/** One event in a list ordered by time; set [last] on the last row to end the line. */
+@Composable
+public fun TimelineRow(
+    time: String,
+    title: String,
+    modifier: Modifier = Modifier,
+    meta: String? = null,
+    icon: String? = null,
+    last: Boolean = false,
+    selected: Boolean = false,
+    onClick: (() -> Unit)? = null
+) {
+    val c = av
+    val click = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    Row(
+        modifier.fillMaxWidth().height(IntrinsicSize.Min)
+            .heightIn(min = if (meta == null) Tokens.rowOne else Tokens.rowTwo)
+            .background(if (selected) c.selected else Color.Transparent)
+            .then(click).semantics(mergeDescendants = true) {}
+            .padding(horizontal = Tokens.listPad),
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+    ) {
+        Text(
+            time,
+            Modifier.width(Tokens.sp24).padding(top = Tokens.sp6),
+            style = Type.subheadline,
+            color = c.fgMuted,
+            maxLines = 1
+        )
+        TimelineRail(icon, last)
+        Column(Modifier.weight(1f).padding(vertical = Tokens.sp6)) {
+            Text(title, style = Type.body, color = c.fg)
+            if (meta != null) {
+                Text(meta, style = Type.meta, color = c.metaFg)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimelineRail(icon: String?, last: Boolean) {
+    val c = av
+    Column(
+        Modifier.width(if (icon != null) Tokens.iconSm else Tokens.sp8).fillMaxHeight(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (icon != null) {
+            AvIcon(icon, null, Tokens.iconSm, Modifier.padding(top = Tokens.sp6), tint = c.fgMuted)
+        } else {
+            Box(
+                Modifier.padding(top = Tokens.sp6 + Tokens.sp4).size(Tokens.sp4).clip(CircleShape).background(c.fgMuted)
+            )
+        }
+        if (!last) Box(Modifier.weight(1f).width(Tokens.hairline).background(c.border))
+    }
+}
+
+/**
+ * The height of the first line of a [RailRow]. It is below the 48dp touch size because a timeline has many small
+ * steps.
+ */
+public val railRowH: Dp = Tokens.controlMd
+
+/**
+ * One step of a compact timeline: a dot on a line, with a still [ring] around it while the step runs, then your
+ * content.
+ */
+@Composable
+public fun RailRow(
+    dot: Color,
+    ring: Color?,
+    label: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val c = av
+    Row(modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        Box(Modifier.width(Tokens.dot + Tokens.sp2).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.fillMaxHeight().width(Tokens.hairline).background(c.border))
+            Box(Modifier.height(railRowH), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(Tokens.dot + Tokens.sp2).clip(CircleShape).background(ring ?: Color.Transparent)
+                        .semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center
+                ) { Box(Modifier.size(Tokens.dot).clip(CircleShape).background(dot)) }
+            }
+        }
+        Column(Modifier.weight(1f).padding(start = Tokens.sp4), content = content)
+    }
+}

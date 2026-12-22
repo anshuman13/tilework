@@ -16,6 +16,18 @@ public data class Strings(
     public val discardTitle: String = "Discard changes?",
     public val discardDetail: String = "What you changed here is not saved.",
     public val discard: String = "Discard",
+    public val loading: String = "Loading",
+    public val showAll: String = "Show all",
+    public val fold: String = "Fold",
+    public val code: String = "Code",
+    public val copyCode: String = "Copy code",
+    /** `%s` is the name of what was copied. */
+    public val copied: String = "%s copied",
+    public val nothingToShow: String = "Nothing to show",
+    public val noValuesInRange: String = "No values in this range",
+    public val noValuesYet: String = "No values yet",
+    public val heatLegend: String = "Day change colours: -2% to +2%",
+    public val listening: String = "Listening",
 )
 
 internal val LocalStrings = staticCompositionLocalOf { Strings() }
