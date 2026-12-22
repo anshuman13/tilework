@@ -19,11 +19,13 @@ mod long;
 mod mark;
 pub mod menu;
 pub mod nav;
+mod overlay;
 mod reveal;
 mod strings;
 pub mod swipe;
 pub mod table;
 mod theme;
+mod toast;
 pub mod tokens;
 mod tone;
 
@@ -37,8 +39,10 @@ pub use hooks::{DateForm, Hooks};
 pub use icons::Assets;
 pub use mark::{Avatar, Badge, Divider, Progress, Skeleton, Spinner, Tag, avatars, facts, kbd};
 pub use nav::{Accordion, Breadcrumbs, Pagination};
+pub use overlay::{Modal, hover_card, popover};
 pub use strings::Strings;
 pub use theme::{Mode, Palettes, Theme};
+pub use toast::{Banner, Toast, Toasts};
 pub use tone::Tone;
 
 /// Call once at the start of the app, after `gpui_kit::init`: it loads the fonts, binds the keys of dialogs, rows and charts, and
@@ -52,6 +56,7 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     hooks::set(hooks);
     fonts::load(cx);
     dialog::init(cx);
+    overlay::init(cx);
     keys::init(cx);
     chart::init(cx);
     Theme::follow(Mode::System, cx.window_appearance(), cx);

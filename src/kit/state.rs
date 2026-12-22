@@ -230,26 +230,30 @@ pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, 
         .flex()
         .justify_center()
         .child(
-            div()
-                .occlude()
-                .flex()
-                .items_center()
-                .gap(tokens::SPACE_8)
-                .max_w(px(600.))
-                .min_h(px(36.))
-                .pl(ROW_PAD)
-                .pr(tokens::SPACE_6)
-                .py(tokens::SPACE_4)
-                .rounded(tokens::R_CARD)
-                .border_1()
-                .border_color(c.border_strong)
-                .bg(c.surf_overlay)
-                .shadow_md()
-                .text_size(tokens::TEXT_SMALL)
+            note_card(c)
                 .text_color(tone)
                 .child(div().min_w_0().child(text.into()))
                 .children(end),
         )
+}
+
+pub(crate) fn note_card(c: &Colors) -> Div {
+    div()
+        .occlude()
+        .flex()
+        .items_center()
+        .gap(tokens::SPACE_8)
+        .max_w(px(600.))
+        .min_h(px(36.))
+        .pl(ROW_PAD)
+        .pr(tokens::SPACE_6)
+        .py(tokens::SPACE_4)
+        .rounded(tokens::R_CARD)
+        .border_1()
+        .border_color(c.border_strong)
+        .bg(c.surf_overlay)
+        .shadow_md()
+        .text_size(tokens::TEXT_SMALL)
 }
 
 #[cfg(test)]

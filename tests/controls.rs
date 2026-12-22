@@ -1,0 +1,228 @@
+// What a press and a key do in the controls, and where the focus goes.
+use std::time::Duration;
+
+use gpui_kit::prelude::*;
+use gpui_kit::test::{TestQueryExt, TestWindowExt};
+use gpui_kit::{
+    AnyElement, App, Context, Entity, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Render, TestAppContext,
+    VisualTestContext, Window, div,
+};
+use tilework_gpui::{Button, Checkbox, Choice, Choices, Field, Modal, Toast, Toasts, Tone, select_state};
+
+type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
+
+struct Page {
+    focus: FocusHandle,
+    said: Vec<String>,
+    open: bool,
+    draw: Draw,
+}
+
+impl Render for Page {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .size_full()
+            .child(div().id("page").track_focus(&self.focus))
+            .child((self.draw)(self, &cx.entity()))
+    }
+}
+
+fn say(page: &Entity<Page>, word: impl Into<String>, cx: &mut App) {
+    page.update(cx, |p, cx| {
+        p.said.push(word.into());
+        cx.notify();
+    });
+}
+
+fn shown(draw: Draw, cx: &mut TestAppContext) -> (Entity<Page>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let focus = cx.focus_handle();
+            focus.focus(window, cx);
+            cx.new(|_| Page {
+                focus,
+                said: vec![],
+                open: false,
+                draw,
+            })
+        })
+    });
+    let (handle, page) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    (page, cx)
+}
+
+fn press(key: &'static str, cx: &mut VisualTestContext) {
+    cx.simulate_keystrokes(key);
+    // Enter and Space click when they are let go.
+    let keystroke = Keystroke::parse(key).unwrap();
+    cx.simulate_event(KeyUpEvent { keystroke });
+    cx.run_until_parked();
+}
+
+fn said(page: &Entity<Page>, cx: &VisualTestContext) -> Vec<String> {
+    page.read_with(cx, |p, _| p.said.clone())
+}
+
+#[gpui_kit::test]
+fn tab_passes_what_cannot_be_used(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let on = |word: &'static str| {
+                let page = page.clone();
+                move |_: &_, _: &mut _, cx: &mut App| say(&page, word, cx)
+            };
+            let half = page.clone();
+            div()
+                .child(Button::new("off", "Off").disabled(true).on_click(on("off")))
+                .child(Button::new("busy", "Busy").loading(true).on_click(on("busy")))
+                .child(Button::new("save", "Save").on_click(on("save")))
+                .child(Checkbox::new("some", "Some", None).on_change(move |to, _, cx| say(&half, to.to_string(), cx)))
+                .into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "enter", "space", "tab", "space"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["save", "save", "true"]);
+}
+
+#[gpui_kit::test]
+fn the_arrows_choose_in_a_group(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let at = state.said.last().map_or(0, |s| s.parse().unwrap());
+            let page = page.clone();
+            let items = [
+                Choice::new("Day"),
+                Choice::new("Week").disabled(true),
+                Choice::new("Month"),
+            ];
+            Choices::segments("range", "Range", items, at)
+                .on_pick(move |to, _, cx| say(&page, to.to_string(), cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "right", "right", "left"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["2", "0"]);
+}
+
+#[gpui_kit::test]
+fn a_dialog_keeps_tab_and_gives_the_focus_back(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let (behind, close, save) = (page.clone(), page.clone(), page.clone());
+            div()
+                .child(Button::new("behind", "Behind").on_click(move |_, _, cx| say(&behind, "behind", cx)))
+                .when(state.open, |d| {
+                    d.child(
+                        Modal::new("trip", "New trip", move |_, cx| {
+                            close.update(cx, |p, cx| {
+                                p.open = false;
+                                cx.notify();
+                            });
+                        })
+                        .button(Button::new("save", "Save").on_click(move |_, _, cx| say(&save, "save", cx))),
+                    )
+                })
+                .into_any_element()
+        },
+        cx,
+    );
+    page.update(cx, |p, cx| {
+        p.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    // Close, Save, Close, Save: never the button behind it.
+    for key in ["tab", "tab", "enter", "tab", "tab", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["save", "save"]);
+    press("escape", cx);
+    cx.run_until_parked();
+    page.read_with(cx, |p, _| assert!(!p.open));
+    let focus = page.read_with(cx, |p, _| p.focus.clone());
+    assert!(cx.update(|window, _| focus.is_focused(window)));
+}
+
+#[gpui_kit::test]
+fn a_toast_goes_by_itself_and_an_error_stays(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let (toasts, cx) = cx.add_window_view(|_, _| Toasts::default());
+    toasts.update(cx, |t, cx| {
+        t.push(Toast::new("Copied"), cx);
+        t.push(Toast::new("Not saved").tone(Tone::Err), cx);
+    });
+    cx.run_until_parked();
+    assert!(toasts.read_with(cx, |t, _| format!("{t:?}")).contains("Copied"));
+    cx.executor().advance_clock(Duration::from_secs(6));
+    cx.run_until_parked();
+    let left = toasts.read_with(cx, |t, _| format!("{t:?}"));
+    assert!(!left.contains("Copied") && left.contains("Not saved"), "{left}");
+}
+
+type Cities = Entity<
+    gpui_kit::component::select::SelectState<gpui_kit::component::select::SearchableVec<gpui_kit::SharedString>>,
+>;
+
+struct Form {
+    city: Cities,
+    closed: bool,
+}
+
+impl Render for Form {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let form = cx.entity();
+        div().size_full().child(
+            Modal::new("trip", "New trip", move |_, cx| form.update(cx, |f, _| f.closed = true))
+                .child(Field::select("City", &self.city)),
+        )
+    }
+}
+
+#[gpui_kit::test]
+fn a_list_in_a_dialog_opens_over_it_and_leaves_it_open(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let city = select_state(["Oslo", "Bergen"], None, window, cx);
+            cx.new(|_| Form { city, closed: false })
+        })
+    });
+    let (handle, form) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    let city = form.read_with(cx, |f, _| f.city.clone());
+    let id = gpui_kit::ElementId::from(("select", city.entity_id()));
+    let at = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find(id).bounds().center()
+    });
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    let at = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find_by_label("Bergen").bounds().center()
+    });
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    let chosen = city.read_with(cx, |s, _| s.selected_value().cloned());
+    assert_eq!(chosen.as_deref(), Some("Bergen"));
+    form.read_with(cx, |f, _| assert!(!f.closed));
+}
