@@ -1,11 +1,13 @@
 package io.github.anshuman13.tilework
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.DateRangePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
@@ -92,7 +94,28 @@ public fun DateRangeDialog(
         dismissButton = {
             DisableSelection { Button(dismiss, onDismissButton, variant = ButtonVariant.Plain, size = ButtonSize.Sm) }
         },
-    ) { DisableSelection { DateRangePicker(picker) } }
+    ) {
+        DisableSelection {
+            // Material's own heading is too wide for two dates with a year.
+            DateRangePicker(
+                picker,
+                title = {
+                    DateRangePickerDefaults.DateRangePickerTitle(
+                        picker.displayMode,
+                        Modifier.padding(start = Tokens.sp12, top = Tokens.sp8)
+                    )
+                },
+                headline = {
+                    val days = listOfNotNull(start, end).joinToString(" - ", transform = ::mediumDate)
+                    Text(
+                        days.ifEmpty { LocalStrings.current.choose },
+                        Modifier.padding(start = Tokens.sp12, bottom = Tokens.sp6),
+                        style = Type.headline
+                    )
+                }
+            )
+        }
+    }
 }
 
 /** Asks for a time on a 24-hour clock; [onDismissButton] is the second button. */

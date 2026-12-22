@@ -316,7 +316,7 @@ public fun CodeField(
     }
 }
 
-private fun mediumDate(day: LocalDate): String =
+internal fun mediumDate(day: LocalDate): String =
     day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
 
 private fun shortTime(time: LocalTime): String = time.format(DateTimeFormatter.ofPattern("HH:mm"))
