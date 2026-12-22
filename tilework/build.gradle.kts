@@ -24,6 +24,11 @@ android {
 
 kotlin { explicitApi() }
 
+// `./gradlew :tilework:compileDebugKotlin --rerun -PcomposeReports` writes what Compose can skip to build/compose.
+if (providers.gradleProperty("composeReports").isPresent) {
+    composeCompiler { reportsDestination = layout.buildDirectory.dir("compose") }
+}
+
 dependencies {
     val bom = platform("androidx.compose:compose-bom:2026.03.01")
     api(bom)

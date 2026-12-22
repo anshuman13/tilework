@@ -55,11 +55,12 @@ import kotlinx.coroutines.launch
 public fun AppScaffold(
     toast: SnackState,
     floor: SnackFloor,
+    modifier: Modifier = Modifier,
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ): Unit =
-    Scaffold(containerColor = av.bg, contentColor = av.fg, snackbarHost = {
-        Toast(toast, floor)
+    Scaffold(modifier, containerColor = av.bg, contentColor = av.fg, snackbarHost = {
+        Toast(toast, floor = floor)
     }, bottomBar = bottomBar, content = content)
 
 /** One page in a [NavRail]. */
@@ -72,7 +73,10 @@ public class RailItem(
 
 /** The main pages of the app at the side of a wide screen. */
 @Composable
-public fun NavRail(items: List<RailItem>): Unit = NavigationRail(containerColor = av.surface) {
+public fun NavRail(
+    items: List<RailItem>,
+    modifier: Modifier = Modifier
+): Unit = NavigationRail(modifier, containerColor = av.surface) {
     val colors = NavigationRailItemDefaults.colors(
         selectedIconColor = av.onSecondaryContainer,
         selectedTextColor = av.fg,
@@ -89,8 +93,12 @@ public fun NavRail(items: List<RailItem>): Unit = NavigationRail(containerColor 
 
 /** An icon with a [Badge] on its corner. */
 @Composable
-public fun BadgedIcon(badge: @Composable () -> Unit, icon: @Composable () -> Unit): Unit =
-    BadgedBox(badge = { badge() }) { icon() }
+public fun BadgedIcon(
+    badge: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit
+): Unit =
+    BadgedBox(badge = { badge() }, modifier) { icon() }
 
 /** Sets the colour that icons and [SlotText] inside take. */
 @Composable
@@ -150,6 +158,7 @@ public fun Modifier.swipeActions(): Modifier {
 public fun SwipeRow(
     onStart: SwipeAction?,
     onEnd: SwipeAction?,
+    modifier: Modifier = Modifier,
     background: @Composable (SwipeSide) -> Unit,
     content: @Composable () -> Unit
 ) {
@@ -168,6 +177,7 @@ public fun SwipeRow(
     })
     SwipeToDismissBox(
         state = swipe,
+        modifier = modifier,
         enableDismissFromStartToEnd = onStart != null,
         enableDismissFromEndToStart = onEnd != null,
         backgroundContent = { swipeSide(swipe.dismissDirection)?.let { background(it) } },
@@ -289,7 +299,7 @@ public fun SettingsRow(
     control: (@Composable RowScope.() -> Unit)? = null
 ) {
     val trailing: (@Composable RowScope.() -> Unit)? = when {
-        onClick != null -> { { Chevron(value) } }
+        onClick != null -> { { Chevron(count = value) } }
         control != null -> {
             {
                 value?.let { Text(it, style = Type.body, color = av.fgMuted) }

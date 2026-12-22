@@ -83,9 +83,9 @@ public enum class BadgeTone { Default, Quiet, Waiting, Done, Failed, New, Runnin
 // The same 48dp box as an IconBtn, so it lines up with the menus of the rows around it.
 /** The arrow at the end of a row that opens a page, with an optional [count] or value before it. */
 @Composable
-public fun Chevron(count: String? = null) {
+public fun Chevron(modifier: Modifier = Modifier, count: String? = null) {
     if (count != null) Text(count, style = Type.body, color = av.fgMuted)
-    Box(rowEndShift().width(Tokens.touch), contentAlignment = Alignment.Center) {
+    Box(modifier.then(rowEndShift()).width(Tokens.touch), contentAlignment = Alignment.Center) {
         AvIcon("chevron-right", null, Tokens.iconSm, tint = av.fgMuted)
     }
 }

@@ -86,6 +86,7 @@ public val Mono: TextStyle
 @Composable
 public fun PageHeader(
     title: String,
+    modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     subtitle: (@Composable () -> Unit)? = null,
     serif: Boolean = false,
@@ -96,7 +97,7 @@ public fun PageHeader(
     }
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(
+        modifier.fillMaxWidth().heightIn(
             min = Tokens.tabbarH
         ).padding(start = if (onBack == null && onMenu == null) Tokens.listPad else Tokens.sp2, end = Tokens.sp2),
         verticalAlignment = Alignment.CenterVertically,
@@ -152,6 +153,7 @@ private fun HeaderLead(open: Boolean?, icon: String?, color: Color) {
 @Composable
 public fun SectionHeader(
     label: String,
+    modifier: Modifier = Modifier,
     count: String? = null,
     open: Boolean? = null,
     onToggle: (() -> Unit)? = null,
@@ -163,7 +165,7 @@ public fun SectionHeader(
 ) {
     val inset = if (LocalSheetPadded.current) 0.dp else Tokens.listPad
     Row(
-        Modifier.fillMaxWidth().padding(top = Tokens.sp4, end = inset),
+        modifier.fillMaxWidth().padding(top = Tokens.sp4, end = inset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
     ) {
@@ -247,7 +249,7 @@ public fun <T> LazyListScope.lazyGroup(
 ) {
     itemsIndexed(rows, key = { _, r -> key(r) }) { i, r ->
         Column(Modifier.groupSlice(i == 0, i == rows.lastIndex)) {
-            if (i > 0) Hairline(lead)
+            if (i > 0) Hairline(lead = lead)
             row(r)
         }
     }
@@ -269,8 +271,8 @@ public fun ShowAll(
 
 /** The line between two rows; [lead] starts it after the leading icon. */
 @Composable
-public fun Hairline(lead: Boolean = false): Unit = HorizontalDivider(
-    Modifier.padding(start = Tokens.listPad + if (lead) Tokens.leadWidth + Tokens.sp8 else 0.dp),
+public fun Hairline(modifier: Modifier = Modifier, lead: Boolean = false): Unit = HorizontalDivider(
+    modifier.padding(start = Tokens.listPad + if (lead) Tokens.leadWidth + Tokens.sp8 else 0.dp),
     color = av.border,
     thickness = Tokens.hairline
 )
@@ -281,11 +283,13 @@ public fun ChoiceRow(
     title: CharSequence,
     meta: CharSequence? = null,
     checked: Boolean,
-    onClick: (() -> Unit)?
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier
 ): Unit =
     ListRow(
         title,
         meta,
+        modifier = modifier,
         onClick = onClick,
         trailing = if (checked) {
             { AvIcon("check", LocalStrings.current.selected, Tokens.icon, tint = av.accentText) }
@@ -298,13 +302,14 @@ public fun ChoiceRow(
 @Composable
 public fun SwipeLabel(
     background: Color,
+    modifier: Modifier = Modifier,
     icon: String? = null,
     text: String = "",
     tint: Color = Color.Unspecified,
     start: Boolean = false
 ) {
     Box(
-        Modifier.fillMaxSize().background(background).padding(horizontal = Tokens.sp8),
+        modifier.fillMaxSize().background(background).padding(horizontal = Tokens.sp8),
         contentAlignment = if (start) Alignment.CenterStart else Alignment.CenterEnd
     ) {
         if (icon != null) {
@@ -554,14 +559,14 @@ private suspend fun PointerInputScope.onLongPressOnly(onLong: () -> Unit) = awai
 
 /** A short word in the state or trailing slot of a [ListRow]. */
 @Composable
-public fun RowLabel(text: String, color: Color = av.fgMuted): Unit =
-    Text(text, style = Type.label, color = color, maxLines = 1)
+public fun RowLabel(text: String, modifier: Modifier = Modifier, color: Color = av.fgMuted): Unit =
+    Text(text, modifier, style = Type.label, color = color, maxLines = 1)
 
 /** A spinner with a line of text, in the place of a page or list that is still loading. */
 @Composable
-public fun Loading(text: String) {
+public fun Loading(text: String, modifier: Modifier = Modifier) {
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp24),
+        modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp24),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Tokens.sp6)
     ) {
@@ -574,6 +579,7 @@ public fun Loading(text: String) {
 @Composable
 public fun EmptyState(
     title: String,
+    modifier: Modifier = Modifier,
     hint: String? = null,
     icon: String? = null,
     small: Boolean = true,
@@ -582,9 +588,9 @@ public fun EmptyState(
     // A page-level empty state fills the height it is given (none inside a scrolling list) and sits in its middle.
     Column(
         if (small) {
-            Modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp12)
+            modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp12)
         } else {
-            Modifier.fillMaxSize().padding(horizontal = Tokens.sp8).padding(top = Tokens.sp24 * 2, bottom = Tokens.sp24)
+            modifier.fillMaxSize().padding(horizontal = Tokens.sp8).padding(top = Tokens.sp24 * 2, bottom = Tokens.sp24)
         },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Tokens.sp2, Alignment.CenterVertically),

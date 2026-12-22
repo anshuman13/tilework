@@ -203,7 +203,7 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
             },
         )
         is MdBlock.Code ->
-            LocalMdHooks.current.codeBlock?.invoke(b.text, b.lang, b.closed) ?: CodeBlock(b.text, b.lang)
+            LocalMdHooks.current.codeBlock?.invoke(b.text, b.lang, b.closed) ?: CodeBlock(b.text, lang = b.lang)
         is MdBlock.Quote -> Row(Modifier.height(IntrinsicSize.Min)) {
             Box(Modifier.width(Tokens.bar).fillMaxHeight().background(av.borderStrong))
             MdBlocks(b.blocks, Modifier.padding(start = Tokens.sp6), reading, muted = true)
@@ -233,8 +233,8 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
 @Composable
 public fun CodeBlock(
     text: String,
-    lang: String = "",
     modifier: Modifier = Modifier,
+    lang: String = "",
     colored: AnnotatedString? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {

@@ -249,7 +249,8 @@ public fun SearchField(
 
 /** The small label above a control that has no label of its own. */
 @Composable
-public fun FieldLabel(text: String): Unit = Text(text, style = Type.label, color = av.fgMuted)
+public fun FieldLabel(text: String, modifier: Modifier = Modifier): Unit =
+    Text(text, modifier, style = Type.label, color = av.fgMuted)
 
 /** How tall a text field is; keep [Md] unless the field sits in a dense row or stands alone. */
 public enum class FieldSize(internal val height: Dp) { Sm(Tokens.controlSm), Md(Tokens.touch), Lg(Tokens.controlLg) }
@@ -265,7 +266,7 @@ internal fun fieldBorder(focused: Boolean, invalid: Boolean, c: AvColors): Color
 
 // Label above, the control, then the error in err or else one hint line, sp2 apart.
 @Composable
-private fun FieldColumn(
+internal fun FieldColumn(
     label: String?,
     hint: String?,
     error: String?,
@@ -357,7 +358,7 @@ public fun Switch(
 }
 
 @Composable
-private fun ChoiceLine(
+internal fun ChoiceLine(
     label: String,
     hint: String?,
     error: String?,

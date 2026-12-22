@@ -101,6 +101,7 @@ import kotlin.math.roundToInt
 public fun Sheet(
     onDismiss: () -> Unit,
     title: String,
+    modifier: Modifier = Modifier,
     padded: Boolean = true,
     full: Boolean = true,
     count: String? = null,
@@ -110,9 +111,9 @@ public fun Sheet(
     motion: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    if (!motion) return SheetBody(onDismiss, title, padded, full, count, action, onBack, scroll, content)
+    if (!motion) return SheetBody(onDismiss, title, modifier, padded, full, count, action, onBack, scroll, content)
     SheetMotion { keep ->
-        SheetBody(onDismiss, title, padded, full, count, action, onBack, scroll) {
+        SheetBody(onDismiss, title, modifier, padded, full, count, action, onBack, scroll) {
             val col = this
             keep { col.content() }
         }
@@ -124,6 +125,7 @@ public fun Sheet(
 private fun SheetBody(
     onDismiss: () -> Unit,
     title: String,
+    modifier: Modifier,
     padded: Boolean,
     full: Boolean,
     count: String?,
@@ -136,6 +138,7 @@ private fun SheetBody(
     val handle = LocalStrings.current.dragHandle
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        modifier = modifier,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = full),
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = onBack == null),
         containerColor = c.containerLow,
@@ -220,6 +223,7 @@ public fun FormSheet(
     changed: Boolean,
     onAction: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
     var asking by remember { mutableStateOf(false) }
@@ -235,6 +239,7 @@ public fun FormSheet(
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        modifier = modifier,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = mayHide),
         sheetGesturesEnabled = false,
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
@@ -306,6 +311,7 @@ private class DragOnlyToSheet : NestedScrollConnection {
 public fun Menu(
     expanded: Boolean,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     keepKeyboard: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -313,7 +319,7 @@ public fun Menu(
         expanded,
         onDismiss,
         properties = PopupProperties(focusable = !keepKeyboard),
-        modifier = Modifier.widthIn(min = Tokens.menuMin),
+        modifier = modifier.widthIn(min = Tokens.menuMin),
         shape = RoundedCornerShape(Tokens.radiusLg),
         containerColor = av.raised,
         tonalElevation = 0.dp,
@@ -327,6 +333,7 @@ public fun MenuItem(
     text: String,
     icon: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     danger: Boolean = false,
     enabled: Boolean = true,
     checked: Boolean = false,
@@ -339,7 +346,7 @@ public fun MenuItem(
         enabled = enabled,
         colors = MenuDefaults.itemColors(textColor = color, leadingIconColor = color),
         contentPadding = PaddingValues(horizontal = Tokens.sp6),
-        modifier = Modifier.padding(
+        modifier = modifier.padding(
             horizontal = Tokens.sp2
         ).clip(RoundedCornerShape(Tokens.radius)).heightIn(min = Tokens.touch),
     )
@@ -360,18 +367,19 @@ private fun MenuItemText(text: String, icon: String, value: String) {
 /** The heading of a group in a [Menu]. */
 @Composable
 public fun MenuLabel(
-    text: String
+    text: String,
+    modifier: Modifier = Modifier
 ): Unit = Text(
     text,
-    Modifier.padding(start = Tokens.sp6, end = Tokens.sp6, top = Tokens.sp4, bottom = Tokens.sp2),
+    modifier.padding(start = Tokens.sp6, end = Tokens.sp6, top = Tokens.sp4, bottom = Tokens.sp2),
     style = Type.label,
     color = av.fgMuted
 )
 
 /** The line between two groups in a [Menu]. */
 @Composable
-public fun MenuSeparator(): Unit = HorizontalDivider(
-    Modifier.padding(vertical = Tokens.sp2),
+public fun MenuSeparator(modifier: Modifier = Modifier): Unit = HorizontalDivider(
+    modifier.padding(vertical = Tokens.sp2),
     color = av.border,
     thickness = Tokens.hairline
 )
@@ -379,6 +387,7 @@ public fun MenuSeparator(): Unit = HorizontalDivider(
 /** The three dots that open a [Menu] with the actions of a row or a page. */
 @Composable
 public fun MoreButton(
+    modifier: Modifier = Modifier,
     label: String = LocalStrings.current.more,
     expanded: MutableState<Boolean> = remember {
         mutableStateOf(false)
@@ -386,7 +395,7 @@ public fun MoreButton(
     content: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit
 ) {
     var open by expanded
-    Box(rowEndShift()) {
+    Box(modifier.then(rowEndShift())) {
         CompositionLocalProvider(LocalRowEnd provides false) { IconBtn("kebab-vertical", label, { open = true }) }
         Box(
             Modifier.matchParentSize().padding(end = Tokens.sp4)
@@ -514,6 +523,7 @@ public fun rememberShowSnack(state: SnackState): suspend (String, String?, Long)
 public fun Dialog(
     title: String,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     detail: String? = null,
     icon: String? = null,
     tone: DialogTone = DialogTone.Neutral,
@@ -522,6 +532,7 @@ public fun Dialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = modifier,
         containerColor = av.raised,
         shape = RoundedCornerShape(Tokens.radiusLg),
         icon = icon?.let { { AvIcon(it, null, Tokens.iconLg, tint = tone.color(av)) } },
@@ -556,6 +567,7 @@ public fun ConfirmDialog(
     detail: String,
     action: String,
     onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
     danger: Boolean = true,
     extra: (@Composable () -> Unit)? = null,
     onDismiss: () -> Unit
@@ -563,6 +575,7 @@ public fun ConfirmDialog(
     Dialog(
         title,
         onDismiss,
+        modifier,
         detail = detail,
         actions = {
             Button(LocalStrings.current.cancel, onDismiss, variant = ButtonVariant.Plain)
@@ -577,11 +590,12 @@ public fun ConfirmDialog(
 
 /** The one [SnackHost] of a whole app; raise a toast with [rememberShowSnack]. */
 @Composable
-public fun Toast(state: SnackState, floor: SnackFloor? = null): Unit = SnackHost(state, floor = floor)
+public fun Toast(state: SnackState, modifier: Modifier = Modifier, floor: SnackFloor? = null): Unit =
+    SnackHost(state, modifier, floor)
 
 /** A toast that stays in the page until the app removes it. */
 @Composable
-public fun ToastCard(text: String, action: String? = null, onAction: () -> Unit = {}, modifier: Modifier = Modifier) {
+public fun ToastCard(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
     Snackbar(
         modifier = modifier,
         action = action?.let { {
@@ -612,6 +626,7 @@ public fun TextDialog(
     action: String,
     onSave: (String) -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     maxLength: Int = Int.MAX_VALUE,
     detail: String? = null
 ) {
@@ -621,6 +636,7 @@ public fun TextDialog(
     LaunchedEffect(Unit) { focus.requestFocus() }
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = modifier,
         containerColor = av.raised,
         shape = RoundedCornerShape(Tokens.radiusLg),
         title = { DisableSelection { Text(title, style = Type.headline, color = av.fg) } },

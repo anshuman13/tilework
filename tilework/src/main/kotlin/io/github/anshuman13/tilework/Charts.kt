@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +54,7 @@ import java.util.Locale
 /** One value on one day; [day] is an ISO date such as 2026-01-31. */
 public data class ChartPoint(public val day: String, public val value: Double)
 /** One line of a [LineChart]; a [label] puts its name beside the line or in the legend. */
+@Immutable
 public data class ChartSeries(
     public val key: String,
     public val label: String = "",
@@ -64,10 +66,12 @@ public data class ChartMarker(public val day: String, public val kind: String, p
 /** One bar of a [BarChart]. */
 public data class BarRow(public val key: String, public val label: String, public val value: Double)
 /** One step of a [CurveChart], with a value for each line; null leaves the line out there. */
+@Immutable
 public data class CurvePoint(public val label: String, public val values: List<Double?>)
 /** The name and colour of one line of a [CurveChart] or one bar of [PairBars]. */
 public data class CurveLine(public val label: String, public val color: Color)
 /** One row of [PairBars], with a value for each series. */
+@Immutable
 public data class PairRow(public val key: String, public val label: String, public val values: List<Double?>)
 
 private val LINE = Tokens.strokeBold
@@ -281,6 +285,7 @@ public fun LineChart(
     series: List<ChartSeries>,
     format: (Double) -> String,
     label: String,
+    modifier: Modifier = Modifier,
     markers: List<ChartMarker> = emptyList(),
     baseline: Double? = null,
     log: Boolean = false,
@@ -289,7 +294,7 @@ public fun LineChart(
     val shown = series.filter { it.points.isNotEmpty() }
     val plot = remember(shown, baseline, log) { linePlot(shown, baseline, log) }
     if (plot.days.isEmpty()) {
-        ChartEmpty(text = LocalStrings.current.noValuesInRange)
+        ChartEmpty(modifier, text = LocalStrings.current.noValuesInRange)
         return
     }
     val named = shown.filter { it.label.isNotEmpty() }
@@ -299,7 +304,7 @@ public fun LineChart(
     val cross = av.fgMuted
     val markerFill = av.fg
     val ring = av.bg
-    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         if (legend) Legend(named)
         Text(format(plot.hi), style = Type.caption.merge(tnum), color = av.fgMuted)
         Row(Modifier.fillMaxWidth().height(Tokens.spark), horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs)) {
@@ -437,18 +442,19 @@ public fun BarChart(
     rows: List<BarRow>,
     format: (Double) -> String,
     label: String,
+    modifier: Modifier = Modifier,
     onSelect: ((String) -> Unit)? = null,
     plain: Boolean = false
 ) {
     if (rows.isEmpty()) {
-        ChartEmpty()
+        ChartEmpty(modifier)
         return
     }
     val lo = minOf(0.0, rows.minOf { it.value })
     val hi = maxOf(0.0, rows.maxOf { it.value })
     val span = if (hi - lo == 0.0) 1.0 else hi - lo
     val zero = (-lo / span).toFloat()
-    Column(Modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+    Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         rows.forEach { r -> BarLine(r, format(r.value), zero, span, plain, onSelect) }
     }
 }
@@ -488,14 +494,20 @@ private fun BarLine(
 
 /** Compares two or more values in each row; a tap on a row shows the numbers. */
 @Composable
-public fun PairBars(rows: List<PairRow>, series: List<CurveLine>, format: (Double) -> String, label: String) {
+public fun PairBars(
+    rows: List<PairRow>,
+    series: List<CurveLine>,
+    format: (Double) -> String,
+    label: String,
+    modifier: Modifier = Modifier
+) {
     if (rows.isEmpty()) {
-        ChartEmpty()
+        ChartEmpty(modifier)
         return
     }
     val hi = rows.flatMap { it.values }.maxOf { maxOf(0.0, it ?: 0.0) }.takeIf { it > 0 } ?: 1.0
     var open by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+    Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         Legend(series.map { ChartSeries(it.label, it.label, it.color, emptyList()) })
         rows.forEach { r ->
             Column(Modifier.fillMaxWidth().clickable { open = if (open == r.key) null else r.key }) {
@@ -614,10 +626,16 @@ public fun Sparkline(closes: List<Double>, up: Boolean?, modifier: Modifier = Mo
 
 /** Values over named steps in place of days; the first line is solid with dots, the others are dashed. */
 @Composable
-public fun CurveChart(points: List<CurvePoint>, lines: List<CurveLine>, format: (Double) -> String, label: String) {
+public fun CurveChart(
+    points: List<CurvePoint>,
+    lines: List<CurveLine>,
+    format: (Double) -> String,
+    label: String,
+    modifier: Modifier = Modifier
+) {
     val all = points.flatMap { it.values }.filterNotNull()
     if (all.isEmpty() || lines.isEmpty()) {
-        ChartEmpty(text = LocalStrings.current.noValuesYet)
+        ChartEmpty(modifier, text = LocalStrings.current.noValuesYet)
         return
     }
     val lo = all.min()
@@ -627,7 +645,7 @@ public fun CurveChart(points: List<CurvePoint>, lines: List<CurveLine>, format: 
     fun y(v: Double) = (0.95 - (v - lo) / span * 0.9).toFloat()
     val base = av.chartGrid
     val ring = av.bg
-    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         Text(format(hi), style = Type.caption.merge(tnum), color = av.fgMuted)
         BoxWithConstraints(Modifier.fillMaxWidth().height(Tokens.spark)) {
             val h = maxHeight
@@ -731,9 +749,9 @@ internal fun heatColor(step: Int) = when (step) {
 /** Tiles sized by value and coloured by change; a tap opens a tile, a long press shows its title below. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-public fun Treemap(tiles: List<HeatTile>, label: String, onOpen: (String) -> Unit) {
+public fun Treemap(tiles: List<HeatTile>, label: String, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
     var readout by remember { mutableStateOf<String?>(null) }
-    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         BoxWithConstraints(Modifier.fillMaxWidth().semantics { contentDescription = label }) {
             val width = maxWidth.value.toDouble()
             val height = (width * 0.55).coerceIn(260.0, 440.0)
@@ -780,10 +798,10 @@ private val LEGEND = listOf(1.0 to "-2%", 2.0 to "-1%", 3.5 to "0", 5.0 to "+1%"
 
 /** What the colours of a [Treemap] mean; place it under the map. */
 @Composable
-public fun HeatLegend() {
+public fun HeatLegend(modifier: Modifier = Modifier) {
     val label = LocalStrings.current.heatLegend
     Column(
-        Modifier.fillMaxWidth().semantics { contentDescription = label },
+        modifier.fillMaxWidth().semantics { contentDescription = label },
         verticalArrangement = Arrangement.spacedBy(Tokens.gapXs)
     ) {
         Row(Modifier.fillMaxWidth().height(Tokens.sp4).clip(RoundedCornerShape(Tokens.radiusSm))) {
