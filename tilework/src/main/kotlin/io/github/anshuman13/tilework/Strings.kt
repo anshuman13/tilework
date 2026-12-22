@@ -40,6 +40,18 @@ public data class Strings(
     public val done: String = "Done",
     public val failed: String = "Failed",
     public val unread: String = "Unread",
+    public val ok: String = "OK",
+    public val choose: String = "Choose",
+    public val search: String = "Search",
+    public val noMatches: String = "Nothing found",
+    /** `%s` is how many are chosen. */
+    public val chosenCount: String = "%s chosen",
+    public val increase: String = "Increase",
+    public val decrease: String = "Decrease",
+    public val tryAgain: String = "Try again",
+    public val loadMore: String = "Load more",
+    /** `%1` is the page that shows and `%2` how many there are. */
+    public val pageOf: String = "%1 of %2",
 )
 
 internal val LocalStrings = staticCompositionLocalOf { Strings() }

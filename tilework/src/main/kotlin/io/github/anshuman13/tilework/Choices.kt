@@ -1,0 +1,324 @@
+package io.github.anshuman13.tilework
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.triStateToggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
+import androidx.compose.material3.RangeSlider as M3RangeSlider
+import androidx.compose.material3.Slider as M3Slider
+import androidx.compose.material3.TriStateCheckbox as M3TriStateCheckbox
+
+private const val DISABLED_ALPHA = 0.5f
+private const val SEGMENT_LINES = 2
+private const val PERCENT = 100
+
+/** One pick in a [RadioGroup], [SegmentedControl], [Select] or [Combobox]. */
+@Immutable
+public data class Choice(
+    public val id: String,
+    public val label: String,
+    public val hint: String? = null,
+    public val enabled: Boolean = true
+)
+
+/** One pick out of a few that all stay in view; use [Select] for more than about five. */
+@Composable
+public fun RadioGroup(
+    items: List<Choice>,
+    selected: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    hint: String? = null,
+    error: String? = null,
+    enabled: Boolean = true,
+): Unit = FieldColumn(label, hint, error, modifier, enabled) {
+    Column(Modifier.selectableGroup()) {
+        for (item in items) {
+            key(item.id) {
+                val on = item.id == selected
+                val can = enabled && item.enabled
+                ChoiceLine(
+                    item.label,
+                    item.hint,
+                    null,
+                    ChoiceSize.Md,
+                    // The whole group is already faded when it is off.
+                    item.enabled || !enabled,
+                    Modifier,
+                    Modifier.selectable(on, enabled = can, role = Role.RadioButton, onClick = { onSelect(item.id) }),
+                    trailing = false
+                ) {
+                    RadioButton(
+                        on,
+                        null,
+                        enabled = can,
+                        colors = RadioButtonDefaults.colors(
+                            selectedColor = av.primary,
+                            unselectedColor = av.borderStrong,
+                            disabledSelectedColor = av.primary,
+                            disabledUnselectedColor = av.borderStrong
+                        )
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The checkbox above a list of checkboxes; [checked] is null when only some of them are on. */
+@Composable
+public fun TriStateCheckbox(
+    checked: Boolean?,
+    onClick: () -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    hint: String? = null,
+    enabled: Boolean = true,
+) {
+    val state = if (checked == null) ToggleableState.Indeterminate else ToggleableState(checked)
+    ChoiceLine(
+        label,
+        hint,
+        null,
+        ChoiceSize.Md,
+        enabled,
+        modifier,
+        Modifier.triStateToggleable(state, enabled = enabled, role = Role.Checkbox, onClick = onClick),
+        trailing = false
+    ) {
+        M3TriStateCheckbox(
+            state,
+            null,
+            enabled = enabled,
+            colors = CheckboxDefaults.colors(
+                checkedColor = av.primary,
+                uncheckedColor = av.borderStrong,
+                checkmarkColor = av.onPrimary
+            )
+        )
+    }
+}
+
+/** Two to four short picks side by side that change what shows below; use [Tabs] for the views of a page. */
+@Composable
+public fun SegmentedControl(
+    items: List<Choice>,
+    selected: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val c = av
+    Row(
+        modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA).heightIn(min = Tokens.touch)
+            .height(IntrinsicSize.Min).clip(RoundedCornerShape(Tokens.radius)).background(c.sunken).selectableGroup()
+    ) {
+        for (item in items) {
+            val on = item.id == selected
+            val shape = RoundedCornerShape(Tokens.radiusSm)
+            Box(
+                Modifier.weight(1f).fillMaxHeight().selectable(
+                    on,
+                    enabled = enabled && item.enabled,
+                    role = Role.RadioButton,
+                    onClick = { onSelect(item.id) }
+                ).alpha(if (item.enabled || !enabled) 1f else DISABLED_ALPHA).padding(Tokens.gapXs).clip(shape)
+                    .background(if (on) c.selected else Color.Transparent)
+                    .border(Tokens.hairline, if (on) c.borderStrong else Color.Transparent, shape)
+                    .padding(horizontal = Tokens.sp2, vertical = Tokens.sp2),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    item.label,
+                    style = Type.callout,
+                    color = if (on) c.fg else c.fgMuted,
+                    maxLines = SEGMENT_LINES,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+private fun percentOf(value: Float, range: ClosedFloatingPointRange<Float>): String =
+    "${(progressFraction(value - range.start, range.endInclusive - range.start) * PERCENT).roundToInt()}%"
+
+@Composable
+private fun SliderFrame(
+    label: String,
+    value: String,
+    hint: String?,
+    enabled: Boolean,
+    modifier: Modifier,
+    slider: @Composable () -> Unit
+) = FieldColumn(null, hint, null, modifier, enabled) {
+    Column {
+        Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+            FieldLabel(label, Modifier.weight(1f))
+            Text(value, style = Type.label, color = av.fg)
+        }
+        slider()
+    }
+}
+
+@Composable
+private fun SliderThumb(interaction: MutableInteractionSource) {
+    val focused by interaction.collectIsFocusedAsState()
+    Box(
+        Modifier.size(Tokens.sp12)
+            .border(Tokens.strokeBold, if (focused) av.focus else Color.Transparent, CircleShape)
+            .padding(Tokens.sp2).clip(CircleShape).background(av.primary)
+    )
+}
+
+@Composable
+private fun sliderColors() = SliderDefaults.colors(
+    activeTrackColor = av.primary,
+    inactiveTrackColor = av.hover,
+    activeTickColor = av.onPrimary,
+    inactiveTickColor = av.fgMuted,
+    disabledActiveTrackColor = av.primary,
+    disabledInactiveTrackColor = av.hover,
+    disabledActiveTickColor = av.onPrimary,
+    disabledInactiveTickColor = av.fgMuted
+)
+
+/**
+ * A value in a range, for when the exact number matters little; use [NumberField] when it does. [format] writes the
+ * value (a percentage of the range by default), [steps] is how many stops lie between the ends, and [onDone] runs when
+ * the finger lifts.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun Slider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    range: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    format: (Float) -> String = { percentOf(it, range) },
+    onDone: (() -> Unit)? = null,
+    hint: String? = null,
+    enabled: Boolean = true,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val colors = sliderColors()
+    val words = format(value)
+    SliderFrame(label, words, hint, enabled, modifier) {
+        M3Slider(
+            value,
+            onValueChange,
+            Modifier.semantics {
+                contentDescription = label
+                stateDescription = words
+            },
+            enabled = enabled,
+            onValueChangeFinished = onDone,
+            interactionSource = interaction,
+            steps = steps,
+            valueRange = range,
+            thumb = { SliderThumb(interaction) },
+            track = {
+                SliderDefaults.Track(
+                    it,
+                    Modifier.height(Tokens.sp2),
+                    enabled = enabled,
+                    colors = colors,
+                    drawStopIndicator = null,
+                    thumbTrackGapSize = 0.dp,
+                    trackInsideCornerSize = 0.dp
+                )
+            }
+        )
+    }
+}
+
+/** A lowest and a highest value in a range, such as a price filter; the parameters are those of [Slider]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun RangeSlider(
+    value: ClosedFloatingPointRange<Float>,
+    onValueChange: (ClosedFloatingPointRange<Float>) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    range: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    format: (Float) -> String = { percentOf(it, range) },
+    onDone: (() -> Unit)? = null,
+    hint: String? = null,
+    enabled: Boolean = true,
+) {
+    val low = remember { MutableInteractionSource() }
+    val high = remember { MutableInteractionSource() }
+    val colors = sliderColors()
+    val words = "${format(value.start)} - ${format(value.endInclusive)}"
+    SliderFrame(label, words, hint, enabled, modifier) {
+        M3RangeSlider(
+            value,
+            onValueChange,
+            Modifier.semantics { contentDescription = label },
+            enabled = enabled,
+            valueRange = range,
+            onValueChangeFinished = onDone,
+            startInteractionSource = low,
+            endInteractionSource = high,
+            steps = steps,
+            startThumb = { SliderThumb(low) },
+            endThumb = { SliderThumb(high) },
+            track = {
+                SliderDefaults.Track(
+                    it,
+                    Modifier.height(Tokens.sp2),
+                    enabled = enabled,
+                    colors = colors,
+                    drawStopIndicator = null,
+                    thumbTrackGapSize = 0.dp,
+                    trackInsideCornerSize = 0.dp
+                )
+            }
+        )
+    }
+}
