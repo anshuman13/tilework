@@ -158,19 +158,23 @@ pub fn hover_button(
 
 /// An on/off switch drawn in the accent. `label` is what a screen reader says; the caller handles the click.
 pub fn toggle(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
-    div()
+    toggle_mark(on, c)
         .id(id)
         .role(Role::Switch)
         .aria_label(label)
         .aria_toggled(on.into())
+        .cursor_pointer()
+}
+
+pub(crate) fn toggle_mark(on: bool, c: &Colors) -> Div {
+    div()
         .flex()
         .flex_none()
         .items_center()
         .w(px(32.))
-        .h(px(18.))
+        .h(tokens::MARK)
         .p(px(2.))
         .rounded_full()
-        .cursor_pointer()
         .bg(if on { c.accent } else { c.border_card })
         .when(on, |d| d.justify_end())
         .child(

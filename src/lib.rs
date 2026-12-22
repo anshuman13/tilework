@@ -2,6 +2,7 @@
 
 mod button;
 pub mod chart;
+mod choice;
 mod colours;
 pub mod contrast;
 pub mod dialog;
@@ -25,6 +26,7 @@ pub mod tokens;
 mod tone;
 
 pub use button::{Button, IconButton, Link};
+pub use choice::{Checkbox, Choice, Choices, Switch};
 pub use colours::{Colors, dark, light};
 /// The version of gpui-kit this crate is built on, for apps that want the same one.
 pub use gpui_kit;
