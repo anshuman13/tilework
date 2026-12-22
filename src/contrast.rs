@@ -17,10 +17,14 @@ pub(crate) struct Pair {
     pub base: &'static str,
 }
 
-/// A pair of colours that is hard to read. `text` and `on` are fields of `Colors`; `on` can be a wash, "ok 16% over card".
+/// A pair of colours that is hard to read. `text` and `on` are fields of [`Colors`]; `on` can be a wash, "ok 16% over
+/// card".
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct Low {
+    /// The colour of the text.
     pub text: &'static str,
+    /// The colour behind it.
     pub on: String,
     /// The ratio it reaches, rounded down to two decimals.
     pub got: f32,
@@ -34,8 +38,18 @@ impl fmt::Display for Low {
     }
 }
 
-/// The pairs of `c` below their minimum: empty when the colours are fine. Some pairs of `light()` are too low themselves,
-/// such as muted text on a card; those are left out while both colours are unchanged.
+/// The pairs of `c` below their minimum: empty when the colours are fine. Some pairs of [`light()`](crate::light) are
+/// too low themselves, such as muted text on a card; those are left out while both colours are unchanged.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// let colors = Colors { accent: rgb(0x333333).into(), ..dark() };
+/// for low in contrast::check(&colors) {
+///     println!("{low}"); // accent on surf_bg is 1.39, needs 4.5
+/// }
+/// assert!(!contrast::check(&colors).is_empty());
+/// ```
 pub fn check(c: &Colors) -> Vec<Low> {
     let shipped = [dark(), light()];
     // As `Theme::set` will show them.

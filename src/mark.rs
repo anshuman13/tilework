@@ -20,7 +20,16 @@ const TURN: Duration = Duration::from_millis(1000);
 // The part of the track the bar fills while nobody knows how far it is.
 const UNKNOWN: f32 = 0.3;
 
-/// A turning ring for work that is short or whose length is unknown. It stands still when the system asks for less motion.
+/// A turning ring for work that is short or whose length is unknown. It stands still when the system asks for less
+/// motion.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// Spinner::new().size(tokens::ICON_SMALL).color(c.accent)
+/// # }
+/// ```
 #[derive(Clone, Debug, IntoElement)]
 #[must_use]
 pub struct Spinner {
@@ -73,6 +82,14 @@ impl RenderOnce for Spinner {
 }
 
 /// How far something is, as a thin bar over the width it gets.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Progress::new("copy", "Copying photos").done(0.4)
+/// # }
+/// ```
 #[derive(Clone, Debug, IntoElement)]
 #[must_use]
 pub struct Progress {
@@ -99,7 +116,7 @@ impl Progress {
         self
     }
 
-    /// The colour of the bar, such as `Tone::Err` when it stopped.
+    /// The colour of the bar, such as [`Tone::Err`](crate::Tone::Err) when it stopped.
     pub fn tone(mut self, tone: Tone) -> Self {
         self.tone = Some(tone);
         self
@@ -135,7 +152,16 @@ impl RenderOnce for Progress {
     }
 }
 
-/// A muted shape that stands where something is still loading. For whole rows use `kit::loading`.
+/// A muted shape that stands where something is still loading. For whole rows use
+/// [`kit::loading`](crate::kit::loading).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// div().flex().gap(tokens::SPACE_8).child(Skeleton::avatar()).child(Skeleton::line(relative(0.4)))
+/// # }
+/// ```
 #[derive(Clone, Debug, IntoElement)]
 #[must_use]
 pub struct Skeleton {
@@ -190,6 +216,14 @@ impl RenderOnce for Skeleton {
 }
 
 /// How many of something, or a dot that says there is something new.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// div().child(Badge::count(12)).child(Badge::dot("Unread").tone(Tone::Info))
+/// # }
+/// ```
 #[derive(Clone, Debug, IntoElement)]
 #[must_use]
 pub struct Badge {
@@ -255,6 +289,14 @@ impl RenderOnce for Badge {
 type Take = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 /// A word put on something, which can be taken away again when it has `on_remove`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Tag::new("garden", "Garden").on_remove(|_, _, _| println!("removed"))
+/// # }
+/// ```
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct Tag {
@@ -350,6 +392,14 @@ impl RenderOnce for Tag {
 }
 
 /// A person or a thing as a circle: its picture, or the first letters of its name.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Avatar::new("Ada Example").small()
+/// # }
+/// ```
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct Avatar {
@@ -442,6 +492,14 @@ impl RenderOnce for Avatar {
 }
 
 /// Avatars over each other, `most` of them and then how many more there are.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// avatars(["Ada Example", "Bo Example", "Cy Example"].map(Avatar::new), 2, c)
+/// # }
+/// ```
 pub fn avatars(people: impl IntoIterator<Item = Avatar>, most: usize, c: &Colors) -> Div {
     let people: Vec<_> = people.into_iter().collect();
     let more = people.len().saturating_sub(most);
@@ -471,6 +529,14 @@ pub fn avatars(people: impl IntoIterator<Item = Avatar>, most: usize, c: &Colors
 }
 
 /// A line between things: across, with a text in it when it has one, or `upright` in a row.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Divider::new().label("or")
+/// # }
+/// ```
 #[derive(Clone, Debug, Default, IntoElement)]
 #[must_use]
 pub struct Divider {
@@ -533,6 +599,14 @@ const OS: OperatingSystem = OperatingSystem::Linux;
 
 /// The keys of a shortcut as the system writes them: "cmd-shift-k" is ⇧⌘K on a Mac, and "secondary-k" is ⌘K there and
 /// Ctrl+K elsewhere. Two strokes stand apart by a space. A text that names no keys is shown as it is.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kbd("secondary-k", c)
+/// # }
+/// ```
 pub fn kbd(keys: &str, c: &Colors) -> Div {
     let text: Vec<String> = keys
         .split_whitespace()
@@ -555,6 +629,14 @@ pub fn kbd(keys: &str, c: &Colors) -> Div {
 }
 
 /// Names and what they are, in two columns: "Size" and "2.1 MB". A long value goes over more lines.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// facts([("Size", "2.1 MB"), ("Changed", "22 Dec")], c)
+/// # }
+/// ```
 pub fn facts<N, V>(rows: impl IntoIterator<Item = (N, V)>, c: &Colors) -> Div
 where
     N: Into<SharedString>,

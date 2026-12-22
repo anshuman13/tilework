@@ -10,6 +10,14 @@ use crate::theme::Theme;
 use crate::tokens;
 
 /// A filter chip: muted outline, filled when chosen.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(on: bool, c: &Colors) -> impl IntoElement {
+/// kit::chip("mine", "Only mine", on, c).on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
     let text = text.into();
     div()
@@ -39,6 +47,14 @@ pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c
 }
 
 /// The page's one primary action: a filled capsule.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::primary("add", "New note", "add", c).on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn primary(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_name: &str, c: &Colors) -> Stateful<Div> {
     primary_still(id, label, icon_name, c)
         .cursor_pointer()
@@ -46,6 +62,14 @@ pub fn primary(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_na
 }
 
 /// The primary button while it cannot be used.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::primary_off("add", "New note", "add", c)
+/// # }
+/// ```
 pub fn primary_off(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,
@@ -81,8 +105,16 @@ fn primary_still(
         .child(label)
 }
 
-/// A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a Back
-/// button, is cut.
+/// A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a
+/// Back button, is cut.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::action("back", "Notes", "arrow-left", c).on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn action(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_name: &str, c: &Colors) -> Stateful<Div> {
     let label = label.into();
     div()
@@ -106,6 +138,15 @@ pub fn action(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_nam
 }
 
 /// An icon button. `label` is what a screen reader says; show it with `tip` too.
+///
+/// ```
+/// # use gpui_kit::*;
+/// use tilework_gpui::prelude::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::icon_button("edit", "Edit", "edit", c).tip("Edit").on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn icon_button(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,
@@ -120,6 +161,15 @@ pub fn icon_button(
 }
 
 /// The icon button while it cannot be used.
+///
+/// ```
+/// # use gpui_kit::*;
+/// use tilework_gpui::prelude::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::icon_button_off("edit", "Edit", "edit", c).tip("You can only read this")
+/// # }
+/// ```
 pub fn icon_button_off(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,
@@ -145,6 +195,16 @@ pub(super) fn icon_still(id: impl Into<ElementId>, icon_name: &str, c: &Colors) 
 }
 
 /// An icon button that shows only while its row is hovered.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::row("oslo", c)
+///     .child("Oslo")
+///     .child(kit::hover_button("archive", "Archive", "archive", c).on_click(|_, _, _| println!("pressed")))
+/// # }
+/// ```
 pub fn hover_button(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,
@@ -157,6 +217,14 @@ pub fn hover_button(
 }
 
 /// An on/off switch drawn in the accent. `label` is what a screen reader says; the caller handles the click.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(on: bool, c: &Colors) -> impl IntoElement {
+/// kit::toggle("sync", "Sync", on, c).on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn toggle(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
     toggle_mark(on, c)
         .id(id)
@@ -186,7 +254,18 @@ pub(crate) fn toggle_mark(on: bool, c: &Colors) -> Div {
         )
 }
 
-/// A segmented control: a recessed track holding `seg_item`s.
+/// A segmented control: a recessed track holding [`seg_item`](crate::kit::seg_item)s.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::segmented([
+///     kit::seg_item("day", "Day", true, c),
+///     kit::seg_item("week", "Week", false, c),
+/// ], c)
+/// # }
+/// ```
 pub fn segmented(items: impl IntoIterator<Item = Stateful<Div>>, c: &Colors) -> Div {
     div()
         .flex()
@@ -201,7 +280,15 @@ pub fn segmented(items: impl IntoIterator<Item = Stateful<Div>>, c: &Colors) -> 
         .children(items)
 }
 
-/// One choice of a `segmented` control; the caller handles the click.
+/// One choice of a [`segmented`](crate::kit::segmented) control; the caller handles the click.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::seg_item("day", "Day", true, c).on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn seg_item(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
     let label = label.into();
     div()
@@ -228,6 +315,14 @@ pub fn seg_item(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bo
 }
 
 /// A quiet bordered capsule for secondary actions in rows.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::button("share", "Share", c).on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
     let label = label.into();
     div()
@@ -252,6 +347,15 @@ pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colo
 }
 
 /// A menu entry with its key at the right. The menu's rows stand 28px apart.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use gpui_kit::component::menu::PopupMenu;
+/// # fn example(menu: PopupMenu) -> PopupMenu {
+/// menu.item(kit::menu_item("Rename", "F2", false)).item(kit::menu_item("Delete", "⌫", true))
+/// # }
+/// ```
 pub fn menu_item(label: &'static str, key: &'static str, danger: bool) -> PopupMenuItem {
     PopupMenuItem::element(move |_, cx| {
         let c = Theme::of(cx).c;

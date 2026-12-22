@@ -1,5 +1,6 @@
 // Text of rows and the small marks in them.
 use std::cell::Cell;
+use std::fmt;
 use std::rc::Rc;
 
 use gpui_kit::component::ElementExt;
@@ -14,8 +15,18 @@ use crate::{icons, tokens};
 /// The column of a time or a number at the end of a row.
 pub const END_W: Pixels = px(112.);
 
-/// A tooltip, which `Hooks::tooltip_mark` can mark for tests. Give every icon button one.
+/// A tooltip, which [`Hooks::tooltip_mark`](crate::Hooks::tooltip_mark) can mark for tests. Give every icon button one.
+///
+/// ```
+/// # use gpui_kit::*;
+/// use tilework_gpui::prelude::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::icon_button("copy", "Copy", "copy", c).tip("Copy")
+/// # }
+/// ```
 pub trait Tip {
+    /// Shows this text while the pointer rests on the element.
     fn tip(self, text: impl Into<SharedString>) -> Self;
 }
 
@@ -28,15 +39,46 @@ impl Tip for Stateful<Div> {
     }
 }
 
-/// A codicon by its name, such as "check". File icons are in `file_icon`.
+/// A codicon by its name, such as "check". File icons are in [`file_icon`](crate::file_icon).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::icon("check", tokens::ICON, c.ok)
+/// # }
+/// ```
 pub fn icon(name: &str, size: Pixels, color: Hsla) -> Svg {
     svg().path(icons::path(name)).size(size).flex_none().text_color(color)
 }
 
 /// What stands first in a row: plain text, which shows in full in a tooltip where it is cut, or an element.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// // Text, or an element such as a name with a mark.
+/// div()
+///     .child(kit::lines("Oslo", None, c))
+///     .child(kit::lines(div().child("Bergen").child(Badge::dot("New")), None, c))
+/// # }
+/// ```
+#[non_exhaustive]
 pub enum Title {
+    /// Plain text.
     Text(SharedString),
+    /// An element that draws itself.
     Drawn(AnyElement),
+}
+
+impl fmt::Debug for Title {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Text(text) => f.debug_tuple("Text").field(text).finish(),
+            Self::Drawn(_) => f.write_str("Drawn(..)"),
+        }
+    }
 }
 
 impl From<&'static str> for Title {
@@ -93,6 +135,14 @@ pub(super) fn shortened(
 }
 
 /// One line of text with an ellipsis where it is too long, and then the full text in a tooltip.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// kit::cut("A title that can be longer than its row")
+/// # }
+/// ```
 pub fn cut(text: impl Into<SharedString>) -> Stateful<Div> {
     let text = text.into();
     let too_wide = |text: &SharedString, room: Pixels, window: &mut Window| {
@@ -108,6 +158,14 @@ pub fn cut(text: impl Into<SharedString>) -> Stateful<Div> {
 }
 
 /// A title over a muted line, filling the row.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::row("oslo", c).child(kit::lines("Oslo", Some("3 nights".into()), c))
+/// # }
+/// ```
 pub fn lines(title: impl Into<Title>, meta: Option<String>, c: &Colors) -> Div {
     let title = match title.into() {
         Title::Text(text) => cut(text).text_color(c.fg_strong).into_any_element(),
@@ -138,6 +196,14 @@ pub fn lines(title: impl Into<Title>, meta: Option<String>, c: &Colors) -> Div {
 }
 
 /// Trailing muted text in a row, which leaves the title most of the width.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::meta("3 nights", c.fg_muted)
+/// # }
+/// ```
 pub fn meta(text: impl Into<SharedString>, color: Hsla) -> Div {
     div()
         .flex_none()
@@ -151,11 +217,27 @@ pub fn meta(text: impl Into<SharedString>, color: Hsla) -> Div {
 }
 
 /// The time or number at the end of a row, in a column of one width so that the rows line up.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::end("22 Dec", c.fg_muted)
+/// # }
+/// ```
 pub fn end(text: impl Into<SharedString>, color: Hsla) -> Div {
     meta(text, color).w(END_W).text_right()
 }
 
 /// A tinted capsule: status, counts, schedules.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::pill("Booked", c.ok)
+/// # }
+/// ```
 pub fn pill(text: impl Into<SharedString>, tone: Hsla) -> Div {
     div()
         .flex()
@@ -172,6 +254,14 @@ pub fn pill(text: impl Into<SharedString>, tone: Hsla) -> Div {
 }
 
 /// The round check of a task row; done fills it with the primary colour and a tick.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(done: bool, c: &Colors) -> impl IntoElement {
+/// kit::check(done, c)
+/// # }
+/// ```
 pub fn check(done: bool, c: &Colors) -> Div {
     div()
         .flex()
@@ -190,6 +280,14 @@ pub fn check(done: bool, c: &Colors) -> Div {
 }
 
 /// A small square icon tile leading a row.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::tile("calendar", c.hue_teal)
+/// # }
+/// ```
 pub fn tile(name: &str, tone: Hsla) -> Div {
     div()
         .flex()

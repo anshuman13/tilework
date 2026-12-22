@@ -18,7 +18,8 @@ pub const TEXT_HEADLINE: Pixels = px(16.);
 pub const TEXT_LARGE_TITLE: Pixels = px(28.);
 /// Code and terminal text.
 pub const CODE: Pixels = px(13.);
-/// Font of the interface, loaded by `init`.
+/// Font of the interface, loaded by [`init`](crate::init) with the feature `fonts`. Without the feature the app loads
+/// it, or the system's font takes its place.
 pub const FONT_UI: &str = "Inter";
 /// Font of code: the one the system has.
 #[cfg(target_os = "macos")]

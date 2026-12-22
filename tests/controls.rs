@@ -125,7 +125,7 @@ fn a_dialog_keeps_tab_and_gives_the_focus_back(cx: &mut TestAppContext) {
                 .child(Button::new("behind", "Behind").on_click(move |_, _, cx| say(&behind, "behind", cx)))
                 .when(state.open, |d| {
                     d.child(
-                        Modal::new("trip", "New trip", move |_, cx| {
+                        Modal::new("trip", "New trip", move |_, _, cx| {
                             close.update(cx, |p, cx| {
                                 p.open = false;
                                 cx.notify();
@@ -187,8 +187,10 @@ impl Render for Form {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let form = cx.entity();
         div().size_full().child(
-            Modal::new("trip", "New trip", move |_, cx| form.update(cx, |f, _| f.closed = true))
-                .child(Field::select("City", &self.city)),
+            Modal::new("trip", "New trip", move |_, _, cx| {
+                form.update(cx, |f, _| f.closed = true)
+            })
+            .child(Field::select("City", &self.city)),
         )
     }
 }

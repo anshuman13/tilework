@@ -1,7 +1,8 @@
 //! A question over the whole window: what is asked, one sentence, Cancel and one filled button named for the act. Enter
-//! answers it unless it deletes something, Escape or a click beside it cancels, Tab goes between the two buttons, and the
-//! focus returns to where it was. A view draws it with `children` for as long as it asks.
+//! answers it unless it deletes something, Escape or a click beside it cancels, Tab goes between the two buttons, and
+//! the focus returns to where it was. A view draws it with `children` for as long as it asks.
 
+use std::fmt;
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -38,7 +39,8 @@ pub(crate) fn init(cx: &mut App) {
     ]);
 }
 
-/// A question over the whole window, made with `dialog`. Draw it with `children` for as long as the app asks.
+/// A question over the whole window, made with [`dialog`]. Draw it with `children` for as long as the
+/// app asks.
 #[derive(IntoElement)]
 pub struct Dialog {
     id: SharedString,
@@ -48,6 +50,16 @@ pub struct Dialog {
     deletes: bool,
     yes: Act,
     no: Act,
+}
+
+impl fmt::Debug for Dialog {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Dialog")
+            .field("id", &self.id)
+            .field("title", &self.title)
+            .field("deletes", &self.deletes)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Dialog {
@@ -60,6 +72,22 @@ impl Dialog {
 
 /// Asks before something is done. `act` names the button, `yes` runs when it is pressed and `no` when it is not; stop
 /// drawing the dialog in both.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// let ask = kit::dialog(
+///     "ask",
+///     "Delete the note?",
+///     "This cannot be undone.",
+///     "Delete",
+///     |_, _, _| println!("deleted"),
+///     |_, _, _| println!("kept"),
+/// );
+/// ask.deletes()
+/// # }
+/// ```
 pub fn dialog(
     id: impl Into<SharedString>,
     title: impl Into<SharedString>,

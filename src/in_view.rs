@@ -1,6 +1,7 @@
-//! A card of many rows of one height inside a page that scrolls: it takes the height of all its rows and builds only the
-//! ones in view. A page that is one long list of unlike rows uses `LongList`.
+//! A card of many rows of one height inside a page that scrolls: it takes the height of all its rows and builds only
+//! the ones in view. A page that is one long list of unlike rows uses [`LongList`].
 
+use std::fmt;
 use std::ops::Range;
 
 use gpui_kit::prelude::*;
@@ -13,7 +14,7 @@ pub use crate::reveal::{Reveal, into_view};
 
 type Draw = Box<dyn Fn(usize, &mut Window, &mut App) -> AnyElement>;
 
-/// The rows of `rows_in_view` or `card_rows`, to draw as a child.
+/// The rows of [`rows_in_view`] or [`card_rows`], to draw as a child.
 pub struct RowsInView {
     n: usize,
     pitch: Pixels,
@@ -22,9 +23,27 @@ pub struct RowsInView {
     draw: Draw,
 }
 
-/// Many rows of one height that draw their own card or have none: only the ones in view are built.
-/// `pitch` is the height of a row. `draw` runs while the page is painted, so it gets its data from the closure or through
+impl fmt::Debug for RowsInView {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RowsInView")
+            .field("rows", &self.n)
+            .field("pitch", &self.pitch)
+            .field("keep", &self.keep)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Many rows of one height that draw their own card or have none: only the ones in view are built. `pitch` is the
+/// height of a row. `draw` runs while the page is painted, so it gets its data from the closure or through
 /// `cx.processor`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// in_view::rows_in_view(10_000, px(44.), |i, _, _| div().h(px(44.)).child(format!("Row {i}")).into_any_element())
+/// # }
+/// ```
 pub fn rows_in_view(
     n: usize,
     pitch: Pixels,
@@ -38,7 +57,17 @@ pub fn rows_in_view(
     }
 }
 
-/// `kit::list` for many rows of the height `row_h`: the card, and the separators from `inset`.
+/// [`kit::list`] for many rows of the height `row_h`: the card, and the separators from `inset`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// in_view::list_in_view(10_000, px(44.), kit::ROW_PAD, None, c, |i, _, _| {
+///     div().h(px(44.)).child(format!("Row {i}")).into_any_element()
+/// })
+/// # }
+/// ```
 pub fn list_in_view(
     n: usize,
     row_h: Pixels,
@@ -51,7 +80,18 @@ pub fn list_in_view(
     kit::card(c).child(RowsInView { keep, ..rows })
 }
 
-/// The rows of `list_in_view` for a card that also has other children; `first` when no child is above them.
+/// The rows of [`list_in_view`] for a card that also has other children; `first` when no child is above them.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// let rows = in_view::card_rows(10_000, px(44.), kit::ROW_PAD, true, c, |i, _, _| {
+///     div().h(px(44.)).child(format!("Row {i}")).into_any_element()
+/// });
+/// kit::card(c).child(rows).child(kit::show_all("all", 20_000, c))
+/// # }
+/// ```
 pub fn card_rows(
     n: usize,
     row_h: Pixels,

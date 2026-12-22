@@ -30,7 +30,16 @@ fn labelled(mark: impl IntoElement, label: SharedString, help: Option<SharedStri
     [mark.into_any_element(), text.into_any_element()]
 }
 
-/// A box that is on or off by itself, with its text. Use a `Switch` for what works at once.
+/// A box that is on or off by itself, with its text. Use a [`Switch`](crate::Switch) for what works at once.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(accepted: bool) -> impl IntoElement {
+/// Checkbox::new("terms", "I accept the terms", accepted)
+///     .on_change(|on, _, _| println!("accepted: {on}"))
+/// # }
+/// ```
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct Checkbox {
@@ -143,6 +152,16 @@ impl RenderOnce for Checkbox {
 }
 
 /// A switch with its text at the left, for a setting that works at once.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(on: bool) -> impl IntoElement {
+/// Switch::new("sync", "Sync over Wi-Fi only", on)
+///     .help("Saves mobile data")
+///     .on_change(|on, _, _| println!("sync: {on}"))
+/// # }
+/// ```
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct Switch {
@@ -227,7 +246,18 @@ impl RenderOnce for Switch {
     }
 }
 
-/// One of `Choices`. A plain text is one too.
+/// One of [`Choices`](crate::Choices). A plain text is one too.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Choices::radio("plan", "Plan", [
+///     Choice::new("Free").help("One notebook"),
+///     Choice::new("Team").disabled(true),
+/// ], 0)
+/// # }
+/// ```
 #[derive(Clone, Debug)]
 #[must_use]
 pub struct Choice {
@@ -280,7 +310,17 @@ enum Form {
     Tabs,
 }
 
-/// One of a few, as radio buttons, segments or tabs. Tab reaches the group, and the arrow keys, Home and End choose in it.
+/// One of a few, as radio buttons, segments or tabs. Tab reaches the group, and the arrow keys, Home and End choose in
+/// it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(chosen: usize) -> impl IntoElement {
+/// Choices::segments("view", "View", ["Day", "Week", "Month"], chosen)
+///     .on_pick(|at, _, _| println!("view {at}"))
+/// # }
+/// ```
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct Choices {
@@ -338,7 +378,8 @@ impl Choices {
         }
     }
 
-    /// Radio buttons under each other. `label` is what a screen reader calls the group, and `at` the one that is chosen.
+    /// Radio buttons under each other. `label` is what a screen reader calls the group, and `at` the one that is
+    /// chosen.
     pub fn radio<T: Into<Choice>>(
         id: impl Into<ElementId>,
         label: impl Into<SharedString>,

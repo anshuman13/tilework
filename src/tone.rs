@@ -3,6 +3,14 @@ use gpui_kit::Hsla;
 use crate::colours::Colors;
 
 /// What a mark, banner or toast is about, which gives it its colour and icon.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::icon("info", tokens::ICON, Tone::Info.color(c))
+/// # }
+/// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum Tone {

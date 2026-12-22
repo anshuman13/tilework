@@ -13,6 +13,14 @@ use crate::theme::Theme;
 use crate::tokens;
 
 /// A card that says in a few words that a group has no rows.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::empty("No notes today", c)
+/// # }
+/// ```
 pub fn empty(text: impl Into<SharedString>, c: &Colors) -> Div {
     card(c).child(
         div()
@@ -27,6 +35,14 @@ pub fn empty(text: impl Into<SharedString>, c: &Colors) -> Div {
 }
 
 /// A whole page or group with nothing in it: an icon, what that means and what to do, in a dashed frame.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::empty_state("book", "No notes yet", "Write one to see it here.", c)
+/// # }
+/// ```
 pub fn empty_state(name: &str, title: impl Into<SharedString>, text: impl Into<SharedString>, c: &Colors) -> Div {
     div()
         .flex()
@@ -144,6 +160,15 @@ impl RenderOnce for Failed {
 }
 
 /// What failed to load or save, in one line, with its Retry when there is one. A raw reason stands behind Details.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// let retry = kit::button("retry", "Try again", c).on_click(|_, _, _| println!("pressed"));
+/// kit::failed("Could not load the notes", Some(retry), c)
+/// # }
+/// ```
 pub fn failed(text: impl Into<SharedString>, retry: Option<Stateful<Div>>, c: &Colors) -> Div {
     let (line, raw) = plain(&text.into());
     card(c).child(Failed { line, raw, retry })
@@ -194,11 +219,32 @@ impl RenderOnce for Loading {
 }
 
 /// A page or card on its way: nothing at first, then its rows as muted bars.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// kit::loading("notes-loading", 3)
+/// # }
+/// ```
 pub fn loading(id: impl Into<ElementId>, rows: usize) -> Div {
     div().w_full().child(Loading { id: id.into(), rows })
 }
 
 /// Under a field that was typed in while another device changed the same text: what the other wrote, and the choice.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::changed(
+///     "Milk, bread and eggs",
+///     kit::button("mine", "Keep mine", c),
+///     kit::button("theirs", "Take theirs", c),
+///     c,
+/// )
+/// # }
+/// ```
 pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colors) -> Div {
     let words = hooks().strings;
     let line = other.lines().find(|l| !l.trim().is_empty()).map_or_else(
@@ -220,6 +266,14 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
 
 /// What an action did ("Copied", "Not saved: ..."), over the foot of the page, so nothing under the pointer moves. The
 /// last child of the page's root, outside its scroll; `end` holds Undo and the close button.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::note("Note deleted", c.fg_muted, vec![kit::button("undo", "Undo", c)], c)
+/// # }
+/// ```
 pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, c: &Colors) -> Div {
     div()
         .absolute()

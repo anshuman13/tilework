@@ -2,6 +2,7 @@
 //! every row lines up with the headings. In a table under 700 px the `wide_only` columns go.
 
 use std::cmp::Ordering;
+use std::fmt;
 use std::rc::Rc;
 
 use gpui_kit::component::ElementExt;
@@ -19,7 +20,15 @@ const ROW_H: Pixels = px(52.);
 const GAP: Pixels = tokens::SPACE_16;
 
 /// The order of a table: the page keeps it and sorts its rows by it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+///
+/// ```
+/// use tilework_gpui::table::Sort;
+/// let sort = Sort::down("price");
+/// let mut prices = [Some(3.), None, Some(5.)];
+/// prices.sort_by(|a, b| sort.numbers(*a, *b));
+/// assert_eq!(prices, [Some(5.), Some(3.), None]);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Sort {
     /// The key of the column that sorts.
     pub by: &'static str,
@@ -67,9 +76,20 @@ impl Sort {
 }
 
 /// A column of a table. A key that is empty makes a heading that does not sort.
-#[derive(Debug, Clone, Copy)]
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::table::Column;
+/// let heading = String::from("Nights"); // known only when the app runs
+/// let columns = [
+///     Column::first("Trip", "name"),
+///     Column::new("", "nights", px(80.)).label(heading).wide_only(),
+/// ];
+/// ```
+#[derive(Debug, Clone)]
 pub struct Column {
-    label: &'static str,
+    label: SharedString,
     // Empty for a column that does not sort.
     key: &'static str,
     // None for the first column, whose text stands at the left.
@@ -81,7 +101,7 @@ impl Column {
     /// The first column, with text at the left, which takes the room that is left.
     pub const fn first(label: &'static str, key: &'static str) -> Self {
         Self {
-            label,
+            label: SharedString::new_static(label),
             key,
             width: None,
             wide_only: false,
@@ -91,11 +111,17 @@ impl Column {
     /// A column of a fixed width, with its values at the right.
     pub const fn new(label: &'static str, key: &'static str, width: Pixels) -> Self {
         Self {
-            label,
+            label: SharedString::new_static(label),
             key,
             width: Some(width),
             wide_only: false,
         }
+    }
+
+    /// Another heading, for one that is known only when the app runs, such as a translated one.
+    pub fn label(mut self, text: impl Into<SharedString>) -> Self {
+        self.label = text.into();
+        self
     }
 
     /// Left out of a narrow table.
@@ -113,7 +139,8 @@ impl Column {
     }
 }
 
-/// A row: its frame with an id and what a click does, and a cell for every column, also those a narrow table leaves out.
+/// A row: its frame with an id and what a click does, and a cell for every column, also those a narrow table leaves
+/// out.
 pub struct Row {
     /// The row, such as a `div` with an id and `on_click`; the table adds the cells and the height.
     pub frame: Stateful<Div>,
@@ -121,7 +148,24 @@ pub struct Row {
     pub cells: Vec<AnyElement>,
 }
 
+impl fmt::Debug for Row {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Row")
+            .field("cells", &self.cells.len())
+            .finish_non_exhaustive()
+    }
+}
+
 /// A number at the right of its column, with a muted one under it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::table;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// table::number("4,200", c.fg_strong, Some("+1.5%".into()), c)
+/// # }
+/// ```
 pub fn number(text: impl Into<SharedString>, color: Hsla, under: Option<String>, c: &Colors) -> AnyElement {
     div()
         .flex()
@@ -133,7 +177,7 @@ pub fn number(text: impl Into<SharedString>, color: Hsla, under: Option<String>,
         .into_any_element()
 }
 
-type Pick = Rc<dyn Fn(Sort, &mut Window, &mut App)>;
+type Pick = Rc<dyn Fn(&Sort, &mut Window, &mut App)>;
 type Draw = Box<dyn Fn(usize, &mut Window, &mut App) -> Row>;
 type Menu = Box<dyn Fn(usize) -> Option<(String, Vec<Entry>)>>;
 
@@ -141,7 +185,7 @@ type Menu = Box<dyn Fn(usize) -> Option<(String, Vec<Entry>)>>;
 #[derive(IntoElement)]
 pub struct Table {
     id: ElementId,
-    columns: &'static [Column],
+    columns: Rc<[Column]>,
     sort: Sort,
     pick: Pick,
     n: usize,
@@ -150,19 +194,62 @@ pub struct Table {
     foot: Option<AnyElement>,
 }
 
+impl fmt::Debug for Table {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Table")
+            .field("id", &self.id)
+            .field("columns", &self.columns)
+            .field("sort", &self.sort)
+            .field("rows", &self.n)
+            .finish_non_exhaustive()
+    }
+}
+
 /// `n` rows that are in the order of `sort` already; `pick` keeps the new order after a click on a heading. `draw` runs
 /// for the rows in view only: both get at the page through `cx.processor`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::table::{self, Column, Row, Sort};
+/// # fn example(sort: Sort, c: &Colors) -> impl IntoElement {
+/// const COLUMNS: &[Column] = &[
+///     Column::first("Trip", "name"),
+///     Column::new("Price", "price", px(110.)),
+/// ];
+/// let c = *c;
+/// let mut trips = [("Oslo", 4200.), ("Bergen", 7950.)];
+/// trips.sort_by(|a, b| match sort.by {
+///     "name" => sort.words(a.0, b.0),
+///     _ => sort.numbers(Some(a.1), Some(b.1)),
+/// });
+/// table::table(
+///     "trips",
+///     COLUMNS,
+///     sort,
+///     |sort, _, _| println!("sort by {}", sort.by),
+///     trips.len(),
+///     move |i, _, _| Row {
+///         frame: kit::row(i, &c),
+///         cells: vec![
+///             kit::cut(trips[i].0).into_any_element(),
+///             table::number(trips[i].1.to_string(), c.fg, None, &c),
+///         ],
+///     },
+/// )
+/// # }
+/// ```
 pub fn table(
     id: impl Into<ElementId>,
-    columns: &'static [Column],
+    columns: impl Into<Rc<[Column]>>,
     sort: Sort,
-    pick: impl Fn(Sort, &mut Window, &mut App) + 'static,
+    pick: impl Fn(&Sort, &mut Window, &mut App) + 'static,
     n: usize,
     draw: impl Fn(usize, &mut Window, &mut App) -> Row + 'static,
 ) -> Table {
     Table {
         id: id.into(),
-        columns,
+        columns: columns.into(),
         sort,
         pick: Rc::new(pick),
         n,
@@ -187,9 +274,9 @@ impl Table {
 }
 
 fn heading(col: &Column, sort: Sort, pick: &Pick, c: &Colors) -> Div {
-    let text = div().id(col.label).flex().items_center().gap(tokens::SPACE_2);
+    let text = div().id(col.label.clone()).flex().items_center().gap(tokens::SPACE_2);
     if col.key.is_empty() {
-        return col.cell().child(text.child(col.label));
+        return col.cell().child(text.child(col.label.clone()));
     }
     let arrow = (sort.by == col.key).then(|| {
         let name = if sort.up { "arrow-up" } else { "arrow-down" };
@@ -204,14 +291,14 @@ fn heading(col: &Column, sort: Sort, pick: &Pick, c: &Colors) -> Div {
     let (next, pick, strong) = (sort.click(col), pick.clone(), c.fg_strong);
     col.cell().child(
         text.role(Role::Button)
-            .aria_label(col.label)
+            .aria_label(col.label.clone())
             .py(tokens::SPACE_4)
             .cursor_pointer()
             .hover(move |d| d.text_color(strong))
             .when(sort.by == col.key, |d| d.text_color(strong))
-            .on_click(move |_, window, cx| pick(next, window, cx))
+            .on_click(move |_, window, cx| pick(&next, window, cx))
             .children(before)
-            .child(col.label)
+            .child(col.label.clone())
             .children(after),
     )
 }
@@ -222,7 +309,8 @@ impl RenderOnce for Table {
         let wide = window.use_keyed_state(self.id.clone(), cx, |_, _| true);
         let is_wide = *wide.read(cx);
         let (columns, draw, menu, n) = (self.columns, self.draw, self.menu, self.n);
-        let head = columns
+        let shown = columns.clone();
+        let head = shown
             .iter()
             .filter(|col| is_wide || !col.wide_only)
             .map(|col| heading(col, self.sort, &self.pick, &c));

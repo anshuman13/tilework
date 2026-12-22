@@ -1,5 +1,5 @@
-//! The two-finger swipe that goes back (fingers to the right) or forward. The root view of the app feeds it every scroll
-//! event before the page sees it; what can scroll sideways under the pointer says so and keeps the gesture.
+//! The two-finger swipe that goes back (fingers to the right) or forward. The root view of the app feeds it every
+//! scroll event before the page sees it; what can scroll sideways under the pointer says so and keeps the gesture.
 
 use std::time::Instant;
 
@@ -12,7 +12,29 @@ const TELL: Pixels = px(12.);
 const ACT: Pixels = px(80.);
 
 /// The gesture under way, a global of the app: `cx.default_global::<Swipe>()`.
-#[derive(Default)]
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::swipe::Swipe;
+/// # fn example() -> impl IntoElement {
+/// let listen = canvas(
+///     |_, _, _| (),
+///     |_, (), window, _| {
+///         window.on_mouse_event(|event: &ScrollEvent, phase, _, cx| {
+///             let swipe = cx.default_global::<Swipe>();
+///             if phase == DispatchPhase::Capture {
+///                 swipe.feed(event.delta, event.touch_phase);
+///             } else if let Some(back) = swipe.finish() {
+///                 println!("{}", if back { "back" } else { "forward" });
+///             }
+///         });
+///     },
+/// );
+/// div().size_full().child(listen.absolute().inset_0())
+/// # }
+/// ```
+#[derive(Debug, Default)]
 pub struct Swipe {
     // Fingers are on the trackpad: what comes after they lift is momentum.
     live: bool,

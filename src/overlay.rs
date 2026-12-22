@@ -19,15 +19,26 @@ const CONTEXT: &str = "Modal";
 // Under a question and under what opens from a field in it, which gpui-kit draws at 100.
 const LAYER: usize = 1;
 
-type Close = Rc<dyn Fn(&mut Window, &mut App)>;
+type Close = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 pub(crate) fn init(cx: &mut App) {
     cx.bind_keys([KeyBinding::new("escape", Dismiss, Some(CONTEXT))]);
 }
 
-/// Content over the whole window, in the middle or as a panel at the `side`. Tab stays in it, and Escape, its close button
-/// or a click beside it closes it. Draw it for as long as it is open; the focus goes back when it is gone. A question with
-/// two answers is `kit::dialog`.
+/// Content over the whole window, in the middle or as a panel at the `side`. Tab stays in it, and Escape, its close
+/// button or a click beside it closes it. Draw it for as long as it is open; the focus goes back when it is gone. A
+/// question with two answers is [`kit::dialog`](crate::kit::dialog).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Modal::new("trip", "New trip", |_, _, _| println!("closed"))
+///     .text("You can change all of it later.")
+///     .child("The form")
+///     .button(Button::new("make", "Make it").primary())
+/// # }
+/// ```
 #[derive(IntoElement)]
 #[must_use]
 pub struct Modal {
@@ -53,11 +64,12 @@ impl fmt::Debug for Modal {
 }
 
 impl Modal {
-    /// A dialog with this title. `close` runs when the user closes it: stop drawing it then.
+    /// A dialog with this title. `close` runs when the user closes it: stop drawing it then. Escape and a click beside
+    /// it come as an empty `ClickEvent`.
     pub fn new(
         id: impl Into<SharedString>,
         title: impl Into<SharedString>,
-        close: impl Fn(&mut Window, &mut App) + 'static,
+        close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self {
         Self {
             id: id.into(),
@@ -152,7 +164,7 @@ impl RenderOnce for Modal {
             )
             .child(IconButton::new("close", hooks().strings.close, "close").on_click({
                 let close = close.clone();
-                move |_, window, cx| close(window, cx)
+                move |event, window, cx| close(event, window, cx)
             }));
         let body = div()
             .id("body")
@@ -202,11 +214,13 @@ impl RenderOnce for Modal {
             .aria_label(self.title)
             .when_some(self.text, |d, t| d.aria_description(t))
             .key_context(CONTEXT)
-            .on_action(move |_: &Dismiss, window, cx| close(window, cx))
+            .on_action(move |_: &Dismiss, window, cx| close(&ClickEvent::default(), window, cx))
             .occlude()
             // The card stops its own clicks, and so does what opens from a field in it.
             .when_some(beside, |d, close| {
-                d.on_mouse_down(MouseButton::Left, move |_, window, cx| close(window, cx))
+                d.on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                    close(&ClickEvent::default(), window, cx)
+                })
             })
             .flex()
             .map(|d| {
@@ -229,8 +243,16 @@ impl RenderOnce for Modal {
     }
 }
 
-/// Content that opens at a button and stays until a click beside it or Escape. What it returns is gpui-kit's builder, for
-/// its `anchor`, `open` and `on_open_change`.
+/// Content that opens at a button and stays until a click beside it or Escape. What it returns is gpui-kit's builder,
+/// for its `anchor`, `open` and `on_open_change`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// popover("filters", Button::new("open", "Filters"), |_, _| "What to show")
+/// # }
+/// ```
 pub fn popover<E: IntoElement + 'static>(
     id: impl Into<ElementId>,
     trigger: impl Selectable + IntoElement + 'static,
@@ -244,8 +266,16 @@ pub fn popover<E: IntoElement + 'static>(
         .content(move |_, window, cx| content(window, cx))
 }
 
-/// More about something while the pointer rests on it. Say nothing here that is not said elsewhere: the keyboard does not
-/// reach it.
+/// More about something while the pointer rests on it. Say nothing here that is not said elsewhere: the keyboard does
+/// not reach it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// hover_card("who", Avatar::new("Ada Example"), |_, _| "Wrote three notes")
+/// # }
+/// ```
 pub fn hover_card<E: IntoElement + 'static>(
     id: impl Into<ElementId>,
     trigger: impl IntoElement + 'static,

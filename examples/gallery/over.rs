@@ -15,7 +15,7 @@ pub fn banner(_: &mut Gallery, _: &mut Window, cx: &mut Cx) -> AnyElement {
             Banner::new("warn", Tone::Warn, "The trip has no hotel")
                 .text("Add one before Friday.")
                 .button(Button::new("add-hotel", "Add").on_click(press("Add", cx)))
-                .on_close(|_, _| {}),
+                .on_close(|_, _, _| {}),
         )
         .child(Banner::new("err", Tone::Err, "Could not sync"))
         .child(Banner::new("info", Tone::Info, "A new version is here"))
@@ -106,18 +106,13 @@ fn done(cx: &Cx) -> impl Fn(&ClickEvent, &mut Window, &mut App) + 'static + use<
     click(cx, |g| g.asked = None)
 }
 
-fn close(cx: &Cx) -> impl Fn(&mut Window, &mut App) + 'static + use<> {
-    let close = change(cx, |g| g.asked = None);
-    move |_, cx| close(cx)
-}
-
 pub fn modal(g: &mut Gallery, _: &mut Window, cx: &mut Cx) -> AnyElement {
     let buttons = line()
         .child(spot("ask-modal", ask("ask-modal", "New trip", "modal", cx)))
         .child(spot("ask-side", ask("ask-side", "Filters", "side", cx)));
     let modal = match g.asked {
         Some("modal") => Some(
-            Modal::new("modal", "New trip", close(cx))
+            Modal::new("modal", "New trip", done(cx))
                 .text("You can change all of it later.")
                 .child(Field::text("Name", &g.inputs.name))
                 .child(Field::select("City", &g.inputs.city))
@@ -125,7 +120,7 @@ pub fn modal(g: &mut Gallery, _: &mut Window, cx: &mut Cx) -> AnyElement {
                 .button(Button::new("yes", "Make it").primary().on_click(done(cx))),
         ),
         Some("side") => Some(
-            Modal::new("side", "Filters", close(cx))
+            Modal::new("side", "Filters", done(cx))
                 .side()
                 .child(Switch::new("only-mine", "Only mine", true))
                 .child(Field::select("City", &g.inputs.city))

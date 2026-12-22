@@ -1,0 +1,11 @@
+//! What most views need: `use tilework_gpui::prelude::*;` beside `use gpui_kit::*;`.
+//!
+//! It has the components, the theme, the modules `kit` and [`tokens`], the trait for tooltips and gpui's own prelude.
+
+pub use gpui_kit::prelude::*;
+
+pub use crate::kit::{self, Tip};
+pub use crate::{
+    Accordion, Avatar, Badge, Banner, Breadcrumbs, Button, Checkbox, Choice, Choices, Colors, Divider, Field,
+    IconButton, Link, Modal, Pagination, Progress, Skeleton, Spinner, Switch, Tag, Theme, Toast, Toasts, Tone, tokens,
+};

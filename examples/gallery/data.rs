@@ -141,7 +141,8 @@ pub fn table(g: &mut Gallery, _: &mut Window, cx: &mut Cx) -> AnyElement {
         }
     };
     let me = cx.entity().downgrade();
-    let pick = move |sort: Sort, _: &mut Window, cx: &mut App| {
+    let pick = move |sort: &Sort, _: &mut Window, cx: &mut App| {
+        let sort = *sort;
         let _ = me.update(cx, |g, cx| {
             g.sort = sort;
             cx.notify();

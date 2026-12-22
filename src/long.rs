@@ -1,6 +1,7 @@
 // A page as one list of unlike rows (heads, fields, card rows) that builds only the rows in view, for the pages whose
 // rows grow with use. Rows are told apart by their keys, so the scroll position holds when others come or go.
 use std::cell::{Cell, RefCell};
+use std::fmt;
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -11,9 +12,19 @@ use crate::colours::Colors;
 use crate::{kit, tokens};
 
 /// Where a page is scrolled to: its offset, or for a long list the row at the top and how far into it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(scroll: &ScrollHandle) {
+/// let top = in_view::Top::of(scroll);
+/// // When the page is shown again:
+/// top.put(scroll);
+/// # }
+/// ```
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Top {
-    /// The row at the top of a `LongList`, 0 for a plain scroll.
+    /// The row at the top of a [`LongList`](crate::in_view::LongList), 0 for a plain scroll.
     pub row: usize,
     /// The sideways offset of a plain scroll.
     pub x: Pixels,
@@ -45,6 +56,17 @@ const EDGE: Pixels = px(8.);
 const ABOVE_PART: Pixels = px(80.);
 
 /// A long page of rows of any height. Keep one in the state of the page, call `set` on each frame, then draw `view`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(list: &in_view::LongList) -> impl IntoElement {
+/// let names = ["Oslo", "Bergen", "Trondheim"];
+/// let rows = names.map(|name| (name.to_owned(), None));
+/// list.set(rows.into(), None);
+/// list.view(move |i, _, _| in_view::in_column(names[i], px(0.)).into_any_element())
+/// # }
+/// ```
 pub struct LongList {
     state: ListState,
     keys: RefCell<Vec<String>>,
@@ -63,6 +85,14 @@ impl Default for LongList {
             part_due: Rc::default(),
             want: Cell::default(),
         }
+    }
+}
+
+impl fmt::Debug for LongList {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("LongList")
+            .field("rows", &self.keys.borrow().len())
+            .finish_non_exhaustive()
     }
 }
 
@@ -225,6 +255,14 @@ impl LongList {
 
 /// A row in the page's centred column, `above` below the one before it. The outer block takes the list's width, which a
 /// flex row does not.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// in_view::in_column("A row", tokens::SPACE_8)
+/// # }
+/// ```
 pub fn in_column(row: impl IntoElement, above: Pixels) -> Div {
     div().child(
         div()
@@ -237,8 +275,17 @@ pub fn in_column(row: impl IntoElement, above: Pixels) -> Div {
     )
 }
 
-/// One row of a `kit::list` card, drawn on its own: the sides, the top or bottom edge of the first and last
-/// row, and a separator from `inset` over the others.
+/// One row of a [`kit::list`](crate::kit::list) card, drawn on its own: the sides, the top or bottom edge of the first
+/// and last row, and a separator from `inset` over the others.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// let row = kit::row("oslo", c).child("Oslo").into_any_element();
+/// in_view::card_row(row, true, false, Some(kit::ROW_PAD), c)
+/// # }
+/// ```
 pub fn card_row(mut row: AnyElement, first: bool, last: bool, inset: Option<Pixels>, c: &Colors) -> Div {
     kit::round_row(&mut row, first, last);
     let mut part = div()

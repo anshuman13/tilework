@@ -9,6 +9,14 @@ use crate::hooks::hooks;
 use crate::tokens;
 
 /// A rounded field around an input, as the search boxes use.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::field(c).child("An input")
+/// # }
+/// ```
 pub fn field(c: &Colors) -> Div {
     div()
         .flex()
@@ -22,6 +30,15 @@ pub fn field(c: &Colors) -> Div {
 }
 
 /// A page's search field. Its filter button, if any, stands at the right of it in a flex row.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use gpui_kit::component::input::InputState;
+/// # fn example(words: &Entity<InputState>, c: &Colors) -> impl IntoElement {
+/// kit::search(words, c)
+/// # }
+/// ```
 pub fn search(input: &Entity<InputState>, c: &Colors) -> Div {
     field(c)
         .w_full()

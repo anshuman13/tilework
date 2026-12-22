@@ -19,6 +19,16 @@ type Go = Rc<dyn Fn(&mut Window, &mut App)>;
 type Pick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
 /// The way to this page, such as "Trips / Oslo / Hotel". Each step but the last goes back to its page.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Breadcrumbs::new("path")
+///     .step("Trips", |_, _| println!("to the trips"))
+///     .here("Oslo")
+/// # }
+/// ```
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct Breadcrumbs {
@@ -105,6 +115,14 @@ impl RenderOnce for Breadcrumbs {
 }
 
 /// The pages of a long list: the first, the last, and those around the one that shows.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(at: usize) -> impl IntoElement {
+/// Pagination::new("pages", at, 12).on_pick(|page, _, _| println!("page {page}"))
+/// # }
+/// ```
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct Pagination {
@@ -259,6 +277,16 @@ struct Part {
 }
 
 /// Titles that open what is under them, in a card. It keeps by itself which are open.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Accordion::new("help")
+///     .open_part("What is a notebook?", "A place for notes that belong together.")
+///     .part("Can I share one?", "Not yet.")
+/// # }
+/// ```
 #[derive(IntoElement)]
 #[must_use]
 pub struct Accordion {
@@ -389,6 +417,15 @@ impl RenderOnce for Accordion {
 
 /// A tree of rows with an icon each. The state is gpui-kit's: ↑ and ↓ move in it, ← and → close and open, and it tells
 /// the app what is chosen. `icon_of` gives the codicon of an item, with whether it is open. Give it a height.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use gpui_kit::component::tree::TreeState;
+/// # fn example(files: &Entity<TreeState>) -> impl IntoElement {
+/// nav::tree(files, |_, open| if open { "folder-opened" } else { "folder" }).h(px(240.))
+/// # }
+/// ```
 pub fn tree(state: &Entity<TreeState>, icon_of: impl Fn(&TreeItem, bool) -> &'static str + 'static) -> Tree {
     Tree::new(state, move |i, entry, _, _, cx| {
         let c = Theme::of(cx).c;
@@ -421,6 +458,14 @@ pub fn tree(state: &Entity<TreeState>, icon_of: impl Fn(&TreeItem, bool) -> &'st
 }
 
 /// The button under a list that gets its next rows, with a ring while it does.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(loading: bool) -> impl IntoElement {
+/// nav::load_more("more", "Load more", loading, |_, _, _| println!("next rows"))
+/// # }
+/// ```
 pub fn load_more(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,

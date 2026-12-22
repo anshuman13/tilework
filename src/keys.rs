@@ -1,6 +1,6 @@
-//! The arrow keys over the rows of a page that keeps no cursor of its own. A page calls `over` on its root and
-//! `kit::stop` on each row that opens something: ↑ and ↓ move the focus between the rows on screen, Enter clicks the
-//! focused one, and it scrolls into view.
+//! The arrow keys over the rows of a page that keeps no cursor of its own. A page calls [`over`] on its root and
+//! [`kit::stop`](crate::kit::stop) on each row that opens something: ↑ and ↓ move the focus between the rows on screen,
+//! Enter clicks the focused one, and it scrolls into view.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -23,7 +23,7 @@ actions!(
     ]
 );
 
-/// The key context of a page with rows, for an app that binds other keys to `NextRow` and `PrevRow`.
+/// The key context of a page with rows, for an app that binds other keys to [`NextRow`] and [`PrevRow`].
 pub const CONTEXT: &str = "Rows";
 // The rows come after the page's controls in the order of Tab, and tell themselves from them by it.
 const ORDER: isize = 1;
@@ -86,7 +86,17 @@ fn step(down: bool, scroll: Option<&ScrollHandle>, window: &mut Window, cx: &mut
 }
 
 /// The page's root: its key context and the arrows. `scroll` is what its rows scroll in; without one they are in a
-/// `LongList`.
+/// [`LongList`](crate::in_view::LongList).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(scroll: &ScrollHandle, c: &Colors, cx: &App) -> impl IntoElement {
+/// let row = |id, name| kit::stop(kit::row(id, c).child(name), c, cx).on_click(|_, _, _| println!("opened"));
+/// let page = kit::page("page", kit::column().child(row("oslo", "Oslo")).child(row("bergen", "Bergen")));
+/// keys::over(page.track_scroll(scroll), "Trips", Some(scroll))
+/// # }
+/// ```
 pub fn over<E: InteractiveElement>(page: E, context: &'static str, scroll: Option<&ScrollHandle>) -> E {
     let mut keys = KeyContext::default();
     keys.add(context);
@@ -98,6 +108,15 @@ pub fn over<E: InteractiveElement>(page: E, context: &'static str, scroll: Optio
 }
 
 /// Puts the focus in a page's search field, when the page shows it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use gpui_kit::component::input::InputState;
+/// # fn example(words: &Entity<InputState>, window: &mut Window, cx: &mut App) -> bool {
+/// keys::find(words, window, cx)
+/// # }
+/// ```
 pub fn find(input: &Entity<InputState>, window: &mut Window, cx: &mut App) -> bool {
     let shown = input.focus_handle(cx).is_rendered(window);
     if shown {
@@ -107,6 +126,14 @@ pub fn find(input: &Entity<InputState>, window: &mut Window, cx: &mut App) -> bo
 }
 
 /// Makes `row` one the arrows stop at. Also as `kit::stop`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors, cx: &App) -> impl IntoElement {
+/// kit::stop(kit::row("oslo", c).child("Oslo"), c, cx).on_click(|_, _, _| println!("opened"))
+/// # }
+/// ```
 pub fn stop(mut row: Stateful<Div>, c: &Colors, cx: &App) -> Stateful<Div> {
     let Some(id) = row.interactivity().element_id.clone() else {
         return row;

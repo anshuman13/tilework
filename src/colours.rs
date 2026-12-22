@@ -4,84 +4,161 @@ use gpui_kit::{Hsla, rgb, rgba};
 
 use crate::contrast::Pair;
 
-/// Every colour of a theme. Start from `dark()` or `light()` and replace the ones your app wants different.
-#[derive(Clone, Copy, Debug)]
+/// Every colour of a theme. Start from `dark()` or `light()` and replace the ones your app wants different:
+/// `Colors { accent: x, ..dark() }`. Colours are added in minor versions, so do not name every one.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Colors {
+    /// The window and the page.
     pub surf_bg: Hsla,
+    /// The list at the side of a window.
     pub surf_sidebar: Hsla,
+    /// The bars around the page, such as a title bar.
     pub surf_chrome: Hsla,
+    /// A panel beside the page.
     pub surf_panel: Hsla,
+    /// Menus, dialogs and tooltips.
     pub surf_overlay: Hsla,
+    /// A card.
     pub card: Hsla,
+    /// A row of a card under the pointer.
     pub card_hover: Hsla,
+    /// A text field.
     pub field: Hsla,
+    /// A row of a list under the pointer.
     pub list_hover: Hsla,
+    /// The chosen row of a list.
     pub list_selected: Hsla,
+    /// The chosen row while the list has the focus.
     pub list_focus_selected: Hsla,
+    /// Lines between rows and parts.
     pub border: Hsla,
+    /// The edge of a card.
     pub border_card: Hsla,
+    /// The edge of a dialog or menu.
     pub border_strong: Hsla,
+    /// A switch that is off.
     pub control: Hsla,
+    /// The handle of a scroll bar.
     pub scroll_thumb: Hsla,
+    /// Behind selected text.
     pub selection: Hsla,
+    /// Text.
     pub fg: Hsla,
+    /// Titles and what stands out.
     pub fg_strong: Hsla,
+    /// Secondary text and quiet icons.
     pub fg_muted: Hsla,
+    /// Links and what is on.
     pub accent: Hsla,
+    /// The ring around what has the focus.
     pub focus: Hsla,
+    /// The filled button of the main action.
     pub primary: Hsla,
+    /// Text on `primary`.
     pub on_primary: Hsla,
+    /// A soft fill with the accent in it.
     pub accent_soft: Hsla,
+    /// It worked, or is done.
     pub ok: Hsla,
+    /// It was changed.
     pub modified: Hsla,
+    /// It needs a look, or waits.
     pub warn: Hsla,
+    /// It failed, or deletes something.
     pub err: Hsla,
+    /// Violet, to tell kinds apart.
     pub hue_violet: Hsla,
+    /// Amber, to tell kinds apart.
     pub hue_amber: Hsla,
+    /// Teal, to tell kinds apart.
     pub hue_teal: Hsla,
+    /// Blue, to tell kinds apart.
     pub hue_blue: Hsla,
+    /// Magenta, to tell kinds apart.
     pub hue_magenta: Hsla,
+    /// Green, to tell kinds apart.
     pub hue_green: Hsla,
+    /// Sky, to tell kinds apart.
     pub hue_sky: Hsla,
+    /// Orange, to tell kinds apart.
     pub hue_orange: Hsla,
+    /// Keywords in code.
     pub syn_keyword: Hsla,
+    /// Strings in code.
     pub syn_string: Hsla,
+    /// Numbers in code.
     pub syn_number: Hsla,
+    /// Types in code.
     pub syn_type: Hsla,
+    /// Properties in code.
     pub syn_property: Hsla,
+    /// Definitions and labels in code.
     pub syn_definition: Hsla,
+    /// Terminal black.
     pub ansi0: Hsla,
+    /// Terminal red.
     pub ansi1: Hsla,
+    /// Terminal green.
     pub ansi2: Hsla,
+    /// Terminal yellow.
     pub ansi3: Hsla,
+    /// Terminal blue.
     pub ansi4: Hsla,
+    /// Terminal magenta.
     pub ansi5: Hsla,
+    /// Terminal cyan.
     pub ansi6: Hsla,
+    /// Terminal white.
     pub ansi7: Hsla,
+    /// Terminal bright black.
     pub ansi8: Hsla,
+    /// Terminal bright red.
     pub ansi9: Hsla,
+    /// Terminal bright green.
     pub ansi10: Hsla,
+    /// Terminal bright yellow.
     pub ansi11: Hsla,
+    /// Terminal bright blue.
     pub ansi12: Hsla,
+    /// Terminal bright magenta.
     pub ansi13: Hsla,
+    /// Terminal bright cyan.
     pub ansi14: Hsla,
+    /// Terminal bright white.
     pub ansi15: Hsla,
+    /// A value that went up.
     pub gain: Hsla,
+    /// A value that went down.
     pub loss: Hsla,
+    /// The lines behind a chart.
     pub chart_grid: Hsla,
+    /// The first line of a chart.
     pub chart1: Hsla,
+    /// The second line of a chart.
     pub chart2: Hsla,
+    /// The third line of a chart.
     pub chart3: Hsla,
+    /// The fourth line of a chart.
     pub chart4: Hsla,
+    /// The fifth line of a chart.
     pub chart5: Hsla,
+    /// The sixth line of a chart.
     pub chart6: Hsla,
+    /// A large loss in a heat map.
     pub heat_loss3: Hsla,
+    /// A middling loss in a heat map.
     pub heat_loss2: Hsla,
+    /// A small loss in a heat map.
     pub heat_loss1: Hsla,
+    /// No change in a heat map.
     pub heat0: Hsla,
+    /// A small gain in a heat map.
     pub heat_gain1: Hsla,
+    /// A middling gain in a heat map.
     pub heat_gain2: Hsla,
+    /// A large gain in a heat map.
     pub heat_gain3: Hsla,
+    /// Text on the heat colours.
     pub heat_text: Hsla,
 }
 

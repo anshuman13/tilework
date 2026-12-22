@@ -20,6 +20,14 @@ pub const LEAD_INSET: Pixels = px(44.);
 pub const FOLD: usize = 7;
 
 /// A bordered box for rows or other content.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::card(c).p(tokens::SPACE_12).child("Anything")
+/// # }
+/// ```
 pub fn card(c: &Colors) -> Div {
     div()
         .flex()
@@ -32,7 +40,16 @@ pub fn card(c: &Colors) -> Div {
 }
 
 /// Rounds a card's first and last row to the inside of its border: a card clips to a rectangle, so a filled row would
-// show square corners.
+/// show square corners.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// // The only row of its card.
+/// kit::card(c).child(kit::round_ends(div().p(tokens::SPACE_8).bg(c.list_selected).child("Oslo"), true, true))
+/// # }
+/// ```
 pub fn round_ends<E: Styled>(mut el: E, first: bool, last: bool) -> E {
     let r = tokens::R_CARD - px(1.);
     if first {
@@ -52,7 +69,16 @@ pub(crate) fn round_row(row: &mut AnyElement, first: bool, last: bool) {
 }
 
 /// A card of rows with hairline separators starting at `inset`. A row that fills only a part of itself rounds that part
-/// with `round_ends`.
+/// with [`round_ends`](crate::kit::round_ends).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// let rows = ["Oslo", "Bergen"].map(|name| kit::row(name, c).child(name).into_any_element());
+/// kit::list(rows.into(), kit::ROW_PAD, c)
+/// # }
+/// ```
 pub fn list(rows: Vec<AnyElement>, inset: Pixels, c: &Colors) -> Div {
     let mut card = card(c);
     let last = rows.len().saturating_sub(1);
@@ -67,11 +93,27 @@ pub fn list(rows: Vec<AnyElement>, inset: Pixels, c: &Colors) -> Div {
 }
 
 /// A row of a `list` that opens something: add its `on_click`, and an `aria_label` for screen readers.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::row("oslo", c).aria_label("Oslo").child("Oslo").on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn row(id: impl Into<ElementId>, c: &Colors) -> Stateful<Div> {
     still_row(id).cursor_pointer().hover(|d| d.bg(c.card_hover))
 }
 
 /// A row that is not clickable itself, for rows with only a button in them.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::still_row("invite").child("Ada Example").child(kit::button("accept", "Accept", c))
+/// # }
+/// ```
 pub fn still_row(id: impl Into<ElementId>) -> Stateful<Div> {
     div()
         .id(id)
@@ -86,6 +128,14 @@ pub fn still_row(id: impl Into<ElementId>) -> Stateful<Div> {
 }
 
 /// A muted line at the end of a card that shows more rows.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::more_row("older", "Older notes", c).on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn more_row(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
     let label = label.into();
     div()
@@ -106,12 +156,28 @@ pub fn more_row(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Co
         .child(icon("chevron-down", px(12.), c.fg_muted))
 }
 
-/// The line under the first rows of a group, `FOLD` of them unless its page says otherwise.
+/// The line under the first rows of a group, [`FOLD`](crate::kit::FOLD) of them unless its page says otherwise.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::show_all("all", 40, c).on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn show_all(id: impl Into<ElementId>, n: usize, c: &Colors) -> Stateful<Div> {
     more_row(id, (hooks().strings.show_all)(n), c)
 }
 
 /// A muted line under a card that goes to where the rest of its rows are.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::more_link("archive", "To the archive", c).on_click(|_, _, _| println!("pressed"))
+/// # }
+/// ```
 pub fn more_link(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
     let strong = c.fg_strong;
     let label = label.into();

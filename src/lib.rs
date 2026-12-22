@@ -1,12 +1,86 @@
-//! Calm, dense desktop components for GPUI.
+//! Calm, dense desktop components for GPUI: buttons, forms, lists, tables, menus, dialogs and charts, in light and
+//! dark.
+//!
+//! ```no_run
+//! use gpui_kit::*;
+//! use tilework_gpui::prelude::*;
+//!
+//! struct Hello {
+//!     greeted: bool,
+//! }
+//!
+//! impl Render for Hello {
+//!     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+//!         let c = Theme::of(cx).c;
+//!         let greet = cx.listener(|hello, _, _, cx| {
+//!             hello.greeted = true;
+//!             cx.notify();
+//!         });
+//!         let column = kit::column()
+//!             .child(kit::title_bar("Hello", None, &c))
+//!             .child(Button::new("greet", "Say hello").primary().on_click(greet))
+//!             .children(self.greeted.then(|| kit::empty("Hello to you", &c)));
+//!         kit::root(&c).child(kit::page("page", column))
+//!     }
+//! }
+//!
+//! fn main() {
+//!     gpui_kit::application().with_assets(tilework_gpui::Assets).run(|cx| {
+//!         gpui_kit::init(cx);
+//!         tilework_gpui::init(cx);
+//!         open_window(WindowOptions::default(), cx, |window, cx| {
+//!             Theme::follow_system(window, cx);
+//!             cx.new(|_| Hello { greeted: false })
+//!         })
+//!         .detach_and_log_err(cx);
+//!     });
+//! }
+//! ```
+//!
+//! # Where things are
+//!
+//! - The crate root has the components with a state or a role of their own, such as [`Button`], [`Field`], [`Choices`],
+//!   [`Modal`] and [`Toasts`]. They are made with `new` and changed with methods, and read the theme by themselves.
+//! - [`kit`] has the parts of a page: columns, cards, rows and states. Each is a function that takes the [`Colors`] and
+//!   returns a gpui element, to which you add children, styles and `on_click`.
+//! - [`menu`], [`nav`], [`table`] and [`chart`] have what their names say. [`in_view`] and [`keys`] are for long
+//!   lists and the arrow keys.
+//! - [`Theme`], [`Palettes`] and [`tokens`] have the colours and sizes. [`Hooks`] and [`Strings`] hold what an app
+//!   answers itself: how a number is written, or the words in another language.
+//!
+//! # Your own colours
+//!
+//! ```
+//! use tilework_gpui::{Palettes, Theme, gpui_kit::{App, rgb}};
+//!
+//! fn blue(cx: &mut App) {
+//!     Theme::set(Palettes::accents(rgb(0x8ec5ff).into(), rgb(0x1447e6).into()), cx);
+//! }
+//! ```
+//!
+//! [`contrast::check`] tells which pairs of your colours are hard to read.
+//!
+//! # Features
+//!
+//! All are on by default.
+//!
+//! - `charts`: the module [`chart`].
+//! - `fonts`: Inter, built into the app and loaded by [`init`]. It adds 3 MB.
+//! - `file-icons`: the module [`file_icon`].
+
+#![forbid(unsafe_code)]
+#![deny(missing_docs, missing_debug_implementations)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
 
 mod button;
+#[cfg(feature = "charts")]
 pub mod chart;
 mod choice;
 mod colours;
 pub mod contrast;
 pub mod dialog;
 mod field;
+#[cfg(feature = "file-icons")]
 pub mod file_icon;
 mod fonts;
 mod highlight;
@@ -20,6 +94,7 @@ mod mark;
 pub mod menu;
 pub mod nav;
 mod overlay;
+pub mod prelude;
 mod reveal;
 mod strings;
 pub mod swipe;
@@ -45,19 +120,25 @@ pub use theme::{Mode, Palettes, Theme};
 pub use toast::{Banner, Toast, Toasts};
 pub use tone::Tone;
 
-/// Call once at the start of the app, after `gpui_kit::init`: it loads the fonts, binds the keys of dialogs, rows and charts, and
-/// sets the colours of the system's mode.
+/// Call once at the start of the app, after `gpui_kit::init`: it loads the fonts, binds the keys of dialogs, rows and
+/// charts, and sets the colours of the system's mode.
 pub fn init(cx: &mut gpui_kit::App) {
     init_with(Hooks::default(), cx);
 }
 
-/// `init` for an app that answers some of the hooks itself.
+/// [`init`] for an app that answers some of the hooks itself. See [`Hooks`].
 pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     hooks::set(hooks);
     fonts::load(cx);
     dialog::init(cx);
     overlay::init(cx);
     keys::init(cx);
+    #[cfg(feature = "charts")]
     chart::init(cx);
     Theme::follow(Mode::System, cx.window_appearance(), cx);
 }
+
+// The README's example compiles.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;

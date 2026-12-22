@@ -6,25 +6,64 @@ use crate::hooks::hooks;
 use crate::tokens;
 
 /// The colours in use. Read them with `Theme::of(cx).c` while drawing.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(cx: &App) -> impl IntoElement {
+/// let c = Theme::of(cx).c;
+/// div().bg(c.surf_bg).text_color(c.fg).child("In the colours of the theme")
+/// # }
+/// ```
+#[derive(Clone, Debug)]
+#[non_exhaustive]
 pub struct Theme {
+    /// Whether they are the dark ones.
     pub dark: bool,
+    /// The colours.
     pub c: Colors,
     palettes: Palettes,
 }
 
 /// What the user chose: light, dark, or what the system has. Keep it in your app's settings and pass it to `follow`.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(window: &mut Window, cx: &mut App) {
+/// if Theme::follow(Mode::Dark, window.appearance(), cx) {
+///     Theme::sync_components(window, cx);
+/// }
+/// # }
+/// ```
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Mode {
+    /// Light or dark with the system.
     #[default]
     System,
+    /// Always light.
     Light,
+    /// Always dark.
     Dark,
 }
 
-/// The two sets of colours of an app, for `Theme::set`. The default is `dark()` and `light()`.
-#[derive(Clone, Copy, Debug)]
+/// The two sets of colours of an app, for [`Theme::set`](crate::Theme::set). The default is [`dark()`](crate::dark) and
+/// [`light()`](crate::light).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(cx: &mut App) {
+/// let palettes = Palettes::accents(rgb(0x8ec5ff).into(), rgb(0x1447e6).into());
+/// Theme::set(palettes, cx);
+/// # }
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Palettes {
+    /// The colours of dark mode.
     pub dark: Colors,
+    /// The colours of light mode.
     pub light: Colors,
 }
 
@@ -38,7 +77,8 @@ impl Default for Palettes {
 }
 
 impl Palettes {
-    /// Our colours with your accent, one for dark and one for light. Check both with `contrast::check`.
+    /// Our colours with your accent, one for dark and one for light. Check both with
+    /// [`contrast::check`](crate::contrast::check).
     pub fn accents(dark: Hsla, light: Hsla) -> Self {
         Self {
             dark: Colors {
@@ -85,7 +125,11 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
 }
 
 impl Theme {
-    /// The colours in use. `init` must have run.
+    /// The colours in use.
+    ///
+    /// # Panics
+    ///
+    /// When [`init`](crate::init) has not run.
     pub fn of(cx: &App) -> &Theme {
         cx.global::<Theme>()
     }
@@ -108,8 +152,8 @@ impl Theme {
         true
     }
 
-    /// Goes light and dark with the system in this window, its gpui-kit components too. Call it once in each new window of
-    /// an app without a choice of its own; an app with one calls `follow` and `sync_components`.
+    /// Goes light and dark with the system in this window, its gpui-kit components too. Call it once in each new window
+    /// of an app without a choice of its own; an app with one calls `follow` and `sync_components`.
     pub fn follow_system(window: &mut Window, cx: &mut App) {
         Self::follow(Mode::System, window.appearance(), cx);
         Self::sync_components(window, cx);
@@ -121,8 +165,12 @@ impl Theme {
             .detach();
     }
 
-    /// Uses the app's own colours, from now on and in both modes. Call it after `init`. With another `accent` alone, the
-    /// focus ring, the selection and `accent_soft` go with it.
+    /// Uses the app's own colours, from now on and in both modes. Call it after [`init`](crate::init). With another
+    /// `accent` alone, the focus ring, the selection and `accent_soft` go with it.
+    ///
+    /// # Panics
+    ///
+    /// When [`init`](crate::init) has not run.
     pub fn set(palettes: Palettes, cx: &mut App) {
         let palettes = Palettes {
             dark: follow_accent(&palettes.dark),
@@ -136,6 +184,10 @@ impl Theme {
 
     /// Gives gpui-kit's own components (inputs, menus, tooltips) these colours. Call it in each new window, and after
     /// `follow` returned true or after `set`.
+    ///
+    /// # Panics
+    ///
+    /// When [`init`](crate::init) has not run.
     pub fn sync_components(window: &mut Window, cx: &mut App) {
         let mode = if Theme::of(cx).dark {
             WindowAppearance::Dark

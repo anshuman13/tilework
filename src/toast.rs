@@ -15,8 +15,19 @@ use crate::tokens;
 use crate::tone::Tone;
 
 type Act = Rc<dyn Fn(&mut Window, &mut App)>;
+type Close = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 /// Something the user must know about this page, in the page itself and over its full width.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Banner::new("offline", Tone::Warn, "You are offline")
+///     .text("Changes are saved on this device.")
+///     .button(Button::new("retry", "Try again"))
+/// # }
+/// ```
 #[derive(IntoElement)]
 #[must_use]
 pub struct Banner {
@@ -25,7 +36,7 @@ pub struct Banner {
     title: SharedString,
     text: Option<SharedString>,
     buttons: Vec<Button>,
-    close: Option<Act>,
+    close: Option<Close>,
 }
 
 impl fmt::Debug for Banner {
@@ -64,7 +75,7 @@ impl Banner {
     }
 
     /// Adds a close button.
-    pub fn on_close(mut self, close: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+    pub fn on_close(mut self, close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.close = Some(Rc::new(close));
         self
     }
@@ -80,7 +91,7 @@ impl RenderOnce for Banner {
             Role::Status
         };
         let close = self.close.map(|close| {
-            IconButton::new("close", hooks().strings.close, "close").on_click(move |_, w, cx| close(w, cx))
+            IconButton::new("close", hooks().strings.close, "close").on_click(move |event, w, cx| close(event, w, cx))
         });
         div()
             .id(self.id)
@@ -113,7 +124,17 @@ impl RenderOnce for Banner {
     }
 }
 
-/// One line of news for `Toasts`.
+/// One line of news for [`Toasts`](crate::Toasts).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(toasts: &Entity<Toasts>, cx: &mut App) {
+/// toasts.update(cx, |t, cx| {
+///     t.push(Toast::new("Note deleted").action("Undo", |_, _| println!("back again")), cx);
+/// });
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use]
 pub struct Toast {
@@ -174,8 +195,26 @@ struct Held {
     due: bool,
 }
 
-/// The toasts of a window. Make one with `cx.new(|_| Toasts::default())`, draw it as the last child of the window's root,
-/// and `push` news to it from anywhere.
+/// The toasts of a window. Make one with `cx.new(|_| Toasts::default())`, draw it as the last child of the window's
+/// root, and `push` news to it from anywhere.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() {
+/// struct Page {
+///     toasts: Entity<Toasts>,
+/// }
+///
+/// impl Render for Page {
+///     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+///         div().size_full().child("The page").child(self.toasts.clone())
+///     }
+/// }
+///
+/// let page = |cx: &mut Context<Page>| Page { toasts: cx.new(|_| Toasts::default()) };
+/// # }
+/// ```
 #[derive(Default)]
 pub struct Toasts {
     held: Vec<Held>,

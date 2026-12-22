@@ -12,6 +12,14 @@ use crate::tokens;
 pub const COLUMN_W: Pixels = px(780.);
 
 /// The root of a window, with the colours and the font of everything in it. Its children stand side by side.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::root(c).child(kit::side(px(260.), c)).child(kit::page("page", kit::column()))
+/// # }
+/// ```
 pub fn root(c: &Colors) -> Div {
     div()
         .relative()
@@ -24,6 +32,14 @@ pub fn root(c: &Colors) -> Div {
 }
 
 /// The list at the left of a window, from top to bottom, in the first place of a `root`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::side(px(260.), c).p(tokens::SPACE_12).child(kit::section("Notes", c))
+/// # }
+/// ```
 pub fn side(width: Pixels, c: &Colors) -> Div {
     div()
         .flex()
@@ -37,6 +53,14 @@ pub fn side(width: Pixels, c: &Colors) -> Div {
 }
 
 /// The scrolling page and its centred column.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::page("page", kit::column().child(kit::title_bar("Notes", None, c)))
+/// # }
+/// ```
 pub fn page(id: impl Into<ElementId>, column: Div) -> Stateful<Div> {
     div()
         .id(id)
@@ -47,6 +71,14 @@ pub fn page(id: impl Into<ElementId>, column: Div) -> Stateful<Div> {
 }
 
 /// Marks what scrolls sideways, so a swipe over it moves it and goes back or forward only from its end.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(scroll: &ScrollHandle) -> impl IntoElement {
+/// kit::sideways(div().id("wide").overflow_x_scroll().track_scroll(scroll), scroll)
+/// # }
+/// ```
 pub fn sideways(el: Stateful<Div>, scroll: &ScrollHandle) -> Stateful<Div> {
     let at = scroll.clone();
     el.track_scroll(scroll)
@@ -54,6 +86,14 @@ pub fn sideways(el: Stateful<Div>, scroll: &ScrollHandle) -> Stateful<Div> {
 }
 
 /// The arrow a swipe shows at the window's edge once it is far enough to go back or forward.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// div().relative().size_full().child(kit::swipe_arrow(true, c))
+/// # }
+/// ```
 pub fn swipe_arrow(back: bool, c: &Colors) -> Div {
     let arrow = icon_still("swipe-arrow", if back { "arrow-left" } else { "arrow-right" }, c)
         .rounded_full()
@@ -77,6 +117,14 @@ pub fn swipe_arrow(back: bool, c: &Colors) -> Div {
 }
 
 /// The centred column of a page that scrolls as a whole, its parts 28px apart. Pass it to `page`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// kit::page("page", kit::column().child("One part").child("Another"))
+/// # }
+/// ```
 pub fn column() -> Div {
     div()
         .flex()
@@ -91,6 +139,14 @@ pub fn column() -> Div {
 }
 
 /// A page whose header stays while the rest scrolls: `head` in the page's column over `body`, a `page` or a long list.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::held(kit::title_bar("Notes", None, c), kit::page("page", kit::body().child("The notes")))
+/// # }
+/// ```
 pub fn held(head: impl IntoElement, body: impl IntoElement) -> Div {
     let head = div()
         .flex_none()
@@ -110,12 +166,28 @@ pub fn held(head: impl IntoElement, body: impl IntoElement) -> Div {
 }
 
 /// The column of a page under a held header.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// kit::held("The header", kit::page("page", kit::body().child("The notes")))
+/// # }
+/// ```
 pub fn body() -> Div {
     column().pt(tokens::SPACE_4)
 }
 
 /// A large title of at most two lines over an optional muted line; actions go on the right with `.child`, or below in a
 /// narrow page.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::title_bar("Notes", Some("12 notes".into()), c).child(kit::primary("add", "New note", "add", c))
+/// # }
+/// ```
 pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors) -> Div {
     div().flex().flex_wrap().items_center().gap(tokens::SPACE_8).child(
         div()
@@ -141,6 +213,14 @@ pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors
 
 /// The head of a page that has its own list beside it: what the page is, one line that says what it is for, and its
 /// actions on the right with `.child`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::heading("Notebooks", "Where your notes are kept", c).child(kit::button("add", "New", c))
+/// # }
+/// ```
 pub fn heading(title: impl Into<SharedString>, sub: impl Into<SharedString>, c: &Colors) -> Div {
     div().flex().items_center().gap(tokens::SPACE_12).child(
         div()
@@ -161,6 +241,14 @@ pub fn heading(title: impl Into<SharedString>, sub: impl Into<SharedString>, c: 
 }
 
 /// A section: its label row over its body, 8px apart.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::section("Today", c).child(kit::button("add", "Add", c))
+/// # }
+/// ```
 pub fn section(label: impl Into<SharedString>, c: &Colors) -> Div {
     div()
         .flex()
@@ -183,6 +271,14 @@ pub fn section(label: impl Into<SharedString>, c: &Colors) -> Div {
 }
 
 /// A `section` label over its card or list.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::group(kit::section("Today", c), kit::empty("Nothing planned", c))
+/// # }
+/// ```
 pub fn group(head: Div, body: impl IntoElement) -> Div {
     div().flex().flex_col().gap(tokens::SPACE_8).child(head).child(body)
 }
@@ -202,6 +298,15 @@ fn page_title(text: SharedString) -> Stateful<Div> {
 }
 
 /// A page and its note, which takes a strip of its own at the foot, so it hides no row and nothing above it moves.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(saved: bool, c: &Colors) -> impl IntoElement {
+/// let note = saved.then(|| kit::note("Saved", c.ok, vec![], c));
+/// kit::noted(kit::page("page", kit::column()), note)
+/// # }
+/// ```
 pub fn noted(page: impl IntoElement, note: Option<Div>) -> Div {
     let note = note.map(|n| n.relative().bottom_0().flex_none().py(tokens::SPACE_8));
     div()

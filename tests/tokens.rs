@@ -6,7 +6,12 @@ fn no_new_component_types_a_colour_or_a_size() {
     let files = ["button", "choice", "field", "mark", "nav", "overlay", "toast", "tone"];
     for file in files {
         let text = fs::read_to_string(format!("{}/src/{file}.rs", env!("CARGO_MANIFEST_DIR"))).unwrap();
-        for (i, line) in text.lines().enumerate() {
+        // An app may type a size, and so may the examples in the documentation.
+        let code = text
+            .lines()
+            .enumerate()
+            .filter(|(_, l)| !l.trim_start().starts_with("///"));
+        for (i, line) in code {
             for typed in ["px(", "rems(", "rgb(", "rgba(", "hsla("] {
                 let found = line.match_indices(typed).any(|(at, _)| {
                     // `.px(` is a padding, and what is in it is looked at by the other names.

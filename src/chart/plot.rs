@@ -20,6 +20,15 @@ const TRADE: Pixels = px(6.);
 const AREA: f32 = 0.18;
 
 /// The small line of a table row: green or red by the direction, muted when it is unknown.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::chart;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// chart::spark(&[1., 3., 2., 5.], Some(true), c)
+/// # }
+/// ```
 pub fn spark(closes: &[f64], up: Option<bool>, c: &Colors) -> AnyElement {
     let closes = closes.to_vec();
     let color = match up {

@@ -43,12 +43,11 @@ fn every_asset_has_a_line_in_notices() {
 
 #[test]
 fn icons_load_from_both_sets() {
-    for path in [
-        "codicons/add.svg",
-        "fileicons/ts.svg",
-        "icons/plus.svg",
-        "icons/menu.svg",
-    ] {
+    let file_icon = cfg!(feature = "file-icons").then_some("fileicons/ts.svg");
+    for path in ["codicons/add.svg", "icons/plus.svg", "icons/menu.svg"]
+        .into_iter()
+        .chain(file_icon)
+    {
         assert!(Assets.load(path).unwrap().is_some(), "{path}");
     }
 }

@@ -3,6 +3,7 @@ use std::borrow::Cow;
 
 use gpui_kit::App;
 
+#[cfg(feature = "fonts")]
 const FILES: [&[u8]; 8] = [
     include_bytes!("../assets/fonts/Inter-Regular.ttf"),
     include_bytes!("../assets/fonts/Inter-Italic.ttf"),
@@ -15,6 +16,7 @@ const FILES: [&[u8]; 8] = [
 ];
 
 pub fn load(cx: &mut App) {
+    #[cfg(feature = "fonts")]
     if let Err(e) = cx.text_system().add_fonts(FILES.map(Cow::Borrowed).to_vec()) {
         eprintln!("interface font: {e}");
     }

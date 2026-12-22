@@ -24,9 +24,12 @@ const PINK: u32 = 0xff4ddb;
 const GREY: u32 = 0x9da5b4;
 
 /// A glyph under fileicons/ or a codicon name, and its colour.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Kind {
+    /// A file under `fileicons/`, without its ending, and the colour as 0xrrggbb.
     Glyph(&'static str, u32),
+    /// A codicon, and the colour as 0xrrggbb.
     Icon(&'static str, u32),
 }
 
@@ -117,6 +120,12 @@ const BY_EXT: &[(&[&str], Kind)] = &[
 ];
 
 /// The icon of a file by its name or path, without drawing it.
+///
+/// ```
+/// use tilework_gpui::file_icon::{self, Kind};
+/// assert!(matches!(file_icon::kind_of("src/main.py"), Kind::Glyph("python", _)));
+/// assert!(matches!(file_icon::kind_of("notes.pdf"), Kind::Icon("file-pdf", _)));
+/// ```
 pub fn kind_of(name: &str) -> Kind {
     let base = name.rsplit('/').next().unwrap_or(name).to_lowercase();
     let stem = base.rsplit_once('.').map_or(base.as_str(), |(s, _)| s);
@@ -139,7 +148,12 @@ pub fn kind_of(name: &str) -> Kind {
         .map_or(Kind::Icon("file", GREY), |(_, k)| *k)
 }
 
-/// The colour of a folder by its name.
+/// The colour of a folder by its name, as 0xrrggbb.
+///
+/// ```
+/// use tilework_gpui::file_icon;
+/// assert_eq!(file_icon::folder_color("docs"), file_icon::folder_color("Wiki"));
+/// ```
 pub fn folder_color(name: &str) -> u32 {
     let n = name.to_lowercase();
     let any = |list: &[&str]| list.contains(&n.as_str());
@@ -175,6 +189,17 @@ pub fn folder_color(name: &str) -> u32 {
 }
 
 /// The 16px icon for a file, or a folder (open or shut).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::file_icon;
+/// # fn example() -> impl IntoElement {
+/// div()
+///     .child(file_icon::icon("src", true, false))
+///     .child(file_icon::icon("main.py", false, false))
+/// # }
+/// ```
 pub fn icon(name: &str, dir: bool, open: bool) -> Svg {
     let (path, color): (SharedString, u32) = if dir {
         let f = if open { "folder-open" } else { "folder" };

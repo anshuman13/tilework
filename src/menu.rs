@@ -1,6 +1,7 @@
 //! The menu of a row: a button at its end that shows while the row is hovered, and the same items on a right click.
 //! Also the filter button beside a search field, whose items have a tick while they are on.
 
+use std::fmt;
 use std::rc::Rc;
 
 use gpui_kit::component::button::{Button, ButtonVariants};
@@ -15,6 +16,19 @@ use crate::{icons, kit, tokens};
 type Act = Rc<dyn Fn(&mut Window, &mut App)>;
 
 /// One item of a menu and what it does.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::menu::{self, Entry};
+/// # fn example() -> impl IntoElement {
+/// let entries = vec![
+///     Entry::new("Rename", "edit", |_, _| println!("rename")),
+///     Entry::new("Delete", "trash", |_, _| println!("delete")).danger(),
+/// ];
+/// menu::more("more", entries)
+/// # }
+/// ```
 #[derive(Clone)]
 pub struct Entry {
     /// What the item says.
@@ -23,6 +37,16 @@ pub struct Entry {
     danger: bool,
     on: bool,
     act: Act,
+}
+
+impl fmt::Debug for Entry {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Entry")
+            .field("label", &self.label)
+            .field("danger", &self.danger)
+            .field("on", &self.on)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Entry {
@@ -79,12 +103,32 @@ fn fill(menu: PopupMenu, entries: &[Entry]) -> PopupMenu {
     })
 }
 
-/// The last child of a `kit::row`.
+/// The last child of a [`kit::row`].
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use std::rc::Rc;
+/// use tilework_gpui::menu::{self, Entry};
+/// # fn example(entries: Rc<Vec<Entry>>, c: &Colors) -> impl IntoElement {
+/// kit::row("oslo", c).child("Oslo").child(menu::button("oslo", entries))
+/// # }
+/// ```
 pub fn button(key: &str, entries: Rc<Vec<Entry>>) -> impl IntoElement {
     button_on(key, false, entries)
 }
 
 /// The same, which also shows while its row is `on`: the one the keys act on.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use std::rc::Rc;
+/// use tilework_gpui::menu::{self, Entry};
+/// # fn example(is_cursor: bool, entries: Rc<Vec<Entry>>, c: &Colors) -> impl IntoElement {
+/// kit::row("oslo", c).child("Oslo").child(menu::button_on("oslo", is_cursor, entries))
+/// # }
+/// ```
 pub fn button_on(key: &str, on: bool, entries: Rc<Vec<Entry>>) -> impl IntoElement {
     div()
         .id(SharedString::from(format!("menu-of-{key}")))
@@ -103,6 +147,17 @@ pub fn button_on(key: &str, on: bool, entries: Rc<Vec<Entry>>) -> impl IntoEleme
 }
 
 /// A button that says what is chosen and opens the choices.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use std::rc::Rc;
+/// use tilework_gpui::menu::{self, Entry};
+/// # fn example() -> impl IntoElement {
+/// let entries = ["Newest", "Oldest"].map(|name| Entry::new(name, "", move |_, _| println!("{name}")));
+/// menu::select("order", "Newest", Rc::new(entries.into()))
+/// # }
+/// ```
 pub fn select(id: &'static str, chosen: &'static str, entries: Rc<Vec<Entry>>) -> impl IntoElement {
     Button::new(id)
         .label(chosen)
@@ -112,6 +167,16 @@ pub fn select(id: &'static str, chosen: &'static str, entries: Rc<Vec<Entry>>) -
 }
 
 /// Muted text in a page's header that opens what it counts, such as the names behind "3 people".
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::menu::{self, Entry};
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// let people = vec![Entry::new("Ada Example", "account", |_, _| println!("Ada"))];
+/// menu::count("people", "1 person".into(), "Who is here".into(), people, c.fg_muted)
+/// # }
+/// ```
 pub fn count(id: &'static str, label: String, tip: String, entries: Vec<Entry>, color: Hsla) -> impl IntoElement {
     Button::new(id)
         .label(label)
@@ -126,6 +191,15 @@ pub fn count(id: &'static str, label: String, tip: String, entries: Vec<Entry>, 
 }
 
 /// The rest of a page's actions, in its header.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::menu::{self, Entry};
+/// # fn example() -> impl IntoElement {
+/// menu::more("more", vec![Entry::new("Export", "file", |_, _| println!("export"))])
+/// # }
+/// ```
 pub fn more(id: &'static str, entries: Vec<Entry>) -> impl IntoElement {
     Button::new(id)
         .icon(icon("ellipsis"))
@@ -135,6 +209,15 @@ pub fn more(id: &'static str, entries: Vec<Entry>) -> impl IntoElement {
 }
 
 /// The filters of a page, at the right of its search field. It stays lit while one is on.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::menu::{self, Entry};
+/// # fn example(only_mine: bool) -> impl IntoElement {
+/// menu::filter("filter", vec![Entry::toggle("Only mine", only_mine, |_, _| println!("changed"))])
+/// # }
+/// ```
 pub fn filter(id: &'static str, entries: Vec<Entry>) -> impl IntoElement {
     let on = entries.iter().any(|e| e.on);
     Button::new(id)
@@ -146,6 +229,16 @@ pub fn filter(id: &'static str, entries: Vec<Entry>) -> impl IntoElement {
 }
 
 /// `row` with the menu on a right click.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use std::rc::Rc;
+/// use tilework_gpui::menu::{self, Entry};
+/// # fn example(entries: Rc<Vec<Entry>>, c: &Colors) -> impl IntoElement {
+/// menu::on_right_click("oslo", kit::row("oslo", c).child("Oslo"), entries)
+/// # }
+/// ```
 pub fn on_right_click(key: &str, row: impl IntoElement, entries: Rc<Vec<Entry>>) -> AnyElement {
     let holder: Div = div().child(row);
     holder

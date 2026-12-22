@@ -31,6 +31,15 @@ type Draw = Box<dyn FnOnce(Given, &mut Window, &mut App) -> AnyElement>;
 
 /// A form control with its label, help and error. Make the state with gpui-kit (`InputState`, `SelectState`, ...), keep
 /// it in your view, and listen to its events there.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use gpui_kit::component::input::InputState;
+/// # fn example(name: &Entity<InputState>, name_missing: bool) -> impl IntoElement {
+/// Field::text("Name", name).required().error(name_missing.then_some("Give it a name"))
+/// # }
+/// ```
 #[derive(IntoElement)]
 #[must_use]
 pub struct Field {
@@ -91,7 +100,8 @@ impl Field {
         self
     }
 
-    /// Any other control under a label, such as `Choices` or a row of `Checkbox`es. It shows by itself that it is disabled.
+    /// Any other control under a label, such as [`Choices`](crate::Choices) or a row of
+    /// [`Checkbox`](crate::Checkbox)es. It shows by itself that it is disabled.
     pub fn new(label: impl Into<SharedString>, control: impl IntoElement) -> Self {
         let (label, control) = (label.into(), control.into_any_element());
         Self::made(ElementId::Name(label.clone()), label, false, move |_, _, _| control)
@@ -383,7 +393,16 @@ impl RenderOnce for Field {
     }
 }
 
-/// The state of a `Field::select` over plain texts, with the one at `at` chosen.
+/// The state of a [`Field::select`](crate::Field::select) over plain texts, with the one at `at` chosen.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(window: &mut Window, cx: &mut App) -> impl IntoElement {
+/// let city = select_state(["Oslo", "Bergen"], Some(0), window, cx);
+/// Field::select("City", &city)
+/// # }
+/// ```
 pub fn select_state(
     items: impl IntoIterator<Item = impl Into<SharedString>>,
     at: Option<usize>,

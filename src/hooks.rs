@@ -1,6 +1,7 @@
 // What an app can answer for the components. Kept per thread and not in a global, since a tooltip and a day's text are
 // made without a `cx`; all drawing is on the thread that calls `init`.
 use std::cell::Cell;
+use std::fmt;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -15,7 +16,8 @@ use crate::highlight::highlight_theme;
 use crate::strings::{ENGLISH, Strings};
 
 /// How much of a date stands under a chart, by the length of its period.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum DateForm {
     /// "22 Dec", up to three months.
     Day,
@@ -27,13 +29,27 @@ pub enum DateForm {
     Year,
 }
 
-/// What the components ask the app. Pass it to `init_with` with the ones your app answers itself:
-/// `Hooks { now_ms: my_clock, ..Hooks::default() }`.
+/// What the components ask the app. Pass it to [`init_with`](crate::init_with) with the ones your app answers itself:
+/// `Hooks { now_ms: my_clock, ..Hooks::default() }`. End with the default, since hooks are added in minor versions.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(cx: &mut App) {
+/// let hooks = Hooks {
+///     number_text: |n, _, most| format!("{n:.most$}").replace('.', ","),
+///     strings: Strings { cancel: "Avbryt", close: "Lukk", ..Strings::default() },
+///     ..Hooks::default()
+/// };
+/// init_with(hooks, cx);
+/// # }
+/// ```
 #[derive(Clone, Copy)]
 pub struct Hooks {
     /// The colours of code, for these colours and whether they are dark. The default uses the `syn_*` colours.
     pub highlight_theme: fn(&Colors, bool) -> Arc<HighlightTheme>,
-    /// How a YYYY-MM-DD day is written, with the time now. The default writes "22 Dec", with the year when it is another.
+    /// How a YYYY-MM-DD day is written, with the time now. The default writes "22 Dec", with the year when it is
+    /// another.
     pub day_text: fn(&str, i64) -> String,
     /// How a YYYY-MM-DD day is written under a chart. The default is English.
     pub axis_date: fn(&str, DateForm) -> String,
@@ -45,6 +61,14 @@ pub struct Hooks {
     pub tooltip_mark: fn(&SharedString) -> Option<AnyElement>,
     /// The words components show by themselves. The default is English.
     pub strings: Strings,
+}
+
+impl fmt::Debug for Hooks {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Hooks")
+            .field("strings", &self.strings)
+            .finish_non_exhaustive()
+    }
 }
 
 const DEFAULT: Hooks = Hooks {
@@ -143,6 +167,7 @@ mod tests {
         assert_eq!(number_text(100.0, 0, 0), "100");
     }
 
+    #[cfg(feature = "charts")]
     #[test]
     fn a_chart_writes_numbers_and_dates_as_the_app_does() {
         set(Hooks {

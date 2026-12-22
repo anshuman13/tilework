@@ -1,6 +1,7 @@
 // Keeps the row the keys act on in view: a page asks after it moves its cursor, and the marked row scrolls the page the
 // next time it is laid out.
 use std::cell::Cell;
+use std::fmt;
 use std::rc::Rc;
 
 use gpui_kit::component::ElementExt;
@@ -9,11 +10,32 @@ use gpui_kit::{App, Bounds, ParentElement, Pixels, ScrollHandle, Window, point, 
 const EDGE: Pixels = px(8.);
 
 /// Scrolls a page to its marked row. Keep one in the state of the page.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(reveal: &in_view::Reveal, cursor: usize) -> impl IntoElement {
+/// let rows = (0..100).map(|i| {
+///     let row = div().child(format!("Row {i}"));
+///     if i == cursor { reveal.mark(row) } else { row }
+/// });
+/// kit::page("page", kit::column().children(rows)).track_scroll(&reveal.scroll)
+/// # }
+/// ```
 #[derive(Default)]
 pub struct Reveal {
     /// The scroll of the page, for `track_scroll`.
     pub scroll: ScrollHandle,
     due: Rc<Cell<bool>>,
+}
+
+impl fmt::Debug for Reveal {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Reveal")
+            .field("offset", &self.scroll.offset())
+            .field("due", &self.due.get())
+            .finish_non_exhaustive()
+    }
 }
 
 // How far to move the content along one axis so that `lo..hi` lies inside `from..to`; the start wins when it is longer.
@@ -28,6 +50,14 @@ fn shift(lo: Pixels, hi: Pixels, from: Pixels, to: Pixels) -> Pixels {
 }
 
 /// Scrolls so that `b`, a row as laid out in this frame, is in view.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(scroll: &ScrollHandle, row: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
+/// in_view::into_view(scroll, row, window, cx);
+/// # }
+/// ```
 pub fn into_view(scroll: &ScrollHandle, b: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
     let (view, at) = (scroll.bounds(), scroll.offset());
     let next = point(

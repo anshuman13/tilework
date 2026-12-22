@@ -2,9 +2,44 @@
 name = "tilework-gpui"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.100"
 license = "MIT"
 description = "Calm, dense desktop components for GPUI"
+repository = "https://github.com/anshuman13/tilework-gpui"
+documentation = "https://docs.rs/tilework-gpui"
+readme = "README.md"
+keywords = ["gpui", "ui", "components", "design-system", "desktop"]
+categories = ["gui"]
+include = [
+    "/src",
+    "/assets",
+    "/examples",
+    "/build.rs",
+    "/tokens/colours.json",
+    "/tokens/LICENSE-APACHE.txt",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/NOTICES",
+    "/README.md",
+]
+# The owner removes this line to publish. See CONTRIBUTING.md.
 publish = false
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[features]
+default = ["charts", "fonts", "file-icons"]
+# The line chart, the small line of a table row and the number over a chart: the module `chart`.
+charts = []
+# Inter, built into the app and loaded by `init`: 3 MB.
+fonts = []
+# Coloured icons for files and folders: the module `file_icon`.
+file-icons = []
+
+[lints.rust]
+unexpected_cfgs = { level = "deny", check-cfg = ["cfg(docsrs)"] }
 
 [dependencies]
 gpui-kit = "1.1"
@@ -18,10 +53,12 @@ sha2 = "0.10"
 
 [[example]]
 name = "gallery"
+required-features = ["charts", "file-icons"]
 test = true
 
 [[example]]
 name = "notes"
+required-features = ["charts"]
 test = true
 
 [profile.dev]

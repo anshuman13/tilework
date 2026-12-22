@@ -29,6 +29,88 @@ const all = Object.entries(roles).flatMap(([key, role]) => {
 const twice = all.find((c, i) => all.findIndex((o) => o.name === c.name) !== i);
 if (twice) throw new Error(`two roles write the colour ${twice.name}`);
 
+// What each colour is for, as its documentation.
+const words: Record<string, string> = {
+  surf_bg: 'The window and the page.',
+  surf_sidebar: 'The list at the side of a window.',
+  surf_chrome: 'The bars around the page, such as a title bar.',
+  surf_panel: 'A panel beside the page.',
+  surf_overlay: 'Menus, dialogs and tooltips.',
+  card: 'A card.',
+  card_hover: 'A row of a card under the pointer.',
+  field: 'A text field.',
+  list_hover: 'A row of a list under the pointer.',
+  list_selected: 'The chosen row of a list.',
+  list_focus_selected: 'The chosen row while the list has the focus.',
+  border: 'Lines between rows and parts.',
+  border_card: 'The edge of a card.',
+  border_strong: 'The edge of a dialog or menu.',
+  control: 'A switch that is off.',
+  scroll_thumb: 'The handle of a scroll bar.',
+  selection: 'Behind selected text.',
+  fg: 'Text.',
+  fg_strong: 'Titles and what stands out.',
+  fg_muted: 'Secondary text and quiet icons.',
+  accent: 'Links and what is on.',
+  focus: 'The ring around what has the focus.',
+  primary: 'The filled button of the main action.',
+  on_primary: 'Text on `primary`.',
+  accent_soft: 'A soft fill with the accent in it.',
+  ok: 'It worked, or is done.',
+  modified: 'It was changed.',
+  warn: 'It needs a look, or waits.',
+  err: 'It failed, or deletes something.',
+  hue_violet: 'Violet, to tell kinds apart.',
+  hue_amber: 'Amber, to tell kinds apart.',
+  hue_teal: 'Teal, to tell kinds apart.',
+  hue_blue: 'Blue, to tell kinds apart.',
+  hue_magenta: 'Magenta, to tell kinds apart.',
+  hue_green: 'Green, to tell kinds apart.',
+  hue_sky: 'Sky, to tell kinds apart.',
+  hue_orange: 'Orange, to tell kinds apart.',
+  syn_keyword: 'Keywords in code.',
+  syn_string: 'Strings in code.',
+  syn_number: 'Numbers in code.',
+  syn_type: 'Types in code.',
+  syn_property: 'Properties in code.',
+  syn_definition: 'Definitions and labels in code.',
+  ansi0: 'Terminal black.',
+  ansi1: 'Terminal red.',
+  ansi2: 'Terminal green.',
+  ansi3: 'Terminal yellow.',
+  ansi4: 'Terminal blue.',
+  ansi5: 'Terminal magenta.',
+  ansi6: 'Terminal cyan.',
+  ansi7: 'Terminal white.',
+  ansi8: 'Terminal bright black.',
+  ansi9: 'Terminal bright red.',
+  ansi10: 'Terminal bright green.',
+  ansi11: 'Terminal bright yellow.',
+  ansi12: 'Terminal bright blue.',
+  ansi13: 'Terminal bright magenta.',
+  ansi14: 'Terminal bright cyan.',
+  ansi15: 'Terminal bright white.',
+  gain: 'A value that went up.',
+  loss: 'A value that went down.',
+  chart_grid: 'The lines behind a chart.',
+  chart1: 'The first line of a chart.',
+  chart2: 'The second line of a chart.',
+  chart3: 'The third line of a chart.',
+  chart4: 'The fourth line of a chart.',
+  chart5: 'The fifth line of a chart.',
+  chart6: 'The sixth line of a chart.',
+  heat_loss3: 'A large loss in a heat map.',
+  heat_loss2: 'A middling loss in a heat map.',
+  heat_loss1: 'A small loss in a heat map.',
+  heat0: 'No change in a heat map.',
+  heat_gain1: 'A small gain in a heat map.',
+  heat_gain2: 'A middling gain in a heat map.',
+  heat_gain3: 'A large gain in a heat map.',
+  heat_text: 'Text on the heat colours.',
+};
+
+for (const c of all) if (!words[c.name]) throw new Error(`no words for the colour ${c.name}`);
+
 const names = (role: string) => {
   if (!roles[role]) throw new Error(`no colour role "${role}"`);
   return roles[role].desktop ?? [];
@@ -67,10 +149,11 @@ use gpui_kit::{Hsla, rgb, rgba};
 
 use crate::contrast::Pair;
 
-/// Every colour of a theme. Start from \`dark()\` or \`light()\` and replace the ones your app wants different.
-#[derive(Clone, Copy, Debug)]
+/// Every colour of a theme. Start from \`dark()\` or \`light()\` and replace the ones your app wants different:
+/// \`Colors { accent: x, ..dark() }\`. Colours are added in minor versions, so do not name every one.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Colors {
-${all.map((c) => `    pub ${c.name}: Hsla,\n`).join('')}}
+${all.map((c) => `    /// ${words[c.name]}\n    pub ${c.name}: Hsla,\n`).join('')}}
 
 ${theme('dark')}
 ${theme('light')}

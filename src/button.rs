@@ -23,6 +23,17 @@ enum Kind {
 }
 
 /// A button with a text: bordered, or `primary`, `danger` or `quiet`. Tab reaches it, and Enter and Space press it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Button::new("save", "Save")
+///     .primary()
+///     .icon("check")
+///     .on_click(|_, _, _| println!("saved"))
+/// # }
+/// ```
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct Button {
@@ -177,6 +188,14 @@ impl RenderOnce for Button {
 }
 
 /// A button with only an icon. Its label is the tooltip and what a screen reader says.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// IconButton::new("new", "New note", "add").on_click(|_, _, _| println!("new"))
+/// # }
+/// ```
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct IconButton {
@@ -277,6 +296,14 @@ impl RenderOnce for IconButton {
 }
 
 /// Text that goes somewhere: a page of the app with `on_click`, or a web page with `url`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// Link::new("docs", "Documentation").url("https://docs.rs/tilework-gpui")
+/// # }
+/// ```
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct Link {

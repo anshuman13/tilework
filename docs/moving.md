@@ -42,7 +42,7 @@ The functions keep their names and look. The changes are in the last column.
 | `shell/swipe.rs` | `swipe` | |
 | `theme/file_icon.rs` | `file_icon` | |
 | `theme/chart.rs` | `chart` | `init(cx)` binds its keys |
-| `finance/table.rs` | `table` | |
+| `finance/table.rs` | `table` | `pick` gets a `&Sort`; the columns can be a `Vec`, and `Column` is no longer `Copy` |
 
 The words the components show (Cancel, More, Filter, Details, "Show all 9", "No values for this period") come from `Hooks::strings`.
 The key actions are named `tilework::Answer`, `tilework::Dismiss`, `tilework::NextButton`, `tilework::NextRow` and

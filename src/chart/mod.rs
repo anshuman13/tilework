@@ -1,11 +1,12 @@
-//! The line chart: series over real dates with three value lines, a hovered day, and the arrow keys. Also the number over
-//! a chart, and the small line of a table row. The page that shows a chart holds its `Cursor`, so the number can follow
-//! the day under the mouse.
+//! The line chart: series over real dates with three value lines, a hovered day, and the arrow keys. Also the number
+//! over a chart, and the small line of a table row. The page that shows a chart holds its [`Cursor`], so the number can
+//! follow the day under the mouse.
 
 mod axis;
 mod plot;
 mod series;
 
+use std::fmt;
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -50,13 +51,15 @@ pub(crate) fn init(cx: &mut App) {
     ]);
 }
 
-/// "14 Dec", or "14 Dec 2025", as `Hooks::day_text` writes it: the text beside a hovered day's number.
+/// "14 Dec", or "14 Dec 2025", as `Hooks::day_text` writes it: the text beside a hovered day's number. `day` counts
+/// from 1970, as in [`Cursor::day`](crate::chart::Cursor::day); one outside the calendar is written as the first.
 pub fn day_text(day: i64) -> String {
     let hooks = hooks();
     (hooks.day_text)(&date(day).to_string(), (hooks.now_ms)())
 }
 
-/// A value with at most two decimals, as `Hooks::number_text` writes it. Pass it to `chart` as the format.
+/// A value with at most two decimals, as `Hooks::number_text` writes it. Pass it to [`chart`] as the
+/// format.
 pub fn number_text(value: f64) -> String {
     (hooks().number_text)(value, 0, 2)
 }
@@ -69,6 +72,7 @@ pub fn percent_text(value: f64) -> String {
 }
 
 /// The day a chart points at. One per chart on screen: two at once would clear each other's.
+#[derive(Debug)]
 pub struct Cursor {
     focus: FocusHandle,
     day: Option<i64>,
@@ -77,6 +81,19 @@ pub struct Cursor {
 }
 
 /// A cursor for the page that shows the chart, which draws again when the day changes.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::chart;
+/// # fn example() {
+/// struct Page {
+///     pointed: Entity<chart::Cursor>,
+/// }
+///
+/// let page = |cx: &mut Context<Page>| Page { pointed: chart::cursor(cx) };
+/// # }
+/// ```
 pub fn cursor<T: 'static>(cx: &mut Context<T>) -> Entity<Cursor> {
     let cursor = cx.new(|cx| Cursor {
         focus: cx.focus_handle().tab_index(0).tab_stop(true),
@@ -88,7 +105,7 @@ pub fn cursor<T: 'static>(cx: &mut Context<T>) -> Entity<Cursor> {
 }
 
 impl Cursor {
-    /// The pointed day as days since 1970, for `Series::read`.
+    /// The pointed day as days since 1970, for [`Series::read`](crate::chart::Series::read).
     pub fn day(&self) -> Option<i64> {
         self.day
     }
@@ -101,7 +118,7 @@ impl Cursor {
     }
 }
 
-/// A line chart, made with `chart`.
+/// A line chart, made with [`chart`].
 #[derive(IntoElement)]
 pub struct Chart {
     id: ElementId,
@@ -115,8 +132,32 @@ pub struct Chart {
     marks: Vec<(i64, bool)>,
 }
 
-/// The chart of one or more series. `format` writes a value beside a line and in the legend, with the decimals it needs:
-/// `number_text`, `percent_text` or your own.
+impl fmt::Debug for Chart {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Chart")
+            .field("id", &self.id)
+            .field("series", &self.series)
+            .field("percent", &self.percent)
+            .field("baseline", &self.baseline)
+            .field("within", &self.within)
+            .field("log", &self.log)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The chart of one or more series. `format` writes a value beside a line and in the legend, with the decimals it
+/// needs: [`number_text`], [`percent_text`] or your own.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::chart::{self, Series};
+/// # fn example(cursor: &Entity<chart::Cursor>, c: &Colors) -> impl IntoElement {
+/// let points = [("2026-12-20", 120.), ("2026-12-21", 180.), ("2026-12-22", 90.)];
+/// let line = Series::new("Words", c.accent, points.map(|(day, n)| (day.to_owned(), n)));
+/// chart::chart("words", cursor, vec![line], chart::number_text).baseline(100.)
+/// # }
+/// ```
 pub fn chart(
     id: impl Into<ElementId>,
     cursor: &Entity<Cursor>,
@@ -263,6 +304,15 @@ fn legend(series: &[Series], day: Option<i64>, format: fn(f64) -> String, c: &Co
 }
 
 /// The number over a chart with its change and the period, which become the pointed day's value, change and date.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::chart;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// chart::head("1,240", Some(("+1.5%".into(), c.gain)), "past year", c)
+/// # }
+/// ```
 pub fn head(
     value: impl Into<SharedString>,
     change: Option<(String, Hsla)>,
@@ -291,8 +341,20 @@ pub fn head(
         )
 }
 
-/// The `head` of a chart of one line, which follows its cursor: `when` names the whole period, such as "past year". None
-/// when the line has no values.
+/// The `head` of a chart of one line, which follows its cursor: `when` names the whole period, such as "past year".
+/// None when the line has no values.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::chart::{self, Series};
+/// # fn example(cursor: &Entity<chart::Cursor>, c: &Colors, cx: &App) -> impl IntoElement {
+/// let points = [("2026-12-20", 120.), ("2026-12-21", 180.), ("2026-12-22", 90.)];
+/// let line = Series::new("Words", c.accent, points.map(|(day, n)| (day.to_owned(), n)));
+/// let head = chart::head_of(&line, cursor, "past week", chart::number_text, cx);
+/// div().children(head).child(chart::chart("words", cursor, vec![line], chart::number_text))
+/// # }
+/// ```
 pub fn head_of(
     line: &Series,
     cursor: &Entity<Cursor>,
@@ -332,7 +394,8 @@ mod tests {
             let points = [("2026-03-02", 1.), ("2026-03-03", 3.), ("2026-03-04", 2.)];
             let line = Series::new("", c.chart1, points.map(|(day, v)| (day.to_string(), v)));
             let page = cx.entity();
-            let pick = move |sort, _: &mut Window, cx: &mut App| page.update(cx, |p: &mut Self, _| p.sort = sort);
+            let pick =
+                move |&sort: &Sort, _: &mut Window, cx: &mut App| page.update(cx, |p: &mut Self, _| p.sort = sort);
             let row = move |i: usize, _: &mut Window, _: &mut App| table::Row {
                 frame: div().id(i),
                 cells: vec![

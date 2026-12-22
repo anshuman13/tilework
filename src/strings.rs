@@ -1,4 +1,5 @@
-/// The words components show or read out by themselves. Pass your own in `Hooks { strings, .. }` for another language.
+/// The words components show or read out by themselves. Pass your own in [`Hooks::strings`](crate::Hooks::strings) for
+/// another language, and end with `..Strings::default()`, since words are added in minor versions.
 #[derive(Clone, Copy, Debug)]
 pub struct Strings {
     /// The button of a question that does nothing.

@@ -12,11 +12,25 @@ pub(super) fn number(day: &str) -> Option<i64> {
 }
 
 pub(super) fn date(day: i64) -> Date {
-    EPOCH.checked_add(jiff::Span::new().days(day)).unwrap_or(EPOCH)
+    // A day outside the calendar comes only from an app's own number.
+    let span = jiff::Span::new().try_days(day);
+    span.and_then(|s| EPOCH.checked_add(s)).unwrap_or(EPOCH)
 }
 
 /// A line of a chart: its name for the legend of two or more, its colour, and its points by day.
-#[derive(Clone)]
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::chart::Series;
+/// # fn example(c: &Colors) {
+/// let points = [("2026-12-20", 120.), ("2026-12-21", 180.), ("2026-12-22", 90.)];
+/// let line = Series::new("Words", c.accent, points.map(|(day, n)| (day.to_owned(), n)));
+/// let end = line.read(None).map(|r| r.value);
+/// assert_eq!(end, Some(90.));
+/// # }
+/// ```
+#[derive(Clone, Debug)]
 pub struct Series {
     pub(super) name: SharedString,
     pub(super) color: Hsla,
@@ -25,8 +39,9 @@ pub struct Series {
 
 /// What a series says at the pointed day, or at its end without one, for the number over a chart.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub struct Reading {
-    /// The day as days since 1970, for `day_text`; none at the end of the series.
+    /// The day as days since 1970, for [`day_text`](crate::chart::day_text); none at the end of the series.
     pub day: Option<i64>,
     /// The value that day.
     pub value: f64,
@@ -53,7 +68,7 @@ impl Series {
         }
     }
 
-    /// The value and change on the day of `Cursor::day`, or at the end without one.
+    /// The value and change on the day of [`Cursor::day`](crate::chart::Cursor::day), or at the end without one.
     pub fn read(&self, day: Option<i64>) -> Option<Reading> {
         let days: Vec<i64> = self.points.iter().map(|p| p.0).collect();
         let (_, first) = *self.points.first()?;
@@ -149,6 +164,12 @@ mod tests {
             hsla(0., 0., 0., 1.),
             points.iter().map(|(d, v)| (d.to_string(), *v)),
         )
+    }
+
+    #[test]
+    fn a_day_outside_the_calendar_does_not_panic() {
+        assert_eq!((date(i64::MAX), date(i64::MIN)), (EPOCH, EPOCH));
+        assert_eq!(date(1), jiff::civil::date(1970, 1, 2));
     }
 
     #[test]
