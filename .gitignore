@@ -1,0 +1,8 @@
+.agentview/
+target/
+build/
+.gradle/
+local.properties
+.cargo/config.toml
+.DS_Store
+.kotlin/
