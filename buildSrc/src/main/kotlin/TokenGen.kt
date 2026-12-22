@@ -15,9 +15,10 @@ object TokenGen {
     private const val PKG = "io.github.anshuman13.tilework"
     private const val DIR = "io/github/anshuman13/tilework"
     private const val COLOURS = "$DIR/colors/Colors.kt"
+    private const val CONTRAST = "$DIR/colors/ContrastRules.kt"
     private const val SIZES = "$DIR/Tokens.kt"
     private const val ICONS = "$DIR/Codicons.kt"
-    val OUTPUTS = listOf(COLOURS, SIZES, ICONS)
+    val OUTPUTS = listOf(COLOURS, CONTRAST, SIZES, ICONS)
 
     // Roles that colours.json gives no phone name, with the name they get here.
     private val PHONE_NAMES = mapOf("sky" to listOf("hueSky"))
@@ -28,6 +29,7 @@ object TokenGen {
     // Kotlin text by path below src/main/kotlin.
     fun generate(tokens: File): Map<String, String> = mapOf(
         COLOURS to colours(tokens.resolve("colours.json")),
+        CONTRAST to contrast(tokens.resolve("colours.json")),
         SIZES to sizes(tokens.resolve("sizes.json")),
         ICONS to icons(tokens.resolve("codicon.css"), tokens.resolve("lucide.json")),
     )
@@ -88,6 +90,58 @@ object TokenGen {
         appendLine("public val $name: AvColors = AvColors(")
         roles.forEach { appendLine("    ${it.name} = ${value(it)},") }
         appendLine(")")
+    }
+
+    // A surface is a role ("page") or a wash ("own 16% over card", where own is the text's colour).
+    private val surface = Regex("""(\w+)(?: (\d+)% over (\w+))?""")
+
+    // A pair with a role that has no phone name is left out.
+    private fun contrast(file: File): String {
+        val source = read(file)
+        val roles = source.getValue("roles").jsonObject
+        val name = { role: String ->
+            val phone = roles.getValue(role).jsonObject["phone"]?.jsonArray.orEmpty().map { it.text }
+            (phone + PHONE_NAMES[role].orEmpty()).firstOrNull()?.let { "AvColors::$it" }
+        }
+        val on = { text: String ->
+            val (top, percent, base) = requireNotNull(surface.matchEntire(text)) { "cannot read \"$text\"" }.destructured
+            when {
+                percent.isEmpty() -> name(top)?.let { "Surface($it)" }
+                top == "own" -> name(base)?.let { "Surface($it, $percent)" }
+                else -> name(base)?.let { b -> name(top)?.let { "Surface($b, $percent, $it)" } }
+            }
+        }
+        return buildString {
+            append(header("$PKG.colors", file))
+            appendLine("import io.github.anshuman13.tilework.ContrastRule")
+            appendLine("import io.github.anshuman13.tilework.Surface")
+            appendLine()
+            appendLine("// Colours taken over from another design system, which may stay as they are there.")
+            appendLine("internal val COPIED_COLOURS = setOf(")
+            roles.filter { "werk" in it.value.jsonObject }.keys.mapNotNull(name).forEach { appendLine("    $it.name,") }
+            appendLine(")")
+            appendLine()
+            appendLine("internal val CONTRAST_RULES = listOf(")
+            source.getValue("contrast").jsonArray.map { it.jsonObject }.forEach { rule ->
+                val part = { key: String, find: (String) -> String? ->
+                    rule.getValue(key).jsonArray.mapNotNull { find(it.text) }
+                }
+                val texts = part("text", name)
+                val surfaces = part("on", on)
+                if (texts.isEmpty() || surfaces.isEmpty()) return@forEach
+                appendLine("    // ${rule.getValue("name").text}")
+                appendLine("    ContrastRule(")
+                appendLine("        ${rule.getValue("min").text.toDouble()},")
+                appendLine("        listOf(")
+                texts.forEach { appendLine("            $it,") }
+                appendLine("        ),")
+                appendLine("        listOf(")
+                surfaces.forEach { appendLine("            $it,") }
+                appendLine("        ),")
+                appendLine("    ),")
+            }
+            appendLine(")")
+        }
     }
 
     private fun sizes(file: File): String {

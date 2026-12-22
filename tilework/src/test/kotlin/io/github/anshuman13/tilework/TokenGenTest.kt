@@ -14,6 +14,7 @@ class TokenGenTest {
     @Test fun headersHoldTheHashOfTheSources() {
         val hashes = listOf(
             TokenGen.sha256(tokens.resolve("colours.json")),
+            TokenGen.sha256(tokens.resolve("colours.json")),
             TokenGen.sha256(tokens.resolve("sizes.json")),
             TokenGen.sha256(tokens.resolve("codicon.css"), tokens.resolve("lucide.json")),
         )
