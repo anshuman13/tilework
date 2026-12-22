@@ -5,16 +5,12 @@ import androidx.compose.ui.graphics.lerp
 import io.github.anshuman13.tilework.colors.AvColors
 import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.colors.LightColors
+import io.github.anshuman13.tilework.colors.withAccent
 
 class Accent(val name: String, val dark: AvColors, val light: AvColors)
 
-private fun AvColors.accented(color: Color, other: Color): AvColors {
-    val soft = lerp(surface, color, 0.06f)
-    return copy(accent = color, accentSoft = soft, primaryContainer = soft, inversePrimary = other)
-}
-
 private fun accent(name: String, dark: Color, light: Color) =
-    Accent(name, DarkColors.accented(dark, light), LightColors.accented(light, dark))
+    Accent(name, DarkColors.withAccent(dark, light), LightColors.withAccent(light, dark))
 
 val ACCENTS = listOf(
     Accent("Rose", DarkColors, LightColors),
