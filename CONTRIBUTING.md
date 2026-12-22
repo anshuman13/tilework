@@ -1,0 +1,35 @@
+# Contributing
+
+Bug reports and small fixes are welcome. Open an issue before a new component or a change of the look, so that no work is
+wasted.
+
+## Working on it
+
+`rust-toolchain.toml` names the compiler, and rustup installs it. On macOS, GPUI also needs Xcode.
+
+```sh
+cargo run --example gallery   # every component
+./check.sh                    # what a pull request has to pass
+```
+
+`./check.sh` also uses [cargo-deny](https://embarkstudios.github.io/cargo-deny/) and [Bun](https://bun.sh) if you have them.
+
+## Rules
+
+- The library knows no app: no network, storage or accounts.
+- Colours come from the theme and sizes from `tokens`. The words a component shows by itself come from `Strings`.
+- An icon button has a label.
+- A public item has documentation, and a component has an example in it and a page in the gallery. Tests check most of this.
+- To change a colour, edit `tokens/colours.json` and run `bun tokens/generate.ts`.
+- A font or icon from elsewhere needs a line in `NOTICES`.
+- One change per commit, with an imperative subject of 50 characters or fewer.
+- A change that others will notice has a line in `CHANGELOG.md`.
+
+## Making a version
+
+1. Raise `version` in `Cargo.toml`. A breaking change raises the middle number, everything else the last one.
+2. In `CHANGELOG.md`, put what is under "Unreleased" under the new version with its date.
+3. Run `./check.sh`, commit, and push a tag such as `v0.2.0`. The release workflow makes the GitHub release.
+
+The crate is not on crates.io. To publish it, the owner removes `publish = false` from `Cargo.toml` and adds the secret
+`CARGO_REGISTRY_TOKEN` to the repository. The next tag then publishes too.
