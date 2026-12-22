@@ -3,8 +3,16 @@
 set -e
 cd "$(dirname "$0")"
 
+# Nothing of the app this came from, no home folders and no net addresses.
+leaks() { ! git grep --untracked -nIiE "$@"; }
+leaks 'agent[v]iew' -- . ':!README.md' ':!AGENTS.md' ':!LICENSE' ':!NOTICES' ':!CHANGELOG.md' ':!docs/moving.md' ':!.gitignore'
+leaks '/(Users|home)/[a-z]|(^|[^0-9.])([0-9]{1,3}\.){3}[0-9]{1,3}([^0-9.]|$)|\.ts\.net'
+
 ./gradlew detekt :tilework:apiCheck :tilework:lintDebug :gallery:lintDebug \
-    :tilework:testDebugUnitTest :gallery:testDebugUnitTest :tilework:dokkaGenerate
+    :tilework:testDebugUnitTest :tilework:dokkaGenerate
+
+# Draws the gallery and compares it with gallery/pictures.
+./gradlew :gallery:recordRoborazziDebug -PcomparePictures
 
 # On its own: Gradle looks for the published library before it runs a task of the sample.
 ./gradlew :tilework:publish

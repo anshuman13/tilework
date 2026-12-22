@@ -37,9 +37,12 @@ dependencies {
     testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.79.0")
 }
 
-// `./gradlew :gallery:recordRoborazziDebug` draws the pictures again.
+// `./gradlew :gallery:recordRoborazziDebug` draws the pictures again; with `-PcomparePictures` it compares them.
+val comparePictures = providers.gradleProperty("comparePictures").isPresent
 tasks.withType<Test>().configureEach {
     maxHeapSize = "3g"
+    systemProperty("comparePictures", comparePictures)
+    if (comparePictures) inputs.dir("pictures").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(rootProject.fileTree("tilework/src/main/kotlin"), fileTree("src/main/kotlin"))
         .withPropertyName("filesReadByTests").withPathSensitivity(PathSensitivity.RELATIVE)
 }

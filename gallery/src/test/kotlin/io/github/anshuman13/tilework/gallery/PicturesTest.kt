@@ -33,6 +33,7 @@ import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.ThemeMode
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.av
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -48,6 +49,7 @@ import java.awt.image.BufferedImage
 import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
+import kotlin.math.abs
 
 private const val PAGE = "page"
 private const val GAP = 24
@@ -55,9 +57,14 @@ private const val COLUMNS = 4
 private const val SETTLE_MS = 300L
 private const val LARGE_TEXT = 1.3f
 
+// Edges of letters differ a little between systems.
+private const val CHANNEL_STEP = 32
+private const val CHANGED_SHARE = 0.0001
+
 /**
- * One picture for each group in light and dark, in `pictures/`, and one with large text in `build/large/`. Without
- * `recordRoborazziDebug` every page is still drawn, so a page that crashes fails here.
+ * One picture for each group in light and dark, in `pictures/`, and one with large text in `build/large/`. With
+ * `-PcomparePictures` the first two are compared instead of written. Without `recordRoborazziDebug` every page is
+ * still drawn, so a page that crashes fails here.
  */
 @OptIn(ExperimentalRoborazziApi::class)
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -167,9 +174,27 @@ class PicturesTest(private val look: String, private val index: Int) {
             images.zip(spots) { image, (x, y) -> drawImage(image, x, y, null) }
             dispose()
         }
+        val name = "${group.name.lowercase().replace(' ', '-')}-$look.png"
+        if (look != "large" && System.getProperty("comparePictures") == "true") return compare(name, sheet)
         val dir = File(if (look == "large") "build/large" else "pictures").apply { mkdirs() }
-        ImageIO.write(sheet, "png", File(dir, "${group.name.lowercase().replace(' ', '-')}-$look.png"))
+        ImageIO.write(sheet, "png", File(dir, name))
     }
+
+    private fun compare(name: String, new: BufferedImage) {
+        val old = ImageIO.read(File("pictures", name))
+        val hint = "$name has changed. Look at build/changed, then run ./gradlew :gallery:recordRoborazziDebug"
+        val same = old.width == new.width && old.height == new.height &&
+            changed(old, new) <= new.width * new.height * CHANGED_SHARE
+        if (!same) ImageIO.write(new, "png", File("build/changed").apply { mkdirs() }.resolve(name))
+        assertTrue(hint, same)
+    }
+
+    private fun changed(old: BufferedImage, new: BufferedImage) = (0 until new.height).sumOf { y ->
+        (0 until new.width).count { x -> differs(old.getRGB(x, y), new.getRGB(x, y)) }
+    }
+
+    private fun differs(a: Int, b: Int) =
+        listOf(16, 8, 0).any { abs((a shr it and 0xFF) - (b shr it and 0xFF)) > CHANNEL_STEP }
 
     companion object {
         @JvmStatic
