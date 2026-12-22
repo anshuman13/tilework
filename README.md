@@ -7,6 +7,8 @@
 Calm, dense desktop components for [GPUI](https://www.gpui.rs) in Rust: buttons, forms, lists, tables, menus, dialogs and
 charts, in light and dark.
 
+![The gallery: a window with the components in a list at the left and form fields at the right](docs/gallery.png)
+
 ## Start
 
 It is not on crates.io yet. Add it from GitHub, with gpui-kit beside it:
@@ -14,8 +16,10 @@ It is not on crates.io yet. Add it from GitHub, with gpui-kit beside it:
 ```toml
 [dependencies]
 gpui-kit = "1.1"
-tilework-gpui = { git = "https://github.com/anshuman13/tilework-gpui" }
+tilework-gpui = { git = "https://github.com/anshuman13/tilework-gpui", tag = "v0.1.0" }
 ```
+
+This is a whole app. On macOS it needs Xcode, and the first build takes a few minutes.
 
 ```rust,no_run
 use gpui_kit::*;
@@ -27,7 +31,9 @@ impl Render for Hello {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let button = Button::new("greet", "Say hello").primary().on_click(|_, _, _| println!("Hello"));
-        let column = kit::column().child(kit::title_bar("Hello", None, &c)).child(button);
+        // In a row of its own, or the column makes the button as wide as the page.
+        let row = div().flex().child(button);
+        let column = kit::column().child(kit::title_bar("Hello", None, &c)).child(row);
         kit::root(&c).child(kit::page("page", column))
     }
 }
@@ -45,9 +51,61 @@ fn main() {
 }
 ```
 
-`cargo run --example gallery` shows every component. `cargo doc --open` has an example for each, and
+In a copy of this repository, `cargo run --example gallery` shows every component and `cargo run --example notes` a small app
+with a list, a form, a question and a chart. `cargo doc --open` has an example for each component.
+[docs/components.md](https://github.com/anshuman13/tilework-gpui/blob/main/docs/components.md) says when to use which, and
 [docs/coverage.md](https://github.com/anshuman13/tilework-gpui/blob/main/docs/coverage.md) lists what is there and what is
 left out.
+
+## Your own colours
+
+Call this after `tilework_gpui::init`. The first accent is for dark, the second for light; the focus ring and the selection
+follow it.
+
+```rust,no_run
+use gpui_kit::{App, rgb};
+use tilework_gpui::{Palettes, Theme};
+
+fn blue(cx: &mut App) {
+    Theme::set(Palettes::accents(rgb(0x8ec5ff).into(), rgb(0x1447e6).into()), cx);
+}
+```
+
+To change more, fill in a `Colors`, such as `Colors { card: rgb(0x202830).into(), ..dark() }`. `contrast::check(&colors)`
+lists the pairs that are hard to read; call it in a test of your app.
+
+## Icons
+
+Components take the name of a codicon: `Button::new("delete", "Delete").icon("trash")`, or `kit::icon` for the icon alone.
+The names are the files in [assets/codicons](https://github.com/anshuman13/tilework-gpui/tree/main/assets/codicons), and a
+wrong name draws nothing. `Assets` also has the Lucide icons of gpui-kit, for `svg().path("icons/plus.svg")`.
+
+An app with icons of its own passes its own `AssetSource` to `with_assets` and calls `Assets.load(path)` for every path it
+does not know.
+
+## Accessibility
+
+Buttons, links, switches, choices, rows and dialogs tell a screen reader their role, and an icon button cannot be made
+without a label. These parts fall short:
+
+- A line chart has no name, and its values are not read out.
+- `Field::combobox` and `Field::code` have no name.
+- `kit::check`, `kit::segmented`, `kit::note` and titles have no role.
+- Tab skips the buttons of `kit` and the headings that sort a table. `Button` and `IconButton` are Tab stops.
+- A `kit::row` has a role but no name: add `aria_label`.
+
+## Working on Tilework and an app at once
+
+In the app, put this in `.cargo/config.toml` and add that file to `.gitignore`. The app then builds with your copy, and its
+`Cargo.toml` stays as it is.
+
+```toml
+[patch."https://github.com/anshuman13/tilework-gpui"]
+tilework-gpui = { path = "../tilework-gpui" }
+```
+
+The version in your copy has to fit the one the app asks for. Cargo changes the app's `Cargo.lock` while the patch is there, so
+do not commit that change.
 
 ## Features
 
