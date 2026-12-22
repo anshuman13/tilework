@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -28,8 +27,6 @@ import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.SearchField
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SegmentedControl
-import io.github.anshuman13.tilework.SnackFloor
-import io.github.anshuman13.tilework.SnackState
 import io.github.anshuman13.tilework.ThemeMode
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.Tokens
@@ -54,7 +51,7 @@ fun Gallery() {
     val page = GROUPS.flatMap { it.pages }.find { it.name == open }
     BackHandler(page != null) { open = null }
     TileworkTheme(accent.dark, accent.light, mode) {
-        AppScaffold(remember { SnackState() }, remember { SnackFloor() }) { inset ->
+        AppScaffold { inset ->
             Column(Modifier.fillMaxSize().padding(inset)) {
                 if (page != null) {
                     PageHeader(page.name, onBack = { open = null })

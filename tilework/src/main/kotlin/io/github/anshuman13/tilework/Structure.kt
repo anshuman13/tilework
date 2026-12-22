@@ -53,8 +53,8 @@ import kotlinx.coroutines.launch
 /** The frame of a screen: the page, a bar at the bottom, and the place where snacks from [toast] show. */
 @Composable
 public fun AppScaffold(
-    toast: SnackState,
-    floor: SnackFloor,
+    toast: SnackState = remember { SnackState() },
+    floor: SnackFloor = remember { SnackFloor() },
     modifier: Modifier = Modifier,
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
