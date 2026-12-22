@@ -1,0 +1,369 @@
+// Buttons and links with all their states. The functions of `kit` draw the same buttons without focus and disabled.
+use std::fmt;
+use std::rc::Rc;
+
+use gpui_kit::base::A11yDisabledExt;
+use gpui_kit::component::Selectable;
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use crate::kit::{Tip, icon};
+use crate::mark::Spinner;
+use crate::theme::Theme;
+use crate::tokens;
+
+type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Kind {
+    Secondary,
+    Primary,
+    Danger,
+    Quiet,
+}
+
+/// A button with a text: bordered, or `primary`, `danger` or `quiet`. Tab reaches it, and Enter and Space press it.
+#[derive(Clone, IntoElement)]
+#[must_use]
+pub struct Button {
+    id: ElementId,
+    label: SharedString,
+    kind: Kind,
+    icon: Option<SharedString>,
+    tip: Option<SharedString>,
+    disabled: bool,
+    loading: bool,
+    open: bool,
+    click: Option<Click>,
+}
+
+impl fmt::Debug for Button {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Button")
+            .field("id", &self.id)
+            .field("label", &self.label)
+            .field("kind", &self.kind)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Button {
+    /// A bordered button for a secondary action.
+    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            kind: Kind::Secondary,
+            icon: None,
+            tip: None,
+            disabled: false,
+            loading: false,
+            open: false,
+            click: None,
+        }
+    }
+
+    /// Filled: the one main action of a page or dialog.
+    pub fn primary(mut self) -> Self {
+        self.kind = Kind::Primary;
+        self
+    }
+
+    /// Filled in red: it deletes or drops something.
+    pub fn danger(mut self) -> Self {
+        self.kind = Kind::Danger;
+        self
+    }
+
+    /// Without a border, for headers and rows.
+    pub fn quiet(mut self) -> Self {
+        self.kind = Kind::Quiet;
+        self
+    }
+
+    /// A codicon before the text, by its name.
+    pub fn icon(mut self, name: impl Into<SharedString>) -> Self {
+        self.icon = Some(name.into());
+        self
+    }
+
+    /// Text in a tooltip, such as why the button is disabled.
+    pub fn tip(mut self, text: impl Into<SharedString>) -> Self {
+        self.tip = Some(text.into());
+        self
+    }
+
+    /// Cannot be pressed now.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    /// Works on what was asked: it shows a turning ring and cannot be pressed again.
+    pub fn loading(mut self, loading: bool) -> Self {
+        self.loading = loading;
+        self
+    }
+
+    /// What a press does.
+    pub fn on_click(mut self, click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+        self.click = Some(Rc::new(click));
+        self
+    }
+}
+
+impl Selectable for Button {
+    fn selected(mut self, selected: bool) -> Self {
+        self.open = selected;
+        self
+    }
+
+    fn is_selected(&self) -> bool {
+        self.open
+    }
+}
+
+impl RenderOnce for Button {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let still = self.disabled || self.loading;
+        let (fill, line, text, hover) = match self.kind {
+            Kind::Secondary => (c.surf_bg, c.border_card, c.fg_strong, c.list_hover),
+            Kind::Primary => (c.primary, c.primary, c.on_primary, c.primary.opacity(0.9)),
+            Kind::Danger => (c.err, c.err, c.on_primary, c.err.opacity(0.9)),
+            Kind::Quiet => (transparent_black(), transparent_black(), c.fg, c.card_hover),
+        };
+        let icon_color = if self.kind == Kind::Quiet { c.fg_muted } else { text };
+        let lead = if self.loading {
+            Some(Spinner::new().color(icon_color).into_any_element())
+        } else {
+            self.icon
+                .map(|name| icon(&name, tokens::ICON, icon_color).into_any_element())
+        };
+        div()
+            .id(self.id)
+            .role(Role::Button)
+            .aria_label(self.label.clone())
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .gap(tokens::SPACE_6)
+            .h(tokens::H_CONTROL)
+            .max_w_full()
+            .px(tokens::SPACE_12)
+            .rounded(tokens::R_CONTROL)
+            .border_1()
+            .border_color(line)
+            .bg(if self.open { hover } else { fill })
+            .text_size(tokens::TEXT_SMALL)
+            .text_color(text)
+            .when(matches!(self.kind, Kind::Primary | Kind::Danger), |d| {
+                d.font_weight(FontWeight::MEDIUM)
+            })
+            .children(lead)
+            .child(div().min_w_0().truncate().child(self.label))
+            .when_some(self.tip, |d, tip| d.tip(tip))
+            .when(self.disabled, |d| d.opacity(tokens::OFF))
+            .when(!still, |d| {
+                d.tab_index(0)
+                    .cursor_pointer()
+                    .hover(move |d| d.bg(hover))
+                    .focus_visible(move |d| d.border_color(c.focus))
+                    .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
+            })
+            .a11y_disabled(still)
+    }
+}
+
+/// A button with only an icon. Its label is the tooltip and what a screen reader says.
+#[derive(Clone, IntoElement)]
+#[must_use]
+pub struct IconButton {
+    id: ElementId,
+    label: SharedString,
+    icon: SharedString,
+    on: Option<bool>,
+    disabled: bool,
+    open: bool,
+    click: Option<Click>,
+}
+
+impl fmt::Debug for IconButton {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("IconButton")
+            .field("id", &self.id)
+            .field("label", &self.label)
+            .field("on", &self.on)
+            .finish_non_exhaustive()
+    }
+}
+
+impl IconButton {
+    /// A button that shows the codicon `icon`.
+    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>, icon: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            icon: icon.into(),
+            on: None,
+            disabled: false,
+            open: false,
+            click: None,
+        }
+    }
+
+    /// Makes it a toggle, lit while it is on.
+    pub fn on(mut self, on: bool) -> Self {
+        self.on = Some(on);
+        self
+    }
+
+    /// Cannot be pressed now.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    /// What a press does.
+    pub fn on_click(mut self, click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+        self.click = Some(Rc::new(click));
+        self
+    }
+}
+
+impl Selectable for IconButton {
+    fn selected(mut self, selected: bool) -> Self {
+        self.open = selected;
+        self
+    }
+
+    fn is_selected(&self) -> bool {
+        self.open
+    }
+}
+
+impl RenderOnce for IconButton {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let lit = self.on == Some(true) || self.open;
+        let color = if lit { c.fg_strong } else { c.fg_muted };
+        div()
+            .id(self.id)
+            .role(Role::Button)
+            .aria_label(self.label.clone())
+            .when_some(self.on, |d, on| d.aria_toggled(on.into()))
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .size(tokens::H_CONTROL)
+            .rounded(tokens::R_CONTROL)
+            .border_1()
+            .border_color(transparent_black())
+            .when(lit, |d| d.bg(c.list_selected))
+            .child(icon(&self.icon, tokens::ICON, color))
+            .tip(self.label)
+            .when(self.disabled, |d| d.opacity(tokens::OFF))
+            .when(!self.disabled, |d| {
+                d.tab_index(0)
+                    .cursor_pointer()
+                    .hover(move |d| d.bg(c.list_hover))
+                    .focus_visible(move |d| d.border_color(c.focus))
+                    .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
+            })
+            .a11y_disabled(self.disabled)
+    }
+}
+
+/// Text that goes somewhere: a page of the app with `on_click`, or a web page with `url`.
+#[derive(Clone, IntoElement)]
+#[must_use]
+pub struct Link {
+    id: ElementId,
+    label: SharedString,
+    url: Option<SharedString>,
+    disabled: bool,
+    click: Option<Click>,
+}
+
+impl fmt::Debug for Link {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Link")
+            .field("id", &self.id)
+            .field("label", &self.label)
+            .field("url", &self.url)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Link {
+    /// A link with this text.
+    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            url: None,
+            disabled: false,
+            click: None,
+        }
+    }
+
+    /// Opens this address in the browser, and shows an arrow that says so.
+    pub fn url(mut self, url: impl Into<SharedString>) -> Self {
+        self.url = Some(url.into());
+        self
+    }
+
+    /// Goes nowhere now.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    /// What a press does, before the address opens.
+    pub fn on_click(mut self, click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+        self.click = Some(Rc::new(click));
+        self
+    }
+}
+
+impl RenderOnce for Link {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let (url, click) = (self.url, self.click);
+        div()
+            .id(self.id)
+            .role(Role::Link)
+            .aria_label(self.label.clone())
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(tokens::SPACE_4)
+            .max_w_full()
+            .rounded(tokens::R_ROW)
+            .border_1()
+            .border_color(transparent_black())
+            .text_color(c.accent)
+            .child(div().min_w_0().truncate().child(self.label))
+            .when(url.is_some(), |d| {
+                d.child(icon("link-external", tokens::ICON_SMALL, c.accent))
+            })
+            .when(self.disabled, |d| d.opacity(tokens::OFF))
+            .when(!self.disabled, |d| {
+                d.tab_index(0)
+                    .cursor_pointer()
+                    .hover(|d| d.underline())
+                    .focus_visible(move |d| d.border_color(c.focus))
+                    .on_click(move |e, w, cx| {
+                        if let Some(click) = &click {
+                            click(e, w, cx);
+                        }
+                        if let Some(url) = &url {
+                            cx.open_url(url);
+                        }
+                    })
+            })
+            .a11y_disabled(self.disabled)
+    }
+}

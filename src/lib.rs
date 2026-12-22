@@ -1,5 +1,6 @@
 //! Calm, dense desktop components for GPUI.
 
+mod button;
 pub mod chart;
 mod colours;
 pub mod contrast;
@@ -23,6 +24,7 @@ mod theme;
 pub mod tokens;
 mod tone;
 
+pub use button::{Button, IconButton, Link};
 pub use colours::{Colors, dark, light};
 /// The version of gpui-kit this crate is built on, for apps that want the same one.
 pub use gpui_kit;
