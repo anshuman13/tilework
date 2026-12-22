@@ -16,6 +16,8 @@ const PAGE_W: f32 = 760.;
 const TALL: f32 = 4000.;
 // Room for a dialog or a menu over a short page.
 const OPEN_MIN: f32 = 460.;
+// The page in the picture of the window, which the README shows.
+const WINDOW_PAGE: &str = "Text";
 const WINDOW: Size<Pixels> = size(px(1100.), px(800.));
 
 pub fn write(dir: &Path) {
@@ -33,7 +35,8 @@ pub fn write(dir: &Path) {
             let file = format!("{}-{name}.png", group.to_lowercase().replace(' ', "-"));
             sheet(&shots).save(dir.join(file)).unwrap();
         }
-        let window = shoot(0, WINDOW, false, None, mode).0;
+        let page = PAGES.iter().position(|p| p.name == WINDOW_PAGE).unwrap();
+        let window = shoot(page, WINDOW, false, None, mode).0;
         window.save(dir.join(format!("window-{name}.png"))).unwrap();
     }
 }
