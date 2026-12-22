@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -352,7 +354,17 @@ public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier
                     KeyValueTone.Muted -> c.fgMuted
                     null -> c.fg
                 }
-                Text(item.value, style = Type.body, color = color, textAlign = TextAlign.End)
+                Text(
+                    item.value,
+                    // A long value leaves a third of the row to the label.
+                    Modifier.layout { text, room ->
+                        val shown = text.measure(room.copy(maxWidth = room.maxWidth * 2 / 3))
+                        layout(shown.width, shown.height) { shown.place(0, 0) }
+                    },
+                    style = Type.body,
+                    color = color,
+                    textAlign = TextAlign.End
+                )
             }
         }
     }
@@ -382,7 +394,7 @@ public fun TimelineRow(
     ) {
         Text(
             time,
-            Modifier.width(Tokens.sp24).padding(top = Tokens.sp6),
+            Modifier.width(Tokens.sp24 * LocalDensity.current.fontScale.coerceAtLeast(1f)).padding(top = Tokens.sp6),
             style = Type.subheadline,
             color = c.fgMuted,
             maxLines = 1
