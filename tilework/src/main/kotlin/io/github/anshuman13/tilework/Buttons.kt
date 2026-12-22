@@ -2,16 +2,21 @@ package io.github.anshuman13.tilework
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -23,8 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -48,6 +57,7 @@ private const val DISABLED_ALPHA = 0.38f
 // them the same visible size as a codicon glyph of the same box size.
 private const val ICON_VIEW = 22f
 private const val ICON_INSET = 1f
+private const val DASH_STROKES = 3
 
 /** How strong a button looks; one [Filled] on a screen, [Danger] for an action that deletes. */
 public enum class ButtonVariant { Filled, Tinted, Gray, Plain, Danger }
@@ -181,3 +191,109 @@ public fun IconBtn(
         contentAlignment = Alignment.Center,
     ) { AvIcon(icon, label, iconSize, tint = tint ?: if (on) av.accentText else av.fgMuted) }
 }
+
+/** The dot at the start of a [Chip], to tell two kinds apart; [Default] has none. */
+public enum class ChipTone { Default, Blue, Violet }
+
+/**
+ * A small choice or fact, such as a filter; put several in a [ChipRow]. [on] is the chosen one, [late] and [warn]
+ * colour the text, and [quiet] gives the dashed outline of a value that is not set.
+ */
+@Composable
+public fun Chip(
+    text: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    on: Boolean = false,
+    late: Boolean = false,
+    warn: Boolean = false,
+    tone: ChipTone = ChipTone.Default,
+    quiet: Boolean = false,
+    icon: String? = null,
+    trailingIcon: String? = null,
+    trailingLabel: String? = null,
+) {
+    val c = av
+    val fg = when {
+        late -> c.err
+        warn -> c.warn
+        on -> c.fg
+        else -> c.fgMuted
+    }
+    val bg = if (on) c.selected else Color.Transparent
+    val dot = when (tone) { ChipTone.Blue -> c.hueBlue
+        ChipTone.Violet -> c.hueViolet
+        ChipTone.Default -> null }
+    val shape = RoundedCornerShape(Tokens.radius)
+    val outline = when {
+        quiet -> Modifier.dashedBorder(Tokens.hairline, c.borderStrong, Tokens.radius)
+        !on -> Modifier.border(Tokens.hairline, c.border, shape)
+        else -> Modifier
+    }
+    Row(
+        modifier.minimumInteractiveComponentSize().height(Tokens.size2xl).clip(shape).background(bg).then(outline)
+            .then(
+                if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+            ).padding(horizontal = Tokens.sp6),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+    ) {
+        if (dot != null) Box(Modifier.size(Tokens.dot).clip(CircleShape).background(dot))
+        if (icon != null) AvIcon(icon, null, Tokens.iconSm, tint = fg)
+        Text(text, style = Type.callout, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (trailingIcon != null) AvIcon(trailingIcon, trailingLabel, Tokens.iconSm, tint = fg)
+    }
+}
+
+/** A line of chips that scrolls sideways when they do not fit. */
+@Composable
+public fun ChipRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    val scroll = rememberScrollState()
+    Row(
+        modifier.fillMaxWidth().edgeFade(scroll).horizontalScroll(scroll).padding(
+            horizontal = Tokens.listPad,
+            vertical = Tokens.sp4
+        ),
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content
+    )
+}
+
+/** A dashed outline, for a place that is still empty. */
+public fun Modifier.dashedBorder(width: Dp, color: Color, radius: Dp): Modifier = drawBehind {
+    val w = width.toPx()
+    val r = radius.toPx()
+    drawRoundRect(
+        color,
+        Offset(w / 2, w / 2),
+        Size(size.width - w, size.height - w),
+        CornerRadius(r, r),
+        Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(w * DASH_STROKES, w * DASH_STROKES)))
+    )
+}
+
+/** The round button that floats over a list for its main action, such as adding; one on a page. */
+@Composable
+public fun Fab(icon: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.material3.Surface(
+        onClick,
+        modifier.size(Tokens.fab),
+        shape = CircleShape,
+        color = av.primary,
+        contentColor = av.onPrimary,
+        shadowElevation = Tokens.shadowMd
+    ) {
+        Box(contentAlignment = Alignment.Center) { AvIcon(icon, label, Tokens.iconXl) }
+    }
+}
+
+/**
+ * Makes a [ListRow] or [SettingsRow] a switch: the whole row toggles and TalkBack reads it as one item. When the row
+ * has a tap of its own, only the switch toggles.
+ */
+public class Toggle(
+    public val checked: Boolean,
+    public val enabled: Boolean = true,
+    public val onChange: (Boolean) -> Unit
+)

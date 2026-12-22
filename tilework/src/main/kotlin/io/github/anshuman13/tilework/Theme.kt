@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import io.github.anshuman13.tilework.colors.AvColors
 import io.github.anshuman13.tilework.colors.DarkColors
@@ -52,6 +54,13 @@ private fun variable(res: Int, vararg weights: Int) = FontFamily(
 )
 internal val AppFont = variable(R.font.tilework_inter, FONT_LIGHT, FONT_REGULAR, FONT_MEDIUM, FONT_SEMIBOLD, FONT_BOLD)
 internal val MonoFont = variable(R.font.tilework_jetbrains_mono, FONT_REGULAR, FONT_MEDIUM, FONT_BOLD)
+private val ReadingFont = FontFamily.Serif
+
+/** The title of a page that is read like an article. */
+public val SerifTitle: TextStyle = Type.title.copy(fontFamily = ReadingFont, fontWeight = FontWeight.Normal)
+
+/** The heading of a part of such a page. */
+public val SerifHeading: TextStyle = SerifTitle.copy(fontSize = 20.sp, lineHeight = 26.sp)
 
 private val typography = Typography(
     displayLarge = Type.largeTitle, displayMedium = Type.display, displaySmall = Type.title,

@@ -28,6 +28,18 @@ public data class Strings(
     public val noValuesYet: String = "No values yet",
     public val heatLegend: String = "Day change colours: -2% to +2%",
     public val listening: String = "Listening",
+    public val menu: String = "Menu",
+    public val selected: String = "Selected",
+    /** `%s` is how many there are. */
+    public val showAllCount: String = "Show all %s",
+    public val needsYou: String = "Needs you",
+    public val needsAttention: String = "Needs attention",
+    public val notStarted: String = "Not started",
+    public val pending: String = "Pending",
+    public val running: String = "Running",
+    public val done: String = "Done",
+    public val failed: String = "Failed",
+    public val unread: String = "Unread",
 )
 
 internal val LocalStrings = staticCompositionLocalOf { Strings() }

@@ -1,38 +1,77 @@
 package io.github.anshuman13.tilework
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import io.github.anshuman13.tilework.colors.AvColors
 
 // How much taller a line of code is than its text.
 private const val CODE_LEADING = 6
+private const val OPEN_ROTATION = 90f
+private const val TITLE_LINES = 2
+private const val DISABLED_TRACK = 0.38f
 
 /** The style of code and other text in fixed columns; its size follows [TextOptions.codeSize]. */
 public val Mono: TextStyle
@@ -40,11 +79,404 @@ public val Mono: TextStyle
         TextStyle(fontFamily = MonoFont, fontSize = it, lineHeight = (it.value + CODE_LEADING).sp)
     }
 
-// True inside a sheet that already pads its content, so a row in it adds no side margin of its own.
+/**
+ * The top of a page: [onBack] on a page that was opened, [onMenu] on one that has a side list. A long title shows two
+ * lines and opens on tap; [actions] are icon buttons at the end.
+ */
+@Composable
+public fun PageHeader(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    subtitle: (@Composable () -> Unit)? = null,
+    serif: Boolean = false,
+    onMenu: (() -> Unit)? = null,
+    trailing: String? = null,
+    icon: String? = null,
+    actions: @Composable RowScope.() -> Unit = {
+    }
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(
+            min = Tokens.tabbarH
+        ).padding(start = if (onBack == null && onMenu == null) Tokens.listPad else Tokens.sp2, end = Tokens.sp2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
+    ) {
+        if (onBack != null) {
+            IconBtn("arrow-left", LocalStrings.current.back, onBack)
+        } else if (onMenu != null) IconBtn("menu", LocalStrings.current.menu, onMenu)
+        if (icon != null) {
+            Box(
+                Modifier.size(Tokens.size2xl).clip(RoundedCornerShape(Tokens.radius)).background(av.sunken),
+                contentAlignment = Alignment.Center
+            ) {
+                AvIcon(icon, null, Tokens.iconLg, tint = av.fgMuted)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+            ) {
+                OneLine(
+                    title,
+                    Modifier.weight(1f, fill = false),
+                    style = if (serif) SerifTitle else Type.title,
+                    lines = TITLE_LINES
+                )
+                if (trailing != null) Text(trailing, style = Type.subheadline, color = av.fgMuted)
+            }
+            if (subtitle != null) {
+                CompositionLocalProvider(LocalContentColor provides av.fgMuted) {
+                    ProvideTextStyle(Type.subheadline, subtitle)
+                }
+            }
+        }
+        actions()
+    }
+}
+
+// True inside a padded Sheet, whose content already sits 16dp in: a SectionHeader there starts and ends at that edge,
+// with the field labels, instead of adding the list inset again.
 internal val LocalSheetPadded = staticCompositionLocalOf { false }
 
-// True at the end of a list row. There a 48dp icon box reaches 8dp into the row's 16dp end margin, so every trailing
-// glyph sits on one line.
+@Composable
+private fun HeaderLead(open: Boolean?, icon: String?, color: Color) {
+    if (open != null) {
+        AvIcon("chevron-right", null, Tokens.icon, Modifier.rotate(if (open) OPEN_ROTATION else 0f), tint = color)
+    }
+    if (icon != null) AvIcon(icon, null, Tokens.icon, tint = av.fgMuted)
+}
+
+/** The label over a group of rows, with a count and actions; with [onToggle] it folds the group. */
+@Composable
+public fun SectionHeader(
+    label: String,
+    count: String? = null,
+    open: Boolean? = null,
+    onToggle: (() -> Unit)? = null,
+    color: Color = av.fgMuted,
+    serif: Boolean = false,
+    caps: Boolean = false,
+    icon: String? = null,
+    action: (@Composable RowScope.() -> Unit)? = null
+) {
+    val inset = if (LocalSheetPadded.current) 0.dp else Tokens.listPad
+    Row(
+        Modifier.fillMaxWidth().padding(top = Tokens.sp4, end = inset),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+    ) {
+        Row(
+            Modifier.weight(
+                1f
+            ).heightIn(
+                min = Tokens.touchMd
+            ).then(
+                if (onToggle != null) Modifier.clickable(onClick = onToggle) else Modifier
+            ).padding(start = inset, end = Tokens.listPad, top = Tokens.sp4, bottom = Tokens.sp4),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+        ) {
+            HeaderLead(if (onToggle != null) open == true else null, icon, color)
+            Text(
+                if (caps) label.uppercase() else label,
+                style = if (serif) SerifHeading else if (caps) Type.label else Type.callout,
+                color = if (serif || icon != null) av.fg else color,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            if (count != null) Badge(count, BadgeTone.Quiet)
+        }
+        if (action != null) CompositionLocalProvider(LocalContentColor provides av.fgMuted) { action() }
+    }
+}
+
+/** Provide true on a page where every [Group] lies flat on the page, without a card. */
+public val LocalFlatGroups: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+
+// The fill a row paints under itself (swipe rows need one): the card fill inside a Group card, else the page.
+internal val LocalRowFill = staticCompositionLocalOf<Color?> { null }
+
+/** The fill for the content of a row that can be swiped, so the action behind it stays hidden. */
+@Composable
+public fun rowFill(): Color = LocalRowFill.current ?: av.bg
+
+/** A card around a few rows that belong together; use [lazyGroup] for a long list. */
+@Composable
+public fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    if (LocalFlatGroups.current) {
+        Column(modifier.padding(bottom = Tokens.sp8).fillMaxWidth(), content = content)
+        return
+    }
+    val shape = RoundedCornerShape(Tokens.radiusLg)
+    CompositionLocalProvider(LocalRowFill provides av.groupCard) {
+        Column(
+            modifier.padding(
+                start = Tokens.listPad,
+                end = Tokens.listPad,
+                bottom = Tokens.sp8
+            ).fillMaxWidth().clip(shape).background(av.groupCard),
+            content = content
+        )
+    }
+}
+
+private val CUT = Modifier.drawWithContent { clipRect { this@drawWithContent.drawContent() } }
+
+/** Makes one item of a lazy list a slice of a [Group] card; [lazyGroup] does this for you. */
+@Composable
+public fun Modifier.groupSlice(first: Boolean, last: Boolean): Modifier {
+    if (LocalFlatGroups.current) return padding(bottom = if (last) Tokens.sp8 else 0.dp).fillMaxWidth()
+    val top = if (first) Tokens.radiusLg else 0.dp
+    val bottom = if (last) Tokens.radiusLg else 0.dp
+    // Only the ends need the rounded clip, which costs a layer; the rows between clip a swiped row while drawing.
+    val cut = if (first || last) Modifier.clip(RoundedCornerShape(top, top, bottom, bottom)) else CUT
+    return padding(
+        start = Tokens.listPad,
+        end = Tokens.listPad,
+        bottom = if (last) Tokens.sp8 else 0.dp
+    ).fillMaxWidth().then(cut).background(av.groupCard)
+}
+
+/** A [Group] card for a long list, with a [Hairline] between the rows. */
+public fun <T> LazyListScope.lazyGroup(
+    rows: List<T>,
+    key: (T) -> Any,
+    lead: Boolean = false,
+    row: @Composable (T) -> Unit
+) {
+    itemsIndexed(rows, key = { _, r -> key(r) }) { i, r ->
+        Column(Modifier.groupSlice(i == 0, i == rows.lastIndex)) {
+            if (i > 0) Hairline(lead)
+            row(r)
+        }
+    }
+}
+
+/** The button under a shortened list that shows all [n] rows. */
+@Composable
+public fun ShowAll(
+    n: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier.padding(start = Tokens.listPad - Tokens.sp6)
+): Unit = Button(
+    LocalStrings.current.showAllCount.replace("%s", "$n"),
+    onClick,
+    modifier,
+    variant = ButtonVariant.Plain,
+    size = ButtonSize.Sm
+)
+
+/** The line between two rows; [lead] starts it after the leading icon. */
+@Composable
+public fun Hairline(lead: Boolean = false): Unit = HorizontalDivider(
+    Modifier.padding(start = Tokens.listPad + if (lead) Tokens.leadWidth + Tokens.sp8 else 0.dp),
+    color = av.border,
+    thickness = Tokens.hairline
+)
+
+/** One of several choices in a list, with a check mark when it is the chosen one. */
+@Composable
+public fun ChoiceRow(
+    title: CharSequence,
+    meta: CharSequence? = null,
+    checked: Boolean,
+    onClick: (() -> Unit)?
+): Unit =
+    ListRow(
+        title,
+        meta,
+        onClick = onClick,
+        trailing = if (checked) {
+            { AvIcon("check", LocalStrings.current.selected, Tokens.icon, tint = av.accentText) }
+        } else {
+            null
+        }
+    )
+
+/** What shows behind a row while it is swiped: the colour, icon and name of the action. [start] puts it on the left. */
+@Composable
+public fun SwipeLabel(
+    background: Color,
+    icon: String? = null,
+    text: String = "",
+    tint: Color = Color.Unspecified,
+    start: Boolean = false
+) {
+    Box(
+        Modifier.fillMaxSize().background(background).padding(horizontal = Tokens.sp8),
+        contentAlignment = if (start) Alignment.CenterStart else Alignment.CenterEnd
+    ) {
+        if (icon != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (start) {
+                    AvIcon(icon, null, Tokens.icon, tint = tint)
+                    Text("  $text", color = tint, style = Type.callout)
+                } else {
+                    Text("$text  ", color = tint, style = Type.callout)
+                    AvIcon(icon, null, Tokens.icon, tint = tint)
+                }
+            }
+        }
+    }
+}
+
+/** The usual [ListRow] `clamp` for long titles, where a tap opens a page with the full title. */
+public const val ROW_TITLE_LINES: Int = 2
+
+// Text centres in the row's minimum height; once it wraps the row grows and the slots stay in that first band. The
+// state slot is at least rowStateW wide and grows to fit its state; a row without a state gives the text all the width.
+/**
+ * A row of a list; [title] and [meta] wrap. A long press opens [menu] unless [onLongClick] is set, and [toggle] makes
+ * the row a switch. [oneLine] keeps both texts to one line each, for names such as file paths. Use [clamp] to cut the
+ * title only where a tap shows all of it, [dense] or [compact] for lower rows, and [fitState] for a [state] narrower
+ * than usual.
+ */
+@Composable
+public fun ListRow(
+    title: CharSequence,
+    meta: CharSequence? = null,
+    leading: (@Composable () -> Unit)? = null,
+    leadMin: Dp = Tokens.leadWidth,
+    state: (@Composable RowScope.() -> Unit)? = null,
+    stateSlot: Boolean = state != null,
+    fitState: Boolean = false,
+    trailing: (@Composable RowScope.() -> Unit)? = null,
+    menu: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
+    oneLine: Boolean = false,
+    clamp: Int = Int.MAX_VALUE,
+    below: (@Composable RowScope.() -> Unit)? = null,
+    strike: Boolean = false,
+    muted: Boolean = false,
+    selected: Boolean = false,
+    compact: Boolean = false,
+    dense: Boolean = false,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    toggle: Toggle? = null,
+) {
+    val menuOpen = remember { mutableStateOf(false) }
+    val longClick = onLongClick ?: menu?.let { { menuOpen.value = true } }
+    val click = when {
+        toggle != null && onClick == null -> Modifier.toggleable(
+            toggle.checked,
+            enabled = toggle.enabled,
+            role = Role.Switch,
+            onValueChange = toggle.onChange
+        )
+        onClick != null || longClick != null -> Modifier.combinedClickable(onClick = {
+            onClick?.invoke()
+        }, onLongClick = longClick)
+        else -> Modifier
+    }
+    val merge = (if (onClick == null) Modifier.semantics(mergeDescendants = true) {} else Modifier).swipeActions()
+    val minH = if (compact) Tokens.touch else if (dense || meta.isNullOrEmpty()) Tokens.rowOne else Tokens.rowTwo
+    val pad = if (compact || dense) Tokens.sp2 else Tokens.sp6
+    // The band a one-line row fills. Short text centres the row as before; once the title or meta wraps, the row
+    // aligns to its top and the slots stay centred in this first band.
+    val band = Modifier.heightIn(min = minH - pad * 2)
+    var titleLines by remember { mutableIntStateOf(1) }
+    var metaLines by remember { mutableIntStateOf(1) }
+    val wrapped = titleLines > 1 || metaLines > 1
+    Row(
+        modifier.fillMaxWidth().background(
+            if (selected) av.selected else Color.Transparent
+        ).heightIn(min = minH).then(click).then(merge)
+            .padding(start = Tokens.listPad, end = Tokens.listPad, top = pad, bottom = pad),
+        verticalAlignment = if (wrapped) Alignment.Top else Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp8),
+    ) {
+        if (leading != null) {
+            Box(band.widthIn(min = leadMin), contentAlignment = Alignment.Center) {
+                CompositionLocalProvider(LocalContentColor provides av.fgMuted) { leading() }
+            }
+        }
+        Column(band.weight(1f), verticalArrangement = Arrangement.Center) {
+            val color = if (strike || muted) av.fgMuted else av.fg
+            val deco = if (strike) TextDecoration.LineThrough else null
+            val metaColor = if (selected) av.fgMutedSelected else av.metaFg
+            if (oneLine) {
+                val inRow = onClick != null || longClick != null || toggle != null
+                OneLine(title, style = Type.body, color = color, deco = deco, inRow = inRow, popup = longClick == null)
+                if (!meta.isNullOrEmpty()) {
+                    OneLine(meta, style = Type.meta, color = metaColor, inRow = inRow, popup = longClick == null)
+                }
+            } else {
+                Text(
+                    title.toAnnotated(),
+                    style = Type.body,
+                    color = color,
+                    maxLines = clamp,
+                    overflow = TextOverflow.Ellipsis,
+                    textDecoration = deco,
+                    onTextLayout = { r: TextLayoutResult -> titleLines = r.lineCount }
+                )
+                if (!meta.isNullOrEmpty()) {
+                    Text(
+                        meta.toAnnotated(),
+                        style = Type.meta,
+                        color = metaColor,
+                        onTextLayout = { metaLines = it.lineCount }
+                    )
+                }
+            }
+            if (below != null) {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = Tokens.sp4),
+                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    CompositionLocalProvider(LocalContentColor provides av.fgMuted) { below() }
+                }
+            }
+        }
+        if (stateSlot && state != null) {
+            Row(
+                if (fitState) band else band.widthIn(min = Tokens.rowStateW),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CompositionLocalProvider(LocalContentColor provides av.fgMuted) { state?.invoke(this) }
+            }
+        }
+        if (trailing != null) {
+            Row(
+                band,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+            ) {
+                CompositionLocalProvider(
+                    LocalContentColor provides av.fgMuted,
+                    LocalRowEnd provides true
+                ) { trailing() }
+            }
+        }
+        if (toggle != null) {
+            Box(band, contentAlignment = Alignment.Center) {
+                Switch(
+                    toggle.checked,
+                    toggle.onChange.takeIf { onClick != null },
+                    Modifier.semantics { if (onClick != null) contentDescription = title.toString() },
+                    enabled = toggle.enabled,
+                    colors = SwitchDefaults.colors(
+                        disabledCheckedTrackColor = av.accent.copy(alpha = DISABLED_TRACK),
+                        disabledCheckedThumbColor = av.onPrimary
+                    )
+                )
+            }
+        }
+        if (menu != null) {
+            Box(band, contentAlignment = Alignment.Center) {
+                CompositionLocalProvider(LocalRowEnd provides true) { MoreButton(expanded = menuOpen, content = menu) }
+            }
+        }
+    }
+}
+
+// True inside a ListRow's trailing and menu slots. There a 48dp icon box (IconBtn, MoreButton, Chevron) reaches
+// 8dp into the row's 16dp end margin, so every trailing glyph sits on one line while text, badges and buttons keep
+// the margin.
 internal val LocalRowEnd = staticCompositionLocalOf { false }
 
 @Composable
@@ -118,4 +550,94 @@ private suspend fun PointerInputScope.onLongPressOnly(onLong: () -> Unit) = awai
         val e = awaitPointerEvent()
         e.changes.forEach { it.consume() }
     } while (e.changes.any { it.pressed })
+}
+
+/** A short word in the state or trailing slot of a [ListRow]. */
+@Composable
+public fun RowLabel(text: String, color: Color = av.fgMuted): Unit =
+    Text(text, style = Type.label, color = color, maxLines = 1)
+
+/** A spinner with a line of text, in the place of a page or list that is still loading. */
+@Composable
+public fun Loading(text: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp24),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Tokens.sp6)
+    ) {
+        Spinner()
+        Text(text, style = Type.subheadline, color = av.fgMuted, textAlign = TextAlign.Center)
+    }
+}
+
+/** What a list or page shows when it has nothing; [small] = false fills a whole page. Give it one action at most. */
+@Composable
+public fun EmptyState(
+    title: String,
+    hint: String? = null,
+    icon: String? = null,
+    small: Boolean = true,
+    action: (@Composable () -> Unit)? = null
+) {
+    // A page-level empty state fills the height it is given (none inside a scrolling list) and sits in its middle.
+    Column(
+        if (small) {
+            Modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp12)
+        } else {
+            Modifier.fillMaxSize().padding(horizontal = Tokens.sp8).padding(top = Tokens.sp24 * 2, bottom = Tokens.sp24)
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Tokens.sp2, Alignment.CenterVertically),
+    ) {
+        if (icon != null) {
+            AvIcon(
+                icon,
+                null,
+                if (small) Tokens.iconLg else Tokens.iconXl,
+                Modifier.padding(bottom = Tokens.sp2),
+                av.fgMuted
+            )
+        }
+        Text(
+            title,
+            Modifier.widthIn(max = Tokens.emptyHint),
+            style = Type.body,
+            color = av.fgMuted,
+            textAlign = TextAlign.Center
+        )
+        if (hint != null) {
+            Text(
+                hint,
+                Modifier.widthIn(max = Tokens.emptyHint),
+                style = Type.subheadline,
+                color = av.fgMuted,
+                textAlign = TextAlign.Center
+            )
+        }
+        if (action != null) {
+            Spacer(Modifier.height(Tokens.sp4))
+            action()
+        }
+    }
+}
+
+/** A card with an outline and padding for content that is not a list of rows. */
+@Composable
+public fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(Tokens.radiusLg)
+    Column(
+        modifier.fillMaxWidth().clip(
+            shape
+        ).background(av.groupCard).border(BorderStroke(Tokens.hairline, av.border), shape).padding(Tokens.sp8),
+        verticalArrangement = Arrangement.spacedBy(Tokens.sp6),
+        content = content
+    )
+}
+
+/** The fill and outline of a box for raw output or code; pass [av]. */
+public fun Modifier.well(c: AvColors): Modifier {
+    val shape = RoundedCornerShape(Tokens.radiusSm)
+    return fillMaxWidth().clip(
+        shape
+    ).background(c.containerLowest).border(BorderStroke(Tokens.hairline, c.border), shape)
 }

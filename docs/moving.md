@@ -87,3 +87,57 @@ Words such as Cancel, Back and "Discard changes?" are fields of `Strings`, given
 | `fresh`, and new words that fade in | gone, because `StreamFade` stays in the app |
 
 `onLink` also gets web links. Open those with `LocalUriHandler`.
+
+## Components and structure
+
+| AgentView | Library |
+|---|---|
+| `ToastState`, `ToastResult` | `SnackState`, `SnackResult` |
+| `SideDrawerState.openWithMotion()` | `SideDrawerState.open()` |
+| `ChipTone.Work`, `ChipTone.Personal` | `ChipTone.Blue`, `ChipTone.Violet` |
+| `Status.Agent` | `Status.Run`, the same colours |
+| `DotState.Agent` | gone, nothing used it |
+| `RowState.Needs.label` | `RowState.Needs.label()`, from `Strings` |
+| `dotWord(state)` | the same, but only in a composable |
+| `SwipeRow(onStart = { ... })` | `SwipeRow(onStart = SwipeAction("Archive") { ... })`, also `onEnd` |
+| `DragSwipeRow(onRelease)` | `DragSwipeRow(onRelease, actions = listOf(SwipeAction(...)))` |
+| `scripts/contrast.ts` | `Contrast.check(colors)` in a test of your app |
+
+A `ListRow` inside a swipe row offers the swipe actions to TalkBack by itself. Give other content `Modifier.swipeActions()` on the element that takes the tap.
+
+The menu button of `PageHeader` is read as "Menu" (AgentView: "Lists"); set `Strings(menu = "Lists")` to keep the old word. A `compact` row is 48dp high, 4dp more than before.
+
+`Contrast.check` leaves out pairs that are too low in the library's own palettes, as long as both colours are unchanged.
+
+## Lay the new version over these
+
+These files were moved from AgentView commit `462dbee8d`, and AgentView has changed them since. Take each new version, change the package and `R`, add `public` and the one-line descriptions, then make these edits again.
+
+**All of them**
+- `av.agent` is `av.hueSky`, `agentContainer` is `infoContainer`, `onAgentContainer` is `onInfoContainer`.
+- Typed sizes are tokens, and words are fields of `LocalStrings.current`.
+
+**`Theme.kt`**
+- `AgentViewTheme(theme)` is `TileworkTheme(dark, light, mode, strings, text)`, which also provides `LocalStrings` and `LocalTextOptions`.
+- The window comes from `Context.activity()`, so a theme outside an activity does not crash.
+- `TextSize` and `transcriptText` are `TextOptions`; `transcriptDensity()` is `readingDensity()`.
+- `LocalAv`, `AppFont` and `MonoFont` are internal, `ReadingFont` is private.
+
+**`Buttons.kt`**
+- `ICON_VIEW` is 22 for the 24 x 24 box of Lucide.
+- `ChipTone` has `Blue` and `Violet`.
+
+**`Badges.kt`**
+- `Status.Agent` and `DotState.Agent` are gone.
+- `dotWord` is composable and `RowState` has no text of its own; `RowState.label()` has it.
+
+**`Components.kt`**
+- The code size and wrap variables are gone; `Mono` reads `LocalTextOptions`.
+- `LocalSheetPadded` and `LocalRowFill` are internal.
+- `ListRow` adds `swipeActions()` to its semantics, and a `compact` row is `Tokens.touch` high.
+
+**`Structure.kt`**
+- The four type aliases of Material types are gone; `SideDrawerState` is a class around Material's.
+- `SwipeAction`, `LocalSwipeActions` and `Modifier.swipeActions()` are new; `SwipeRow` and `DragSwipeRow` provide the actions.
+
+`Layout.kt` only got `public` and descriptions. `Collect.kt` has only `WhileStarted` and `rememberBeat`; the rest stays in the app.

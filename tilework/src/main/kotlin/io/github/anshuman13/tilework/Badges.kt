@@ -1,19 +1,94 @@
 package io.github.anshuman13.tilework
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+
+private const val PULSE_MIN_ALPHA = 0.6f
+
+/** What a [Tag] reports, which sets its colours. */
+public enum class Status { Neutral, Ok, Warn, Err, Run, Info }
+
+/** The colour of a status for an icon or text on the page. */
+@Composable
+public fun Status.color(): Color = when (this) {
+    Status.Neutral -> av.fgMuted
+    Status.Ok -> av.ok
+    Status.Warn -> av.warn
+    Status.Err -> av.err
+    Status.Run -> av.hueSky
+    Status.Info -> av.info
+}
+
+/** The fill of a status; put [onContainer] text on it. */
+@Composable
+public fun Status.container(): Color = when (this) {
+    Status.Neutral -> av.sunken
+    Status.Ok -> av.okContainer
+    Status.Warn -> av.warnContainer
+    Status.Err -> av.errContainer
+    Status.Run -> av.infoContainer
+    Status.Info -> av.infoContainer
+}
+
+/** The text colour on [container]. */
+@Composable
+public fun Status.onContainer(): Color = when (this) {
+    Status.Neutral -> av.fg
+    Status.Ok -> av.onOkContainer
+    Status.Warn -> av.onWarnContainer
+    Status.Err -> av.onErrContainer
+    Status.Run -> av.onInfoContainer
+    Status.Info -> av.onInfoContainer
+}
+
+/** A word on a coloured fill that says what something is; it cannot be tapped, use [Chip] for that. */
+@Composable
+public fun Tag(text: String, status: Status = Status.Neutral, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier.clip(
+            RoundedCornerShape(Tokens.radiusSm)
+        ).background(status.container()).padding(horizontal = Tokens.sp4),
+        style = Type.footnote.copy(lineHeight = Tokens.lineSm),
+        color = status.onContainer(),
+        maxLines = 1,
+    )
+}
 
 /** What a badge says; [Quiet] for a count that needs no attention. */
 public enum class BadgeTone { Default, Quiet, Waiting, Done, Failed, New, Running }
+
+// The same 48dp box as an IconBtn, so it lines up with the menus of the rows around it.
+/** The arrow at the end of a row that opens a page, with an optional [count] or value before it. */
+@Composable
+public fun Chevron(count: String? = null) {
+    if (count != null) Text(count, style = Type.body, color = av.fgMuted)
+    Box(rowEndShift().width(Tokens.touch), contentAlignment = Alignment.Center) {
+        AvIcon("chevron-right", null, Tokens.iconSm, tint = av.fgMuted)
+    }
+}
 
 /** A small pill with a count or a status word. */
 @Composable
@@ -43,3 +118,118 @@ public fun Badge(text: String, tone: BadgeTone = BadgeTone.Default, modifier: Mo
         )
     }
 }
+
+/** What a [StatusDot] shows; [Idle] is an empty ring. */
+public enum class DotState { Faint, Ok, Bad, Warn, Busy, Running, Unread, Idle }
+
+/** The word TalkBack reads for a dot, from [Strings]; null when the dot says nothing. */
+@Composable
+public fun dotWord(state: DotState): String? = when (state) {
+    DotState.Faint -> LocalStrings.current.notStarted
+    DotState.Ok -> LocalStrings.current.done
+    DotState.Bad -> LocalStrings.current.failed
+    DotState.Warn -> LocalStrings.current.needsAttention
+    DotState.Busy -> LocalStrings.current.pending
+    DotState.Running -> LocalStrings.current.running
+    DotState.Unread -> LocalStrings.current.unread
+    DotState.Idle -> null
+}
+
+/** A dot for the state of a row where a word would be too much; running and busy dim every other second. */
+@Composable
+public fun StatusDot(state: DotState, modifier: Modifier = Modifier, desc: String? = dotWord(state)) {
+    val c = av
+    val color = when (state) {
+        DotState.Faint -> c.fgFaint
+        DotState.Ok -> c.ok
+        DotState.Bad -> c.err
+        DotState.Warn -> c.warn
+        DotState.Busy, DotState.Running -> c.hueSky
+        DotState.Unread -> c.info
+        DotState.Idle -> Color.Transparent
+    }
+    val beat = rememberBeat(state == DotState.Busy || state == DotState.Running)
+    val ring = if (state == DotState.Idle) c.fgFaint else null
+    val named = if (desc != null) Modifier.semantics { contentDescription = desc } else Modifier
+    Box(
+        modifier.then(
+            named
+        ).size(
+            Tokens.dot
+        ).graphicsLayer { alpha = if (beat() % 2 == 0) 1f else PULSE_MIN_ALPHA }.clip(
+            CircleShape
+        ).background(color).then(if (ring != null) Modifier.border(Tokens.stroke, ring, CircleShape) else Modifier)
+    )
+}
+
+/** Where the work behind a row stands, for [StateIcon]; [Needs] waits for the user. */
+public enum class RowState { Needs, Failed, Running, Done }
+
+/** The word for a state, from [Strings]. */
+@Composable
+public fun RowState.label(): String = when (this) {
+    RowState.Needs -> LocalStrings.current.needsYou
+    RowState.Failed -> LocalStrings.current.failed
+    RowState.Running -> LocalStrings.current.running
+    RowState.Done -> LocalStrings.current.done
+}
+
+/** The mark of a [RowState] at the start or end of a row; null keeps its place empty, so the rows stay in line. */
+@Composable
+public fun StateIcon(state: RowState?, modifier: Modifier = Modifier) {
+    val label = state?.label()
+    val named = if (label != null) Modifier.semantics { contentDescription = label } else Modifier
+    Box(modifier.then(named).size(Tokens.stateIcon), contentAlignment = Alignment.Center) {
+        when (state) {
+            RowState.Running -> WorkArc()
+            RowState.Needs -> AvIcon("question", null, Tokens.stateIcon, tint = av.accent)
+            RowState.Done, RowState.Failed -> Box(
+                Modifier.size(Tokens.dot).clip(CircleShape).background(if (state == RowState.Done) av.ok else av.err)
+            )
+            null -> Unit
+        }
+    }
+}
+
+/** Work that goes on for an unknown time: an open ring that makes a quarter turn each second. */
+@Composable
+public fun WorkArc(modifier: Modifier = Modifier, color: Color = av.hueSky) {
+    val beat = rememberBeat()
+    val turn = Modifier.graphicsLayer { rotationZ = beat() % ARC_STEPS * FULL_TURN / ARC_STEPS }
+    Canvas(modifier.size(Tokens.arc).then(turn)) {
+        val w = Tokens.stroke.toPx()
+        drawArc(
+            color,
+            ARC_START,
+            ARC_SWEEP,
+            false,
+            topLeft = Offset(w / 2, w / 2),
+            size = Size(size.width - w, size.height - w),
+            style = Stroke(w)
+        )
+    }
+}
+
+private const val FULL_TURN = 360f
+private const val ARC_START = 0f
+private const val ARC_SWEEP = 270f
+private const val ARC_STEPS = 4
+
+/** One share, 0 to 100, as a small ring with the number inside; say what it measures with a content description. */
+@Composable
+public fun PercentRing(pct: Int, color: Color, modifier: Modifier = Modifier) {
+    val track = av.border
+    Box(modifier.size(Tokens.controlSm), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val w = Tokens.strokeBold.toPx()
+            val box = Size(size.width - w, size.height - w)
+            val at = Offset(w / 2, w / 2)
+            drawArc(track, RING_TOP, FULL_TURN, false, at, box, style = Stroke(w))
+            drawArc(color, RING_TOP, FULL_TURN * pct / FULL_PCT, false, at, box, style = Stroke(w))
+        }
+        Text("$pct", Modifier.clearAndSetSemantics {}, style = Type.label, color = av.fgMuted)
+    }
+}
+
+private const val RING_TOP = -90f
+private const val FULL_PCT = 100

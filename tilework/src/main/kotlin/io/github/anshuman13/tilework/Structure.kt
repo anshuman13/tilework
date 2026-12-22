@@ -1,0 +1,310 @@
+package io.github.anshuman13.tilework
+
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import kotlinx.coroutines.launch
+
+// App structure: the scaffold, the side rail, the swipe row, pull to refresh and the divider, so an app never has to
+// import material3.
+
+/** The frame of a screen: the page, a bar at the bottom, and the place where snacks from [toast] show. */
+@Composable
+public fun AppScaffold(
+    toast: SnackState,
+    floor: SnackFloor,
+    bottomBar: @Composable () -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit
+): Unit =
+    Scaffold(containerColor = av.bg, contentColor = av.fg, snackbarHost = {
+        Toast(toast, floor)
+    }, bottomBar = bottomBar, content = content)
+
+/** One page in a [NavRail]. */
+public class RailItem(
+    public val label: String,
+    public val selected: Boolean,
+    public val onClick: () -> Unit,
+    public val icon: @Composable () -> Unit
+)
+
+/** The main pages of the app at the side of a wide screen. */
+@Composable
+public fun NavRail(items: List<RailItem>): Unit = NavigationRail(containerColor = av.surface) {
+    val colors = NavigationRailItemDefaults.colors(
+        selectedIconColor = av.onSecondaryContainer,
+        selectedTextColor = av.fg,
+        indicatorColor = av.selected,
+        unselectedIconColor = av.fgMuted,
+        unselectedTextColor = av.fgMuted,
+    )
+    items.forEach { d ->
+        NavigationRailItem(selected = d.selected, onClick = d.onClick, icon = d.icon, label = {
+            Text(d.label, style = Type.label)
+        }, colors = colors)
+    }
+}
+
+/** An icon with a [Badge] on its corner. */
+@Composable
+public fun BadgedIcon(badge: @Composable () -> Unit, icon: @Composable () -> Unit): Unit =
+    BadgedBox(badge = { badge() }) { icon() }
+
+/** Sets the colour that icons and [SlotText] inside take. */
+@Composable
+public fun ContentColor(
+    color: Color,
+    content: @Composable () -> Unit
+): Unit = CompositionLocalProvider(LocalContentColor provides color, content = content)
+
+/** A line across the full width; use [Hairline] between the rows of a list. */
+@Composable
+public fun Divider(
+    modifier: Modifier = Modifier,
+    color: Color = av.border,
+    thickness: Dp = Tokens.hairline
+): Unit = HorizontalDivider(modifier, thickness, color)
+
+/** The side of the row that a swipe uncovers. */
+public enum class SwipeSide { Start, End }
+
+// The side being swiped, null at rest: then nothing is drawn behind the row.
+@OptIn(ExperimentalMaterial3Api::class)
+private fun swipeSide(v: SwipeToDismissBoxValue) = when (v) {
+    SwipeToDismissBoxValue.StartToEnd -> SwipeSide.Start
+    SwipeToDismissBoxValue.EndToStart -> SwipeSide.End
+    SwipeToDismissBoxValue.Settled -> null
+}
+
+/** What a swipe does; [label] names it in the actions menu of TalkBack. */
+public class SwipeAction(public val label: String, public val onSwipe: () -> Unit)
+
+private val LocalSwipeActions = compositionLocalOf { emptyList<SwipeAction>() }
+
+/**
+ * Offers the actions of the swipe row around this element to TalkBack. [ListRow] has it; add it to the element that
+ * takes the tap when the swiped content is your own.
+ */
+@Composable
+public fun Modifier.swipeActions(): Modifier {
+    val actions = LocalSwipeActions.current
+    if (actions.isEmpty()) return this
+    return semantics {
+        customActions = actions.map { a ->
+            CustomAccessibilityAction(a.label) {
+                a.onSwipe()
+                true
+            }
+        }
+    }
+}
+
+/**
+ * A row with a swipe action on each side; the row springs back after the action runs. [background] draws behind the row
+ * for the side being swiped, usually a [SwipeLabel]; give the content the fill of [rowFill].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun SwipeRow(
+    onStart: SwipeAction?,
+    onEnd: SwipeAction?,
+    background: @Composable (SwipeSide) -> Unit,
+    content: @Composable () -> Unit
+) {
+    val start by rememberUpdatedState(onStart)
+    val end by rememberUpdatedState(onEnd)
+    val haptic = LocalHapticFeedback.current
+    val swipe = rememberSwipeToDismissBoxState(confirmValueChange = { v ->
+        val act = when (v) { SwipeToDismissBoxValue.StartToEnd -> start
+            SwipeToDismissBoxValue.EndToStart -> end
+            else -> null }
+        act?.let {
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            it.onSwipe()
+        }
+        false
+    })
+    SwipeToDismissBox(
+        state = swipe,
+        enableDismissFromStartToEnd = onStart != null,
+        enableDismissFromEndToStart = onEnd != null,
+        backgroundContent = { swipeSide(swipe.dismissDirection)?.let { background(it) } },
+        content = {
+            CompositionLocalProvider(LocalSwipeActions provides listOfNotNull(onStart, onEnd), content = content)
+        },
+    )
+}
+
+/** Pull down to refresh the scrolling list inside. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun PullToRefresh(
+    refreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+): Unit =
+    PullToRefreshBox(refreshing, onRefresh, modifier, content = content)
+
+/**
+ * A row dragged sideways that acts on release, for more than one action on a side: [onRelease] gets the offset where
+ * the finger let go, then the row springs back. [background] gets the side being dragged and that offset, live while
+ * pressed. [actions] lists all that a drag can do, for TalkBack.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun DragSwipeRow(
+    onRelease: (Float) -> Unit,
+    actions: List<SwipeAction>,
+    modifier: Modifier = Modifier,
+    background: @Composable (SwipeSide, Float) -> Unit,
+    content: @Composable () -> Unit
+) {
+    val release by rememberUpdatedState(onRelease)
+    val state = rememberSwipeToDismissBoxState(positionalThreshold = { it / 2 })
+    val scope = rememberCoroutineScope()
+    var released by remember { mutableFloatStateOf(0f) }
+    var pressed by remember { mutableStateOf(false) }
+    SwipeToDismissBox(
+        state = state,
+        modifier = modifier.pointerInput(Unit) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                pressed = true
+                while (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }) Unit
+                released = state.requireOffset()
+                pressed = false
+                release(released)
+            }
+        },
+        onDismiss = { scope.launch { state.reset() } },
+        backgroundContent = {
+            swipeSide(state.dismissDirection)?.let { background(it, if (pressed) state.requireOffset() else released) }
+        },
+        content = { CompositionLocalProvider(LocalSwipeActions provides actions, content = content) },
+    )
+}
+
+/** Whether a [SideDrawer] is open; get one from [rememberSideDrawer]. */
+public class SideDrawerState internal constructor(internal val drawer: DrawerState) {
+    public val isOpen: Boolean get() = drawer.isOpen
+
+    public suspend fun open(): Unit = drawer.animateTo(
+        DrawerValue.Open,
+        tween(Tokens.motionDuration, easing = Tokens.motionEaseIn)
+    )
+
+    public suspend fun close(): Unit = drawer.close()
+}
+
+/** The state for a [SideDrawer], closed at first. */
+@Composable
+public fun rememberSideDrawer(): SideDrawerState {
+    val drawer = rememberDrawerState(DrawerValue.Closed)
+    return remember(drawer) { SideDrawerState(drawer) }
+}
+
+/** A list that slides in from the side over the page, such as the one [PageHeader] opens with its menu button. */
+@Composable
+public fun SideDrawer(
+    state: SideDrawerState,
+    sheet: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+): Unit =
+    DrawerMotion { keep ->
+        ModalNavigationDrawer(
+            drawerContent = {
+                keep {
+                    ModalDrawerSheet(
+                        Modifier.widthIn(max = Tokens.sidebarW),
+                        drawerContainerColor = av.bg,
+                        content = sheet
+                    )
+                }
+            },
+            modifier = modifier,
+            drawerState = state.drawer,
+            gesturesEnabled = state.isOpen,
+        ) { keep(content) }
+    }
+
+/** The colour that icons and [SlotText] take here, for what you draw beside them. */
+public val currentContentColor: Color @Composable get() = LocalContentColor.current
+
+/**
+ * One setting with a hint and one control at its end. With [onClick] the row opens a page and ends in [value] and an
+ * arrow; with [toggle] the whole row is the switch.
+ */
+@Composable
+public fun SettingsRow(
+    label: String,
+    modifier: Modifier = Modifier,
+    hint: String? = null,
+    value: String? = null,
+    onClick: (() -> Unit)? = null,
+    toggle: Toggle? = null,
+    control: (@Composable RowScope.() -> Unit)? = null
+) {
+    val trailing: (@Composable RowScope.() -> Unit)? = when {
+        onClick != null -> { { Chevron(value) } }
+        control != null -> {
+            {
+                value?.let { Text(it, style = Type.body, color = av.fgMuted) }
+                control()
+            }
+        }
+        value != null -> { { Text(value, style = Type.body, color = av.fgMuted) } }
+        else -> null
+    }
+    ListRow(
+        title = label,
+        meta = hint,
+        trailing = trailing,
+        modifier = modifier,
+        onClick = onClick,
+        toggle = toggle
+    )
+}
