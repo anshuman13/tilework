@@ -123,6 +123,9 @@ impl Theme {
             t.popover_foreground = c.fg;
             t.accent = c.list_selected;
             t.accent_foreground = c.fg_strong;
+            t.list_hover = c.list_hover;
+            t.list_active = c.list_selected;
+            t.list_active_border = c.border_strong;
             t.table_head = c.card_hover;
             t.table_head_foreground = c.fg_strong;
             t.link = c.accent;
