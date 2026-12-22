@@ -1,9 +1,9 @@
 use std::fs;
 use std::path::Path;
 
-use kloss_gpui::Assets;
-use kloss_gpui::gpui_kit::AssetSource;
 use sha2::{Digest, Sha256};
+use tilework_gpui::Assets;
+use tilework_gpui::gpui_kit::AssetSource;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
