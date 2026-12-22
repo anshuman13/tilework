@@ -65,7 +65,8 @@ private const val LARGE_TEXT = 1.3f
 class PicturesTest(private val look: String, private val index: Int) {
     private val group = GROUPS[index]
 
-    @get:Rule(order = 0) val scale = object : ExternalResource() {
+    @get:Rule(order = 0)
+    val scale = object : ExternalResource() {
         override fun before() {
             IdlingPolicies.setMasterPolicyTimeout(10, TimeUnit.SECONDS)
             RuntimeEnvironment.setFontScale(if (look == "large") LARGE_TEXT else 1f)
@@ -73,13 +74,15 @@ class PicturesTest(private val look: String, private val index: Int) {
         }
     }
 
-    @get:Rule(order = 1) val rule = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule(order = 1)
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
     private var page by mutableStateOf(group.pages.first())
     private var round by mutableStateOf(0)
     private val shots = mutableListOf<File>()
 
-    @Test @Config(sdk = [34])
+    @Test
+    @Config(sdk = [34])
     fun draw() {
         // With the clock in hand, endless animations such as a spinner show in the picture.
         rule.mainClock.autoAdvance = false

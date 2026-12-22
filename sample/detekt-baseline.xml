@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ModifierMissing:NotesApp.kt$NotesApp</ID>
+    <ID>MutableStateAutoboxing:SampleTest.kt$SampleTest$mutableStateOf(0)</ID>
+  </CurrentIssues>
+</SmellBaseline>

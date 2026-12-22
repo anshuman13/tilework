@@ -23,5 +23,8 @@ class Notes(private val today: LocalDate) {
 
     fun find(query: String) = all.filter { query.isBlank() || "${it.title} ${it.text}".contains(query.trim(), true) }
 
-    fun lastWeek() = (6L downTo 0L).map { back -> today.minusDays(back).let { day -> day to all.count { it.day == day } } }
+    fun lastWeek() = (6L downTo 0L).map { back ->
+        val day = today.minusDays(back)
+        day to all.count { it.day == day }
+    }
 }

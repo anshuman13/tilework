@@ -66,7 +66,8 @@ class SampleTest(private val mode: ThemeMode) {
     private fun join() {
         if (System.getProperty("roborazzi.test.record") != "true") return
         val images = shots.map { ImageIO.read(it) }
-        val sheet = BufferedImage(images.sumOf { it.width + GAP } - GAP, images.maxOf { it.height }, BufferedImage.TYPE_INT_RGB)
+        val sheet =
+            BufferedImage(images.sumOf { it.width + GAP } - GAP, images.maxOf { it.height }, BufferedImage.TYPE_INT_RGB)
         images.fold(0) { x, image ->
             sheet.graphics.drawImage(image, x, 0, null)
             x + image.width + GAP
