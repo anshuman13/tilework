@@ -58,14 +58,19 @@ impl Breadcrumbs {
     }
 }
 
+// A name of up to this many letters stays whole; the longer ones share the room that is left.
+const SHORT: usize = 16;
+
 impl RenderOnce for Breadcrumbs {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let steps = self.steps.into_iter().enumerate().flat_map(|(i, (name, go))| {
             let slash = (i > 0).then(|| icon("chevron-right", tokens::ICON_SMALL, c.fg_muted).into_any_element());
+            let short = name.chars().count() <= SHORT;
             let step = div()
                 .id(i)
                 .min_w_0()
+                .when(short, |d| d.flex_none())
                 .px(tokens::SPACE_4)
                 .rounded(tokens::R_ROW)
                 .border_1()
