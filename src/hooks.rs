@@ -12,6 +12,7 @@ use jiff::tz::TimeZone;
 
 use crate::colours::Colors;
 use crate::highlight::highlight_theme;
+use crate::strings::{ENGLISH, Strings};
 
 /// What the components ask the app. Pass it to `init_with` with the ones your app answers itself:
 /// `Hooks { now_ms: my_clock, ..Hooks::default() }`.
@@ -25,6 +26,8 @@ pub struct Hooks {
     pub now_ms: fn() -> i64,
     /// An extra child for an element with this tooltip, so a test can find the element by it. The default adds none.
     pub tooltip_mark: fn(&SharedString) -> Option<AnyElement>,
+    /// The words components show by themselves. The default is English.
+    pub strings: Strings,
 }
 
 const DEFAULT: Hooks = Hooks {
@@ -32,6 +35,7 @@ const DEFAULT: Hooks = Hooks {
     day_text,
     now_ms,
     tooltip_mark: |_| None,
+    strings: ENGLISH,
 };
 
 impl Default for Hooks {

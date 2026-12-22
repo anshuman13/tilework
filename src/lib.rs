@@ -2,10 +2,20 @@
 
 mod colours;
 pub mod contrast;
+pub mod dialog;
+pub mod file_icon;
 mod fonts;
 mod highlight;
 mod hooks;
 mod icons;
+pub mod in_view;
+pub mod keys;
+pub mod kit;
+mod long;
+pub mod menu;
+mod reveal;
+mod strings;
+pub mod swipe;
 mod theme;
 pub mod tokens;
 
@@ -14,9 +24,11 @@ pub use colours::{Colors, dark, light};
 pub use gpui_kit;
 pub use hooks::Hooks;
 pub use icons::Assets;
+pub use strings::Strings;
 pub use theme::{Mode, Palettes, Theme};
 
-/// Call once at the start of the app, after `gpui_kit::init`: it loads the fonts and sets the colours of the system's mode.
+/// Call once at the start of the app, after `gpui_kit::init`: it loads the fonts, binds the keys of dialogs and rows, and
+/// sets the colours of the system's mode.
 pub fn init(cx: &mut gpui_kit::App) {
     init_with(Hooks::default(), cx);
 }
@@ -25,5 +37,7 @@ pub fn init(cx: &mut gpui_kit::App) {
 pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     hooks::set(hooks);
     fonts::load(cx);
+    dialog::init(cx);
+    keys::init(cx);
     Theme::follow(Mode::System, cx.window_appearance(), cx);
 }

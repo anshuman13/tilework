@@ -1,0 +1,307 @@
+// Buttons, switches and choices. The caller adds `on_click`.
+use gpui_kit::component::menu::PopupMenuItem;
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use super::card::ROW_GROUP;
+use super::text::icon;
+use crate::colours::Colors;
+use crate::theme::Theme;
+use crate::tokens;
+
+/// A filter chip: muted outline, filled when chosen.
+pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
+    let text = text.into();
+    div()
+        .id(id)
+        .role(Role::Button)
+        .aria_toggled(on.into())
+        .aria_label(text.clone())
+        .flex()
+        .flex_none()
+        .items_center()
+        .h(px(26.))
+        .px(tokens::SPACE_12)
+        .rounded_full()
+        .border_1()
+        .text_size(tokens::TEXT_SMALL)
+        .cursor_pointer()
+        .when(on, |d| {
+            d.bg(c.fg_strong).border_color(c.fg_strong).text_color(c.surf_bg)
+        })
+        .when(!on, |d| {
+            d.border_color(c.border_card)
+                .bg(c.surf_bg)
+                .text_color(c.fg)
+                .hover(|d| d.bg(c.card_hover))
+        })
+        .child(text)
+}
+
+/// The page's one primary action: a filled capsule.
+pub fn primary(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_name: &str, c: &Colors) -> Stateful<Div> {
+    primary_still(id, label, icon_name, c)
+        .cursor_pointer()
+        .hover(|d| d.opacity(0.9))
+}
+
+/// The primary button while it cannot be used.
+pub fn primary_off(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    icon_name: &str,
+    c: &Colors,
+) -> Stateful<Div> {
+    primary_still(id, label, icon_name, c).opacity(0.4)
+}
+
+fn primary_still(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    icon_name: &str,
+    c: &Colors,
+) -> Stateful<Div> {
+    let label = label.into();
+    div()
+        .id(id)
+        .role(Role::Button)
+        .aria_label(label.clone())
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(tokens::SPACE_6)
+        .h(px(28.))
+        .px(tokens::SPACE_12)
+        .rounded(tokens::R_CONTROL)
+        .bg(c.primary)
+        .text_color(c.on_primary)
+        .text_size(tokens::TEXT_SMALL)
+        .font_weight(FontWeight::MEDIUM)
+        .child(icon(icon_name, px(14.), c.on_primary))
+        .child(label)
+}
+
+/// A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a Back
+/// button, is cut.
+pub fn action(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_name: &str, c: &Colors) -> Stateful<Div> {
+    let label = label.into();
+    div()
+        .id(id)
+        .role(Role::Button)
+        .aria_label(label.clone())
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(tokens::SPACE_4)
+        .h(px(28.))
+        .px(tokens::SPACE_8)
+        .rounded(tokens::R_CONTROL)
+        .cursor_pointer()
+        .text_size(tokens::TEXT_SMALL)
+        .max_w_full()
+        .text_color(c.fg)
+        .hover(|d| d.bg(c.card_hover))
+        .child(icon(icon_name, px(14.), c.fg_muted))
+        .child(div().min_w_0().truncate().child(label))
+}
+
+/// An icon button. `label` is what a screen reader says; show it with `tip` too.
+pub fn icon_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    icon_name: &str,
+    c: &Colors,
+) -> Stateful<Div> {
+    icon_still(id, icon_name, c)
+        .role(Role::Button)
+        .aria_label(label)
+        .cursor_pointer()
+        .hover(|d| d.bg(c.list_hover))
+}
+
+/// The icon button while it cannot be used.
+pub fn icon_button_off(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    icon_name: &str,
+    c: &Colors,
+) -> Stateful<Div> {
+    icon_still(id, icon_name, c)
+        .role(Role::Button)
+        .aria_label(label)
+        .opacity(0.35)
+}
+
+pub(super) fn icon_still(id: impl Into<ElementId>, icon_name: &str, c: &Colors) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .size(px(28.))
+        .rounded(tokens::R_CONTROL)
+        .child(icon(icon_name, px(15.), c.fg_muted))
+}
+
+/// An icon button that shows only while its row is hovered.
+pub fn hover_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    icon_name: &str,
+    c: &Colors,
+) -> Stateful<Div> {
+    icon_button(id, label, icon_name, c)
+        .opacity(0.)
+        .group_hover(ROW_GROUP, |s| s.opacity(1.))
+}
+
+/// An on/off switch drawn in the accent. `label` is what a screen reader says; the caller handles the click.
+pub fn toggle(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
+    div()
+        .id(id)
+        .role(Role::Switch)
+        .aria_label(label)
+        .aria_toggled(on.into())
+        .flex()
+        .flex_none()
+        .items_center()
+        .w(px(32.))
+        .h(px(18.))
+        .p(px(2.))
+        .rounded_full()
+        .cursor_pointer()
+        .bg(if on { c.accent } else { c.border_card })
+        .when(on, |d| d.justify_end())
+        .child(
+            div()
+                .size(px(14.))
+                .rounded_full()
+                .bg(if on { c.on_primary } else { c.control })
+                .shadow_sm(),
+        )
+}
+
+/// A segmented control: a recessed track holding `seg_item`s.
+pub fn segmented(items: impl IntoIterator<Item = Stateful<Div>>, c: &Colors) -> Div {
+    div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(px(2.))
+        .p(px(2.))
+        .rounded(px(9.))
+        .bg(c.card)
+        .border_1()
+        .border_color(c.border)
+        .children(items)
+}
+
+/// One choice of a `segmented` control; the caller handles the click.
+pub fn seg_item(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
+    let label = label.into();
+    div()
+        .id(id)
+        .role(Role::RadioButton)
+        .aria_toggled(on.into())
+        .aria_label(label.clone())
+        .flex()
+        .items_center()
+        .h(px(24.))
+        .px(tokens::SPACE_12)
+        .rounded(px(7.))
+        .text_size(tokens::TEXT_SMALL)
+        .cursor_pointer()
+        .when(on, |d| {
+            d.bg(c.card_hover)
+                .border_1()
+                .border_color(c.border_strong)
+                .text_color(c.fg_strong)
+                .font_weight(FontWeight::MEDIUM)
+        })
+        .when(!on, |d| d.text_color(c.fg_muted).hover(|d| d.text_color(c.fg_strong)))
+        .child(label)
+}
+
+/// A quiet bordered capsule for secondary actions in rows.
+pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
+    let label = label.into();
+    div()
+        .id(id)
+        .role(Role::Button)
+        .aria_label(label.clone())
+        .flex()
+        .flex_none()
+        .items_center()
+        .h(px(28.))
+        .px(tokens::SPACE_12)
+        .rounded(tokens::R_CONTROL)
+        .border_1()
+        .border_color(c.border_card)
+        .bg(c.surf_bg)
+        .text_size(tokens::TEXT_SMALL)
+        .text_color(c.fg_strong)
+        .whitespace_nowrap()
+        .cursor_pointer()
+        .hover(|d| d.bg(c.list_hover))
+        .child(label)
+}
+
+/// A menu entry with its key at the right. The menu's rows stand 28px apart.
+pub fn menu_item(label: &'static str, key: &'static str, danger: bool) -> PopupMenuItem {
+    PopupMenuItem::element(move |_, cx| {
+        let c = Theme::of(cx).c;
+        div()
+            .flex()
+            .flex_1()
+            .items_center()
+            .justify_between()
+            .gap(tokens::SPACE_24)
+            .when(danger, |d| d.text_color(c.err))
+            .child(label)
+            .child(div().text_size(tokens::TEXT_META).text_color(c.fg_muted).child(key))
+    })
+    .accessibility_label(label)
+}
+
+#[cfg(test)]
+mod tests {
+    // Over the test macro that gpui_kit exports.
+    use core::prelude::v1::test;
+
+    use super::*;
+    use crate::{dark, kit};
+
+    // What a screen reader gets: the name, and whether it is on.
+    fn told(el: Stateful<Div>) -> (Option<Role>, Option<String>, Option<Toggled>) {
+        let role = el.a11y_role();
+        let mut node = accesskit::Node::new(Role::Unknown);
+        el.write_a11y_info(&mut node);
+        (role, node.label().map(str::to_owned), node.toggled())
+    }
+
+    #[test]
+    fn controls_tell_their_name_role_and_state() {
+        let c = dark();
+        let named = |role, on: Option<bool>| (Some(role), Some("Wrap".to_owned()), on.map(Toggled::from));
+        for el in [
+            icon_button("a", "Wrap", "add", &c),
+            icon_button_off("a", "Wrap", "add", &c),
+            hover_button("a", "Wrap", "add", &c),
+            button("a", "Wrap", &c),
+            action("a", "Wrap", "add", &c),
+            primary("a", "Wrap", "add", &c),
+            primary_off("a", "Wrap", "add", &c),
+            kit::more_row("a", "Wrap", &c),
+        ] {
+            assert_eq!(told(el), named(Role::Button, None));
+        }
+        assert_eq!(told(kit::more_link("a", "Wrap", &c)), named(Role::Link, None));
+        for on in [true, false] {
+            assert_eq!(told(toggle("a", "Wrap", on, &c)), named(Role::Switch, Some(on)));
+            assert_eq!(told(chip("a", "Wrap", on, &c)), named(Role::Button, Some(on)));
+            assert_eq!(told(seg_item("a", "Wrap", on, &c)), named(Role::RadioButton, Some(on)));
+        }
+        assert_eq!(told(kit::row("a", &c)).0, Some(Role::ListItem));
+    }
+}

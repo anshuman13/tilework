@@ -1,0 +1,188 @@
+// A page: its scroll, column, titles and sections.
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use super::button::icon_still;
+use super::text::shortened;
+use crate::colours::Colors;
+use crate::swipe::Swipe;
+use crate::tokens;
+
+/// The widest a page's column gets.
+pub const COLUMN_W: Pixels = px(780.);
+
+/// The scrolling page and its centred column.
+pub fn page(id: impl Into<ElementId>, column: Div) -> Stateful<Div> {
+    div()
+        .id(id)
+        .size_full()
+        .overflow_y_scroll()
+        .restrict_scroll_to_axis()
+        .child(column)
+}
+
+/// Marks what scrolls sideways, so a swipe over it moves it and goes back or forward only from its end.
+pub fn sideways(el: Stateful<Div>, scroll: &ScrollHandle) -> Stateful<Div> {
+    let at = scroll.clone();
+    el.track_scroll(scroll)
+        .on_scroll(move |_, _, cx| cx.default_global::<Swipe>().over(&at))
+}
+
+/// The arrow a swipe shows at the window's edge once it is far enough to go back or forward.
+pub fn swipe_arrow(back: bool, c: &Colors) -> Div {
+    let arrow = icon_still("swipe-arrow", if back { "arrow-left" } else { "arrow-right" }, c)
+        .rounded_full()
+        .bg(c.surf_bg)
+        .border_1()
+        .border_color(c.border_card);
+    div()
+        .absolute()
+        .top_0()
+        .bottom_0()
+        .flex()
+        .items_center()
+        .map(|d| {
+            if back {
+                d.left(tokens::SPACE_16)
+            } else {
+                d.right(tokens::SPACE_16)
+            }
+        })
+        .child(arrow)
+}
+
+/// The centred column of a page that scrolls as a whole, its parts 28px apart. Pass it to `page`.
+pub fn column() -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .w_full()
+        .max_w(COLUMN_W)
+        .mx_auto()
+        .px(px(32.))
+        .pt(px(36.))
+        .pb(px(48.))
+        .gap(px(28.))
+}
+
+/// A page whose header stays while the rest scrolls: `head` in the page's column over `body`, a `page` or a long list.
+pub fn held(head: impl IntoElement, body: impl IntoElement) -> Div {
+    let head = div()
+        .flex_none()
+        .w_full()
+        .max_w(COLUMN_W)
+        .mx_auto()
+        .px(px(32.))
+        .pt(tokens::SPACE_24)
+        .pb(tokens::SPACE_16)
+        .child(head);
+    div()
+        .flex()
+        .flex_col()
+        .size_full()
+        .child(head)
+        .child(div().flex_1().min_h_0().child(body))
+}
+
+/// The column of a page under a held header.
+pub fn body() -> Div {
+    column().pt(tokens::SPACE_4)
+}
+
+/// A large title of at most two lines over an optional muted line; actions go on the right with `.child`, or below in a
+/// narrow page.
+pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors) -> Div {
+    div().flex().flex_wrap().items_center().gap(tokens::SPACE_8).child(
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w(px(160.))
+            .gap(tokens::SPACE_2)
+            .child(
+                div()
+                    .text_size(tokens::TEXT_LARGE_TITLE)
+                    .line_height(px(32.))
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(c.fg_strong)
+                    .child(page_title(title.into())),
+            )
+            .children(
+                sub.filter(|s| !s.is_empty())
+                    .map(|s| div().text_size(tokens::TEXT_BODY).text_color(c.fg_muted).child(s)),
+            ),
+    )
+}
+
+/// The head of a page that has its own list beside it: what the page is, one line that says what it is for, and its
+/// actions on the right with `.child`.
+pub fn heading(title: impl Into<SharedString>, sub: impl Into<SharedString>, c: &Colors) -> Div {
+    div().flex().items_center().gap(tokens::SPACE_12).child(
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w_0()
+            .gap(tokens::SPACE_4)
+            .child(
+                div()
+                    .text_size(tokens::TEXT_TITLE)
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(c.fg_strong)
+                    .child(title.into()),
+            )
+            .child(div().text_size(tokens::TEXT_BODY).text_color(c.fg).child(sub.into())),
+    )
+}
+
+/// A section: its label row over its body, 8px apart.
+pub fn section(label: impl Into<SharedString>, c: &Colors) -> Div {
+    div()
+        .flex()
+        .items_center()
+        .gap(tokens::SPACE_8)
+        .min_h(px(24.))
+        .px(tokens::SPACE_4)
+        .text_size(tokens::TEXT_SMALL)
+        .text_color(c.fg_muted)
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .font_weight(FontWeight::MEDIUM)
+                .overflow_hidden()
+                .text_ellipsis()
+                .whitespace_nowrap()
+                .child(label.into()),
+        )
+}
+
+/// A `section` label over its card or list.
+pub fn group(head: Div, body: impl IntoElement) -> Div {
+    div().flex().flex_col().gap(tokens::SPACE_8).child(head).child(body)
+}
+
+// A page's title on at most two lines.
+fn page_title(text: SharedString) -> Stateful<Div> {
+    let too_long = |text: &SharedString, room: Pixels, window: &mut Window| {
+        let style = window.text_style();
+        let size = style.font_size.to_pixels(window.rem_size());
+        let run = style.to_run(text.len());
+        let shaped = window
+            .text_system()
+            .shape_text(text.clone(), size, &[run], Some(room), None);
+        shaped.is_ok_and(|lines| lines.iter().map(|l| l.wrap_boundaries().len() + 1).sum::<usize>() > 2)
+    };
+    shortened("page-title", text, too_long).line_clamp(2)
+}
+
+/// A page and its note, which takes a strip of its own at the foot, so it hides no row and nothing above it moves.
+pub fn noted(page: impl IntoElement, note: Option<Div>) -> Div {
+    let note = note.map(|n| n.relative().bottom_0().flex_none().py(tokens::SPACE_8));
+    div()
+        .flex()
+        .flex_col()
+        .size_full()
+        .child(div().flex_1().min_h_0().child(page))
+        .children(note)
+}

@@ -1,0 +1,136 @@
+// Cards and their rows.
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use super::text::icon;
+use crate::colours::Colors;
+use crate::hooks::hooks;
+use crate::tokens;
+
+/// The least height of a row.
+pub const ROW_MIN: Pixels = px(44.);
+
+/// The space at the sides of a row.
+pub const ROW_PAD: Pixels = px(14.);
+
+/// Where a separator starts in a row with a leading check or icon: padding, the 18px lead and the gap.
+pub const LEAD_INSET: Pixels = px(44.);
+
+/// The rows a group shows before its "Show all N".
+pub const FOLD: usize = 7;
+
+/// A bordered box for rows or other content.
+pub fn card(c: &Colors) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .rounded(tokens::R_CARD)
+        .border_1()
+        .border_color(c.border_card)
+        .bg(c.surf_bg)
+        .overflow_hidden()
+}
+
+/// Rounds a card's first and last row to the inside of its border: a card clips to a rectangle, so a filled row would
+// show square corners.
+pub fn round_ends<E: Styled>(mut el: E, first: bool, last: bool) -> E {
+    let r = tokens::R_CARD - px(1.);
+    if first {
+        el = el.rounded_t(r);
+    }
+    if last {
+        el = el.rounded_b(r);
+    }
+    el
+}
+
+pub(crate) fn round_row(row: &mut AnyElement, first: bool, last: bool) {
+    if let Some(row) = row.downcast_mut::<Stateful<Div>>() {
+        let style = std::mem::take(row.style());
+        *row.style() = round_ends(style, first, last);
+    }
+}
+
+/// A card of rows with hairline separators starting at `inset`. A row that fills only a part of itself rounds that part
+/// with `round_ends`.
+pub fn list(rows: Vec<AnyElement>, inset: Pixels, c: &Colors) -> Div {
+    let mut card = card(c);
+    let last = rows.len().saturating_sub(1);
+    for (i, mut r) in rows.into_iter().enumerate() {
+        round_row(&mut r, i == 0, i == last);
+        if i > 0 {
+            card = card.child(div().ml(inset).h(px(1.)).bg(c.border));
+        }
+        card = card.child(r);
+    }
+    card
+}
+
+/// A row of a `list` that opens something: add its `on_click`, and an `aria_label` for screen readers.
+pub fn row(id: impl Into<ElementId>, c: &Colors) -> Stateful<Div> {
+    still_row(id).cursor_pointer().hover(|d| d.bg(c.card_hover))
+}
+
+/// A row that is not clickable itself, for rows with only a button in them.
+pub fn still_row(id: impl Into<ElementId>) -> Stateful<Div> {
+    div()
+        .id(id)
+        .role(Role::ListItem)
+        .group(ROW_GROUP)
+        .flex()
+        .items_center()
+        .gap(tokens::SPACE_12)
+        .min_h(ROW_MIN)
+        .px(ROW_PAD)
+        .py(tokens::SPACE_6)
+}
+
+/// A muted line at the end of a card that shows more rows.
+pub fn more_row(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
+    let label = label.into();
+    div()
+        .id(id)
+        .role(Role::Button)
+        .aria_label(label.clone())
+        .flex()
+        .items_center()
+        .gap(tokens::SPACE_4)
+        .h(px(36.))
+        .px(ROW_PAD)
+        .pl(LEAD_INSET)
+        .text_size(tokens::TEXT_SMALL)
+        .text_color(c.fg_muted)
+        .cursor_pointer()
+        .hover(|d| d.bg(c.card_hover).text_color(c.fg_strong))
+        .child(label)
+        .child(icon("chevron-down", px(12.), c.fg_muted))
+}
+
+/// The line under the first rows of a group, `FOLD` of them unless its page says otherwise.
+pub fn show_all(id: impl Into<ElementId>, n: usize, c: &Colors) -> Stateful<Div> {
+    more_row(id, (hooks().strings.show_all)(n), c)
+}
+
+/// A muted line under a card that goes to where the rest of its rows are.
+pub fn more_link(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
+    let strong = c.fg_strong;
+    let label = label.into();
+    div()
+        .id(id)
+        .role(Role::Link)
+        .aria_label(label.clone())
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(tokens::SPACE_4)
+        .px(tokens::SPACE_4)
+        .text_size(tokens::TEXT_SMALL)
+        .text_color(c.fg_muted)
+        .cursor_pointer()
+        .hover(move |d| d.text_color(strong))
+        .child(label)
+        .child(icon("chevron-right", px(12.), c.fg_muted))
+}
+
+/// The group name rows carry, so their hover-only actions show.
+pub const ROW_GROUP: &str = "kit-row";

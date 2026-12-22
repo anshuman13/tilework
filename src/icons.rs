@@ -5,7 +5,6 @@ use std::borrow::Cow;
 
 include!(concat!(env!("OUT_DIR"), "/icons.rs"));
 
-#[expect(dead_code, reason = "the kit draws its icons through it")]
 pub fn path(name: &str) -> SharedString {
     format!("codicons/{name}.svg").into()
 }

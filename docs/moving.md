@@ -26,6 +26,29 @@ What replaces each AgentView path. The base is AgentView commit `462dbee8d`.
 `tune_grammars` stays in the app: it changes the grammars the app chose. `init` sets the theme once, so the app calls
 `follow` only for the user's choice and for a change of the system. `hex` is private.
 
+## Components
+
+The functions keep their names and look. The changes are in the last column.
+
+| AgentView | tilework-gpui | What differs |
+| --- | --- | --- |
+| `theme/kit.rs` | `kit` | `icon_button`, `icon_button_off`, `hover_button` and `toggle` take a label after the id |
+| `theme/dialog.rs` | `dialog`, `kit::dialog` | `init(cx)` binds its keys |
+| `theme/keys.rs` | `keys`, `kit::stop` | `init(cx)` binds its keys |
+| `theme/in_view.rs` | `in_view` | |
+| `hub/long.rs`, `Top` in `shell/history.rs` | `in_view::{LongList, Top, in_column, card_row}` | |
+| `hub/reveal.rs` | `in_view::{Reveal, into_view}` | |
+| `hub/menu.rs` | `menu` | |
+| `shell/swipe.rs` | `swipe` | |
+| `theme/file_icon.rs` | `file_icon` | |
+
+The words the components show (Cancel, More, Filter, Details, "Show all 9") come from `Hooks::strings`.
+The key actions are named `tilework::Answer`, `tilework::Dismiss`, `tilework::NextButton`, `tilework::NextRow` and
+`tilework::PrevRow`. They were under `dialog` and `rows`.
+
+Every function of `theme/kit.rs` is here. These parts stay in the app: `Shell::swiped` in `shell/steps.rs`, which feeds
+`Swipe` and goes back or forward, and the trail, `Spot` and `PageScroll` of `shell/history.rs`.
+
 ## Colours the app keeps
 
 These roles are not in the library. The first three have the values of a hue that is.
