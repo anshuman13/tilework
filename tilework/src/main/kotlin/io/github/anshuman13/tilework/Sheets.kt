@@ -1,0 +1,652 @@
+package io.github.anshuman13.tilework
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarVisuals
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupProperties
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import io.github.anshuman13.tilework.colors.AvColors
+import kotlin.math.roundToInt
+
+/**
+ * A sheet that rises over the screen, for picks and details that keep the screen behind them. With [onBack] it shows a
+ * back arrow, and Back calls it in place of closing. [motion] opens and closes it at the speed of the tokens.
+ */
+@Composable
+public fun Sheet(
+    onDismiss: () -> Unit,
+    title: String,
+    padded: Boolean = true,
+    full: Boolean = true,
+    count: String? = null,
+    action: (@Composable () -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
+    scroll: ScrollState = rememberScrollState(),
+    motion: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    if (!motion) return SheetBody(onDismiss, title, padded, full, count, action, onBack, scroll, content)
+    SheetMotion { keep ->
+        SheetBody(onDismiss, title, padded, full, count, action, onBack, scroll) {
+            val col = this
+            keep { col.content() }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SheetBody(
+    onDismiss: () -> Unit,
+    title: String,
+    padded: Boolean,
+    full: Boolean,
+    count: String?,
+    action: (@Composable () -> Unit)?,
+    onBack: (() -> Unit)?,
+    scroll: ScrollState,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val c = av
+    val handle = LocalStrings.current.dragHandle
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = full),
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = onBack == null),
+        containerColor = c.containerLow,
+        contentColor = c.fg,
+        scrimColor = c.scrim,
+        shape = RoundedCornerShape(topStart = Tokens.radiusSheet, topEnd = Tokens.radiusSheet),
+        tonalElevation = 0.dp,
+        dragHandle = {
+            Box(
+                Modifier.fillMaxWidth().height(Tokens.sp24).semantics {
+                    contentDescription = handle
+                },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    Modifier.size(
+                        Tokens.handleWidth,
+                        Tokens.handleHeight
+                    ).clip(RoundedCornerShape(Tokens.radiusSm)).background(c.borderStrong)
+                )
+            }
+        },
+    ) {
+        if (onBack != null) BackHandler(onBack = onBack)
+        // The sheet is its own window: no text in it may register with a SelectionContainer behind it (that crashes on
+        // a long press), so the body gets its own.
+        DisableSelection {
+            Column(
+                Modifier.navigationBarsPadding().nestedScroll(
+                    remember {
+                        DragOnlyToSheet()
+                    }
+                ).verticalScroll(scroll).padding(bottom = Tokens.sp8)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(
+                        min = Tokens.rowOne
+                    ).padding(
+                        start = if (onBack != null) Tokens.sp2 else Tokens.listPad,
+                        end = if (action != null) Tokens.sp2 else Tokens.listPad
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+                ) {
+                    if (onBack != null) IconBtn("arrow-left", LocalStrings.current.back, onBack, tint = c.fg)
+                    Row(
+                        Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+                    ) {
+                        Text(
+                            title,
+                            Modifier.weight(1f, fill = false),
+                            style = Type.title,
+                            color = c.fg,
+                        )
+                        if (count != null) Badge(count, BadgeTone.Quiet)
+                    }
+                    action?.invoke()
+                }
+                SelectionContainer {
+                    CompositionLocalProvider(LocalSheetPadded provides padded) {
+                        Column(
+                            Modifier.padding(horizontal = if (padded) Tokens.sp8 else 0.dp),
+                            content = content
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// It does not drag, so a scroll cannot close it.
+/** A full-height form with one button at the bottom; closing it asks first when [changed] is true. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun FormSheet(
+    title: String,
+    action: String,
+    ready: Boolean,
+    changed: Boolean,
+    onAction: () -> Unit,
+    onDismiss: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    var asking by remember { mutableStateOf(false) }
+    val dirty by rememberUpdatedState(changed)
+    val close = { if (dirty) asking = true else onDismiss() }
+    val mayHide = remember {
+        {
+                to: SheetValue ->
+            val stay = to == SheetValue.Hidden && dirty
+            if (stay) asking = true
+            !stay
+        }
+    }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = mayHide),
+        sheetGesturesEnabled = false,
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
+        containerColor = av.containerLow,
+        contentColor = av.fg,
+        scrimColor = av.scrim,
+        shape = RoundedCornerShape(topStart = Tokens.radiusSheet, topEnd = Tokens.radiusSheet),
+        tonalElevation = 0.dp,
+        dragHandle = null,
+        contentWindowInsets = { WindowInsets.safeDrawing },
+    ) {
+        BackHandler(onBack = close)
+        DisableSelection {
+            Column(Modifier.fillMaxHeight()) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = Tokens.rowOne).padding(horizontal = Tokens.sp2),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+                ) {
+                    IconBtn("close", LocalStrings.current.close, close, tint = av.fg)
+                    Text(title, Modifier.weight(1f), style = Type.title, color = av.fg)
+                }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), content = content)
+                Button(
+                    action,
+                    onAction,
+                    Modifier.padding(horizontal = Tokens.listPad, vertical = Tokens.sp4),
+                    variant = ButtonVariant.Filled,
+                    size = ButtonSize.Lg,
+                    enabled = ready,
+                    fill = true
+                )
+            }
+        }
+    }
+    if (asking) {
+        val s = LocalStrings.current
+        ConfirmDialog(s.discardTitle, s.discardDetail, s.discard, onDismiss) {
+            asking = false
+        }
+    }
+}
+
+/** For a scrolling list inside a sheet: a drag in it never moves the sheet, the handle and title still do. */
+public fun Modifier.keepScrollInside(): Modifier = nestedScroll(KeepScrollInside)
+
+private object KeepScrollInside : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = available
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity) = available
+}
+
+// The content's leftover fling stops here, else a fling that runs the content out of room flings the sheet shut.
+// A drag past the top still moves the sheet, and its release velocity passes so the sheet settles open or closed.
+private class DragOnlyToSheet : NestedScrollConnection {
+    private var dragged = false
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (source == NestedScrollSource.UserInput && available.y != 0f) dragged = true
+        return Offset.Zero
+    }
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+        val pass = dragged
+        dragged = false
+        return if (pass) Velocity.Zero else available
+    }
+}
+
+/** A menu at the element it opens from; fill it with [MenuItem], [MenuLabel] and [MenuSeparator]. */
+@Composable
+public fun Menu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    keepKeyboard: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    DropdownMenu(
+        expanded,
+        onDismiss,
+        properties = PopupProperties(focusable = !keepKeyboard),
+        modifier = Modifier.widthIn(min = Tokens.menuMin),
+        shape = RoundedCornerShape(Tokens.radiusLg),
+        containerColor = av.raised,
+        tonalElevation = 0.dp,
+        shadowElevation = Tokens.elev3,
+    ) { CompositionLocalProvider(LocalRowEnd provides false) { DisableSelection { content() } } }
+}
+
+/** One action or pick in a [Menu]; [danger] is for an action that deletes. */
+@Composable
+public fun MenuItem(
+    text: String,
+    icon: String,
+    onClick: () -> Unit,
+    danger: Boolean = false,
+    enabled: Boolean = true,
+    checked: Boolean = false,
+    value: String = ""
+) {
+    val color = if (danger) av.err else av.fg
+    DropdownMenuItem(
+        text = { MenuItemText(text, if (checked) "check" else icon, value) },
+        onClick = onClick,
+        enabled = enabled,
+        colors = MenuDefaults.itemColors(textColor = color, leadingIconColor = color),
+        contentPadding = PaddingValues(horizontal = Tokens.sp6),
+        modifier = Modifier.padding(
+            horizontal = Tokens.sp2
+        ).clip(RoundedCornerShape(Tokens.radius)).heightIn(min = Tokens.touch),
+    )
+}
+
+@Composable
+private fun MenuItemText(text: String, icon: String, value: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon.isEmpty()) Spacer(Modifier.size(Tokens.iconMd)) else AvIcon(icon, null, Tokens.iconMd)
+        Text(text, Modifier.weight(1f), style = Type.body)
+        if (value.isNotEmpty()) Text(value, style = Type.subheadline, color = av.fgMuted)
+    }
+}
+
+/** The heading of a group in a [Menu]. */
+@Composable
+public fun MenuLabel(
+    text: String
+): Unit = Text(
+    text,
+    Modifier.padding(start = Tokens.sp6, end = Tokens.sp6, top = Tokens.sp4, bottom = Tokens.sp2),
+    style = Type.label,
+    color = av.fgMuted
+)
+
+/** The line between two groups in a [Menu]. */
+@Composable
+public fun MenuSeparator(): Unit = HorizontalDivider(
+    Modifier.padding(vertical = Tokens.sp2),
+    color = av.border,
+    thickness = Tokens.hairline
+)
+
+/** The three dots that open a [Menu] with the actions of a row or a page. */
+@Composable
+public fun MoreButton(
+    label: String = LocalStrings.current.more,
+    expanded: MutableState<Boolean> = remember {
+        mutableStateOf(false)
+    },
+    content: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit
+) {
+    var open by expanded
+    Box(rowEndShift()) {
+        CompositionLocalProvider(LocalRowEnd provides false) { IconBtn("kebab-vertical", label, { open = true }) }
+        Box(
+            Modifier.matchParentSize().padding(end = Tokens.sp4)
+        ) { Menu(open, { open = false }) { content { open = false } } }
+    }
+}
+
+/** Where the input boxes on screen start, so a snack shows above them; share one between the boxes and the host. */
+public class SnackFloor {
+    private val tops = mutableStateMapOf<Any, Float>()
+
+    internal fun set(box: Any, top: Float) {
+        if (tops[box] != top) tops[box] = top
+    }
+
+    internal fun clear(box: Any) = tops.remove(box)
+
+    // How far a snack that ends at bottom has to move.
+    internal fun shift(bottom: Float) = ((tops.values.minOrNull() ?: bottom) - bottom).coerceAtMost(0f)
+}
+
+/** Marks an input box that a snack must not cover. */
+@Composable
+public fun Modifier.aboveSnacks(floor: SnackFloor): Modifier {
+    val box = remember { Any() }
+    DisposableEffect(floor) { onDispose { floor.clear(box) } }
+    return onGloballyPositioned { floor.set(box, it.positionInRoot().y) }
+}
+
+/** What ended a snack: its action was tapped, or it went away. */
+public enum class SnackResult { Dismissed, ActionPerformed }
+
+/** The snack on screen; keep one for each [SnackHost] with `remember` and raise a snack with [rememberShowSnack]. */
+@Stable
+public class SnackState {
+    internal val host = SnackbarHostState()
+
+    /** Takes the snack on screen away. */
+    public fun dismiss() {
+        host.currentSnackbarData?.dismiss()
+    }
+}
+
+// A tap or a sideways swipe dismisses it.
+/** The place where snacks show, at the bottom of a screen; with a [floor] they stay above the input box. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun SnackHost(state: SnackState, modifier: Modifier = Modifier, floor: SnackFloor? = null) {
+    var bottom by remember { mutableFloatStateOf(0f) }
+    val place = if (floor == null) {
+        modifier
+    } else {
+        modifier.onGloballyPositioned { bottom = it.positionInRoot().y + it.size.height }
+            .offset { IntOffset(0, floor.shift(bottom).roundToInt()) }
+    }
+    SnackbarHost(state.host, place) { data ->
+        val swipe =
+            key(data) {
+                rememberSwipeToDismissBoxState(confirmValueChange = { v ->
+                    if (v != SwipeToDismissBoxValue.Settled) data.dismiss()
+                    v != SwipeToDismissBoxValue.Settled
+                })
+            }
+        SwipeToDismissBox(swipe, backgroundContent = {}) {
+            Snackbar(
+                data,
+                modifier = Modifier.clickable(onClickLabel = LocalStrings.current.dismiss) { data.dismiss() },
+                shape = RoundedCornerShape(Tokens.radius),
+                containerColor = av.inverseSurface,
+                contentColor = av.inverseOnSurface,
+                actionColor = av.inversePrimary,
+            )
+        }
+    }
+}
+
+/** How long a snack stays at least, in milliseconds. */
+public const val SNACK_MS: Long = 5000L
+
+internal fun snackMillis(requested: Long, recommended: Long) = maxOf(requested, recommended, SNACK_MS)
+
+/** A function that shows a text with an optional action for some milliseconds, in place of the snack showing. */
+@Composable
+public fun rememberShowSnack(state: SnackState): suspend (String, String?, Long) -> SnackResult {
+    val access = LocalAccessibilityManager.current
+    return remember(state, access) {
+        {
+                text, action, ms ->
+            coroutineScope {
+                val host = state.host
+                host.currentSnackbarData?.dismiss()
+                val shown =
+                    snackMillis(
+                        ms,
+                        access?.calculateRecommendedTimeoutMillis(
+                            ms,
+                            containsIcons = false,
+                            containsText = true,
+                            containsControls = action != null
+                        ) ?: 0L
+                    )
+                val visuals = object : SnackbarVisuals {
+                    override val message = text
+                    override val actionLabel = action
+                    override val withDismissAction = false
+                    override val duration = SnackbarDuration.Indefinite
+                }
+                val timer = launch {
+                    snapshotFlow { host.currentSnackbarData?.visuals === visuals }.first { it }
+                    delay(shown)
+                    host.currentSnackbarData?.takeIf { it.visuals === visuals }?.dismiss()
+                }
+                val result = try { host.showSnackbar(visuals) } finally { timer.cancel() }
+                when (result) {
+                    SnackbarResult.Dismissed -> SnackResult.Dismissed
+                    SnackbarResult.ActionPerformed -> SnackResult.ActionPerformed
+                }
+            }
+        }
+    }
+}
+
+/** A question or a short form that has to be answered first; put the main action last in [actions]. */
+@Composable
+public fun Dialog(
+    title: String,
+    onDismiss: () -> Unit,
+    detail: String? = null,
+    icon: String? = null,
+    tone: DialogTone = DialogTone.Neutral,
+    actions: @Composable RowScope.() -> Unit,
+    content: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = av.raised,
+        shape = RoundedCornerShape(Tokens.radiusLg),
+        icon = icon?.let { { AvIcon(it, null, Tokens.iconLg, tint = tone.color(av)) } },
+        title = { DisableSelection { Text(title, style = Type.headline, color = av.fg) } },
+        text = if (detail.isNullOrEmpty() && content == null) {
+            null
+        } else {
+            {
+                DisableSelection {
+                    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+                        if (!detail.isNullOrEmpty()) Text(detail, style = Type.body, color = av.fgMuted)
+                        content?.invoke(this)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            DisableSelection { Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4), content = actions) }
+        },
+    )
+}
+
+/** The colour of a dialog's icon; [Warn] when the answer can lose something. */
+public enum class DialogTone { Neutral, Warn;
+    internal fun color(c: AvColors): Color = if (this == Warn) c.warn else c.accentText
+}
+
+/** Asks before one action; name [action] by its verb, and set [danger] to false when nothing is lost. */
+@Composable
+public fun ConfirmDialog(
+    title: String,
+    detail: String,
+    action: String,
+    onConfirm: () -> Unit,
+    danger: Boolean = true,
+    extra: (@Composable () -> Unit)? = null,
+    onDismiss: () -> Unit
+) {
+    Dialog(
+        title,
+        onDismiss,
+        detail = detail,
+        actions = {
+            Button(LocalStrings.current.cancel, onDismiss, variant = ButtonVariant.Plain)
+            Button(action, {
+                onConfirm()
+                onDismiss()
+            }, variant = if (danger) ButtonVariant.Danger else ButtonVariant.Filled)
+        },
+        content = extra?.let { { it() } },
+    )
+}
+
+/** The one [SnackHost] of a whole app; raise a toast with [rememberShowSnack]. */
+@Composable
+public fun Toast(state: SnackState, floor: SnackFloor? = null): Unit = SnackHost(state, floor = floor)
+
+/** A toast that stays in the page until the app removes it. */
+@Composable
+public fun ToastCard(text: String, action: String? = null, onAction: () -> Unit = {}, modifier: Modifier = Modifier) {
+    Snackbar(
+        modifier = modifier,
+        action = action?.let { {
+            Text(
+                it,
+                Modifier.clip(
+                    RoundedCornerShape(Tokens.radius)
+                ).clickable(
+                    onClick = onAction
+                ).heightIn(min = Tokens.touch).padding(horizontal = Tokens.sp4).wrapContentHeight(),
+                style = Type.callout,
+                color = av.inversePrimary
+            )
+        }
+        },
+        shape = RoundedCornerShape(Tokens.radius),
+        containerColor = av.inverseSurface,
+        contentColor = av.inverseOnSurface,
+        actionContentColor = av.inversePrimary,
+    ) { Text(text, style = Type.body) }
+}
+
+/** Asks for one line of text, such as a new name. */
+@Composable
+public fun TextDialog(
+    title: String,
+    initial: String,
+    action: String,
+    onSave: (String) -> Unit,
+    onDismiss: () -> Unit,
+    maxLength: Int = Int.MAX_VALUE,
+    detail: String? = null
+) {
+    var field by remember { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
+    val text = field.text
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = av.raised,
+        shape = RoundedCornerShape(Tokens.radiusLg),
+        title = { DisableSelection { Text(title, style = Type.headline, color = av.fg) } },
+        text = {
+            DisableSelection {
+                Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+                    if (!detail.isNullOrEmpty()) Text(detail, style = Type.body, color = av.fgMuted)
+                    TextField(
+                        field,
+                        { if (it.text.length <= maxLength) field = it },
+                        Modifier.focusRequester(focus),
+                        singleLine = true
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            DisableSelection {
+                Button(action, {
+                    onSave(text)
+                    onDismiss()
+                }, variant = ButtonVariant.Filled)
+            }
+        },
+        dismissButton = {
+            DisableSelection { Button(LocalStrings.current.cancel, onDismiss, variant = ButtonVariant.Plain) }
+        },
+    )
+}

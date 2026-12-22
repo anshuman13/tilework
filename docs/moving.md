@@ -50,3 +50,14 @@ AgentView draws 21 icon names as thin lines from its own file. The library uses 
 ## Sizes
 
 `tokens/sizes.json` has the values the phone app used after its own overrides, under the same names. The web-only rules of `tokens.css` are gone.
+
+## Theme, words and snacks
+
+| AgentView | Library |
+|---|---|
+| `AgentViewTheme("dark")` | `TileworkTheme(mode = ThemeMode.Dark)` |
+| `SnackbarHostState` | `SnackState` |
+| `SnackbarResult` | `SnackResult` |
+| `state.currentSnackbarData?.dismiss()` | `state.dismiss()` |
+
+Words such as Cancel, Back and "Discard changes?" are fields of `Strings`, given to `TileworkTheme`.

@@ -1,0 +1,383 @@
+package io.github.anshuman13.tilework
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.anshuman13.tilework.colors.AvColors
+import androidx.compose.material3.Checkbox as M3Checkbox
+import androidx.compose.material3.Switch as M3Switch
+
+private const val CHOICE_SM_SCALE = 0.8f
+private const val DISABLED_ALPHA = 0.5f
+private const val DISABLED_TRACK_ALPHA = 0.38f
+
+private const val CARET_BAND = 120f
+
+/** A box to type in; give it a label, and an error when the value is wrong. */
+@Composable
+public fun TextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    singleLine: Boolean = false,
+    minLines: Int = 1,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    pill: Boolean = false,
+    style: TextStyle = Type.body,
+    enabled: Boolean = true,
+    label: String? = null,
+    hint: String? = null,
+    error: String? = null,
+    size: FieldSize = FieldSize.Md,
+) {
+    if (label != null || hint != null || error != null) {
+        FieldColumn(label, hint, error, modifier, enabled) {
+            TextField(
+                value, onValueChange, Modifier, placeholder, singleLine, minLines, maxLines, keyboardOptions,
+                keyboardActions, leading, trailing, pill, style, enabled, size = size, invalid = error != null
+            )
+        }
+        return
+    }
+    TextField(
+        value, onValueChange, modifier, placeholder, singleLine, minLines, maxLines, keyboardOptions,
+        keyboardActions, leading, trailing, pill, style, enabled, size = size, invalid = false
+    )
+}
+
+@Composable
+private fun TextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier,
+    placeholder: String,
+    singleLine: Boolean,
+    minLines: Int,
+    maxLines: Int,
+    keyboardOptions: KeyboardOptions,
+    keyboardActions: KeyboardActions,
+    leading: (@Composable () -> Unit)?,
+    trailing: (@Composable () -> Unit)?,
+    pill: Boolean,
+    style: TextStyle,
+    enabled: Boolean,
+    size: FieldSize,
+    invalid: Boolean,
+) {
+    val c = av
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val bring = remember { BringIntoViewRequester() }
+    // The field keeps its own caret so a multi-line field can bring the caret line into view while typing, above the
+    // keyboard.
+    var held by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    val shown = if (held.text == value) held else TextFieldValue(value, TextRange(value.length))
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    LaunchedEffect(shown.selection, layout, focused) {
+        val l = layout ?: return@LaunchedEffect
+        if (singleLine || !focused || l.layoutInput.text.length != shown.text.length) return@LaunchedEffect
+        bring.bringIntoView(l.getCursorRect(shown.selection.end).inflate(CARET_BAND))
+    }
+    BasicTextField(
+        shown, {
+            held = it
+            if (it.text != value) onValueChange(it.text)
+        },
+        modifier.fillMaxWidth().bringIntoViewRequester(bring),
+        visualTransformation = if (keyboardOptions.keyboardType == KeyboardType.Password) {
+            PasswordVisualTransformation()
+        } else {
+            VisualTransformation.None
+        },
+        onTextLayout = { layout = it },
+        enabled = enabled,
+        textStyle = style.copy(color = if (enabled) c.fg else c.fgMuted),
+        cursorBrush = SolidColor(c.accent),
+        singleLine = singleLine, minLines = minLines, maxLines = maxLines,
+        keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
+        interactionSource = interaction,
+        decorationBox = { inner ->
+            FieldFrame(
+                value.isEmpty(), focused, placeholder, singleLine, pill, style, leading, trailing, inner, size, invalid
+            )
+        },
+    )
+}
+
+/** A text field whose caret and selection the caller holds, for inserting text at the caret. */
+@Composable
+public fun TextField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    minLines: Int = 1,
+    singleLine: Boolean = false
+) {
+    val c = av
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    BasicTextField(
+        value, onValueChange,
+        modifier.fillMaxWidth(),
+        textStyle = Type.body.copy(color = c.fg),
+        cursorBrush = SolidColor(c.accent),
+        singleLine = singleLine, minLines = minLines,
+        interactionSource = interaction,
+        decorationBox = { inner ->
+            FieldFrame(value.text.isEmpty(), focused, placeholder, singleLine, false, Type.body, null, null, inner)
+        },
+    )
+}
+
+@Composable
+private fun FieldFrame(
+    empty: Boolean,
+    focused: Boolean,
+    placeholder: String,
+    singleLine: Boolean,
+    pill: Boolean,
+    style: TextStyle,
+    leading: (@Composable () -> Unit)?,
+    trailing: (@Composable () -> Unit)?,
+    inner: @Composable () -> Unit,
+    size: FieldSize = FieldSize.Md,
+    invalid: Boolean = false,
+) {
+    val c = av
+    val shape = RoundedCornerShape(if (pill) size.height / 2 else Tokens.radius)
+    Row(
+        Modifier.fillMaxWidth().heightIn(
+            min = size.height
+        ).clip(shape).background(c.sunken).border(Tokens.hairline, fieldBorder(focused, invalid, c), shape)
+            .padding(
+                start = if (leading != null) Tokens.sp4 else Tokens.sp6,
+                end = if (trailing != null) Tokens.gapXs else Tokens.sp6
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+    ) {
+        leading?.invoke()
+        Box(Modifier.weight(1f).padding(vertical = Tokens.sp4)) {
+            if (empty && placeholder.isNotEmpty()) {
+                Text(
+                    placeholder,
+                    style = style,
+                    color = c.fgMuted,
+                    maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            inner()
+        }
+        trailing?.invoke()
+    }
+}
+
+/** The search box above a list, with a clear button once there is text. */
+@Composable
+public fun SearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    TextField(
+        value,
+        onValueChange,
+        modifier.padding(horizontal = Tokens.listPad, vertical = Tokens.sp4),
+        placeholder = placeholder,
+        singleLine = true,
+        pill = true,
+        leading = { AvIcon("search", null, Tokens.iconMd, tint = av.fgMuted) },
+        trailing = if (value.isNotEmpty()) {
+            { IconBtn("close", LocalStrings.current.clear, { onValueChange("") }) }
+        } else {
+            null
+        },
+    )
+}
+
+/** The small label above a control that has no label of its own. */
+@Composable
+public fun FieldLabel(text: String): Unit = Text(text, style = Type.label, color = av.fgMuted)
+
+/** How tall a text field is; keep [Md] unless the field sits in a dense row or stands alone. */
+public enum class FieldSize(internal val height: Dp) { Sm(Tokens.controlSm), Md(Tokens.touch), Lg(Tokens.controlLg) }
+
+/** How large a checkbox or switch is drawn; the row stays 48dp high with [Sm] too. */
+public enum class ChoiceSize(internal val scale: Float) { Sm(CHOICE_SM_SCALE), Md(1f) }
+
+internal fun fieldBorder(focused: Boolean, invalid: Boolean, c: AvColors): Color = when {
+    invalid -> c.err
+    focused -> c.focus
+    else -> Color.Transparent
+}
+
+// Label above, the control, then the error in err or else one hint line, sp2 apart.
+@Composable
+private fun FieldColumn(
+    label: String?,
+    hint: String?,
+    error: String?,
+    modifier: Modifier,
+    enabled: Boolean,
+    content: @Composable () -> Unit
+) {
+    Column(
+        modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA),
+        verticalArrangement = Arrangement.spacedBy(Tokens.sp2)
+    ) {
+        if (label != null) FieldLabel(label)
+        content()
+        FieldNote(hint, error)
+    }
+}
+
+@Composable
+private fun FieldNote(hint: String?, error: String?, indent: Dp = 0.dp) {
+    val m = Modifier.padding(start = indent)
+    when {
+        error != null -> Text(error, m.semantics { error(error) }, style = Type.caption, color = av.err)
+        hint != null -> Text(hint, m, style = Type.caption, color = av.fgMuted)
+    }
+}
+
+/** A yes or no that is saved with a form, or one of several picks; the whole row toggles. */
+@Composable
+public fun Checkbox(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    hint: String? = null,
+    error: String? = null,
+    size: ChoiceSize = ChoiceSize.Md,
+    enabled: Boolean = true,
+): Unit = ChoiceLine(
+    label,
+    hint,
+    error,
+    size,
+    enabled,
+    modifier,
+    Modifier.toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange),
+    trailing = false
+) {
+    M3Checkbox(
+        checked,
+        null,
+        enabled = enabled,
+        colors = CheckboxDefaults.colors(
+            checkedColor = av.primary,
+            uncheckedColor = av.borderStrong,
+            checkmarkColor = av.onPrimary
+        )
+    )
+}
+
+/** An on or off that applies at once; the whole row toggles. */
+@Composable
+public fun Switch(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    hint: String? = null,
+    size: ChoiceSize = ChoiceSize.Md,
+    enabled: Boolean = true,
+): Unit = ChoiceLine(
+    label,
+    hint,
+    null,
+    size,
+    enabled,
+    modifier,
+    Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+    trailing = true
+) {
+    M3Switch(
+        checked,
+        null,
+        enabled = enabled,
+        colors = SwitchDefaults.colors(
+            disabledCheckedTrackColor = av.accent.copy(alpha = DISABLED_TRACK_ALPHA),
+            disabledCheckedThumbColor = av.onPrimary
+        )
+    )
+}
+
+@Composable
+private fun ChoiceLine(
+    label: String,
+    hint: String?,
+    error: String?,
+    size: ChoiceSize,
+    enabled: Boolean,
+    modifier: Modifier,
+    action: Modifier,
+    trailing: Boolean,
+    control: @Composable () -> Unit
+) {
+    Column(modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = Tokens.touch).then(action),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+        ) {
+            if (!trailing) Box(Modifier.scale(size.scale)) { control() }
+            Text(label, Modifier.weight(1f), style = if (size == ChoiceSize.Sm) Type.meta else Type.body, color = av.fg)
+            if (trailing) Box(Modifier.scale(size.scale)) { control() }
+        }
+        FieldNote(hint, error, indent = if (trailing) 0.dp else Tokens.sp12 + Tokens.sp4)
+    }
+}
