@@ -62,6 +62,7 @@ public fun Banner(
         }
         Column(
             Modifier.weight(1f).heightIn(min = Tokens.touch).padding(top = Tokens.sp6),
+            verticalArrangement = Arrangement.Center
         ) {
             Column(
                 Modifier.padding(bottom = if (action == null) Tokens.sp6 else Tokens.sp1)
