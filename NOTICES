@@ -1,4 +1,4 @@
-rolig-gpui is under the MIT License (LICENSE). It ships these works of others.
+kloss-gpui is under the MIT License (LICENSE). It ships these works of others.
 A line that starts with a path says which files a notice is for.
 
 == Inter ==
@@ -33,7 +33,7 @@ Apache License 2.0. The values are copied into other names and another file form
 Named in src/tokens.rs, not shipped. On macOS it is read from the system's own files; other systems use a font they have.
 
 == Lucide ==
-Not in this repository. The crate gpui-kit-assets (Apache-2.0) builds these icons into every app that uses rolig-gpui.
+Not in this repository. The crate gpui-kit-assets (Apache-2.0) builds these icons into every app that uses kloss-gpui.
 Its notice:
 
 ISC License

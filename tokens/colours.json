@@ -1,5 +1,5 @@
 {
-  "note": "The colours of rolig-gpui (desktop) and rolig-compose (phone), the same file in both. After a change run bun tokens/generate.ts. werk names the n8n Werk colour a role copies.",
+  "note": "The colours of kloss-gpui (desktop) and kloss-compose (phone), the same file in both. After a change run bun tokens/generate.ts. werk names the n8n Werk colour a role copies.",
   "roles": {
     "page": { "desktop": ["surf_bg"], "phone": ["surface"], "dark": "#191919", "light": "#fefdfd" },
     "groupCard": { "phone": ["groupCard"], "dark": "#252424", "light": "#fefdfd" },

@@ -4,7 +4,7 @@ What replaces each AgentView path. The base is AgentView commit `462dbee8d`.
 
 ## Colours, tokens and assets
 
-| AgentView | rolig-gpui |
+| AgentView | kloss-gpui |
 | --- | --- |
 | `shared/design/colours.json` | `tokens/colours.json` |
 | `scripts/tokens.ts` | `tokens/generate.ts` (Rust only) |
@@ -15,7 +15,7 @@ What replaces each AgentView path. The base is AgentView commit `462dbee8d`.
 
 ## Theme and hooks
 
-| AgentView | rolig-gpui |
+| AgentView | kloss-gpui |
 | --- | --- |
 | `Theme::follow(appearance, cx)`, with `Prefs::dark` | `Theme::follow(mode, appearance, cx)`, with a `Mode` |
 | `workspace::editor::highlight_theme` | the default of `Hooks::highlight_theme` |

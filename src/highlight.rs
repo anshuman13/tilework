@@ -11,7 +11,7 @@ fn theme_json(c: &Colors, dark: bool) -> Value {
     let color = |h: Hsla| json!({ "color": hex(h) });
     let italic = |h: Hsla| json!({ "color": hex(h), "font_style": "italic" });
     json!({
-        "name": if dark { "Rolig Dark" } else { "Rolig Light" },
+        "name": if dark { "Kloss Dark" } else { "Kloss Light" },
         "appearance": if dark { "dark" } else { "light" },
         "style": {
             "editor.background": hex(c.surf_bg),

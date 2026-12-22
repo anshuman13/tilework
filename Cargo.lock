@@ -4051,6 +4051,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
+name = "kloss-gpui"
+version = "0.1.0"
+dependencies = [
+ "gpui-kit",
+ "jiff 0.2.46",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "kqueue"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6166,16 +6176,6 @@ dependencies = [
  "libc",
  "untrusted",
  "windows-sys 0.52.0",
-]
-
-[[package]]
-name = "rolig-gpui"
-version = "0.1.0"
-dependencies = [
- "gpui-kit",
- "jiff 0.2.46",
- "serde_json",
- "sha2 0.10.9",
 ]
 
 [[package]]
