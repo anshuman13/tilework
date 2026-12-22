@@ -177,6 +177,29 @@ public fun Spinner(modifier: Modifier = Modifier): Unit =
         strokeWidth = Tokens.strokeBold
     )
 
+/** The end of a list that has more rows: a button, a spinner while [loading], or the [error] with a way to retry. */
+@Composable
+public fun LoadMore(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    loading: Boolean = false,
+    error: String? = null,
+) {
+    val s = LocalStrings.current
+    Column(
+        modifier.fillMaxWidth().heightIn(min = Tokens.rowOne).padding(horizontal = Tokens.listPad),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        if (loading) {
+            Spinner(Modifier.semantics { contentDescription = s.loading })
+        } else {
+            if (error != null) Text(error, style = Type.subheadline, color = av.err, textAlign = TextAlign.Center)
+            Button(if (error == null) s.loadMore else s.tryAgain, onClick, variant = ButtonVariant.Plain)
+        }
+    }
+}
+
 /** How a change reads: a gain, a loss, none, or unknown. */
 public enum class StatTone { Gain, Loss, Flat, None }
 
