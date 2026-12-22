@@ -20,6 +20,10 @@ sha2 = "0.10"
 name = "gallery"
 test = true
 
+[[example]]
+name = "notes"
+test = true
+
 [profile.dev]
 debug = "line-tables-only"
 
