@@ -1,0 +1,17 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are `0.x`: a breaking change raises the middle number.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-23
+
+### Added
+
+- Components for controls, fields, lists, navigation, sheets, dialogs, notices, charts and Markdown.
+- A light and a dark theme, `withAccent` for your own accent colour, and `Contrast.check` to test it.
+- `Strings` for the words that components show by themselves.
+- A gallery app and a sample app.
+
+[Unreleased]: https://github.com/anshuman13/tilework-compose/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/anshuman13/tilework-compose/releases/tag/v0.1.0
