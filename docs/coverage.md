@@ -56,7 +56,7 @@ In the "From" column, K is gpui-kit and S is shadcn/ui.
 | Segmented control | K | added | `Choices::segments`; its parts are `kit::segmented` and `kit::seg_item` |
 | Breadcrumb | K S | added | `Breadcrumbs` |
 | Pagination | K S | added | `Pagination` |
-| Load more | | have | `kit::more_row`, `kit::show_all` |
+| Load more | | added | `nav::load_more`; in a card `kit::more_row` and `kit::show_all` |
 | Accordion | K S | added | `Accordion` |
 | Collapsible | K S | added | `Accordion` with one part |
 | Tree | K | added | `nav::tree` |
