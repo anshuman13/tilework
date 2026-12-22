@@ -7136,6 +7136,7 @@ name = "tilework-gpui"
 version = "0.1.0"
 dependencies = [
  "gpui-kit",
+ "image",
  "jiff 0.2.46",
  "serde_json",
  "sha2 0.10.9",
