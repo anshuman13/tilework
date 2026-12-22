@@ -13,6 +13,7 @@ pub mod in_view;
 pub mod keys;
 pub mod kit;
 mod long;
+mod mark;
 pub mod menu;
 mod reveal;
 mod strings;
@@ -20,14 +21,17 @@ pub mod swipe;
 pub mod table;
 mod theme;
 pub mod tokens;
+mod tone;
 
 pub use colours::{Colors, dark, light};
 /// The version of gpui-kit this crate is built on, for apps that want the same one.
 pub use gpui_kit;
 pub use hooks::{DateForm, Hooks};
 pub use icons::Assets;
+pub use mark::{Avatar, Badge, Divider, Progress, Skeleton, Spinner, Tag, avatars, facts, kbd};
 pub use strings::Strings;
 pub use theme::{Mode, Palettes, Theme};
+pub use tone::Tone;
 
 /// Call once at the start of the app, after `gpui_kit::init`: it loads the fonts, binds the keys of dialogs, rows and charts, and
 /// sets the colours of the system's mode.

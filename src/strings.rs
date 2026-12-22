@@ -23,6 +23,26 @@ pub struct Strings {
     pub no_values: &'static str,
     /// The line that shows the rest of a group, with the number of its rows.
     pub show_all: fn(usize) -> String,
+    /// The button that closes a dialog, a side panel, a banner or a toast.
+    pub close: &'static str,
+    /// The button that takes a tag away, with the tag's text.
+    pub remove: fn(&str) -> String,
+    /// What a screen reader calls the turning ring.
+    pub loading: &'static str,
+    /// What a screen reader calls the pages under a list.
+    pub pages: &'static str,
+    /// The button to the page before.
+    pub page_before: &'static str,
+    /// The button to the page after.
+    pub page_after: &'static str,
+    /// What a screen reader calls the way to a page.
+    pub path: &'static str,
+    /// A select without a choice.
+    pub choose: &'static str,
+    /// A date field without a date.
+    pub choose_date: &'static str,
+    /// What a screen reader says of a field that must be filled in, after its label.
+    pub required: &'static str,
 }
 
 pub(crate) const ENGLISH: Strings = Strings {
@@ -37,6 +57,16 @@ pub(crate) const ENGLISH: Strings = Strings {
     changed_elsewhere: |line| format!("Changed elsewhere: {line}"),
     no_values: "No values for this period",
     show_all: |n| format!("Show all {n}"),
+    close: "Close",
+    remove: |text| format!("Remove {text}"),
+    loading: "Loading",
+    pages: "Pages",
+    page_before: "Previous page",
+    page_after: "Next page",
+    path: "Path",
+    choose: "Choose",
+    choose_date: "Choose a date",
+    required: "required",
 };
 
 impl Default for Strings {

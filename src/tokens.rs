@@ -56,6 +56,24 @@ pub const H_HEADER: Pixels = px(35.);
 /// Height of a row in a list or table.
 pub const ROW_H: Pixels = px(40.);
 
+/// Side of an icon in a button.
+pub const ICON: Pixels = px(14.);
+/// Side of an icon inside a mark or after a label.
+pub const ICON_SMALL: Pixels = px(12.);
+/// Side of a check, and height of a switch.
+pub const MARK: Pixels = px(18.);
+/// Height of a pill or badge.
+pub const H_PILL: Pixels = px(20.);
+/// Width of a line between things.
+pub const LINE: Pixels = px(1.);
+/// Width of a dialog.
+pub const W_DIALOG: Pixels = px(400.);
+
+/// How much is left of a control that cannot be used.
+pub const OFF: f32 = 0.4;
+/// How much of its tone a tinted surface has.
+pub const TINT: f32 = 0.1;
+
 /// Corner of a row.
 pub const R_ROW: Pixels = px(4.);
 /// Corner of a button or field.
