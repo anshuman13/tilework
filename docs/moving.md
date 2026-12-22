@@ -1,5 +1,21 @@
 # Moving an app from AgentView's own components
 
+## File by file
+
+The files are those of `nativeapp/ui/`. A file of the library has the same name, in the package `io.github.anshuman13.tilework`.
+
+| AgentView | Library | Stays in the app |
+|---|---|---|
+| `Badges.kt`, `Buttons.kt`, `Charts.kt`, `CopyText.kt`, `Data.kt`, `Fields.kt`, `Layout.kt`, `SheetMotion.kt`, `Sheets.kt` | same file | nothing |
+| `Codicons.kt`, `Tokens.kt`, `colors/Colors.kt` | same file, generated from `tokens/` | nothing |
+| `Components.kt`, `Structure.kt`, `Theme.kt` | same file, with the changes below | nothing |
+| `Markdown.kt` | same file | what the app gives to `codeBlock`, `colored` and `actions` |
+| `MarkdownModel.kt` | same file | `runsInTerminal` |
+| `Pickers.kt` | same file | `ThemePicker` |
+| `Collect.kt` | `rememberBeat` | `WhileStarted` (internal in the library), `Loaded`, `rememberLoad`, `rememberNow`, `rememberSettled` and collecting a `StateFlow` |
+| `Format.kt` | same file | `agoShort`, `isoMillis`, `loadErrorText` |
+| `Cards.kt`, `Diff.kt`, `FilePath.kt`, `StreamFade.kt` | none | the whole file |
+
 ## Colours that are gone
 
 These roles of AgentView's `colours.json` name a feature of that app. An app that needs them uses the library colour with the same value, or keeps the value itself.

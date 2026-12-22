@@ -9,7 +9,7 @@ Calm phone components for Jetpack Compose: controls, fields, lists, sheets, char
 
 ## Use it
 
-The library is not on Maven Central yet. Build it into a local folder:
+The library is not on Maven Central yet. With JDK 17 and the Android SDK (`JAVA_HOME` and `ANDROID_HOME` set), build it into a local folder:
 
 ```sh
 ./gradlew :tilework:publish
@@ -45,11 +45,34 @@ setContent {
 
 `Contrast.check(colors)` in a test of your app tells you which of your colours are hard to read.
 
+## Icons
+
+Components take an icon by its name, such as `AvIcon("calendar")` or `IconBtn("trash", "Delete", onClick = {})`. The names are those of [Codicons](https://microsoft.github.io/vscode-codicons/dist/codicon.html); common ones such as `search` and `copy` are drawn with [Lucide](https://lucide.dev) icons. An unknown name draws nothing.
+
+## Change the library and your app together
+
+Put the path of this folder in the `local.properties` of your app:
+
+```properties
+tilework=../tilework-compose
+```
+
+and this at the end of its `settings.gradle.kts`. Gradle then builds the library from source in place of the published one:
+
+```kotlin
+val local = java.util.Properties()
+file("local.properties").takeIf { it.exists() }?.inputStream()?.use { local.load(it) }
+local.getProperty("tilework")?.let { includeBuild(it) }
+```
+
+Both builds need the same version of the Android Gradle plugin, now 9.5.1.
+
 ## Look around
 
 - `gallery` is an app with a page for every component; its pictures are in `gallery/pictures`.
 - `sample` is a small notes app that uses the published library.
 - `./gradlew :tilework:dokkaGenerate` writes the documentation, with an example for each component, to `tilework/build/dokka/html`.
+- [docs/components.md](docs/components.md) says which component to use when.
 - [docs/coverage.md](docs/coverage.md) compares the components with Material 3 and shadcn/ui.
 
 ## Versions and support
