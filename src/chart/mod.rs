@@ -1,0 +1,356 @@
+//! The line chart: series over real dates with three value lines, a hovered day, and the arrow keys. Also the number over
+//! a chart, and the small line of a table row. The page that shows a chart holds its `Cursor`, so the number can follow
+//! the day under the mouse.
+
+mod axis;
+mod plot;
+mod series;
+
+use std::rc::Rc;
+
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use plot::Plot;
+pub use plot::spark;
+pub use series::{Reading, Series};
+use series::{date, days, nearest, number, walk};
+
+use crate::colours::Colors;
+use crate::hooks::hooks;
+use crate::theme::Theme;
+use crate::tokens;
+
+actions!(
+    tilework,
+    [
+        /// Points at the day before.
+        DayBefore,
+        /// Points at the next day.
+        DayAfter,
+        /// Points about a week back.
+        WeekBefore,
+        /// Points about a week on.
+        WeekAfter,
+        /// Points at no day.
+        Leave
+    ]
+);
+
+/// The key context of a chart, for an app that binds other keys to its actions.
+pub const CONTEXT: &str = "Chart";
+
+pub(crate) fn init(cx: &mut App) {
+    cx.bind_keys([
+        KeyBinding::new("left", DayBefore, Some(CONTEXT)),
+        KeyBinding::new("right", DayAfter, Some(CONTEXT)),
+        KeyBinding::new("shift-left", WeekBefore, Some(CONTEXT)),
+        KeyBinding::new("shift-right", WeekAfter, Some(CONTEXT)),
+        KeyBinding::new("escape", Leave, Some(CONTEXT)),
+    ]);
+}
+
+/// "14 Dec", or "14 Dec 2025", as `Hooks::day_text` writes it: the text beside a hovered day's number.
+pub fn day_text(day: i64) -> String {
+    let hooks = hooks();
+    (hooks.day_text)(&date(day).to_string(), (hooks.now_ms)())
+}
+
+/// A value with at most two decimals, as `Hooks::number_text` writes it. Pass it to `chart` as the format.
+pub fn number_text(value: f64) -> String {
+    (hooks().number_text)(value, 0, 2)
+}
+
+/// A change such as "+1.5%", for the format of a chart that is `percent` and for the change in `head`.
+pub fn percent_text(value: f64) -> String {
+    let value = (value * 10.0).round() / 10.0;
+    let sign = if value > 0.0 { "+" } else { "" };
+    format!("{sign}{}%", (hooks().number_text)(value, 1, 1))
+}
+
+/// The day a chart points at. One per chart on screen: two at once would clear each other's.
+pub struct Cursor {
+    focus: FocusHandle,
+    day: Option<i64>,
+    // Set by the keys, so it stays while the mouse is elsewhere.
+    keys: bool,
+}
+
+/// A cursor for the page that shows the chart, which draws again when the day changes.
+pub fn cursor<T: 'static>(cx: &mut Context<T>) -> Entity<Cursor> {
+    let cursor = cx.new(|cx| Cursor {
+        focus: cx.focus_handle().tab_index(0).tab_stop(true),
+        day: None,
+        keys: false,
+    });
+    cx.observe(&cursor, |_, _, cx| cx.notify()).detach();
+    cursor
+}
+
+impl Cursor {
+    /// The pointed day as days since 1970, for `Series::read`.
+    pub fn day(&self) -> Option<i64> {
+        self.day
+    }
+
+    fn set(&mut self, day: Option<i64>, keys: bool, cx: &mut Context<Self>) {
+        if (self.day, self.keys) != (day, keys) {
+            (self.day, self.keys) = (day, keys);
+            cx.notify();
+        }
+    }
+}
+
+/// A line chart, made with `chart`.
+#[derive(IntoElement)]
+pub struct Chart {
+    id: ElementId,
+    cursor: Entity<Cursor>,
+    series: Vec<Series>,
+    format: fn(f64) -> String,
+    percent: bool,
+    baseline: Option<f64>,
+    within: Option<(f64, f64)>,
+    log: bool,
+    marks: Vec<(i64, bool)>,
+}
+
+/// The chart of one or more series. `format` writes a value beside a line and in the legend, with the decimals it needs:
+/// `number_text`, `percent_text` or your own.
+pub fn chart(
+    id: impl Into<ElementId>,
+    cursor: &Entity<Cursor>,
+    series: Vec<Series>,
+    format: fn(f64) -> String,
+) -> Chart {
+    Chart {
+        id: id.into(),
+        cursor: cursor.clone(),
+        series,
+        format,
+        percent: false,
+        baseline: None,
+        within: None,
+        log: false,
+        marks: vec![],
+    }
+}
+
+impl Chart {
+    /// The values are percentages of change: 0% is drawn, and the area lies between it and the line.
+    pub fn percent(mut self) -> Self {
+        self.percent = true;
+        self.baseline = Some(0.0);
+        self
+    }
+
+    /// A value that is always in view, with a line.
+    pub fn baseline(mut self, value: f64) -> Self {
+        self.baseline = Some(value);
+        self
+    }
+
+    /// The lowest and highest value it shows, whatever the values are: a share of a limit is read against the whole.
+    pub fn within(mut self, lo: f64, hi: f64) -> Self {
+        self.within = Some((lo, hi));
+        self
+    }
+
+    /// Equal heights are equal percentages. Values at or under 0 keep the even scale.
+    pub fn log(mut self, on: bool) -> Self {
+        self.log = on;
+        self
+    }
+
+    /// Trades on the first series, by YYYY-MM-DD day: true points up for a buy, false down for a sell.
+    pub fn marks(mut self, trades: impl IntoIterator<Item = (String, bool)>) -> Self {
+        self.marks = trades
+            .into_iter()
+            .filter_map(|(d, up)| Some((number(&d)?, up)))
+            .collect();
+        self
+    }
+}
+
+impl RenderOnce for Chart {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let days: Rc<[i64]> = days(&self.series).into();
+        let (focus, day) = {
+            let k = self.cursor.read(cx);
+            (k.focus.clone(), k.day)
+        };
+        let day = day.and_then(|d| nearest(&days, d as f64)).map(|i| days[i]);
+        let legend = (self.series.len() > 1).then(|| legend(&self.series, day, self.format, &c));
+        let go = |by: i64| {
+            let (cursor, days) = (self.cursor.clone(), days.clone());
+            move |cx: &mut App| {
+                cursor.update(cx, |k, cx| {
+                    let day = walk(&days, k.day, by);
+                    k.set(day, true, cx);
+                })
+            }
+        };
+        let (day_back, day_on, week_back, week_on) = (go(-1), go(1), go(-7), go(7));
+        let leave = self.cursor.clone();
+        div()
+            .id(self.id)
+            .key_context(CONTEXT)
+            .track_focus(&focus)
+            .on_action(move |_: &DayBefore, _, cx| day_back(cx))
+            .on_action(move |_: &DayAfter, _, cx| day_on(cx))
+            .on_action(move |_: &WeekBefore, _, cx| week_back(cx))
+            .on_action(move |_: &WeekAfter, _, cx| week_on(cx))
+            .on_action(move |_: &Leave, _, cx| {
+                let shown = leave.read(cx).day.is_some();
+                if shown {
+                    leave.update(cx, |k, cx| k.set(None, false, cx));
+                } else {
+                    cx.propagate();
+                }
+            })
+            .flex()
+            .flex_col()
+            .flex_none()
+            .w_full()
+            .gap(tokens::SPACE_8)
+            .rounded(tokens::R_CONTROL)
+            .focus_visible(|d| d.bg(c.list_hover))
+            .children(legend)
+            .child(Plot {
+                cursor: self.cursor,
+                series: self.series,
+                days,
+                day,
+                format: self.format,
+                percent: self.percent,
+                baseline: self.baseline,
+                within: self.within,
+                log: self.log,
+                marks: self.marks,
+                c,
+            })
+    }
+}
+
+// Each series' name and value, at the pointed day with its date, else at the end.
+fn legend(series: &[Series], day: Option<i64>, format: fn(f64) -> String, c: &Colors) -> Div {
+    let items = series.iter().map(|s| {
+        let value = match day {
+            Some(d) => s.at(d),
+            None => s.points.last().copied(),
+        };
+        div()
+            .flex()
+            .items_center()
+            .gap(tokens::SPACE_6)
+            .child(div().flex_none().size(px(8.)).rounded_full().bg(s.color))
+            .child(s.name.clone())
+            .child(
+                div()
+                    .text_color(c.fg_strong)
+                    .child(value.map_or("-".into(), |p| format(p.1))),
+            )
+    });
+    div()
+        .flex()
+        .flex_wrap()
+        .gap(tokens::SPACE_16)
+        .text_size(tokens::TEXT_SMALL)
+        .text_color(c.fg_muted)
+        .children(items)
+        .children(day.map(day_text))
+}
+
+/// The number over a chart with its change and the period, which become the pointed day's value, change and date.
+pub fn head(
+    value: impl Into<SharedString>,
+    change: Option<(String, Hsla)>,
+    when: impl Into<SharedString>,
+    c: &Colors,
+) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::SPACE_2)
+        .child(
+            div()
+                .text_size(tokens::TEXT_LARGE_TITLE)
+                .line_height(px(32.))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(c.fg_strong)
+                .child(value.into()),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap(tokens::SPACE_8)
+                .children(change.map(|(text, color)| div().text_color(color).child(text)))
+                .child(div().text_color(c.fg_muted).child(when.into())),
+        )
+}
+
+#[cfg(test)]
+mod tests {
+    // Over the test macro that gpui_kit exports.
+    use core::prelude::v1::test;
+
+    use super::*;
+    use crate::table::{self, Column, Sort, table};
+
+    const COLUMNS: &[Column] = &[Column::first("Name", "name"), Column::new("Today", "day", px(72.))];
+
+    struct Page {
+        chart: Entity<Cursor>,
+        sort: Sort,
+    }
+
+    impl Render for Page {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let c = Theme::of(cx).c;
+            let points = [("2026-03-02", 1.), ("2026-03-03", 3.), ("2026-03-04", 2.)];
+            let line = Series::new("", c.chart1, points.map(|(day, v)| (day.to_string(), v)));
+            let page = cx.entity();
+            let pick = move |sort, _: &mut Window, cx: &mut App| page.update(cx, |p: &mut Self, _| p.sort = sort);
+            let row = move |i: usize, _: &mut Window, _: &mut App| table::Row {
+                frame: div().id(i),
+                cells: vec![
+                    div().child("Apples").into_any_element(),
+                    table::number("3", c.fg, None, &c),
+                ],
+            };
+            div()
+                .w(px(400.))
+                .child(chart("chart", &self.chart, vec![line], number_text))
+                .child(table("table", COLUMNS, self.sort, pick, 2, row))
+        }
+    }
+
+    #[gpui_kit::test]
+    fn the_keys_and_the_mouse_point_at_a_day(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::init(cx);
+        });
+        let (page, cx) = cx.add_window_view(|_, cx| Page {
+            chart: cursor(cx),
+            sort: Sort::down("day"),
+        });
+        cx.run_until_parked();
+        let chart = page.read_with(cx, |p, _| p.chart.clone());
+        let pointed = |cx: &mut VisualTestContext| {
+            cx.run_until_parked();
+            chart.read_with(cx, |k, _| k.day()).map(|d| date(d).to_string())
+        };
+        cx.update(|window, cx| chart.read(cx).focus.clone().focus(window, cx));
+        cx.simulate_keystrokes("right left");
+        assert_eq!(pointed(cx).as_deref(), Some("2026-03-03"));
+        cx.simulate_keystrokes("escape");
+        assert_eq!(pointed(cx), None);
+        cx.simulate_mouse_move(point(px(2.), px(50.)), None, Modifiers::default());
+        assert_eq!(pointed(cx).as_deref(), Some("2026-03-02"));
+        cx.simulate_mouse_move(point(px(2.), px(700.)), None, Modifiers::default());
+        assert_eq!(pointed(cx), None);
+    }
+}

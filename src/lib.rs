@@ -1,5 +1,6 @@
 //! Calm, dense desktop components for GPUI.
 
+pub mod chart;
 mod colours;
 pub mod contrast;
 pub mod dialog;
@@ -16,18 +17,19 @@ pub mod menu;
 mod reveal;
 mod strings;
 pub mod swipe;
+pub mod table;
 mod theme;
 pub mod tokens;
 
 pub use colours::{Colors, dark, light};
 /// The version of gpui-kit this crate is built on, for apps that want the same one.
 pub use gpui_kit;
-pub use hooks::Hooks;
+pub use hooks::{DateForm, Hooks};
 pub use icons::Assets;
 pub use strings::Strings;
 pub use theme::{Mode, Palettes, Theme};
 
-/// Call once at the start of the app, after `gpui_kit::init`: it loads the fonts, binds the keys of dialogs and rows, and
+/// Call once at the start of the app, after `gpui_kit::init`: it loads the fonts, binds the keys of dialogs, rows and charts, and
 /// sets the colours of the system's mode.
 pub fn init(cx: &mut gpui_kit::App) {
     init_with(Hooks::default(), cx);
@@ -39,5 +41,6 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     fonts::load(cx);
     dialog::init(cx);
     keys::init(cx);
+    chart::init(cx);
     Theme::follow(Mode::System, cx.window_appearance(), cx);
 }

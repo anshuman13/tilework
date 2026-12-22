@@ -19,6 +19,8 @@ pub struct Strings {
     pub cleared_elsewhere: &'static str,
     /// Another device changed the text being typed, with the first line it wrote.
     pub changed_elsewhere: fn(&str) -> String,
+    /// A chart without a point to draw.
+    pub no_values: &'static str,
     /// The line that shows the rest of a group, with the number of its rows.
     pub show_all: fn(usize) -> String,
 }
@@ -33,6 +35,7 @@ pub(crate) const ENGLISH: Strings = Strings {
     load_failed: "Could not load this",
     cleared_elsewhere: "Cleared elsewhere",
     changed_elsewhere: |line| format!("Changed elsewhere: {line}"),
+    no_values: "No values for this period",
     show_all: |n| format!("Show all {n}"),
 };
 

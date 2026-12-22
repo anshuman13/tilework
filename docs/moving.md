@@ -41,10 +41,17 @@ The functions keep their names and look. The changes are in the last column.
 | `hub/menu.rs` | `menu` | |
 | `shell/swipe.rs` | `swipe` | |
 | `theme/file_icon.rs` | `file_icon` | |
+| `theme/chart.rs` | `chart` | `init(cx)` binds its keys |
+| `finance/table.rs` | `table` | |
 
-The words the components show (Cancel, More, Filter, Details, "Show all 9") come from `Hooks::strings`.
+The words the components show (Cancel, More, Filter, Details, "Show all 9", "No values for this period") come from `Hooks::strings`.
 The key actions are named `tilework::Answer`, `tilework::Dismiss`, `tilework::NextButton`, `tilework::NextRow` and
 `tilework::PrevRow`. They were under `dialog` and `rows`.
+The chart's are `tilework::DayBefore`, `DayAfter`, `WeekBefore`, `WeekAfter` and `Leave`. They were under `chart`.
+
+The dates under a chart come from `Hooks::axis_date`. `chart::number_text` and `chart::percent_text` are ready formats that
+write numbers with `Hooks::number_text`, whose default is "1,234.5". To keep AgentView's own numbers, set it to `nb` of
+`finance/view.rs`; `percent_text` is then its `pct1`. The bars, share bars and heat map of `finance/` stay in the app.
 
 Every function of `theme/kit.rs` is here. These parts stay in the app: `Shell::swiped` in `shell/steps.rs`, which feeds
 `Swipe` and goes back or forward, and the trail, `Spot` and `PageScroll` of `shell/history.rs`.
