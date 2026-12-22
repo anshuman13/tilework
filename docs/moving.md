@@ -125,6 +125,7 @@ These files were moved from AgentView commit `462dbee8d`, and AgentView has chan
 - The window comes from `Context.activity()`, so a theme outside an activity does not crash.
 - `TextSize` and `transcriptText` are `TextOptions`; `transcriptDensity()` is `readingDensity()`.
 - `LocalAv`, `AppFont` and `MonoFont` are internal, `ReadingFont` is private.
+- The theme sets `LocalContentColor` to `fg`, so an icon without a tint shows on dark outside an `AppScaffold`.
 
 **`Buttons.kt`**
 - `ICON_VIEW` is 22 for the 24 x 24 box of Lucide.
