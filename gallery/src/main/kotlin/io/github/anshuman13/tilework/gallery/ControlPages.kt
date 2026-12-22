@@ -68,6 +68,7 @@ val controlPages = listOf(
         Sample("Roles") {
             Link("Read the guide", {})
             Link("Privacy", {}, role = TextRole.Caption)
+            Link("Not yet", {}, enabled = false)
         }
     },
     Page("Chip", "ChipRow") {

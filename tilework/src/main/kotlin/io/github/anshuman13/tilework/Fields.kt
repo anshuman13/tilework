@@ -35,8 +35,11 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -84,10 +87,10 @@ public fun TextField(
     size: FieldSize = FieldSize.Md,
 ) {
     if (label != null || hint != null || error != null) {
-        FieldColumn(label, hint, error, modifier, enabled) {
+        FieldColumn(label, hint, error, modifier, enabled, readLabel = false) {
             TextField(
                 value, onValueChange, Modifier, placeholder, singleLine, minLines, maxLines, keyboardOptions,
-                keyboardActions, leading, trailing, pill, style, enabled, size = size, invalid = error != null
+                keyboardActions, leading, trailing, pill, style, enabled, size, invalid = error != null, label
             )
         }
         return
@@ -116,6 +119,7 @@ private fun TextField(
     enabled: Boolean,
     size: FieldSize,
     invalid: Boolean,
+    label: String? = null,
 ) {
     val c = av
     val interaction = remember { MutableInteractionSource() }
@@ -151,7 +155,8 @@ private fun TextField(
         interactionSource = interaction,
         decorationBox = { inner ->
             FieldFrame(
-                value.isEmpty(), focused, placeholder, singleLine, pill, style, leading, trailing, inner, size, invalid
+                value.isEmpty(), focused, placeholder, singleLine, pill, style, leading, trailing, inner, size, invalid,
+                label
             )
         },
     )
@@ -187,6 +192,10 @@ public fun TextField(
     )
 }
 
+// The label stands above the box; this makes TalkBack read it together with the field.
+private fun Modifier.readAs(label: String?) =
+    if (label == null) this else semantics { text = AnnotatedString(label) }
+
 @Composable
 private fun FieldFrame(
     empty: Boolean,
@@ -200,11 +209,12 @@ private fun FieldFrame(
     inner: @Composable () -> Unit,
     size: FieldSize = FieldSize.Md,
     invalid: Boolean = false,
+    label: String? = null,
 ) {
     val c = av
     val shape = RoundedCornerShape(if (pill) size.height / 2 else Tokens.radius)
     Row(
-        Modifier.fillMaxWidth().heightIn(
+        Modifier.readAs(label).fillMaxWidth().heightIn(
             min = size.height
         ).clip(shape).background(c.sunken).border(Tokens.hairline, fieldBorder(focused, invalid, c), shape)
             .padding(
@@ -288,17 +298,17 @@ internal fun FieldColumn(
     error: String?,
     modifier: Modifier,
     enabled: Boolean,
+    readLabel: Boolean = true,
     content: @Composable () -> Unit
 ) {
     Column(
         modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA),
         verticalArrangement = Arrangement.spacedBy(Tokens.sp2)
     ) {
-        if (label != null) FieldLabel(label)
+        if (label != null) FieldLabel(label, if (readLabel) Modifier else Modifier.clearAndSetSemantics {})
         content()
         FieldNote(hint, error)
     }
-    readLabel: Boolean = true,
 }
 
 @Composable

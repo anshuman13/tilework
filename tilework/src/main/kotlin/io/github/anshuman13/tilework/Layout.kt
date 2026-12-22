@@ -151,12 +151,15 @@ public fun Heading(
 @Composable
 public fun Link(
     text: String,
-    onClick: () -> Unit, modifier: Modifier = Modifier, role: TextRole = TextRole.Body
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    role: TextRole = TextRole.Body,
+    enabled: Boolean = true
 ): Unit = M3Text(
     text,
     modifier.defaultMinSize(
         minHeight = Tokens.touch
-    ).clickable(onClickLabel = text, onClick = onClick).wrapContentHeight(Alignment.CenterVertically),
+    ).clickable(enabled, onClickLabel = text, onClick = onClick).wrapContentHeight(Alignment.CenterVertically),
     style = textStyle(role),
-    color = av.link,
+    color = if (enabled) av.link else av.fgMuted,
 )

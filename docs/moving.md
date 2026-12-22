@@ -111,7 +111,7 @@ The menu button of `PageHeader` is read as "Menu" (AgentView: "Lists"); set `Str
 
 `Contrast.check` leaves out pairs that are too low in the library's own palettes, as long as both colours are unchanged.
 
-`modifier` is now the first optional parameter of every component that draws. A call that passed optional values by position needs their names: `Chevron(count = "3")`, `EmptyState(title, hint = "...")`, `Hairline(lead = true)`, `CodeBlock(text, lang = "kotlin")`. In `ListRow`, `ChoiceRow`, `Badge`, `Tag` and `AvIcon` it stays where it was or comes last.
+`modifier` is now the first optional parameter of every component that draws. A call that passed optional values by position needs their names: `Chevron(count = "3")`, `EmptyState(title, hint = "...")`, `Hairline(lead = true)`, `CodeBlock(text, lang = "kotlin")`. In `ListRow`, `ChoiceRow`, `Badge`, `Tag` and `AvIcon` it stays where it was or comes last. `actions` of `Dialog` stands before `modifier`, since every call needs it.
 
 ## Lay the new version over these
 

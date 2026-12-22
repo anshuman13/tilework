@@ -564,11 +564,11 @@ public fun rememberShowSnack(state: SnackState): suspend (String, String?, Long)
 public fun Dialog(
     title: String,
     onDismiss: () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
     detail: String? = null,
     icon: String? = null,
     tone: DialogTone = DialogTone.Neutral,
-    actions: @Composable RowScope.() -> Unit,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     AlertDialog(
@@ -620,7 +620,7 @@ public fun ConfirmDialog(
     Dialog(
         title,
         onDismiss,
-        modifier,
+        modifier = modifier,
         detail = detail,
         actions = {
             Button(LocalStrings.current.cancel, onDismiss, variant = ButtonVariant.Plain)
