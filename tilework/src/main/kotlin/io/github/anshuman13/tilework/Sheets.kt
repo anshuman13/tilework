@@ -215,7 +215,7 @@ private fun SheetBody(
 // It does not drag, so a scroll cannot close it.
 /**
  * A full-height form with one button at the bottom; closing it asks first when [changed] is true.
- * [content] goes from side to side, as rows do; pad fields by [Tokens.listPad].
+ * [content] goes from side to side, as rows do; set [padded] for fields, which then get space around them.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -227,6 +227,7 @@ public fun FormSheet(
     onAction: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    padded: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     var asking by remember { mutableStateOf(false) }
@@ -265,7 +266,12 @@ public fun FormSheet(
                     IconBtn("close", LocalStrings.current.close, close, tint = av.fg)
                     Text(title, Modifier.weight(1f), style = Type.title, color = av.fg)
                 }
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), content = content)
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState())
+                        .padding(horizontal = if (padded) Tokens.listPad else 0.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (padded) Tokens.sp8 else 0.dp),
+                    content = content
+                )
                 Button(
                     action,
                     onAction,

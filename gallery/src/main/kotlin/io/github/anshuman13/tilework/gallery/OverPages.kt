@@ -1,6 +1,5 @@
 package io.github.anshuman13.tilework.gallery
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,7 +32,6 @@ import io.github.anshuman13.tilework.TextField
 import io.github.anshuman13.tilework.TextRole
 import io.github.anshuman13.tilework.TimeDialog
 import io.github.anshuman13.tilework.Toast
-import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.Tooltip
 import io.github.anshuman13.tilework.label
 import io.github.anshuman13.tilework.rememberShowSnack
@@ -55,18 +53,16 @@ val overPages = listOf(
     Page("FormSheet") {
         Opener("Form sheet") { close ->
             var name by held("Garden plan")
-            FormSheet("New note", "Save", name.isNotBlank(), name != "Garden plan", close, close) {
-                val side = Modifier.padding(horizontal = Tokens.listPad, vertical = Tokens.sp2)
-                TextField(name, { name = it }, side, label = "Title", singleLine = true)
-                TextField("", {}, side, label = "Text", minLines = 4)
+            FormSheet("New note", "Save", name.isNotBlank(), name != "Garden plan", close, close, padded = true) {
+                TextField(name, { name = it }, label = "Title", singleLine = true)
+                TextField("", {}, label = "Text", minLines = 4)
             }
         }
         Opener("Not ready yet") { close ->
-            FormSheet("New note", "Save", ready = false, changed = false, close, close) {
+            FormSheet("New note", "Save", ready = false, changed = false, close, close, padded = true) {
                 TextField(
                     "",
                     {},
-                    Modifier.padding(horizontal = Tokens.listPad),
                     label = "Title",
                     error = "Give it a title",
                     singleLine = true
