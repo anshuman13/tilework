@@ -13,6 +13,19 @@ What replaces each AgentView path. The base is AgentView commit `462dbee8d`.
 | `theme/fonts.rs`, `load_code_font` in `workspace/editor/mod.rs` | `init(cx)` |
 | `theme/icons.rs`, `assets/`, the icon part of `build.rs` | `Assets` |
 
+## Theme and hooks
+
+| AgentView | rolig-gpui |
+| --- | --- |
+| `Theme::follow(appearance, cx)`, with `Prefs::dark` | `Theme::follow(mode, appearance, cx)`, with a `Mode` |
+| `workspace::editor::highlight_theme` | the default of `Hooks::highlight_theme` |
+| `hub::time::day_text`, `hub::now_ms` | the defaults of `Hooks::day_text` and `Hooks::now_ms` |
+| `shell::words::note` in a tooltip | `Hooks::tooltip_mark`, set by the app |
+| `scripts/contrast.ts` | `contrast::check(&Colors)` |
+
+`tune_grammars` stays in the app: it changes the grammars the app chose. `init` sets the theme once, so the app calls
+`follow` only for the user's choice and for a change of the system. `hex` is private.
+
 ## Colours the app keeps
 
 These roles are not in the library. The first three have the values of a hue that is.
