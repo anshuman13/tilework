@@ -1,0 +1,396 @@
+// A control with its label over it and its help or error under it. The app keeps the state of the control, which is
+// gpui-kit's; the look is ours.
+use std::fmt;
+
+use gpui_kit::component::combobox::{Combobox, ComboboxState};
+use gpui_kit::component::date_picker::{DatePicker, DatePickerState};
+use gpui_kit::component::input::{Input, InputState, NumberInput, OtpInput, OtpState, Textarea, TextareaState};
+use gpui_kit::component::select::{SearchableVec, Select, SelectDelegate, SelectItem, SelectState};
+use gpui_kit::component::slider::{Slider, SliderState, SliderValue};
+use gpui_kit::component::{Disableable, Sizable};
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use crate::hooks::hooks;
+use crate::kit::icon;
+use crate::theme::Theme;
+use crate::tokens;
+
+// What the control gets from its field.
+struct Given {
+    // The label, and that it must be filled in.
+    said: SharedString,
+    placeholder: Option<SharedString>,
+    before: Option<AnyElement>,
+    after: Option<AnyElement>,
+    disabled: bool,
+}
+
+type FindFocus = Box<dyn FnOnce(&App) -> FocusHandle>;
+type Draw = Box<dyn FnOnce(Given, &mut Window, &mut App) -> AnyElement>;
+
+/// A form control with its label, help and error. Make the state with gpui-kit (`InputState`, `SelectState`, ...), keep
+/// it in your view, and listen to its events there.
+#[derive(IntoElement)]
+#[must_use]
+pub struct Field {
+    id: ElementId,
+    label: SharedString,
+    label_hidden: bool,
+    help: Option<SharedString>,
+    error: Option<SharedString>,
+    required: bool,
+    disabled: bool,
+    placeholder: Option<SharedString>,
+    before: Option<AnyElement>,
+    after: Option<AnyElement>,
+    // Without a frame for a control that draws its own.
+    framed: bool,
+    // Read while drawing, since a field is made without a `cx`.
+    find_focus: Option<FindFocus>,
+    draw: Draw,
+}
+
+impl fmt::Debug for Field {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Field")
+            .field("label", &self.label)
+            .field("error", &self.error)
+            .field("disabled", &self.disabled)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Field {
+    fn made(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        framed: bool,
+        draw: impl FnOnce(Given, &mut Window, &mut App) -> AnyElement + 'static,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            label_hidden: false,
+            help: None,
+            error: None,
+            required: false,
+            disabled: false,
+            placeholder: None,
+            before: None,
+            after: None,
+            framed,
+            find_focus: None,
+            draw: Box::new(draw),
+        }
+    }
+
+    fn focused_by<S: Focusable>(mut self, state: &Entity<S>) -> Self {
+        let state = state.clone();
+        self.find_focus = Some(Box::new(move |cx| state.focus_handle(cx)));
+        self
+    }
+
+    /// Any other control under a label, such as `Choices` or a row of `Checkbox`es. It shows by itself that it is disabled.
+    pub fn new(label: impl Into<SharedString>, control: impl IntoElement) -> Self {
+        let (label, control) = (label.into(), control.into_any_element());
+        Self::made(ElementId::Name(label.clone()), label, false, move |_, _, _| control)
+    }
+
+    /// A line of text. A state that is `masked` makes it a password field.
+    pub fn text(label: impl Into<SharedString>, state: &Entity<InputState>) -> Self {
+        let input = state.clone();
+        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
+            Input::new(&input)
+                .appearance(false)
+                .small()
+                .aria_label(given.said)
+                .disabled(given.disabled)
+                .when_some(given.before, |i, el| i.prefix(el))
+                .when_some(given.after, |i, el| i.suffix(el))
+                .into_any_element()
+        })
+        .focused_by(state)
+    }
+
+    /// Text over more lines. The state says how many it shows, with `rows` or `auto_grow`.
+    pub fn area(label: impl Into<SharedString>, state: &Entity<TextareaState>) -> Self {
+        let input = state.clone();
+        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
+            Textarea::new(&input)
+                .appearance(false)
+                .small()
+                .aria_label(given.said)
+                .disabled(given.disabled)
+                .into_any_element()
+        })
+        .focused_by(state)
+    }
+
+    /// A number with a button to make it smaller and one to make it larger. The state holds its step and its ends.
+    pub fn number(label: impl Into<SharedString>, state: &Entity<InputState>) -> Self {
+        let input = state.clone();
+        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
+            NumberInput::new(&input)
+                .appearance(false)
+                .small()
+                .accessibility_label(given.said)
+                .disabled(given.disabled)
+                .when_some(given.before, |i, el| i.prefix(el))
+                .when_some(given.after, |i, el| i.suffix(el))
+                .into_any_element()
+        })
+        .focused_by(state)
+    }
+
+    /// A code of a few signs, each in its own box.
+    pub fn code(label: impl Into<SharedString>, state: &Entity<OtpState>) -> Self {
+        let input = state.clone();
+        Self::made(("field", state.entity_id()), label, false, move |given, _, _| {
+            div()
+                .flex()
+                .child(
+                    OtpInput::new(&input)
+                        .groups(1)
+                        .with_size(tokens::H_CONTROL)
+                        .disabled(given.disabled),
+                )
+                .into_any_element()
+        })
+        .focused_by(state)
+    }
+
+    /// One of a list that opens under the field. A state that is `searchable` has a search field in the list.
+    pub fn select<D>(label: impl Into<SharedString>, state: &Entity<SelectState<D>>) -> Self
+    where
+        D: SelectDelegate + 'static,
+        <D::Item as SelectItem>::Value: PartialEq + Clone,
+    {
+        let select = state.clone();
+        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
+            Select::new(&select)
+                .id(("select", select.entity_id()))
+                .appearance(false)
+                .small()
+                .accessibility_label(given.said)
+                .placeholder(given.placeholder.unwrap_or(hooks().strings.choose.into()))
+                .disabled(given.disabled)
+                .into_any_element()
+        })
+        .focused_by(state)
+    }
+
+    /// One or several of a long list, found by typing.
+    pub fn combobox<D>(label: impl Into<SharedString>, state: &Entity<ComboboxState<D>>) -> Self
+    where
+        D: SelectDelegate + 'static,
+        <D::Item as SelectItem>::Value: PartialEq + Clone,
+    {
+        let combobox = state.clone();
+        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
+            Combobox::new(&combobox)
+                .appearance(false)
+                .small()
+                .placeholder(given.placeholder.unwrap_or(hooks().strings.choose.into()))
+                .disabled(given.disabled)
+                .into_any_element()
+        })
+        .focused_by(state)
+    }
+
+    /// A day, or a period with `DatePickerState::range`, from a calendar that opens under the field.
+    pub fn date(label: impl Into<SharedString>, state: &Entity<DatePickerState>) -> Self {
+        let date = state.clone();
+        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
+            DatePicker::new(&date)
+                .appearance(false)
+                .small()
+                .cleanable(true)
+                .accessibility_label(given.said)
+                .placeholder(given.placeholder.unwrap_or(hooks().strings.choose_date.into()))
+                .disabled(given.disabled)
+                .into_any_element()
+        })
+        .focused_by(state)
+    }
+
+    /// A number between two ends, or two of them, by dragging or with the arrow keys. `number_text` writes it.
+    pub fn slider(label: impl Into<SharedString>, state: &Entity<SliderState>) -> Self {
+        let slider = state.clone();
+        Self::made(("field", state.entity_id()), label, false, move |given, _, cx| {
+            let c = Theme::of(cx).c;
+            let write = |n: f32| (hooks().number_text)(f64::from(n), 0, 2);
+            let text = match slider.read(cx).value() {
+                SliderValue::Single(n) => write(n),
+                SliderValue::Range(from, to) => format!("{} - {}", write(from), write(to)),
+            };
+            div()
+                .flex()
+                .items_center()
+                .gap(tokens::SPACE_12)
+                .h(tokens::H_CONTROL)
+                .child(
+                    Slider::new(&slider)
+                        .accessibility_label(given.said)
+                        .disabled(given.disabled)
+                        .bg(c.accent)
+                        .text_color(c.on_primary),
+                )
+                .child(
+                    div()
+                        .flex_none()
+                        .text_size(tokens::TEXT_SMALL)
+                        .text_color(c.fg_muted)
+                        .child(text),
+                )
+                .into_any_element()
+        })
+    }
+
+    /// Leaves the label to the screen reader, where the page says already what the field is.
+    pub fn label_hidden(mut self) -> Self {
+        self.label_hidden = true;
+        self
+    }
+
+    /// A muted line under the field. An error takes its place.
+    pub fn help(mut self, text: impl Into<SharedString>) -> Self {
+        self.help = Some(text.into());
+        self
+    }
+
+    /// What is wrong, or `None`. It makes the frame red.
+    pub fn error<T: Into<SharedString>>(mut self, text: impl Into<Option<T>>) -> Self {
+        self.error = text.into().map(Into::into);
+        self
+    }
+
+    /// Must be filled in.
+    pub fn required(mut self) -> Self {
+        self.required = true;
+        self
+    }
+
+    /// Cannot be changed now.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    /// What a select, combobox or date shows without a choice. Text fields have it in their state.
+    pub fn placeholder(mut self, text: impl Into<SharedString>) -> Self {
+        self.placeholder = Some(text.into());
+        self
+    }
+
+    /// Something before the text of a text or number field, such as an icon.
+    pub fn prefix(mut self, el: impl IntoElement) -> Self {
+        self.before = Some(el.into_any_element());
+        self
+    }
+
+    /// Something after the text of a text or number field, such as "kg".
+    pub fn suffix(mut self, el: impl IntoElement) -> Self {
+        self.after = Some(el.into_any_element());
+        self
+    }
+}
+
+impl RenderOnce for Field {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let focus = self.find_focus.map(|find| find(cx));
+        let focused = focus.as_ref().is_some_and(|f| f.contains_focused(window, cx));
+        let said = if self.required {
+            format!("{}, {}", self.label, hooks().strings.required).into()
+        } else {
+            self.label.clone()
+        };
+        let disabled = self.disabled;
+        let given = Given {
+            said,
+            placeholder: self.placeholder,
+            before: self.before,
+            after: self.after,
+            disabled,
+        };
+        let control = (self.draw)(given, window, cx);
+        let line = match (&self.error, focused && !disabled) {
+            (Some(_), _) => c.err,
+            (_, true) => c.focus,
+            _ => c.border_card,
+        };
+        let control = if self.framed {
+            div()
+                .flex()
+                .items_center()
+                .w_full()
+                .min_h(tokens::H_CONTROL)
+                .rounded(tokens::R_CONTROL)
+                .border_1()
+                .border_color(line)
+                .bg(c.surf_bg)
+                .when(disabled, |d| d.opacity(tokens::OFF))
+                .child(div().flex_1().min_w_0().child(control))
+                .into_any_element()
+        } else {
+            control
+        };
+        let label = (!self.label_hidden).then(|| {
+            div()
+                .id("label")
+                .flex()
+                .gap(tokens::SPACE_4)
+                .text_size(tokens::TEXT_SMALL)
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(c.fg)
+                .child(div().min_w_0().child(self.label))
+                .when(self.required, |d| d.child(div().text_color(c.err).child("*")))
+                .when_some(focus.filter(|_| !disabled), |d, focus| {
+                    d.on_click(move |_, window, cx| focus.focus(window, cx))
+                })
+        });
+        let under = match (self.error, self.help) {
+            (Some(error), _) => Some(
+                div()
+                    .id("error")
+                    .role(Role::Alert)
+                    .aria_label(error.clone())
+                    .flex()
+                    .items_start()
+                    .gap(tokens::SPACE_4)
+                    .text_color(c.err)
+                    .child(
+                        div()
+                            .pt(tokens::SPACE_2)
+                            .child(icon("error", tokens::ICON_SMALL, c.err)),
+                    )
+                    .child(div().min_w_0().child(error)),
+            ),
+            (None, Some(help)) => Some(div().id("help").text_color(c.fg_muted).child(help)),
+            _ => None,
+        };
+        div()
+            .id(self.id)
+            .flex()
+            .flex_col()
+            .w_full()
+            .min_w_0()
+            .gap(tokens::SPACE_4)
+            .children(label)
+            .child(control)
+            .children(under.map(|d| d.text_size(tokens::TEXT_META)))
+    }
+}
+
+/// The state of a `Field::select` over plain texts, with the one at `at` chosen.
+pub fn select_state(
+    items: impl IntoIterator<Item = impl Into<SharedString>>,
+    at: Option<usize>,
+    window: &mut Window,
+    cx: &mut App,
+) -> Entity<SelectState<SearchableVec<SharedString>>> {
+    let items: Vec<SharedString> = items.into_iter().map(Into::into).collect();
+    let at = at.filter(|i| *i < items.len()).map(gpui_kit::component::IndexPath::new);
+    cx.new(|cx| SelectState::new(SearchableVec::new(items), at, window, cx))
+}
