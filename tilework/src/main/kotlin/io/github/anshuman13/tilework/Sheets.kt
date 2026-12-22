@@ -213,7 +213,10 @@ private fun SheetBody(
 }
 
 // It does not drag, so a scroll cannot close it.
-/** A full-height form with one button at the bottom; closing it asks first when [changed] is true. */
+/**
+ * A full-height form with one button at the bottom; closing it asks first when [changed] is true.
+ * [content] goes from side to side, as rows do; pad fields by [Tokens.listPad].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun FormSheet(
