@@ -63,7 +63,11 @@ public fun Status.onContainer(): Color = when (this) {
     Status.Info -> av.onInfoContainer
 }
 
-/** A word on a coloured fill that says what something is; it cannot be tapped, use [Chip] for that. */
+/**
+ * A word on a coloured fill that says what something is; it cannot be tapped, use [Chip] for that.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TagSample
+ */
 @Composable
 public fun Tag(text: String, status: Status = Status.Neutral, modifier: Modifier = Modifier) {
     Text(
@@ -81,7 +85,11 @@ public fun Tag(text: String, status: Status = Status.Neutral, modifier: Modifier
 public enum class BadgeTone { Default, Quiet, Waiting, Done, Failed, New, Running }
 
 // The same 48dp box as an IconBtn, so it lines up with the menus of the rows around it.
-/** The arrow at the end of a row that opens a page, with an optional [count] or value before it. */
+/**
+ * The arrow at the end of a row that opens a page, with an optional [count] or value before it.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ChevronSample
+ */
 @Composable
 public fun Chevron(modifier: Modifier = Modifier, count: String? = null) {
     if (count != null) Text(count, style = Type.body, color = av.fgMuted)
@@ -90,7 +98,11 @@ public fun Chevron(modifier: Modifier = Modifier, count: String? = null) {
     }
 }
 
-/** A small pill with a count or a status word. */
+/**
+ * A small pill with a count or a status word.
+ *
+ * @sample io.github.anshuman13.tilework.samples.BadgeSample
+ */
 @Composable
 public fun Badge(text: String, tone: BadgeTone = BadgeTone.Default, modifier: Modifier = Modifier) {
     val c = av
@@ -135,7 +147,11 @@ public fun dotWord(state: DotState): String? = when (state) {
     DotState.Idle -> null
 }
 
-/** A dot for the state of a row where a word would be too much; running and busy dim every other second. */
+/**
+ * A dot for the state of a row where a word would be too much; running and busy dim every other second.
+ *
+ * @sample io.github.anshuman13.tilework.samples.StatusDotSample
+ */
 @Composable
 public fun StatusDot(state: DotState, modifier: Modifier = Modifier, desc: String? = dotWord(state)) {
     val c = av
@@ -174,7 +190,11 @@ public fun RowState.label(): String = when (this) {
     RowState.Done -> LocalStrings.current.done
 }
 
-/** The mark of a [RowState] at the start or end of a row; null keeps its place empty, so the rows stay in line. */
+/**
+ * The mark of a [RowState] at the start or end of a row; null keeps its place empty, so the rows stay in line.
+ *
+ * @sample io.github.anshuman13.tilework.samples.StateIconSample
+ */
 @Composable
 public fun StateIcon(state: RowState?, modifier: Modifier = Modifier) {
     val label = state?.label()
@@ -191,7 +211,11 @@ public fun StateIcon(state: RowState?, modifier: Modifier = Modifier) {
     }
 }
 
-/** Work that goes on for an unknown time: an open ring that makes a quarter turn each second. */
+/**
+ * Work that goes on for an unknown time: an open ring that makes a quarter turn each second.
+ *
+ * @sample io.github.anshuman13.tilework.samples.WorkArcSample
+ */
 @Composable
 public fun WorkArc(modifier: Modifier = Modifier, color: Color = av.hueSky) {
     val beat = rememberBeat()
@@ -215,7 +239,11 @@ private const val ARC_START = 0f
 private const val ARC_SWEEP = 270f
 private const val ARC_STEPS = 4
 
-/** One share, 0 to 100, as a small ring with the number inside; say what it measures with a content description. */
+/**
+ * One share, 0 to 100, as a small ring with the number inside; say what it measures with a content description.
+ *
+ * @sample io.github.anshuman13.tilework.samples.PercentRingSample
+ */
 @Composable
 public fun PercentRing(pct: Int, color: Color, modifier: Modifier = Modifier) {
     val track = av.border

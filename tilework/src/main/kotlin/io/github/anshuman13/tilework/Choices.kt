@@ -55,13 +55,21 @@ private const val PERCENT = 100
 /** One pick in a [RadioGroup], [SegmentedControl], [Select] or [Combobox]. */
 @Immutable
 public data class Choice(
+    /** What `onSelect` gets when this is picked. */
     public val id: String,
+    /** The name that shows. */
     public val label: String,
+    /** A second line; only where the choices are a list. */
     public val hint: String? = null,
+    /** Whether it can be picked. */
     public val enabled: Boolean = true
 )
 
-/** One pick out of a few that all stay in view; use [Select] for more than about five. */
+/**
+ * One pick out of a few that all stay in view; use [Select] for more than about five.
+ *
+ * @sample io.github.anshuman13.tilework.samples.RadioGroupSample
+ */
 @Composable
 public fun RadioGroup(
     items: List<Choice>,
@@ -106,7 +114,11 @@ public fun RadioGroup(
     }
 }
 
-/** The checkbox above a list of checkboxes; [checked] is null when only some of them are on. */
+/**
+ * The checkbox above a list of checkboxes; [checked] is null when only some of them are on.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TriStateCheckboxSample
+ */
 @Composable
 public fun TriStateCheckbox(
     checked: Boolean?,
@@ -140,7 +152,11 @@ public fun TriStateCheckbox(
     }
 }
 
-/** Two to four short picks side by side that change what shows below; use [Tabs] for the views of a page. */
+/**
+ * Two to four short picks side by side that change what shows below; use [Tabs] for the views of a page.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SegmentedControlSample
+ */
 @Composable
 public fun SegmentedControl(
     items: List<Choice>,
@@ -229,6 +245,8 @@ private fun sliderColors() = SliderDefaults.colors(
  * A value in a range, for when the exact number matters little; use [NumberField] when it does. [format] writes the
  * value (a percentage of the range by default), [steps] is how many stops lie between the ends, and [onDone] runs when
  * the finger lifts.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SliderSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -276,7 +294,11 @@ public fun Slider(
     }
 }
 
-/** A lowest and a highest value in a range, such as a price filter; the parameters are those of [Slider]. */
+/**
+ * A lowest and a highest value in a range, such as a price filter; the parameters are those of [Slider].
+ *
+ * @sample io.github.anshuman13.tilework.samples.RangeSliderSample
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun RangeSlider(

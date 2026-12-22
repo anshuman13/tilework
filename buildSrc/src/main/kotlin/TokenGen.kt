@@ -28,9 +28,9 @@ object TokenGen {
 
     // Kotlin text by path below src/main/kotlin.
     fun generate(tokens: File): Map<String, String> = mapOf(
-        COLOURS to colours(tokens.resolve("colours.json")),
+        COLOURS to colours(tokens.resolve("colours.json"), tokens.resolve("docs.json")),
         CONTRAST to contrast(tokens.resolve("colours.json")),
-        SIZES to sizes(tokens.resolve("sizes.json")),
+        SIZES to sizes(tokens.resolve("sizes.json"), tokens.resolve("docs.json")),
         ICONS to icons(tokens.resolve("codicon.css"), tokens.resolve("lucide.json")),
     )
 
@@ -46,6 +46,13 @@ object TokenGen {
 
     private fun read(file: File): JsonObject = Json.parseToJsonElement(file.readText()).jsonObject
 
+    // The comment above each of names; one without a line in docs.json, or a line without a name, fails.
+    private fun docs(file: File, part: String, names: Set<String>): (String) -> String {
+        val lines = read(file).getValue(part).jsonObject
+        require(lines.keys == names) { "docs.json, $part: ${(names - lines.keys) + (lines.keys - names)}" }
+        return { "    /** ${lines.getValue(it).text} */\n" }
+    }
+
     private val JsonElement.text get() = jsonPrimitive.content
 
     private class Role(val name: String, val others: List<String>, val dark: String, val light: String)
@@ -56,7 +63,7 @@ object TokenGen {
         return "Color(0x${text.drop(7).ifEmpty { "ff" }.uppercase()}${text.substring(1, 7).uppercase()})"
     }
 
-    private fun colours(file: File): String {
+    private fun colours(file: File, docs: File): String {
         val roles = read(file).getValue("roles").jsonObject.mapNotNull { (key, value) ->
             val role = value.jsonObject
             val names = role["phone"]?.jsonArray.orEmpty().map { it.text } + PHONE_NAMES[key].orEmpty()
@@ -67,17 +74,18 @@ object TokenGen {
         val names = roles.flatMap { listOf(it.name) + it.others }
         val twice = names.groupBy { it }.filterValues { it.size > 1 }.keys
         require(twice.isEmpty()) { "two roles write the colours $twice" }
+        val doc = docs(docs, "colours", names.toSet())
         return buildString {
-            append(header("$PKG.colors", file))
+            append(header("$PKG.colors", file, docs))
             appendLine("import androidx.compose.runtime.Immutable")
             appendLine("import androidx.compose.ui.graphics.Color")
             appendLine()
             appendLine("/** Every colour of a theme. Start from [DarkColors] or [LightColors] and `copy` what your app changes. */")
             appendLine("@Immutable")
             appendLine("public data class AvColors(")
-            roles.forEach { appendLine("    val ${it.name}: Color,") }
+            roles.forEach { appendLine("${doc(it.name)}    val ${it.name}: Color,") }
             appendLine(") {")
-            roles.forEach { role -> role.others.forEach { appendLine("    val $it: Color get() = ${role.name}") } }
+            roles.forEach { role -> role.others.forEach { appendLine("${doc(it)}    val $it: Color get() = ${role.name}") } }
             appendLine("}")
             palette("DarkColors", "dark", roles) { it.dark }
             palette("LightColors", "light", roles) { it.light }
@@ -144,11 +152,12 @@ object TokenGen {
         }
     }
 
-    private fun sizes(file: File): String {
+    private fun sizes(file: File, docs: File): String {
         val source = read(file)
         val group = { name: String -> source.getValue(name).jsonObject }
+        val doc = docs(docs, "sizes", source.values.filterIsInstance<JsonObject>().flatMap { it.keys }.toSet())
         return buildString {
-            append(header(PKG, file))
+            append(header(PKG, file, docs))
             appendLine("import androidx.compose.animation.core.CubicBezierEasing")
             appendLine("import androidx.compose.ui.text.TextStyle")
             appendLine("import androidx.compose.ui.text.font.FontWeight")
@@ -159,13 +168,13 @@ object TokenGen {
             appendLine()
             appendLine("/** Spacing, sizes, corners and motion; use these in place of typed values. */")
             appendLine("public object Tokens {")
-            group("dp").forEach { (name, v) -> appendLine("    public val $name: Dp = ${v.text}.dp") }
-            group("sp").forEach { (name, v) -> appendLine("    public val $name: TextUnit = ${v.text}.sp") }
-            group("factor").forEach { (name, v) -> appendLine("    public const val $name: Float = ${v.text}f") }
-            group("ms").forEach { (name, v) -> appendLine("    public const val $name: Int = ${v.text}") }
+            group("dp").forEach { (name, v) -> appendLine("${doc(name)}    public val $name: Dp = ${v.text}.dp") }
+            group("sp").forEach { (name, v) -> appendLine("${doc(name)}    public val $name: TextUnit = ${v.text}.sp") }
+            group("factor").forEach { (name, v) -> appendLine("${doc(name)}    public const val $name: Float = ${v.text}f") }
+            group("ms").forEach { (name, v) -> appendLine("${doc(name)}    public const val $name: Int = ${v.text}") }
             group("easing").forEach { (name, v) ->
                 val points = (v as JsonArray).joinToString(", ") { "${it.text}f" }
-                appendLine("    public val $name: CubicBezierEasing = CubicBezierEasing($points)")
+                appendLine("${doc(name)}    public val $name: CubicBezierEasing = CubicBezierEasing($points)")
             }
             appendLine("}")
             appendLine()
@@ -174,7 +183,7 @@ object TokenGen {
             group("type").forEach { (name, v) ->
                 val part = { key: String -> v.jsonObject.getValue(key).text }
                 appendLine(
-                    "    public val $name: TextStyle = TextStyle(fontFamily = AppFont, fontSize = ${part("size")}.sp, " +
+                    "${doc(name)}    public val $name: TextStyle = TextStyle(fontFamily = AppFont, fontSize = ${part("size")}.sp, " +
                         "lineHeight = ${part("line")}.sp, fontWeight = FontWeight(${part("weight")}))"
                 )
             }

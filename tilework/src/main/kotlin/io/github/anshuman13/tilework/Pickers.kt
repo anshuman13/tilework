@@ -25,7 +25,11 @@ private fun LocalDate.utcMillis() = atStartOfDay().toInstant(ZoneOffset.UTC).toE
 private fun utcDay(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
 
 // DatePicker counts in UTC midnights, so the day goes in and comes out as a LocalDate.
-/** Asks for a day; [onDismissButton] is the second button, so it can also mean "No date". */
+/**
+ * Asks for a day; [onDismissButton] is the second button, so it can also mean "No date".
+ *
+ * @sample io.github.anshuman13.tilework.samples.DateDialogSample
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun DateDialog(
@@ -59,7 +63,11 @@ public fun DateDialog(
     ) { DisableSelection { DatePicker(picker) } }
 }
 
-/** Asks for a period; the button stays off until both ends are picked. [onDismissButton] is the second button. */
+/**
+ * Asks for a period; the button stays off until both ends are picked. [onDismissButton] is the second button.
+ *
+ * @sample io.github.anshuman13.tilework.samples.DateRangeDialogSample
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun DateRangeDialog(
@@ -118,7 +126,11 @@ public fun DateRangeDialog(
     }
 }
 
-/** Asks for a time on a 24-hour clock; [onDismissButton] is the second button. */
+/**
+ * Asks for a time on a 24-hour clock; [onDismissButton] is the second button.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TimeDialogSample
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun TimeDialog(

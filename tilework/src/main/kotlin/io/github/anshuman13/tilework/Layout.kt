@@ -23,8 +23,10 @@ import androidx.compose.material3.Text as M3Text
 
 /** What a text is for, which sets its size and colour. */
 public enum class TextRole { Body, Meta, Caption, Label, Reading }
+
 /** A colour for a text with a meaning of its own. */
 public enum class TextTone { Default, Muted, Danger, Ok }
+
 /** The level of a [Heading]. */
 public enum class HeadingRole { LargeTitle, Title, Headline, Section }
 
@@ -54,7 +56,11 @@ internal fun textColor(role: TextRole, tone: TextTone, c: AvColors): Color = whe
 
 internal fun headingColor(role: HeadingRole, c: AvColors): Color = if (role == HeadingRole.Section) c.fgMuted else c.fg
 
-/** Plain text by its role; the style and colour follow from [role] and [tone]. */
+/**
+ * Plain text by its role; the style and colour follow from [role] and [tone].
+ *
+ * @sample io.github.anshuman13.tilework.samples.TextSample
+ */
 @Composable
 public fun Text(
     text: String,
@@ -78,7 +84,11 @@ public fun Text(
     textDecoration = textDecoration, onTextLayout = onTextLayout,
 )
 
-/** Text that takes its style and colour from the component around it, such as a button or a menu. */
+/**
+ * Text that takes its style and colour from the component around it, such as a button or a menu.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SlotTextSample
+ */
 @Composable
 public fun SlotText(
     text: String,
@@ -90,7 +100,11 @@ public fun SlotText(
 ): Unit =
     M3Text(text, modifier, color = color, fontWeight = fontWeight, maxLines = maxLines, overflow = overflow)
 
-/** Text with spans or links, with the look of body text. */
+/**
+ * Text with spans or links, with the look of body text.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TextSpansSample
+ */
 @Composable
 public fun Text(
     text: AnnotatedString,
@@ -112,7 +126,11 @@ public fun Text(
     inlineContent = inlineContent, onTextLayout = onTextLayout,
 )
 
-/** A title that TalkBack users can jump to. */
+/**
+ * A title that TalkBack users can jump to.
+ *
+ * @sample io.github.anshuman13.tilework.samples.HeadingSample
+ */
 @Composable
 public fun Heading(
     text: String,
@@ -125,7 +143,11 @@ public fun Heading(
     color = headingColor(role, av),
 )
 
-/** A text on its own line that opens something; for a link inside a sentence use an annotated string. */
+/**
+ * A text on its own line that opens something; for a link inside a sentence use an annotated string.
+ *
+ * @sample io.github.anshuman13.tilework.samples.LinkSample
+ */
 @Composable
 public fun Link(
     text: String,

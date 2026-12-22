@@ -80,14 +80,21 @@ public enum class ThemeMode { System, Light, Dark }
  */
 @Immutable
 public data class TextOptions(
+    /** The size of long texts, as a factor. */
     public val readingScale: Float = 1f,
+    /** The text size of code. */
     public val codeSize: TextUnit = Tokens.fsMd,
+    /** Whether long lines of code wrap. */
     public val codeWrap: Boolean = false
 )
 
 internal val LocalTextOptions = staticCompositionLocalOf { TextOptions() }
 
-/** Wrap the whole app in this once; every component reads its colours and words from it. */
+/**
+ * Wrap the whole app in this once; every component reads its colours and words from it.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TileworkThemeSample
+ */
 @Composable
 public fun TileworkTheme(
     dark: AvColors = DarkColors,

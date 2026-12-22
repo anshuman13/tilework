@@ -57,7 +57,11 @@ private const val DISABLED_TRACK_ALPHA = 0.38f
 
 private const val CARET_BAND = 120f
 
-/** A box to type in; give it a label, and an error when the value is wrong. */
+/**
+ * A box to type in; give it a label, and an error when the value is wrong.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TextFieldSample
+ */
 @Composable
 public fun TextField(
     value: String,
@@ -153,7 +157,11 @@ private fun TextField(
     )
 }
 
-/** A text field whose caret and selection the caller holds, for inserting text at the caret. */
+/**
+ * A text field whose caret and selection the caller holds, for inserting text at the caret.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TextFieldCaretSample
+ */
 @Composable
 public fun TextField(
     value: TextFieldValue,
@@ -223,7 +231,11 @@ private fun FieldFrame(
     }
 }
 
-/** The search box above a list, with a clear button once there is text. */
+/**
+ * The search box above a list, with a clear button once there is text.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SearchFieldSample
+ */
 @Composable
 public fun SearchField(
     value: String,
@@ -247,7 +259,11 @@ public fun SearchField(
     )
 }
 
-/** The small label above a control that has no label of its own. */
+/**
+ * The small label above a control that has no label of its own.
+ *
+ * @sample io.github.anshuman13.tilework.samples.FieldLabelSample
+ */
 @Composable
 public fun FieldLabel(text: String, modifier: Modifier = Modifier): Unit =
     Text(text, modifier, style = Type.label, color = av.fgMuted)
@@ -282,6 +298,7 @@ internal fun FieldColumn(
         content()
         FieldNote(hint, error)
     }
+    readLabel: Boolean = true,
 }
 
 @Composable
@@ -293,7 +310,11 @@ private fun FieldNote(hint: String?, error: String?, indent: Dp = 0.dp) {
     }
 }
 
-/** A yes or no that is saved with a form, or one of several picks; the whole row toggles. */
+/**
+ * A yes or no that is saved with a form, or one of several picks; the whole row toggles.
+ *
+ * @sample io.github.anshuman13.tilework.samples.CheckboxSample
+ */
 @Composable
 public fun Checkbox(
     checked: Boolean,
@@ -326,7 +347,11 @@ public fun Checkbox(
     )
 }
 
-/** An on or off that applies at once; the whole row toggles. */
+/**
+ * An on or off that applies at once; the whole row toggles.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SwitchSample
+ */
 @Composable
 public fun Switch(
     checked: Boolean,

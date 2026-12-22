@@ -51,7 +51,11 @@ import androidx.compose.ui.unit.LayoutDirection
 private const val DISABLED_ALPHA = 0.5f
 private const val OPEN_ROTATION = 90f
 
-/** The two to five main pages of the app at the bottom of a phone; use [NavRail] on a wide screen. */
+/**
+ * The two to five main pages of the app at the bottom of a phone; use [NavRail] on a wide screen.
+ *
+ * @sample io.github.anshuman13.tilework.samples.NavBarSample
+ */
 @Composable
 public fun NavBar(items: List<RailItem>, modifier: Modifier = Modifier) {
     NavigationBar(modifier, containerColor = av.surface) {
@@ -97,7 +101,11 @@ private fun Modifier.folds(open: Boolean, onToggle: () -> Unit) = semantics {
     }
 }
 
-/** A title that opens and closes the content under it; put several under each other with a [Hairline] between them. */
+/**
+ * A title that opens and closes the content under it; put several under each other with a [Hairline] between them.
+ *
+ * @sample io.github.anshuman13.tilework.samples.AccordionSample
+ */
 @Composable
 public fun Accordion(
     title: String,
@@ -148,9 +156,13 @@ public fun Accordion(
 /** One entry of a [Tree]; an entry with [children] opens and closes. */
 @Immutable
 public data class TreeNode(
+    /** What `onOpen` gets, and what the set of open entries holds. */
     public val id: String,
+    /** The name that shows. */
     public val label: String,
+    /** The entries inside; empty for a leaf. */
     public val children: List<TreeNode> = emptyList(),
+    /** The icon before the name; null for none. */
     public val icon: String? = null
 )
 
@@ -160,7 +172,11 @@ internal fun treeRows(nodes: List<TreeNode>, open: Set<String>, depth: Int = 0):
     listOf(TreeRow(n, depth)) + if (n.id in open) treeRows(n.children, open, depth + 1) else emptyList()
 }
 
-/** Nested entries, such as folders and files; [open] holds the open ones, and [onOpen] gets a tapped leaf. */
+/**
+ * Nested entries, such as folders and files; [open] holds the open ones, and [onOpen] gets a tapped leaf.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TreeSample
+ */
 @Composable
 public fun Tree(
     nodes: List<TreeNode>,
@@ -201,7 +217,11 @@ private fun TreeLine(node: TreeNode, depth: Int, open: Boolean, chosen: Boolean,
     }
 }
 
-/** The way to the page that shows, such as the folders above a file; the last item is that page and opens nothing. */
+/**
+ * The way to the page that shows, such as the folders above a file; the last item is that page and opens nothing.
+ *
+ * @sample io.github.anshuman13.tilework.samples.BreadcrumbsSample
+ */
 @Composable
 public fun Breadcrumbs(items: List<TabItem>, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
     val scroll = rememberScrollState(Int.MAX_VALUE)
@@ -226,7 +246,11 @@ public fun Breadcrumbs(items: List<TabItem>, onOpen: (String) -> Unit, modifier:
     }
 }
 
-/** Pages side by side that a swipe turns, with a dot for each; [state] says which page shows. */
+/**
+ * Pages side by side that a swipe turns, with a dot for each; [state] says which page shows.
+ *
+ * @sample io.github.anshuman13.tilework.samples.CarouselSample
+ */
 @Composable
 public fun Carousel(
     count: Int,

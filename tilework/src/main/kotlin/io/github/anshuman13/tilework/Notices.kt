@@ -39,6 +39,8 @@ private fun Status.icon() = when (this) {
 /**
  * A message that stays in the page until its cause is gone, such as being offline; for news that passes use a toast.
  * With [onDismiss] it gets a close button.
+ *
+ * @sample io.github.anshuman13.tilework.samples.BannerSample
  */
 @Composable
 public fun Banner(
@@ -86,7 +88,11 @@ public fun Banner(
     }
 }
 
-/** What a list or page shows when it could not load; [detail] says why, and [onRetry] adds a button. */
+/**
+ * What a list or page shows when it could not load; [detail] says why, and [onRetry] adds a button.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ErrorStateSample
+ */
 @Composable
 public fun ErrorState(
     title: String,
@@ -103,14 +109,22 @@ public fun ErrorState(
     action = onRetry?.let { { Button(LocalStrings.current.tryAgain, it) } }
 )
 
-/** A grey block in the place of something that loads; give it the size of what comes. TalkBack skips it. */
+/**
+ * A grey block in the place of something that loads; give it the size of what comes. TalkBack skips it.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SkeletonSample
+ */
 @Composable
 public fun Skeleton(modifier: Modifier = Modifier): Unit = Box(
     modifier.clearAndSetSemantics {}.heightIn(min = Tokens.sp6).clip(RoundedCornerShape(Tokens.radiusSm))
         .background(av.hover)
 )
 
-/** Grey rows in the place of a list that loads; [leading] adds the round shape of an icon or an [Avatar]. */
+/**
+ * Grey rows in the place of a list that loads; [leading] adds the round shape of an icon or an [Avatar].
+ *
+ * @sample io.github.anshuman13.tilework.samples.SkeletonRowsSample
+ */
 @Composable
 public fun SkeletonRows(count: Int, modifier: Modifier = Modifier, leading: Boolean = false) {
     val loading = LocalStrings.current.loading

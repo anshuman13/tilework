@@ -17,6 +17,7 @@ public class CopyText internal constructor(
     private val copied: String,
     private val notice: ((String) -> Unit)?
 ) {
+    /** Copies [text]; [what] is its name in the message and [hint] a second part of it. */
     public operator fun invoke(text: String, what: String, hint: String = "") {
         clip.setText(AnnotatedString(text))
         val done = copied.replace("%s", what)

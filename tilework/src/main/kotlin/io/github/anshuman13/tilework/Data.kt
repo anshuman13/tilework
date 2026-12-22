@@ -42,9 +42,18 @@ import io.github.anshuman13.tilework.colors.AvColors
 import androidx.compose.material3.Text as M3Text
 
 /** One tab of [Tabs]. */
-public data class TabItem(public val id: String, public val label: String)
+public data class TabItem(
+    /** What the callback gets when this is tapped. */
+    public val id: String,
+    /** The name that shows. */
+    public val label: String
+)
 
-/** Switches between views of one page; the row scrolls when the tabs do not fit. */
+/**
+ * Switches between views of one page; the row scrolls when the tabs do not fit.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TabsSample
+ */
 @Composable
 public fun Tabs(items: List<TabItem>, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = av
@@ -81,10 +90,14 @@ public fun Tabs(items: List<TabItem>, selected: String?, onSelect: (String) -> U
 
 /** Where the text of a [Table] column sits; [End] for numbers. */
 public enum class ColumnAlign { Start, End, Center }
+
 /** The header, share of the width and alignment of one [Table] column. */
 public data class TableColumn(
+    /** The name above the column. */
     public val header: String,
+    /** The share of the width, compared with the other columns. */
     public val weight: Float = 1f,
+    /** Where the text sits in the column. */
     public val align: ColumnAlign = ColumnAlign.Start
 )
 
@@ -92,7 +105,11 @@ private fun ColumnAlign.text() = when (this) { ColumnAlign.Start -> TextAlign.St
     ColumnAlign.End -> TextAlign.End
     ColumnAlign.Center -> TextAlign.Center }
 
-/** Short text in rows and columns; [empty] shows when there are no rows. */
+/**
+ * Short text in rows and columns; [empty] shows when there are no rows.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TableSample
+ */
 @Composable
 public fun Table(
     columns: List<TableColumn>,
@@ -148,7 +165,11 @@ internal fun progressFraction(
     max: Float = 1f
 ): Float = if (max <= 0f) 0f else (value / max).coerceIn(0f, 1f)
 
-/** How far a task is, when the end is known; use [Spinner] when it is not. */
+/**
+ * How far a task is, when the end is known; use [Spinner] when it is not.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ProgressSample
+ */
 @Composable
 public fun Progress(
     value: Float,
@@ -170,7 +191,11 @@ public fun Progress(
     )
 }
 
-/** A grey spinner for a short load. It draws every frame, so do not use it for long work. */
+/**
+ * A grey spinner for a short load. It draws every frame, so do not use it for long work.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SpinnerSample
+ */
 @Composable
 public fun Spinner(modifier: Modifier = Modifier): Unit =
     CircularProgressIndicator(
@@ -179,7 +204,11 @@ public fun Spinner(modifier: Modifier = Modifier): Unit =
         strokeWidth = Tokens.strokeBold
     )
 
-/** The end of a list that has more rows: a button, a spinner while [loading], or the [error] with a way to retry. */
+/**
+ * The end of a list that has more rows: a button, a spinner while [loading], or the [error] with a way to retry.
+ *
+ * @sample io.github.anshuman13.tilework.samples.LoadMoreSample
+ */
 @Composable
 public fun LoadMore(
     onClick: () -> Unit,
@@ -206,7 +235,12 @@ public fun LoadMore(
 public enum class StatTone { Gain, Loss, Flat, None }
 
 /** A change as text with its sign, made by [statChange]. */
-public data class StatChange(public val text: String, public val tone: StatTone)
+public data class StatChange(
+    /** The change with its sign, such as "+3.2%". */
+    public val text: String,
+    /** How the change reads, which sets its colour. */
+    public val tone: StatTone
+)
 
 private const val TENTHS_PER_UNIT = 1000.0
 private const val TENTHS = 10
@@ -252,6 +286,8 @@ internal fun StatTone.color(c: AvColors) = when (this) {
 /**
  * One number with its label and the change that explains it; [tone] colours the number itself when it is a gain or
  * loss.
+ *
+ * @sample io.github.anshuman13.tilework.samples.StatTileSample
  */
 @Composable
 public fun StatTile(
@@ -277,7 +313,11 @@ public fun StatTile(
     }
 }
 
-/** A value against a limit; it turns to the warning colour at [near] and to the error colour at the limit. */
+/**
+ * A value against a limit; it turns to the warning colour at [near] and to the error colour at the limit.
+ *
+ * @sample io.github.anshuman13.tilework.samples.MeterSample
+ */
 @Composable
 public fun Meter(
     label: String,
@@ -325,12 +365,19 @@ public enum class KeyValueTone { Gain, Loss, Muted }
 
 /** One row of a [KeyValueList]. */
 public data class KeyValueItem(
+    /** The name of the fact, at the start of the row. */
     public val label: String,
+    /** The fact, at the end of the row. */
     public val value: String,
+    /** The colour of the value; null for the usual one. */
     public val tone: KeyValueTone? = null
 )
 
-/** Facts about one thing, with the label at the start and the value at the end. */
+/**
+ * Facts about one thing, with the label at the start and the value at the end.
+ *
+ * @sample io.github.anshuman13.tilework.samples.KeyValueListSample
+ */
 @Composable
 public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier) {
     val c = av
@@ -370,7 +417,11 @@ public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier
     }
 }
 
-/** One event in a list ordered by time; set [last] on the last row to end the line. */
+/**
+ * One event in a list ordered by time; set [last] on the last row to end the line.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TimelineRowSample
+ */
 @Composable
 public fun TimelineRow(
     time: String,
@@ -436,6 +487,8 @@ public val railRowH: Dp = Tokens.controlMd
 /**
  * One step of a compact timeline: a dot on a line, with a still [ring] around it while the step runs, then your
  * content.
+ *
+ * @sample io.github.anshuman13.tilework.samples.RailRowSample
  */
 @Composable
 public fun RailRow(

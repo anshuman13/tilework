@@ -23,7 +23,11 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 
-/** A few words that a long press on [content] shows, such as the name of an [IconBtn]. */
+/**
+ * A few words that a long press on [content] shows, such as the name of an [IconBtn].
+ *
+ * @sample io.github.anshuman13.tilework.samples.TooltipSample
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun Tooltip(text: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -45,6 +49,8 @@ public fun Tooltip(text: String, modifier: Modifier = Modifier, content: @Compos
 /**
  * A small card at the element it opens from, for a few lines or controls; put both in one `Box`. For a list of actions
  * use [Menu], for more than fits in the card a [Sheet].
+ *
+ * @sample io.github.anshuman13.tilework.samples.PopoverSample
  */
 @Composable
 public fun Popover(
@@ -60,7 +66,11 @@ public fun Popover(
     )
 }
 
-/** A [Fab] with its action in words, for a page where the icon alone is not clear. */
+/**
+ * A [Fab] with its action in words, for a page where the icon alone is not clear.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ExtendedFabSample
+ */
 @Composable
 public fun ExtendedFab(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: String? = null) {
     Surface(

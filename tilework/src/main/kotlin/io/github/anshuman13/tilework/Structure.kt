@@ -50,7 +50,11 @@ import kotlinx.coroutines.launch
 // App structure: the scaffold, the side rail, the swipe row, pull to refresh and the divider, so an app never has to
 // import material3.
 
-/** The frame of a screen: the page, a bar at the bottom, and the place where snacks from [toast] show. */
+/**
+ * The frame of a screen: the page, a bar at the bottom, and the place where snacks from [toast] show.
+ *
+ * @sample io.github.anshuman13.tilework.samples.AppScaffoldSample
+ */
 @Composable
 public fun AppScaffold(
     toast: SnackState = remember { SnackState() },
@@ -65,13 +69,21 @@ public fun AppScaffold(
 
 /** One page in a [NavRail]. */
 public class RailItem(
+    /** The name under the icon. */
     public val label: String,
+    /** Whether this is the page that shows. */
     public val selected: Boolean,
+    /** Runs when the item is tapped. */
     public val onClick: () -> Unit,
+    /** Draws the icon, usually an [AvIcon]. */
     public val icon: @Composable () -> Unit
 )
 
-/** The main pages of the app at the side of a wide screen. */
+/**
+ * The main pages of the app at the side of a wide screen.
+ *
+ * @sample io.github.anshuman13.tilework.samples.NavRailSample
+ */
 @Composable
 public fun NavRail(
     items: List<RailItem>,
@@ -91,7 +103,11 @@ public fun NavRail(
     }
 }
 
-/** An icon with a [Badge] on its corner. */
+/**
+ * An icon with a [Badge] on its corner.
+ *
+ * @sample io.github.anshuman13.tilework.samples.BadgedIconSample
+ */
 @Composable
 public fun BadgedIcon(
     badge: @Composable () -> Unit,
@@ -100,14 +116,22 @@ public fun BadgedIcon(
 ): Unit =
     BadgedBox(badge = { badge() }, modifier) { icon() }
 
-/** Sets the colour that icons and [SlotText] inside take. */
+/**
+ * Sets the colour that icons and [SlotText] inside take.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ContentColorSample
+ */
 @Composable
 public fun ContentColor(
     color: Color,
     content: @Composable () -> Unit
 ): Unit = CompositionLocalProvider(LocalContentColor provides color, content = content)
 
-/** A line across the full width; use [Hairline] between the rows of a list. */
+/**
+ * A line across the full width; use [Hairline] between the rows of a list.
+ *
+ * @sample io.github.anshuman13.tilework.samples.DividerSample
+ */
 @Composable
 public fun Divider(
     modifier: Modifier = Modifier,
@@ -127,7 +151,12 @@ private fun swipeSide(v: SwipeToDismissBoxValue) = when (v) {
 }
 
 /** What a swipe does; [label] names it in the actions menu of TalkBack. */
-public class SwipeAction(public val label: String, public val onSwipe: () -> Unit)
+public class SwipeAction(
+    /** The name TalkBack reads. */
+    public val label: String,
+    /** Runs after the swipe, or from the actions menu. */
+    public val onSwipe: () -> Unit
+)
 
 private val LocalSwipeActions = compositionLocalOf { emptyList<SwipeAction>() }
 
@@ -152,6 +181,8 @@ public fun Modifier.swipeActions(): Modifier {
 /**
  * A row with a swipe action on each side; the row springs back after the action runs. [background] draws behind the row
  * for the side being swiped, usually a [SwipeLabel]; give the content the fill of [rowFill].
+ *
+ * @sample io.github.anshuman13.tilework.samples.SwipeRowSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -187,7 +218,11 @@ public fun SwipeRow(
     )
 }
 
-/** Pull down to refresh the scrolling list inside. */
+/**
+ * Pull down to refresh the scrolling list inside.
+ *
+ * @sample io.github.anshuman13.tilework.samples.PullToRefreshSample
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun PullToRefresh(
@@ -202,6 +237,8 @@ public fun PullToRefresh(
  * A row dragged sideways that acts on release, for more than one action on a side: [onRelease] gets the offset where
  * the finger let go, then the row springs back. [background] gets the side being dragged and that offset, live while
  * pressed. [actions] lists all that a drag can do, for TalkBack.
+ *
+ * @sample io.github.anshuman13.tilework.samples.DragSwipeRowSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -239,13 +276,16 @@ public fun DragSwipeRow(
 
 /** Whether a [SideDrawer] is open; get one from [rememberSideDrawer]. */
 public class SideDrawerState internal constructor(internal val drawer: DrawerState) {
+    /** Whether the drawer is open. */
     public val isOpen: Boolean get() = drawer.isOpen
 
+    /** Slides the drawer in. */
     public suspend fun open(): Unit = drawer.animateTo(
         DrawerValue.Open,
         tween(Tokens.motionDuration, easing = Tokens.motionEaseIn)
     )
 
+    /** Slides the drawer out. */
     public suspend fun close(): Unit = drawer.close()
 }
 
@@ -256,7 +296,11 @@ public fun rememberSideDrawer(): SideDrawerState {
     return remember(drawer) { SideDrawerState(drawer) }
 }
 
-/** A list that slides in from the side over the page, such as the one [PageHeader] opens with its menu button. */
+/**
+ * A list that slides in from the side over the page, such as the one [PageHeader] opens with its menu button.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SideDrawerSample
+ */
 @Composable
 public fun SideDrawer(
     state: SideDrawerState,
@@ -287,6 +331,8 @@ public val currentContentColor: Color @Composable get() = LocalContentColor.curr
 /**
  * One setting with a hint and one control at its end. With [onClick] the row opens a page and ends in [value] and an
  * arrow; with [toggle] the whole row is the switch.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SettingsRowSample
  */
 @Composable
 public fun SettingsRow(

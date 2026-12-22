@@ -52,27 +52,73 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** One value on one day; [day] is an ISO date such as 2026-01-31. */
-public data class ChartPoint(public val day: String, public val value: Double)
+public data class ChartPoint(
+    /** An ISO date, such as 2026-01-31. */
+    public val day: String,
+    /** The value on that day. */
+    public val value: Double
+)
+
 /** One line of a [LineChart]; a [label] puts its name beside the line or in the legend. */
 @Immutable
 public data class ChartSeries(
+    /** Tells this series from the others. */
     public val key: String,
+    /** The name in the legend; empty for none. */
     public val label: String = "",
+    /** The colour of the line, usually from [chartColor]. */
     public val color: Color,
+    /** The values, in the order of their days. */
     public val points: List<ChartPoint>
 )
+
 /** A triangle on the first line of a [LineChart]: up for the [kind] "buy", down for any other. */
-public data class ChartMarker(public val day: String, public val kind: String, public val label: String = "")
+public data class ChartMarker(
+    /** The day of the mark, an ISO date. */
+    public val day: String,
+    /** "buy" points up, any other points down. */
+    public val kind: String,
+    /** What the tooltip says about the mark. */
+    public val label: String = ""
+)
+
 /** One bar of a [BarChart]. */
-public data class BarRow(public val key: String, public val label: String, public val value: Double)
+public data class BarRow(
+    /** What `onSelect` gets when this bar is tapped. */
+    public val key: String,
+    /** The name beside the bar. */
+    public val label: String,
+    /** The length of the bar; it can be below zero. */
+    public val value: Double
+)
+
 /** One step of a [CurveChart], with a value for each line; null leaves the line out there. */
 @Immutable
-public data class CurvePoint(public val label: String, public val values: List<Double?>)
+public data class CurvePoint(
+    /** The name of the step under the chart. */
+    public val label: String,
+    /** One value for each line, in the order of the lines. */
+    public val values: List<Double?>
+)
+
 /** The name and colour of one line of a [CurveChart] or one bar of [PairBars]. */
-public data class CurveLine(public val label: String, public val color: Color)
+public data class CurveLine(
+    /** The name in the legend. */
+    public val label: String,
+    /** The colour, usually from [chartColor]. */
+    public val color: Color
+)
+
 /** One row of [PairBars], with a value for each series. */
 @Immutable
-public data class PairRow(public val key: String, public val label: String, public val values: List<Double?>)
+public data class PairRow(
+    /** Tells this row from the others. */
+    public val key: String,
+    /** The name of the row. */
+    public val label: String,
+    /** One value for each series, in the order of the series. */
+    public val values: List<Double?>
+)
 
 private val LINE = Tokens.strokeBold
 private val SPARK_LINE = Tokens.stroke
@@ -185,13 +231,21 @@ private fun DrawScope.triangle(cx: Float, cy: Float, r: Float, up: Boolean, fill
     drawPath(p, fill)
 }
 
-/** The small colour square that names a series in a legend of your own. */
+/**
+ * The small colour square that names a series in a legend of your own.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SwatchSample
+ */
 @Composable
 public fun Swatch(color: Color, modifier: Modifier = Modifier): Unit = Box(
     modifier.size(Tokens.sp4).clip(RoundedCornerShape(Tokens.radiusSm)).background(color)
 )
 
-/** Names and colours of the series, on one line that scrolls sideways; [LineChart] shows its own. */
+/**
+ * Names and colours of the series, on one line that scrolls sideways; [LineChart] shows its own.
+ *
+ * @sample io.github.anshuman13.tilework.samples.LegendSample
+ */
 @Composable
 public fun Legend(series: List<ChartSeries>, modifier: Modifier = Modifier) {
     Row(
@@ -210,7 +264,11 @@ public fun Legend(series: List<ChartSeries>, modifier: Modifier = Modifier) {
     }
 }
 
-/** The line in place of a chart that has no values. */
+/**
+ * The line in place of a chart that has no values.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ChartEmptySample
+ */
 @Composable
 public fun ChartEmpty(modifier: Modifier = Modifier, text: String = LocalStrings.current.nothingToShow): Unit = Text(
     text,
@@ -219,7 +277,11 @@ public fun ChartEmpty(modifier: Modifier = Modifier, text: String = LocalStrings
     color = av.fgMuted
 )
 
-/** The line in place of a chart whose values are on the way. */
+/**
+ * The line in place of a chart whose values are on the way.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ChartLoadingSample
+ */
 @Composable
 public fun ChartLoading(modifier: Modifier = Modifier, text: String = LocalStrings.current.loading): Unit = Text(
     text,
@@ -228,7 +290,11 @@ public fun ChartLoading(modifier: Modifier = Modifier, text: String = LocalStrin
     color = av.fgMuted
 )
 
-/** The first and last label of an axis, for a chart you draw yourself. */
+/**
+ * The first and last label of an axis, for a chart you draw yourself.
+ *
+ * @sample io.github.anshuman13.tilework.samples.AxisSample
+ */
 @Composable
 public fun Axis(start: String, end: String, modifier: Modifier = Modifier, vertical: Boolean = false) {
     if (vertical) {
@@ -246,13 +312,21 @@ public fun Axis(start: String, end: String, modifier: Modifier = Modifier, verti
 
 /** One value in a [ChartTooltip]. */
 public data class TooltipRow(
+    /** Tells this row from the others. */
     public val key: String,
+    /** The value as text. */
     public val value: String,
+    /** The name of the value; empty for none. */
     public val label: String = "",
+    /** The colour square before the row; null for none. */
     public val color: Color? = null
 )
 
-/** The values at the touched place, for a chart you draw yourself; [LineChart] shows its own. */
+/**
+ * The values at the touched place, for a chart you draw yourself; [LineChart] shows its own.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ChartTooltipSample
+ */
 @Composable
 public fun ChartTooltip(
     title: String,
@@ -279,7 +353,11 @@ public fun ChartTooltip(
     }
 }
 
-/** Values over days, one line for each series; a touch shows the values of that day. */
+/**
+ * Values over days, one line for each series; a touch shows the values of that day.
+ *
+ * @sample io.github.anshuman13.tilework.samples.LineChartSample
+ */
 @Composable
 public fun LineChart(
     series: List<ChartSeries>,
@@ -436,7 +514,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBar(
     drawLine(base, Offset(zx, 0f), Offset(zx, size.height), Tokens.hairline.toPx())
 }
 
-/** Compares named values, gains to the right and losses to the left; [plain] when the sign means nothing. */
+/**
+ * Compares named values, gains to the right and losses to the left; [plain] when the sign means nothing.
+ *
+ * @sample io.github.anshuman13.tilework.samples.BarChartSample
+ */
 @Composable
 public fun BarChart(
     rows: List<BarRow>,
@@ -492,7 +574,11 @@ private fun BarLine(
     }
 }
 
-/** Compares two or more values in each row; a tap on a row shows the numbers. */
+/**
+ * Compares two or more values in each row; a tap on a row shows the numbers.
+ *
+ * @sample io.github.anshuman13.tilework.samples.PairBarsSample
+ */
 @Composable
 public fun PairBars(
     rows: List<PairRow>,
@@ -553,13 +639,21 @@ public fun PairBars(
 
 /** One part of a [ShareBar]; [share] is 0 to 1. */
 public data class ShareSlice(
+    /** Tells this part from the others. */
     public val key: String,
+    /** The name of the part. */
     public val label: String,
+    /** The value itself, shown as text. */
     public val value: Double,
+    /** The part of the whole, from 0 to 1. */
     public val share: Double
 )
 
-/** Shares of a whole as one split bar, with label, value and percent under it; hidden below [min] rows. */
+/**
+ * Shares of a whole as one split bar, with label, value and percent under it; hidden below [min] rows.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ShareBarSample
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun ShareBar(
@@ -605,7 +699,11 @@ public fun ShareBar(
     }
 }
 
-/** A small line without axes for a list row; [up] picks the gain or loss colour, null is grey. */
+/**
+ * A small line without axes for a list row; [up] picks the gain or loss colour, null is grey.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SparklineSample
+ */
 @Composable
 public fun Sparkline(closes: List<Double>, up: Boolean?, modifier: Modifier = Modifier) {
     val color = when (up) { true -> av.gain
@@ -624,7 +722,11 @@ public fun Sparkline(closes: List<Double>, up: Boolean?, modifier: Modifier = Mo
     }
 }
 
-/** Values over named steps in place of days; the first line is solid with dots, the others are dashed. */
+/**
+ * Values over named steps in place of days; the first line is solid with dots, the others are dashed.
+ *
+ * @sample io.github.anshuman13.tilework.samples.CurveChartSample
+ */
 @Composable
 public fun CurveChart(
     points: List<CurvePoint>,
@@ -696,11 +798,17 @@ public fun CurveChart(
 
 /** One tile of a [Treemap]; [step] is -3 to 3, from the largest loss to the largest gain. */
 public data class HeatTile(
+    /** What `onOpen` gets when the tile is tapped. */
     public val key: String,
+    /** How large the tile is, compared with the others. */
     public val value: Double,
+    /** The short name on the tile. */
     public val symbol: String,
+    /** The change, as text on the tile. */
     public val pct: String,
+    /** The colour, from -3 for the largest loss to 3 for the largest gain. */
     public val step: Int,
+    /** The full name, shown by a long press. */
     public val title: String
 )
 internal data class HeatRect(
@@ -746,7 +854,11 @@ internal fun heatColor(step: Int) = when (step) {
     else -> av.heat0
 }
 
-/** Tiles sized by value and coloured by change; a tap opens a tile, a long press shows its title below. */
+/**
+ * Tiles sized by value and coloured by change; a tap opens a tile, a long press shows its title below.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TreemapSample
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 public fun Treemap(tiles: List<HeatTile>, label: String, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -796,7 +908,11 @@ public fun Treemap(tiles: List<HeatTile>, label: String, onOpen: (String) -> Uni
 
 private val LEGEND = listOf(1.0 to "-2%", 2.0 to "-1%", 3.5 to "0", 5.0 to "+1%", 6.0 to "+2%")
 
-/** What the colours of a [Treemap] mean; place it under the map. */
+/**
+ * What the colours of a [Treemap] mean; place it under the map.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TreemapSample
+ */
 @Composable
 public fun HeatLegend(modifier: Modifier = Modifier) {
     val label = LocalStrings.current.heatLegend
@@ -890,6 +1006,8 @@ private fun pickRow(onSelect: ((String) -> Unit)?, key: String): Modifier =
 /**
  * A sound level from 0 to 1 over time, newest on the right. [levels] is read while drawing, so only the line is
  * redrawn.
+ *
+ * @sample io.github.anshuman13.tilework.samples.LevelLineSample
  */
 @Composable
 public fun LevelLine(levels: () -> List<Float>, modifier: Modifier = Modifier) {

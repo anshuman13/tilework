@@ -82,6 +82,8 @@ public val Mono: TextStyle
 /**
  * The top of a page: [onBack] on a page that was opened, [onMenu] on one that has a side list. A long title shows two
  * lines and opens on tap; [actions] are icon buttons at the end.
+ *
+ * @sample io.github.anshuman13.tilework.samples.PageHeaderSample
  */
 @Composable
 public fun PageHeader(
@@ -149,7 +151,11 @@ private fun HeaderLead(open: Boolean?, icon: String?, color: Color) {
     if (icon != null) AvIcon(icon, null, Tokens.icon, tint = av.fgMuted)
 }
 
-/** The label over a group of rows, with a count and actions; with [onToggle] it folds the group. */
+/**
+ * The label over a group of rows, with a count and actions; with [onToggle] it folds the group.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SectionHeaderSample
+ */
 @Composable
 public fun SectionHeader(
     label: String,
@@ -203,7 +209,11 @@ internal val LocalRowFill = staticCompositionLocalOf<Color?> { null }
 @Composable
 public fun rowFill(): Color = LocalRowFill.current ?: av.bg
 
-/** A card around a few rows that belong together; use [lazyGroup] for a long list. */
+/**
+ * A card around a few rows that belong together; use [lazyGroup] for a long list.
+ *
+ * @sample io.github.anshuman13.tilework.samples.GroupSample
+ */
 @Composable
 public fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     if (LocalFlatGroups.current) {
@@ -240,7 +250,11 @@ public fun Modifier.groupSlice(first: Boolean, last: Boolean): Modifier {
     ).fillMaxWidth().then(cut).background(av.groupCard)
 }
 
-/** A [Group] card for a long list, with a [Hairline] between the rows. */
+/**
+ * A [Group] card for a long list, with a [Hairline] between the rows.
+ *
+ * @sample io.github.anshuman13.tilework.samples.LazyGroupSample
+ */
 public fun <T> LazyListScope.lazyGroup(
     rows: List<T>,
     key: (T) -> Any,
@@ -256,7 +270,11 @@ public fun <T> LazyListScope.lazyGroup(
     }
 }
 
-/** The button under a shortened list that shows all [n] rows. */
+/**
+ * The button under a shortened list that shows all [n] rows.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ShowAllSample
+ */
 @Composable
 public fun ShowAll(
     n: Int,
@@ -270,7 +288,11 @@ public fun ShowAll(
     size = ButtonSize.Sm
 )
 
-/** The line between two rows; [lead] starts it after the leading icon. */
+/**
+ * The line between two rows; [lead] starts it after the leading icon.
+ *
+ * @sample io.github.anshuman13.tilework.samples.GroupSample
+ */
 @Composable
 public fun Hairline(modifier: Modifier = Modifier, lead: Boolean = false): Unit = HorizontalDivider(
     modifier.padding(start = Tokens.listPad + if (lead) Tokens.leadWidth + Tokens.sp8 else 0.dp),
@@ -278,7 +300,11 @@ public fun Hairline(modifier: Modifier = Modifier, lead: Boolean = false): Unit 
     thickness = Tokens.hairline
 )
 
-/** One of several choices in a list, with a check mark when it is the chosen one. */
+/**
+ * One of several choices in a list, with a check mark when it is the chosen one.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ChoiceRowSample
+ */
 @Composable
 public fun ChoiceRow(
     title: CharSequence,
@@ -299,7 +325,11 @@ public fun ChoiceRow(
         }
     )
 
-/** What shows behind a row while it is swiped: the colour, icon and name of the action. [start] puts it on the left. */
+/**
+ * What shows behind a row while it is swiped: the colour, icon and name of the action. [start] puts it on the left.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SwipeRowSample
+ */
 @Composable
 public fun SwipeLabel(
     background: Color,
@@ -337,6 +367,8 @@ public const val ROW_TITLE_LINES: Int = 2
  * the row a switch. [oneLine] keeps both texts to one line each, for names such as file paths. Use [clamp] to cut the
  * title only where a tap shows all of it, [dense] or [compact] for lower rows, and [fitState] for a [state] narrower
  * than usual.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ListRowSample
  */
 @Composable
 public fun ListRow(
@@ -494,6 +526,8 @@ private fun CharSequence.toAnnotated() = this as? AnnotatedString ?: AnnotatedSt
  * Text that must stay on one line, such as a tab, a chip or a chart label. A cut text opens to wrap on tap and folds on
  * a second tap. In a clickable row ([inRow]) the row keeps its tap and a long press shows the full text in a popup; set
  * [popup] to false where the long press opens a menu. [lines] is how many show before the text is cut.
+ *
+ * @sample io.github.anshuman13.tilework.samples.OneLineSample
  */
 @Composable
 public fun OneLine(
@@ -558,12 +592,20 @@ private suspend fun PointerInputScope.onLongPressOnly(onLong: () -> Unit) = awai
     } while (e.changes.any { it.pressed })
 }
 
-/** A short word in the state or trailing slot of a [ListRow]. */
+/**
+ * A short word in the state or trailing slot of a [ListRow].
+ *
+ * @sample io.github.anshuman13.tilework.samples.RowLabelSample
+ */
 @Composable
 public fun RowLabel(text: String, modifier: Modifier = Modifier, color: Color = av.fgMuted): Unit =
     Text(text, modifier, style = Type.label, color = color, maxLines = 1)
 
-/** A spinner with a line of text, in the place of a page or list that is still loading. */
+/**
+ * A spinner with a line of text, in the place of a page or list that is still loading.
+ *
+ * @sample io.github.anshuman13.tilework.samples.LoadingSample
+ */
 @Composable
 public fun Loading(text: String, modifier: Modifier = Modifier) {
     Column(
@@ -576,7 +618,11 @@ public fun Loading(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** What a list or page shows when it has nothing; [small] = false fills a whole page. Give it one action at most. */
+/**
+ * What a list or page shows when it has nothing; [small] = false fills a whole page. Give it one action at most.
+ *
+ * @sample io.github.anshuman13.tilework.samples.EmptyStateSample
+ */
 @Composable
 public fun EmptyState(
     title: String,
@@ -628,7 +674,11 @@ public fun EmptyState(
     }
 }
 
-/** A card with an outline and padding for content that is not a list of rows. */
+/**
+ * A card with an outline and padding for content that is not a list of rows.
+ *
+ * @sample io.github.anshuman13.tilework.samples.PanelSample
+ */
 @Composable
 public fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(Tokens.radiusLg)

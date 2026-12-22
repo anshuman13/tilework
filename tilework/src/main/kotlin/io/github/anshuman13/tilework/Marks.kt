@@ -62,7 +62,11 @@ private fun AvatarText(text: String, size: AvatarSize) {
     )
 }
 
-/** A person or a group as a round picture, or as initials when there is no [image]; TalkBack reads [name]. */
+/**
+ * A person or a group as a round picture, or as initials when there is no [image]; TalkBack reads [name].
+ *
+ * @sample io.github.anshuman13.tilework.samples.AvatarSample
+ */
 @Composable
 public fun Avatar(
     name: String,
@@ -83,7 +87,11 @@ public fun Avatar(
     }
 }
 
-/** Overlapping avatars of a few people; beyond [max] the last circle counts the rest. */
+/**
+ * Overlapping avatars of a few people; beyond [max] the last circle counts the rest.
+ *
+ * @sample io.github.anshuman13.tilework.samples.AvatarGroupSample
+ */
 @Composable
 public fun AvatarGroup(
     names: List<String>,
@@ -107,7 +115,11 @@ public fun AvatarGroup(
     }
 }
 
-/** A [Panel] that opens or picks something as a whole; do not put other buttons in it. */
+/**
+ * A [Panel] that opens or picks something as a whole; do not put other buttons in it.
+ *
+ * @sample io.github.anshuman13.tilework.samples.CardSample
+ */
 @Composable
 public fun Card(
     onClick: () -> Unit,
@@ -136,7 +148,11 @@ public fun Card(
     }
 }
 
-/** A line between two things side by side; the row around it needs a height, such as `IntrinsicSize.Min`. */
+/**
+ * A line between two things side by side; the row around it needs a height, such as `IntrinsicSize.Min`.
+ *
+ * @sample io.github.anshuman13.tilework.samples.VerticalDividerSample
+ */
 @Composable
 public fun VerticalDivider(
     modifier: Modifier = Modifier,

@@ -77,7 +77,11 @@ private fun PickBox(
     }
 }
 
-/** One pick out of a list that opens as a menu; use [Combobox] when the list is long enough to search. */
+/**
+ * One pick out of a list that opens as a menu; use [Combobox] when the list is long enough to search.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SelectSample
+ */
 @Composable
 public fun Select(
     items: List<Choice>,
@@ -138,7 +142,11 @@ private fun PickSheet(
     }
 }
 
-/** One pick out of a long list, in a sheet with a search field. */
+/**
+ * One pick out of a long list, in a sheet with a search field.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ComboboxSample
+ */
 @Composable
 public fun Combobox(
     items: List<Choice>,
@@ -167,7 +175,11 @@ public fun Combobox(
     }
 }
 
-/** Several picks out of a long list, in a sheet with a search field; each tap applies at once. */
+/**
+ * Several picks out of a long list, in a sheet with a search field; each tap applies at once.
+ *
+ * @sample io.github.anshuman13.tilework.samples.MultiComboboxSample
+ */
 @Composable
 public fun MultiCombobox(
     items: List<Choice>,
@@ -213,7 +225,11 @@ public fun MultiCombobox(
 internal fun numberIn(text: String, range: IntRange): Int? =
     text.toLongOrNull()?.coerceIn(range.first.toLong(), range.last.toLong())?.toInt()
 
-/** A whole number with buttons for one [step] less or more; what is typed is kept inside [range]. */
+/**
+ * A whole number with buttons for one [step] less or more; what is typed is kept inside [range].
+ *
+ * @sample io.github.anshuman13.tilework.samples.NumberFieldSample
+ */
 @Composable
 public fun NumberField(
     value: Int?,
@@ -264,7 +280,11 @@ public fun NumberField(
     )
 }
 
-/** A one-time code of [length] digits, one box for each; [onDone] gets the code when the last digit is in. */
+/**
+ * A one-time code of [length] digits, one box for each; [onDone] gets the code when the last digit is in.
+ *
+ * @sample io.github.anshuman13.tilework.samples.CodeFieldSample
+ */
 @Composable
 public fun CodeField(
     value: String,
@@ -321,7 +341,11 @@ internal fun mediumDate(day: LocalDate): String =
 
 private fun shortTime(time: LocalTime): String = time.format(DateTimeFormatter.ofPattern("HH:mm"))
 
-/** A day, picked in a [DateDialog]; with [clearable] the dialog can also take the day away. */
+/**
+ * A day, picked in a [DateDialog]; with [clearable] the dialog can also take the day away.
+ *
+ * @sample io.github.anshuman13.tilework.samples.DateFieldSample
+ */
 @Composable
 public fun DateField(
     value: LocalDate?,
@@ -358,7 +382,11 @@ public fun DateField(
     }
 }
 
-/** A period from one day to another, picked in a [DateRangeDialog]; [clearable] is as in [DateField]. */
+/**
+ * A period from one day to another, picked in a [DateRangeDialog]; [clearable] is as in [DateField].
+ *
+ * @sample io.github.anshuman13.tilework.samples.DateRangeFieldSample
+ */
 @Composable
 public fun DateRangeField(
     value: ClosedRange<LocalDate>?,
@@ -396,7 +424,11 @@ public fun DateRangeField(
     }
 }
 
-/** A time of day on a 24-hour clock, picked in a [TimeDialog]. */
+/**
+ * A time of day on a 24-hour clock, picked in a [TimeDialog].
+ *
+ * @sample io.github.anshuman13.tilework.samples.TimeFieldSample
+ */
 @Composable
 public fun TimeField(
     value: LocalTime?,

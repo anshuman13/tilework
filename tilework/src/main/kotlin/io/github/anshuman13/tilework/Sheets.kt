@@ -86,16 +86,18 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import io.github.anshuman13.tilework.colors.AvColors
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import io.github.anshuman13.tilework.colors.AvColors
 import kotlin.math.roundToInt
 
 /**
  * A sheet that rises over the screen, for picks and details that keep the screen behind them. With [onBack] it shows a
  * back arrow, and Back calls it in place of closing. [motion] opens and closes it at the speed of the tokens.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SheetSample
  */
 @Composable
 public fun Sheet(
@@ -216,6 +218,8 @@ private fun SheetBody(
 /**
  * A full-height form with one button at the bottom; closing it asks first when [changed] is true.
  * [content] goes from side to side, as rows do; set [padded] for fields, which then get space around them.
+ *
+ * @sample io.github.anshuman13.tilework.samples.FormSheetSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -315,7 +319,11 @@ private class DragOnlyToSheet : NestedScrollConnection {
     }
 }
 
-/** A menu at the element it opens from; fill it with [MenuItem], [MenuLabel] and [MenuSeparator]. */
+/**
+ * A menu at the element it opens from; fill it with [MenuItem], [MenuLabel] and [MenuSeparator].
+ *
+ * @sample io.github.anshuman13.tilework.samples.MenuSample
+ */
 @Composable
 public fun Menu(
     expanded: Boolean,
@@ -336,7 +344,11 @@ public fun Menu(
     ) { CompositionLocalProvider(LocalRowEnd provides false) { DisableSelection { content() } } }
 }
 
-/** One action or pick in a [Menu]; [danger] is for an action that deletes. */
+/**
+ * One action or pick in a [Menu]; [danger] is for an action that deletes.
+ *
+ * @sample io.github.anshuman13.tilework.samples.MenuSample
+ */
 @Composable
 public fun MenuItem(
     text: String,
@@ -373,7 +385,11 @@ private fun MenuItemText(text: String, icon: String, value: String) {
     }
 }
 
-/** The heading of a group in a [Menu]. */
+/**
+ * The heading of a group in a [Menu].
+ *
+ * @sample io.github.anshuman13.tilework.samples.MenuSample
+ */
 @Composable
 public fun MenuLabel(
     text: String,
@@ -385,7 +401,11 @@ public fun MenuLabel(
     color = av.fgMuted
 )
 
-/** The line between two groups in a [Menu]. */
+/**
+ * The line between two groups in a [Menu].
+ *
+ * @sample io.github.anshuman13.tilework.samples.MenuSample
+ */
 @Composable
 public fun MenuSeparator(modifier: Modifier = Modifier): Unit = HorizontalDivider(
     modifier.padding(vertical = Tokens.sp2),
@@ -393,7 +413,11 @@ public fun MenuSeparator(modifier: Modifier = Modifier): Unit = HorizontalDivide
     thickness = Tokens.hairline
 )
 
-/** The three dots that open a [Menu] with the actions of a row or a page. */
+/**
+ * The three dots that open a [Menu] with the actions of a row or a page.
+ *
+ * @sample io.github.anshuman13.tilework.samples.MoreButtonSample
+ */
 @Composable
 public fun MoreButton(
     modifier: Modifier = Modifier,
@@ -449,7 +473,11 @@ public class SnackState {
 }
 
 // A tap or a sideways swipe dismisses it.
-/** The place where snacks show, at the bottom of a screen; with a [floor] they stay above the input box. */
+/**
+ * The place where snacks show, at the bottom of a screen; with a [floor] they stay above the input box.
+ *
+ * @sample io.github.anshuman13.tilework.samples.SnackHostSample
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun SnackHost(state: SnackState, modifier: Modifier = Modifier, floor: SnackFloor? = null) {
@@ -527,7 +555,11 @@ public fun rememberShowSnack(state: SnackState): suspend (String, String?, Long)
     }
 }
 
-/** A question or a short form that has to be answered first; put the main action last in [actions]. */
+/**
+ * A question or a short form that has to be answered first; put the main action last in [actions].
+ *
+ * @sample io.github.anshuman13.tilework.samples.DialogSample
+ */
 @Composable
 public fun Dialog(
     title: String,
@@ -569,7 +601,11 @@ public enum class DialogTone { Neutral, Warn;
     internal fun color(c: AvColors): Color = if (this == Warn) c.warn else c.accentText
 }
 
-/** Asks before one action; name [action] by its verb, and set [danger] to false when nothing is lost. */
+/**
+ * Asks before one action; name [action] by its verb, and set [danger] to false when nothing is lost.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ConfirmDialogSample
+ */
 @Composable
 public fun ConfirmDialog(
     title: String,
@@ -597,12 +633,20 @@ public fun ConfirmDialog(
     )
 }
 
-/** The one [SnackHost] of a whole app; raise a toast with [rememberShowSnack]. */
+/**
+ * The one [SnackHost] of a whole app; raise a toast with [rememberShowSnack].
+ *
+ * @sample io.github.anshuman13.tilework.samples.ToastSample
+ */
 @Composable
 public fun Toast(state: SnackState, modifier: Modifier = Modifier, floor: SnackFloor? = null): Unit =
     SnackHost(state, modifier, floor)
 
-/** A toast that stays in the page until the app removes it. */
+/**
+ * A toast that stays in the page until the app removes it.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ToastCardSample
+ */
 @Composable
 public fun ToastCard(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
     Snackbar(
@@ -627,7 +671,11 @@ public fun ToastCard(text: String, modifier: Modifier = Modifier, action: String
     ) { Text(text, style = Type.body) }
 }
 
-/** Asks for one line of text, such as a new name. */
+/**
+ * Asks for one line of text, such as a new name.
+ *
+ * @sample io.github.anshuman13.tilework.samples.TextDialogSample
+ */
 @Composable
 public fun TextDialog(
     title: String,

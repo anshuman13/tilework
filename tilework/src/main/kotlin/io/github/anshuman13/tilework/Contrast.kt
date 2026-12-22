@@ -27,11 +27,16 @@ internal class Surface(
  * [AvColors]; [on] can be a wash, such as "ok 16% over surface".
  */
 public data class LowContrast(
+    /** The name of the text colour. */
     public val text: String,
+    /** The name of the colour behind it, or a wash. */
     public val on: String,
+    /** The contrast ratio of the two. */
     public val got: Double,
+    /** The ratio they need. */
     public val min: Double
 ) {
+    /** The pair and its ratio on one line. */
     override fun toString(): String = "$text on $on is $got, needs $min"
 }
 

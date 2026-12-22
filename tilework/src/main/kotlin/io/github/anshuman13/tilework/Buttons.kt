@@ -65,7 +65,11 @@ public enum class ButtonVariant { Filled, Tinted, Gray, Plain, Danger }
 /** How large a button is; [Lg] for the one action at the bottom of a page. */
 public enum class ButtonSize { Sm, Md, Lg }
 
-/** An action with its name on it; use [IconBtn] when only an icon fits. */
+/**
+ * An action with its name on it; use [IconBtn] when only an icon fits.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ButtonSample
+ */
 @Composable
 public fun Button(
     text: String,
@@ -108,7 +112,11 @@ public fun Button(
 }
 
 // Drawn at a fixed size that ignores the font scale.
-/** An icon by its codicon name; give [desc] only when no text beside it says the same. */
+/**
+ * An icon by its codicon name; give [desc] only when no text beside it says the same.
+ *
+ * @sample io.github.anshuman13.tilework.samples.AvIconSample
+ */
 @Composable
 public fun AvIcon(
     name: String,
@@ -166,7 +174,11 @@ private fun LineIcon(d: String, fill: Boolean, desc: String?, size: Dp, modifier
     }
 }
 
-/** An action shown as an icon; [label] is what TalkBack reads. */
+/**
+ * An action shown as an icon; [label] is what TalkBack reads.
+ *
+ * @sample io.github.anshuman13.tilework.samples.IconBtnSample
+ */
 @Composable
 public fun IconBtn(
     icon: String,
@@ -198,6 +210,8 @@ public enum class ChipTone { Default, Blue, Violet }
 /**
  * A small choice or fact, such as a filter; put several in a [ChipRow]. [on] is the chosen one, [late] and [warn]
  * colour the text, and [quiet] gives the dashed outline of a value that is not set.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ChipRowSample
  */
 @Composable
 public fun Chip(
@@ -245,7 +259,11 @@ public fun Chip(
     }
 }
 
-/** A line of chips that scrolls sideways when they do not fit. */
+/**
+ * A line of chips that scrolls sideways when they do not fit.
+ *
+ * @sample io.github.anshuman13.tilework.samples.ChipRowSample
+ */
 @Composable
 public fun ChipRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     val scroll = rememberScrollState()
@@ -273,7 +291,11 @@ public fun Modifier.dashedBorder(width: Dp, color: Color, radius: Dp): Modifier 
     )
 }
 
-/** The round button that floats over a list for its main action, such as adding; one on a page. */
+/**
+ * The round button that floats over a list for its main action, such as adding; one on a page.
+ *
+ * @sample io.github.anshuman13.tilework.samples.FabSample
+ */
 @Composable
 public fun Fab(icon: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     androidx.compose.material3.Surface(
@@ -293,7 +315,10 @@ public fun Fab(icon: String, label: String, onClick: () -> Unit, modifier: Modif
  * has a tap of its own, only the switch toggles.
  */
 public class Toggle(
+    /** Whether the switch is on. */
     public val checked: Boolean,
+    /** Whether it can be changed. */
     public val enabled: Boolean = true,
+    /** Gets the new value after a tap. */
     public val onChange: (Boolean) -> Unit
 )

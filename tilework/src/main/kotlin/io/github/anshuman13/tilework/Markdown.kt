@@ -126,6 +126,8 @@ internal fun annotate(
  * are plain text. [codeIsLink] picks inline code that is a link too.
  *
  * [codeBlock] draws a code block in place of [CodeBlock]; `closed` is false while the end of the block has not arrived.
+ *
+ * @sample io.github.anshuman13.tilework.samples.MarkdownSample
  */
 @Composable
 public fun Markdown(
@@ -229,6 +231,8 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
 /**
  * Code in a box with its language and a copy button. [colored] is the same text with syntax colours; [actions] come
  * before the copy button.
+ *
+ * @sample io.github.anshuman13.tilework.samples.CodeBlockSample
  */
 @Composable
 public fun CodeBlock(
