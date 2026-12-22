@@ -18,7 +18,7 @@
 //!         });
 //!         let column = kit::column()
 //!             .child(kit::title_bar("Hello", None, &c))
-//!             .child(Button::new("greet", "Say hello").primary().on_click(greet))
+//!             .child(div().flex().child(Button::new("greet", "Say hello").primary().on_click(greet)))
 //!             .children(self.greeted.then(|| kit::empty("Hello to you", &c)));
 //!         kit::root(&c).child(kit::page("page", column))
 //!     }
