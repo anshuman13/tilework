@@ -5,7 +5,7 @@ middle number and has a line that starts with "Breaking:".
 
 ## [Unreleased]
 
-## [0.1.0]
+## [0.1.0] - 2026-12-23
 
 ### Added
 
@@ -20,5 +20,5 @@ middle number and has a line that starts with "Breaking:".
 - The features `charts`, `fonts` and `file-icons`, on by default.
 - A gallery with every component: `cargo run --example gallery`.
 
-[Unreleased]: https://github.com/anshuman13/tilework-gpui/commits/main
+[Unreleased]: https://github.com/anshuman13/tilework-gpui/compare/v0.1.0...main
 [0.1.0]: https://github.com/anshuman13/tilework-gpui/releases/tag/v0.1.0
