@@ -16,7 +16,7 @@ use crate::theme::Theme;
 use crate::tokens;
 
 type Go = Rc<dyn Fn(&mut Window, &mut App)>;
-type Pick = Rc<dyn Fn(usize, &mut Window, &mut App)>;
+type Pick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
 /// The way to this page, such as "Trips / Oslo / Hotel". Each step but the last goes back to its page.
 #[derive(Clone, IntoElement)]
@@ -164,7 +164,7 @@ impl Pagination {
     }
 
     /// What a choice does, with the page from 0.
-    pub fn on_pick(mut self, pick: impl Fn(usize, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_pick(mut self, pick: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
         self.pick = Some(Rc::new(pick));
         self
     }
@@ -179,7 +179,7 @@ impl RenderOnce for Pagination {
             let pick = self.pick.clone();
             move |_: &ClickEvent, w: &mut Window, cx: &mut App| {
                 if let Some(pick) = &pick {
-                    pick(to, w, cx);
+                    pick(&to, w, cx);
                 }
             }
         };

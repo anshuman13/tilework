@@ -260,8 +260,8 @@ impl Field {
     }
 
     /// What is wrong, or `None`. It makes the frame red.
-    pub fn error<T: Into<SharedString>>(mut self, text: impl Into<Option<T>>) -> Self {
-        self.error = text.into().map(Into::into);
+    pub fn error(mut self, text: Option<impl Into<SharedString>>) -> Self {
+        self.error = text.map(Into::into);
         self
     }
 

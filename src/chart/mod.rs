@@ -291,6 +291,26 @@ pub fn head(
         )
 }
 
+/// The `head` of a chart of one line, which follows its cursor: `when` names the whole period, such as "past year". None
+/// when the line has no values.
+pub fn head_of(
+    line: &Series,
+    cursor: &Entity<Cursor>,
+    when: impl Into<SharedString>,
+    format: fn(f64) -> String,
+    cx: &App,
+) -> Option<Div> {
+    let c = Theme::of(cx).c;
+    let read = line.read(cursor.read(cx).day())?;
+    let tone = if read.change < 0.0 { c.loss } else { c.gain };
+    Some(head(
+        format(read.value),
+        read.pct.map(|p| (percent_text(p), tone)),
+        read.day.map_or_else(|| when.into(), |d| day_text(d).into()),
+        &c,
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     // Over the test macro that gpui_kit exports.

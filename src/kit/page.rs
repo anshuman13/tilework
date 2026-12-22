@@ -11,6 +11,31 @@ use crate::tokens;
 /// The widest a page's column gets.
 pub const COLUMN_W: Pixels = px(780.);
 
+/// The root of a window, with the colours and the font of everything in it. Its children stand side by side.
+pub fn root(c: &Colors) -> Div {
+    div()
+        .relative()
+        .flex()
+        .size_full()
+        .bg(c.surf_bg)
+        .text_color(c.fg)
+        .font_family(tokens::FONT_UI)
+        .text_size(tokens::TEXT_BODY)
+}
+
+/// The list at the left of a window, from top to bottom, in the first place of a `root`.
+pub fn side(width: Pixels, c: &Colors) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .flex_none()
+        .w(width)
+        .h_full()
+        .bg(c.surf_sidebar)
+        .border_r_1()
+        .border_color(c.border)
+}
+
 /// The scrolling page and its centred column.
 pub fn page(id: impl Into<ElementId>, column: Div) -> Stateful<Div> {
     div()

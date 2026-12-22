@@ -103,7 +103,7 @@ pub const PAGES: &[Page] = &[
     page("Marks", "Progress and waiting", "How far it is, or that it is not done", &["Progress", "Spinner", "Skeleton"], controls::progress),
     page("Marks", "Divider, keys and facts", "Small parts between and beside text", &["Divider", "kbd", "facts"], controls::small),
 
-    page("Layout", "Page", "A title that stays over a column that scrolls", &["kit::held", "kit::page", "kit::body", "kit::column", "kit::title_bar", "kit::heading"], layout::page),
+    page("Layout", "Page", "A title that stays over a column that scrolls", &["kit::held", "kit::page", "kit::body", "kit::column", "kit::title_bar", "kit::heading", "kit::root", "kit::side"], layout::page),
     page("Layout", "Section and card", "A label over a card, with something at its right", &["kit::section", "kit::group", "kit::card", "kit::list", "kit::round_ends"], layout::section),
     page("Layout", "Row", "A title over a muted line, with meta at the end", &["kit::row", "kit::still_row", "kit::lines", "kit::cut", "kit::meta", "kit::end", "kit::more_row", "kit::show_all", "kit::more_link", "keys::over", "keys::stop"], layout::rows),
     page("Layout", "Many rows", "Only the rows in view are built", &["in_view::rows_in_view", "in_view::list_in_view", "in_view::card_rows", "in_view::RowsInView", "in_view::LongList", "in_view::in_column", "in_view::card_row"], layout::many),
@@ -132,7 +132,7 @@ pub const PAGES: &[Page] = &[
     page("Over the page", "Popover and tooltip", "More, at a click or while the pointer rests", &["popover", "hover_card", "kit::Tip"], over::popovers)
         .opens(&[Act::Click("popover"), Act::Hover("hover-card"), Act::Hover("tip")]),
 
-    page("Data", "Line chart", "Values over real dates; the pointer or the arrow keys read a day", &["chart::chart", "chart::Chart", "chart::Cursor", "chart::cursor", "chart::head", "chart::spark", "chart::Series", "chart::Reading", "chart::day_text", "chart::number_text", "chart::percent_text"], data::charts)
+    page("Data", "Line chart", "Values over real dates; the pointer or the arrow keys read a day", &["chart::chart", "chart::Chart", "chart::Cursor", "chart::cursor", "chart::head", "chart::head_of", "chart::spark", "chart::Series", "chart::Reading", "chart::day_text", "chart::number_text", "chart::percent_text"], data::charts)
         .opens(&[Act::Hover("two")]),
     page("Data", "Table", "Headings that sort, with the rows in view built", &["table::table", "table::Table", "table::Column", "table::Row", "table::Sort", "table::number"], data::table),
 ];
@@ -181,11 +181,11 @@ fn flip(cx: &Cx) -> impl Fn(&ClickEvent, &mut Window, &mut App) + 'static + use<
 }
 
 /// Takes the one choice that the pages share.
-fn choose(cx: &Cx) -> impl Fn(usize, &mut Window, &mut App) + Clone + 'static + use<> {
+fn choose(cx: &Cx) -> impl Fn(&usize, &mut Window, &mut App) + Clone + 'static + use<> {
     let me = cx.entity().downgrade();
     move |i, _, cx| {
         let _ = me.update(cx, |g, cx| {
-            g.chosen = i;
+            g.chosen = *i;
             cx.notify();
         });
     }

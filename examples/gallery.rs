@@ -42,13 +42,7 @@ fn palettes(accent: usize) -> Palettes {
             2 => c.hue_orange,
             _ => return c,
         };
-        Colors {
-            accent,
-            focus: accent,
-            selection: c.surf_bg.blend(accent.opacity(0.25)),
-            accent_soft: c.surf_bg.blend(accent.opacity(0.08)),
-            ..c
-        }
+        Colors { accent, ..c }
     };
     Palettes {
         dark: with(dark()),
@@ -244,25 +238,9 @@ impl Gallery {
             .p(tokens::SPACE_12)
             .border_t_1()
             .border_color(c.border)
-            .child(
-                Choices::segments("mode", "Colours", ["System", "Light", "Dark"], self.mode)
-                    .on_pick(move |i, window, cx| mode(&i, window, cx)),
-            )
-            .child(
-                Choices::segments("accent", "Accent", ACCENTS, self.accent)
-                    .on_pick(move |i, window, cx| accent(&i, window, cx)),
-            );
-        div()
-            .flex()
-            .flex_col()
-            .flex_none()
-            .w(NAV_W)
-            .h_full()
-            .bg(c.surf_sidebar)
-            .border_r_1()
-            .border_color(c.border)
-            .child(rows)
-            .child(switches)
+            .child(Choices::segments("mode", "Colours", ["System", "Light", "Dark"], self.mode).on_pick(mode))
+            .child(Choices::segments("accent", "Accent", ACCENTS, self.accent).on_pick(accent));
+        kit::side(NAV_W, &c).child(rows).child(switches)
     }
 
     // What the page shows and the names it stands for.
@@ -290,14 +268,7 @@ impl Render for Gallery {
         let c = Theme::of(cx).c;
         let page = &PAGES[self.at];
         let content = self.content(page, window, cx);
-        let root = div()
-            .relative()
-            .flex()
-            .size_full()
-            .bg(c.surf_bg)
-            .text_color(c.fg)
-            .font_family(tokens::FONT_UI)
-            .text_size(tokens::TEXT_BODY);
+        let root = kit::root(&c);
         if self.bare {
             let end = self.end.clone();
             let page = div()

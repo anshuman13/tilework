@@ -12,8 +12,8 @@ use crate::kit::{self, icon};
 use crate::theme::Theme;
 use crate::tokens;
 
-type Set = Rc<dyn Fn(bool, &mut Window, &mut App)>;
-type Pick = Rc<dyn Fn(usize, &mut Window, &mut App)>;
+type Set = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
+type Pick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
 // A mark with its text and a muted line under it, which are pressed as one.
 fn labelled(mark: impl IntoElement, label: SharedString, help: Option<SharedString>, c: &Colors) -> [AnyElement; 2] {
@@ -86,7 +86,7 @@ impl Checkbox {
     }
 
     /// What a press does, with the new value. A box that was half on goes on.
-    pub fn on_change(mut self, set: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_change(mut self, set: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
         self.set = Some(Rc::new(set));
         self
     }
@@ -135,7 +135,7 @@ impl RenderOnce for Checkbox {
                     .cursor_pointer()
                     .focus_visible(move |d| d.border_color(c.focus))
                     .when_some(self.set, |d, set| {
-                        d.on_click(move |_, w, cx| set(on != Some(true), w, cx))
+                        d.on_click(move |_, w, cx| set(&(on != Some(true)), w, cx))
                     })
             })
             .a11y_disabled(disabled)
@@ -190,7 +190,7 @@ impl Switch {
     }
 
     /// What a press does, with the new value.
-    pub fn on_change(mut self, set: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_change(mut self, set: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
         self.set = Some(Rc::new(set));
         self
     }
@@ -221,7 +221,7 @@ impl RenderOnce for Switch {
                 d.tab_index(0)
                     .cursor_pointer()
                     .focus_visible(move |d| d.border_color(c.focus))
-                    .when_some(self.set, |d, set| d.on_click(move |_, w, cx| set(!on, w, cx)))
+                    .when_some(self.set, |d, set| d.on_click(move |_, w, cx| set(&!on, w, cx)))
             })
             .a11y_disabled(disabled)
     }
@@ -375,7 +375,7 @@ impl Choices {
     }
 
     /// What a choice does, with its place in the list.
-    pub fn on_pick(mut self, pick: impl Fn(usize, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_pick(mut self, pick: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
         self.pick = Some(Rc::new(pick));
         self
     }
@@ -486,7 +486,7 @@ impl RenderOnce for Choices {
                     .when(item.disabled && !disabled, |d| d.opacity(tokens::OFF))
                     .when(!off, |d| d.cursor_pointer());
                 match pick.clone() {
-                    Some(pick) if !off => part.on_click(move |_, w, cx| pick(i, w, cx)),
+                    Some(pick) if !off => part.on_click(move |_, w, cx| pick(&i, w, cx)),
                     _ => part,
                 }
             })
@@ -526,7 +526,7 @@ impl RenderOnce for Choices {
                     }
                     if let Some(to) = step(&e.keystroke.key, at, &items) {
                         cx.stop_propagation();
-                        pick(to, w, cx);
+                        pick(&to, w, cx);
                     }
                 })
             })

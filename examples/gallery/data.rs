@@ -31,16 +31,7 @@ fn wave(from: f64, to: f64, swing: f64) -> Vec<(String, f64)> {
 
 // A chart of one series under its number.
 fn single(g: &Gallery, i: usize, line: Series, more: fn(Chart) -> Chart, cx: &App) -> Div {
-    let c = Theme::of(cx).c;
-    let head = line.read(g.charts[i].read(cx).day()).map(|r| {
-        let tone = if r.change < 0. { c.loss } else { c.gain };
-        chart::head(
-            chart::number_text(r.value),
-            r.pct.map(|p| (chart::percent_text(p), tone)),
-            r.day.map_or_else(|| "past year".to_string(), chart::day_text),
-            &c,
-        )
-    });
+    let head = chart::head_of(&line, &g.charts[i], "past year", chart::number_text, cx);
     let chart = chart::chart(id(i), &g.charts[i], vec![line], chart::number_text);
     stack().children(head).child(more(chart))
 }

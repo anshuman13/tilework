@@ -1,5 +1,5 @@
 // The colours in use, light or dark by the app's choice or the system's.
-use gpui_kit::{App, Global, Window, WindowAppearance};
+use gpui_kit::{App, Global, Hsla, Window, WindowAppearance};
 
 use crate::colours::{self, Colors};
 use crate::hooks::hooks;
@@ -38,12 +38,51 @@ impl Default for Palettes {
 }
 
 impl Palettes {
+    /// Our colours with your accent, one for dark and one for light. Check both with `contrast::check`.
+    pub fn accents(dark: Hsla, light: Hsla) -> Self {
+        Self {
+            dark: Colors {
+                accent: dark,
+                ..colours::dark()
+            },
+            light: Colors {
+                accent: light,
+                ..colours::light()
+            },
+        }
+    }
+
     fn of(&self, dark: bool) -> Colors {
         if dark { self.dark } else { self.light }
     }
 }
 
 impl Global for Theme {}
+
+// Changing only the accent of `dark()` or `light()` is enough: the focus ring, the selection and the soft fill, while they
+// are still ours, are made from the new accent.
+pub(crate) fn follow_accent(c: &Colors) -> Colors {
+    let shipped = [colours::dark(), colours::light()];
+    let ours = |of: fn(&Colors) -> Hsla| shipped.iter().any(|s| of(s) == of(c));
+    if ours(|c| c.accent) {
+        return *c;
+    }
+    let mixed = |part| c.surf_bg.blend(c.accent.opacity(part));
+    Colors {
+        focus: if ours(|c| c.focus) { c.accent } else { c.focus },
+        selection: if ours(|c| c.selection) {
+            mixed(0.25)
+        } else {
+            c.selection
+        },
+        accent_soft: if ours(|c| c.accent_soft) {
+            mixed(0.08)
+        } else {
+            c.accent_soft
+        },
+        ..*c
+    }
+}
 
 impl Theme {
     /// The colours in use. `init` must have run.
@@ -69,8 +108,26 @@ impl Theme {
         true
     }
 
-    /// Uses the app's own colours, from now on and in both modes. Call it after `init`.
+    /// Goes light and dark with the system in this window, its gpui-kit components too. Call it once in each new window of
+    /// an app without a choice of its own; an app with one calls `follow` and `sync_components`.
+    pub fn follow_system(window: &mut Window, cx: &mut App) {
+        Self::follow(Mode::System, window.appearance(), cx);
+        Self::sync_components(window, cx);
+        window
+            .observe_window_appearance(|window, cx| {
+                Self::follow(Mode::System, window.appearance(), cx);
+                Self::sync_components(window, cx);
+            })
+            .detach();
+    }
+
+    /// Uses the app's own colours, from now on and in both modes. Call it after `init`. With another `accent` alone, the
+    /// focus ring, the selection and `accent_soft` go with it.
     pub fn set(palettes: Palettes, cx: &mut App) {
+        let palettes = Palettes {
+            dark: follow_accent(&palettes.dark),
+            light: follow_accent(&palettes.light),
+        };
         let dark = Theme::of(cx).dark;
         let c = palettes.of(dark);
         cx.set_global(Theme { dark, c, palettes });
@@ -140,6 +197,8 @@ impl Theme {
 
 #[cfg(test)]
 mod tests {
+    // Over the test macro that gpui_kit exports.
+    use core::prelude::v1::test;
     use std::sync::Arc;
 
     use gpui_kit::base::text::TextViewDefaults;
@@ -183,6 +242,24 @@ mod tests {
             Theme::follow(Mode::Dark, WindowAppearance::Light, cx);
             assert_eq!(Theme::of(cx).c.accent, accent);
         });
+    }
+
+    #[test]
+    fn the_accent_takes_what_belongs_to_it_along() {
+        let accent = dark().hue_teal;
+        let c = follow_accent(&Colors { accent, ..dark() });
+        assert_eq!(c.focus, accent);
+        assert_ne!(c.selection, dark().selection);
+        assert_ne!(c.accent_soft, dark().accent_soft);
+        let own = dark().hue_blue;
+        let focus = follow_accent(&Colors {
+            accent,
+            focus: own,
+            ..dark()
+        })
+        .focus;
+        assert_eq!(focus, own);
+        assert_eq!(follow_accent(&light()).selection, light().selection);
     }
 
     #[gpui_kit::test]

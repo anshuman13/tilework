@@ -4,6 +4,7 @@ use std::fmt;
 use gpui_kit::{Hsla, Rgba};
 
 use crate::colours::{Colors, PAIRS, dark, light};
+use crate::theme::follow_accent;
 
 // One rule of tokens/colours.json: `text` on `base`, or on `percent` of `top` over `base`.
 pub(crate) struct Pair {
@@ -37,6 +38,8 @@ impl fmt::Display for Low {
 /// such as muted text on a card; those are left out while both colours are unchanged.
 pub fn check(c: &Colors) -> Vec<Low> {
     let shipped = [dark(), light()];
+    // As `Theme::set` will show them.
+    let c = &follow_accent(c);
     PAIRS
         .iter()
         .filter_map(|p| {
@@ -119,10 +122,9 @@ mod tests {
         for c in [Colors { accent, ..dark() }, Colors { accent, ..light() }] {
             let low = check(&c);
             assert!(low.iter().any(|l| l.text == "accent" && l.on == "surf_bg"), "{low:?}");
-            assert!(
-                low.iter().all(|l| l.text == "accent" || l.on.contains("accent")),
-                "{low:?}"
-            );
+            // The focus ring goes with the accent.
+            let of_accent = |l: &Low| l.text == "accent" || l.on.contains("accent") || l.on.contains("focus");
+            assert!(low.iter().all(of_accent), "{low:?}");
         }
     }
 

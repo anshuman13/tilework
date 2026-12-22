@@ -91,7 +91,7 @@ pub fn actions(_: &mut Gallery, _: &mut Window, cx: &mut Cx) -> AnyElement {
         .into_any_element()
 }
 
-fn turn(cx: &Cx) -> impl Fn(bool, &mut Window, &mut App) + 'static + use<> {
+fn turn(cx: &Cx) -> impl Fn(&bool, &mut Window, &mut App) + 'static + use<> {
     let flip = flip(cx);
     move |_, window, cx| flip(&ClickEvent::default(), window, cx)
 }
@@ -189,7 +189,7 @@ pub fn text(g: &mut Gallery, _: &mut Window, cx: &mut Cx) -> AnyElement {
     stack()
         .gap(tokens::SPACE_16)
         .child(Field::text("Name", &i.name).required().help("Shown in the list"))
-        .child(Field::text("Email", &i.email).error("This is not an address"))
+        .child(Field::text("Email", &i.email).error(Some("This is not an address")))
         .child(Field::text("Kind", &i.fixed).disabled(true))
         .child(Field::text("Find", &i.find).label_hidden().prefix(glass))
         .child(Field::number("Nights", &i.nights).suffix("nights"))
@@ -209,7 +209,7 @@ pub fn pick(g: &mut Gallery, _: &mut Window, _: &mut Cx) -> AnyElement {
     stack()
         .gap(tokens::SPACE_16)
         .child(spot("city-box", Field::select("City", &i.city)))
-        .child(Field::select("City", &i.no_city).error("Choose a city"))
+        .child(Field::select("City", &i.no_city).error(Some("Choose a city")))
         .child(spot("cities-box", Field::combobox("Cities", &i.cities)))
         .child(spot("from-box", Field::date("From", &i.from)))
         .child(Field::slider("Volume", &i.volume))
