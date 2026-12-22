@@ -3,6 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 
+sh tests/names.sh
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked --all-targets
