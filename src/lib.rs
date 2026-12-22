@@ -1,6 +1,7 @@
 //! Calm, dense desktop components for GPUI.
 
 mod colours;
+pub mod contrast;
 mod fonts;
 mod icons;
 pub mod tokens;
