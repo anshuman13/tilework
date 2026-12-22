@@ -16,6 +16,16 @@ android {
         versionName = version.toString()
     }
 
+    // Built to see that the library needs no R8 rules of its own; signed with the debug key and never shipped.
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     buildFeatures { compose = true }
     testOptions { unitTests.isIncludeAndroidResources = true }
 
