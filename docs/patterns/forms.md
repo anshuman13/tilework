@@ -34,7 +34,7 @@ div()
 
 </details>
 
-- **Ask only what is needed.** Mark the optional fields.
+- **Ask only what is needed.** Mark a field that must be filled in with `required`.
 - **Say what is wrong at the field,** when the user presses Save.
 - **Keep Save enabled.** It points to what is missing.
 
