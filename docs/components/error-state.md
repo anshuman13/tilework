@@ -58,7 +58,7 @@ kit::failed(why, None, &c)
 
 ## Accessibility
 
-It is not read out when it appears.
+A screen reader says it when it appears.
 
 ## API
 

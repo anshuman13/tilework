@@ -10,7 +10,7 @@ use super::card::{ROW_MIN, ROW_PAD, card, list};
 use super::text::icon;
 use crate::colours::Colors;
 use crate::hooks::hooks;
-use crate::said::said;
+use crate::said::{news, said};
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -145,7 +145,7 @@ impl RenderOnce for Failed {
                             .min_w_0()
                             .text_size(tokens::TEXT_SMALL)
                             .text_color(c.err)
-                            .child(said(self.line)),
+                            .child(news(self.line)),
                     )
                     .children(details)
                     .children(self.retry),
@@ -271,7 +271,7 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
                 .min_w(px(240.))
                 .text_color(c.warn)
                 .truncate()
-                .child(said(line)),
+                .child(news(line)),
         )
         .child(
             div()

@@ -47,6 +47,10 @@ div()
 
 Tab reaches the two buttons after the field.
 
+## Accessibility
+
+A screen reader says it when it appears.
+
 ## API
 
 <details>

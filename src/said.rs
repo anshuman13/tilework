@@ -1,7 +1,7 @@
 // Text that a screen reader finds. GPUI leaves a plain string out of the accessibility tree.
 use std::collections::HashMap;
 
-use gpui_kit::accesskit::Node;
+use gpui_kit::accesskit::{Live, Node};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -9,6 +9,7 @@ use gpui_kit::*;
 enum Kind {
     Text,
     Heading(usize),
+    News,
 }
 
 /// A text with a node of its own, drawn as the plain string is.
@@ -32,6 +33,14 @@ pub(crate) fn said(text: impl Into<SharedString>) -> Said {
 pub(crate) fn heading(text: impl Into<SharedString>, level: usize) -> Said {
     Said {
         kind: Kind::Heading(level),
+        ..said(text)
+    }
+}
+
+/// Text that is read out when it comes and when it changes.
+pub(crate) fn news(text: impl Into<SharedString>) -> Said {
+    Said {
+        kind: Kind::News,
         ..said(text)
     }
 }
@@ -73,7 +82,11 @@ pub(crate) fn apart(name: impl Into<SharedString>, cx: &mut App) -> ElementId {
 
 impl RenderOnce for Said {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let key = &self.text;
+        let key = match self.kind {
+            // The same node when its text changes, or the change is not read out.
+            Kind::News => SharedString::new_static("news"),
+            _ => self.text.clone(),
+        };
         Line {
             id: apart(format!("said-{key}"), cx),
             text: self.text,
@@ -106,6 +119,7 @@ impl Element for Line {
         Some(match self.kind {
             Kind::Text => Role::Label,
             Kind::Heading(_) => Role::Heading,
+            Kind::News => Role::Status,
         })
     }
 
@@ -116,6 +130,12 @@ impl Element for Line {
             Kind::Heading(level) => {
                 node.set_label(words);
                 node.set_level(level);
+            }
+            Kind::News => {
+                node.set_live(Live::Polite);
+                // A Mac reads the value, other systems the name.
+                node.set_label(words.clone());
+                node.set_value(words);
             }
         }
     }

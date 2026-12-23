@@ -1089,3 +1089,10 @@ fn a_screen_reader_finds_the_text_of_rows_and_facts(cx: &mut TestAppContext) {
     let all = ["2", "2", "22 Dec", "7", "Beds", "Four days", "Nights", "Oslo", "Trips"];
     assert_eq!(texts(cx), all);
 }
+
+#[gpui_kit::test]
+fn an_error_is_read_out(cx: &mut TestAppContext) {
+    let (_, cx) = shown(|_, _| kit::failed("Not saved", None, &dark()).into_any_element(), cx);
+    cx.simulate_accessibility_activation();
+    assert!(named(cx).contains(&("Status".into(), "Not saved".into())));
+}
