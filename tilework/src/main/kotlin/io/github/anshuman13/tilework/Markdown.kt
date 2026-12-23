@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -260,23 +261,35 @@ public fun CodeBlock(
     val shape = RoundedCornerShape(Tokens.radiusLg)
     val scroll = rememberScrollState()
     Column(modifier.fillMaxWidth().clip(shape).border(BorderStroke(Tokens.hairline, palette.border), shape)) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = Tokens.sp6, end = Tokens.sp2),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(lang, style = Type.caption, color = palette.fgMuted, modifier = Modifier.weight(1f))
-            actions()
-            IconBtn("copy", words.copyCode, { copyText(text, words.code) })
+        val code = @Composable { place: Modifier, top: Dp ->
+            Text(
+                colored ?: AnnotatedString(text),
+                style = Mono,
+                color = palette.fg,
+                softWrap = wrap,
+                modifier = place.then(if (wrap) Modifier else Modifier.edgeFade(scroll).horizontalScroll(scroll))
+                    .padding(start = Tokens.sp6, top = top, end = Tokens.sp6, bottom = Tokens.sp6),
+            )
         }
-        Text(
-            colored ?: AnnotatedString(text),
-            style = Mono,
-            color = palette.fg,
-            softWrap = wrap,
-            modifier = Modifier.fillMaxWidth()
-                .then(if (wrap) Modifier else Modifier.edgeFade(scroll).horizontalScroll(scroll))
-                .padding(Tokens.sp6),
-        )
+        // Without a language the buttons stand beside the code, so there is no empty line above it.
+        Row(
+            Modifier.fillMaxWidth().padding(end = Tokens.sp2),
+            verticalAlignment = if (lang.isEmpty()) Alignment.Top else Alignment.CenterVertically
+        ) {
+            if (lang.isEmpty()) {
+                code(Modifier.weight(1f), Tokens.sp6 + Tokens.sp1)
+            } else {
+                Text(
+                    lang,
+                    Modifier.weight(1f).padding(start = Tokens.sp6),
+                    style = Type.caption,
+                    color = palette.fgMuted
+                )
+            }
+            actions()
+            IconBtn("copy", words.copyCode, { copyText(text, words.code) }, iconSize = Tokens.icon)
+        }
+        if (lang.isNotEmpty()) code(Modifier.fillMaxWidth(), 0.dp)
     }
 }
 
