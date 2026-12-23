@@ -12,7 +12,7 @@ use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::kit::{self, icon};
 use crate::reveal::placed;
-use crate::said::{apart, said, say_plain};
+use crate::said::{Said, apart, said, say_plain};
 use crate::theme::Theme;
 use crate::tokens;
 use crate::tone::Tone;
@@ -601,7 +601,8 @@ const OS: OperatingSystem = OperatingSystem::Windows;
 const OS: OperatingSystem = OperatingSystem::Linux;
 
 /// The keys of a shortcut as the system writes them: "cmd-shift-k" is ⇧⌘K on a Mac, and "secondary-k" is ⌘K there and
-/// Ctrl+K elsewhere. A space separates two strokes. A text that names no keys is shown as it is.
+/// Ctrl+K elsewhere. A space separates two strokes. A text that names no keys is shown as it is. A screen reader gets the
+/// names of the keys, such as "Command K".
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -624,11 +625,48 @@ pub fn kbd(keys: &str, c: &Colors) -> Div {
         .border_color(c.border_card)
         .text_size(tokens::TEXT_META)
         .text_color(c.fg_muted)
-        .child(said(signs(keys)))
+        .child(key_hint(keys))
 }
 
-/// What [`kbd`] shows for these keys.
-pub(crate) fn signs(keys: &str) -> SharedString {
+/// The signs of these keys, which a screen reader gets as names.
+pub(crate) fn key_hint(keys: &str) -> Said {
+    said(signs(keys)).words(key_names(keys, OS))
+}
+
+// "Command Shift F", with a comma between two strokes.
+fn key_names(keys: &str, os: OperatingSystem) -> String {
+    let mac = matches!(os, OperatingSystem::Mac);
+    let (command, option) = if mac { ("command", "option") } else { ("windows", "alt") };
+    let name = hooks().strings.key;
+    let strokes: Vec<String> = keys
+        .split_whitespace()
+        .map(|stroke| {
+            let Ok(Keystroke { modifiers, key, .. }) = Keystroke::parse_with_os(stroke, os) else {
+                return stroke.to_owned();
+            };
+            // A key such as Shift can also stand alone.
+            let key = match key.as_str() {
+                "cmd" => command,
+                "alt" => option,
+                "ctrl" => "control",
+                "fn" => "function",
+                key => key,
+            };
+            let held = [
+                (modifiers.function, "function"),
+                (modifiers.platform, command),
+                (modifiers.control, "control"),
+                (modifiers.alt, option),
+                (modifiers.shift, "shift"),
+            ];
+            let held = held.into_iter().filter_map(|(on, key)| on.then_some(key));
+            held.chain([key]).map(name).collect::<Vec<_>>().join(" ")
+        })
+        .collect();
+    strokes.join(", ")
+}
+
+fn signs(keys: &str) -> SharedString {
     let text: Vec<String> = keys
         .split_whitespace()
         .map(|k| Keystroke::parse_with_os(k, OS).map_or_else(|_| k.to_owned(), |k| Kbd::format(&k)))
@@ -744,5 +782,24 @@ mod tests {
     fn a_part_that_is_no_number_moves_without_an_end() {
         assert_eq!(Progress::new("a", "Copy").done(f32::NAN).done, None);
         assert_eq!(Progress::new("a", "Copy").done(7.).done, Some(1.));
+    }
+
+    #[test]
+    fn keys_have_names_on_a_mac_and_elsewhere() {
+        for (keys, mac, other) in [
+            ("secondary-shift-f", "Command Shift F", "Control Shift F"),
+            ("cmd-alt-ctrl-k", "Command Control Option K", "Windows Control Alt K"),
+            ("fn-f2", "Function F2", "Function F2"),
+            ("g t", "G, T", "G, T"),
+            ("secondary-,", "Command Comma", "Control Comma"),
+            ("secondary--", "Command Minus", "Control Minus"),
+            ("escape", "Escape", "Escape"),
+            ("alt-pageup", "Option Page Up", "Alt Page Up"),
+        ] {
+            assert_eq!(key_names(keys, OperatingSystem::Mac), mac);
+            for os in [OperatingSystem::Windows, OperatingSystem::Linux] {
+                assert_eq!(key_names(keys, os), other);
+            }
+        }
     }
 }

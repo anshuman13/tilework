@@ -62,7 +62,7 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 
 ## Accessibility
 
-Some screen readers leave out ⌘ and ⇧, so name the action beside it.
+A screen reader says the names of the keys, such as "Command Shift F".
 
 ## API
 
@@ -72,7 +72,7 @@ Some screen readers leave out ⌘ and ⇧, so name the action beside it.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kbd(keys, c)` | The keys of a shortcut as the system writes them: "cmd-shift-k" is ⇧⌘K on a Mac, and "secondary-k" is ⌘K there and Ctrl+K elsewhere. A space separates two strokes. A text that names no keys is shown as it is. |
+| `kbd(keys, c)` | The keys of a shortcut as the system writes them: "cmd-shift-k" is ⇧⌘K on a Mac, and "secondary-k" is ⌘K there and Ctrl+K elsewhere. A space separates two strokes. A text that names no keys is shown as it is. A screen reader gets the names of the keys, such as "Command K". |
 <!-- end -->
 
 </details>

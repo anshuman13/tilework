@@ -14,8 +14,7 @@ use gpui_kit::{
 };
 
 use crate::hooks::hooks;
-use crate::mark::signs;
-use crate::said::said;
+use crate::mark::key_hint;
 use crate::theme::Theme;
 use crate::tip::{Tipped, follow};
 use crate::{icons, kit, tokens};
@@ -156,8 +155,8 @@ pub(crate) fn fill(menu: PopupMenu, entries: &[Entry]) -> PopupMenu {
 
 // gpui-kit shows only the keys of an action, so an entry with its own draws what is in it. `icons` says whether the menu
 // has room for them.
-fn with_keys(e: &Entry, keys: &str, icons: bool) -> PopupMenuItem {
-    let (label, keys, danger, name) = (e.label.clone(), signs(keys), e.danger, e.icon);
+fn with_keys(e: &Entry, keys: &'static str, icons: bool) -> PopupMenuItem {
+    let (label, keys, danger, name) = (e.label.clone(), keys, e.danger, e.icon);
     let item = PopupMenuItem::element(move |_, cx| {
         let c = Theme::of(cx).c;
         div()
@@ -194,7 +193,7 @@ fn with_keys(e: &Entry, keys: &str, icons: bool) -> PopupMenuItem {
                     .flex_none()
                     .text_size(tokens::TEXT_META)
                     .text_color(c.fg_muted)
-                    .child(said(keys.clone())),
+                    .child(key_hint(keys)),
             )
     })
     .accessibility_label(e.label.clone());

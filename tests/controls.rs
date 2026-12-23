@@ -19,8 +19,8 @@ use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Banner, Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, FilePicker, IconButton, Link, Modal,
-    Moment, Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, in_view, keys, kit,
-    select_state, split, stat, status_bar, status_item, tokens, toolbar,
+    Moment, Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, in_view, kbd, keys,
+    kit, select_state, split, stat, status_bar, status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -1206,6 +1206,18 @@ fn a_screen_reader_gets_the_unit_in_the_name_of_a_field(cx: &mut TestAppContext)
     }
 }
 
+#[gpui_kit::test]
+fn a_screen_reader_gets_the_names_of_keys(cx: &mut TestAppContext) {
+    let (_, cx) = shown(|_, _| kbd("secondary-shift-f", &dark()).into_any_element(), cx);
+    cx.simulate_accessibility_activation();
+    let keys = if cfg!(target_os = "macos") {
+        "Command Shift F"
+    } else {
+        "Control Shift F"
+    };
+    assert_eq!(texts(cx), [keys]);
+}
+
 struct SignUp {
     code: Entity<OtpState>,
     stops: Entity<ComboboxState<SearchableVec<SharedString>>>,
@@ -2316,7 +2328,11 @@ fn a_menu_tells_its_entries_with_keys_by_their_label(cx: &mut TestAppContext) {
     entries.sort_unstable();
     // The names of the groups are no entries.
     assert_eq!(entries, ["Copy link", "Delete", "Export", "Rename"]);
-    let keys = if cfg!(target_os = "macos") { "⌘E" } else { "Ctrl+E" };
+    let keys = if cfg!(target_os = "macos") {
+        "Command E"
+    } else {
+        "Control E"
+    };
     let told = |text: &str| nodes.iter().any(|n| n["aria"]["value"] == text);
     assert!(told("F2") && told(keys), "{nodes:?}");
 }

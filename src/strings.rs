@@ -64,6 +64,10 @@ pub struct Strings {
     pub resize: &'static str,
     /// What a screen reader says of a field that must be filled in, after its label.
     pub required: &'static str,
+    /// What a screen reader calls a key of a shortcut. It gets the name GPUI has for the key, such as "f", "pageup" or
+    /// ",", and for the others "command", "option", "control", "shift" and "function" on a Mac, or "windows", "alt",
+    /// "control", "shift" and "function" elsewhere. Hand a key you don't name to `Strings::default().key`.
+    pub key: fn(&str) -> String,
 }
 
 pub(crate) const ENGLISH: Strings = Strings {
@@ -98,7 +102,38 @@ pub(crate) const ENGLISH: Strings = Strings {
     ahead: "not started",
     resize: "Resize the pane",
     required: "required",
+    key: english_key,
 };
+
+fn english_key(key: &str) -> String {
+    let name = match key {
+        "pageup" => "Page Up",
+        "pagedown" => "Page Down",
+        "left" => "Left Arrow",
+        "right" => "Right Arrow",
+        "up" => "Up Arrow",
+        "down" => "Down Arrow",
+        // Signs that a screen reader leaves out.
+        "," => "Comma",
+        "." => "Period",
+        "/" => "Slash",
+        "\\" => "Backslash",
+        "-" => "Minus",
+        "+" => "Plus",
+        "=" => "Equals",
+        ";" => "Semicolon",
+        "'" => "Apostrophe",
+        "`" => "Backtick",
+        "[" => "Left Bracket",
+        "]" => "Right Bracket",
+        _ => {
+            let mut rest = key.chars();
+            let first = rest.next().into_iter().flat_map(char::to_uppercase);
+            return first.chain(rest).collect();
+        }
+    };
+    name.to_owned()
+}
 
 impl Default for Strings {
     fn default() -> Self {

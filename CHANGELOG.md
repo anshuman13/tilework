@@ -41,6 +41,7 @@ middle number and has a line that starts with "Breaking:".
 - `kit::tell` has a screen reader say a text when it changes, such as the number of results, once it stays the same for a moment.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 - A plain text `Field::suffix`, such as "kg", is in the name that a screen reader gets for the field.
+- A screen reader gets the names of the keys that `kbd` and `Entry::keys` show, such as "Command Shift F".
 - `in_view::follow_focus` has a scroll area of your own scroll to the control that Tab reaches.
 
 ### Changed
@@ -55,7 +56,7 @@ middle number and has a line that starts with "Breaking:".
   the line of a chosen tab are in the accent, and go with your own. In dark the sidebar and the bars are lighter than the page,
   and errors are a clear red. `fg` is softer than `fg_strong`. All pairs of text and background pass `contrast::check`.
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
-- Breaking: `Strings` has `ahead`, `copy`, `find_command`, `more_of`, `no_command`, `page`, `resize`, `sorted_up`,
+- Breaking: `Strings` has `ahead`, `copy`, `find_command`, `key`, `more_of`, `no_command`, `page`, `resize`, `sorted_up`,
   `sorted_down` and `unsaved`. Fill the rest with `..Strings::default()`.
 - Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
   are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it. The ones that end in
