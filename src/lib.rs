@@ -106,6 +106,7 @@ pub mod swipe;
 pub mod table;
 mod theme;
 mod timeline;
+mod tip;
 mod toast;
 pub mod tokens;
 mod tone;
@@ -145,6 +146,7 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     dialog::init(cx);
     overlay::init(cx);
     keys::init(cx);
+    tip::init(cx);
     #[cfg(feature = "charts")]
     chart::init(cx);
     Theme::follow(Mode::System, cx.window_appearance(), cx);

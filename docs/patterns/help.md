@@ -72,5 +72,5 @@ let help = popover("help", what, |_, cx| {
 
 ## Accessibility
 
-- A tooltip needs a pointer, so say what matters somewhere else too.
+- Only buttons show a tooltip to the keyboard, so say what matters somewhere else too.
 - Escape closes a popover or panel, and the focus goes back.

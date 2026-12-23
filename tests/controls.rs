@@ -14,7 +14,8 @@ use gpui_kit::{
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Button, Checkbox, Choice, Choices, Field, Modal, Pagination, Toast, Toasts, Tone, dark, kit, select_state,
+    Button, Checkbox, Choice, Choices, Field, IconButton, Modal, Pagination, Toast, Toasts, Tone, dark, kit,
+    select_state, tokens,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -637,4 +638,96 @@ impl Render for Codes {
             .map(|(code, off)| Field::code("Code", code).disabled(*off));
         div().size_full().children(fields)
     }
+}
+
+// How many tooltips a screen reader is told of.
+fn tooltips(cx: &mut VisualTestContext) -> usize {
+    cx.run_until_parked();
+    let tree = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.debug_a11y_tree_json().unwrap()
+    });
+    let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+    let nodes = tree["nodes"].as_object().unwrap();
+    nodes.values().filter(|n| n["aria"]["role"] == "Tooltip").count()
+}
+
+fn tipped(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let pressed = page.clone();
+    div()
+        .child(Button::new("off", "Off").tip("Choose the dates first").disabled(true))
+        .child(IconButton::new("search", "Search", "search").on_click(move |_, _, cx| say(&pressed, "search", cx)))
+        .child(Button::new("book", "Book").tip("Pay at the hotel"))
+        .child(Button::new("plain", "Plain"))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn tab_shows_a_tooltip_until_the_focus_leaves(cx: &mut TestAppContext) {
+    let (page, cx) = shown(tipped, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    assert_eq!(tooltips(cx), 0);
+    // Past the disabled one, to Search, Book and Plain.
+    for (key, tips) in [
+        ("tab", 1),
+        ("tab", 1),
+        ("tab", 0),
+        ("shift-tab", 1),
+        ("escape", 0),
+        ("shift-tab", 1),
+        ("enter", 0),
+    ] {
+        press(key, cx);
+        assert_eq!(tooltips(cx), tips, "after {key}");
+    }
+    assert_eq!(said(&page, cx), ["search"]);
+}
+
+#[gpui_kit::test]
+fn a_click_shows_no_tooltip_and_hides_the_open_one(cx: &mut TestAppContext) {
+    let (page, cx) = shown(tipped, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    // Search stands under the disabled button.
+    let at = point(tokens::H_CONTROL / 2., tokens::H_CONTROL * 1.5);
+    cx.simulate_click(at, Default::default());
+    assert_eq!(tooltips(cx), 0);
+    // A key that moves nothing brings none either.
+    press("a", cx);
+    assert_eq!(tooltips(cx), 0);
+    press("tab", cx);
+    press("shift-tab", cx);
+    assert_eq!(tooltips(cx), 1);
+    cx.simulate_click(at, Default::default());
+    assert_eq!(tooltips(cx), 0);
+    assert_eq!(said(&page, cx), ["search", "search"]);
+}
+
+#[gpui_kit::test]
+fn escape_hides_a_tooltip_before_it_closes_the_dialog(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let close = page.clone();
+            div()
+                .when(state.said.is_empty(), |d| {
+                    d.child(
+                        Modal::new("trip", "New trip", move |_, _, cx| say(&close, "closed", cx))
+                            .button(Button::new("save", "Save").tip("Keeps a draft")),
+                    )
+                })
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    press("tab", cx);
+    assert_eq!(tooltips(cx), 1);
+    press("escape", cx);
+    assert_eq!(tooltips(cx), 0);
+    assert!(said(&page, cx).is_empty());
+    press("escape", cx);
+    assert_eq!(said(&page, cx), ["closed"]);
 }

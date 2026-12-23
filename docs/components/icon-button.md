@@ -82,7 +82,7 @@ div()
 
 ## Keyboard
 
-Tab reaches `IconButton`. The functions in `kit` are for the mouse only.
+Tab reaches `IconButton` and shows its tooltip. The functions in `kit` are for the mouse only.
 
 ## API
 

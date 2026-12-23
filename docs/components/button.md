@@ -108,7 +108,7 @@ Tab reaches it, also while it loads. Enter and Space press it. Tab skips the one
 | `.danger()` | Filled in red: it deletes or drops something. |
 | `.quiet()` | Without a border, for headers and rows. |
 | `.icon(name)` | A codicon before the text, by its name. |
-| `.tip(text)` | Text in a tooltip, such as why the button is disabled. |
+| `.tip(text)` | Text in a tooltip, under the pointer and on the focus from the keyboard. A disabled button shows it only under the pointer. |
 | `.disabled(disabled)` | Cannot be pressed now. |
 | `.loading(loading)` | Works on what was asked: it shows a turning ring, cannot be pressed again and keeps the focus. |
 | `.on_click(click)` | What a press does. |

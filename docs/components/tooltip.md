@@ -1,7 +1,7 @@
 ---
 title: Tooltip
 group: Over the page
-summary: Names something while the pointer rests on it.
+summary: Names something the pointer or the keyboard is on.
 names: [kit::Tip]
 related: [icon-button, hover-card, keyboard-hint]
 since: 0.1.0
@@ -24,7 +24,7 @@ let refresh = kit::icon_button("refresh", "Get new prices", "refresh", &c).tip("
 
 ## Variants
 
-The tooltip of a `Button` also shows while it is disabled.
+A disabled `Button` still shows its tooltip under the pointer.
 
 ![A faded Book button with the tooltip Choose the dates first](images/tooltip-reason-light.png)
 
@@ -56,7 +56,7 @@ let book = Button::new("book", "Book").disabled(true).tip("Choose the dates firs
 
 ## Accessibility
 
-The keyboard and a screen reader do not reach it. Give a label too.
+Tab shows it on a `Button` and an `IconButton`, and Escape hides it. Other parts need the pointer, so give a label too.
 
 ## API
 

@@ -9,10 +9,11 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::hooks::hooks;
-use crate::kit::{Tip, icon};
+use crate::kit::icon;
 use crate::mark::Spinner;
 use crate::menu::{self, Entry};
 use crate::theme::Theme;
+use crate::tip::tip_stop;
 use crate::tokens;
 
 type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -50,6 +51,7 @@ pub struct Button {
     open: bool,
     click: Option<Click>,
     others: Vec<Entry>,
+    focus: Option<FocusHandle>,
 }
 
 impl fmt::Debug for Button {
@@ -76,6 +78,7 @@ impl Button {
             open: false,
             click: None,
             others: vec![],
+            focus: None,
         }
     }
 
@@ -103,7 +106,8 @@ impl Button {
         self
     }
 
-    /// Text in a tooltip, such as why the button is disabled.
+    /// Text in a tooltip, under the pointer and on the focus from the keyboard. A disabled button shows it only under the
+    /// pointer.
     pub fn tip(mut self, text: impl Into<SharedString>) -> Self {
         self.tip = Some(text.into());
         self
@@ -133,6 +137,12 @@ impl Button {
         self.others = entries;
         self
     }
+
+    // Follows the focus with a handle of the caller.
+    pub(crate) fn focus(mut self, handle: &FocusHandle) -> Self {
+        self.focus = Some(handle.clone());
+        self
+    }
 }
 
 impl Selectable for Button {
@@ -147,7 +157,7 @@ impl Selectable for Button {
 }
 
 impl RenderOnce for Button {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let still = self.disabled || self.loading;
         let (fill, line, text, hover) = match self.kind {
@@ -188,18 +198,16 @@ impl RenderOnce for Button {
             })
             .children(lead)
             .child(div().min_w_0().truncate().child(self.label))
-            .when_some(self.tip, |d, tip| d.aria_description(tip.clone()).tip(tip))
+            .when_some(self.tip.clone(), |d, tip| d.aria_description(tip))
             .when(self.disabled, |d| d.opacity(tokens::OFF))
             // A loading one keeps the focus, so that the keys go on from it.
-            .when(!self.disabled, |d| {
-                d.tab_index(0).focus_visible(move |d| d.border_color(c.focus))
-            })
+            .when(!self.disabled, |d| d.focus_visible(move |d| d.border_color(c.focus)))
             .when(!still, |d| {
                 d.cursor_pointer()
                     .hover(move |d| d.bg(hover))
                     .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
-            })
-            .a11y_disabled(still);
+            });
+        let main = tip_stop(main, &self.id, self.tip, self.focus, self.disabled, window, cx).a11y_disabled(still);
         if !split {
             return main.into_any_element();
         }
@@ -317,6 +325,7 @@ pub struct IconButton {
     disabled: bool,
     open: bool,
     click: Option<Click>,
+    focus: Option<FocusHandle>,
 }
 
 impl fmt::Debug for IconButton {
@@ -340,6 +349,7 @@ impl IconButton {
             disabled: false,
             open: false,
             click: None,
+            focus: None,
         }
     }
 
@@ -360,6 +370,12 @@ impl IconButton {
         self.click = Some(Rc::new(click));
         self
     }
+
+    // Follows the focus with a handle of the caller.
+    pub(crate) fn focus(mut self, handle: &FocusHandle) -> Self {
+        self.focus = Some(handle.clone());
+        self
+    }
 }
 
 impl Selectable for IconButton {
@@ -374,12 +390,12 @@ impl Selectable for IconButton {
 }
 
 impl RenderOnce for IconButton {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let lit = self.on == Some(true) || self.open;
         let color = if lit { c.fg_strong } else { c.fg_muted };
-        div()
-            .id(self.id)
+        let button = div()
+            .id(self.id.clone())
             .role(Role::Button)
             .aria_label(self.label.clone())
             .when_some(self.on, |d, on| d.aria_toggled(on.into()))
@@ -393,16 +409,23 @@ impl RenderOnce for IconButton {
             .border_color(transparent_black())
             .when(lit, |d| d.bg(c.list_selected))
             .child(icon(&self.icon, tokens::ICON, color))
-            .tip(self.label)
             .when(self.disabled, |d| d.opacity(tokens::OFF))
             .when(!self.disabled, |d| {
-                d.tab_index(0)
-                    .cursor_pointer()
+                d.cursor_pointer()
                     .hover(move |d| d.bg(c.list_hover))
                     .focus_visible(move |d| d.border_color(c.focus))
                     .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
-            })
-            .a11y_disabled(self.disabled)
+            });
+        tip_stop(
+            button,
+            &self.id,
+            Some(self.label),
+            self.focus,
+            self.disabled,
+            window,
+            cx,
+        )
+        .a11y_disabled(self.disabled)
     }
 }
 
