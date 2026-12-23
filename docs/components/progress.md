@@ -54,7 +54,7 @@ Without `done` a short bar moves back and forth.
 ## Accessibility
 
 - A screen reader says the label and the percentage.
-- The bar stands still when the system asks for less motion, so the words beside it matter.
+- The bar stands still after `cx.set_reduce_motion(true)`, so the words beside it matter.
 
 ## API
 

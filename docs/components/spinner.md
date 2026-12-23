@@ -44,14 +44,14 @@ div()
 ## Accessibility
 
 - A screen reader says "Loading", from `Strings::loading`.
-- The ring stands still when the system asks for less motion.
+- The ring stands still after `cx.set_reduce_motion(true)`. gpui does not read the setting of the system, so your app has to.
 
 ## API
 
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Spinner` | A turning ring for work that is short or whose length is unknown. It stands still when the system asks for less motion. |
+| `Spinner` | A turning ring for work that is short or whose length is unknown. It stands still after `cx.set_reduce_motion(true)`, which an app calls for people who want less motion. |
 | `Spinner::new()` | A muted ring of the size of a button's icon. |
 | `.color(color)` | Another colour of the theme. |
 | `.size(size)` | Another size of the tokens. |

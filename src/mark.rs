@@ -20,8 +20,8 @@ const TURN: Duration = Duration::from_millis(1000);
 // The part of the track the bar fills while nobody knows how far it is.
 const UNKNOWN: f32 = 0.3;
 
-/// A turning ring for work that is short or whose length is unknown. It stands still when the system asks for less
-/// motion.
+/// A turning ring for work that is short or whose length is unknown. It stands still after
+/// `cx.set_reduce_motion(true)`, which an app calls for people who want less motion.
 ///
 /// ```
 /// # use gpui_kit::*;
