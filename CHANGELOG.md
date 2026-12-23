@@ -48,6 +48,8 @@ middle number and has a line that starts with "Breaking:".
   `Stateful<Div>` has to name the new type.
 - `kit::page`, `in_view::LongList` and `Modal` scroll to a control out of view when Tab or an arrow key moves the focus to it. A
   click scrolls nothing.
+- A `Sidebar` scrolls to its chosen row when it is first drawn and when another row is chosen, and opens the group of that row if
+  the user had closed it. It also scrolls to a row or heading that Tab reaches.
 - Breaking: new colours, a violet over greys with a little of it, near black in dark. The main button, a switch, chosen rows and
   the line of a chosen tab are in the accent, and go with your own. In dark the sidebar and the bars are lighter than the page,
   and errors are a clear red. `fg` is softer than `fg_strong`. All pairs of text and background pass `contrast::check`.

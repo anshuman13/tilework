@@ -3,11 +3,13 @@ use std::collections::HashMap;
 use std::fmt;
 use std::rc::Rc;
 
+use gpui_kit::component::ElementExt;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::keys;
 use crate::kit::{self, Tip, icon};
+use crate::reveal::{follow_focus, into_view};
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -80,7 +82,8 @@ impl SideItem {
         self
     }
 
-    fn draw(self, narrow: bool, cx: &App) -> AnyElement {
+    // `to` is the scroll that brings the row into view as it is drawn.
+    fn draw(self, narrow: bool, to: Option<ScrollHandle>, cx: &App) -> AnyElement {
         let c = Theme::of(cx).c;
         let on = self.on;
         let color = if on { c.accent } else { c.fg_muted };
@@ -133,7 +136,9 @@ impl SideItem {
                     .child(if n > 99 { "99+".to_owned() } else { n.to_string() })
             }))
         };
-        let row = kit::stop_on(row, on, &c, cx);
+        let row = kit::stop_on(row, on, &c, cx).when_some(to, |d, scroll| {
+            d.on_prepaint(move |b, window, cx| into_view(&scroll, b, window, cx))
+        });
         match self.click {
             Some(click) => row.on_click(move |e, w, cx| click(e, w, cx)).into_any_element(),
             None => row.into_any_element(),
@@ -143,12 +148,12 @@ impl SideItem {
 
 impl RenderOnce for SideItem {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        self.draw(false, cx)
+        self.draw(false, None, cx)
     }
 }
 
 /// The pages of an app in a list at the left of its window, in groups. Tab enters it at the page that shows, the arrow keys
-/// move over the rows and Enter opens one.
+/// move over the rows and Enter opens one. When another page shows, its group opens and its row scrolls into view.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -253,6 +258,21 @@ impl RenderOnce for Sidebar {
             ScrollHandle::new()
         });
         let scroll = self.scroll.unwrap_or_else(|| own.read(cx).clone());
+        // The chosen row of the last frame. Only another one opens its group and scrolls, so the user can close the group
+        // and scroll away.
+        let last = window.use_keyed_state(SharedString::from(format!("{}-chosen", self.id)), cx, |_, _| None);
+        let chosen = self.groups.iter().find_map(|(title, items)| {
+            let item = items.iter().find(|item| item.on)?;
+            Some((title.clone(), item.id.clone()))
+        });
+        let id = chosen.as_ref().map(|(_, id)| id.clone());
+        let mut fresh = chosen.filter(|_| *last.read(cx) != id);
+        last.update(cx, |last, _| *last = id);
+        if let Some((title, _)) = &fresh
+            && turned.read(cx).get(title) == Some(&false)
+        {
+            turned.update(cx, |turned, _| turned.remove(title));
+        }
         let mut rows = div()
             .id("rows")
             .flex()
@@ -319,7 +339,10 @@ impl RenderOnce for Sidebar {
                 });
             }
             if open {
-                rows = rows.children(items.into_iter().map(|item| item.draw(narrow, cx)));
+                rows = rows.children(items.into_iter().map(|item| {
+                    let to = fresh.take_if(|(_, id)| *id == item.id).map(|_| scroll.clone());
+                    item.draw(narrow, to, cx)
+                }));
             }
         }
         let side = div()
@@ -345,7 +368,7 @@ impl RenderOnce for Sidebar {
                         .children(self.head),
                 )
             })
-            .child(rows)
+            .child(follow_focus(rows, &scroll))
             .when(!narrow && !self.foot.is_empty(), |d| {
                 d.child(
                     div()

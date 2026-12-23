@@ -11,8 +11,8 @@ use gpui_kit::prelude::*;
 use gpui_kit::test::{TestEventExt, TestQueryExt, TestWindowExt};
 use gpui_kit::{
     AnyElement, App, Bounds, ClickEvent, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent,
-    Keystroke, MouseButton, Pixels, Render, Role, ScrollHandle, SharedString, TestAppContext, VisualTestContext,
-    Window, div, point, px, size,
+    Keystroke, MouseButton, Pixels, Render, Role, ScrollDelta, ScrollEvent, ScrollHandle, SharedString, TestAppContext,
+    VisualTestContext, Window, div, point, px, size,
 };
 use tilework_gpui::kit::Tip;
 use tilework_gpui::menu::{self, Entry};
@@ -3074,4 +3074,167 @@ fn an_area_of_the_app_follows_the_focus_and_so_does_the_page_around_it(cx: &mut 
     assert_eq!(area, px(200. - 20. * 28.));
     let foot = page + px(32. + 2000. + 32. + 200.);
     assert!(foot <= height, "{foot}");
+}
+
+// A sidebar of three groups with more rows than the window has room for.
+struct Places {
+    at: Option<usize>,
+    narrow: bool,
+    // The scroll of the app, when it has one.
+    own: Option<ScrollHandle>,
+    pressed: Rc<RefCell<Vec<usize>>>,
+}
+
+const PLACES_H: Pixels = px(500.);
+
+impl Render for Places {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let mut side = Sidebar::new("places", "Places").folds().narrow(self.narrow);
+        for (group, title) in ["Norway", "Sweden", "Denmark"].into_iter().enumerate() {
+            let items = (group * 30..(group + 1) * 30).map(|i| {
+                let pressed = self.pressed.clone();
+                SideItem::new(i, format!("Place {i}"))
+                    .on(self.at == Some(i))
+                    .on_click(move |_, _, _| pressed.borrow_mut().push(i))
+            });
+            side = side.group(title, items);
+        }
+        if let Some(own) = &self.own {
+            side = side.track_scroll(own);
+        }
+        div().size_full().child(side)
+    }
+}
+
+fn places(
+    at: usize,
+    narrow: bool,
+    own: Option<ScrollHandle>,
+    cx: &mut TestAppContext,
+) -> (Entity<Places>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        let bounds = Bounds::new(point(px(0.), px(0.)), size(px(800.), PLACES_H));
+        let options = gpui_kit::WindowOptions {
+            window_bounds: Some(gpui_kit::WindowBounds::Windowed(bounds)),
+            ..Default::default()
+        };
+        gpui_kit::open_window(options, cx, move |_, cx| {
+            cx.new(|_| Places {
+                at: Some(at),
+                narrow,
+                own,
+                pressed: Rc::default(),
+            })
+        })
+    });
+    let (handle, places) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    (places, cx)
+}
+
+fn choose(places: &Entity<Places>, at: Option<usize>, cx: &mut VisualTestContext) {
+    places.update(cx, |p, cx| {
+        p.at = at;
+        cx.notify();
+    });
+    cx.run_until_parked();
+}
+
+// The row that a click at this height presses.
+fn row_at(y: Pixels, places: &Entity<Places>, cx: &mut VisualTestContext) -> Option<usize> {
+    cx.update(|window, cx| window.render_frame(cx));
+    cx.simulate_click(point(px(26.), y), Default::default());
+    cx.run_until_parked();
+    places.read_with(cx, |p, _| p.pressed.borrow_mut().pop())
+}
+
+// The middles of a row that just came into view, 8px from the edge it came over.
+fn first_and_last() -> (Pixels, Pixels) {
+    let from_edge = px(8.) + tokens::H_NAV / 2.;
+    (from_edge, PLACES_H - from_edge)
+}
+
+fn wheel(by: Pixels, cx: &mut VisualTestContext) {
+    cx.simulate_event(ScrollEvent {
+        position: point(px(26.), px(200.)),
+        delta: ScrollDelta::Pixels(point(px(0.), by)),
+        ..Default::default()
+    });
+    cx.run_until_parked();
+}
+
+#[gpui_kit::test]
+fn a_sidebar_scrolls_to_the_row_that_is_chosen(cx: &mut TestAppContext) {
+    let (first, last) = first_and_last();
+    for (narrow, tracked) in [(false, false), (false, true), (true, false), (true, true)] {
+        let scroll = ScrollHandle::new();
+        let (places, cx) = places(28, narrow, tracked.then(|| scroll.clone()), cx);
+        assert_eq!(row_at(last, &places, cx), Some(28), "narrow {narrow}, at first");
+        let focus = cx.update(|window, cx| window.focused(cx));
+        assert!(focus.is_some());
+        choose(&places, Some(1), cx);
+        assert_eq!(cx.update(|window, cx| window.focused(cx)), focus);
+        assert_eq!(row_at(first, &places, cx), Some(1), "narrow {narrow}, from above");
+        choose(&places, Some(27), cx);
+        assert_eq!(row_at(last, &places, cx), Some(27), "narrow {narrow}, from below");
+        // It shows already.
+        choose(&places, Some(26), cx);
+        assert_eq!(row_at(last, &places, cx), Some(27), "narrow {narrow}, in view");
+        // The user scrolls away, and the same row stays the chosen one.
+        wheel(px(2000.), cx);
+        let left = row_at(last, &places, cx);
+        assert!(left.is_some_and(|i| i < 20), "{left:?}");
+        choose(&places, Some(26), cx);
+        assert_eq!(row_at(last, &places, cx), left);
+        if tracked {
+            assert_eq!(scroll.offset().y, px(0.));
+        }
+        choose(&places, Some(88), cx);
+        assert_eq!(row_at(last, &places, cx), Some(88), "narrow {narrow}, in another group");
+        assert_eq!(tracked, scroll.offset().y < px(0.));
+    }
+}
+
+#[gpui_kit::test]
+fn a_closed_group_opens_when_a_row_in_it_is_chosen(cx: &mut TestAppContext) {
+    let (_, last) = first_and_last();
+    let (places, cx) = places(40, false, None, cx);
+    let open = |cx: &mut VisualTestContext| named(cx).iter().any(|(_, name)| name == "Place 40");
+    // The heading of the second group, under that of the first one, which is closed.
+    let close = |cx: &mut VisualTestContext| {
+        wheel(px(2000.), cx);
+        let head = tokens::SPACE_12 + tokens::H_NAV + tokens::SPACE_2 + tokens::SPACE_12 + tokens::H_NAV / 2.;
+        assert_eq!(row_at(head, &places, cx), None);
+    };
+    assert!(open(cx));
+    close(cx);
+    assert!(!open(cx));
+    choose(&places, Some(40), cx);
+    assert!(!open(cx), "the chosen row is the same");
+    choose(&places, Some(3), cx);
+    assert!(!open(cx), "the chosen row is in another group");
+    choose(&places, Some(58), cx);
+    assert!(open(cx));
+    assert_eq!(row_at(last, &places, cx), Some(58));
+    close(cx);
+    assert!(!open(cx), "the user can close it again");
+    choose(&places, None, cx);
+    choose(&places, Some(58), cx);
+    assert!(open(cx), "none was chosen before");
+}
+
+#[gpui_kit::test]
+fn a_sidebar_scrolls_to_the_row_that_tab_reaches(cx: &mut TestAppContext) {
+    let (_, last) = first_and_last();
+    let (places, cx) = places(28, false, None, cx);
+    wheel(px(2000.), cx);
+    press("tab", cx);
+    assert_eq!(row_at(last, &places, cx), Some(28));
 }

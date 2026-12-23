@@ -124,7 +124,7 @@ Tab enters it at the open page, the arrow keys move and Enter opens. In a narrow
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Sidebar` | The pages of an app in a list at the left of its window, in groups. Tab enters it at the page that shows, the arrow keys move over the rows and Enter opens one. |
+| `Sidebar` | The pages of an app in a list at the left of its window, in groups. Tab enters it at the page that shows, the arrow keys move over the rows and Enter opens one. When another page shows, its group opens and its row scrolls into view. |
 | `Sidebar::new(id, label)` | An empty list. `label` is what a screen reader calls it. |
 | `.group(title, items)` | Rows under a heading. An empty title leaves the heading out. |
 | `.head(el)` | What stays over the rows, such as the app's name and a search field. |
