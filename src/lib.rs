@@ -151,6 +151,7 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     days::init(cx);
     dialog::init(cx);
     overlay::init(cx);
+    palette::init(cx);
     reveal::init(cx);
     keys::init(cx);
     toolbar::init(cx);

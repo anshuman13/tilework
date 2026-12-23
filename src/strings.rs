@@ -60,6 +60,8 @@ pub struct Strings {
     pub find_command: &'static str,
     /// The command palette when nothing has that name.
     pub no_command: &'static str,
+    /// What a screen reader says of the command palette when the number of commands in it changes.
+    pub commands: fn(usize) -> String,
     /// What a screen reader says of the table heading that sorts, with the smallest or A first.
     pub sorted_up: &'static str,
     /// The same with the largest or Z first.
@@ -111,6 +113,10 @@ pub(crate) const ENGLISH: Strings = Strings {
     copy: "Copy",
     find_command: "Find a command",
     no_command: "No command has that name",
+    commands: |n| match n {
+        1 => "1 command".to_owned(),
+        n => format!("{n} commands"),
+    },
     sorted_up: "sorted ascending",
     sorted_down: "sorted descending",
     unsaved: "not saved",

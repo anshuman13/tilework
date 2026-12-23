@@ -2,6 +2,8 @@
 use std::fmt;
 use std::rc::Rc;
 
+use gpui_kit::base::FocusTrapElement;
+use gpui_kit::base::actions::Cancel;
 use gpui_kit::component::command as base;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -9,14 +11,22 @@ use gpui_kit::*;
 use crate::hooks::hooks;
 use crate::kit::icon;
 use crate::mark::kbd;
+use crate::said::{said, tell};
 use crate::theme::Theme;
 use crate::tokens;
+
+const CONTEXT: &str = "CommandPalette";
 
 type Act = Rc<dyn Fn(&mut Window, &mut App)>;
 
 // Under what opens from it, which gpui-kit draws at 100.
 const LAYER: usize = 2;
 const WIDTH: Pixels = px(560.);
+
+pub(crate) fn init(cx: &mut App) {
+    // gpui-kit binds it only for the field and the list.
+    cx.bind_keys([KeyBinding::new("escape", Cancel, Some(CONTEXT))]);
+}
 
 /// Something to do or to go to, in a [`CommandPalette`].
 #[derive(Clone)]
@@ -78,6 +88,7 @@ impl Command {
         let Self {
             label,
             icon: name,
+            group,
             keys,
             ..
         } = self.clone();
@@ -94,12 +105,17 @@ impl Command {
                     .when(!name.is_empty(), |d| d.child(icon(&name, px(16.), c.fg_muted)))
                     .child(div().flex_1().min_w_0().child(label.clone()))
                     .children(keys.map(|keys| kbd(keys, &c)))
+                    // gpui-kit names the row, and leaves the heading over it out of the accessibility tree.
+                    .when(!group.is_empty(), |d| {
+                        let group = div().id("group").role(Role::Label).aria_value(group.clone());
+                        d.child(group.absolute().size_0())
+                    })
             })
     }
 }
 
 /// Finds and runs any command of the app by typing a part of its name. Draw it with `children` for as long as it is open:
-/// it takes the focus, gives it back when it is gone, and starts empty each time.
+/// it takes the focus, keeps Tab inside, gives the focus back when it is gone, and starts empty each time.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -174,7 +190,7 @@ impl RenderOnce for CommandPalette {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let strings = hooks().strings;
-        let state = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
+        let open = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
             let back = window.focused(cx);
             let state = cx.new(|cx| base::CommandState::new(window, cx));
             state.update(cx, |state, cx| state.focus(window, cx));
@@ -186,9 +202,9 @@ impl RenderOnce for CommandPalette {
                 }
             })
             .detach();
-            state
+            (state, cx.focus_handle())
         });
-        let state = state.read(cx).clone();
+        let (state, focus) = open.read(cx).clone();
         let groups = grouped(self.commands);
         let mut list = base::Command::new(&state)
             .bordered(false)
@@ -200,7 +216,15 @@ impl RenderOnce for CommandPalette {
                     .p(tokens::SPACE_24)
                     .text_center()
                     .text_color(c.fg_muted)
-                    .child(strings.no_command)
+                    .child(said(strings.no_command))
+            })
+            // Drawn anew at every letter, which the app is not. It takes no room.
+            .header(move |state, _, _| {
+                let words = match state.matched_count() {
+                    0 => strings.no_command.to_owned(),
+                    n => (strings.commands)(n),
+                };
+                tell("count", words)
             });
         for (name, commands) in &groups {
             let group = base::CommandGroup::new().items(commands.iter().map(Command::item));
@@ -211,15 +235,13 @@ impl RenderOnce for CommandPalette {
             });
         }
         let (close, leave, beside) = (self.close.clone(), self.close.clone(), self.close);
-        let list = list
-            .on_confirm(move |at, window, cx| {
-                let command = groups.get(at.section).and_then(|(_, group)| group.get(at.row));
-                close(window, cx);
-                if let Some(command) = command {
-                    (command.act)(window, cx);
-                }
-            })
-            .on_cancel(move |window, cx| leave(window, cx));
+        let list = list.on_confirm(move |at, window, cx| {
+            let command = groups.get(at.section).and_then(|(_, group)| group.get(at.row));
+            close(window, cx);
+            if let Some(command) = command {
+                (command.act)(window, cx);
+            }
+        });
         let size = window.viewport_size();
         let card = div()
             .w(WIDTH)
@@ -234,9 +256,12 @@ impl RenderOnce for CommandPalette {
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(list);
         let layer = div()
-            .id(self.id)
+            .id(self.id.clone())
             .role(Role::Dialog)
             .aria_label(strings.find_command)
+            .key_context(CONTEXT)
+            // gpui-kit passes it on once the field is empty. It stops here, so that a dialog around this stays open.
+            .on_action(move |_: &Cancel, window, cx| leave(window, cx))
             .occlude()
             .on_mouse_down(MouseButton::Left, move |_, window, cx| beside(window, cx))
             .flex()
@@ -249,7 +274,8 @@ impl RenderOnce for CommandPalette {
             .text_size(tokens::TEXT_BODY)
             .text_color(c.fg)
             .bg(c.surf_bg.opacity(0.6))
-            .child(card);
+            .child(card)
+            .focus_trap(self.id, &focus);
         deferred(anchored().position(point(Pixels::ZERO, Pixels::ZERO)).child(layer)).with_priority(LAYER)
     }
 }

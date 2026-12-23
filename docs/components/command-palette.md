@@ -74,7 +74,7 @@ impl Render for Trips {
 
 ## Keyboard
 
-The arrow keys move, Enter runs and Escape closes. The focus goes back.
+The arrow keys move and Enter runs. Escape clears the field, then closes. Tab stays inside, and the focus goes back.
 
 ## API
 
@@ -84,7 +84,7 @@ The arrow keys move, Enter runs and Escape closes. The focus goes back.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `CommandPalette` | Finds and runs any command of the app by typing a part of its name. Draw it with `children` for as long as it is open: it takes the focus, gives it back when it is gone, and starts empty each time. |
+| `CommandPalette` | Finds and runs any command of the app by typing a part of its name. Draw it with `children` for as long as it is open: it takes the focus, keeps Tab inside, gives the focus back when it is gone, and starts empty each time. |
 | `CommandPalette::new(id, close)` | An empty palette. `close` runs when the user leaves it or picks a command: stop drawing it then. |
 | `.placeholder(text)` | What the field says before anything is typed. |
 | `.command(command)` | One more command. |

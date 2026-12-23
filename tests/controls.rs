@@ -23,9 +23,9 @@ use tilework_gpui::kit::Tip;
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Banner, Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, FilePicker, IconButton, Link, Modal,
-    Moment, Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, in_view, kbd, keys,
-    kit, nav, popover, select_state, split, stat, status_bar, status_item, tokens, toolbar,
+    Banner, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab, DocTabs, Field, FilePicker,
+    IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark,
+    facts, in_view, kbd, keys, kit, nav, popover, select_state, split, stat, status_bar, status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -4505,4 +4505,240 @@ fn a_screen_reader_finds_the_buttons_for_the_months(cx: &mut TestAppContext) {
     ] {
         assert!(names.contains(&(role.into(), name.into())), "no {name}: {names:?}");
     }
+}
+
+// A page with a palette that `find` opens, in a dialog when `inside`.
+struct Finds {
+    page: FocusHandle,
+    note: FocusHandle,
+    said: Vec<&'static str>,
+    dialog: bool,
+    inside: bool,
+    open: bool,
+}
+
+impl Render for Finds {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let this = cx.entity();
+        let does = |act: fn(&mut Finds)| {
+            let this = this.clone();
+            move |cx: &mut App| {
+                this.update(cx, |f, cx| {
+                    act(f);
+                    cx.notify();
+                })
+            }
+        };
+        let (find, behind, close, leave) = (
+            does(|f| f.open = true),
+            does(|f| f.said.push("behind")),
+            does(|f| f.open = false),
+            does(|f| f.dialog = false),
+        );
+        let (new, export) = (does(|f| f.said.push("new")), does(|f| f.said.push("export")));
+        let note = self.note.clone();
+        let palette = self.open.then(|| {
+            CommandPalette::new("commands", move |_, cx| close(cx))
+                .command(
+                    Command::new("New trip", "add", move |_, cx| new(cx))
+                        .group("Trips")
+                        .keys("f2"),
+                )
+                .command(Command::new("Export", "file", move |_, cx| export(cx)).group("Trips"))
+                .command(Command::new("Write a note", "", move |window, cx| {
+                    note.focus(window, cx)
+                }))
+        });
+        let mut inner = Some(
+            div()
+                .child(Button::new("find", "Find").on_click(move |_, _, cx| find(cx)))
+                .child(Button::new("behind", "Behind").on_click(move |_, _, cx| behind(cx)))
+                .children(palette),
+        );
+        div()
+            .size_full()
+            .child(div().id("page").track_focus(&self.page))
+            .child(div().id("note").track_focus(&self.note))
+            .when(self.dialog, |d| {
+                d.child(Modal::new("trip", "Trip", move |_, _, cx| leave(cx)).children(inner.take_if(|_| self.inside)))
+            })
+            .children(inner)
+    }
+}
+
+fn finds(dialog: bool, inside: bool, cx: &mut TestAppContext) -> (Entity<Finds>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let page = cx.focus_handle();
+            page.focus(window, cx);
+            cx.new(|cx| Finds {
+                page,
+                note: cx.focus_handle(),
+                said: vec![],
+                dialog,
+                inside,
+                open: false,
+            })
+        })
+    });
+    let (handle, finds) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    (finds, cx)
+}
+
+fn is_open(finds: &Entity<Finds>, cx: &VisualTestContext) -> bool {
+    finds.read_with(cx, |f, _| f.open)
+}
+
+const PALETTE_FIELD: &str = "Find a command";
+
+#[gpui_kit::test]
+fn tab_stays_in_a_command_palette_and_escape_closes_it(cx: &mut TestAppContext) {
+    let (page, cx) = finds(false, false, cx);
+    press("tab", cx);
+    press("enter", cx);
+    assert!(is_open(&page, cx));
+    for key in ["tab", "tab", "shift-tab", "shift-tab", "shift-tab"] {
+        press(key, cx);
+        assert_eq!(focused_name(cx), PALETTE_FIELD, "after {key}");
+    }
+    press("escape", cx);
+    assert!(!is_open(&page, cx));
+    assert_eq!(focused_name(cx), "Find");
+    // Enter after Tab runs the marked command, and not the button behind it.
+    press("enter", cx);
+    press("tab", cx);
+    press("enter", cx);
+    assert!(!is_open(&page, cx));
+    assert_eq!(page.read_with(cx, |f, _| f.said.clone()), ["new"]);
+    assert_eq!(focused_name(cx), "Find");
+}
+
+#[gpui_kit::test]
+fn escape_closes_a_command_palette_from_beside_its_field(cx: &mut TestAppContext) {
+    let (page, cx) = finds(false, false, cx);
+    press("tab", cx);
+    press("enter", cx);
+    cx.simulate_input("xyz");
+    cx.run_until_parked();
+    // The text for no result.
+    let at = cx.update(|window, _| {
+        let size = window.viewport_size();
+        point(size.width / 2., size.height * 0.12 + px(75.))
+    });
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    assert!(is_open(&page, cx));
+    assert_ne!(focused_name(cx), PALETTE_FIELD);
+    press("tab", cx);
+    assert_eq!(focused_name(cx), PALETTE_FIELD);
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    // The first clears what was typed.
+    press("escape", cx);
+    assert!(is_open(&page, cx));
+    press("escape", cx);
+    assert!(!is_open(&page, cx));
+    assert_eq!(focused_name(cx), "Find");
+    assert!(page.read_with(cx, |f, _| f.said.is_empty()));
+}
+
+#[gpui_kit::test]
+fn a_command_palette_runs_a_command_with_the_keys(cx: &mut TestAppContext) {
+    let (page, cx) = finds(false, false, cx);
+    press("tab", cx);
+    for keys in [
+        &["enter", "down", "enter"][..],
+        &["enter", "down", "down", "up", "enter"],
+    ] {
+        for key in keys {
+            press(key, cx);
+        }
+        assert!(!is_open(&page, cx));
+        assert_eq!(focused_name(cx), "Find");
+    }
+    assert_eq!(page.read_with(cx, |f, _| f.said.clone()), ["export", "export"]);
+    // A command that moves the focus.
+    for key in ["enter", "up", "enter"] {
+        press(key, cx);
+    }
+    assert!(!is_open(&page, cx));
+    let note = page.read_with(cx, |f, _| f.note.clone());
+    assert!(cx.update(|window, _| note.is_focused(window)));
+}
+
+fn gives_the_focus_back_to_a_dialog(inside: bool, cx: &mut TestAppContext) {
+    let (page, cx) = finds(true, inside, cx);
+    if !inside {
+        page.update(cx, |f, cx| {
+            f.open = true;
+            cx.notify();
+        });
+        cx.run_until_parked();
+    } else {
+        press("tab", cx);
+        press("tab", cx);
+        assert_eq!(focused_name(cx), "Find");
+        press("enter", cx);
+    }
+    assert!(is_open(&page, cx));
+    press("tab", cx);
+    assert_eq!(focused_name(cx), PALETTE_FIELD);
+    press("escape", cx);
+    assert!(!is_open(&page, cx));
+    assert!(page.read_with(cx, |f, _| f.dialog), "the dialog stays open");
+    assert_eq!(focused_name(cx), if inside { "Find" } else { "Trip" });
+    press("escape", cx);
+    assert!(!page.read_with(cx, |f, _| f.dialog));
+}
+
+#[gpui_kit::test]
+fn a_command_palette_in_a_dialog_gives_the_focus_back_to_it(cx: &mut TestAppContext) {
+    gives_the_focus_back_to_a_dialog(true, cx);
+}
+
+#[gpui_kit::test]
+fn a_command_palette_over_a_dialog_gives_the_focus_back_to_it(cx: &mut TestAppContext) {
+    gives_the_focus_back_to_a_dialog(false, cx);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_the_results_of_a_command_palette(cx: &mut TestAppContext) {
+    let (_, cx) = finds(false, false, cx);
+    let news = |cx: &mut VisualTestContext| -> Vec<String> {
+        let all = named(cx).into_iter().filter(|(role, _)| role == "Status");
+        all.map(|(_, name)| name).collect()
+    };
+    let wait = |ms: u64, cx: &mut VisualTestContext| {
+        cx.executor().advance_clock(Duration::from_millis(ms));
+        cx.run_until_parked();
+    };
+    let nothing = "No command has that name";
+    press("tab", cx);
+    press("enter", cx);
+    wait(2000, cx);
+    assert!(news(cx).is_empty(), "silent as it opens");
+    // The groups of the two commands that have one, and the keys of the first.
+    assert_eq!(texts(cx), ["F2", "Trips", "Trips"]);
+    // One command, one command, none.
+    for letter in ["x", "p", "q"] {
+        cx.simulate_input(letter);
+        wait(300, cx);
+        assert!(news(cx).is_empty(), "after {letter}");
+    }
+    assert_eq!(texts(cx), [nothing]);
+    wait(500, cx);
+    assert_eq!(news(cx), [nothing]);
+    press("backspace", cx);
+    wait(800, cx);
+    assert_eq!(news(cx), ["1 command"]);
+    press("escape", cx);
+    wait(800, cx);
+    assert_eq!(news(cx), ["3 commands"]);
 }

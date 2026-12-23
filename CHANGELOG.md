@@ -46,6 +46,8 @@ middle number and has a line that starts with "Breaking:".
 - `StatusItem::tell` has a screen reader say the text of the item when it changes.
 - `in_view::follow_focus` has a scroll area of your own scroll to the control that Tab reaches.
 - `nav::Tree::label` names a tree for a screen reader.
+- Tab stays in an open `CommandPalette`, and Escape closes it wherever the focus is in it. A screen reader gets the group of each
+  command, the text for no result, and the number of results once the typing pauses.
 - The keys choose a day or a period in the calendar of a `Field::date`. The arrow keys move by a day or a week and Page Up and
   Page Down by a month, past disabled days. Enter or Space chooses, and Escape gives the focus back to the field. A screen
   reader gets the day the keys are on and buttons for the months. Make the state after `init`.
@@ -75,8 +77,9 @@ middle number and has a line that starts with "Breaking:".
 - Breaking: `in_view::LongList::view` returns a `Stateful<Div>` around gpui's `List`. You size and style it as before, but a
   function that returns it as `List` has to name the new type, and gpui's own methods of `List` are gone. A screen reader is
   given its number of rows and the place of each `kit::row` in view.
-- Breaking: `Strings` has `ahead`, `copy`, `day`, `done`, `find_command`, `key`, `month_after`, `month_before`, `more_of`,
-  `no_command`, `not_done`, `page`, `resize`, `sorted_up`, `sorted_down` and `unsaved`. Fill the rest with `..Strings::default()`.
+- Breaking: `Strings` has `ahead`, `commands`, `copy`, `day`, `done`, `find_command`, `key`, `month_after`, `month_before`,
+  `more_of`, `no_command`, `not_done`, `page`, `resize`, `sorted_up`, `sorted_down` and `unsaved`. Fill the rest with
+  `..Strings::default()`.
 - Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
   are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it. The ones that end in
   `_off` stay out. The arrow keys reach the rows after any number of buttons.
