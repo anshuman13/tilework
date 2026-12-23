@@ -16,6 +16,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -29,6 +32,7 @@ import io.github.anshuman13.tilework.ChartPoint
 import io.github.anshuman13.tilework.ChartSeries
 import io.github.anshuman13.tilework.Chevron
 import io.github.anshuman13.tilework.ChipRow
+import io.github.anshuman13.tilework.CodeBlock
 import io.github.anshuman13.tilework.LineChart
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.SectionHeader
@@ -154,5 +158,19 @@ class ReachTest {
         val days = listOf(ChartPoint("2026-03-12", 1.0), ChartPoint("2026-03-21", 2.0))
         show { LineChart(listOf(ChartSeries("a", color = palette.fg, points = days)), { "" }, "Steps") }
         assertTrue(rule.onNodeWithText("12 Mar 2026").place.left < rule.onNodeWithText("21 Mar 2026").place.left)
+    }
+
+    /** The words look the same, and are not put in another order from right to left. */
+    private fun assertSameWords(words: String) {
+        val (left, right) = LayoutDirection.entries.map { way ->
+            val inside = hasAnyAncestor(hasTestTag(way.name)) and hasText(words)
+            drawn(rule.onNode(inside, useUnmergedTree = true).place)
+        }
+        assertEquals(0f, left.differs(right), CLOSE)
+    }
+
+    @Test fun codeReadsFromTheLeft() {
+        bothWays { CodeBlock("fun water(pots: Int) {\n    pots * 2\n}", lang = "kotlin") }
+        assertSameWords("fun water(pots: Int) {\n    pots * 2\n}")
     }
 }

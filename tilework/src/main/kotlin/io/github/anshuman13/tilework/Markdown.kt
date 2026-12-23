@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
@@ -265,14 +266,17 @@ public fun CodeBlock(
     val scroll = rememberScrollState()
     Column(modifier.fillMaxWidth().clip(shape).border(BorderStroke(Tokens.hairline, palette.border), shape)) {
         val code = @Composable { place: Modifier, top: Dp ->
-            Text(
-                colored ?: AnnotatedString(text),
-                style = Mono,
-                color = palette.fg,
-                softWrap = wrap,
-                modifier = place.then(if (wrap) Modifier else Modifier.edgeFade(scroll).horizontalScroll(scroll))
-                    .padding(start = Tokens.sp6, top = top, end = Tokens.sp6, bottom = Tokens.sp6),
-            )
+            // Code reads from the left in every language.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    colored ?: AnnotatedString(text),
+                    style = Mono,
+                    color = palette.fg,
+                    softWrap = wrap,
+                    modifier = place.then(if (wrap) Modifier else Modifier.edgeFade(scroll).horizontalScroll(scroll))
+                        .padding(start = Tokens.sp6, top = top, end = Tokens.sp6, bottom = Tokens.sp6),
+                )
+            }
         }
         // Without a language the buttons stand beside the code, so there is no empty line above it.
         Row(
