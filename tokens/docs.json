@@ -71,6 +71,7 @@
     "fileError": "The height of the place of a file that could not be shown.",
     "subIndent": "The indent of a row below another one.",
     "spark": "The height of a chart with its axis.",
+    "swipeAt": "How far a [SwipeRow] is dragged before letting go runs its action.",
     "rowOne": "The least height of a row with one line.",
     "rowTwo": "The least height of a row with two lines.",
     "rowThree": "The least height of a row with three lines.",

@@ -40,11 +40,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.launch
 
 // App structure: the scaffold, the side rail, the swipe row, pull to refresh and the divider, so an app never has to
@@ -189,7 +192,7 @@ public fun Modifier.swipeActions(): Modifier {
 }
 
 /**
- * A row with a swipe action on each side; the row springs back after the action runs. [background] draws behind the row
+ * A row with a swipe action on each side; letting go past 96dp runs it, and the row springs back. [background] draws behind the row
  * for the side being swiped, usually a [SwipeLabel]; give the content the fill of [rowFill].
  *
  * @param onStart The action of a swipe to the right; null for none.
@@ -198,7 +201,6 @@ public fun Modifier.swipeActions(): Modifier {
  * @param content The row, filled with [rowFill].
  * @sample io.github.anshuman13.tilework.samples.SwipeRowSample
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun SwipeRow(
     onStart: SwipeAction?,
@@ -207,28 +209,24 @@ public fun SwipeRow(
     background: @Composable (SwipeSide) -> Unit,
     content: @Composable () -> Unit
 ) {
-    val start by rememberUpdatedState(onStart)
-    val end by rememberUpdatedState(onEnd)
     val haptic = LocalHapticFeedback.current
-    val swipe = rememberSwipeToDismissBoxState(confirmValueChange = { v ->
-        val act = when (v) { SwipeToDismissBoxValue.StartToEnd -> start
-            SwipeToDismissBoxValue.EndToStart -> end
-            else -> null }
-        act?.let {
-            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-            it.onSwipe()
-        }
-        false
-    })
-    SwipeToDismissBox(
-        state = swipe,
-        modifier = modifier,
-        enableDismissFromStartToEnd = onStart != null,
-        enableDismissFromEndToStart = onEnd != null,
-        backgroundContent = { swipeSide(swipe.dismissDirection)?.let { background(it) } },
-        content = {
-            CompositionLocalProvider(LocalSwipeActions provides listOfNotNull(onStart, onEnd), content = content)
+    val far = with(LocalDensity.current) { Tokens.swipeAt.toPx() }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    DragSwipeRow(
+        onRelease = { dx ->
+            val way = if (rtl) -dx else dx
+            val act = if (way >= far) onStart else if (way <= -far) onEnd else null
+            act?.let {
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                it.onSwipe()
+            }
         },
+        actions = listOfNotNull(onStart, onEnd),
+        modifier = modifier,
+        background = { side, _ -> background(side) },
+        start = onStart != null,
+        end = onEnd != null,
+        content = content
     )
 }
 
@@ -258,6 +256,8 @@ public fun PullToRefresh(
  * @param onRelease Gets how far the row was dragged when the finger let go; below 0 to the left.
  * @param actions Everything a drag can do, for TalkBack.
  * @param background Draws what shows behind the row, for the side and the distance.
+ * @param start Whether it can be dragged to uncover its start.
+ * @param end Whether it can be dragged to uncover its end.
  * @param content The row, filled with [rowFill].
  * @sample io.github.anshuman13.tilework.samples.DragSwipeRowSample
  */
@@ -268,6 +268,8 @@ public fun DragSwipeRow(
     actions: List<SwipeAction>,
     modifier: Modifier = Modifier,
     background: @Composable (SwipeSide, Float) -> Unit,
+    start: Boolean = true,
+    end: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val release by rememberUpdatedState(onRelease)
@@ -287,6 +289,8 @@ public fun DragSwipeRow(
                 release(released)
             }
         },
+        enableDismissFromStartToEnd = start,
+        enableDismissFromEndToStart = end,
         onDismiss = { scope.launch { state.reset() } },
         backgroundContent = {
             swipeSide(state.dismissDirection)?.let { background(it, if (pressed) state.requireOffset() else released) }

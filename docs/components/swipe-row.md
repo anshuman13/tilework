@@ -10,6 +10,7 @@ since: 0.1.0
 ## When to use
 
 - For the one or two actions people do on row after row, such as archiving mail.
+- `SwipeRow` runs its action when the finger lets go after 96dp.
 - `DragSwipeRow` when one side has more than one action, picked by how far the row is dragged.
 
 ## When not to use
