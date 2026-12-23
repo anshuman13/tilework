@@ -101,7 +101,7 @@ import kotlin.math.roundToInt
  * @param padded Puts space at the sides of the content; false for rows, which bring their own.
  * @param full Opens at the full height it needs; false stops halfway first.
  * @param count A number after the title.
- * @param action A button at the end of the title line.
+ * @param action An icon button or a plain button at the end of the title line.
  * @param onBack Shows a back arrow, and runs for it and for Back.
  * @param scroll The scroll position of the content.
  * @param motion Opens and closes it at the speed of the tokens.

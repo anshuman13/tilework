@@ -52,7 +52,7 @@ val overPages = listOf(
             }
         }
         Opener("Sheet with a back arrow and an action") { close ->
-            Sheet(close, "Colour", onBack = close, action = { Button("Done", close) }) {
+            Sheet(close, "Colour", onBack = close, action = { Button("Done", close, variant = ButtonVariant.Plain) }) {
                 Text("A detail of the sheet before it.")
             }
         }

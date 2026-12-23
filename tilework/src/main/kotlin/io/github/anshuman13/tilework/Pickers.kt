@@ -55,11 +55,12 @@ public fun DateDialog(
         modifier = modifier,
         confirmButton = {
             DisableSelection {
-                Button(confirm, {
-                    onConfirm(
-                        picker.selectedDateMillis?.let(::utcDay)
-                    )
-                }, size = ButtonSize.Sm)
+                Button(
+                    confirm,
+                    { onConfirm(picker.selectedDateMillis?.let(::utcDay)) },
+                    Modifier.padding(end = Tokens.sp5),
+                    size = ButtonSize.Sm
+                )
             }
         },
         dismissButton = {
@@ -103,6 +104,7 @@ public fun DateRangeDialog(
                 Button(
                     confirm,
                     { if (start != null && end != null) onConfirm(start..end) },
+                    Modifier.padding(end = Tokens.sp5),
                     size = ButtonSize.Sm,
                     enabled = start != null && end != null
                 )
