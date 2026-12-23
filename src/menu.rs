@@ -35,6 +35,7 @@ pub struct Entry {
     pub label: SharedString,
     icon: &'static str,
     danger: bool,
+    apart: bool,
     on: bool,
     act: Act,
 }
@@ -44,6 +45,7 @@ impl fmt::Debug for Entry {
         f.debug_struct("Entry")
             .field("label", &self.label)
             .field("danger", &self.danger)
+            .field("apart", &self.apart)
             .field("on", &self.on)
             .finish_non_exhaustive()
     }
@@ -60,6 +62,7 @@ impl Entry {
             label: label.into(),
             icon,
             danger: false,
+            apart: false,
             on: false,
             act: Rc::new(act),
         }
@@ -78,6 +81,12 @@ impl Entry {
         self.danger = true;
         self
     }
+
+    /// Starts a new part of the menu, with a line above the item.
+    pub fn apart(mut self) -> Self {
+        self.apart = true;
+        self
+    }
 }
 
 fn icon(name: &str) -> Icon {
@@ -86,7 +95,7 @@ fn icon(name: &str) -> Icon {
 
 pub(crate) fn fill(menu: PopupMenu, entries: &[Entry]) -> PopupMenu {
     entries.iter().enumerate().fold(menu, |m, (i, e)| {
-        let m = if e.danger && i > 0 && !entries[i - 1].danger {
+        let m = if i > 0 && (e.apart || e.danger && !entries[i - 1].danger) {
             m.separator()
         } else {
             m
@@ -220,6 +229,24 @@ pub fn more(id: &'static str, entries: Vec<Entry>) -> impl IntoElement {
 /// ```
 pub fn filter(id: &'static str, entries: Vec<Entry>) -> impl IntoElement {
     let on = entries.iter().any(|e| e.on);
+    filter_on(id, on, entries)
+}
+
+/// The same for choices of which one always has the tick: `on` says whether they narrow or change what shows.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::menu::{self, Entry};
+/// # fn example(by_date: bool) -> impl IntoElement {
+/// let entries = vec![
+///     Entry::toggle("By name", !by_date, |_, _| println!("name")),
+///     Entry::toggle("By date", by_date, |_, _| println!("date")),
+/// ];
+/// menu::filter_on("order", by_date, entries)
+/// # }
+/// ```
+pub fn filter_on(id: &'static str, on: bool, entries: Vec<Entry>) -> impl IntoElement {
     Button::new(id)
         .icon(icon("list-filter"))
         .ghost()

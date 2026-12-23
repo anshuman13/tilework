@@ -12,6 +12,7 @@ pub const SAMPLES: &[Sample] = &[
     Sample::still("row", row).after(&[Act::RightClick(200., 22.)], 150.),
     Sample::still("choose", choose),
     Sample::still("filter", filter).after(&[Act::Click(576., 14.)], 130.),
+    Sample::still("parts", parts).after(&[Act::Click(576., 14.)], 180.),
     Sample::still("keys", keys).after(&[Act::Click(30., 14.)], 130.),
 ];
 
@@ -75,6 +76,21 @@ fn filter(_: &mut Window, cx: &mut App) -> AnyElement {
     ];
     kit::title_bar("Trips", None, &c)
         .child(menu::filter("filter", filters))
+        // docs: end
+        .into_any_element()
+}
+
+fn parts(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    // docs: parts
+    let by_date = false;
+    let view = vec![
+        Entry::toggle("By name", !by_date, |_, _| println!("name")),
+        Entry::toggle("By date", by_date, |_, _| println!("date")),
+        Entry::toggle("Show past trips", false, |_, _| println!("past")).apart(),
+    ];
+    kit::title_bar("Trips", None, &c)
+        .child(menu::filter_on("view", by_date, view))
         // docs: end
         .into_any_element()
 }

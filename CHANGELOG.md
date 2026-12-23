@@ -23,6 +23,7 @@ middle number and has a line that starts with "Breaking:".
 - `in_view::blocks_in_view`, `list_height` and `card_part` for long lists that are drawn in parts.
 - `kit::menu_row`, the inside of a menu item.
 - `Hooks::failure` decides what an error says and what goes behind Details.
+- `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 
 ### Changed
 
