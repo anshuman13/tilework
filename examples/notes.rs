@@ -89,7 +89,7 @@ impl Notes {
                 .when(i == self.at, |d| d.bg(c.list_selected))
                 .child(kit::lines(note.title.clone(), Some(BOOKS[note.book].into()), &c))
                 .on_click(cx.listener(move |n, _, window, cx| n.open(i, window, cx)));
-            kit::stop(row, &c, cx).into_any_element()
+            kit::stop_on(row, i == self.at, &c, cx).into_any_element()
         });
         let rows = kit::list(rows.collect(), kit::ROW_PAD, &c);
         let new = IconButton::new("new", "New note", "add")

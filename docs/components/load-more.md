@@ -109,7 +109,7 @@ div()
 
 ## Keyboard
 
-Tab reaches it. In `kit::stop` the arrow keys do too. After Show all, `keys::go` moves the focus to the first new row.
+Tab reaches it. In `kit::stop` the arrow keys do. After Show all, `keys::go` moves the focus to the first new row.
 
 ## API
 

@@ -16,8 +16,8 @@ use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Banner, Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, FilePicker, IconButton, Modal, Moment,
-    Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, keys, kit, select_state,
-    split, stat, status_bar, status_item, tokens, toolbar,
+    Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, in_view, keys, kit,
+    select_state, split, stat, status_bar, status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -1664,7 +1664,7 @@ impl Render for Trips {
 }
 
 #[gpui_kit::test]
-fn tab_goes_from_row_to_row_after_the_other_controls(cx: &mut TestAppContext) {
+fn tab_enters_the_rows_once_after_the_other_controls(cx: &mut TestAppContext) {
     cx.update(|cx| {
         gpui_kit::init(cx);
         tilework_gpui::init(cx);
@@ -1683,10 +1683,13 @@ fn tab_goes_from_row_to_row_after_the_other_controls(cx: &mut TestAppContext) {
         ("tab", "new"),
         ("tab", "more"),
         ("tab", "Oslo"),
+        ("tab", "new"),
+        ("shift-tab", "Oslo"),
+        ("down", "Bergen"),
+        ("shift-tab", "more"),
+        // Back to the row that was left.
         ("tab", "Bergen"),
         ("down", "Tromsø"),
-        ("shift-tab", "Bergen"),
-        ("up", "Oslo"),
         ("shift-tab", "more"),
         // The arrow goes over the controls to the first row.
         ("down", "Oslo"),
@@ -2076,9 +2079,10 @@ fn the_arrows_reach_the_rows_after_many_buttons(cx: &mut TestAppContext) {
         ("down", "Bergen"),
         ("down", "all"),
         ("down", "all"),
-        ("up", "Bergen"),
-        ("tab", "all"),
         // "Show all" is one stop, though it is a row and a button.
+        ("tab", "button 0"),
+        ("shift-tab", "all"),
+        ("up", "Bergen"),
         ("tab", "button 0"),
     ] {
         press(keys, cx);
@@ -2155,4 +2159,482 @@ fn the_arrows_choose_an_entry_with_keys_and_pass_the_names_of_groups(cx: &mut Te
         press(key, cx);
     }
     assert_eq!(said(&page, cx).last().map(String::as_str), Some("Delete"));
+}
+
+struct Listed {
+    page: Entity<Page>,
+    draw: fn(&Page, &Entity<Page>, &App) -> AnyElement,
+}
+
+impl Render for Listed {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        (self.draw)(self.page.read(cx), &self.page, cx)
+    }
+}
+
+// A page of rows alone in its window, without anything focused at first.
+fn listed(
+    draw: fn(&Page, &Entity<Page>, &App) -> AnyElement,
+    cx: &mut TestAppContext,
+) -> (Entity<Page>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |_, cx| {
+            let page = cx.new(|cx| Page {
+                focus: cx.focus_handle(),
+                field: cx.focus_handle(),
+                said: vec![],
+                open: false,
+                draw: |_, _| div().into_any_element(),
+            });
+            cx.new(|cx| {
+                cx.observe(&page, |_, _, cx| cx.notify()).detach();
+                Listed { page, draw }
+            })
+        })
+    });
+    let (handle, listed) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    let page = listed.read_with(cx, |l, _| l.page.clone());
+    (page, cx)
+}
+
+fn sayer(page: &Entity<Page>, word: impl Into<String>) -> impl Fn(&ClickEvent, &mut Window, &mut App) + 'static {
+    let (page, word) = (page.clone(), word.into());
+    move |_, _, cx| say(&page, word.clone(), cx)
+}
+
+// A list of rows named by `name` and their numbers. A row in `with` has two buttons.
+fn numbered(
+    name: &'static str,
+    rows: impl IntoIterator<Item = usize>,
+    with: &'static [usize],
+    page: &Entity<Page>,
+    cx: &App,
+) -> gpui_kit::Div {
+    let c = dark();
+    let rows = rows.into_iter().map(|i| {
+        let id = SharedString::from(format!("{name} {i}"));
+        let button = |what: &str| {
+            let id = SharedString::from(format!("{what} {name} {i}"));
+            Button::new(id.clone(), id.clone()).on_click(sayer(page, id.to_string()))
+        };
+        let row = kit::row(id.clone(), &c)
+            .child(id.clone())
+            .when(with.contains(&i), |d| d.child(button("edit")).child(button("more")))
+            .on_click(sayer(page, id.to_string()));
+        kit::stop(row, &c, cx)
+    });
+    let rows: Vec<_> = rows.collect();
+    keys::over(div(), name, None).children(rows)
+}
+
+// Presses each key and then Enter, which says where the focus is.
+fn goes(steps: &[(&'static str, &str)], page: &Entity<Page>, cx: &mut VisualTestContext) {
+    for (n, (key, at)) in steps.iter().enumerate() {
+        press(key, cx);
+        let before = said(page, cx).len();
+        press("enter", cx);
+        assert_eq!(said(page, cx)[before..], [*at], "{n}: {key}");
+    }
+}
+
+fn hundred(_: &Page, page: &Entity<Page>, cx: &App) -> AnyElement {
+    div()
+        .child(Button::new("before", "Before").on_click(sayer(page, "before")))
+        .child(numbered("trip", 0..100, &[], page, cx))
+        .child(Button::new("after", "After").on_click(sayer(page, "after")))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_list_of_100_rows_is_one_stop_of_tab(cx: &mut TestAppContext) {
+    let (page, cx) = listed(hundred, cx);
+    goes(
+        &[
+            ("tab", "before"),
+            ("tab", "after"),
+            ("tab", "trip 0"),
+            ("tab", "before"),
+            ("shift-tab", "trip 0"),
+            ("shift-tab", "after"),
+            ("tab", "trip 0"),
+        ],
+        &page,
+        cx,
+    );
+    for _ in 0..60 {
+        press("down", cx);
+    }
+    goes(
+        &[
+            ("up", "trip 59"),
+            ("shift-tab", "after"),
+            ("tab", "trip 59"),
+            ("tab", "before"),
+            ("shift-tab", "trip 59"),
+        ],
+        &page,
+        cx,
+    );
+}
+
+#[gpui_kit::test]
+fn a_row_that_was_clicked_is_the_stop(cx: &mut TestAppContext) {
+    let (page, cx) = listed(hundred, cx);
+    cx.simulate_click(point(px(60.), px(150.)), Default::default());
+    cx.run_until_parked();
+    let row = said(&page, cx).last().unwrap().clone();
+    assert!(row.starts_with("trip "), "{row}");
+    assert_ne!(row, "trip 0");
+    goes(
+        &[
+            ("tab", "before"),
+            ("shift-tab", &row),
+            ("shift-tab", "after"),
+            ("tab", &row),
+        ],
+        &page,
+        cx,
+    );
+}
+
+#[gpui_kit::test]
+fn tab_passes_from_one_list_to_the_other(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |_, page, cx| {
+            div()
+                .child(numbered("trip", 0..5, &[], page, cx))
+                .child(numbered("hotel", 0..5, &[], page, cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    goes(
+        &[
+            ("tab", "trip 0"),
+            ("down", "trip 1"),
+            ("tab", "hotel 0"),
+            ("down", "hotel 1"),
+            ("down", "hotel 2"),
+            ("shift-tab", "trip 1"),
+            ("tab", "hotel 2"),
+            // The arrows stay in their list.
+            ("up", "hotel 1"),
+            ("up", "hotel 0"),
+            ("up", "hotel 0"),
+            ("shift-tab", "trip 1"),
+        ],
+        &page,
+        cx,
+    );
+    for _ in 0..6 {
+        press("down", cx);
+    }
+    goes(&[("down", "trip 4"), ("tab", "hotel 0")], &page, cx);
+}
+
+#[gpui_kit::test]
+fn tab_finds_a_list_whose_stop_was_filtered_out(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |state, page, cx| {
+            let rows = (0..10).filter(|i| !state.open || i % 4 == 1);
+            div()
+                .child(Button::new("filter", "Filter").on_click({
+                    let page = page.clone();
+                    move |_, _, cx| {
+                        page.update(cx, |p, _| p.open = !p.open);
+                        say(&page, "filter", cx);
+                    }
+                }))
+                .child(numbered("trip", rows, &[], page, cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    goes(
+        &[
+            ("tab", "filter"),
+            ("tab", "trip 1"),
+            ("down", "trip 5"),
+            ("shift-tab", "filter"),
+        ],
+        &page,
+        cx,
+    );
+    // Without the filter 5 is still the row that was left. 6 is not in the filtered list.
+    goes(
+        &[
+            ("tab", "trip 5"),
+            ("down", "trip 6"),
+            ("shift-tab", "filter"),
+            ("tab", "trip 5"),
+            ("down", "trip 9"),
+            ("shift-tab", "filter"),
+            ("tab", "trip 9"),
+        ],
+        &page,
+        cx,
+    );
+    // The focused row goes, and Tab still finds the list.
+    press("up", cx);
+    page.update(cx, |p, cx| {
+        p.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    goes(&[("tab", "trip 9"), ("tab", "filter")], &page, cx);
+}
+
+#[gpui_kit::test]
+fn tab_goes_from_a_row_to_its_own_buttons(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |_, page, cx| {
+            div()
+                .child(Button::new("before", "Before").on_click(sayer(page, "before")))
+                .child(numbered("trip", 0..5, &[0, 2, 3], page, cx))
+                .child(numbered("hotel", 0..3, &[0, 1, 2], page, cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    goes(
+        &[
+            ("tab", "before"),
+            ("tab", "trip 0"),
+            ("tab", "edit trip 0"),
+            ("tab", "more trip 0"),
+            ("tab", "hotel 0"),
+            ("shift-tab", "trip 0"),
+            ("down", "trip 1"),
+            // No buttons in this one.
+            ("tab", "hotel 0"),
+            ("shift-tab", "trip 1"),
+            ("down", "trip 2"),
+            ("tab", "edit trip 2"),
+            ("tab", "more trip 2"),
+            ("shift-tab", "edit trip 2"),
+            ("shift-tab", "trip 2"),
+            ("shift-tab", "before"),
+            // Backwards from the first control of the window, past the buttons in the last list.
+            ("shift-tab", "hotel 0"),
+            ("shift-tab", "trip 2"),
+            ("tab", "edit trip 2"),
+            // From a button the arrows go on to the rows beside its own.
+            ("down", "trip 3"),
+            ("tab", "edit trip 3"),
+            ("up", "trip 2"),
+        ],
+        &page,
+        cx,
+    );
+}
+
+#[gpui_kit::test]
+fn tab_reaches_the_menu_button_of_the_row_it_is_on(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |_, page, cx| {
+            let c = dark();
+            let rows = ["Oslo", "Bergen", "Molde"].map(|name| {
+                let to = page.clone();
+                let entry = Entry::new("Rename", "edit", move |_, cx| say(&to, format!("rename {name}"), cx));
+                let row = kit::row(name, &c)
+                    .child(name)
+                    .child(menu::button(name, Rc::new(vec![entry])).of(name))
+                    .on_click(sayer(page, name));
+                kit::stop(row, &c, cx)
+            });
+            div()
+                .child(keys::over(div(), "Trips", None).children(rows))
+                .child(Button::new("after", "After").on_click(sayer(page, "after")))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.update(|window, _| window.activate_window());
+    goes(&[("tab", "after"), ("tab", "Oslo"), ("down", "Bergen")], &page, cx);
+    for key in ["tab", "enter", "down", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx).last().map(String::as_str), Some("rename Bergen"));
+    // The focus is on the button again, and goes on from there.
+    goes(&[("tab", "after"), ("shift-tab", "Bergen")], &page, cx);
+}
+
+#[gpui_kit::test]
+fn tab_stays_in_a_dialog_with_a_list(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |state, page, cx| {
+            let list = numbered("trip", 0..4, &[1, 3], page, cx);
+            div()
+                .child(Button::new("behind", "Behind").on_click(sayer(page, "behind")))
+                .when(state.open, |d| {
+                    let save = Button::new("save", "Save").on_click(sayer(page, "save"));
+                    d.child(Modal::new("pick", "Pick a trip", |_, _, _| {}).child(list).button(save))
+                })
+                .into_any_element()
+        },
+        cx,
+    );
+    page.update(cx, |p, cx| {
+        p.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    press("down", cx);
+    let mut seen = vec![];
+    for key in [
+        "tab",
+        "tab",
+        "tab",
+        "tab",
+        "tab",
+        "tab",
+        "shift-tab",
+        "shift-tab",
+        "shift-tab",
+    ] {
+        press(key, cx);
+        press("enter", cx);
+        seen.extend(said(&page, cx).last().cloned());
+    }
+    assert!(
+        seen.contains(&"trip 0".to_owned()) && seen.contains(&"save".to_owned()),
+        "{seen:?}"
+    );
+    let outside = |at: &String| at == "behind" || at.starts_with("edit") || at.starts_with("more");
+    assert!(!seen.iter().any(outside), "{seen:?}");
+}
+
+#[gpui_kit::test]
+fn rows_without_arrows_stay_stops_of_their_own(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |_, page, cx| {
+            let c = dark();
+            let rows = ["Oslo", "Bergen"].map(|name| {
+                let row = kit::row(name, &c).child(name).on_click(sayer(page, name));
+                kit::stop(row, &c, cx)
+            });
+            div()
+                .children(rows)
+                .child(numbered("hotel", 0..3, &[], page, cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    goes(
+        &[("tab", "Oslo"), ("tab", "Bergen"), ("tab", "hotel 0"), ("tab", "Oslo")],
+        &page,
+        cx,
+    );
+}
+
+#[gpui_kit::test]
+fn tab_enters_a_sidebar_at_its_open_page(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |_, page, cx| {
+            let item = |name: &'static str| {
+                SideItem::new(name, name)
+                    .on(name == "Bills")
+                    .on_click(sayer(page, name))
+            };
+            div()
+                .flex()
+                .child(Sidebar::new("pages", "Pages").group("Plan", ["Trips", "Map", "Bills", "Notes"].map(item)))
+                .child(numbered("hotel", 0..3, &[], page, cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    goes(
+        &[
+            ("tab", "Bills"),
+            ("tab", "hotel 0"),
+            ("shift-tab", "Bills"),
+            ("up", "Map"),
+            ("tab", "hotel 0"),
+            ("shift-tab", "Map"),
+        ],
+        &page,
+        cx,
+    );
+}
+
+struct Long {
+    focus: FocusHandle,
+    rows: in_view::LongList,
+    opened: Vec<String>,
+}
+
+impl Render for Long {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.rows.set((0..200).map(|i| (i.to_string(), None)).collect(), None);
+        let long = cx.entity();
+        let rows = self.rows.view(move |i, _, cx| {
+            let long = long.clone();
+            let open = move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
+                long.update(cx, |long, _| long.opened.push(i.to_string()));
+            };
+            let c = dark();
+            kit::stop(kit::row(i, &c).child(i.to_string()).on_click(open), &c, cx).into_any_element()
+        });
+        keys::over(div().id("page").track_focus(&self.focus), "Long", None)
+            .h(px(400.))
+            .child(rows)
+    }
+}
+
+#[gpui_kit::test]
+fn tab_finds_a_long_list_that_scrolled_its_stop_away(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let focus = cx.focus_handle();
+            focus.focus(window, cx);
+            cx.new(|_| Long {
+                focus,
+                rows: in_view::LongList::default(),
+                opened: vec![],
+            })
+        })
+    });
+    let (handle, long) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    let opened = |cx: &mut VisualTestContext| {
+        press("enter", cx);
+        let last = long.read_with(cx, |l, _| l.opened.last().cloned());
+        last.unwrap().parse::<usize>().unwrap()
+    };
+    for key in ["tab", "down", "down"] {
+        press(key, cx);
+    }
+    assert_eq!(opened(cx), 2);
+    let scroll = |row: usize, cx: &mut VisualTestContext| {
+        long.update(cx, |l, cx| {
+            l.rows.put(in_view::Top {
+                row,
+                ..Default::default()
+            });
+            cx.notify();
+        });
+        cx.run_until_parked();
+    };
+    scroll(120, cx);
+    press("tab", cx);
+    let there = opened(cx);
+    assert!((110..150).contains(&there), "{there}");
+    press("down", cx);
+    assert_eq!(opened(cx), there + 1);
+    // Up to the rows it had first, where the row that was left takes the stop again.
+    scroll(0, cx);
+    press("tab", cx);
+    assert_eq!(opened(cx), 2);
 }

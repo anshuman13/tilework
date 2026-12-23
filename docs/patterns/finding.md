@@ -128,5 +128,5 @@ impl Render for Hotels {
 ## Accessibility
 
 - Bind `keys::find` to ⌘F or Ctrl+F.
-- `keys::over` lets the arrow keys move over rows made with `kit::stop`.
+- `keys::over` makes rows with `kit::stop` one Tab stop, with the arrow keys inside.
 - Name each row with `aria_label`.

@@ -20,4 +20,4 @@ pub(crate) use state::plain;
 pub(crate) use text::{counted, cut_named};
 
 pub use crate::dialog::dialog;
-pub use crate::keys::{at, picked, stop};
+pub use crate::keys::{at, picked, stop, stop_on};

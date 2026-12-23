@@ -30,7 +30,7 @@ Most pages have one of these shapes:
 - Give a row at most one `Badge` or `kit::pill`, for its state. It does not repeat the title.
 - Show the first 5 to 7 rows, then `kit::show_all`. For hundreds of rows take `in_view::LongList`, which builds only those in
   view.
-- `keys::over` moves over the rows with the arrow keys.
+- `keys::over` moves over the rows with the arrow keys, and makes the list one Tab stop. `kit::stop_on` marks the row it starts at.
 - `Timeline` tells what happened to one thing, or which step a job is at.
 - `table` is for rows whose columns are compared or sorted.
 

@@ -31,11 +31,11 @@ Press Tab, and a ring shows which control has the focus, inside the edge of a fi
 
 ## Keys
 
-Tab stops at each row of a list, and once at a toolbar or tabs, where the arrows move.
+Tab stops once at a list, a toolbar or tabs, where the arrows move.
 
 | Key | What it does |
 | --- | --- |
-| Tab, Shift Tab | the next control or row, the one before |
+| Tab, Shift Tab | the next control or list, the one before; from a row, its own buttons first |
 | ↑ ↓ | the next row, the one before |
 | Enter | opens the row, or presses the button |
 | Shift ↑ ↓ | picks the next row too, where rows can be picked |

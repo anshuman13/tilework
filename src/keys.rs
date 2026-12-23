@@ -1,9 +1,12 @@
 //! The arrow keys over the rows of a page that keeps no cursor of its own. A page calls [`over`] on its root and
 //! [`kit::stop`](crate::kit::stop) on each row that opens something: ↑ and ↓ move the focus between the rows on screen,
-//! Enter clicks the focused one, and it scrolls into view.
+//! Enter clicks the focused one, and it scrolls into view. Tab enters the rows at one of them, goes on to the buttons
+//! inside it and then leaves.
 
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::mem;
+use std::rc::Rc;
 
 use gpui_kit::component::ElementExt;
 use gpui_kit::component::input::InputState;
@@ -30,15 +33,65 @@ pub const CONTEXT: &str = "Rows";
 pub const CONTROL: &str = "Control";
 // The line of a `split`, which takes the arrows also in a page with rows.
 pub(crate) const LINE: &str = "SplitLine";
-// The rows come after the page's controls in the order of Tab, and tell themselves from them by it.
+// The rows come after the page's controls in the order of Tab, each with the buttons inside it.
 const ORDER: isize = 1;
 const MAX_KEPT: usize = 4000;
 const MARK_W: Pixels = px(2.);
 
+// Asks a focused part which row and which list it is in. They answer into `Rows::found`.
+#[derive(Clone, PartialEq, Action)]
+#[action(namespace = tilework, no_json, no_register)]
+struct Where;
+
+// Tells one call of `over` from another, with its page context. It is new each time the page is drawn.
+type Token = Rc<&'static str>;
+
+#[derive(Clone)]
+struct Row {
+    focus: FocusHandle,
+    // When it last had the focus, by `Rows::clock`. 0 is never.
+    last: Rc<Cell<u64>>,
+    // The page context of the list it was in last.
+    page: Rc<Cell<Option<&'static str>>>,
+}
+
+struct Drawn {
+    id: ElementId,
+    row: Row,
+    // The chosen row of its list, such as the open page.
+    on: bool,
+    at: Point<Pixels>,
+    // From an earlier frame, in a part of the page that was not drawn anew.
+    kept: bool,
+}
+
+struct List {
+    own: Token,
+    rows: Vec<Drawn>,
+}
+
+#[derive(Default)]
+struct Shown {
+    // The rows of the last frame that `settle` has not put in lists yet.
+    fresh: Vec<Drawn>,
+    lists: Vec<List>,
+}
+
+#[derive(Clone, Default)]
+struct Found {
+    row: Option<FocusHandle>,
+    list: Option<Token>,
+}
+
 #[derive(Default)]
 struct Rows {
     // By the row's element id, so a row keeps the focus over a redraw.
-    handles: RefCell<HashMap<ElementId, FocusHandle>>,
+    kept: RefCell<HashMap<ElementId, Row>>,
+    shown: RefCell<HashMap<WindowId, Shown>>,
+    clock: Cell<u64>,
+    found: RefCell<Found>,
+    // What had the focus as Tab was pressed, and its row.
+    from: RefCell<Option<(FocusHandle, Option<FocusHandle>)>>,
     // The focused row is to scroll into view at the next frame, in this page.
     due: Cell<bool>,
     scroll: RefCell<Option<ScrollHandle>>,
@@ -49,18 +102,203 @@ struct Rows {
 impl Global for Rows {}
 
 impl Rows {
-    fn handle(&self, id: ElementId, cx: &App) -> FocusHandle {
-        let mut handles = self.handles.borrow_mut();
-        if handles.len() > MAX_KEPT {
-            handles.clear();
+    fn row(&self, id: ElementId, cx: &App) -> Row {
+        let mut kept = self.kept.borrow_mut();
+        if kept.len() > MAX_KEPT {
+            kept.clear();
         }
-        let new = || cx.focus_handle().tab_index(ORDER).tab_stop(true);
-        handles.entry(id).or_insert_with(new).clone()
+        // A guess that is right for most rows, and spares a long list a second frame. `settle` has the last word.
+        let alone = || self.shown.borrow().values().all(|shown| shown.lists.is_empty());
+        let new = || Row {
+            focus: cx.focus_handle().tab_stop(alone()),
+            last: Rc::default(),
+            page: Rc::default(),
+        };
+        kept.entry(id).or_insert_with(new).clone()
     }
+
+    fn is_row(&self, handle: &FocusHandle) -> bool {
+        self.kept.borrow().values().any(|row| row.focus == *handle)
+    }
+}
+
+// Keeps a row that is drawn in this frame for `settle`.
+fn draw(drawn: Drawn, window: &Window, cx: &mut App) {
+    let Some(rows) = cx.try_global::<Rows>() else { return };
+    let mut shown = rows.shown.borrow_mut();
+    let id = window.window_handle().window_id();
+    if !shown.contains_key(&id) {
+        let open: Vec<_> = cx.windows().iter().map(AnyWindowHandle::window_id).collect();
+        shown.retain(|id, _| open.contains(id));
+    }
+    let fresh = &mut shown.entry(id).or_default().fresh;
+    let first = fresh.is_empty();
+    fresh.push(drawn);
+    drop(shown);
+    if first {
+        window.defer(cx, settle);
+    }
+}
+
+// Sets whether Tab stops at a row from the next frame on, and says whether the last frame has it otherwise. A handle keeps
+// the value it was cloned with, and the one in `Drawn` was cloned as its row was built.
+fn set_stop(row: &FocusHandle, on: bool) -> bool {
+    let _ = row.clone().tab_stop(on);
+    row.tab_stop != on
+}
+
+// The row and the list around a part of the last frame.
+fn around(part: &FocusHandle, window: &mut Window, cx: &mut App) -> Found {
+    if !cx.has_global::<Rows>() {
+        return Found::default();
+    }
+    part.dispatch_action(&Where, window, cx);
+    cx.global::<Rows>().found.take()
+}
+
+// Puts the rows of the last frame in their lists, and leaves each list one stop of Tab: the row that had the focus last,
+// else the chosen one, else the first.
+fn settle(window: &mut Window, cx: &mut App) {
+    let Some(rows) = cx.try_global::<Rows>() else { return };
+    let id = window.window_handle().window_id();
+    let (fresh, old) = match rows.shown.borrow_mut().get_mut(&id) {
+        Some(shown) if !shown.fresh.is_empty() => (mem::take(&mut shown.fresh), mem::take(&mut shown.lists)),
+        _ => return,
+    };
+    // A list can lay a row out twice in one frame, and the last time counts.
+    let mut ids = HashSet::new();
+    let mut is_new = |row: &Drawn, window: &Window| row.row.focus.is_rendered(window) && ids.insert(row.id.clone());
+    let mut drawn: Vec<_> = fresh.into_iter().rev().filter(|row| is_new(row, window)).collect();
+    drawn.reverse();
+    for mut row in old.into_iter().flat_map(|l| l.rows) {
+        if is_new(&row, window) {
+            row.kept = true;
+            drawn.push(row);
+        }
+    }
+
+    let mut changed = false;
+    let mut lists: Vec<List> = vec![];
+    for row in drawn {
+        let Some(own) = around(&row.row.focus, window, cx).list else {
+            changed |= set_stop(&row.row.focus, true);
+            continue;
+        };
+        row.row.page.set(Some(*own));
+        match lists.iter_mut().find(|l| Rc::ptr_eq(&l.own, &own)) {
+            Some(list) => list.rows.push(row),
+            None => lists.push(List { own, rows: vec![row] }),
+        }
+    }
+    let here = window.focused(cx).and_then(|part| around(&part, window, cx).row);
+    let rows = cx.global::<Rows>();
+    for list in &mut lists {
+        if list.rows.iter().any(|r| r.kept) && list.rows.iter().any(|r| !r.kept) {
+            let place = |r: &Drawn| (f32::from(r.at.y), f32::from(r.at.x));
+            list.rows.sort_by(|a, b| {
+                let ((top, left), (y, x)) = (place(a), place(b));
+                top.total_cmp(&y).then(left.total_cmp(&x))
+            });
+        }
+        if let Some(row) = list.rows.iter().find(|r| Some(&r.row.focus) == here.as_ref()) {
+            rows.clock.set(rows.clock.get() + 1);
+            row.row.last.set(rows.clock.get());
+        }
+        let last = list
+            .rows
+            .iter()
+            .filter(|r| r.row.last.get() > 0)
+            .max_by_key(|r| r.row.last.get());
+        let stop = last.or_else(|| list.rows.iter().find(|r| r.on)).or(list.rows.first());
+        let stop = stop.map(|r| r.row.focus.clone());
+        for row in &list.rows {
+            changed |= set_stop(&row.row.focus, Some(&row.row.focus) == stop.as_ref());
+        }
+    }
+    rows.shown.borrow_mut().entry(id).or_default().lists = lists;
+    if changed {
+        window.refresh();
+    }
+}
+
+// The stop of the list that a row was in, when the row has the focus and is no longer drawn.
+fn instead(gone: &FocusHandle, window: &Window, cx: &App) -> Option<FocusHandle> {
+    let rows = cx.global::<Rows>();
+    let page = rows.kept.borrow().values().find(|r| r.focus == *gone)?.page.get()?;
+    let shown = rows.shown.borrow();
+    let lists = &shown.get(&window.window_handle().window_id())?.lists;
+    let list = lists.iter().find(|l| *l.own == page)?;
+    // A clone has the value of now.
+    let mut stops = list.rows.iter().map(|r| r.row.focus.clone());
+    stops.find(|row| row.tab_stop && row.is_rendered(window))
+}
+
+// Before Tab moves the focus: where it goes from.
+fn before_tab(event: &KeystrokeEvent, window: &mut Window, cx: &mut App) {
+    let held = event.keystroke.modifiers;
+    if event.keystroke.key != "tab" || held.control || held.alt || held.platform || !cx.has_global::<Rows>() {
+        return;
+    }
+    settle(window, cx);
+    let Some(part) = window.focused(cx) else { return };
+    if !part.is_rendered(window) && cx.global::<Rows>().is_row(&part) {
+        // Without a place in the window its key would reach nothing.
+        match instead(&part, window, cx) {
+            Some(row) => {
+                row.focus(window, cx);
+                cx.stop_propagation();
+            }
+            None => window.blur(cx),
+        }
+        return;
+    }
+    let row = around(&part, window, cx).row;
+    cx.global::<Rows>().from.replace(Some((part, row)));
+}
+
+// After it: goes on past the buttons in rows other than the one it came from.
+fn after_tab(event: &KeystrokeEvent, window: &mut Window, cx: &mut App) {
+    let Some((from, from_row)) = cx.try_global::<Rows>().and_then(|rows| rows.from.take()) else {
+        return;
+    };
+    let (Some(action), Some(mut now)) = (&event.action, window.focused(cx)) else {
+        return;
+    };
+    if now == from {
+        return;
+    }
+    // One stop on the way, taken anew after 1, 2, 4, 8 and so on: to meet it again is to have gone round.
+    let mut seen = now.clone();
+    for n in 1_usize.. {
+        let found = around(&now, window, cx);
+        let passes = found.list.is_some()
+            && found
+                .row
+                .is_some_and(|row| row != now && Some(&row) != from_row.as_ref());
+        if !passes {
+            break;
+        }
+        // The same key again, so that it stays inside a dialog.
+        now.dispatch_action(action.as_ref(), window, cx);
+        match window.focused(cx) {
+            Some(next) if next != seen => now = next,
+            _ => {
+                from.focus(window, cx);
+                break;
+            }
+        }
+        if n.is_power_of_two() {
+            seen = now.clone();
+        }
+    }
+    // The key was used.
+    cx.stop_propagation();
 }
 
 pub(crate) fn init(cx: &mut App) {
     cx.set_global(Rows::default());
+    cx.intercept_keystrokes(before_tab).detach();
+    cx.observe_keystrokes(after_tab).detach();
     cx.bind_keys([
         KeyBinding::new("down", NextRow, Some(CONTEXT)),
         KeyBinding::new("up", PrevRow, Some(CONTEXT)),
@@ -71,58 +309,51 @@ pub(crate) fn init(cx: &mut App) {
     ]);
 }
 
-fn is_row(handle: &FocusHandle) -> bool {
-    handle.tab_index == ORDER && handle.tab_stop
-}
-
-// `within` keeps to the rows inside it, on a page with another list beside it.
 fn step(
     down: bool,
     context: &'static str,
     scroll: Option<&ScrollHandle>,
-    within: Option<&FocusHandle>,
+    own: &Token,
     window: &mut Window,
     cx: &mut App,
 ) {
-    let from = window.focused(cx);
-    let on_row = from.as_ref().is_some_and(is_row);
+    settle(window, cx);
+    let from = window.focused(cx).and_then(|part| around(&part, window, cx).row);
+    let id = window.window_handle().window_id();
+    let mut on_row = false;
+    let next = cx.try_global::<Rows>().and_then(|rows| {
+        let shown = rows.shown.borrow();
+        let list = shown.get(&id)?.lists.iter().find(|l| Rc::ptr_eq(&l.own, own))?;
+        let at = list.rows.iter().position(|r| Some(&r.row.focus) == from.as_ref());
+        on_row = at.is_some();
+        let to = match (at, down) {
+            (Some(at), true) => at + 1,
+            (Some(at), false) => at.checked_sub(1)?,
+            (None, _) => 0,
+        };
+        let to = list.rows.get(to)?.row.focus.clone();
+        // Now, so that `settle` has nothing to change after the next frame.
+        for row in &list.rows {
+            set_stop(&row.row.focus, row.row.focus == to);
+        }
+        Some(to)
+    });
     // Up in the search field or on the page itself leads nowhere.
     if !down && !on_row {
         return cx.propagate();
     }
-    // One stop on the way, taken anew after 1, 2, 4, 8 and so on: to meet it again is to have gone round.
-    let mut seen = None;
-    for n in 1_usize.. {
-        if down {
-            window.focus_next(cx);
-        } else {
-            window.focus_prev(cx);
-        }
-        let now = window.focused(cx);
-        let inside = |row: &FocusHandle| within.is_none_or(|w| w.contains(row, window));
-        if now.as_ref().is_some_and(|row| is_row(row) && inside(row)) {
-            if let Some(rows) = cx.try_global::<Rows>() {
-                rows.due.set(true);
-                rows.scroll.replace(scroll.cloned());
-                rows.left.borrow_mut().extend(now.map(|row| (context, row)));
-            }
-            return;
-        }
-        // Past the first or last row, or no rows at all.
-        if on_row || now == from || now == seen {
-            break;
-        }
-        if n.is_power_of_two() {
-            seen = now;
-        }
+    if let Some(row) = next {
+        let rows = cx.global::<Rows>();
+        rows.due.set(true);
+        rows.scroll.replace(scroll.cloned());
+        rows.left.borrow_mut().insert(context, row.clone());
+        row.focus(window, cx);
     }
-    if let Some(from) = from {
-        from.focus(window, cx);
-    }
+    cx.stop_propagation();
 }
 
 /// The page's root: its key context and the arrows. `scroll` is what its rows scroll in; without one they are in a
-/// [`LongList`](crate::in_view::LongList).
+/// [`LongList`](crate::in_view::LongList). Tab stops at one row: the one the user left, else the chosen one, else the first.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -134,7 +365,7 @@ fn step(
 /// # }
 /// ```
 pub fn over<E: InteractiveElement>(page: E, context: &'static str, scroll: Option<&ScrollHandle>) -> E {
-    arrows(page, context, scroll, None)
+    arrows(page, context, scroll)
 }
 
 /// [`over`] for one of two lists that show together: the arrows stay in this one, which has the focus `own`.
@@ -147,23 +378,27 @@ pub fn over<E: InteractiveElement>(page: E, context: &'static str, scroll: Optio
 /// # }
 /// ```
 pub fn over_own<E: InteractiveElement>(page: E, context: &'static str, scroll: &ScrollHandle, own: &FocusHandle) -> E {
-    arrows(page.track_focus(own), context, Some(scroll), Some(own))
+    arrows(page.track_focus(own), context, Some(scroll))
 }
 
-fn arrows<E: InteractiveElement>(
-    page: E,
-    context: &'static str,
-    scroll: Option<&ScrollHandle>,
-    within: Option<&FocusHandle>,
-) -> E {
+fn arrows<E: InteractiveElement>(page: E, context: &'static str, scroll: Option<&ScrollHandle>) -> E {
     let mut keys = KeyContext::default();
     keys.add(context);
     keys.add(CONTEXT);
     let (next, prev) = (scroll.cloned(), scroll.cloned());
-    let (own, same) = (within.cloned(), within.cloned());
+    let own = Token::new(context);
+    let (same, told) = (own.clone(), own.clone());
     page.key_context(keys)
-        .on_action(move |_: &NextRow, window, cx| step(true, context, next.as_ref(), own.as_ref(), window, cx))
-        .on_action(move |_: &PrevRow, window, cx| step(false, context, prev.as_ref(), same.as_ref(), window, cx))
+        .on_action(move |_: &NextRow, window, cx| step(true, context, next.as_ref(), &own, window, cx))
+        .on_action(move |_: &PrevRow, window, cx| step(false, context, prev.as_ref(), &same, window, cx))
+        .on_action(move |_: &Where, _, cx| {
+            cx.global::<Rows>()
+                .found
+                .borrow_mut()
+                .list
+                .get_or_insert_with(|| told.clone());
+            cx.propagate();
+        })
 }
 
 /// Remembers the focused row of the page `context`. Call it as the page opens an item, and [`again`] when the user comes
@@ -179,7 +414,7 @@ fn arrows<E: InteractiveElement>(
 pub fn leave(context: &'static str, window: &Window, cx: &App) {
     let Some(rows) = cx.try_global::<Rows>() else { return };
     let mut left = rows.left.borrow_mut();
-    match window.focused(cx).filter(is_row) {
+    match window.focused(cx).filter(|part| rows.is_row(part)) {
         Some(row) => left.insert(context, row),
         None => left.remove(context),
     };
@@ -215,7 +450,7 @@ pub fn again(context: &'static str, window: &mut Window, cx: &mut App) {
 /// ```
 pub fn go(id: impl Into<ElementId>, scroll: &ScrollHandle, window: &mut Window, cx: &mut App) {
     let Some(rows) = cx.try_global::<Rows>() else { return };
-    let row = rows.handle(id.into(), cx);
+    let row = rows.row(id.into(), cx).focus;
     rows.due.set(true);
     rows.scroll.replace(Some(scroll.clone()));
     row.focus(window, cx);
@@ -295,7 +530,7 @@ pub fn picked<E: Styled + ParentElement>(row: E, keys: bool, c: &Colors) -> E {
     }
 }
 
-/// Makes `row` one the arrows stop at. Also as `kit::stop`.
+/// Makes `row` one the arrows stop at. Tab goes from it to the buttons inside it. Also as `kit::stop`.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -304,21 +539,54 @@ pub fn picked<E: Styled + ParentElement>(row: E, keys: bool, c: &Colors) -> E {
 /// kit::stop(kit::row("oslo", c).child("Oslo"), c, cx).on_click(|_, _, _| println!("opened"))
 /// # }
 /// ```
-pub fn stop(mut row: Stateful<Div>, c: &Colors, cx: &App) -> Stateful<Div> {
+pub fn stop(row: Stateful<Div>, c: &Colors, cx: &App) -> Stateful<Div> {
+    stop_on(row, false, c, cx)
+}
+
+/// [`stop`] for a list with a chosen row, such as the open item: Tab enters the list at the row that is `on`, until the
+/// user leaves it at another. Also as `kit::stop_on`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(open: bool, c: &Colors, cx: &App) -> impl IntoElement {
+/// kit::stop_on(kit::row("oslo", c).child("Oslo"), open, c, cx).on_click(|_, _, _| println!("opened"))
+/// # }
+/// ```
+pub fn stop_on(mut row: Stateful<Div>, on: bool, c: &Colors, cx: &App) -> Stateful<Div> {
     let Some(id) = row.interactivity().element_id.clone() else {
         return row;
     };
     let Some(rows) = cx.try_global::<Rows>() else {
         return row;
     };
-    let focus = rows.handle(id, cx);
+    let this = rows.row(id.clone(), cx);
     let bg = c.list_focus_selected;
-    let here = focus.clone();
-    row.track_focus(&focus)
+    let (here, told) = (this.focus.clone(), this.focus.clone());
+    row.track_focus(&this.focus)
+        .tab_group()
+        .tab_index(ORDER)
+        .on_action(move |_: &Where, _, cx| {
+            let mut found = cx.global::<Rows>().found.borrow_mut();
+            if found.list.is_none() {
+                found.row.get_or_insert_with(|| told.clone());
+            }
+            drop(found);
+            cx.propagate();
+        })
         .focus_visible(move |d| d.bg(bg))
         .child(mark(c, move |window, _| here.is_focused(window)))
         .on_prepaint(move |b, window, cx| {
-            if !focus.is_focused(window) {
+            let focused = this.focus.is_focused(window);
+            let drawn = Drawn {
+                id,
+                row: this,
+                on,
+                at: b.origin,
+                kept: false,
+            };
+            draw(drawn, window, cx);
+            if !focused {
                 return;
             }
             let Some(rows) = cx.try_global::<Rows>().filter(|r| r.due.take()) else {

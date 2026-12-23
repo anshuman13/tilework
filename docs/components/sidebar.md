@@ -114,7 +114,7 @@ let side = Sidebar::new("slim", "Pages").narrow(true).group(
 
 ## Keyboard
 
-Tab enters it, the arrow keys move and Enter opens. In a narrow one they also show the name.
+Tab enters it at the open page, the arrow keys move and Enter opens. In a narrow one they also show the name.
 
 ## API
 
@@ -124,7 +124,7 @@ Tab enters it, the arrow keys move and Enter opens. In a narrow one they also sh
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Sidebar` | The pages of an app in a list at the left of its window, in groups. The arrow keys move over the rows and Enter opens one. |
+| `Sidebar` | The pages of an app in a list at the left of its window, in groups. Tab enters it at the page that shows, the arrow keys move over the rows and Enter opens one. |
 | `Sidebar::new(id, label)` | An empty list. `label` is what a screen reader calls it. |
 | `.group(title, items)` | Rows under a heading. An empty title leaves the heading out. |
 | `.head(el)` | What stays over the rows, such as the app's name and a search field. |

@@ -19,6 +19,7 @@ middle number and has a line that starts with "Breaking:".
 - `Theme::sync_menus` marks the picked row of a menu while the keys are in use.
 - `keys::over_own` for two lists that show together, `keys::leave`, `again` and `go` for the row to come back to, and
   `keys::CONTROL` for a control that takes Enter and Space.
+- `kit::stop_on` is `kit::stop` for a list with a chosen row, where Tab enters.
 - `kit::at` and `kit::picked` mark the row a list's own cursor is on.
 - `in_view::blocks_in_view`, `list_height` and `card_part` for long lists that are drawn in parts.
 - `kit::menu_row`, the inside of a menu item.
@@ -47,8 +48,12 @@ middle number and has a line that starts with "Breaking:".
 - Breaking: `Strings` has `ahead`, `copy`, `find_command`, `more_of`, `no_command`, `page`, `resize`, `sorted_up`,
   `sorted_down` and `unsaved`. Fill the rest with `..Strings::default()`.
 - Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
-  are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it, and in a list each row's
-  buttons add stops. The ones that end in `_off` stay out. The arrow keys reach the rows after any number of buttons.
+  are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it. The ones that end in
+  `_off` stay out. The arrow keys reach the rows after any number of buttons.
+- Breaking: the rows of a `keys::over` are one Tab stop, and so is a `Sidebar`. Tab enters at the row the user left, else at
+  the chosen one, else at the first, goes on to the buttons inside that row and then leaves. The buttons of the other rows are
+  reached from their own row, and no longer come before the list. Rows outside `keys::over` stay stops of their own.
+- The arrow keys stay in the list of their own `keys::over`, and move on from a button inside a row.
 - The rows of a `Sidebar` are larger and darker. A closed group looks like a row, the name of an open one is small and muted, and
   the arrow of a group that folds shows under the pointer. The line over the foot is gone.
 - jiff 1, the version gpui-kit has.

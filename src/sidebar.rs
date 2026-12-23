@@ -133,7 +133,7 @@ impl SideItem {
                     .child(if n > 99 { "99+".to_owned() } else { n.to_string() })
             }))
         };
-        let row = kit::stop(row, &c, cx);
+        let row = kit::stop_on(row, on, &c, cx);
         match self.click {
             Some(click) => row.on_click(move |e, w, cx| click(e, w, cx)).into_any_element(),
             None => row.into_any_element(),
@@ -147,8 +147,8 @@ impl RenderOnce for SideItem {
     }
 }
 
-/// The pages of an app in a list at the left of its window, in groups. The arrow keys move over the rows and Enter opens
-/// one.
+/// The pages of an app in a list at the left of its window, in groups. Tab enters it at the page that shows, the arrow keys
+/// move over the rows and Enter opens one.
 ///
 /// ```
 /// # use gpui_kit::*;
