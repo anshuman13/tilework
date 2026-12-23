@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -36,6 +37,7 @@ import io.github.anshuman13.tilework.ChartSeries
 import io.github.anshuman13.tilework.Chevron
 import io.github.anshuman13.tilework.ChipRow
 import io.github.anshuman13.tilework.CodeBlock
+import io.github.anshuman13.tilework.CodeField
 import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
@@ -213,5 +215,12 @@ class ReachTest {
             })
         }
         assertTrue(rule.onNodeWithText("Keep writing").place.bottom <= rule.onNodeWithText("Discard it all").place.top)
+    }
+
+    @Test
+    @Config(qualifiers = RTL)
+    fun aShortCodeStandsOnTheSideOfItsLabel() {
+        show { CodeField("7", {}, "Code", length = 4) }
+        assertTrue(rule.onNode(hasText("7") and !hasSetTextAction(), useUnmergedTree = true).place.left > 100)
     }
 }

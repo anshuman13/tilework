@@ -327,6 +327,7 @@ public fun CodeField(
     val c = palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val side = if (LocalLayoutDirection.current == LayoutDirection.Ltr) Alignment.Start else Alignment.End
     FieldColumn(label, hint, error, modifier, enabled) {
         BasicTextField(
             TextFieldValue(value, TextRange(value.length)),
@@ -343,9 +344,9 @@ public fun CodeField(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
             interactionSource = interaction,
             decorationBox = {
-                // A code reads from the left in every language.
+                // A code reads from the left in every language, but stands on the side of its label.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Tokens.sp4, side)) {
                         repeat(length) { i ->
                             val shape = RoundedCornerShape(Tokens.radius)
                             val here = focused && i == value.length.coerceAtMost(length - 1)

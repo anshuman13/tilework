@@ -86,6 +86,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A `CodeBlock` starts at the left in every language.
 - A number keeps its sign in front and its unit behind it between words that read from right to left: in `StatTile`, `KeyValueList`, `Meter`, `Slider`, `Badge`, `SettingsRow` and the charts.
 - The buttons of a `TextDialog`, `DateDialog`, `DateRangeDialog` and `TimeDialog` stand apart from right to left, and those of a `Dialog` go under each other when they do not fit.
+- From right to left a `CodeField` with fewer digits stands on the side of its label.
 
 ## [0.1.0] - 2026-12-23
 
