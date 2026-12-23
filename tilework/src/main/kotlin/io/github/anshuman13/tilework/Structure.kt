@@ -106,7 +106,7 @@ public fun NavRail(
     )
     items.forEach { d ->
         NavigationRailItem(selected = d.selected, onClick = d.onClick, icon = d.icon, label = {
-            Text(d.label, style = Type.label)
+            SlotText(d.label)
         }, colors = colors)
     }
 }
