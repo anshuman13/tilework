@@ -323,7 +323,7 @@ impl RenderOnce for Split {
             .aria_max_numeric_value(f64::from(most))
             .aria_numeric_value_step(f64::from(LINE_STEP))
             .track_focus(&focus)
-            .key_context(keys::LINE)
+            .key_context(keys::ARROWS)
             .absolute()
             .top_0()
             .left_0()

@@ -8,7 +8,7 @@ use gpui_kit::component::date_picker::{DatePicker, DatePickerState};
 use gpui_kit::component::input::{Input, InputState, NumberInput, Textarea, TextareaState};
 use gpui_kit::component::live_region::LiveRegion;
 use gpui_kit::component::select::{SearchableVec, Select, SelectDelegate, SelectItem, SelectState};
-use gpui_kit::component::slider::{Slider, SliderState, SliderValue};
+use gpui_kit::component::slider::{SliderState, SliderValue};
 use gpui_kit::component::{Disableable, Icon, IconName, Sizable};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -17,6 +17,7 @@ use crate::days::{Days, with_keys};
 use crate::hooks::hooks;
 use crate::kit::icon;
 use crate::said::{plain, said};
+use crate::slider::{Stops, slider};
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -33,7 +34,7 @@ struct Given {
     line: Hsla,
 }
 
-type FindFocus = Box<dyn FnOnce(&App) -> FocusHandle>;
+type FindFocus = Box<dyn FnOnce(&mut Window, &mut App) -> FocusHandle>;
 type FindKeys = Box<dyn FnOnce(&mut Window, &mut App) -> bool>;
 type Draw = Box<dyn FnOnce(Given, &mut Window, &mut App) -> AnyElement>;
 
@@ -110,7 +111,7 @@ impl Field {
 
     fn focused_by<S: Focusable>(mut self, state: &Entity<S>) -> Self {
         let state = state.clone();
-        self.find_focus = Some(Box::new(move |cx| state.focus_handle(cx)));
+        self.find_focus = Some(Box::new(move |_, cx| state.focus_handle(cx)));
         self
     }
 
@@ -344,13 +345,14 @@ impl Field {
         .focused_by(state)
     }
 
-    /// A number between two ends, or two of them, by dragging or with the arrow keys. `number_text` writes it.
+    /// A number between two ends, or two of them, by dragging or with the keys. Tab stops at each handle.
+    /// `number_text` writes it.
     pub fn slider(label: impl Into<SharedString>, state: &Entity<SliderState>) -> Self {
-        let slider = state.clone();
-        Self::made(("field", state.entity_id()), label, false, move |given, _, cx| {
+        let (shown, stops) = (state.clone(), state.clone());
+        let mut field = Self::made(("field", state.entity_id()), label, false, move |given, window, cx| {
             let c = Theme::of(cx).c;
             let write = |n: f32| (hooks().number_text)(f64::from(n), 0, 2);
-            let text = match slider.read(cx).value() {
+            let text = match shown.read(cx).value() {
                 SliderValue::Single(n) => write(n),
                 SliderValue::Range(from, to) => format!("{} - {}", write(from), write(to)),
             };
@@ -360,13 +362,7 @@ impl Field {
                 .gap(tokens::SPACE_12)
                 .h(tokens::H_CONTROL)
                 .when(given.disabled, |d| d.opacity(tokens::OFF))
-                .child(
-                    Slider::new(&slider)
-                        .accessibility_label(given.said)
-                        .disabled(given.disabled)
-                        .bg(c.primary)
-                        .text_color(c.knob),
-                )
+                .child(slider(&shown, given.said, given.disabled, window, cx))
                 .child(
                     div()
                         .flex_none()
@@ -375,7 +371,9 @@ impl Field {
                         .child(text),
                 )
                 .into_any_element()
-        })
+        });
+        field.find_focus = Some(Box::new(move |window, cx| Stops::of(&stops, window, cx).first()));
+        field
     }
 
     /// Leaves the label to the screen reader, where the page says already what the field is.
@@ -432,7 +430,7 @@ impl Field {
 impl RenderOnce for Field {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let focus = self.find_focus.map(|find| find(cx));
+        let focus = self.find_focus.map(|find| find(window, cx));
         let inside = self.find_keys.is_some_and(|find| find(window, cx));
         let focused = inside || focus.as_ref().is_some_and(|f| f.contains_focused(window, cx));
         let required = self.required.then(|| hooks().strings.required.into());

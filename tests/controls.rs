@@ -9,6 +9,7 @@ use gpui_kit::component::combobox::ComboboxState;
 use gpui_kit::component::date_picker::{DatePickerEvent, DatePickerState};
 use gpui_kit::component::input::{InputState, OtpState};
 use gpui_kit::component::select::SearchableVec;
+use gpui_kit::component::slider::{SliderEvent, SliderState};
 use gpui_kit::component::time_field::TimePrecision;
 use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::prelude::*;
@@ -5423,4 +5424,231 @@ fn tab_starts_again_when_what_had_the_focus_is_gone(cx: &mut TestAppContext) {
     cx.run_until_parked();
     press("tab", cx);
     assert_eq!(focused_name(cx), "First");
+}
+
+// A slider with one handle, one that is off and one with two, in a page whose rows take the arrows.
+struct Sliders {
+    page: FocusHandle,
+    volume: Entity<SliderState>,
+    off: Entity<SliderState>,
+    price: Entity<SliderState>,
+    price_off: bool,
+    heard: Vec<String>,
+}
+
+impl Render for Sliders {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = dark();
+        let row = kit::stop(kit::row("oslo", &c).child("Oslo").on_click(|_, _, _| ()), &c, cx);
+        keys::over(div().id("page").track_focus(&self.page), "Trip", None)
+            .child(Field::slider("Volume", &self.volume))
+            .child(Field::slider("Off", &self.off).disabled(true))
+            .child(Field::slider("Price", &self.price).disabled(self.price_off))
+            .child(row)
+    }
+}
+
+fn sliders(cx: &mut TestAppContext) -> (Entity<Sliders>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let page = cx.focus_handle();
+            page.focus(window, cx);
+            cx.new(|cx| {
+                let price = cx.new(|_| SliderState::new().step(5.).default_value(20.0..60.0));
+                cx.subscribe(&price, |sliders: &mut Sliders, _, e, _| {
+                    sliders.heard.push(match e {
+                        SliderEvent::Change(to) => format!("change {to}"),
+                        SliderEvent::Release(to) => format!("release {to}"),
+                    });
+                })
+                .detach();
+                Sliders {
+                    page,
+                    volume: cx.new(|_| SliderState::new().default_value(40.)),
+                    off: cx.new(|_| SliderState::new().default_value(20.0..60.0)),
+                    price,
+                    price_off: false,
+                    heard: vec![],
+                }
+            })
+        })
+    });
+    let (handle, sliders) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    (sliders, cx)
+}
+
+// The tracks of the three.
+fn tracks(cx: &mut VisualTestContext) -> [Bounds<Pixels>; 3] {
+    let found = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find_all("slider-bar-container")
+    });
+    let found: Vec<_> = found.iter().map(|track| track.bounds()).collect();
+    found.try_into().unwrap()
+}
+
+fn range(sliders: &Entity<Sliders>, cx: &VisualTestContext) -> (f32, f32) {
+    sliders.read_with(cx, |t, cx| {
+        let value = t.price.read(cx).value();
+        (value.start(), value.end())
+    })
+}
+
+#[gpui_kit::test]
+fn tab_stops_at_each_handle_of_a_slider(cx: &mut TestAppContext) {
+    let (sliders, cx) = sliders(cx);
+    let steps = [
+        ("tab", "Volume"),
+        ("tab", "Price, lower value"),
+        ("tab", "Price, upper value"),
+        ("shift-tab", "Price, lower value"),
+        ("shift-tab", "Volume"),
+        ("tab", "Price, lower value"),
+    ];
+    for (key, name) in steps {
+        press(key, cx);
+        assert_eq!(focus_of(cx), ("Slider".to_owned(), name.to_owned()), "{key}");
+    }
+    // One that is disabled while it has the focus takes no more keys, and Tab goes on from it.
+    sliders.update(cx, |t, cx| {
+        t.price_off = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    press("right", cx);
+    assert_eq!(range(&sliders, cx), (20., 60.));
+    press("shift-tab", cx);
+    assert_eq!(focus_of(cx).1, "Volume");
+    press("right", cx);
+    assert_eq!(sliders.read_with(cx, |t, cx| t.volume.read(cx).value().end()), 41.);
+    press("tab", cx);
+    assert_ne!(focus_of(cx).0, "Slider");
+}
+
+#[gpui_kit::test]
+fn the_keys_move_each_handle_of_a_slider_up_to_the_other(cx: &mut TestAppContext) {
+    let (sliders, cx) = sliders(cx);
+    press("tab", cx);
+    let steps = [
+        ("tab", (20., 60.)),
+        ("right", (25., 60.)),
+        ("up", (30., 60.)),
+        ("left", (25., 60.)),
+        ("down", (20., 60.)),
+        ("pageup", (60., 60.)),
+        ("right", (60., 60.)),
+        ("pagedown", (10., 60.)),
+        ("end", (60., 60.)),
+        ("home", (0., 60.)),
+        ("shift-right", (0., 60.)),
+        ("tab", (0., 60.)),
+        ("right", (0., 65.)),
+        ("down", (0., 60.)),
+        ("end", (0., 100.)),
+        ("pagedown", (0., 50.)),
+        ("home", (0., 0.)),
+        ("left", (0., 0.)),
+        ("pageup", (0., 50.)),
+    ];
+    for (i, (key, to)) in steps.into_iter().enumerate() {
+        let before = range(&sliders, cx);
+        sliders.update(cx, |t, _| t.heard.clear());
+        press(key, cx);
+        assert_eq!(range(&sliders, cx), to, "{key}, step {i}");
+        let heard = sliders.read_with(cx, |t, _| t.heard.clone());
+        let told = |word| format!("{word} {}..{}", to.0, to.1);
+        let expected = if before == to {
+            vec![]
+        } else {
+            vec![told("change"), told("release")]
+        };
+        assert_eq!(heard, expected, "{key}, step {i}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_finds_both_values_of_a_slider(cx: &mut TestAppContext) {
+    let (_, cx) = sliders(cx);
+    press("tab", cx);
+    press("tab", cx);
+    press("right", cx);
+    let number = |node: &serde_json::Value, key: &str| node["aria"][key].as_f64().unwrap();
+    let mut found: Vec<_> = nodes(cx)
+        .iter()
+        .filter(|n| n["aria"]["role"] == "Slider")
+        .map(|n| {
+            let name = n["aria"]["label"].as_str().unwrap().to_owned();
+            let ends = [
+                number(n, "min_numeric_value"),
+                number(n, "numeric_value"),
+                number(n, "max_numeric_value"),
+            ];
+            (name, ends)
+        })
+        .collect();
+    found.sort_by(|a, b| a.0.cmp(&b.0));
+    let expected = [
+        ("Off, lower value", [0., 20., 60.]),
+        ("Off, upper value", [20., 60., 100.]),
+        ("Price, lower value", [0., 25., 60.]),
+        ("Price, upper value", [25., 60., 100.]),
+        ("Volume", [0., 40., 100.]),
+    ];
+    assert_eq!(found, expected.map(|(name, ends)| (name.to_owned(), ends)));
+}
+
+#[gpui_kit::test]
+fn the_mouse_moves_a_handle_and_gives_it_the_focus(cx: &mut TestAppContext) {
+    let (sliders, cx) = sliders(cx);
+    let [_, off, bar] = tracks(cx);
+    let at = |part: f32| point(bar.left() + bar.size.width * part, bar.center().y);
+    // On the track, the nearer handle comes.
+    for (part, to, name) in [(0.1, (10., 60.), "lower"), (0.8, (10., 80.), "upper")] {
+        cx.simulate_click(at(part), Default::default());
+        cx.run_until_parked();
+        assert_eq!(range(&sliders, cx), to);
+        assert_eq!(focus_of(cx).1, format!("Price, {name} value"));
+    }
+    // A handle stops at the other one while it is dragged, and says once that it was let go.
+    sliders.update(cx, |t, _| t.heard.clear());
+    cx.update(|window, cx| {
+        window.pointer_move(at(0.1), None, cx);
+        window.pointer_down(at(0.1), MouseButton::Left, cx);
+        for part in [0.2, 0.3, 0.95] {
+            window.pointer_move(at(part), Some(MouseButton::Left), cx);
+        }
+        window.pointer_up(at(0.95), MouseButton::Left, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(range(&sliders, cx), (80., 80.));
+    assert_eq!(focus_of(cx).1, "Price, lower value");
+    let heard = sliders.read_with(cx, |t, _| t.heard.clone());
+    assert_eq!(heard.last().unwrap(), "release 80..80");
+    assert_eq!(heard.iter().filter(|h| h.starts_with("release")).count(), 1);
+    // The next key goes to the handle that was dragged.
+    press("left", cx);
+    assert_eq!(range(&sliders, cx), (75., 80.));
+    // One that is off stays as it is.
+    cx.simulate_click(off.center(), Default::default());
+    let value = sliders.read_with(cx, |t, cx| t.off.read(cx).value());
+    assert_eq!((value.start(), value.end()), (20., 60.));
+}
+
+#[gpui_kit::test]
+fn a_click_on_the_label_of_a_slider_focuses_its_first_handle(cx: &mut TestAppContext) {
+    let (_, cx) = sliders(cx);
+    let [volume, _, price] = tracks(cx);
+    for (track, name) in [(price, "Price, lower value"), (volume, "Volume")] {
+        // The label is right above the track.
+        cx.simulate_click(track.origin + point(px(5.), px(-14.)), Default::default());
+        cx.run_until_parked();
+        assert_eq!(focus_of(cx).1, name);
+    }
 }

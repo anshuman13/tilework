@@ -107,6 +107,7 @@ mod reveal;
 mod said;
 mod selection;
 mod sidebar;
+mod slider;
 mod strings;
 pub mod swipe;
 pub mod table;

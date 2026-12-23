@@ -76,6 +76,10 @@ pub struct Strings {
     pub not_done: &'static str,
     /// What a screen reader calls the line of a `split`.
     pub resize: &'static str,
+    /// What a screen reader calls the first handle of a slider with two, with the label of the slider.
+    pub lower: fn(&str) -> String,
+    /// The same for the second handle.
+    pub upper: fn(&str) -> String,
     /// What a screen reader says of a field that must be filled in, after its label.
     pub required: &'static str,
     /// What a screen reader calls a key of a shortcut. It gets the name GPUI has for the key, such as "f", "pageup" or
@@ -124,6 +128,8 @@ pub(crate) const ENGLISH: Strings = Strings {
     done: "done",
     not_done: "not done",
     resize: "Resize the pane",
+    lower: |label| format!("{label}, lower value"),
+    upper: |label| format!("{label}, upper value"),
     required: "required",
     key: english_key,
 };

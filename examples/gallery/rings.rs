@@ -7,6 +7,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui_kit::base::ElementExt;
+use gpui_kit::component::slider::{SliderState, SliderValue};
 use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::prelude::*;
 use gpui_kit::test::TestEventExt;
@@ -14,7 +15,7 @@ use gpui_kit::*;
 use image::RgbaImage;
 use tilework_gpui::chart::{self, Series, Stroke};
 use tilework_gpui::menu::{self, Entry};
-use tilework_gpui::{Button, IconButton, Mode, Pagination, Palettes, Theme, contrast, kit, nav, tokens};
+use tilework_gpui::{Button, Field, IconButton, Mode, Pagination, Palettes, Theme, contrast, kit, nav, tokens};
 
 use super::offscreen::Shot;
 use super::{ACCENTS, palettes};
@@ -342,6 +343,58 @@ fn the_focus_shows_on_a_row_of_a_tree() {
             shot.act(|window, cx| window.pointer_move(point(px(290.), px(150.)), None, cx));
             let (after, (x, y), (beside, _)) = (shot.picture(), at(1, 0), at(1, 4));
             assert_eq!(after.get_pixel(x, y), after.get_pixel(beside, y), "{accent}, {mode:?}");
+        }
+    }
+}
+
+// A slider with one handle and one with two, apart and at the same place.
+struct Sliders([Entity<SliderState>; 3]);
+
+impl Render for Sliders {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let sliders = self.0.iter().map(|state| Field::slider("Price", state));
+        let column = div()
+            .flex()
+            .flex_col()
+            .w_full()
+            .gap(tokens::SPACE_24)
+            .p(tokens::SPACE_24);
+        kit::root(&Theme::of(cx).c).child(column.children(sliders))
+    }
+}
+
+#[test]
+fn the_focus_shows_on_each_handle_of_a_slider() {
+    for (accent, palettes) in all() {
+        for mode in [Mode::Light, Mode::Dark] {
+            let mut shot = Shot::open(size(px(300.), px(240.)), mode, move |window, cx| {
+                Theme::set(palettes, cx);
+                Theme::sync_components(window, cx);
+                let mut state = |value: SliderValue| cx.new(|_| SliderState::new().default_value(value));
+                Sliders([state(40.0.into()), state((20., 60.).into()), state((50., 50.).into())])
+            });
+            let before = shot.picture();
+            let mut rings = vec![];
+            for stop in 0..5 {
+                tab(&mut shot);
+                let after = shot.picture();
+                let what = format!("{accent}, {mode:?}, stop {stop}");
+                let ring = changed(&before, &after).unwrap_or_else(|| panic!("{what}: no ring"));
+                let [left, top, right, bottom] = ring;
+                let size = f32::from(tokens::SPACE_16 + tokens::SPACE_2 * 2.) as u32 * LINE;
+                // A handle may stand between two pixels.
+                assert!((right + 1 - left).abs_diff(size) <= 1, "{what}: {ring:?}");
+                assert!((bottom + 1 - top).abs_diff(size) <= 1, "{what}: {ring:?}");
+                // Over and under the handle, against the page that was there.
+                let x = (left + right) / 2;
+                for y in [top + LINE, bottom - LINE] {
+                    let got = ratio(after.get_pixel(x, y), before.get_pixel(x, y));
+                    assert!(got >= 3., "{what}: {got:.2}");
+                }
+                rings.push(ring);
+            }
+            assert!(rings[1][2] < rings[2][0], "the lower handle comes first: {rings:?}");
+            assert_eq!(rings[3], rings[4], "two at one place");
         }
     }
 }
