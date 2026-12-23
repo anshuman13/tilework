@@ -1,6 +1,6 @@
 ---
 title: Inline field
-group: Fields
+group: Text fields
 summary: Text that is changed where it stands, without a box.
 names: [InlineField]
 related: [text-field, text-area, text-dialog]

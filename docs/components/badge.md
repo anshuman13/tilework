@@ -1,6 +1,6 @@
 ---
 title: Badge
-group: Marks and content
+group: Badges and labels
 summary: A small pill with a count or a word.
 names: [Badge, BadgeTone]
 related: [tag, status-dot, nav-bar]

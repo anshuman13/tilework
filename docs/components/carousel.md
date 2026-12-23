@@ -1,6 +1,6 @@
 ---
 title: Carousel
-group: Navigation
+group: Text and media
 summary: Pages side by side that a swipe turns.
 names: [Carousel]
 related: [tabs, card]

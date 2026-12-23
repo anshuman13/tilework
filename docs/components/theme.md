@@ -1,6 +1,6 @@
 ---
 title: Theme
-group: Layout
+group: Theme and layout
 summary: The colours, words and text sizes that every component reads.
 names: [TileworkTheme, ThemeMode, Strings, TextOptions, palette, withAccent, Contrast, LowContrast, motionOff, pushTransition, plural]
 related: [app-scaffold, text]

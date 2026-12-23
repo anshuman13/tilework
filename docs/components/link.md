@@ -1,6 +1,6 @@
 ---
 title: Link
-group: Marks and content
+group: Buttons and links
 summary: Words on their own line that open something.
 names: [Link]
 related: [button, text, list-row]

@@ -1,6 +1,6 @@
 ---
 title: Key-value list
-group: Marks and content
+group: Data
 summary: Facts about one thing, with the name at the start and the value at the end.
 names: [KeyValueList, KeyValueItem, KeyValueTone]
 related: [table, list-row, stat-tile]

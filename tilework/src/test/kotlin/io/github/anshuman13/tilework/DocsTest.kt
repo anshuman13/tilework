@@ -22,12 +22,17 @@ private val HEADINGS = listOf(
     "API"
 )
 private val GROUPS = setOf(
-    "Controls",
-    "Fields",
+    "Buttons and links",
+    "Text fields",
+    "Choices",
+    "Lists",
     "Navigation",
-    "Over the page",
-    "Marks and content",
-    "Layout"
+    "Dialogs and menus",
+    "Messages and loading",
+    "Badges and labels",
+    "Data",
+    "Text and media",
+    "Theme and layout"
 )
 
 /** The pages in docs/components, which the site reads. */

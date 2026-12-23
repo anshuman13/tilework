@@ -1,6 +1,6 @@
 ---
 title: Icon
-group: Marks and content
+group: Text and media
 summary: A picture for an action or a thing, by its name.
 names: [TileworkIcon]
 related: [icon-button, badge]

@@ -1,6 +1,6 @@
 ---
 title: Card
-group: Layout
+group: Theme and layout
 summary: A surface for things that belong together.
 names: [Card, Panel, Group, lazyGroup, groupSlice, LocalFlatGroups]
 related: [list-row, section, divider]
@@ -15,7 +15,7 @@ since: 0.1.0
 
 ## When not to use
 
-- For a list where every row is the same kind, rows on the page are calmer.
+- For a list where every row is the same kind, plain rows on the page are easier to read.
 - For a message, use a [`Banner`](banner.md).
 
 ## Example

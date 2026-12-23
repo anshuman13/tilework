@@ -1,6 +1,6 @@
 ---
 title: Divider
-group: Marks and content
+group: Theme and layout
 summary: A thin line between two things.
 names: [Divider, Hairline, VerticalDivider]
 related: [section, card]

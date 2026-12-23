@@ -1,6 +1,6 @@
 ---
 title: Popover
-group: Over the page
+group: Dialogs and menus
 summary: A small card with a few lines, at the element it opens from.
 names: [Popover]
 related: [tooltip, menu, sheet]

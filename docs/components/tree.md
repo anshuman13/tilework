@@ -1,6 +1,6 @@
 ---
 title: Tree
-group: Navigation
+group: Lists
 summary: Entries inside each other, such as folders and files.
 names: [Tree, TreeNode]
 related: [breadcrumbs, accordion, list-row]

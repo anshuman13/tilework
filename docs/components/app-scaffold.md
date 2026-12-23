@@ -1,6 +1,6 @@
 ---
 title: App scaffold
-group: Layout
+group: Theme and layout
 summary: The frame of a screen: the page, the bar at the bottom and the place for toasts.
 names: [AppScaffold]
 related: [page-header, nav-bar, toast]

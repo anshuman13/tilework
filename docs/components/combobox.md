@@ -1,6 +1,6 @@
 ---
 title: Combobox
-group: Fields
+group: Choices
 summary: One or several picks out of a long list, with a search field.
 names: [Combobox, MultiCombobox]
 related: [select, checkbox, search-field]

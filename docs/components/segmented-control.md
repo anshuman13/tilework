@@ -1,6 +1,6 @@
 ---
 title: Segmented control
-group: Controls
+group: Choices
 summary: Two to four short choices side by side.
 names: [SegmentedControl]
 related: [tabs, radio-group, chip]

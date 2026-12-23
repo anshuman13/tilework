@@ -1,6 +1,6 @@
 ---
 title: Empty state
-group: Marks and content
+group: Messages and loading
 summary: What a list or page shows when it has nothing.
 names: [EmptyState]
 related: [error-state, skeleton]

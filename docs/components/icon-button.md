@@ -1,6 +1,6 @@
 ---
 title: Icon button
-group: Controls
+group: Buttons and links
 summary: An action shown as an icon alone.
 names: [IconBtn]
 related: [button, icon, menu]

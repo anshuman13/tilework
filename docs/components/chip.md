@@ -1,6 +1,6 @@
 ---
 title: Chip
-group: Controls
+group: Choices
 summary: A small choice or fact in a row of its kind.
 names: [Chip, ChipRow, ChipTone, dashedBorder]
 related: [tag, segmented-control, combobox]

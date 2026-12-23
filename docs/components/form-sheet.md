@@ -1,6 +1,6 @@
 ---
 title: Form sheet
-group: Over the page
+group: Dialogs and menus
 summary: A form over the full height, with one button at the bottom.
 names: [FormSheet]
 related: [sheet, text-field, text-dialog]

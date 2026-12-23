@@ -1,6 +1,6 @@
 ---
 title: List row
-group: Layout
+group: Lists
 summary: One entry of a list.
 names: [ListRow, SettingsRow, RowLabel, Chevron, ROW_TITLE_LINES, swipeActions, rowFill]
 related: [card, swipe-row, section, switch]

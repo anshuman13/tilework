@@ -1,6 +1,6 @@
 ---
 title: Select
-group: Fields
+group: Choices
 summary: One pick out of a list that opens as a menu.
 names: [Select]
 related: [combobox, radio-group, segmented-control]

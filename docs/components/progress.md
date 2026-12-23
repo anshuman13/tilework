@@ -1,6 +1,6 @@
 ---
 title: Progress
-group: Marks and content
+group: Messages and loading
 summary: How far a task is, when the end is known.
 names: [Progress, ProgressTone, PercentRing]
 related: [spinner, meter, status-dot]

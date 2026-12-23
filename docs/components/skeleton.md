@@ -1,6 +1,6 @@
 ---
 title: Skeleton
-group: Marks and content
+group: Messages and loading
 summary: Grey shapes in the place of what loads.
 names: [Skeleton, SkeletonRows]
 related: [spinner, empty-state]

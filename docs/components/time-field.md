@@ -1,6 +1,6 @@
 ---
 title: Time field
-group: Fields
+group: Choices
 summary: A time of day, picked on a 24-hour clock.
 names: [TimeField, TimeDialog]
 related: [date-field]

@@ -1,6 +1,6 @@
 ---
 title: Tag
-group: Marks and content
+group: Badges and labels
 summary: A word on a coloured fill that says what something is.
 names: [Tag, Status, color, container, onContainer]
 related: [badge, chip, banner]

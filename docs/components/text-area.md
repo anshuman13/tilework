@@ -1,6 +1,6 @@
 ---
 title: Text area
-group: Fields
+group: Text fields
 summary: A box to type several lines of text in.
 names: [TextField]
 related: [text-field, form-sheet]

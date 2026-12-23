@@ -1,6 +1,6 @@
 ---
 title: Toast
-group: Over the page
+group: Messages and loading
 summary: A short message at the bottom that goes away by itself.
 names: [Toast, SnackHost, ToastCard, SnackState, SnackResult, SnackFloor, aboveSnacks, rememberShowSnack, SNACK_MS]
 related: [banner, confirm-dialog, app-scaffold]

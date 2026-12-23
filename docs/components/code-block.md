@@ -1,6 +1,6 @@
 ---
 title: Code block
-group: Marks and content
+group: Text and media
 summary: Code in a box, with its language and a copy button.
 names: [CodeBlock, Mono, CopyText, rememberCopyText, rememberPasteText, LocalNotice, well]
 related: [markdown]

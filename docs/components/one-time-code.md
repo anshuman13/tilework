@@ -1,6 +1,6 @@
 ---
 title: One-time code
-group: Fields
+group: Text fields
 summary: A short code from a message, one box for each digit.
 names: [CodeField]
 related: [text-field, number-field]

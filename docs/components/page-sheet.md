@@ -1,6 +1,6 @@
 ---
 title: Page sheet
-group: Over the page
+group: Dialogs and menus
 summary: The page of one thing, over the list it came from.
 names: [PageSheet]
 related: [sheet, form-sheet, list-row]

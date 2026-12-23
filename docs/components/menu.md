@@ -1,6 +1,6 @@
 ---
 title: Menu
-group: Over the page
+group: Dialogs and menus
 summary: A short list of actions or choices at the element it opens from.
 names: [Menu, MenuItem, MenuLabel, MenuSeparator, MenuEntries, MenuEntry, MoreButton]
 related: [sheet, select, popover]

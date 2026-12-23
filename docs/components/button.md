@@ -1,6 +1,6 @@
 ---
 title: Button
-group: Controls
+group: Buttons and links
 summary: An action with its name on it.
 names: [Button, ButtonRow, ButtonVariant, ButtonSize]
 related: [icon-button, fab, link, dialog]

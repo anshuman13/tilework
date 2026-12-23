@@ -1,6 +1,6 @@
 ---
 title: Steps
-group: Marks and content
+group: Messages and loading
 summary: The steps of a task, numbered, with the one people are at.
 names: [Steps, Step, StepState]
 related: [timeline, progress, accordion]
