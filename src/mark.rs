@@ -461,7 +461,8 @@ impl RenderOnce for Avatar {
                 .justify_center()
                 .size_full()
                 .rounded_full()
-                .bg(c.card_hover)
+                // Seen on a card, a row under the pointer and a popover.
+                .bg(c.surf_overlay.blend(c.border_card))
                 .text_size(tokens::TEXT_META)
                 .when(size < tokens::H_CONTROL, |d| d.text_size(size * 0.45))
                 .font_weight(FontWeight::MEDIUM)
