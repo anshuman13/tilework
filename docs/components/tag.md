@@ -46,7 +46,7 @@ impl Render for Trip {
 
 ## Variants
 
-![Train to Oslo is Booked in green, Hotel is Not paid in blue-grey](images/tag-pill-light.png)
+![Train to Oslo is Booked in green, Hotel is Not paid in amber](images/tag-pill-light.png)
 
 <!-- code: pill -->
 ```rust
@@ -62,7 +62,7 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 
 ## States
 
-![A grey tag, a green one, a blue-grey one and a faded one](images/tag-states-light.png)
+![A grey tag, a green one, an amber one and a faded one](images/tag-states-light.png)
 
 ## Do and don't
 

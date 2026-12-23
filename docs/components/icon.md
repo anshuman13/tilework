@@ -20,7 +20,7 @@ since: 0.1.0
 
 ## Example
 
-![A calendar in grey, a green tick, a blue-grey triangle and a red cross](images/icon-example-light.png)
+![A calendar in grey, a green tick, an amber triangle and a red cross](images/icon-example-light.png)
 
 The name is that of a codicon in `assets/codicons`. A wrong name draws nothing, so look at the result.
 

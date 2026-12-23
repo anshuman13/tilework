@@ -36,8 +36,8 @@ middle number and has a line that starts with "Breaking:".
 
 ### Changed
 
-- Breaking: new colours, a complementary pair of blue and gold over navy or cream. The main button, a switch and a chosen
-  row are in the accent, and go with your own. All pairs of text and background pass `contrast::check`.
+- Breaking: new colours, a violet and a gold over plain greys, near black in dark. The main button and a switch are in the
+  accent, and go with your own; a chosen row is grey until you set one. All pairs of text and background pass `contrast::check`.
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
 - Breaking: `Strings` has `copy`, `find_command` and `no_command`. Fill the rest with `..Strings::default()`.
 - jiff 1, the version gpui-kit has.
@@ -45,7 +45,7 @@ middle number and has a line that starts with "Breaking:".
 - Fields have a stronger outline, and the search field shows when it has the keys.
 - Tab reaches each part of a `kit::segmented` control.
 - `kit::section` starts where its card does, and its label is as dark as a title.
-- In light the page is white, and only the sidebar, the bars and panels are cream.
+- In light the page is white, and only the sidebar, the bars and panels are grey.
 - The parts of a `kit::column` stand 32px apart.
 - The gallery shows the advice of each page, the code of each sample and a list of what is on the page.
 

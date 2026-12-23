@@ -19,7 +19,7 @@ since: 0.1.0
 
 ## Example
 
-![A blue-grey banner that says This trip has no hotel, with the button Find one and a cross](images/banner-example-light.png)
+![An amber banner that says This trip has no hotel, with the button Find one and a cross](images/banner-example-light.png)
 
 <!-- code: example -->
 ```rust
@@ -32,7 +32,7 @@ Banner::new("no-hotel", Tone::Warn, "This trip has no hotel")
 
 ## Variants
 
-![Four banners: blue for news, green for done, blue-grey for a risk and red for a failure](images/banner-tones-light.png)
+![Four banners: blue for news, green for done, amber for a risk and red for a failure](images/banner-tones-light.png)
 
 The tone gives the colour and the icon. Leave `on_close` out while the user has to know about it.
 

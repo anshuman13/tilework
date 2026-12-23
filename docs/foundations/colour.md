@@ -8,7 +8,7 @@ since: 0.2.0
 
 ## How it is used
 
-Most of a page is neutral. The accent, a blue, marks what can be pressed and where the user is. Green, amber and red say how
+Most of a page is neutral. The accent, a violet, marks what can be pressed and where the user is. Green, amber and red say how
 something is. The other colours tell kinds apart and mean nothing by themselves.
 
 ![A card with the title Bergen in dark, 3 nights in May in grey, and Pay before Friday in amber](images/colour-example-light.png)
@@ -33,8 +33,8 @@ your own.
 
 ## Where the colours come from
 
-All of them come from one complementary palette: a blue, a gold on the other side of the colour wheel, navy for dark and
-cream for light. `tokens/colours.json` holds them with the step of the palette each was taken from. To change one, take another
+All of them come from one palette tool: a violet, a gold beside it, and plain greys for everything else, near black in dark and
+white in light. `tokens/colours.json` holds them with the step of the palette each was taken from. To change one, take another
 step there and do not mix one by eye.
 
 ## Surfaces

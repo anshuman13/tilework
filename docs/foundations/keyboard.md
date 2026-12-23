@@ -8,7 +8,7 @@ since: 0.2.0
 
 ## Where the keyboard is
 
-![Three buttons. The second has a blue line around it](images/keyboard-focus-light.png)
+![Three buttons. The second has a violet line around it](images/keyboard-focus-light.png)
 
 <!-- code: focus -->
 ```rust

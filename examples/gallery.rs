@@ -32,7 +32,7 @@ const WIDE: Pixels = px(1160.);
 // The room of the window buttons, which stand over the list on a Mac.
 const BAR_H: Pixels = px(36.);
 const MODES: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
-const ACCENTS: [&str; 3] = ["Blue", "Gold", "Violet"];
+const ACCENTS: [&str; 3] = ["Violet", "Gold", "Teal"];
 
 actions!(gallery, [Quit]);
 
@@ -41,7 +41,7 @@ fn palettes(accent: usize) -> Palettes {
     let with = |c: Colors| {
         let accent = match accent {
             1 => c.accent_2,
-            2 => c.hue_violet,
+            2 => c.hue_teal,
             _ => return c,
         };
         Colors { accent, ..c }
