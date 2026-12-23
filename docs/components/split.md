@@ -1,7 +1,7 @@
 ---
 title: Split
 group: Layout
-summary: Shows two panes with a line between them that the user can drag.
+summary: Shows two panes with a line between them that the user can move.
 names: [split, Split]
 related: [sidebar, sheet, page]
 since: 0.2.0
@@ -74,7 +74,9 @@ let panes = split("log", pane("What happened"), pane("The trip"))
 
 ## Accessibility
 
-The line needs a pointer, so make everything reachable at the starting size.
+- Tab stops at the line between the two panes, and the arrow keys along its way move it.
+- Home makes the pane as small as `within` allows, and End as large.
+- A screen reader is told the size.
 
 ## API
 
@@ -84,13 +86,13 @@ The line needs a pointer, so make everything reachable at the starting size.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `split(id, pane, rest)` | `pane` beside `rest`, with a line between them that the user drags. The pane keeps its size when the window grows, and the rest takes the room. |
-| `Split` | Two panes with a line between them that the user drags. Made with `split`. |
+| `split(id, pane, rest)` | `pane` beside `rest`, with a line between them that the user drags. Tab reaches the line, and the arrow keys along its way move it. Home makes the pane as small as it goes, and End as large. The pane keeps its size when the window grows, and the rest takes the room. |
+| `Split` | Two panes with a line between them that the user moves. Made with `split`. |
 | `.size(size)` | How big the pane is at first: 240px without it. |
 | `.within(least, most)` | The smallest and largest the user can make the pane. |
 | `.at_end()` | The pane is at the right, or at the foot with `down`: for details of what the rest shows. |
 | `.down()` | One pane is above the other. |
-| `.on_resize(done)` | Runs after a drag with the new size of the pane, to keep it for the next start. |
+| `.on_resize(done)` | Runs after a drag or a key with the new size of the pane, to keep it for the next start. |
 <!-- end -->
 
 </details>

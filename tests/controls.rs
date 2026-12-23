@@ -15,8 +15,8 @@ use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, IconButton, Modal, Moment, Pagination,
-    Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, kit, select_state, stat, status_bar,
-    status_item, tokens, toolbar,
+    Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, keys, kit, select_state, split, stat,
+    status_bar, status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -1158,6 +1158,107 @@ fn an_error_is_read_out(cx: &mut TestAppContext) {
     let (_, cx) = shown(|_, _| kit::failed("Not saved", None, &dark()).into_any_element(), cx);
     cx.simulate_accessibility_activation();
     assert!(named(cx).contains(&("Status".into(), "Not saved".into())));
+}
+
+// A split of 600 by 400 whose pane starts at 200 and stays within 150 and 250.
+fn panes(page: &Entity<Page>, last: bool, down: bool) -> AnyElement {
+    let page = page.clone();
+    let panes = split("panes", "The pane", "The rest")
+        .size(px(200.))
+        .within(px(150.), px(250.))
+        .on_resize(move |size, _, cx| say(&page, f32::from(*size).to_string(), cx));
+    let panes = if last { panes.at_end() } else { panes };
+    let panes = if down { panes.down() } else { panes };
+    div().w(px(600.)).h(px(400.)).child(panes).into_any_element()
+}
+
+// The line of a split, as a screen reader finds it: its name and the size of the pane.
+fn line(cx: &mut VisualTestContext) -> (String, f64) {
+    let nodes = nodes(cx);
+    let line = nodes.iter().find(|n| n["aria"]["role"] == "Splitter").unwrap();
+    let name = line["aria"]["label"].as_str().unwrap().to_owned();
+    (name, line["aria"]["numeric_value"].as_f64().unwrap())
+}
+
+fn moves_a_split(draw: Draw, more: &'static str, less: &'static str, other: &'static str, cx: &mut TestAppContext) {
+    let (page, cx) = shown(draw, cx);
+    cx.simulate_accessibility_activation();
+    assert_eq!(line(cx), ("Resize the pane".into(), 200.));
+    // Without the focus the arrows are not for the line.
+    press(more, cx);
+    press("tab", cx);
+    for key in [more, more, less, other] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["216", "232", "216"]);
+    assert_eq!(line(cx).1, 216.);
+    // Both limits hold, and a press there says nothing.
+    for key in [more, more, more, more, "end", "home", less, "home", "end"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx)[3..], ["232", "248", "250", "150", "250"]);
+    for _ in 0..8 {
+        press(less, cx);
+    }
+    assert_eq!(said(&page, cx).last().unwrap(), "150");
+    assert_eq!(line(cx).1, 150.);
+}
+
+#[gpui_kit::test]
+fn the_arrows_move_the_line_of_a_split(cx: &mut TestAppContext) {
+    moves_a_split(|_, page| panes(page, false, false), "right", "left", "down", cx);
+}
+
+#[gpui_kit::test]
+fn the_arrows_move_the_line_of_a_split_with_its_pane_at_the_end(cx: &mut TestAppContext) {
+    moves_a_split(|_, page| panes(page, true, false), "left", "right", "up", cx);
+}
+
+#[gpui_kit::test]
+fn the_arrows_move_the_line_of_a_split_that_goes_down(cx: &mut TestAppContext) {
+    moves_a_split(|_, page| panes(page, false, true), "down", "up", "right", cx);
+}
+
+#[gpui_kit::test]
+fn the_arrows_move_the_line_over_a_pane_at_the_foot(cx: &mut TestAppContext) {
+    moves_a_split(|_, page| panes(page, true, true), "up", "down", "left", cx);
+}
+
+#[gpui_kit::test]
+fn a_split_takes_its_arrows_in_a_page_with_rows(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            keys::over(div().id("rows"), "Rows", None)
+                .child(panes(page, false, true))
+                .into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "down", "up"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["216", "200"]);
+}
+
+#[gpui_kit::test]
+fn tab_reaches_the_line_of_a_split_between_its_panes(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let button = |name: &'static str| {
+                let page = page.clone();
+                Button::new(name, name).on_click(move |_, _, cx| say(&page, name, cx))
+            };
+            let sized = page.clone();
+            let panes = split("panes", button("list"), button("trip"))
+                .on_resize(move |size, _, cx| say(&sized, f32::from(*size).to_string(), cx));
+            div().w(px(600.)).h(px(400.)).child(panes).into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "enter", "tab", "right", "tab", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["list", "256", "trip"]);
 }
 
 struct Photos {

@@ -3,8 +3,11 @@ use std::cell::Cell;
 use std::fmt;
 use std::rc::Rc;
 
+use gpui_kit::accesskit::Orientation;
 use gpui_kit::component::TitleBar;
-use gpui_kit::component::resizable::{h_resizable, resizable_panel, v_resizable};
+use gpui_kit::component::resizable::{
+    ResizableState, h_resizable, resizable_panel, resize_handle_appearance, v_resizable,
+};
 use gpui_kit::component::text::{TextView, TextViewStyle};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -13,6 +16,7 @@ use crate::button::IconButton;
 use crate::choice::{Choice, step};
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::keys;
 use crate::kit::{icon, tab_stop};
 use crate::said::said;
 use crate::theme::Theme;
@@ -174,7 +178,7 @@ impl RenderOnce for StatusItem {
     }
 }
 
-/// Two panes with a line between them that the user drags. Made with [`split`].
+/// Two panes with a line between them that the user moves. Made with [`split`].
 #[derive(IntoElement)]
 #[must_use]
 pub struct Split {
@@ -198,8 +202,9 @@ impl fmt::Debug for Split {
     }
 }
 
-/// `pane` beside `rest`, with a line between them that the user drags. The pane keeps its size when the window grows, and
-/// the rest takes the room.
+/// `pane` beside `rest`, with a line between them that the user drags. Tab reaches the line, and the arrow keys along its
+/// way move it. Home makes the pane as small as it goes, and End as large. The pane keeps its size when the window grows,
+/// and the rest takes the room.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -248,35 +253,124 @@ impl Split {
         self
     }
 
-    /// Runs after a drag with the new size of the pane, to keep it for the next start.
+    /// Runs after a drag or a key with the new size of the pane, to keep it for the next start.
     pub fn on_resize(mut self, done: impl Fn(&Pixels, &mut Window, &mut App) + 'static) -> Self {
         self.done = Some(Rc::new(done));
         self
     }
 }
 
+// How far an arrow key moves the line.
+const LINE_STEP: Pixels = tokens::SPACE_16;
+
 impl RenderOnce for Split {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        let group = if self.down {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let Self {
+            least,
+            most,
+            last,
+            down,
+            done,
+            ..
+        } = self;
+        let focus = window.use_keyed_state((self.id.clone(), "line"), cx, |_, cx| {
+            cx.focus_handle().tab_index(0).tab_stop(true)
+        });
+        let focus = focus.read(cx).clone();
+        let state = window.use_keyed_state((self.id.clone(), "panes"), cx, |_, _| ResizableState::default());
+        let at = usize::from(last);
+        let first = self.size;
+        // Before the first frame the panes have no size yet.
+        let size = move |state: &Entity<ResizableState>, cx: &App| {
+            let state = state.read(cx);
+            let laid = state.container_size() > px(0.);
+            let size = state.sizes().get(at).copied().filter(|_| laid);
+            size.unwrap_or(first).max(least).min(most)
+        };
+        let now = size(&state, cx);
+        let (moved, resized) = (state.clone(), done.clone());
+        // Before what stands after the line, so Tab comes to it between the two panes.
+        let line = div()
+            .id("line")
+            .role(Role::Splitter)
+            .aria_label(hooks().strings.resize)
+            .aria_orientation(if down {
+                Orientation::Horizontal
+            } else {
+                Orientation::Vertical
+            })
+            .aria_numeric_value(f64::from(now))
+            .aria_min_numeric_value(f64::from(least))
+            .aria_max_numeric_value(f64::from(most))
+            .aria_numeric_value_step(f64::from(LINE_STEP))
+            .track_focus(&focus)
+            .key_context(keys::LINE)
+            .absolute()
+            .top_0()
+            .left_0()
+            .map(|d| {
+                if down {
+                    d.w_full().h(tokens::LINE)
+                } else {
+                    d.h_full().w(tokens::LINE)
+                }
+            })
+            .on_key_down(move |e, window, cx| {
+                if e.keystroke.modifiers.modified() {
+                    return;
+                }
+                let before = size(&moved, cx);
+                // Towards the end of the window, which makes a pane at that end smaller.
+                let step = if last { -LINE_STEP } else { LINE_STEP };
+                let to = match (e.keystroke.key.as_str(), down) {
+                    ("right", false) | ("down", true) => before + step,
+                    ("left", false) | ("up", true) => before - step,
+                    ("home", _) => least,
+                    ("end", _) => most,
+                    _ => return,
+                };
+                cx.stop_propagation();
+                moved.update(cx, |state, cx| {
+                    state.resize_panel(at, to.max(least).min(most), window, cx);
+                });
+                let after = size(&moved, cx);
+                if let Some(done) = resized.as_ref().filter(|_| after != before) {
+                    done(&after, window, cx);
+                }
+            });
+        let color = Theme::of(cx).c.focus;
+        let plain = resize_handle_appearance();
+        let group = if down {
             v_resizable(self.id)
         } else {
             h_resizable(self.id)
         };
-        let pane = resizable_panel()
-            .size(self.size)
-            .size_range(self.least..self.most)
-            .flex_none()
-            .child(self.pane);
-        let rest = resizable_panel().child(self.rest);
-        let last = self.last;
+        let group = group
+            .with_state(&state)
+            .with_handle_appearance(Rc::new(move |handle, window, cx| {
+                if !(focus.is_focused(window) && window.last_input_was_keyboard()) {
+                    return plain(handle, window, cx);
+                }
+                let ring = div().flex_none().bg(color);
+                Some(if down {
+                    ring.w_full().h(tokens::SPACE_2).into_any_element()
+                } else {
+                    ring.h_full().w(tokens::SPACE_2).into_any_element()
+                })
+            }));
+        let pane = resizable_panel().size(self.size).size_range(least..most).flex_none();
         let group = if last {
-            group.child(rest).child(pane)
+            group
+                .child(resizable_panel().child(self.rest))
+                .child(pane.child(line).child(self.pane))
         } else {
-            group.child(pane).child(rest)
+            group
+                .child(pane.child(self.pane))
+                .child(resizable_panel().child(line).child(self.rest))
         };
-        match self.done {
+        match done {
             Some(done) => group.on_resize(move |state, window, cx| {
-                let size = state.read(cx).sizes().get(usize::from(last)).copied();
+                let size = state.read(cx).sizes().get(at).copied();
                 if let Some(size) = size {
                     done(&size, window, cx);
                 }

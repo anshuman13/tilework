@@ -28,6 +28,8 @@ pub const CONTEXT: &str = "Rows";
 /// The key context of a focused control inside a page that binds Enter or Space to something of its own: the control gets
 /// them.
 pub const CONTROL: &str = "Control";
+// The line of a `split`, which takes the arrows also in a page with rows.
+pub(crate) const LINE: &str = "SplitLine";
 // The rows come after the page's controls in the order of Tab, and tell themselves from them by it.
 const ORDER: isize = 1;
 // Controls stepped over on the way from the page to its first row.
@@ -66,6 +68,8 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("up", PrevRow, Some(CONTEXT)),
         KeyBinding::new("enter", NoAction {}, Some(CONTROL)),
         KeyBinding::new("space", NoAction {}, Some(CONTROL)),
+        KeyBinding::new("down", NoAction {}, Some(LINE)),
+        KeyBinding::new("up", NoAction {}, Some(LINE)),
     ]);
 }
 

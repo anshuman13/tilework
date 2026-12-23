@@ -58,6 +58,8 @@ pub struct Strings {
     pub unsaved: &'static str,
     /// What a screen reader says of a step in a `Timeline` that has not started, after its title.
     pub ahead: &'static str,
+    /// What a screen reader calls the line of a `split`.
+    pub resize: &'static str,
     /// What a screen reader says of a field that must be filled in, after its label.
     pub required: &'static str,
 }
@@ -91,6 +93,7 @@ pub(crate) const ENGLISH: Strings = Strings {
     sorted_down: "sorted descending",
     unsaved: "not saved",
     ahead: "not started",
+    resize: "Resize the pane",
     required: "required",
 };
 
