@@ -46,10 +46,6 @@ TileworkTheme(
 
 ### Colours
 
-![The colours of the theme as squares with their names](images/theme-its-colours-light.png)
-
-Each one has a value for light and one for dark.
-
 `Themes` has six ready themes: Rose, Blue, Violet, Teal, Orange and Graphite. An app that picks none gets Rose. `Themes.of` makes your own from two accents, a dark one for light and a light one for dark.
 
 To change more than the accent, start from `DarkColors` and `LightColors`. `withAccent` sets your own accent colour with everything that belongs to it.

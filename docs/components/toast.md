@@ -41,12 +41,6 @@ Box(Modifier.fillMaxWidth()) {
 
 ## Variants
 
-### Over the page
-
-!["Note deleted" with the action Undo](images/toast-shows-for-five-seconds-light.png)
-
-Goes away after a few seconds.
-
 ### In the page
 
 ![Two cards that stay in the page, one with Undo](images/toast-with-and-without-an-action-light.png)
