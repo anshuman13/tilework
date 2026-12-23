@@ -66,6 +66,7 @@ middle number and has a line that starts with "Breaking:".
   point at.
 - A screen reader finds the text of a `Timeline`, and which step runs or has not started.
 - A screen reader says `kit::failed` and `kit::changed` when they appear.
+- A screen reader says a `Banner` and the error of a `Field` or `FilePicker` when they appear, and finds the help of a `Field`.
 - A screen reader says a `kit::note` when it appears, and Tab reaches its buttons.
 - A screen reader calls a number of `Pagination` "Page 2", from `Strings::page`.
 - A screen reader is told the counts of tabs and of the rows of a `Sidebar`, and which `DocTab` has changes that are not saved.

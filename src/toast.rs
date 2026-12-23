@@ -85,19 +85,18 @@ impl RenderOnce for Banner {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let color = self.tone.color(&c);
-        let role = if self.tone == Tone::Err {
-            Role::Alert
+        // A role alone is not read out when it comes.
+        let title = LiveRegion::new("title", self.title);
+        let title = if self.tone == Tone::Err {
+            title.assertive()
         } else {
-            Role::Status
+            title
         };
         let close = self.close.map(|close| {
             IconButton::new("close", hooks().strings.close, "close").on_click(move |event, w, cx| close(event, w, cx))
         });
         div()
             .id(self.id)
-            .role(role)
-            .aria_label(self.title.clone())
-            .when_some(self.text.clone(), |d, t| d.aria_description(t))
             .flex()
             .items_center()
             .gap(tokens::SPACE_8)
@@ -116,8 +115,8 @@ impl RenderOnce for Banner {
                     .flex_col()
                     .flex_1()
                     .min_w_0()
-                    .child(div().text_color(c.fg_strong).child(self.title))
-                    .children(self.text.map(|t| div().text_color(c.fg).child(t))),
+                    .child(title.text_color(c.fg_strong))
+                    .children(self.text.map(|t| LiveRegion::new("text", t).text_color(c.fg))),
             )
             .children(self.buttons)
             .children(close)

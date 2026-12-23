@@ -170,6 +170,6 @@ page, because people work in a window all day and want to see much at once.
 | Status bar | K | added | `status_bar` with `status_item`s |
 | Window border | K | left out, because gpui-kit's `open_window` draws it where the system does not | |
 | Dock | K | left out, because it is the workspace of an app | |
-| Live region | K | have | gpui-kit's `component::live_region`; `Toasts` and `Banner` are read out by their role |
+| Live region | K | have | gpui-kit's `component::live_region`; `Toasts`, `Banner` and the errors of fields use it |
 | History, inspector | K | left out, because they are tools without a look | |
 | Attachment, bubble, marker, message, message scroller, questionnaire, trace, speech | K S | left out, because this library holds no chat parts | |

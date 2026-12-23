@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use gpui_kit::base::A11yDisabledExt;
+use gpui_kit::component::live_region::LiveRegion;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -130,14 +131,12 @@ impl RenderOnce for FilePicker {
             (Some(error), _) => Some(
                 div()
                     .id("error")
-                    .role(Role::Alert)
-                    .aria_label(error.clone())
                     .flex()
                     .items_center()
                     .gap(tokens::SPACE_4)
                     .text_color(c.err)
                     .child(icon("error", tokens::ICON_SMALL, c.err))
-                    .child(div().min_w_0().child(error)),
+                    .child(div().min_w_0().child(LiveRegion::new("text", error))),
             ),
             (None, Some(help)) => Some(div().id("help").text_color(c.fg_muted).child(help)),
             _ => None,

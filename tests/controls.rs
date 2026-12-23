@@ -14,9 +14,9 @@ use gpui_kit::{
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, IconButton, Modal, Moment, Pagination,
-    Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, keys, kit, select_state, split, stat,
-    status_bar, status_item, tokens, toolbar,
+    Banner, Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, FilePicker, IconButton, Modal, Moment,
+    Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, keys, kit, select_state,
+    split, stat, status_bar, status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -1160,7 +1160,36 @@ fn an_error_is_read_out(cx: &mut TestAppContext) {
     assert!(named(cx).contains(&("Status".into(), "Not saved".into())));
 }
 
-// A split of 600 by 400 whose pane starts at 200 and stays within 150 and 250.
+#[gpui_kit::test]
+fn banners_and_the_errors_of_fields_are_read_out(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let wrong = |name: &'static str, error: &'static str| Field::new(name, div()).error(Some(error));
+            div()
+                .child(Banner::new("a", Tone::Err, "Not saved").text("The server is away"))
+                .child(Banner::new("b", Tone::Info, "New version"))
+                .child(wrong("Name", "Enter a name"))
+                .child(wrong("Email", "Enter an address"))
+                .child(FilePicker::new("ticket", "Choose a ticket").error(Some("Not a PDF")))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    // Only a `LiveRegion` is said when it comes, and it has this role.
+    let mut news: Vec<_> = named(cx).into_iter().filter(|(role, _)| role == "Status").collect();
+    news.sort();
+    let all = [
+        "Enter a name",
+        "Enter an address",
+        "New version",
+        "Not a PDF",
+        "Not saved",
+        "The server is away",
+    ];
+    assert_eq!(news, all.map(|text| ("Status".to_owned(), text.to_owned())));
+}
+
 fn panes(page: &Entity<Page>, last: bool, down: bool) -> AnyElement {
     let page = page.clone();
     let panes = split("panes", "The pane", "The rest")

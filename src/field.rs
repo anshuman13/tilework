@@ -6,6 +6,7 @@ use gpui_kit::base::{A11yDisabledExt, OtpInput, OtpState, TimeField, TimeFieldSt
 use gpui_kit::component::combobox::{Combobox, ComboboxState};
 use gpui_kit::component::date_picker::{DatePicker, DatePickerState};
 use gpui_kit::component::input::{Input, InputState, NumberInput, Textarea, TextareaState};
+use gpui_kit::component::live_region::LiveRegion;
 use gpui_kit::component::select::{SearchableVec, Select, SelectDelegate, SelectItem, SelectState};
 use gpui_kit::component::slider::{Slider, SliderState, SliderValue};
 use gpui_kit::component::{Disableable, Icon, IconName, Sizable};
@@ -14,6 +15,7 @@ use gpui_kit::*;
 
 use crate::hooks::hooks;
 use crate::kit::icon;
+use crate::said::said;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -416,7 +418,7 @@ impl RenderOnce for Field {
         let c = Theme::of(cx).c;
         let focus = self.find_focus.map(|find| find(cx));
         let focused = focus.as_ref().is_some_and(|f| f.contains_focused(window, cx));
-        let said = if self.required {
+        let name = if self.required {
             format!("{}, {}", self.label, hooks().strings.required).into()
         } else {
             self.label.clone()
@@ -429,7 +431,7 @@ impl RenderOnce for Field {
         };
         let line = if disabled { line.opacity(tokens::OFF) } else { line };
         let given = Given {
-            said,
+            said: name,
             placeholder: self.placeholder,
             before: self.before,
             after: self.after,
@@ -471,8 +473,6 @@ impl RenderOnce for Field {
             (Some(error), _) => Some(
                 div()
                     .id("error")
-                    .role(Role::Alert)
-                    .aria_label(error.clone())
                     .flex()
                     .items_start()
                     .gap(tokens::SPACE_4)
@@ -482,9 +482,9 @@ impl RenderOnce for Field {
                             .pt(tokens::SPACE_2)
                             .child(icon("error", tokens::ICON_SMALL, c.err)),
                     )
-                    .child(div().min_w_0().child(error)),
+                    .child(div().min_w_0().child(LiveRegion::new("text", error))),
             ),
-            (None, Some(help)) => Some(div().id("help").text_color(c.fg_muted).child(help)),
+            (None, Some(help)) => Some(div().id("help").text_color(c.fg_muted).child(said(help))),
             _ => None,
         };
         div()
