@@ -1,15 +1,30 @@
 package io.github.anshuman13.tilework.gallery
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.LayoutDirection
+import io.github.anshuman13.tilework.Chevron
 import io.github.anshuman13.tilework.PageHeader
+import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.TileworkTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -19,8 +34,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 private const val RTL = "ar-ldrtl-w360dp-h720dp-mdpi"
+
+// How far the shade of two points may lie apart, and the share of them that may.
+private const val INK = 64
+private const val CLOSE = 0.0005f
 
 /** What people meet who use the largest text, a language that reads from right to left, or TalkBack. */
 @RunWith(RobolectricTestRunner::class)
@@ -39,6 +59,66 @@ class ReachTest {
 
     private val SemanticsNodeInteraction.place: Rect get() = fetchSemanticsNode().boundsInRoot
     private val middle get() = rule.onRoot().place.center.x
+
+    /** The part of the screen in [area], as drawn. */
+    private fun drawn(area: Rect): Bitmap {
+        rule.waitForIdle()
+        val window = rule.activity.window.decorView
+        val whole = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { window.draw(Canvas(whole)) }
+        return Bitmap.createBitmap(
+            whole,
+            area.left.toInt(),
+            area.top.toInt(),
+            area.width.toInt(),
+            area.height.toInt()
+        )
+    }
+
+    /** Draws the same twice, once for each reading direction. */
+    private fun bothWays(content: @Composable () -> Unit) = show {
+        Column {
+            for (way in LayoutDirection.entries) {
+                CompositionLocalProvider(LocalLayoutDirection provides way) {
+                    Box(Modifier.testTag(way.name)) { content() }
+                }
+            }
+        }
+    }
+
+    private fun drawn(way: LayoutDirection) = drawn(rule.onNodeWithTag(way.name).place)
+
+    private fun Bitmap.mirrored() =
+        Bitmap.createBitmap(this, 0, 0, width, height, Matrix().apply { setScale(-1f, 1f) }, false)
+
+    private fun Bitmap.differs(other: Bitmap): Float {
+        assertEquals(width to height, other.width to other.height)
+        val apart = (0 until height).sumOf { y ->
+            (0 until width).count { x -> abs(Color.red(getPixel(x, y)) - Color.red(other.getPixel(x, y))) > INK }
+        }
+        return apart / (width * height).toFloat()
+    }
+
+    private fun assertMirrored() {
+        val (left, right) = drawn(LayoutDirection.Ltr) to drawn(LayoutDirection.Rtl)
+        assertEquals(0f, left.mirrored().differs(right), CLOSE)
+        assertTrue("The picture is the same from both sides", left.differs(right) > CLOSE)
+    }
+
+    @Test fun theArrowOfARowPointsOn() {
+        bothWays { Chevron() }
+        assertMirrored()
+    }
+
+    @Test fun theArrowOfAHeaderPointsBack() {
+        bothWays { PageHeader("", onBack = {}) }
+        assertMirrored()
+    }
+
+    @Test fun theArrowOfAFoldedGroupPointsToIt() {
+        bothWays { SectionHeader("", open = false, onToggle = {}) }
+        assertMirrored()
+    }
 
     @Test
     @Config(qualifiers = RTL)

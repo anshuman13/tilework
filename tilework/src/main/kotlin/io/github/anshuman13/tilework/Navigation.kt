@@ -35,9 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
@@ -46,7 +44,6 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 
 private const val DISABLED_ALPHA = 0.5f
 private const val OPEN_ROTATION = 90f
@@ -75,18 +72,15 @@ public fun NavBar(items: List<RailItem>, modifier: Modifier = Modifier) {
     }
 }
 
-// Points to the content when closed, so it turns around in a right to left language.
+// Points to the content when closed.
 @Composable
-private fun FoldArrow(open: Boolean) {
-    val flip = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-    TileworkIcon(
-        "chevron-right",
-        null,
-        Tokens.icon,
-        Modifier.scale(flip, 1f).rotate(if (open) OPEN_ROTATION else 0f),
-        palette.fgMuted
-    )
-}
+internal fun FoldArrow(open: Boolean, color: Color = palette.fgMuted) = TileworkIcon(
+    "chevron-right",
+    null,
+    Tokens.icon,
+    Modifier.turned().rotate(if (open) OPEN_ROTATION else 0f),
+    color
+)
 
 private fun Modifier.folds(open: Boolean, onToggle: () -> Unit) = semantics {
     if (open) {
@@ -238,7 +232,6 @@ private fun TreeLine(node: TreeNode, depth: Int, open: Boolean, chosen: Boolean,
 @Composable
 public fun Breadcrumbs(items: List<TabItem>, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
     val scroll = rememberScrollState(Int.MAX_VALUE)
-    val flip = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     Row(
         modifier.fillMaxWidth().edgeFade(scroll).horizontalScroll(scroll)
             .padding(horizontal = Tokens.listPad - Tokens.sp2),
@@ -255,7 +248,7 @@ public fun Breadcrumbs(items: List<TabItem>, onOpen: (String) -> Unit, modifier:
                 color = if (last) palette.fg else palette.fgMuted,
                 maxLines = 1
             )
-            if (!last) TileworkIcon("chevron-right", null, Tokens.iconSm, Modifier.scale(flip, 1f), palette.fgMuted)
+            if (!last) TileworkIcon("chevron-right", null, Tokens.iconSm, Modifier.turned(), palette.fgMuted)
         }
     }
 }

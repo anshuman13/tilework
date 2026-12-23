@@ -45,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -75,7 +74,6 @@ import kotlin.math.roundToInt
 
 // How much taller a line of code is than its text.
 private const val CODE_LEADING = 6
-private const val OPEN_ROTATION = 90f
 private const val TITLE_LINES = 2
 private const val PAGE_THIRD = 3
 
@@ -121,7 +119,7 @@ public fun PageHeader(
     ) {
         Row(Modifier.height(first), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
-                IconBtn("arrow-left", LocalStrings.current.back, onBack)
+                IconBtn("arrow-left", LocalStrings.current.back, onBack, Modifier.turned())
             } else if (onMenu != null) IconBtn("menu", LocalStrings.current.menu, onMenu)
         }
         TitleLines(
@@ -219,9 +217,7 @@ internal val LocalSheetPadded = staticCompositionLocalOf { false }
 
 @Composable
 private fun HeaderLead(open: Boolean?, icon: String?, color: Color) {
-    if (open != null) {
-        TileworkIcon("chevron-right", null, Tokens.icon, Modifier.rotate(if (open) OPEN_ROTATION else 0f), tint = color)
-    }
+    if (open != null) FoldArrow(open, color)
     if (icon != null) TileworkIcon(icon, null, Tokens.icon, tint = palette.fgMuted)
 }
 

@@ -193,7 +193,7 @@ private fun SheetBody(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
                 ) {
-                    if (onBack != null) IconBtn("arrow-left", LocalStrings.current.back, onBack, tint = c.fg)
+                    if (onBack != null) IconBtn("arrow-left", LocalStrings.current.back, onBack, Modifier.turned(), tint = c.fg)
                     Row(
                         Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,

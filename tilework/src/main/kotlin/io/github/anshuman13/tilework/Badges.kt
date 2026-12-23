@@ -107,7 +107,7 @@ public fun Chevron(modifier: Modifier = Modifier, count: String? = null) {
         Modifier.padding(end = (Tokens.touch - Tokens.iconSm) / 2)
     }
     Box(modifier.then(rowEndShift()).then(place), contentAlignment = Alignment.Center) {
-        TileworkIcon("chevron-right", null, Tokens.iconSm, tint = palette.fgMuted)
+        TileworkIcon("chevron-right", null, Tokens.iconSm, Modifier.turned(), tint = palette.fgMuted)
     }
 }
 
