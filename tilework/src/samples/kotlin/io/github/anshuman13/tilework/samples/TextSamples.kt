@@ -23,10 +23,10 @@ import io.github.anshuman13.tilework.SlotText
 import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TextRole
 import io.github.anshuman13.tilework.TileworkTheme
-import io.github.anshuman13.tilework.av
 import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.colors.LightColors
 import io.github.anshuman13.tilework.colors.withAccent
+import io.github.anshuman13.tilework.palette
 
 @Composable
 internal fun TileworkThemeSample() {
@@ -74,7 +74,7 @@ private fun TextSpansPreview() = Framed { TextSpansSample() }
 
 @Composable
 internal fun SlotTextSample() {
-    ContentColor(av.fgMuted) { SlotText("Takes the colour around it") }
+    ContentColor(palette.fgMuted) { SlotText("Takes the colour around it") }
 }
 
 @PreviewLightDark

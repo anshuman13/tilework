@@ -72,12 +72,12 @@ public final class io/github/anshuman13/tilework/ButtonVariant : java/lang/Enum 
 }
 
 public final class io/github/anshuman13/tilework/ButtonsKt {
-	public static final fun AvIcon-i2-NWbI (Ljava/lang/String;Ljava/lang/String;FLandroidx/compose/ui/Modifier;JLandroidx/compose/runtime/Composer;II)V
 	public static final fun Button (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lio/github/anshuman13/tilework/ButtonVariant;Lio/github/anshuman13/tilework/ButtonSize;Ljava/lang/String;ZZLandroidx/compose/runtime/Composer;II)V
 	public static final fun Chip (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZZLio/github/anshuman13/tilework/ChipTone;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)V
 	public static final fun ChipRow (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun Fab (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public static final fun IconBtn-ypxZvEw (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZLandroidx/compose/ui/graphics/Color;FLandroidx/compose/runtime/Composer;II)V
+	public static final fun TileworkIcon-i2-NWbI (Ljava/lang/String;Ljava/lang/String;FLandroidx/compose/ui/Modifier;JLandroidx/compose/runtime/Composer;II)V
 	public static final fun dashedBorder-aa2Vgzc (Landroidx/compose/ui/Modifier;FJF)Landroidx/compose/ui/Modifier;
 }
 
@@ -228,13 +228,13 @@ public final class io/github/anshuman13/tilework/ComponentsKt {
 	public static final fun lazyGroup (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;ZLkotlin/jvm/functions/Function3;)V
 	public static synthetic fun lazyGroup$default (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;ZLkotlin/jvm/functions/Function3;ILjava/lang/Object;)V
 	public static final fun rowFill (Landroidx/compose/runtime/Composer;I)J
-	public static final fun well (Landroidx/compose/ui/Modifier;Lio/github/anshuman13/tilework/colors/AvColors;)Landroidx/compose/ui/Modifier;
+	public static final fun well (Landroidx/compose/ui/Modifier;Lio/github/anshuman13/tilework/colors/TileworkColors;)Landroidx/compose/ui/Modifier;
 }
 
 public final class io/github/anshuman13/tilework/Contrast {
 	public static final field $stable I
 	public static final field INSTANCE Lio/github/anshuman13/tilework/Contrast;
-	public final fun check (Lio/github/anshuman13/tilework/colors/AvColors;)Ljava/util/List;
+	public final fun check (Lio/github/anshuman13/tilework/colors/TileworkColors;)Ljava/util/List;
 }
 
 public final class io/github/anshuman13/tilework/CopyText {
@@ -819,8 +819,8 @@ public final class io/github/anshuman13/tilework/TextTone : java/lang/Enum {
 }
 
 public final class io/github/anshuman13/tilework/ThemeKt {
-	public static final fun TileworkTheme (Lio/github/anshuman13/tilework/colors/AvColors;Lio/github/anshuman13/tilework/colors/AvColors;Lio/github/anshuman13/tilework/ThemeMode;Lio/github/anshuman13/tilework/Strings;Lio/github/anshuman13/tilework/TextOptions;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
-	public static final fun getAv (Landroidx/compose/runtime/Composer;I)Lio/github/anshuman13/tilework/colors/AvColors;
+	public static final fun TileworkTheme (Lio/github/anshuman13/tilework/colors/TileworkColors;Lio/github/anshuman13/tilework/colors/TileworkColors;Lio/github/anshuman13/tilework/ThemeMode;Lio/github/anshuman13/tilework/Strings;Lio/github/anshuman13/tilework/TextOptions;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun getPalette (Landroidx/compose/runtime/Composer;I)Lio/github/anshuman13/tilework/colors/TileworkColors;
 	public static final fun getSerifHeading ()Landroidx/compose/ui/text/TextStyle;
 	public static final fun getSerifTitle ()Landroidx/compose/ui/text/TextStyle;
 	public static final fun readingDensity (Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/unit/Density;
@@ -996,10 +996,15 @@ public final class io/github/anshuman13/tilework/Type {
 }
 
 public final class io/github/anshuman13/tilework/colors/AccentKt {
-	public static final fun withAccent-WkMS-hQ (Lio/github/anshuman13/tilework/colors/AvColors;JJ)Lio/github/anshuman13/tilework/colors/AvColors;
+	public static final fun withAccent-WkMS-hQ (Lio/github/anshuman13/tilework/colors/TileworkColors;JJ)Lio/github/anshuman13/tilework/colors/TileworkColors;
 }
 
-public final class io/github/anshuman13/tilework/colors/AvColors {
+public final class io/github/anshuman13/tilework/colors/ColorsKt {
+	public static final fun getDarkColors ()Lio/github/anshuman13/tilework/colors/TileworkColors;
+	public static final fun getLightColors ()Lio/github/anshuman13/tilework/colors/TileworkColors;
+}
+
+public final class io/github/anshuman13/tilework/colors/TileworkColors {
 	public static final field $stable I
 	public synthetic fun <init> (JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-0d7_KjU ()J
@@ -1090,8 +1095,8 @@ public final class io/github/anshuman13/tilework/colors/AvColors {
 	public final fun component87-0d7_KjU ()J
 	public final fun component88-0d7_KjU ()J
 	public final fun component9-0d7_KjU ()J
-	public final fun copy-b6m_y3s (JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ)Lio/github/anshuman13/tilework/colors/AvColors;
-	public static synthetic fun copy-b6m_y3s$default (Lio/github/anshuman13/tilework/colors/AvColors;JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJIIILjava/lang/Object;)Lio/github/anshuman13/tilework/colors/AvColors;
+	public final fun copy-b6m_y3s (JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ)Lio/github/anshuman13/tilework/colors/TileworkColors;
+	public static synthetic fun copy-b6m_y3s$default (Lio/github/anshuman13/tilework/colors/TileworkColors;JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJIIILjava/lang/Object;)Lio/github/anshuman13/tilework/colors/TileworkColors;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAccent-0d7_KjU ()J
 	public final fun getAccentSoft-0d7_KjU ()J
@@ -1197,10 +1202,5 @@ public final class io/github/anshuman13/tilework/colors/AvColors {
 	public final fun getWarnContainer-0d7_KjU ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/github/anshuman13/tilework/colors/ColorsKt {
-	public static final fun getDarkColors ()Lio/github/anshuman13/tilework/colors/AvColors;
-	public static final fun getLightColors ()Lio/github/anshuman13/tilework/colors/AvColors;
 }
 

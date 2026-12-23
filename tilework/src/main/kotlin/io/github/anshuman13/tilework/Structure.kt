@@ -63,7 +63,7 @@ public fun AppScaffold(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ): Unit =
-    Scaffold(modifier, containerColor = av.bg, contentColor = av.fg, snackbarHost = {
+    Scaffold(modifier, containerColor = palette.bg, contentColor = palette.fg, snackbarHost = {
         Toast(toast, floor = floor)
     }, bottomBar = bottomBar, content = content)
 
@@ -75,7 +75,7 @@ public class RailItem(
     public val selected: Boolean,
     /** Runs when the item is tapped. */
     public val onClick: () -> Unit,
-    /** Draws the icon, usually an [AvIcon]. */
+    /** Draws the icon, usually an [TileworkIcon]. */
     public val icon: @Composable () -> Unit
 )
 
@@ -88,13 +88,13 @@ public class RailItem(
 public fun NavRail(
     items: List<RailItem>,
     modifier: Modifier = Modifier
-): Unit = NavigationRail(modifier, containerColor = av.surface) {
+): Unit = NavigationRail(modifier, containerColor = palette.surface) {
     val colors = NavigationRailItemDefaults.colors(
-        selectedIconColor = av.onSecondaryContainer,
-        selectedTextColor = av.fg,
-        indicatorColor = av.selected,
-        unselectedIconColor = av.fgMuted,
-        unselectedTextColor = av.fgMuted,
+        selectedIconColor = palette.onSecondaryContainer,
+        selectedTextColor = palette.fg,
+        indicatorColor = palette.selected,
+        unselectedIconColor = palette.fgMuted,
+        unselectedTextColor = palette.fgMuted,
     )
     items.forEach { d ->
         NavigationRailItem(selected = d.selected, onClick = d.onClick, icon = d.icon, label = {
@@ -135,7 +135,7 @@ public fun ContentColor(
 @Composable
 public fun Divider(
     modifier: Modifier = Modifier,
-    color: Color = av.border,
+    color: Color = palette.border,
     thickness: Dp = Tokens.hairline
 ): Unit = HorizontalDivider(modifier, thickness, color)
 
@@ -314,7 +314,7 @@ public fun SideDrawer(
                 keep {
                     ModalDrawerSheet(
                         Modifier.widthIn(max = Tokens.sidebarW),
-                        drawerContainerColor = av.bg,
+                        drawerContainerColor = palette.bg,
                         content = sheet
                     )
                 }
@@ -348,11 +348,11 @@ public fun SettingsRow(
         onClick != null -> { { Chevron(count = value) } }
         control != null -> {
             {
-                value?.let { Text(it, style = Type.body, color = av.fgMuted) }
+                value?.let { Text(it, style = Type.body, color = palette.fgMuted) }
                 control()
             }
         }
-        value != null -> { { Text(value, style = Type.body, color = av.fgMuted) } }
+        value != null -> { { Text(value, style = Type.body, color = palette.fgMuted) } }
         else -> null
     }
     ListRow(

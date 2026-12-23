@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.anshuman13.tilework.Accordion
 import io.github.anshuman13.tilework.AppScaffold
-import io.github.anshuman13.tilework.AvIcon
 import io.github.anshuman13.tilework.Breadcrumbs
 import io.github.anshuman13.tilework.Carousel
 import io.github.anshuman13.tilework.IconBtn
@@ -27,6 +26,7 @@ import io.github.anshuman13.tilework.SideDrawer
 import io.github.anshuman13.tilework.TabItem
 import io.github.anshuman13.tilework.Tabs
 import io.github.anshuman13.tilework.Text
+import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.Tree
 import io.github.anshuman13.tilework.TreeNode
@@ -40,8 +40,8 @@ internal fun AppScaffoldSample() {
         bottomBar = {
             NavBar(
                 listOf(
-                    RailItem("Notes", page == "Notes", { page = "Notes" }) { AvIcon("note") },
-                    RailItem("Week", page == "Week", { page = "Week" }) { AvIcon("graph") }
+                    RailItem("Notes", page == "Notes", { page = "Notes" }) { TileworkIcon("note") },
+                    RailItem("Week", page == "Week", { page = "Week" }) { TileworkIcon("graph") }
                 )
             )
         }
@@ -70,8 +70,8 @@ internal fun NavBarSample() {
     var page by remember { mutableStateOf("Notes") }
     NavBar(
         listOf(
-            RailItem("Notes", page == "Notes", { page = "Notes" }) { AvIcon("note") },
-            RailItem("Week", page == "Week", { page = "Week" }) { AvIcon("graph") }
+            RailItem("Notes", page == "Notes", { page = "Notes" }) { TileworkIcon("note") },
+            RailItem("Week", page == "Week", { page = "Week" }) { TileworkIcon("graph") }
         )
     )
 }
@@ -85,8 +85,8 @@ internal fun NavRailSample() {
     var page by remember { mutableStateOf("Notes") }
     NavRail(
         listOf(
-            RailItem("Notes", page == "Notes", { page = "Notes" }) { AvIcon("note") },
-            RailItem("Week", page == "Week", { page = "Week" }) { AvIcon("graph") }
+            RailItem("Notes", page == "Notes", { page = "Notes" }) { TileworkIcon("note") },
+            RailItem("Week", page == "Week", { page = "Week" }) { TileworkIcon("graph") }
         ),
         Modifier.height(Tokens.scrollMid)
     )

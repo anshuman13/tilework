@@ -60,7 +60,7 @@ public fun Banner(
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
     ) {
         Box(Modifier.heightIn(min = Tokens.touch), contentAlignment = Alignment.Center) {
-            AvIcon(status.icon(), null, Tokens.icon, tint = ink)
+            TileworkIcon(status.icon(), null, Tokens.icon, tint = ink)
         }
         Column(
             Modifier.weight(1f).heightIn(min = Tokens.touch).padding(top = Tokens.sp6),
@@ -117,7 +117,7 @@ public fun ErrorState(
 @Composable
 public fun Skeleton(modifier: Modifier = Modifier): Unit = Box(
     modifier.clearAndSetSemantics {}.heightIn(min = Tokens.sp6).clip(RoundedCornerShape(Tokens.radiusSm))
-        .background(av.hover)
+        .background(palette.hover)
 )
 
 /**

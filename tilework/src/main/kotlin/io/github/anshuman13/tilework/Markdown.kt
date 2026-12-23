@@ -74,7 +74,7 @@ private val LocalMdHooks = staticCompositionLocalOf { MdHooks(null, { false }, n
 
 @Composable
 private fun inlineText(inlines: List<Inline>): AnnotatedString {
-    val c = av
+    val c = palette
     val hooks = LocalMdHooks.current
     return remember(inlines, c, hooks) {
         val code = SpanStyle(fontFamily = MonoFont, fontSize = Tokens.fsSubheadline, background = c.hover)
@@ -179,8 +179,8 @@ private fun MdBlocks(
 @Composable
 private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
     val color = when {
-        muted -> av.fgMuted
-        else -> av.fg
+        muted -> palette.fgMuted
+        else -> palette.fg
     }
     val body = (if (reading) Type.reading else Type.body).copy(color = color)
     when (b) {
@@ -207,7 +207,7 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
         is MdBlock.Code ->
             LocalMdHooks.current.codeBlock?.invoke(b.text, b.lang, b.closed) ?: CodeBlock(b.text, lang = b.lang)
         is MdBlock.Quote -> Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(Modifier.width(Tokens.bar).fillMaxHeight().background(av.borderStrong))
+            Box(Modifier.width(Tokens.bar).fillMaxHeight().background(palette.borderStrong))
             MdBlocks(b.blocks, Modifier.padding(start = Tokens.sp6), reading, muted = true)
         }
         is MdBlock.Items -> Column(verticalArrangement = Arrangement.spacedBy(Tokens.mdItemGap)) {
@@ -216,14 +216,14 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
                     Text(
                         if (b.ordered) "${b.start + n}." else "•",
                         style = body,
-                        color = av.fgMuted,
+                        color = palette.fgMuted,
                         modifier = Modifier.width(Tokens.leadWidth).padding(start = Tokens.sp2)
                     )
                     MdBlocks(item, Modifier.weight(1f), reading, muted)
                 }
             }
         }
-        MdBlock.Rule -> HorizontalDivider(color = av.border, thickness = Tokens.hairline)
+        MdBlock.Rule -> HorizontalDivider(color = palette.border, thickness = Tokens.hairline)
         is MdBlock.Table -> TableView(b)
     }
 }
@@ -247,19 +247,19 @@ public fun CodeBlock(
     val wrap = LocalTextOptions.current.codeWrap
     val shape = RoundedCornerShape(Tokens.radiusLg)
     val scroll = rememberScrollState()
-    Column(modifier.fillMaxWidth().clip(shape).border(BorderStroke(Tokens.hairline, av.border), shape)) {
+    Column(modifier.fillMaxWidth().clip(shape).border(BorderStroke(Tokens.hairline, palette.border), shape)) {
         Row(
             Modifier.fillMaxWidth().padding(start = Tokens.sp6, end = Tokens.sp2),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(lang, style = Type.caption, color = av.fgMuted, modifier = Modifier.weight(1f))
+            Text(lang, style = Type.caption, color = palette.fgMuted, modifier = Modifier.weight(1f))
             actions()
             IconBtn("copy", words.copyCode, { copyText(text, words.code) })
         }
         Text(
             colored ?: AnnotatedString(text),
             style = Mono,
-            color = av.fg,
+            color = palette.fg,
             softWrap = wrap,
             modifier = Modifier.fillMaxWidth()
                 .then(if (wrap) Modifier else Modifier.edgeFade(scroll).horizontalScroll(scroll))
@@ -301,7 +301,7 @@ private fun TableView(t: MdBlock.Table) {
                 for (c in 0 until cols) {
                     Text(
                         inlineText(row.getOrElse(c) { emptyList() }),
-                        style = Type.subheadline.copy(color = av.fg),
+                        style = Type.subheadline.copy(color = palette.fg),
                         fontWeight = if (r == 0 && t.header.isNotEmpty()) FontWeight.SemiBold else null,
                         modifier = Modifier.width(
                             Tokens.tableCell
@@ -311,7 +311,7 @@ private fun TableView(t: MdBlock.Table) {
             }
             HorizontalDivider(
                 Modifier.width(Tokens.tableCell * cols),
-                color = if (r == 0 && t.header.isNotEmpty()) av.borderStrong else av.border,
+                color = if (r == 0 && t.header.isNotEmpty()) palette.borderStrong else palette.border,
                 thickness = Tokens.hairline
             )
         }

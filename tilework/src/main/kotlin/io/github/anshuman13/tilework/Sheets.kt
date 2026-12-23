@@ -86,7 +86,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import io.github.anshuman13.tilework.colors.AvColors
+import io.github.anshuman13.tilework.colors.TileworkColors
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -136,7 +136,7 @@ private fun SheetBody(
     scroll: ScrollState,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val c = av
+    val c = palette
     val handle = LocalStrings.current.dragHandle
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -251,9 +251,9 @@ public fun FormSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = mayHide),
         sheetGesturesEnabled = false,
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
-        containerColor = av.containerLow,
-        contentColor = av.fg,
-        scrimColor = av.scrim,
+        containerColor = palette.containerLow,
+        contentColor = palette.fg,
+        scrimColor = palette.scrim,
         shape = RoundedCornerShape(topStart = Tokens.radiusSheet, topEnd = Tokens.radiusSheet),
         tonalElevation = 0.dp,
         dragHandle = null,
@@ -267,8 +267,8 @@ public fun FormSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
                 ) {
-                    IconBtn("close", LocalStrings.current.close, close, tint = av.fg)
-                    Text(title, Modifier.weight(1f), style = Type.title, color = av.fg)
+                    IconBtn("close", LocalStrings.current.close, close, tint = palette.fg)
+                    Text(title, Modifier.weight(1f), style = Type.title, color = palette.fg)
                 }
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberScrollState())
@@ -338,7 +338,7 @@ public fun Menu(
         properties = PopupProperties(focusable = !keepKeyboard),
         modifier = modifier.widthIn(min = Tokens.menuMin),
         shape = RoundedCornerShape(Tokens.radiusLg),
-        containerColor = av.raised,
+        containerColor = palette.raised,
         tonalElevation = 0.dp,
         shadowElevation = Tokens.elev3,
     ) { CompositionLocalProvider(LocalRowEnd provides false) { DisableSelection { content() } } }
@@ -360,7 +360,7 @@ public fun MenuItem(
     checked: Boolean = false,
     value: String = ""
 ) {
-    val color = if (danger) av.err else av.fg
+    val color = if (danger) palette.err else palette.fg
     DropdownMenuItem(
         text = { MenuItemText(text, if (checked) "check" else icon, value) },
         onClick = onClick,
@@ -379,9 +379,9 @@ private fun MenuItemText(text: String, icon: String, value: String) {
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon.isEmpty()) Spacer(Modifier.size(Tokens.iconMd)) else AvIcon(icon, null, Tokens.iconMd)
+        if (icon.isEmpty()) Spacer(Modifier.size(Tokens.iconMd)) else TileworkIcon(icon, null, Tokens.iconMd)
         Text(text, Modifier.weight(1f), style = Type.body)
-        if (value.isNotEmpty()) Text(value, style = Type.subheadline, color = av.fgMuted)
+        if (value.isNotEmpty()) Text(value, style = Type.subheadline, color = palette.fgMuted)
     }
 }
 
@@ -398,7 +398,7 @@ public fun MenuLabel(
     text,
     modifier.padding(start = Tokens.sp6, end = Tokens.sp6, top = Tokens.sp4, bottom = Tokens.sp2),
     style = Type.label,
-    color = av.fgMuted
+    color = palette.fgMuted
 )
 
 /**
@@ -409,7 +409,7 @@ public fun MenuLabel(
 @Composable
 public fun MenuSeparator(modifier: Modifier = Modifier): Unit = HorizontalDivider(
     modifier.padding(vertical = Tokens.sp2),
-    color = av.border,
+    color = palette.border,
     thickness = Tokens.hairline
 )
 
@@ -501,9 +501,9 @@ public fun SnackHost(state: SnackState, modifier: Modifier = Modifier, floor: Sn
                 data,
                 modifier = Modifier.clickable(onClickLabel = LocalStrings.current.dismiss) { data.dismiss() },
                 shape = RoundedCornerShape(Tokens.radius),
-                containerColor = av.inverseSurface,
-                contentColor = av.inverseOnSurface,
-                actionColor = av.inversePrimary,
+                containerColor = palette.inverseSurface,
+                contentColor = palette.inverseOnSurface,
+                actionColor = palette.inversePrimary,
             )
         }
     }
@@ -574,17 +574,17 @@ public fun Dialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        containerColor = av.raised,
+        containerColor = palette.raised,
         shape = RoundedCornerShape(Tokens.radiusLg),
-        icon = icon?.let { { AvIcon(it, null, Tokens.iconLg, tint = tone.color(av)) } },
-        title = { DisableSelection { Text(title, style = Type.headline, color = av.fg) } },
+        icon = icon?.let { { TileworkIcon(it, null, Tokens.iconLg, tint = tone.color(palette)) } },
+        title = { DisableSelection { Text(title, style = Type.headline, color = palette.fg) } },
         text = if (detail.isNullOrEmpty() && content == null) {
             null
         } else {
             {
                 DisableSelection {
                     Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
-                        if (!detail.isNullOrEmpty()) Text(detail, style = Type.body, color = av.fgMuted)
+                        if (!detail.isNullOrEmpty()) Text(detail, style = Type.body, color = palette.fgMuted)
                         content?.invoke(this)
                     }
                 }
@@ -598,7 +598,7 @@ public fun Dialog(
 
 /** The colour of a dialog's icon; [Warn] when the answer can lose something. */
 public enum class DialogTone { Neutral, Warn;
-    internal fun color(c: AvColors): Color = if (this == Warn) c.warn else c.accentText
+    internal fun color(c: TileworkColors): Color = if (this == Warn) c.warn else c.accentText
 }
 
 /**
@@ -660,14 +660,14 @@ public fun ToastCard(text: String, modifier: Modifier = Modifier, action: String
                     onClick = onAction
                 ).heightIn(min = Tokens.touch).padding(horizontal = Tokens.sp4).wrapContentHeight(),
                 style = Type.callout,
-                color = av.inversePrimary
+                color = palette.inversePrimary
             )
         }
         },
         shape = RoundedCornerShape(Tokens.radius),
-        containerColor = av.inverseSurface,
-        contentColor = av.inverseOnSurface,
-        actionContentColor = av.inversePrimary,
+        containerColor = palette.inverseSurface,
+        contentColor = palette.inverseOnSurface,
+        actionContentColor = palette.inversePrimary,
     ) { Text(text, style = Type.body) }
 }
 
@@ -694,13 +694,13 @@ public fun TextDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        containerColor = av.raised,
+        containerColor = palette.raised,
         shape = RoundedCornerShape(Tokens.radiusLg),
-        title = { DisableSelection { Text(title, style = Type.headline, color = av.fg) } },
+        title = { DisableSelection { Text(title, style = Type.headline, color = palette.fg) } },
         text = {
             DisableSelection {
                 Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
-                    if (!detail.isNullOrEmpty()) Text(detail, style = Type.body, color = av.fgMuted)
+                    if (!detail.isNullOrEmpty()) Text(detail, style = Type.body, color = palette.fgMuted)
                     TextField(
                         field,
                         { if (it.text.length <= maxLength) field = it },

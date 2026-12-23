@@ -31,9 +31,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import io.github.anshuman13.tilework.colors.AvColors
 import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.colors.LightColors
+import io.github.anshuman13.tilework.colors.TileworkColors
 import kotlin.math.roundToInt
 
 private const val FONT_LIGHT = 300
@@ -42,10 +42,10 @@ private const val FONT_MEDIUM = 500
 private const val FONT_SEMIBOLD = 600
 private const val FONT_BOLD = 700
 
-internal val LocalAv = staticCompositionLocalOf { DarkColors }
+internal val LocalPalette = staticCompositionLocalOf { DarkColors }
 
 /** The colours of the theme around this element, for what your app draws itself. */
-public val av: AvColors @Composable get() = LocalAv.current
+public val palette: TileworkColors @Composable get() = LocalPalette.current
 
 @OptIn(ExperimentalTextApi::class)
 private fun variable(res: Int, vararg weights: Int) = FontFamily(
@@ -97,8 +97,8 @@ internal val LocalTextOptions = staticCompositionLocalOf { TextOptions() }
  */
 @Composable
 public fun TileworkTheme(
-    dark: AvColors = DarkColors,
-    light: AvColors = LightColors,
+    dark: TileworkColors = DarkColors,
+    light: TileworkColors = LightColors,
     mode: ThemeMode = ThemeMode.System,
     strings: Strings = Strings(),
     text: TextOptions = TextOptions(),
@@ -139,7 +139,7 @@ public fun TileworkTheme(
     }
     val selection = TextSelectionColors(handleColor = c.accent, backgroundColor = c.accentSoft)
     CompositionLocalProvider(
-        LocalAv provides c,
+        LocalPalette provides c,
         LocalContentColor provides c.fg,
         LocalStrings provides strings,
         LocalTextOptions provides text,

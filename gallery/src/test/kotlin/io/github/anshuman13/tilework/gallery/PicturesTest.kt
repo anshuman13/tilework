@@ -32,7 +32,7 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.ThemeMode
 import io.github.anshuman13.tilework.TileworkTheme
-import io.github.anshuman13.tilework.av
+import io.github.anshuman13.tilework.palette
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -95,9 +95,9 @@ class PicturesTest(private val look: String, private val index: Int) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             TileworkTheme(mode = if (look == "dark") ThemeMode.Dark else ThemeMode.Light) {
-                Box(Modifier.fillMaxSize().background(av.bg)) {
+                Box(Modifier.fillMaxSize().background(palette.bg)) {
                     Column(
-                        Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top).testTag(PAGE).background(av.bg)
+                        Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top).testTag(PAGE).background(palette.bg)
                     ) {
                         key(page, round) {
                             PageHeader(page.name)

@@ -47,7 +47,7 @@ setContent {
 
 ## Icons
 
-Components take an icon by its name, such as `AvIcon("calendar")` or `IconBtn("trash", "Delete", onClick = {})`. The names are those of [Codicons](https://microsoft.github.io/vscode-codicons/dist/codicon.html); common ones such as `search` and `copy` are drawn with [Lucide](https://lucide.dev) icons. An unknown name draws nothing.
+Components take an icon by its name, such as `TileworkIcon("calendar")` or `IconBtn("trash", "Delete", onClick = {})`. The names are those of [Codicons](https://microsoft.github.io/vscode-codicons/dist/codicon.html); common ones such as `search` and `copy` are drawn with [Lucide](https://lucide.dev) icons. An unknown name draws nothing.
 
 ## Change the library and your app together
 

@@ -14,7 +14,7 @@ It runs everything a pull request is checked with.
 
 ## Rules
 
-- Colours come from `av`, sizes from `Tokens`. To change one, edit the files in `tokens/` and run `./gradlew :tilework:generateTokens`.
+- Colours come from `palette`, sizes from `Tokens`. To change one, edit the files in `tokens/` and run `./gradlew :tilework:generateTokens`.
 - Text that a component shows by itself is a field of `Strings`.
 - A new component has a page in `gallery`, and an example with a preview in `tilework/src/samples` that its documentation links to with `@sample`. Tests fail without them.
 - After a wanted change of the public API, run `./gradlew :tilework:apiDump` and commit `tilework/api/tilework.api`.

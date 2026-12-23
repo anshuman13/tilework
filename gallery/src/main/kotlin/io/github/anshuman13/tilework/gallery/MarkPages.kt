@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.painter.ColorPainter
-import io.github.anshuman13.tilework.AvIcon
 import io.github.anshuman13.tilework.Avatar
 import io.github.anshuman13.tilework.AvatarGroup
 import io.github.anshuman13.tilework.AvatarSize
@@ -25,18 +24,19 @@ import io.github.anshuman13.tilework.Status
 import io.github.anshuman13.tilework.StatusDot
 import io.github.anshuman13.tilework.Tag
 import io.github.anshuman13.tilework.Text
+import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.WorkArc
-import io.github.anshuman13.tilework.av
 import io.github.anshuman13.tilework.label
+import io.github.anshuman13.tilework.palette
 
 val markPages = listOf(
-    Page("AvIcon") {
+    Page("TileworkIcon") {
         Sample("Sizes") {
-            Side { listOf(Tokens.iconSm, Tokens.icon, Tokens.iconMd).forEach { AvIcon("calendar", size = it) } }
+            Side { listOf(Tokens.iconSm, Tokens.icon, Tokens.iconMd).forEach { TileworkIcon("calendar", size = it) } }
         }
         Sample("Some of the icons") {
-            Side { ICONS.forEach { AvIcon(it, size = Tokens.iconMd) } }
+            Side { ICONS.forEach { TileworkIcon(it, size = Tokens.iconMd) } }
         }
     },
     Page("Badge", "BadgedIcon") {
@@ -45,7 +45,7 @@ val markPages = listOf(
             Side {
                 Badge("3")
                 Badge("128", BadgeTone.Quiet)
-                BadgedIcon({ Badge("3", BadgeTone.New) }) { AvIcon("bell", size = Tokens.iconMd) }
+                BadgedIcon({ Badge("3", BadgeTone.New) }) { TileworkIcon("bell", size = Tokens.iconMd) }
             }
         }
     },
@@ -76,10 +76,10 @@ val markPages = listOf(
     Page("PercentRing") {
         Sample("Empty to full") {
             Side {
-                PercentRing(0, av.ok)
-                PercentRing(35, av.ok)
-                PercentRing(80, av.warn)
-                PercentRing(100, av.err)
+                PercentRing(0, palette.ok)
+                PercentRing(35, palette.ok)
+                PercentRing(80, palette.warn)
+                PercentRing(100, palette.err)
             }
         }
     },
@@ -87,7 +87,7 @@ val markPages = listOf(
         Sample("Sizes") { Side { AvatarSize.entries.forEach { Avatar("Noor Lind", size = it) } } }
         Sample("With a picture, one name") {
             Side {
-                Avatar("Sam Berg", image = ColorPainter(av.hueTeal))
+                Avatar("Sam Berg", image = ColorPainter(palette.hueTeal))
                 Avatar("Sam")
             }
         }
@@ -104,12 +104,12 @@ val markPages = listOf(
     },
     Page("ContentColor", "SlotText") {
         Sample("Icons and text take the colour") {
-            ContentColor(av.accent) {
+            ContentColor(palette.accent) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AvIcon("heart")
+                    TileworkIcon("heart")
                     SlotText("Saved")
                 }
             }

@@ -33,7 +33,7 @@ These roles of AgentView's `colours.json` name a feature of that app. An app tha
 
 A second name (`link`, `focus` and `accentText` for `accent`) always has the colour of the first and cannot be set by itself.
 
-`AvColors.withAccent(accent, inverse)` sets an accent with its soft surface; `copy(accent = x)` leaves the soft surface as it was.
+`TileworkColors.withAccent(accent, inverse)` sets an accent with its soft surface; `copy(accent = x)` leaves the soft surface as it was.
 
 ## Line icons
 
@@ -110,6 +110,9 @@ Words such as Cancel, Back and "Discard changes?" are fields of `Strings`, given
 
 | AgentView | Library |
 |---|---|
+| `AvIcon` | `TileworkIcon` |
+| `av` | `palette` |
+| `AvColors` | `TileworkColors` |
 | `ToastState`, `ToastResult` | `SnackState`, `SnackResult` |
 | `SideDrawerState.openWithMotion()` | `SideDrawerState.open()` |
 | `ChipTone.Work`, `ChipTone.Personal` | `ChipTone.Blue`, `ChipTone.Violet` |
@@ -127,14 +130,14 @@ The menu button of `PageHeader` is read as "Menu" (AgentView: "Lists"); set `Str
 
 `Contrast.check` leaves out pairs that are too low in the library's own palettes, as long as both colours are unchanged.
 
-`modifier` is now the first optional parameter of every component that draws. A call that passed optional values by position needs their names: `Chevron(count = "3")`, `EmptyState(title, hint = "...")`, `Hairline(lead = true)`, `CodeBlock(text, lang = "kotlin")`. In `ListRow`, `ChoiceRow`, `Badge`, `Tag` and `AvIcon` it stays where it was or comes last. `actions` of `Dialog` stands before `modifier`, since every call needs it.
+`modifier` is now the first optional parameter of every component that draws. A call that passed optional values by position needs their names: `Chevron(count = "3")`, `EmptyState(title, hint = "...")`, `Hairline(lead = true)`, `CodeBlock(text, lang = "kotlin")`. In `ListRow`, `ChoiceRow`, `Badge`, `Tag` and `TileworkIcon` it stays where it was or comes last. `actions` of `Dialog` stands before `modifier`, since every call needs it.
 
 ## Lay the new version over these
 
 These files were moved from AgentView commit `462dbee8d`, and AgentView has changed them since. Take each new version, change the package and `R`, add `public` and the one-line descriptions, then make these edits again.
 
 **All of them**
-- `av.agent` is `av.hueSky`, `agentContainer` is `infoContainer`, `onAgentContainer` is `onInfoContainer`.
+- `av.agent` is `palette.hueSky`, `agentContainer` is `infoContainer`, `onAgentContainer` is `onInfoContainer`.
 - `modifier` is added to `Chevron`, `PageHeader`, `SectionHeader`, `Hairline`, `ChoiceRow`, `SwipeLabel`, `RowLabel`, `Loading`, `EmptyState`, `AppScaffold`, `NavRail`, `BadgedIcon` and `SwipeRow`.
 - Typed sizes are tokens, and words are fields of `LocalStrings.current`.
 

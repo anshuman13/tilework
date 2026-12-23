@@ -97,7 +97,7 @@ In the "From" column, M is Material 3 and S is shadcn/ui.
 | Badge | M S | have | `Badge`, `BadgedIcon`, `StatusDot` |
 | Tag | | have | `Tag` |
 | Avatar | S | added | `Avatar`, `AvatarGroup` |
-| Icon | M | have | `AvIcon`, `StateIcon` |
+| Icon | M | have | `TileworkIcon`, `StateIcon` |
 | Keyboard hint | S | left out, because a phone has no keyboard shortcuts to show | |
 | Divider, separator | M S | have | `Divider`, `Hairline` |
 | Vertical divider | M S | added | `VerticalDivider` |

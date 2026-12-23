@@ -33,34 +33,34 @@ public enum class Status { Neutral, Ok, Warn, Err, Run, Info }
 /** The colour of a status for an icon or text on the page. */
 @Composable
 public fun Status.color(): Color = when (this) {
-    Status.Neutral -> av.fgMuted
-    Status.Ok -> av.ok
-    Status.Warn -> av.warn
-    Status.Err -> av.err
-    Status.Run -> av.hueSky
-    Status.Info -> av.info
+    Status.Neutral -> palette.fgMuted
+    Status.Ok -> palette.ok
+    Status.Warn -> palette.warn
+    Status.Err -> palette.err
+    Status.Run -> palette.hueSky
+    Status.Info -> palette.info
 }
 
 /** The fill of a status; put [onContainer] text on it. */
 @Composable
 public fun Status.container(): Color = when (this) {
-    Status.Neutral -> av.sunken
-    Status.Ok -> av.okContainer
-    Status.Warn -> av.warnContainer
-    Status.Err -> av.errContainer
-    Status.Run -> av.infoContainer
-    Status.Info -> av.infoContainer
+    Status.Neutral -> palette.sunken
+    Status.Ok -> palette.okContainer
+    Status.Warn -> palette.warnContainer
+    Status.Err -> palette.errContainer
+    Status.Run -> palette.infoContainer
+    Status.Info -> palette.infoContainer
 }
 
 /** The text colour on [container]. */
 @Composable
 public fun Status.onContainer(): Color = when (this) {
-    Status.Neutral -> av.fg
-    Status.Ok -> av.onOkContainer
-    Status.Warn -> av.onWarnContainer
-    Status.Err -> av.onErrContainer
-    Status.Run -> av.onInfoContainer
-    Status.Info -> av.onInfoContainer
+    Status.Neutral -> palette.fg
+    Status.Ok -> palette.onOkContainer
+    Status.Warn -> palette.onWarnContainer
+    Status.Err -> palette.onErrContainer
+    Status.Run -> palette.onInfoContainer
+    Status.Info -> palette.onInfoContainer
 }
 
 /**
@@ -92,9 +92,9 @@ public enum class BadgeTone { Default, Quiet, Waiting, Done, Failed, New, Runnin
  */
 @Composable
 public fun Chevron(modifier: Modifier = Modifier, count: String? = null) {
-    if (count != null) Text(count, style = Type.body, color = av.fgMuted)
+    if (count != null) Text(count, style = Type.body, color = palette.fgMuted)
     Box(modifier.then(rowEndShift()).width(Tokens.touch), contentAlignment = Alignment.Center) {
-        AvIcon("chevron-right", null, Tokens.iconSm, tint = av.fgMuted)
+        TileworkIcon("chevron-right", null, Tokens.iconSm, tint = palette.fgMuted)
     }
 }
 
@@ -105,7 +105,7 @@ public fun Chevron(modifier: Modifier = Modifier, count: String? = null) {
  */
 @Composable
 public fun Badge(text: String, tone: BadgeTone = BadgeTone.Default, modifier: Modifier = Modifier) {
-    val c = av
+    val c = palette
     val (bg, fg) = when (tone) {
         BadgeTone.Default -> c.sunken to c.fg
         BadgeTone.Quiet -> c.sunken to c.fgMuted
@@ -154,7 +154,7 @@ public fun dotWord(state: DotState): String? = when (state) {
  */
 @Composable
 public fun StatusDot(state: DotState, modifier: Modifier = Modifier, desc: String? = dotWord(state)) {
-    val c = av
+    val c = palette
     val color = when (state) {
         DotState.Faint -> c.fgFaint
         DotState.Ok -> c.ok
@@ -202,9 +202,10 @@ public fun StateIcon(state: RowState?, modifier: Modifier = Modifier) {
     Box(modifier.then(named).size(Tokens.stateIcon), contentAlignment = Alignment.Center) {
         when (state) {
             RowState.Running -> WorkArc()
-            RowState.Needs -> AvIcon("question", null, Tokens.stateIcon, tint = av.accent)
+            RowState.Needs -> TileworkIcon("question", null, Tokens.stateIcon, tint = palette.accent)
             RowState.Done, RowState.Failed -> Box(
-                Modifier.size(Tokens.dot).clip(CircleShape).background(if (state == RowState.Done) av.ok else av.err)
+                Modifier.size(Tokens.dot).clip(CircleShape)
+                    .background(if (state == RowState.Done) palette.ok else palette.err)
             )
             null -> Unit
         }
@@ -217,7 +218,7 @@ public fun StateIcon(state: RowState?, modifier: Modifier = Modifier) {
  * @sample io.github.anshuman13.tilework.samples.WorkArcSample
  */
 @Composable
-public fun WorkArc(modifier: Modifier = Modifier, color: Color = av.hueSky) {
+public fun WorkArc(modifier: Modifier = Modifier, color: Color = palette.hueSky) {
     val beat = rememberBeat()
     val turn = Modifier.graphicsLayer { rotationZ = beat() % ARC_STEPS * FULL_TURN / ARC_STEPS }
     Canvas(modifier.size(Tokens.arc).then(turn)) {
@@ -246,7 +247,7 @@ private const val ARC_STEPS = 4
  */
 @Composable
 public fun PercentRing(pct: Int, color: Color, modifier: Modifier = Modifier) {
-    val track = av.border
+    val track = palette.border
     Box(modifier.size(Tokens.controlSm), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val w = Tokens.strokeBold.toPx()
@@ -255,7 +256,7 @@ public fun PercentRing(pct: Int, color: Color, modifier: Modifier = Modifier) {
             drawArc(track, RING_TOP, FULL_TURN, false, at, box, style = Stroke(w))
             drawArc(color, RING_TOP, FULL_TURN * pct / FULL_PCT, false, at, box, style = Stroke(w))
         }
-        Text("$pct", Modifier.clearAndSetSemantics {}, style = Type.label, color = av.fgMuted)
+        Text("$pct", Modifier.clearAndSetSemantics {}, style = Type.label, color = palette.fgMuted)
     }
 }
 

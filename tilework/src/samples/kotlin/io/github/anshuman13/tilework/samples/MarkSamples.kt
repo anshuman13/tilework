@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import io.github.anshuman13.tilework.AvIcon
 import io.github.anshuman13.tilework.Avatar
 import io.github.anshuman13.tilework.AvatarGroup
 import io.github.anshuman13.tilework.Badge
@@ -25,9 +24,10 @@ import io.github.anshuman13.tilework.StateIcon
 import io.github.anshuman13.tilework.Status
 import io.github.anshuman13.tilework.StatusDot
 import io.github.anshuman13.tilework.Tag
+import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.WorkArc
-import io.github.anshuman13.tilework.av
+import io.github.anshuman13.tilework.palette
 
 @Composable
 internal fun BadgeSample() {
@@ -40,7 +40,7 @@ private fun BadgePreview() = Framed { BadgeSample() }
 
 @Composable
 internal fun BadgedIconSample() {
-    BadgedIcon(badge = { Badge("3", BadgeTone.New) }) { AvIcon("bell", desc = "3 new messages") }
+    BadgedIcon(badge = { Badge("3", BadgeTone.New) }) { TileworkIcon("bell", desc = "3 new messages") }
 }
 
 @PreviewLightDark
@@ -100,7 +100,7 @@ private fun SpinnerPreview() = Framed { SpinnerSample() }
 
 @Composable
 internal fun PercentRingSample() {
-    PercentRing(35, av.ok, Modifier.semantics { contentDescription = "Storage: 35 percent used" })
+    PercentRing(35, palette.ok, Modifier.semantics { contentDescription = "Storage: 35 percent used" })
 }
 
 @PreviewLightDark
@@ -127,9 +127,9 @@ private fun AvatarGroupPreview() = Framed { AvatarGroupSample() }
 
 @Composable
 internal fun ContentColorSample() {
-    ContentColor(av.accent) {
+    ContentColor(palette.accent) {
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
-            AvIcon("heart")
+            TileworkIcon("heart")
             SlotText("Saved")
         }
     }

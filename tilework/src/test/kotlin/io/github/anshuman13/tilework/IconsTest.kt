@@ -6,7 +6,7 @@ import java.io.File
 
 class IconsTest {
     @Test fun everyIconNameInTheComponentsIsInTheMap() {
-        val call = Regex("""\bicon\s*=\s*([^\n]{0,80})|\b(?:AvIcon|IconBtn|Fab)\(([^\n]{0,80})""")
+        val call = Regex("""\bicon\s*=\s*([^\n]{0,80})|\b(?:TileworkIcon|IconBtn|Fab)\(([^\n]{0,80})""")
         val name = Regex("\"([a-z][a-z0-9-]*)\"")
         val used = File("src/main/kotlin").walkTopDown().filter { it.extension == "kt" }.flatMap { f ->
             call.findAll(f.readText()).flatMap { m ->

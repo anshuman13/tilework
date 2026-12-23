@@ -82,7 +82,7 @@ object TokenGen {
             appendLine()
             appendLine("/** Every colour of a theme. Start from [DarkColors] or [LightColors] and `copy` what your app changes. */")
             appendLine("@Immutable")
-            appendLine("public data class AvColors(")
+            appendLine("public data class TileworkColors(")
             roles.forEach { appendLine("${doc(it.name)}    val ${it.name}: Color,") }
             appendLine(") {")
             roles.forEach { role -> role.others.forEach { appendLine("${doc(it)}    val $it: Color get() = ${role.name}") } }
@@ -95,7 +95,7 @@ object TokenGen {
     private fun StringBuilder.palette(name: String, theme: String, roles: List<Role>, value: (Role) -> String) {
         appendLine()
         appendLine("/** The $theme palette; change single colours with `copy`. */")
-        appendLine("public val $name: AvColors = AvColors(")
+        appendLine("public val $name: TileworkColors = TileworkColors(")
         roles.forEach { appendLine("    ${it.name} = ${value(it)},") }
         appendLine(")")
     }
@@ -109,7 +109,7 @@ object TokenGen {
         val roles = source.getValue("roles").jsonObject
         val name = { role: String ->
             val phone = roles.getValue(role).jsonObject["phone"]?.jsonArray.orEmpty().map { it.text }
-            (phone + PHONE_NAMES[role].orEmpty()).firstOrNull()?.let { "AvColors::$it" }
+            (phone + PHONE_NAMES[role].orEmpty()).firstOrNull()?.let { "TileworkColors::$it" }
         }
         val on = { text: String ->
             val (top, percent, base) = requireNotNull(surface.matchEntire(text)) { "cannot read \"$text\"" }.destructured

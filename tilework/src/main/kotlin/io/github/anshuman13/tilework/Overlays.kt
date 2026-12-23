@@ -36,8 +36,8 @@ public fun Tooltip(text: String, modifier: Modifier = Modifier, content: @Compos
         tooltip = {
             PlainTooltip(
                 shape = RoundedCornerShape(Tokens.radiusSm),
-                containerColor = av.inverseSurface,
-                contentColor = av.inverseOnSurface
+                containerColor = palette.inverseSurface,
+                contentColor = palette.inverseOnSurface
             ) { SlotText(text) }
         },
         state = rememberTooltipState(),
@@ -77,8 +77,8 @@ public fun ExtendedFab(text: String, onClick: () -> Unit, modifier: Modifier = M
         onClick,
         modifier.semantics { role = Role.Button },
         shape = RoundedCornerShape(Tokens.radiusPill),
-        color = av.primary,
-        contentColor = av.onPrimary,
+        color = palette.primary,
+        contentColor = palette.onPrimary,
         shadowElevation = Tokens.shadowMd
     ) {
         Row(
@@ -86,8 +86,8 @@ public fun ExtendedFab(text: String, onClick: () -> Unit, modifier: Modifier = M
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
         ) {
-            if (icon != null) AvIcon(icon, null, Tokens.iconMd)
-            Text(text, style = Type.callout, color = av.onPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (icon != null) TileworkIcon(icon, null, Tokens.iconMd)
+            Text(text, style = Type.callout, color = palette.onPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -81,7 +81,7 @@ public fun Button(
     enabled: Boolean = true,
     fill: Boolean = false,
 ) {
-    val c = av
+    val c = palette
     val (bg, fg) = when (variant) {
         ButtonVariant.Filled -> c.primary to c.onPrimary
         ButtonVariant.Tinted -> c.accentSoft to c.onSecondaryContainer
@@ -106,7 +106,7 @@ public fun Button(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
     ) {
-        if (icon != null) AvIcon(icon, null, Tokens.iconSm, tint = fg)
+        if (icon != null) TileworkIcon(icon, null, Tokens.iconSm, tint = fg)
         Text(text, style = style, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -115,10 +115,10 @@ public fun Button(
 /**
  * An icon by its codicon name; give [desc] only when no text beside it says the same.
  *
- * @sample io.github.anshuman13.tilework.samples.AvIconSample
+ * @sample io.github.anshuman13.tilework.samples.TileworkIconSample
  */
 @Composable
-public fun AvIcon(
+public fun TileworkIcon(
     name: String,
     desc: String? = null,
     size: Dp = Tokens.icon,
@@ -201,7 +201,7 @@ public fun IconBtn(
             onClick = onClick
         ).alpha(if (enabled) 1f else DISABLED_ALPHA),
         contentAlignment = Alignment.Center,
-    ) { AvIcon(icon, label, iconSize, tint = tint ?: if (on) av.accentText else av.fgMuted) }
+    ) { TileworkIcon(icon, label, iconSize, tint = tint ?: if (on) palette.accentText else palette.fgMuted) }
 }
 
 /** The dot at the start of a [Chip], to tell two kinds apart; [Default] has none. */
@@ -227,7 +227,7 @@ public fun Chip(
     trailingIcon: String? = null,
     trailingLabel: String? = null,
 ) {
-    val c = av
+    val c = palette
     val fg = when {
         late -> c.err
         warn -> c.warn
@@ -253,9 +253,9 @@ public fun Chip(
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
     ) {
         if (dot != null) Box(Modifier.size(Tokens.dot).clip(CircleShape).background(dot))
-        if (icon != null) AvIcon(icon, null, Tokens.iconSm, tint = fg)
+        if (icon != null) TileworkIcon(icon, null, Tokens.iconSm, tint = fg)
         Text(text, style = Type.callout, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (trailingIcon != null) AvIcon(trailingIcon, trailingLabel, Tokens.iconSm, tint = fg)
+        if (trailingIcon != null) TileworkIcon(trailingIcon, trailingLabel, Tokens.iconSm, tint = fg)
     }
 }
 
@@ -302,11 +302,11 @@ public fun Fab(icon: String, label: String, onClick: () -> Unit, modifier: Modif
         onClick,
         modifier.size(Tokens.fab),
         shape = CircleShape,
-        color = av.primary,
-        contentColor = av.onPrimary,
+        color = palette.primary,
+        contentColor = palette.onPrimary,
         shadowElevation = Tokens.shadowMd
     ) {
-        Box(contentAlignment = Alignment.Center) { AvIcon(icon, label, Tokens.iconXl) }
+        Box(contentAlignment = Alignment.Center) { TileworkIcon(icon, label, Tokens.iconXl) }
     }
 }
 

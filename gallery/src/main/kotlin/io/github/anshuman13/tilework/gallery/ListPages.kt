@@ -15,7 +15,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import io.github.anshuman13.tilework.AvIcon
 import io.github.anshuman13.tilework.Avatar
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.Card
@@ -42,11 +41,12 @@ import io.github.anshuman13.tilework.SwipeRow
 import io.github.anshuman13.tilework.SwipeSide
 import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TextRole
+import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Toggle
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.VerticalDivider
-import io.github.anshuman13.tilework.av
 import io.github.anshuman13.tilework.lazyGroup
+import io.github.anshuman13.tilework.palette
 import io.github.anshuman13.tilework.rowFill
 
 val listPages = listOf(
@@ -56,7 +56,7 @@ val listPages = listOf(
             ListRow(
                 "Garden plan",
                 "Changed today",
-                leading = { AvIcon("note") },
+                leading = { TileworkIcon("note") },
                 trailing = { Chevron() },
                 onClick = {}
             )
@@ -109,9 +109,9 @@ val listPages = listOf(
     Page("Group", "Hairline") {
         Sample("A few rows", wide = true) {
             Group {
-                ListRow("Garden plan", leading = { AvIcon("note") }, onClick = {})
+                ListRow("Garden plan", leading = { TileworkIcon("note") }, onClick = {})
                 Hairline(lead = true)
-                ListRow("Shopping", leading = { AvIcon("checklist") }, onClick = {})
+                ListRow("Shopping", leading = { TileworkIcon("checklist") }, onClick = {})
             }
         }
         Sample("A lazy list", wide = true) {
@@ -186,9 +186,9 @@ val listPages = listOf(
 
 @Composable
 private fun SwipeBack(start: Boolean) = if (start) {
-    SwipeLabel(av.okContainer, icon = "check", text = "Finish", tint = av.onOkContainer, start = true)
+    SwipeLabel(palette.okContainer, icon = "check", text = "Finish", tint = palette.onOkContainer, start = true)
 } else {
-    SwipeLabel(av.errContainer, icon = "trash", text = "Delete", tint = av.onErrContainer)
+    SwipeLabel(palette.errContainer, icon = "trash", text = "Delete", tint = palette.onErrContainer)
 }
 
 @Composable

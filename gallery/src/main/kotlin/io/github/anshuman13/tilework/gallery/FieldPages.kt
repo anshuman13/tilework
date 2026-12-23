@@ -4,7 +4,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.KeyboardType
-import io.github.anshuman13.tilework.AvIcon
 import io.github.anshuman13.tilework.Choice
 import io.github.anshuman13.tilework.CodeField
 import io.github.anshuman13.tilework.Combobox
@@ -18,6 +17,7 @@ import io.github.anshuman13.tilework.NumberField
 import io.github.anshuman13.tilework.SearchField
 import io.github.anshuman13.tilework.Select
 import io.github.anshuman13.tilework.TextField
+import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.TimeField
 import java.time.LocalDate
 import java.time.LocalTime
@@ -44,7 +44,7 @@ val fieldPages = listOf(
                 label = "Password",
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                leading = { AvIcon("lock") },
+                leading = { TileworkIcon("lock") },
                 trailing = { IconBtn("eye", "Show password", {}) }
             )
         }

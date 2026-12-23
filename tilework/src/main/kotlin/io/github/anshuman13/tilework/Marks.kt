@@ -56,7 +56,7 @@ private fun AvatarText(text: String, size: AvatarSize) {
     Text(
         text,
         style = size.text.copy(fontSize = size.text.fontSize / scale, lineHeight = size.text.lineHeight / scale),
-        color = av.fgMuted,
+        color = palette.fgMuted,
         maxLines = 1,
         softWrap = false
     )
@@ -75,7 +75,7 @@ public fun Avatar(
     size: AvatarSize = AvatarSize.Md
 ) {
     Box(
-        modifier.size(size.box).clip(CircleShape).background(av.hover)
+        modifier.size(size.box).clip(CircleShape).background(palette.hover)
             .clearAndSetSemantics { contentDescription = name },
         contentAlignment = Alignment.Center
     ) {
@@ -105,10 +105,10 @@ public fun AvatarGroup(
         modifier.clearAndSetSemantics { contentDescription = names.joinToString() },
         horizontalArrangement = Arrangement.spacedBy(-Tokens.sp4)
     ) {
-        val ring = Modifier.clip(CircleShape).background(av.bg).padding(Tokens.gapXs)
+        val ring = Modifier.clip(CircleShape).background(palette.bg).padding(Tokens.gapXs)
         shown.forEach { Avatar(it, ring, image(it), size) }
         if (names.size > shown.size) {
-            Box(ring.size(size.box).clip(CircleShape).background(av.hover), contentAlignment = Alignment.Center) {
+            Box(ring.size(size.box).clip(CircleShape).background(palette.hover), contentAlignment = Alignment.Center) {
                 AvatarText("+${names.size - shown.size}", size)
             }
         }
@@ -136,9 +136,9 @@ public fun Card(
         },
         enabled = enabled,
         shape = RoundedCornerShape(Tokens.radiusLg),
-        color = if (selected) av.selected else av.groupCard,
-        contentColor = av.fg,
-        border = BorderStroke(Tokens.hairline, if (selected) av.borderStrong else av.border)
+        color = if (selected) palette.selected else palette.groupCard,
+        contentColor = palette.fg,
+        border = BorderStroke(Tokens.hairline, if (selected) palette.borderStrong else palette.border)
     ) {
         Column(
             Modifier.padding(Tokens.sp8),
@@ -156,5 +156,5 @@ public fun Card(
 @Composable
 public fun VerticalDivider(
     modifier: Modifier = Modifier,
-    color: Color = av.border
+    color: Color = palette.border
 ): Unit = M3VerticalDivider(modifier, Tokens.hairline, color)

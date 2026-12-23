@@ -23,7 +23,7 @@ import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TextRole
 import io.github.anshuman13.tilework.TimelineRow
 import io.github.anshuman13.tilework.Tokens
-import io.github.anshuman13.tilework.av
+import io.github.anshuman13.tilework.palette
 import io.github.anshuman13.tilework.railRowH
 import io.github.anshuman13.tilework.statChange
 
@@ -94,12 +94,12 @@ val dataPages = listOf(
     },
     Page("RailRow") {
         Sample("Steps") {
-            RailRow(av.ok, null, "Done") { RailText("Picked the colours") }
-            RailRow(av.hueSky, av.hueSky, "Running") {
+            RailRow(palette.ok, null, "Done") { RailText("Picked the colours") }
+            RailRow(palette.hueSky, palette.hueSky, "Running") {
                 RailText("Painting the fence")
                 Text("Two boards left", role = TextRole.Meta)
             }
-            RailRow(av.borderStrong, null, "Not started") { RailText("Clean the brushes") }
+            RailRow(palette.borderStrong, null, "Not started") { RailText("Clean the brushes") }
         }
     },
 )

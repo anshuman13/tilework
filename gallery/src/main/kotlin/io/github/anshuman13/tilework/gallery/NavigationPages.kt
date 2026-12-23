@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.Accordion
 import io.github.anshuman13.tilework.AppScaffold
-import io.github.anshuman13.tilework.AvIcon
 import io.github.anshuman13.tilework.Badge
 import io.github.anshuman13.tilework.BadgeTone
 import io.github.anshuman13.tilework.BadgedIcon
@@ -38,6 +37,7 @@ import io.github.anshuman13.tilework.SnackState
 import io.github.anshuman13.tilework.TabItem
 import io.github.anshuman13.tilework.Tabs
 import io.github.anshuman13.tilework.Text
+import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.Tree
 import io.github.anshuman13.tilework.TreeNode
@@ -52,9 +52,9 @@ private fun mainPages(): List<RailItem> {
     return listOf("Notes" to "note", "Calendar" to "calendar", "Settings" to "gear").map { (name, icon) ->
         RailItem(name, at == name, { at = name }) {
             if (name == "Calendar") {
-                BadgedIcon({ Badge("3", BadgeTone.New) }) { AvIcon(icon) }
+                BadgedIcon({ Badge("3", BadgeTone.New) }) { TileworkIcon(icon) }
             } else {
-                AvIcon(icon)
+                TileworkIcon(icon)
             }
         }
     }

@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import io.github.anshuman13.tilework.AvIcon
 import io.github.anshuman13.tilework.Card
 import io.github.anshuman13.tilework.Chevron
 import io.github.anshuman13.tilework.ChoiceRow
@@ -39,11 +38,12 @@ import io.github.anshuman13.tilework.SwipeLabel
 import io.github.anshuman13.tilework.SwipeRow
 import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TextRole
+import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Toggle
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.VerticalDivider
-import io.github.anshuman13.tilework.av
 import io.github.anshuman13.tilework.lazyGroup
+import io.github.anshuman13.tilework.palette
 import io.github.anshuman13.tilework.rowFill
 
 @Composable
@@ -51,7 +51,7 @@ internal fun ListRowSample() {
     ListRow(
         title = "Water the lemon tree",
         meta = "Every third day",
-        leading = { AvIcon("calendar") },
+        leading = { TileworkIcon("calendar") },
         state = { RowLabel("Today") },
         menu = { dismiss -> MenuItem("Delete", "trash", onClick = dismiss, danger = true) },
         onClick = {}
@@ -174,7 +174,7 @@ internal fun SwipeRowSample() {
         onStart = null,
         onEnd = SwipeAction("Delete") {},
         background = {
-            SwipeLabel(av.errContainer, icon = "trash", text = "Delete", tint = av.onErrContainer)
+            SwipeLabel(palette.errContainer, icon = "trash", text = "Delete", tint = palette.onErrContainer)
         }
     ) {
         ListRow("Swipe to delete", modifier = Modifier.background(rowFill()))
@@ -193,7 +193,7 @@ internal fun DragSwipeRowSample() {
         actions = listOf(SwipeAction("Archive") { word = "Archived" }, SwipeAction("Delete") { word = "Deleted" }),
         background = { _, offset ->
             val text = if (offset < LONG_DRAG) "Delete" else "Archive"
-            SwipeLabel(av.sunken, icon = "archive", text = text, tint = av.fg)
+            SwipeLabel(palette.sunken, icon = "archive", text = text, tint = palette.fg)
         }
     ) {
         ListRow(word, modifier = Modifier.background(rowFill()))

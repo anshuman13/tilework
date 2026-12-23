@@ -18,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import io.github.anshuman13.tilework.AppScaffold
-import io.github.anshuman13.tilework.AvIcon
 import io.github.anshuman13.tilework.BarChart
 import io.github.anshuman13.tilework.BarRow
 import io.github.anshuman13.tilework.Choice
@@ -45,10 +44,11 @@ import io.github.anshuman13.tilework.SwipeRow
 import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TextField
 import io.github.anshuman13.tilework.TextRole
+import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.aboveSnacks
-import io.github.anshuman13.tilework.av
 import io.github.anshuman13.tilework.lazyGroup
+import io.github.anshuman13.tilework.palette
 import io.github.anshuman13.tilework.plural
 import io.github.anshuman13.tilework.rememberShowSnack
 import io.github.anshuman13.tilework.rowFill
@@ -81,8 +81,8 @@ fun NotesApp(today: LocalDate = LocalDate.now()) {
     AppScaffold(snacks, floor, bottomBar = {
         NavBar(
             listOf(
-                RailItem("Notes", !week, { week = false }) { AvIcon("note") },
-                RailItem("Week", week, { week = true }) { AvIcon("graph") },
+                RailItem("Notes", !week, { week = false }) { TileworkIcon("note") },
+                RailItem("Week", week, { week = true }) { TileworkIcon("graph") },
             )
         )
     }) { inset ->
@@ -127,7 +127,7 @@ private fun ListPage(notes: Notes, onOpen: (Note) -> Unit, onDelete: (Note) -> U
                 item(notebook) { SectionHeader(notebook, count = "${rows.size}") }
                 lazyGroup(rows, { it.id }) { note ->
                     SwipeRow(null, SwipeAction("Delete") { onDelete(note) }, background = {
-                        SwipeLabel(av.errContainer, icon = "trash", text = "Delete", tint = av.onErrContainer)
+                        SwipeLabel(palette.errContainer, icon = "trash", text = "Delete", tint = palette.onErrContainer)
                     }) {
                         ListRow(
                             note.title,

@@ -65,7 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import io.github.anshuman13.tilework.colors.AvColors
+import io.github.anshuman13.tilework.colors.TileworkColors
 
 // How much taller a line of code is than its text.
 private const val CODE_LEADING = 6
@@ -110,10 +110,10 @@ public fun PageHeader(
         } else if (onMenu != null) IconBtn("menu", LocalStrings.current.menu, onMenu)
         if (icon != null) {
             Box(
-                Modifier.size(Tokens.size2xl).clip(RoundedCornerShape(Tokens.radius)).background(av.sunken),
+                Modifier.size(Tokens.size2xl).clip(RoundedCornerShape(Tokens.radius)).background(palette.sunken),
                 contentAlignment = Alignment.Center
             ) {
-                AvIcon(icon, null, Tokens.iconLg, tint = av.fgMuted)
+                TileworkIcon(icon, null, Tokens.iconLg, tint = palette.fgMuted)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
@@ -127,10 +127,10 @@ public fun PageHeader(
                     style = if (serif) SerifTitle else Type.title,
                     lines = TITLE_LINES
                 )
-                if (trailing != null) Text(trailing, style = Type.subheadline, color = av.fgMuted)
+                if (trailing != null) Text(trailing, style = Type.subheadline, color = palette.fgMuted)
             }
             if (subtitle != null) {
-                CompositionLocalProvider(LocalContentColor provides av.fgMuted) {
+                CompositionLocalProvider(LocalContentColor provides palette.fgMuted) {
                     ProvideTextStyle(Type.subheadline, subtitle)
                 }
             }
@@ -146,9 +146,9 @@ internal val LocalSheetPadded = staticCompositionLocalOf { false }
 @Composable
 private fun HeaderLead(open: Boolean?, icon: String?, color: Color) {
     if (open != null) {
-        AvIcon("chevron-right", null, Tokens.icon, Modifier.rotate(if (open) OPEN_ROTATION else 0f), tint = color)
+        TileworkIcon("chevron-right", null, Tokens.icon, Modifier.rotate(if (open) OPEN_ROTATION else 0f), tint = color)
     }
-    if (icon != null) AvIcon(icon, null, Tokens.icon, tint = av.fgMuted)
+    if (icon != null) TileworkIcon(icon, null, Tokens.icon, tint = palette.fgMuted)
 }
 
 /**
@@ -163,7 +163,7 @@ public fun SectionHeader(
     count: String? = null,
     open: Boolean? = null,
     onToggle: (() -> Unit)? = null,
-    color: Color = av.fgMuted,
+    color: Color = palette.fgMuted,
     serif: Boolean = false,
     caps: Boolean = false,
     icon: String? = null,
@@ -190,12 +190,12 @@ public fun SectionHeader(
             Text(
                 if (caps) label.uppercase() else label,
                 style = if (serif) SerifHeading else if (caps) Type.label else Type.callout,
-                color = if (serif || icon != null) av.fg else color,
+                color = if (serif || icon != null) palette.fg else color,
                 modifier = Modifier.weight(1f, fill = false)
             )
             if (count != null) Badge(count, BadgeTone.Quiet)
         }
-        if (action != null) CompositionLocalProvider(LocalContentColor provides av.fgMuted) { action() }
+        if (action != null) CompositionLocalProvider(LocalContentColor provides palette.fgMuted) { action() }
     }
 }
 
@@ -207,7 +207,7 @@ internal val LocalRowFill = staticCompositionLocalOf<Color?> { null }
 
 /** The fill for the content of a row that can be swiped, so the action behind it stays hidden. */
 @Composable
-public fun rowFill(): Color = LocalRowFill.current ?: av.bg
+public fun rowFill(): Color = LocalRowFill.current ?: palette.bg
 
 /**
  * A card around a few rows that belong together; use [lazyGroup] for a long list.
@@ -221,13 +221,13 @@ public fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope
         return
     }
     val shape = RoundedCornerShape(Tokens.radiusLg)
-    CompositionLocalProvider(LocalRowFill provides av.groupCard) {
+    CompositionLocalProvider(LocalRowFill provides palette.groupCard) {
         Column(
             modifier.padding(
                 start = Tokens.listPad,
                 end = Tokens.listPad,
                 bottom = Tokens.sp8
-            ).fillMaxWidth().clip(shape).background(av.groupCard),
+            ).fillMaxWidth().clip(shape).background(palette.groupCard),
             content = content
         )
     }
@@ -247,7 +247,7 @@ public fun Modifier.groupSlice(first: Boolean, last: Boolean): Modifier {
         start = Tokens.listPad,
         end = Tokens.listPad,
         bottom = if (last) Tokens.sp8 else 0.dp
-    ).fillMaxWidth().then(cut).background(av.groupCard)
+    ).fillMaxWidth().then(cut).background(palette.groupCard)
 }
 
 /**
@@ -264,7 +264,7 @@ public fun <T> LazyListScope.lazyGroup(
     itemsIndexed(rows, key = { _, r -> key(r) }) { i, r ->
         Column(Modifier.groupSlice(i == 0, i == rows.lastIndex)) {
             if (i > 0) Hairline(lead = lead)
-            val fill = if (LocalFlatGroups.current) LocalRowFill.current else av.groupCard
+            val fill = if (LocalFlatGroups.current) LocalRowFill.current else palette.groupCard
             CompositionLocalProvider(LocalRowFill provides fill) { row(r) }
         }
     }
@@ -296,7 +296,7 @@ public fun ShowAll(
 @Composable
 public fun Hairline(modifier: Modifier = Modifier, lead: Boolean = false): Unit = HorizontalDivider(
     modifier.padding(start = Tokens.listPad + if (lead) Tokens.leadWidth + Tokens.sp8 else 0.dp),
-    color = av.border,
+    color = palette.border,
     thickness = Tokens.hairline
 )
 
@@ -319,7 +319,7 @@ public fun ChoiceRow(
         modifier = modifier,
         onClick = onClick,
         trailing = if (checked) {
-            { AvIcon("check", LocalStrings.current.selected, Tokens.icon, tint = av.accentText) }
+            { TileworkIcon("check", LocalStrings.current.selected, Tokens.icon, tint = palette.accentText) }
         } else {
             null
         }
@@ -346,11 +346,11 @@ public fun SwipeLabel(
         if (icon != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (start) {
-                    AvIcon(icon, null, Tokens.icon, tint = tint)
+                    TileworkIcon(icon, null, Tokens.icon, tint = tint)
                     Text("  $text", color = tint, style = Type.callout)
                 } else {
                     Text("$text  ", color = tint, style = Type.callout)
-                    AvIcon(icon, null, Tokens.icon, tint = tint)
+                    TileworkIcon(icon, null, Tokens.icon, tint = tint)
                 }
             }
         }
@@ -419,7 +419,7 @@ public fun ListRow(
     val wrapped = titleLines > 1 || metaLines > 1
     Row(
         modifier.fillMaxWidth().background(
-            if (selected) av.selected else Color.Transparent
+            if (selected) palette.selected else Color.Transparent
         ).heightIn(min = minH).then(click).then(merge)
             .padding(start = Tokens.listPad, end = Tokens.listPad, top = pad, bottom = pad),
         verticalAlignment = if (wrapped) Alignment.Top else Alignment.CenterVertically,
@@ -427,13 +427,13 @@ public fun ListRow(
     ) {
         if (leading != null) {
             Box(band.widthIn(min = leadMin), contentAlignment = Alignment.Center) {
-                CompositionLocalProvider(LocalContentColor provides av.fgMuted) { leading() }
+                CompositionLocalProvider(LocalContentColor provides palette.fgMuted) { leading() }
             }
         }
         Column(band.weight(1f), verticalArrangement = Arrangement.Center) {
-            val color = if (strike || muted) av.fgMuted else av.fg
+            val color = if (strike || muted) palette.fgMuted else palette.fg
             val deco = if (strike) TextDecoration.LineThrough else null
-            val metaColor = if (selected) av.fgMutedSelected else av.metaFg
+            val metaColor = if (selected) palette.fgMutedSelected else palette.metaFg
             if (oneLine) {
                 val inRow = onClick != null || longClick != null || toggle != null
                 OneLine(title, style = Type.body, color = color, deco = deco, inRow = inRow, popup = longClick == null)
@@ -465,7 +465,7 @@ public fun ListRow(
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    CompositionLocalProvider(LocalContentColor provides av.fgMuted) { below() }
+                    CompositionLocalProvider(LocalContentColor provides palette.fgMuted) { below() }
                 }
             }
         }
@@ -475,7 +475,7 @@ public fun ListRow(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CompositionLocalProvider(LocalContentColor provides av.fgMuted) { state?.invoke(this) }
+                CompositionLocalProvider(LocalContentColor provides palette.fgMuted) { state?.invoke(this) }
             }
         }
         if (trailing != null) {
@@ -485,7 +485,7 @@ public fun ListRow(
                 horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
             ) {
                 CompositionLocalProvider(
-                    LocalContentColor provides av.fgMuted,
+                    LocalContentColor provides palette.fgMuted,
                     LocalRowEnd provides true
                 ) { trailing() }
             }
@@ -498,8 +498,8 @@ public fun ListRow(
                     Modifier.semantics { if (onClick != null) contentDescription = title.toString() },
                     enabled = toggle.enabled,
                     colors = SwitchDefaults.colors(
-                        disabledCheckedTrackColor = av.accent.copy(alpha = DISABLED_TRACK),
-                        disabledCheckedThumbColor = av.onPrimary
+                        disabledCheckedTrackColor = palette.accent.copy(alpha = DISABLED_TRACK),
+                        disabledCheckedThumbColor = palette.onPrimary
                     )
                 )
             }
@@ -534,7 +534,7 @@ public fun OneLine(
     text: CharSequence,
     modifier: Modifier = Modifier,
     style: TextStyle = Type.body,
-    color: Color = av.fg,
+    color: Color = palette.fg,
     deco: TextDecoration? = null,
     inRow: Boolean = false,
     popup: Boolean = inRow,
@@ -572,10 +572,10 @@ private fun FullTextPopup(text: AnnotatedString, style: TextStyle, onDismiss: ()
     Popup(onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
         Text(
             text,
-            Modifier.widthIn(max = Tokens.sidebarW).background(av.raised, RoundedCornerShape(Tokens.radiusSm))
-                .border(Tokens.hairline, av.border, RoundedCornerShape(Tokens.radiusSm)).padding(Tokens.sp8),
+            Modifier.widthIn(max = Tokens.sidebarW).background(palette.raised, RoundedCornerShape(Tokens.radiusSm))
+                .border(Tokens.hairline, palette.border, RoundedCornerShape(Tokens.radiusSm)).padding(Tokens.sp8),
             style = style,
-            color = av.fg,
+            color = palette.fg,
         )
     }
 
@@ -598,7 +598,7 @@ private suspend fun PointerInputScope.onLongPressOnly(onLong: () -> Unit) = awai
  * @sample io.github.anshuman13.tilework.samples.RowLabelSample
  */
 @Composable
-public fun RowLabel(text: String, modifier: Modifier = Modifier, color: Color = av.fgMuted): Unit =
+public fun RowLabel(text: String, modifier: Modifier = Modifier, color: Color = palette.fgMuted): Unit =
     Text(text, modifier, style = Type.label, color = color, maxLines = 1)
 
 /**
@@ -614,7 +614,7 @@ public fun Loading(text: String, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(Tokens.sp6)
     ) {
         Spinner()
-        Text(text, style = Type.subheadline, color = av.fgMuted, textAlign = TextAlign.Center)
+        Text(text, style = Type.subheadline, color = palette.fgMuted, textAlign = TextAlign.Center)
     }
 }
 
@@ -643,19 +643,19 @@ public fun EmptyState(
         verticalArrangement = Arrangement.spacedBy(Tokens.sp2, Alignment.CenterVertically),
     ) {
         if (icon != null) {
-            AvIcon(
+            TileworkIcon(
                 icon,
                 null,
                 if (small) Tokens.iconLg else Tokens.iconXl,
                 Modifier.padding(bottom = Tokens.sp2),
-                av.fgMuted
+                palette.fgMuted
             )
         }
         Text(
             title,
             Modifier.widthIn(max = Tokens.emptyHint),
             style = Type.body,
-            color = av.fgMuted,
+            color = palette.fgMuted,
             textAlign = TextAlign.Center
         )
         if (hint != null) {
@@ -663,7 +663,7 @@ public fun EmptyState(
                 hint,
                 Modifier.widthIn(max = Tokens.emptyHint),
                 style = Type.subheadline,
-                color = av.fgMuted,
+                color = palette.fgMuted,
                 textAlign = TextAlign.Center
             )
         }
@@ -685,14 +685,15 @@ public fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope
     Column(
         modifier.fillMaxWidth().clip(
             shape
-        ).background(av.groupCard).border(BorderStroke(Tokens.hairline, av.border), shape).padding(Tokens.sp8),
+        ).background(palette.groupCard).border(BorderStroke(Tokens.hairline, palette.border), shape)
+            .padding(Tokens.sp8),
         verticalArrangement = Arrangement.spacedBy(Tokens.sp6),
         content = content
     )
 }
 
-/** The fill and outline of a box for raw output or code; pass [av]. */
-public fun Modifier.well(c: AvColors): Modifier {
+/** The fill and outline of a box for raw output or code; pass [palette]. */
+public fun Modifier.well(c: TileworkColors): Modifier {
     val shape = RoundedCornerShape(Tokens.radiusSm)
     return fillMaxWidth().clip(
         shape

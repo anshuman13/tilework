@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.anshuman13.tilework.colors.AvColors
+import io.github.anshuman13.tilework.colors.TileworkColors
 import androidx.compose.material3.Text as M3Text
 
 /** One tab of [Tabs]. */
@@ -56,7 +56,7 @@ public data class TabItem(
  */
 @Composable
 public fun Tabs(items: List<TabItem>, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    val c = av
+    val c = palette
     Column(modifier.fillMaxWidth()) {
         Row(
             Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = Tokens.listPad),
@@ -117,7 +117,7 @@ public fun Table(
     modifier: Modifier = Modifier,
     empty: String? = null
 ) {
-    val c = av
+    val c = palette
 
     @Composable
     fun Line(cells: List<String>, header: Boolean) = Row(
@@ -156,7 +156,7 @@ public fun Table(
 /** The colour of a [Progress] bar; [Ok] for finished work. */
 public enum class ProgressTone { Accent, Ok, Neutral }
 
-internal fun ProgressTone.color(c: AvColors) = when (this) { ProgressTone.Accent -> c.primary
+internal fun ProgressTone.color(c: TileworkColors) = when (this) { ProgressTone.Accent -> c.primary
     ProgressTone.Ok -> c.ok
     ProgressTone.Neutral -> c.fgMuted }
 
@@ -179,7 +179,7 @@ public fun Progress(
     tone: ProgressTone = ProgressTone.Accent
 ) {
     val m = modifier.fillMaxWidth().height(if (small) Tokens.strokeBold else Tokens.sp2).clip(CircleShape)
-    val c = av
+    val c = palette
     LinearProgressIndicator(
         { progressFraction(value, max) },
         m,
@@ -200,7 +200,7 @@ public fun Progress(
 public fun Spinner(modifier: Modifier = Modifier): Unit =
     CircularProgressIndicator(
         modifier.size(Tokens.iconMd),
-        color = av.fgMuted,
+        color = palette.fgMuted,
         strokeWidth = Tokens.strokeBold
     )
 
@@ -225,7 +225,7 @@ public fun LoadMore(
         if (loading) {
             Spinner(Modifier.semantics { contentDescription = s.loading })
         } else {
-            if (error != null) Text(error, style = Type.subheadline, color = av.err, textAlign = TextAlign.Center)
+            if (error != null) Text(error, style = Type.subheadline, color = palette.err, textAlign = TextAlign.Center)
             Button(if (error == null) s.loadMore else s.tryAgain, onClick, variant = ButtonVariant.Plain)
         }
     }
@@ -277,7 +277,7 @@ internal fun meterState(value: Double, limit: Double, near: Double = METER_NEAR)
     return MeterState(raw.coerceIn(0.0, 1.0).toFloat(), level)
 }
 
-internal fun StatTone.color(c: AvColors) = when (this) {
+internal fun StatTone.color(c: TileworkColors) = when (this) {
     StatTone.Gain -> c.gain
     StatTone.Loss -> c.loss
     StatTone.Flat, StatTone.None -> c.fgMuted
@@ -298,7 +298,7 @@ public fun StatTile(
     note: String? = null,
     tone: StatTone? = null
 ) {
-    val c = av
+    val c = palette
     Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         Text(label, style = Type.caption, color = c.fgMuted)
         val valueColor = tone?.takeIf { it == StatTone.Gain || it == StatTone.Loss }?.color(c) ?: c.fg
@@ -329,7 +329,7 @@ public fun Meter(
     mark: Double? = null,
     near: Double = METER_NEAR
 ) {
-    val c = av
+    val c = palette
     val s = meterState(value, limit, near)
     val fill = when (s.level) {
         MeterLevel.Ok -> c.primary
@@ -380,7 +380,7 @@ public data class KeyValueItem(
  */
 @Composable
 public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier) {
-    val c = av
+    val c = palette
     Column(modifier.fillMaxWidth()) {
         items.forEach { item ->
             Row(
@@ -433,7 +433,7 @@ public fun TimelineRow(
     selected: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
-    val c = av
+    val c = palette
     val click = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
     Row(
         modifier.fillMaxWidth().height(IntrinsicSize.Min)
@@ -462,13 +462,13 @@ public fun TimelineRow(
 
 @Composable
 private fun TimelineRail(icon: String?, last: Boolean) {
-    val c = av
+    val c = palette
     Column(
         Modifier.width(if (icon != null) Tokens.iconSm else Tokens.sp8).fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (icon != null) {
-            AvIcon(icon, null, Tokens.iconSm, Modifier.padding(top = Tokens.sp6), tint = c.fgMuted)
+            TileworkIcon(icon, null, Tokens.iconSm, Modifier.padding(top = Tokens.sp6), tint = c.fgMuted)
         } else {
             Box(
                 Modifier.padding(top = Tokens.sp6 + Tokens.sp4).size(Tokens.sp4).clip(CircleShape).background(c.fgMuted)
@@ -498,7 +498,7 @@ public fun RailRow(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val c = av
+    val c = palette
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Box(Modifier.width(Tokens.dot + Tokens.sp2).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
             Box(Modifier.fillMaxHeight().width(Tokens.hairline).background(c.border))

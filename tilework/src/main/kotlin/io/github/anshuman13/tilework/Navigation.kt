@@ -58,13 +58,13 @@ private const val OPEN_ROTATION = 90f
  */
 @Composable
 public fun NavBar(items: List<RailItem>, modifier: Modifier = Modifier) {
-    NavigationBar(modifier, containerColor = av.surface) {
+    NavigationBar(modifier, containerColor = palette.surface) {
         val colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = av.onSecondaryContainer,
-            selectedTextColor = av.fg,
-            indicatorColor = av.selected,
-            unselectedIconColor = av.fgMuted,
-            unselectedTextColor = av.fgMuted,
+            selectedIconColor = palette.onSecondaryContainer,
+            selectedTextColor = palette.fg,
+            indicatorColor = palette.selected,
+            unselectedIconColor = palette.fgMuted,
+            unselectedTextColor = palette.fgMuted,
         )
         items.forEach { d ->
             NavigationBarItem(selected = d.selected, onClick = d.onClick, icon = d.icon, label = {
@@ -78,12 +78,12 @@ public fun NavBar(items: List<RailItem>, modifier: Modifier = Modifier) {
 @Composable
 private fun FoldArrow(open: Boolean) {
     val flip = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-    AvIcon(
+    TileworkIcon(
         "chevron-right",
         null,
         Tokens.icon,
         Modifier.scale(flip, 1f).rotate(if (open) OPEN_ROTATION else 0f),
-        av.fgMuted
+        palette.fgMuted
     )
 }
 
@@ -203,7 +203,8 @@ public fun Tree(
 private fun TreeLine(node: TreeNode, depth: Int, open: Boolean, chosen: Boolean, onClick: () -> Unit) {
     val branch = node.children.isNotEmpty()
     Row(
-        Modifier.fillMaxWidth().background(if (chosen) av.selected else Color.Transparent).clickable(onClick = onClick)
+        Modifier.fillMaxWidth().background(if (chosen) palette.selected else Color.Transparent)
+            .clickable(onClick = onClick)
             .then(if (branch) Modifier.folds(open, onClick) else Modifier).semantics { selected = chosen }
             .heightIn(min = Tokens.touch)
             .padding(start = Tokens.listPad + Tokens.sp8 * depth, end = Tokens.listPad)
@@ -212,7 +213,7 @@ private fun TreeLine(node: TreeNode, depth: Int, open: Boolean, chosen: Boolean,
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
     ) {
         Box(Modifier.size(Tokens.icon)) { if (branch) FoldArrow(open) }
-        if (node.icon != null) AvIcon(node.icon, null, Tokens.icon, tint = av.fgMuted)
+        if (node.icon != null) TileworkIcon(node.icon, null, Tokens.icon, tint = palette.fgMuted)
         Text(node.label, Modifier.weight(1f))
     }
 }
@@ -238,10 +239,10 @@ public fun Breadcrumbs(items: List<TabItem>, onOpen: (String) -> Unit, modifier:
                 Modifier.then(if (last) Modifier else Modifier.clickable(role = Role.Button) { onOpen(item.id) })
                     .heightIn(min = Tokens.touch).wrapContentHeight().padding(horizontal = Tokens.sp2),
                 style = Type.callout,
-                color = if (last) av.fg else av.fgMuted,
+                color = if (last) palette.fg else palette.fgMuted,
                 maxLines = 1
             )
-            if (!last) AvIcon("chevron-right", null, Tokens.iconSm, Modifier.scale(flip, 1f), av.fgMuted)
+            if (!last) TileworkIcon("chevron-right", null, Tokens.iconSm, Modifier.scale(flip, 1f), palette.fgMuted)
         }
     }
 }
@@ -267,7 +268,7 @@ public fun Carousel(
                 horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
             ) {
                 repeat(count) { i ->
-                    val dot = if (i == state.currentPage) av.primary else av.fgFaint
+                    val dot = if (i == state.currentPage) palette.primary else palette.fgFaint
                     Box(Modifier.size(Tokens.dot).clip(CircleShape).background(dot))
                 }
             }

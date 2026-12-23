@@ -148,9 +148,9 @@ public fun TimeDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        containerColor = av.raised,
+        containerColor = palette.raised,
         shape = RoundedCornerShape(Tokens.radiusLg),
-        title = { DisableSelection { Text(title, style = Type.headline, color = av.fg) } },
+        title = { DisableSelection { Text(title, style = Type.headline, color = palette.fg) } },
         text = { DisableSelection { TimePicker(time) } },
         confirmButton = {
             DisableSelection {

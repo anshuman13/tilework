@@ -28,9 +28,9 @@ import io.github.anshuman13.tilework.TextTone
 import io.github.anshuman13.tilework.ThemeMode
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.Tokens
-import io.github.anshuman13.tilework.av
 import io.github.anshuman13.tilework.color
-import io.github.anshuman13.tilework.colors.AvColors
+import io.github.anshuman13.tilework.colors.TileworkColors
+import io.github.anshuman13.tilework.palette
 
 private const val ARTICLE = """# Tomatoes
 Sow them **indoors** in *March* and read [the guide](https://example.com) first. Use `potting soil`.
@@ -63,7 +63,7 @@ val textPages = listOf(
             Text(
                 buildAnnotatedString {
                     append("Water the ")
-                    withStyle(SpanStyle(color = av.accent)) { append("tomatoes") }
+                    withStyle(SpanStyle(color = palette.accent)) { append("tomatoes") }
                     append(" today")
                 }
             )
@@ -94,7 +94,10 @@ val textPages = listOf(
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.size(Tokens.size2xl).background(color(av)).border(Tokens.hairline, av.borderStrong))
+                    Box(
+                        Modifier.size(Tokens.size2xl).background(color(palette))
+                            .border(Tokens.hairline, palette.borderStrong)
+                    )
                     Text(name)
                 }
             }
@@ -103,7 +106,7 @@ val textPages = listOf(
             listOf(ThemeMode.Light, ThemeMode.Dark).forEach { mode ->
                 TileworkTheme(mode = mode) {
                     Row(
-                        Modifier.fillMaxWidth().background(av.bg).padding(Tokens.sp6),
+                        Modifier.fillMaxWidth().background(palette.bg).padding(Tokens.sp6),
                         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -116,7 +119,7 @@ val textPages = listOf(
     },
 )
 
-private val COLOUR_ROLES = listOf<Pair<String, (AvColors) -> Color>>(
+private val COLOUR_ROLES = listOf<Pair<String, (TileworkColors) -> Color>>(
     "bg" to { it.bg },
     "groupCard" to { it.groupCard },
     "raised" to { it.raised },

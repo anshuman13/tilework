@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 
 /** Every colour of a theme. Start from [DarkColors] or [LightColors] and `copy` what your app changes. */
 @Immutable
-public data class AvColors(
+public data class TileworkColors(
     /** The page behind an article or a bar. */
     public val surface: Color,
     /** The card of a [Group][io.github.anshuman13.tilework.Group]. */
@@ -216,7 +216,7 @@ public data class AvColors(
 }
 
 /** The dark palette; change single colours with `copy`. */
-public val DarkColors: AvColors = AvColors(
+public val DarkColors: TileworkColors = TileworkColors(
     surface = Color(0xFF191919),
     groupCard = Color(0xFF252424),
     bg = Color(0xFF191919),
@@ -308,7 +308,7 @@ public val DarkColors: AvColors = AvColors(
 )
 
 /** The light palette; change single colours with `copy`. */
-public val LightColors: AvColors = AvColors(
+public val LightColors: TileworkColors = TileworkColors(
     surface = Color(0xFFFEFDFD),
     groupCard = Color(0xFFFEFDFD),
     bg = Color(0xFFF7F7F5),

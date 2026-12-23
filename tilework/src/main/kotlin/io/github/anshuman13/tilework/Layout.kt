@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import io.github.anshuman13.tilework.colors.AvColors
+import io.github.anshuman13.tilework.colors.TileworkColors
 import androidx.compose.material3.Text as M3Text
 
 /** What a text is for, which sets its size and colour. */
@@ -47,14 +47,15 @@ internal fun headingStyle(role: HeadingRole): TextStyle = when (role) {
 }
 
 // Meta and caption are muted unless a tone says otherwise.
-internal fun textColor(role: TextRole, tone: TextTone, c: AvColors): Color = when (tone) {
+internal fun textColor(role: TextRole, tone: TextTone, c: TileworkColors): Color = when (tone) {
     TextTone.Muted -> c.fgMuted
     TextTone.Danger -> c.err
     TextTone.Ok -> c.ok
     TextTone.Default -> if (role == TextRole.Meta || role == TextRole.Caption) c.fgMuted else c.fg
 }
 
-internal fun headingColor(role: HeadingRole, c: AvColors): Color = if (role == HeadingRole.Section) c.fgMuted else c.fg
+internal fun headingColor(role: HeadingRole, c: TileworkColors): Color =
+    if (role == HeadingRole.Section) c.fgMuted else c.fg
 
 /**
  * Plain text by its role; the style and colour follow from [role] and [tone].
@@ -68,7 +69,7 @@ public fun Text(
     role: TextRole = TextRole.Body,
     tone: TextTone = TextTone.Default,
     style: TextStyle = textStyle(role),
-    color: Color = textColor(role, tone, av),
+    color: Color = textColor(role, tone, palette),
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
@@ -110,7 +111,7 @@ public fun Text(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
     style: TextStyle = Type.body,
-    color: Color = av.fg,
+    color: Color = palette.fg,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
@@ -140,7 +141,7 @@ public fun Heading(
     text,
     modifier.semantics { heading() },
     style = headingStyle(role),
-    color = headingColor(role, av),
+    color = headingColor(role, palette),
 )
 
 /**
@@ -161,5 +162,5 @@ public fun Link(
         minHeight = Tokens.touch
     ).clickable(enabled, onClickLabel = text, onClick = onClick).wrapContentHeight(Alignment.CenterVertically),
     style = textStyle(role),
-    color = if (enabled) av.link else av.fgMuted,
+    color = if (enabled) palette.link else palette.fgMuted,
 )

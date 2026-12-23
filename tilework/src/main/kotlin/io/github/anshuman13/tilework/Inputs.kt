@@ -60,7 +60,7 @@ private fun PickBox(
     role: Role,
     onClick: () -> Unit
 ) {
-    val c = av
+    val c = palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = RoundedCornerShape(Tokens.radius)
@@ -77,7 +77,7 @@ private fun PickBox(
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
     ) {
         Text(value ?: placeholder, Modifier.weight(1f), color = if (value == null) c.fgMuted else c.fg)
-        AvIcon(icon, null, Tokens.icon, tint = c.fgMuted)
+        TileworkIcon(icon, null, Tokens.icon, tint = c.fgMuted)
     }
 }
 
@@ -307,7 +307,7 @@ public fun CodeField(
     error: String? = null,
     enabled: Boolean = true,
 ) {
-    val c = av
+    val c = palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     FieldColumn(label, hint, error, modifier, enabled) {

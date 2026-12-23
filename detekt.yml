@@ -58,9 +58,9 @@ Compose:
     # LocalRowEnd tells a trailing icon box it sits at a ListRow's end, so it can reach into the row's margin.
     # LocalSheetPadded tells a SectionHeader it sits in a sheet's padded content, so it drops its own start inset.
     # LocalFlatGroups tells a Group it sits flat on the page; LocalRowFill gives swipe rows the fill under them.
-    # LocalStrings and LocalTextOptions hold what TileworkTheme gets, LocalAv its colours. LocalSwipeActions gives a row
+    # LocalStrings and LocalTextOptions hold what TileworkTheme gets, LocalPalette its colours. LocalSwipeActions gives a row
     # the actions of the swipe row around it, and LocalNotice shows a message of the app.
-    allowedCompositionLocals: ['LocalRowEnd', 'LocalSheetPadded', 'LocalFlatGroups', 'LocalRowFill', 'LocalAv',
+    allowedCompositionLocals: ['LocalRowEnd', 'LocalSheetPadded', 'LocalFlatGroups', 'LocalRowFill', 'LocalPalette',
       'LocalStrings', 'LocalTextOptions', 'LocalSwipeActions', 'LocalNotice']
   ContentEmitterReturningValues:
     active: true

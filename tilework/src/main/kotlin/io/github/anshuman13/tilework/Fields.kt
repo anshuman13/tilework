@@ -50,7 +50,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.anshuman13.tilework.colors.AvColors
+import io.github.anshuman13.tilework.colors.TileworkColors
 import androidx.compose.material3.Checkbox as M3Checkbox
 import androidx.compose.material3.Switch as M3Switch
 
@@ -125,7 +125,7 @@ private fun TextField(
     hint: String? = null,
     error: String? = null,
 ) {
-    val c = av
+    val c = palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val bring = remember { BringIntoViewRequester() }
@@ -184,7 +184,7 @@ public fun TextField(
     minLines: Int = 1,
     singleLine: Boolean = false
 ) {
-    val c = av
+    val c = palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     BasicTextField(
@@ -219,7 +219,7 @@ private fun FieldFrame(
     invalid: Boolean = false,
     label: String? = null,
 ) {
-    val c = av
+    val c = palette
     val shape = RoundedCornerShape(if (pill) size.height / 2 else Tokens.radius)
     Row(
         Modifier.readAs(label).fillMaxWidth().heightIn(
@@ -268,7 +268,7 @@ public fun SearchField(
         placeholder = placeholder,
         singleLine = true,
         pill = true,
-        leading = { AvIcon("search", null, Tokens.iconMd, tint = av.fgMuted) },
+        leading = { TileworkIcon("search", null, Tokens.iconMd, tint = palette.fgMuted) },
         trailing = if (value.isNotEmpty()) {
             { IconBtn("close", LocalStrings.current.clear, { onValueChange("") }) }
         } else {
@@ -284,7 +284,7 @@ public fun SearchField(
  */
 @Composable
 public fun FieldLabel(text: String, modifier: Modifier = Modifier): Unit =
-    Text(text, modifier, style = Type.label, color = av.fgMuted)
+    Text(text, modifier, style = Type.label, color = palette.fgMuted)
 
 /** How tall a text field is; keep [Md] unless the field sits in a dense row or stands alone. */
 public enum class FieldSize(internal val height: Dp) { Sm(Tokens.controlSm), Md(Tokens.touch), Lg(Tokens.controlLg) }
@@ -292,7 +292,7 @@ public enum class FieldSize(internal val height: Dp) { Sm(Tokens.controlSm), Md(
 /** How large a checkbox or switch is drawn; the row stays 48dp high with [Sm] too. */
 public enum class ChoiceSize(internal val scale: Float) { Sm(CHOICE_SM_SCALE), Md(1f) }
 
-internal fun fieldBorder(focused: Boolean, invalid: Boolean, c: AvColors): Color = when {
+internal fun fieldBorder(focused: Boolean, invalid: Boolean, c: TileworkColors): Color = when {
     invalid -> c.err
     focused -> c.focus
     else -> Color.Transparent
@@ -323,8 +323,8 @@ internal fun FieldColumn(
 private fun FieldNote(hint: String?, error: String?, indent: Dp = 0.dp) {
     val m = Modifier.padding(start = indent)
     when {
-        error != null -> Text(error, m.semantics { error(error) }, style = Type.caption, color = av.err)
-        hint != null -> Text(hint, m, style = Type.caption, color = av.fgMuted)
+        error != null -> Text(error, m.semantics { error(error) }, style = Type.caption, color = palette.err)
+        hint != null -> Text(hint, m, style = Type.caption, color = palette.fgMuted)
     }
 }
 
@@ -358,9 +358,9 @@ public fun Checkbox(
         null,
         enabled = enabled,
         colors = CheckboxDefaults.colors(
-            checkedColor = av.primary,
-            uncheckedColor = av.borderStrong,
-            checkmarkColor = av.onPrimary
+            checkedColor = palette.primary,
+            uncheckedColor = palette.borderStrong,
+            checkmarkColor = palette.onPrimary
         )
     )
 }
@@ -394,8 +394,8 @@ public fun Switch(
         null,
         enabled = enabled,
         colors = SwitchDefaults.colors(
-            disabledCheckedTrackColor = av.accent.copy(alpha = DISABLED_TRACK_ALPHA),
-            disabledCheckedThumbColor = av.onPrimary
+            disabledCheckedTrackColor = palette.accent.copy(alpha = DISABLED_TRACK_ALPHA),
+            disabledCheckedThumbColor = palette.onPrimary
         )
     )
 }
@@ -419,7 +419,12 @@ internal fun ChoiceLine(
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
         ) {
             if (!trailing) Box(Modifier.scale(size.scale)) { control() }
-            Text(label, Modifier.weight(1f), style = if (size == ChoiceSize.Sm) Type.meta else Type.body, color = av.fg)
+            Text(
+                label,
+                Modifier.weight(1f),
+                style = if (size == ChoiceSize.Sm) Type.meta else Type.body,
+                color = palette.fg
+            )
             if (trailing) Box(Modifier.scale(size.scale)) { control() }
         }
         FieldNote(hint, error, indent = if (trailing) 0.dp else Tokens.sp12 + Tokens.sp4)

@@ -102,10 +102,10 @@ public fun RadioGroup(
                         null,
                         enabled = can,
                         colors = RadioButtonDefaults.colors(
-                            selectedColor = av.primary,
-                            unselectedColor = av.borderStrong,
-                            disabledSelectedColor = av.primary,
-                            disabledUnselectedColor = av.borderStrong
+                            selectedColor = palette.primary,
+                            unselectedColor = palette.borderStrong,
+                            disabledSelectedColor = palette.primary,
+                            disabledUnselectedColor = palette.borderStrong
                         )
                     )
                 }
@@ -144,9 +144,9 @@ public fun TriStateCheckbox(
             null,
             enabled = enabled,
             colors = CheckboxDefaults.colors(
-                checkedColor = av.primary,
-                uncheckedColor = av.borderStrong,
-                checkmarkColor = av.onPrimary
+                checkedColor = palette.primary,
+                uncheckedColor = palette.borderStrong,
+                checkmarkColor = palette.onPrimary
             )
         )
     }
@@ -165,7 +165,7 @@ public fun SegmentedControl(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val c = av
+    val c = palette
     Row(
         modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA).heightIn(min = Tokens.touch)
             .height(IntrinsicSize.Min).clip(RoundedCornerShape(Tokens.radius)).background(c.sunken).selectableGroup()
@@ -213,7 +213,7 @@ private fun SliderFrame(
     Column {
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
             FieldLabel(label, Modifier.weight(1f))
-            Text(value, style = Type.label, color = av.fg)
+            Text(value, style = Type.label, color = palette.fg)
         }
         slider()
     }
@@ -224,21 +224,21 @@ private fun SliderThumb(interaction: MutableInteractionSource) {
     val focused by interaction.collectIsFocusedAsState()
     Box(
         Modifier.size(Tokens.sp12)
-            .border(Tokens.strokeBold, if (focused) av.focus else Color.Transparent, CircleShape)
-            .padding(Tokens.sp2).clip(CircleShape).background(av.primary)
+            .border(Tokens.strokeBold, if (focused) palette.focus else Color.Transparent, CircleShape)
+            .padding(Tokens.sp2).clip(CircleShape).background(palette.primary)
     )
 }
 
 @Composable
 private fun sliderColors() = SliderDefaults.colors(
-    activeTrackColor = av.primary,
-    inactiveTrackColor = av.hover,
-    activeTickColor = av.onPrimary,
-    inactiveTickColor = av.fgMuted,
-    disabledActiveTrackColor = av.primary,
-    disabledInactiveTrackColor = av.hover,
-    disabledActiveTickColor = av.onPrimary,
-    disabledInactiveTickColor = av.fgMuted
+    activeTrackColor = palette.primary,
+    inactiveTrackColor = palette.hover,
+    activeTickColor = palette.onPrimary,
+    inactiveTickColor = palette.fgMuted,
+    disabledActiveTrackColor = palette.primary,
+    disabledInactiveTrackColor = palette.hover,
+    disabledActiveTickColor = palette.onPrimary,
+    disabledInactiveTickColor = palette.fgMuted
 )
 
 /**

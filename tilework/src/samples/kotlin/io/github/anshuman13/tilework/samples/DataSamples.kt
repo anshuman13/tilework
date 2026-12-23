@@ -14,7 +14,7 @@ import io.github.anshuman13.tilework.Table
 import io.github.anshuman13.tilework.TableColumn
 import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TimelineRow
-import io.github.anshuman13.tilework.av
+import io.github.anshuman13.tilework.palette
 import io.github.anshuman13.tilework.statChange
 
 @Composable
@@ -80,8 +80,8 @@ private fun TimelineRowPreview() = Framed { TimelineRowSample() }
 @Composable
 internal fun RailRowSample() {
     Column {
-        RailRow(av.ok, ring = null, label = "Done") { Text("Photos copied") }
-        RailRow(av.hueSky, ring = av.hueSky, label = "Running") { Text("Making the album") }
+        RailRow(palette.ok, ring = null, label = "Done") { Text("Photos copied") }
+        RailRow(palette.hueSky, ring = palette.hueSky, label = "Running") { Text("Making the album") }
     }
 }
 

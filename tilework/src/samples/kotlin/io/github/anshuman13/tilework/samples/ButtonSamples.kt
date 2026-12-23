@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import io.github.anshuman13.tilework.AvIcon
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ButtonVariant
 import io.github.anshuman13.tilework.Chip
@@ -16,8 +15,9 @@ import io.github.anshuman13.tilework.ChipRow
 import io.github.anshuman13.tilework.ExtendedFab
 import io.github.anshuman13.tilework.Fab
 import io.github.anshuman13.tilework.IconBtn
+import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Tokens
-import io.github.anshuman13.tilework.av
+import io.github.anshuman13.tilework.palette
 
 @Composable
 internal fun ButtonSample() {
@@ -33,13 +33,13 @@ internal fun ButtonSample() {
 private fun ButtonPreview() = Framed { ButtonSample() }
 
 @Composable
-internal fun AvIconSample() {
-    AvIcon("star-full", desc = "Favourite", tint = av.accent)
+internal fun TileworkIconSample() {
+    TileworkIcon("star-full", desc = "Favourite", tint = palette.accent)
 }
 
 @PreviewLightDark
 @Composable
-private fun AvIconPreview() = Framed { AvIconSample() }
+private fun TileworkIconPreview() = Framed { TileworkIconSample() }
 
 @Composable
 internal fun IconBtnSample() {

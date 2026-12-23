@@ -2,29 +2,29 @@ package io.github.anshuman13.tilework
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import io.github.anshuman13.tilework.colors.AvColors
 import io.github.anshuman13.tilework.colors.CONTRAST_RULES
 import io.github.anshuman13.tilework.colors.COPIED_COLOURS
 import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.colors.LightColors
+import io.github.anshuman13.tilework.colors.TileworkColors
 import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.reflect.KProperty1
 
 // One contrast rule of tokens/colours.json: every text on every surface.
-internal class ContrastRule(val min: Double, val texts: List<KProperty1<AvColors, Color>>, val on: List<Surface>)
+internal class ContrastRule(val min: Double, val texts: List<KProperty1<TileworkColors, Color>>, val on: List<Surface>)
 
 // `base`, or `percent` of `top` over it; without a `top` that is the text's own colour.
 internal class Surface(
-    val base: KProperty1<AvColors, Color>,
+    val base: KProperty1<TileworkColors, Color>,
     val percent: Int = 0,
-    val top: KProperty1<AvColors, Color>? = null
+    val top: KProperty1<TileworkColors, Color>? = null
 )
 
 /**
  * A pair of colours that is hard to read: the ratio it [got] and the [min] it needs. [text] and [on] are names of
- * [AvColors]; [on] can be a wash, such as "ok 16% over surface".
+ * [TileworkColors]; [on] can be a wash, such as "ok 16% over surface".
  */
 public data class LowContrast(
     /** The name of the text colour. */
@@ -47,11 +47,16 @@ public object Contrast {
      * [LightColors] are too low themselves, such as muted text on a selected row; those are left out while both colours
      * are unchanged.
      */
-    public fun check(colors: AvColors): List<LowContrast> = CONTRAST_RULES.flatMap { rule ->
+    public fun check(colors: TileworkColors): List<LowContrast> = CONTRAST_RULES.flatMap { rule ->
         rule.texts.flatMap { text -> rule.on.mapNotNull { on -> low(colors, rule.min, text, on) } }
     }.distinct()
 
-    private fun low(c: AvColors, min: Double, text: KProperty1<AvColors, Color>, on: Surface): LowContrast? {
+    private fun low(
+        c: TileworkColors,
+        min: Double,
+        text: KProperty1<TileworkColors, Color>,
+        on: Surface
+    ): LowContrast? {
         val shown = shown(c, text, on)
         if (text.name in COPIED_COLOURS && SHIPPED.any { shown(it, text, on) == shown }) return null
         val got = ratio(shown.first, shown.second)
@@ -61,7 +66,11 @@ public object Contrast {
     }
 
     // The text and the surface as they show, see-through ones over what is under them.
-    private fun shown(c: AvColors, text: KProperty1<AvColors, Color>, on: Surface): Pair<List<Int>, List<Int>> {
+    private fun shown(
+        c: TileworkColors,
+        text: KProperty1<TileworkColors, Color>,
+        on: Surface
+    ): Pair<List<Int>, List<Int>> {
         val base = blend(on.base.get(c), 1.0, bytes(c.surface))
         val under = if (on.percent == 0) base else blend((on.top ?: text).get(c), on.percent / CENT, base)
         return blend(text.get(c), 1.0, under) to under

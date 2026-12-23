@@ -19,7 +19,7 @@ class UiRulesTest {
         fails(
             "Text coloured fgFaint",
             lines().filter {
-                Regex("""\bText\(""").containsMatchIn(it.third) && it.third.contains("color = av.fgFaint")
+                Regex("""\bText\(""").containsMatchIn(it.third) && it.third.contains("color = palette.fgFaint")
             }
         )
     }

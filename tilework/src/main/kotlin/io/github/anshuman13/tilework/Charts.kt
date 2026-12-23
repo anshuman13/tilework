@@ -136,13 +136,13 @@ private fun epochDay(day: String) = runCatching { LocalDate.parse(day).toEpochDa
 /** The colour of series number [i], from 0; after the sixth it is grey. */
 @Composable
 public fun chartColor(i: Int): Color = listOf(
-    av.chart1,
-    av.chart2,
-    av.chart3,
-    av.chart4,
-    av.chart5,
-    av.chart6
-).getOrElse(i) { av.fgMuted }
+    palette.chart1,
+    palette.chart2,
+    palette.chart3,
+    palette.chart4,
+    palette.chart5,
+    palette.chart6
+).getOrElse(i) { palette.fgMuted }
 
 // Plot geometry as fractions of the plot (x 0..1 by time, y 0.05..0.95 with the high at the top).
 // On log, equal vertical distances are equal percentage moves; a series with a value at or below zero stays linear.
@@ -258,7 +258,7 @@ public fun Legend(series: List<ChartSeries>, modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Swatch(s.color)
-                Text(s.label, style = Type.caption, color = av.fg)
+                Text(s.label, style = Type.caption, color = palette.fg)
             }
         }
     }
@@ -274,7 +274,7 @@ public fun ChartEmpty(modifier: Modifier = Modifier, text: String = LocalStrings
     text,
     modifier.padding(vertical = Tokens.sp4),
     style = Type.caption,
-    color = av.fgMuted
+    color = palette.fgMuted
 )
 
 /**
@@ -287,7 +287,7 @@ public fun ChartLoading(modifier: Modifier = Modifier, text: String = LocalStrin
     text,
     modifier.padding(vertical = Tokens.sp4).semantics { contentDescription = text },
     style = Type.caption,
-    color = av.fgMuted
+    color = palette.fgMuted
 )
 
 /**
@@ -299,13 +299,13 @@ public fun ChartLoading(modifier: Modifier = Modifier, text: String = LocalStrin
 public fun Axis(start: String, end: String, modifier: Modifier = Modifier, vertical: Boolean = false) {
     if (vertical) {
         Column(modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
-            Text(start, style = Type.caption.merge(tnum), color = av.fgMuted)
-            Text(end, style = Type.caption.merge(tnum), color = av.fgMuted)
+            Text(start, style = Type.caption.merge(tnum), color = palette.fgMuted)
+            Text(end, style = Type.caption.merge(tnum), color = palette.fgMuted)
         }
     } else {
         Row(modifier.fillMaxWidth()) {
-            Text(start, Modifier.weight(1f), style = Type.caption, color = av.fgMuted)
-            Text(end, style = Type.caption, color = av.fgMuted)
+            Text(start, Modifier.weight(1f), style = Type.caption, color = palette.fgMuted)
+            Text(end, style = Type.caption, color = palette.fgMuted)
         }
     }
 }
@@ -335,21 +335,21 @@ public fun ChartTooltip(
     notes: List<String> = emptyList()
 ) {
     Column(
-        modifier.background(av.raised, RoundedCornerShape(Tokens.radiusSm)).padding(Tokens.sp2),
+        modifier.background(palette.raised, RoundedCornerShape(Tokens.radiusSm)).padding(Tokens.sp2),
         verticalArrangement = Arrangement.spacedBy(Tokens.gapXs),
     ) {
-        Text(title, style = Type.caption, color = av.fgMuted)
+        Text(title, style = Type.caption, color = palette.fgMuted)
         rows.forEach { r ->
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 r.color?.let { Swatch(it) }
-                if (r.label.isNotEmpty()) Text(r.label, style = Type.caption, color = av.fg)
-                Text(r.value, style = Type.caption.merge(tnum), color = av.fg)
+                if (r.label.isNotEmpty()) Text(r.label, style = Type.caption, color = palette.fg)
+                Text(r.value, style = Type.caption.merge(tnum), color = palette.fg)
             }
         }
-        notes.forEach { Text(it, style = Type.caption, color = av.fg) }
+        notes.forEach { Text(it, style = Type.caption, color = palette.fg) }
     }
 }
 
@@ -378,13 +378,13 @@ public fun LineChart(
     val named = shown.filter { it.label.isNotEmpty() }
     val legend = named.size > 3
     var touch by remember { mutableStateOf<String?>(null) }
-    val base = av.chartGrid
-    val cross = av.fgMuted
-    val markerFill = av.fg
-    val ring = av.bg
+    val base = palette.chartGrid
+    val cross = palette.fgMuted
+    val markerFill = palette.fg
+    val ring = palette.bg
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         if (legend) Legend(named)
-        Text(format(plot.hi), style = Type.caption.merge(tnum), color = av.fgMuted)
+        Text(format(plot.hi), style = Type.caption.merge(tnum), color = palette.fgMuted)
         Row(Modifier.fillMaxWidth().height(Tokens.spark), horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs)) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 Canvas(
@@ -471,13 +471,13 @@ public fun LineChart(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Swatch(s.color)
-                            Text(s.label, style = Type.caption, color = av.fg)
+                            Text(s.label, style = Type.caption, color = palette.fg)
                         }
                     }
                 }
             }
         }
-        Text(format(plot.lo), style = Type.caption.merge(tnum), color = av.fgMuted)
+        Text(format(plot.lo), style = Type.caption.merge(tnum), color = palette.fgMuted)
         Axis(chartDay(plot.days.first()), chartDay(plot.days.last()))
     }
 }
@@ -551,8 +551,8 @@ private fun BarLine(
     onSelect: ((String) -> Unit)?
 ) {
     val tone = if (plain) 0.0 else Math.signum(r.value)
-    val bar = if (plain) av.primary else if (r.value < 0) av.loss else av.gain
-    val base = av.chartGrid
+    val bar = if (plain) palette.primary else if (r.value < 0) palette.loss else palette.gain
+    val base = palette.chartGrid
     Row(
         modifier = pickRow(onSelect, r.key),
         verticalAlignment = Alignment.CenterVertically,
@@ -562,14 +562,14 @@ private fun BarLine(
             r.label,
             Modifier.width(Tokens.leadWidth * 3),
             style = Type.caption,
-            color = av.fg,
+            color = palette.fg,
             inRow = onSelect != null
         )
         Canvas(Modifier.weight(1f).height(BAR_H)) { drawBar(r.value, zero, span, bar, base) }
         Text(
             if (tone > 0) "+$value" else value,
             style = Type.caption.merge(tnum),
-            color = if (tone == 0.0) av.fg else bar
+            color = if (tone == 0.0) palette.fg else bar
         )
     }
 }
@@ -605,7 +605,7 @@ public fun PairBars(
                         r.label,
                         Modifier.width(Tokens.leadWidth * 3),
                         style = Type.caption,
-                        color = av.fg,
+                        color = palette.fg,
                         inRow = true
                     )
                     Canvas(Modifier.weight(1f).height(BAR_H + Tokens.gapXs * 3)) {
@@ -629,7 +629,7 @@ public fun PairBars(
                             .joinToString(" · "),
                         Modifier.padding(start = Tokens.leadWidth * 3 + Tokens.sp4),
                         style = Type.caption.merge(tnum),
-                        color = av.fgMuted,
+                        color = palette.fgMuted,
                     )
                 }
             }
@@ -683,16 +683,16 @@ public fun ShareBar(
             verticalArrangement = Arrangement.spacedBy(Tokens.sp2),
             itemVerticalAlignment = Alignment.CenterVertically
         ) {
-            Text(label, style = Type.label, color = av.fgMuted)
+            Text(label, style = Type.label, color = palette.fgMuted)
             rows.forEachIndexed { i, r ->
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Swatch(chartColor(i))
-                    Text(r.label, style = Type.caption, color = av.fg)
-                    Text(format(r.value), style = Type.caption.merge(tnum), color = av.fgMuted)
-                    Text("${Math.round(r.share * 100)}%", style = Type.caption.merge(tnum), color = av.fgMuted)
+                    Text(r.label, style = Type.caption, color = palette.fg)
+                    Text(format(r.value), style = Type.caption.merge(tnum), color = palette.fgMuted)
+                    Text("${Math.round(r.share * 100)}%", style = Type.caption.merge(tnum), color = palette.fgMuted)
                 }
             }
         }
@@ -706,9 +706,9 @@ public fun ShareBar(
  */
 @Composable
 public fun Sparkline(closes: List<Double>, up: Boolean?, modifier: Modifier = Modifier) {
-    val color = when (up) { true -> av.gain
-        false -> av.loss
-        null -> av.fgMuted }
+    val color = when (up) { true -> palette.gain
+        false -> palette.loss
+        null -> palette.fgMuted }
     Canvas(modifier.size(SPARK_W, SPARK_H)) {
         val c = closes
         if (c.size < 2) return@Canvas
@@ -745,10 +745,10 @@ public fun CurveChart(
     val span = if (hi - lo == 0.0) 1.0 else hi - lo
     fun x(i: Int) = if (points.size > 1) i.toFloat() / (points.size - 1) else 0.5f
     fun y(v: Double) = (0.95 - (v - lo) / span * 0.9).toFloat()
-    val base = av.chartGrid
-    val ring = av.bg
+    val base = palette.chartGrid
+    val ring = palette.bg
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
-        Text(format(hi), style = Type.caption.merge(tnum), color = av.fgMuted)
+        Text(format(hi), style = Type.caption.merge(tnum), color = palette.fgMuted)
         BoxWithConstraints(Modifier.fillMaxWidth().height(Tokens.spark)) {
             val h = maxHeight
             Canvas(Modifier.fillMaxWidth().height(Tokens.spark).semantics { contentDescription = label }) {
@@ -785,13 +785,13 @@ public fun CurveChart(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Swatch(l.color)
-                    Text(l.label, style = Type.caption, color = av.fg)
+                    Text(l.label, style = Type.caption, color = palette.fg)
                 }
             }
         }
-        Text(format(lo), style = Type.caption.merge(tnum), color = av.fgMuted)
+        Text(format(lo), style = Type.caption.merge(tnum), color = palette.fgMuted)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            points.forEach { Text(it.label, style = Type.caption, color = av.fgMuted) }
+            points.forEach { Text(it.label, style = Type.caption, color = palette.fgMuted) }
         }
     }
 }
@@ -845,13 +845,13 @@ internal fun heatLayout(tiles: List<HeatTile>, width: Double, height: Double): L
 
 @Composable
 internal fun heatColor(step: Int) = when (step) {
-    -3 -> av.heatLoss3
-    -2 -> av.heatLoss2
-    -1 -> av.heatLoss1
-    1 -> av.heatGain1
-    2 -> av.heatGain2
-    3 -> av.heatGain3
-    else -> av.heat0
+    -3 -> palette.heatLoss3
+    -2 -> palette.heatLoss2
+    -1 -> palette.heatLoss1
+    1 -> palette.heatGain1
+    2 -> palette.heatGain2
+    3 -> palette.heatGain3
+    else -> palette.heat0
 }
 
 /**
@@ -887,12 +887,12 @@ public fun Treemap(tiles: List<HeatTile>, label: String, onOpen: (String) -> Uni
                     ) {
                         if (r.label != "none") {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(r.tile.symbol, style = Type.caption, color = av.heatInk, maxLines = 1)
+                                Text(r.tile.symbol, style = Type.caption, color = palette.heatInk, maxLines = 1)
                                 if (r.label == "full") {
                                     Text(
                                         r.tile.pct,
                                         style = Type.caption.merge(tnum),
-                                        color = av.heatInk,
+                                        color = palette.heatInk,
                                         maxLines = 1
                                     )
                                 }
@@ -902,7 +902,7 @@ public fun Treemap(tiles: List<HeatTile>, label: String, onOpen: (String) -> Uni
                 }
             }
         }
-        readout?.let { Text(it, style = Type.caption.merge(tnum), color = av.fg) }
+        readout?.let { Text(it, style = Type.caption.merge(tnum), color = palette.fg) }
     }
 }
 
@@ -930,7 +930,7 @@ public fun HeatLegend(modifier: Modifier = Modifier) {
                     text,
                     Modifier.offset(x = w * (at / 7).toFloat() - Tokens.sp4),
                     style = Type.caption.merge(tnum),
-                    color = av.fgMuted,
+                    color = palette.fgMuted,
                     maxLines = 1
                 )
             }
@@ -1011,7 +1011,7 @@ private fun pickRow(onSelect: ((String) -> Unit)?, key: String): Modifier =
  */
 @Composable
 public fun LevelLine(levels: () -> List<Float>, modifier: Modifier = Modifier) {
-    val color = av.accentText
+    val color = palette.accentText
     val label = LocalStrings.current.listening
     Canvas(modifier.height(Tokens.sp12).semantics { contentDescription = label }) {
         val step = Tokens.sp2.toPx()
