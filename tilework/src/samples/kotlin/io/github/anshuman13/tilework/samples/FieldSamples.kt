@@ -17,6 +17,7 @@ import io.github.anshuman13.tilework.DateField
 import io.github.anshuman13.tilework.DateRangeField
 import io.github.anshuman13.tilework.FieldLabel
 import io.github.anshuman13.tilework.InlineField
+import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.MultiCombobox
 import io.github.anshuman13.tilework.NumberField
 import io.github.anshuman13.tilework.SearchField
@@ -24,6 +25,7 @@ import io.github.anshuman13.tilework.Select
 import io.github.anshuman13.tilework.TextField
 import io.github.anshuman13.tilework.TimeField
 import io.github.anshuman13.tilework.Type
+import io.github.anshuman13.tilework.highlight
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -173,3 +175,16 @@ internal fun InlineFieldSample() {
 @PreviewLightDark
 @Composable
 private fun InlineFieldPreview() = Framed { InlineFieldSample() }
+
+@Composable
+internal fun HighlightSample() {
+    var query by remember { mutableStateOf("plan") }
+    Column {
+        SearchField(query, onValueChange = { query = it }, placeholder = "Search notes")
+        ListRow(highlight("Garden plan", query))
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun HighlightPreview() = Framed { HighlightSample() }

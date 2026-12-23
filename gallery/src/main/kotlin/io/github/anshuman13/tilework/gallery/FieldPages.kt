@@ -13,6 +13,7 @@ import io.github.anshuman13.tilework.FieldLabel
 import io.github.anshuman13.tilework.FieldSize
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.InlineField
+import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.MultiCombobox
 import io.github.anshuman13.tilework.NumberField
 import io.github.anshuman13.tilework.SearchField
@@ -21,6 +22,7 @@ import io.github.anshuman13.tilework.TextField
 import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.TimeField
 import io.github.anshuman13.tilework.Type
+import io.github.anshuman13.tilework.highlight
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -67,6 +69,10 @@ val fieldPages = listOf(
         }
     },
     Page("SearchField") {
+        Sample("Found words", wide = true) {
+            ListRow(highlight("Garden plan", "plan gar"))
+            ListRow(highlight("Planting in March", "plan gar"))
+        }
         Sample("Empty and filled", wide = true) {
             var query by held("tomato")
             SearchField("", {}, "Search notes")

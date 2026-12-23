@@ -2,7 +2,7 @@
 title: Search field
 group: Fields
 summary: The search box above a list.
-names: [SearchField]
+names: [SearchField, highlight]
 related: [text-field, chip, combobox]
 since: 0.1.0
 ---
@@ -23,6 +23,15 @@ since: 0.1.0
 var query by remember { mutableStateOf("kale") }
 SearchField(query, { query = it }, placeholder = "Search notes")
 ```
+<!-- end -->
+
+## Variants
+
+![Two rows with the words that were searched for marked](images/search-field-found-words-light.png)
+
+`highlight` marks the words that were found, in a row or a text.
+
+<!-- code: HighlightSample -->
 <!-- end -->
 
 ## States

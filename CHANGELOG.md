@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `muted` of `Markdown`.
 - `rememberPasteText` reads the text on the clipboard.
 - `Steps`, the numbered steps of a task.
+- `highlight` marks the words of a search in a text.
 
 ### Changed
 

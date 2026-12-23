@@ -5,14 +5,17 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -197,3 +200,23 @@ public fun Link(
     style = textStyle(role),
     color = if (enabled) palette.link else palette.fgMuted,
 )
+
+/**
+ * [text] with every word of [query] marked, for the rows of a search. Upper and lower case count as the same.
+ */
+@Composable
+public fun highlight(text: String, query: String): AnnotatedString {
+    val mark = SpanStyle(background = palette.accentSoft, color = palette.fg)
+    return remember(text, query, mark) { marked(text, query, mark) }
+}
+
+internal fun marked(text: String, query: String, mark: SpanStyle): AnnotatedString = buildAnnotatedString {
+    append(text)
+    query.split(Regex("""\s+""")).filter { it.isNotEmpty() }.distinct().forEach { word ->
+        var at = text.indexOf(word, ignoreCase = true)
+        while (at >= 0) {
+            addStyle(mark, at, at + word.length)
+            at = text.indexOf(word, at + word.length, ignoreCase = true)
+        }
+    }
+}
