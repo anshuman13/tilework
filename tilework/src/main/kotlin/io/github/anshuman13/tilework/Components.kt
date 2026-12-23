@@ -50,8 +50,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
@@ -65,6 +70,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import io.github.anshuman13.tilework.colors.TileworkColors
+import kotlin.math.roundToInt
 
 // How much taller a line of code is than its text.
 private const val CODE_LEADING = 6
@@ -100,37 +106,72 @@ public fun PageHeader(
     actions: @Composable RowScope.() -> Unit = {
     }
 ) {
+    val line = with(LocalDensity.current) { Type.title.lineHeight.toDp() }
+    val first = maxOf(Tokens.tabbarH - Tokens.sp2 * 2, line)
+    val lead = onBack != null || onMenu != null
     Row(
-        modifier.fillMaxWidth().heightIn(
-            min = Tokens.tabbarH
-        ).padding(start = if (onBack == null && onMenu == null) Tokens.listPad else Tokens.sp2, end = Tokens.sp2),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
+        modifier.fillMaxWidth().padding(
+            start = if (lead) Tokens.sp2 else Tokens.listPad,
+            top = Tokens.sp2,
+            end = Tokens.sp2,
+            bottom = Tokens.sp2
+        )
     ) {
-        if (onBack != null) {
-            IconBtn("arrow-left", LocalStrings.current.back, onBack)
-        } else if (onMenu != null) IconBtn("menu", LocalStrings.current.menu, onMenu)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
-            ) {
-                OneLine(
-                    title,
-                    Modifier.weight(1f, fill = false),
-                    style = Type.title,
-                    lines = TITLE_LINES
-                )
-                if (trailing != null) Text(trailing, style = Type.subheadline, color = palette.fgMuted)
-            }
-            if (subtitle != null) {
-                CompositionLocalProvider(LocalContentColor provides palette.fgMuted) {
-                    ProvideTextStyle(Type.subheadline, subtitle)
-                }
+        Row(Modifier.height(first), verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) {
+                IconBtn("arrow-left", LocalStrings.current.back, onBack)
+            } else if (onMenu != null) IconBtn("menu", LocalStrings.current.menu, onMenu)
+        }
+        TitleLines(
+            title,
+            trailing,
+            subtitle,
+            first,
+            Modifier.weight(1f).padding(start = if (lead) Tokens.sp2 else 0.dp, end = Tokens.sp2)
+        )
+        Row(
+            Modifier.height(first),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
+            content = actions
+        )
+    }
+}
+
+@Composable
+private fun TitleLines(
+    title: String,
+    trailing: String?,
+    subtitle: (@Composable () -> Unit)?,
+    first: Dp,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+            OneLine(
+                title,
+                Modifier.weight(1f, fill = false).firstLineIn(first).semantics { heading() },
+                style = Type.title,
+                lines = TITLE_LINES
+            )
+            if (trailing != null) {
+                Text(trailing, Modifier.firstLineIn(first), style = Type.subheadline, color = palette.fgMuted)
             }
         }
-        actions()
+        if (subtitle != null) {
+            CompositionLocalProvider(LocalContentColor provides palette.fgMuted) {
+                ProvideTextStyle(Type.subheadline, subtitle)
+            }
+        }
     }
+}
+
+// Centres the first line of a text in a band of this height; more lines go below it.
+private fun Modifier.firstLineIn(band: Dp) = layout { measurable, constraints ->
+    val text = measurable.measure(constraints)
+    val line = text.height - (text[LastBaseline] - text[FirstBaseline])
+    val top = ((band.roundToPx() - line) / 2f).roundToInt().coerceAtLeast(0)
+    layout(text.width, text.height + top) { text.place(0, top) }
 }
 
 // True inside a padded Sheet, whose content already sits 16dp in: a SectionHeader there starts and ends at that edge,
@@ -192,7 +233,7 @@ public fun SectionHeader(
                 if (caps) label.uppercase() else label,
                 style = if (caps) Type.label else Type.callout,
                 color = if (icon != null) palette.fg else color,
-                modifier = Modifier.weight(1f, fill = false)
+                modifier = Modifier.weight(1f, fill = false).semantics { heading() }
             )
             if (count != null) Badge(count, BadgeTone.Quiet)
         }

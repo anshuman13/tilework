@@ -45,7 +45,7 @@ Column {
 ## Accessibility
 
 - The whole header folds the group, not only the arrow, and is at least 48dp high.
-- It is read as plain text. Use a `Heading` with `HeadingRole.Section` where people should jump from part to part.
+- People who use TalkBack can jump from one to the next, as with a `Heading`.
 
 ## API
 

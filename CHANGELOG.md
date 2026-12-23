@@ -14,10 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Buttons are pills, and a medium one is 44dp high. Cancel is outlined in every dialog, and `FormSheet` fills its button once the form is ready.
 - What is chosen or on takes the text colour in place of the accent: `Switch`, `Tabs`, `NavBar`, `NavRail`, `IconBtn`, `ChoiceRow` and the outline of a field in use.
 - Breaking: `SerifTitle`, `SerifHeading`, the `serif` of `PageHeader` and `SectionHeader`, and the `icon` of `PageHeader` are gone. All titles look the same.
+- The buttons of a `PageHeader` stand beside the first line of its title. Titles are 20sp and semibold.
 
 ### Fixed
 
 - TalkBack says that `Button`, `IconBtn` and `Fab` are buttons.
+- People who use TalkBack can jump to the title of a `PageHeader` and to every `SectionHeader`.
 
 ## [0.1.0] - 2026-12-23
 

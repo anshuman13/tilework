@@ -47,6 +47,7 @@ A long title shows two lines, and a tap shows the rest.
 ## Accessibility
 
 - The buttons are read as "Back" and "Menu". The words are fields of `Strings`.
+- The title is a heading for TalkBack.
 - The header grows with the text size of the phone, so nothing is cut.
 
 ## API
