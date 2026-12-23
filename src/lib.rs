@@ -99,6 +99,7 @@ mod overlay;
 mod palette;
 pub mod prelude;
 mod reveal;
+mod said;
 mod selection;
 mod sidebar;
 mod strings;

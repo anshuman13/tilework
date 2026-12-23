@@ -65,7 +65,7 @@ It is not announced as a heading.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::section(label, c)` | A section: its label row over its body, 8px apart. |
+| `kit::section(label, c)` | A section: its label row over its body, 8px apart. A screen reader finds the label as a heading of level 2. |
 | `kit::group(head, body)` | A `section` label over its card or list. |
 <!-- end -->
 

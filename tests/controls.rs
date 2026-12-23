@@ -826,16 +826,21 @@ fn a_code_takes_digits_after_a_click_unless_it_is_disabled(cx: &mut TestAppConte
     }
 }
 
-// The names a screen reader gets, with their roles.
-fn named(cx: &mut VisualTestContext) -> Vec<(String, String)> {
+// What a screen reader finds.
+fn nodes(cx: &mut VisualTestContext) -> Vec<serde_json::Value> {
     let tree = cx.update(|window, cx| {
         window.render_frame(cx);
         window.debug_a11y_tree_json().unwrap()
     });
     let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
-    let nodes = tree["nodes"].as_object().unwrap().values();
+    tree["nodes"].as_object().unwrap().values().cloned().collect()
+}
+
+// The names a screen reader gets, with their roles.
+fn named(cx: &mut VisualTestContext) -> Vec<(String, String)> {
     let text = |v: &serde_json::Value| v.as_str().map(str::to_owned);
-    nodes
+    nodes(cx)
+        .iter()
         .filter_map(|n| Some((text(&n["aria"]["role"])?, text(&n["aria"]["label"])?)))
         .collect()
 }
@@ -1013,4 +1018,41 @@ fn escape_hides_a_tooltip_before_it_closes_the_dialog(cx: &mut TestAppContext) {
     assert!(said(&page, cx).is_empty());
     press("escape", cx);
     assert_eq!(said(&page, cx), ["closed"]);
+}
+
+// The titles a screen reader can go to, with their levels, from the top down.
+fn headings(cx: &mut VisualTestContext) -> Vec<(String, u64)> {
+    let mut found: Vec<_> = nodes(cx)
+        .iter()
+        .filter(|n| n["aria"]["role"] == "Heading")
+        .map(|n| {
+            let name = n["aria"]["label"].as_str().unwrap().to_owned();
+            (name, n["aria"]["level"].as_u64().unwrap())
+        })
+        .collect();
+    found.sort();
+    found
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_finds_the_titles_and_their_levels(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let c = dark();
+            div()
+                .child(kit::title_bar("Trips", Some("Two trips".into()), &c))
+                .child(kit::section("May", &c))
+                // The same name twice in one parent.
+                .child(kit::section("May", &c))
+                .child(kit::heading("Reminders", None, &c))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let titles = [("May", 2), ("May", 2), ("Reminders", 1), ("Trips", 1)].map(|(name, level)| (name.to_owned(), level));
+    // Also in the next frame.
+    for _ in 0..2 {
+        assert_eq!(headings(cx), titles);
+    }
 }

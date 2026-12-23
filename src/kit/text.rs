@@ -120,10 +120,11 @@ impl From<StyledText> for Title {
 pub(super) fn shortened(
     id: impl Into<ElementId>,
     text: SharedString,
+    shown: impl IntoElement,
     is_cut: fn(&SharedString, Pixels, &mut Window) -> bool,
 ) -> Stateful<Div> {
     let cut = Rc::new(Cell::new(false));
-    let (seen, full, measured) = (cut.clone(), text.clone(), text.clone());
+    let (seen, full, measured) = (cut.clone(), text.clone(), text);
     div()
         .id(id)
         .overflow_hidden()
@@ -135,7 +136,7 @@ pub(super) fn shortened(
                 cx.new(|_| EmptyView).into()
             }
         })
-        .child(text)
+        .child(shown)
         .on_prepaint(move |b, window, _| cut.set(is_cut(&measured, b.size.width, window)))
 }
 
@@ -159,7 +160,7 @@ pub fn cut(text: impl Into<SharedString>) -> Stateful<Div> {
         let shaped = window.text_system().shape_line(line, size, &[run], None);
         shaped.width() > room + px(0.5)
     };
-    shortened(ElementId::Name(text.clone()), text, too_wide).whitespace_nowrap()
+    shortened(ElementId::Name(text.clone()), text.clone(), text, too_wide).whitespace_nowrap()
 }
 
 /// A title over a muted line, filling the row.

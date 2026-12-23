@@ -5,6 +5,7 @@ use gpui_kit::*;
 use super::button::icon_still;
 use super::text::shortened;
 use crate::colours::Colors;
+use crate::said::heading as title_of;
 use crate::swipe::Swipe;
 use crate::tokens;
 
@@ -179,7 +180,7 @@ pub fn body() -> Div {
 }
 
 /// A large title of at most two lines over an optional muted line; actions go on the right with `.child`, or below in a
-/// narrow page.
+/// narrow page. A screen reader finds the title as a heading of level 1.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -212,7 +213,7 @@ pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors
 }
 
 /// The head of a page that has its own list beside it: what the page is, a line under it when there is
-/// something to tell, and its actions on the right with `.child`.
+/// something to tell, and its actions on the right with `.child`. A screen reader finds it as a heading of level 1.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -234,13 +235,13 @@ pub fn heading(title: impl Into<SharedString>, sub: Option<String>, c: &Colors) 
                     .text_size(tokens::TEXT_TITLE)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(c.fg_strong)
-                    .child(title.into()),
+                    .child(title_of(title, 1)),
             )
             .children(sub.map(|s| div().text_size(tokens::TEXT_BODY).text_color(c.fg).child(s))),
     )
 }
 
-/// A section: its label row over its body, 8px apart.
+/// A section: its label row over its body, 8px apart. A screen reader finds the label as a heading of level 2.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -267,7 +268,7 @@ pub fn section(label: impl Into<SharedString>, c: &Colors) -> Div {
                 .overflow_hidden()
                 .text_ellipsis()
                 .whitespace_nowrap()
-                .child(label.into()),
+                .child(title_of(label, 2)),
         )
 }
 
@@ -295,7 +296,7 @@ fn page_title(text: SharedString) -> Stateful<Div> {
             .shape_text(text.clone(), size, &[run], Some(room), None);
         shaped.is_ok_and(|lines| lines.iter().map(|l| l.wrap_boundaries().len() + 1).sum::<usize>() > 2)
     };
-    shortened("page-title", text, too_long).line_clamp(2)
+    shortened("page-title", text.clone(), title_of(text, 1), too_long).line_clamp(2)
 }
 
 /// A page and its note, which takes a strip of its own at the foot, so it hides no row and nothing above it moves.
