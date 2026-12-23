@@ -7,46 +7,82 @@ related: [button, breadcrumbs, load-more]
 since: 0.1.0
 ---
 
-## When to use
-
-- To go to a page of the app.
-- To open a website, with `url`. An arrow says so.
-
-## When not to use
-
-- To change something, use a button.
-
 ## Example
 
-![The links All trips and Timetable. Timetable ends in an arrow](images/link-example-light.png)
+![The link All trips in the accent colour](images/link-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-div()
-    .flex()
-    .gap(tokens::SPACE_16)
-    .child(Link::new("trips", "All trips").on_click(|_, _, _| println!("to the trips")))
-    .child(Link::new("timetable", "Timetable").url("https://example.com/timetable"))
+Link::new("trips", "All trips")
+    .on_click(|_, _, _| println!("to the trips"))
 ```
 <!-- end -->
 
+</details>
+
+## Variants
+
+With `url` it opens a website, and an arrow says so.
+
+![The link Timetable, which ends in an arrow](images/link-website-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: website -->
+```rust
+Link::new("timetable", "Timetable")
+    .url("https://example.com/timetable")
+```
+<!-- end -->
+
+</details>
+
 ## States
 
-![A link in the accent colour beside a faded one](images/link-states-light.png)
+![A faded link](images/link-states-light.png)
 
-It is underlined under the pointer.
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+Link::new("off", "All trips")
+    .disabled(true)
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- To go to a page of the app
+- To open a website
+
+## When not to use
+
+- A button, to change something
 
 ## Do and don't
 
-- Do name the place: "Timetable".
+- Do name the place, such as "Timetable".
 - Don't write "Click here".
+
+## Keyboard
+
+Tab reaches it and Enter opens it.
 
 ## Accessibility
 
-- Tab reaches it and Enter opens it.
-- A screen reader does not say that the link leaves the app.
+A screen reader does not say that the link leaves the app.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -57,3 +93,5 @@ It is underlined under the pointer.
 | `.disabled(disabled)` | Goes nowhere now. |
 | `.on_click(click)` | What a press does, before the address opens. |
 <!-- end -->
+
+</details>

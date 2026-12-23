@@ -7,19 +7,12 @@ related: [number-field, progress]
 since: 0.1.0
 ---
 
-## When to use
-
-- For an amount that need not be exact, such as volume.
-- For a lowest and a highest value.
-
-## When not to use
-
-- For an exact number, use a number field.
-- For under five steps, use a segmented control.
-
 ## Example
 
 ![A slider called Volume with 40 at its right](images/slider-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -43,11 +36,16 @@ impl Render for Player {
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
 A state with two values has two handles.
 
-![Price of a night from 500 to 1,800, and a faded slider](images/slider-range-light.png)
+![Price of a night from 500 to 1,800, with two handles](images/slider-range-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: range -->
 ```rust
@@ -58,20 +56,50 @@ let price = window.use_keyed_state("price", cx, |_, _| {
         .step(100.)
         .default_value(500.0..1800.0)
 });
-let field = Field::slider("Price of a night", &price);
+Field::slider("Price of a night", &price)
 ```
 <!-- end -->
+
+</details>
+
+## States
+
+![A faded slider](images/slider-states-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+Field::slider("Volume", &volume)
+    .disabled(true)
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For an amount that need not be exact, such as volume
+
+## When not to use
+
+- A number field, for an exact number
+- A segmented control, for under five steps
 
 ## Do and don't
 
 - Do let the change show at once.
 - Do choose a step that makes sense.
 
-## Accessibility
+## Keyboard
 
-- The arrow keys move the handle by one step.
+The arrow keys move the handle by one step.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -86,3 +114,5 @@ let field = Field::slider("Price of a night", &price);
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
 <!-- end -->
+
+</details>

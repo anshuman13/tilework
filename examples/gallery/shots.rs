@@ -21,16 +21,15 @@ const SAMPLE_W: f32 = 640.;
 
 /// One sample alone in a window.
 struct Stage {
-    draw: Draw,
+    sample: Sample,
     view: Option<AnyView>,
-    centred: bool,
     // Where the sample starts, and where its picture ends.
     seen: Rc<Cell<(Point<Pixels>, Pixels)>>,
 }
 
 impl Render for Stage {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let drawn = match self.draw {
+        let drawn = match self.sample.draw {
             Draw::Still(draw) => draw(window, cx),
             Draw::View(view) => {
                 let view = self.view.get_or_insert_with(|| view(window, cx));
@@ -38,9 +37,9 @@ impl Render for Stage {
             }
         };
         let seen = self.seen.clone();
-        let sample = div()
-            .when(!self.centred, |d| d.w_full())
-            .child(drawn)
+        let sample = self
+            .sample
+            .sized(drawn)
             .on_prepaint(move |b, _, _| seen.set((b.origin, b.bottom() + tokens::SPACE_24)));
         let page = div().flex().justify_center().w_full().p(tokens::SPACE_24).child(sample);
         kit::root(&Theme::of(cx).c).items_start().child(page)
@@ -103,14 +102,12 @@ pub fn write(only: &[String]) {
 
 fn picture(sample: &Sample, mode: Mode) -> RgbaImage {
     let stage = |h: Pixels| {
-        let draw = sample.draw;
-        let centred = sample.centred;
+        let sample = *sample;
         let seen = Rc::new(Cell::default());
         let told = seen.clone();
         let shot = Shot::open(size(px(SAMPLE_W), h), mode, move |_, _| Stage {
-            draw,
+            sample,
             view: None,
-            centred,
             seen,
         });
         (shot, told.get())

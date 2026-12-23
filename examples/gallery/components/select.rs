@@ -7,8 +7,9 @@ use super::{Act, Sample};
 
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |window, cx| cx.new(|cx| Trip::new(window, cx)).into())
-        .after(&[Act::Click(200., 40.)], 195.),
-    Sample::still("states", states),
+        .after(&[Act::Click(200., 40.)], 195.)
+        .narrow(),
+    Sample::still("states", states).narrow(),
 ];
 
 // docs: example
@@ -38,6 +39,7 @@ fn states(window: &mut Window, cx: &mut App) -> AnyElement {
         [None, None, Some(0)].map(|at| select_state(["Oslo", "Bergen"], at, window, cx))
     });
     let [none, wrong, fixed] = made.read(cx).clone();
+    // docs: states
     div()
         .flex()
         .flex_col()
@@ -45,5 +47,6 @@ fn states(window: &mut Window, cx: &mut App) -> AnyElement {
         .child(Field::select("From", &none).placeholder("Choose a city"))
         .child(Field::select("To", &wrong).error(Some("Choose where to go")))
         .child(Field::select("Home", &fixed).disabled(true))
+        // docs: end
         .into_any_element()
 }

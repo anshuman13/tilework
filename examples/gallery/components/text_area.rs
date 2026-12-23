@@ -5,8 +5,8 @@ use tilework_gpui::prelude::*;
 use super::Sample;
 
 pub const SAMPLES: &[Sample] = &[
-    Sample::view("example", |window, cx| cx.new(|cx| Note::new(window, cx)).into()),
-    Sample::still("states", states),
+    Sample::view("example", |window, cx| cx.new(|cx| Note::new(window, cx)).into()).narrow(),
+    Sample::still("states", states).narrow(),
 ];
 
 // docs: example
@@ -28,7 +28,7 @@ impl Note {
 
 impl Render for Note {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        Field::area("Notes", &self.text).help("Only you can read them")
+        Field::area("Notes", &self.text)
     }
 }
 // docs: end
@@ -37,18 +37,20 @@ fn states(window: &mut Window, cx: &mut App) -> AnyElement {
     let long = window.use_keyed_state("long", cx, |window, cx| {
         TextareaState::new(window, cx)
             .rows(2)
-            .default_value("Bring the tickets.\nThe train leaves from platform 4.")
+            .default_value("The train leaves from platform 4.")
     });
     let fixed = window.use_keyed_state("fixed", cx, |window, cx| {
         TextareaState::new(window, cx)
             .rows(2)
             .default_value("Written by the hotel")
     });
+    // docs: states
     div()
         .flex()
         .flex_col()
         .gap(tokens::SPACE_16)
-        .child(Field::area("Message", &long).error(Some("Leave out the platform: it can change")))
+        .child(Field::area("Message", &long).error(Some("Leave out the platform, it can change")))
         .child(Field::area("House rules", &fixed).disabled(true))
+        // docs: end
         .into_any_element()
 }

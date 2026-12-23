@@ -7,72 +7,69 @@ related: [text-field, tag, progress]
 since: 0.2.0
 ---
 
-## When to use
-
-- To add files to something, such as tickets to a trip.
-
-## When not to use
-
-- To open a file as a page, use a button.
-
 ## Example
 
 ![A dashed box that says Choose tickets or drop them here, with a line under it about the kind of file](images/file-picker-example-light.png)
 
-The picker hands over the paths. The app shows the files, here as tags.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-struct Booking {
-    tickets: Vec<PathBuf>,
-}
-
-impl Render for Booking {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let booking = cx.entity();
-        let names = self.tickets.iter().filter_map(|path| path.file_name());
-        let tags = names.enumerate().map(|(i, name)| {
-            let take = cx.listener(move |booking, _, _, cx| {
-                booking.tickets.remove(i);
-                cx.notify();
-            });
-            Tag::new(i, name.to_string_lossy().into_owned()).on_remove(take)
-        });
-        let tags = div().flex().flex_wrap().gap(tokens::SPACE_8).children(tags);
-        let picker = FilePicker::new("tickets", "Choose tickets or drop them here")
-            .help("PDF, up to 10 MB each")
-            .many()
-            .on_pick(move |paths, _, cx| {
-                booking.update(cx, |booking, cx| {
-                    booking.tickets.extend_from_slice(paths);
-                    cx.notify();
-                });
-            });
-        div().flex().flex_col().gap(tokens::SPACE_12).child(picker).child(tags)
-    }
-}
+FilePicker::new("tickets", "Choose tickets or drop them here")
+    .help("PDF, up to 10 MB each")
+    .many()
+    .on_pick(|paths, _, _| println!("{} files", paths.len()))
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
-![A box for a folder, one with an error in red, and a faded one](images/file-picker-states-light.png)
+![A box with an error in red, and a faded one](images/file-picker-states-light.png)
 
-- **Drop** fills the box while files are over it.
-- **Error** takes the place of the help.
-- **Disabled** takes no drop and no click.
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_16)
+    .child(FilePicker::new("wrong", "Choose a ticket or drop it here").error(Some("tickets.zip is not a PDF")))
+    .child(
+        FilePicker::new("off", "Choose a ticket or drop it here")
+            .help("Book the trip first")
+            .disabled(true),
+    )
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- To add files to something, such as tickets to a trip
+
+## When not to use
+
+- A button, to open a file as a page
 
 ## Do and don't
 
 - Do say in `help` which files fit, and how large.
-- Do check each file in `on_pick`.
+- Do check each file in `on_pick`. Any file can be chosen.
 
-## Accessibility
+## Keyboard
 
-- Tab reaches the box, and Enter opens the system's dialog.
-- An error is read out when it appears.
+Tab reaches the box, and Enter opens the system's dialog.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -86,3 +83,5 @@ impl Render for Booking {
 | `.disabled(disabled)` | Cannot be used now. |
 | `.on_pick(pick)` | Gets the paths. Check what kind of files they are: a drop can be anything. |
 <!-- end -->
+
+</details>

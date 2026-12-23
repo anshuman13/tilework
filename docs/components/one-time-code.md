@@ -7,19 +7,12 @@ related: [text-field, number-field]
 since: 0.1.0
 ---
 
-## When to use
-
-- For a code that is typed once, such as at sign in.
-
-## When not to use
-
-- For a password, use a text field.
-
 ## Example
 
 ![A field called Code with six boxes. Three have a digit](images/one-time-code-example-light.png)
 
-The state says how many characters there are.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -37,17 +30,41 @@ impl SignIn {
 
 impl Render for SignIn {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        Field::code("Code", &self.code).help("Six digits, from the message we sent you")
+        Field::code("Code", &self.code).help("From the message we sent you")
     }
 }
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
 ![Six boxes with an error under them, and six faded boxes](images/one-time-code-states-light.png)
 
-The error shows under the boxes.
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_16)
+    .child(Field::code("Code", &wrong).error(Some("This code is too old. Ask for a new one.")))
+    .child(Field::code("Code", &off).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For a code that is typed once, such as at sign in
+
+## When not to use
+
+- A text field, for a password
 
 ## Do and don't
 
@@ -56,9 +73,12 @@ The error shows under the boxes.
 
 ## Accessibility
 
-- The field has no name for a screen reader yet. Say before it what to type.
+The field has no name for a screen reader yet. Say before it what to type.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -73,3 +93,5 @@ The error shows under the boxes.
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
 <!-- end -->
+
+</details>

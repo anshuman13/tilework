@@ -7,20 +7,12 @@ related: [switch, radio-group, chip]
 since: 0.1.0
 ---
 
-## When to use
-
-- For a yes or no that is saved with a button.
-- To pick any number from a short list.
-
-## When not to use
-
-- For a setting that works at once, use a switch.
-- To pick exactly one, use a radio group.
-- To filter a list, use chips.
-
 ## Example
 
-![A ticked box called Send me a copy, with a muted line under it](images/checkbox-example-light.png)
+![A ticked box called Send me a copy](images/checkbox-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -30,39 +22,42 @@ struct Share {
 
 impl Render for Share {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        Checkbox::new("copy", "Send me a copy", self.copy)
-            .help("It goes to your own address")
-            .on_change(cx.listener(|share, on, _, cx| {
-                share.copy = *on;
-                cx.notify();
-            }))
+        Checkbox::new("copy", "Send me a copy", self.copy).on_change(cx.listener(|share, on, _, cx| {
+            share.copy = *on;
+            cx.notify();
+        }))
     }
 }
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-Pass `None` when only some of the boxes below are on. A press turns all on.
+Pass `None` when only some of the boxes below are on.
 
-![Everything has a dash. Under it Passport is ticked, Tickets and Charger are not](images/checkbox-some-light.png)
+![Everything has a dash. Under it Passport is ticked and Tickets is not](images/checkbox-some-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: some -->
 ```rust
 struct Packing {
-    packed: [bool; 3],
+    packed: [bool; 2],
 }
 
 impl Render for Packing {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // `None` when some are on and some are not.
-        let all = self.packed.iter().all(|on| *on == self.packed[0]);
-        let all = all.then_some(self.packed[0]);
+        let [first, second] = self.packed;
+        let all = (first == second).then_some(first);
         let every = cx.listener(|list, on, _, cx| {
-            list.packed = [*on; 3];
+            list.packed = [*on; 2];
             cx.notify();
         });
-        let things = ["Passport", "Tickets", "Charger"];
+        let things = ["Passport", "Tickets"];
         let boxes = things.into_iter().enumerate().map(|(i, name)| {
             Checkbox::new(name, name, self.packed[i]).on_change(cx.listener(move |list, on, _, cx| {
                 list.packed[i] = *on;
@@ -80,9 +75,12 @@ impl Render for Packing {
 ```
 <!-- end -->
 
-`kit::check` only draws the round mark of a task. The row handles the click.
+</details>
 
 ![Two tasks: Book the train is done, Call the hotel is not](images/checkbox-task-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: task -->
 ```rust
@@ -99,22 +97,51 @@ kit::list(rows.into(), kit::LEAD_INSET, &c)
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
-![Boxes that are off, on, partly on and wrong, and two disabled ones](images/checkbox-states-light.png)
+![A box that is off, a red one, and a faded one that is on](images/checkbox-states-light.png)
 
-`invalid` makes the box red. Say beside it what is wrong.
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .gap(tokens::SPACE_16)
+    .child(Checkbox::new("off", "Off", false))
+    .child(Checkbox::new("wrong", "Wrong", false).invalid(true))
+    .child(Checkbox::new("fixed", "Disabled", true).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For a yes or no that is saved with a button
+- To pick any number from a short list
+
+## When not to use
+
+- A switch, if it works at once
+- A radio group, to pick exactly one
 
 ## Do and don't
 
-- Do write what is true when it is ticked: "Send me a copy".
+- Do write what is true when it is ticked.
+- Do say beside a red box what is wrong.
 
-## Accessibility
+## Keyboard
 
-- Tab reaches each box and Space changes it.
-- A screen reader says the text, the state and the help.
+Tab reaches each box and Space changes it.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -127,3 +154,5 @@ kit::list(rows.into(), kit::LEAD_INSET, &c)
 | `.on_change(set)` | What a press does, with the new value. A box that was half on goes on. |
 | `kit::check(done, c)` | The round check of a task row; done fills it with the primary colour and a tick. |
 <!-- end -->
+
+</details>

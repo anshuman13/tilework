@@ -7,75 +7,43 @@ related: [text-area, search-field, number-field]
 since: 0.1.0
 ---
 
-## When to use
-
-- For a short text, such as a name.
-- For a password, with a state that is `masked`.
-
-## When not to use
-
-- For more than one line, use a text area.
-- For an amount, use a number field.
-- To choose from a list, use a select or a combobox.
-
 ## Example
 
-![A field called Name with a red star, the grey example text Weekend in Oslo, a line of help, and a Save button](images/text-field-example-light.png)
+![A field called Name with the grey example text Weekend in Oslo and a line of help](images/text-field-example-light.png)
 
-Your view keeps the text in gpui-kit's `InputState`.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
 struct Form {
     name: Entity<InputState>,
-    wrong: bool,
 }
 
 impl Form {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let name = cx.new(|cx| InputState::new(window, cx).placeholder("Weekend in Oslo"));
-        // The error goes while the user corrects it.
-        cx.subscribe(&name, |form, _, event, cx| {
-            if matches!(event, InputEvent::Change) {
-                form.wrong = false;
-                cx.notify();
-            }
-        })
-        .detach();
-        Self { name, wrong: false }
-    }
-
-    fn save(&mut self, cx: &mut Context<Self>) {
-        self.wrong = self.name.read(cx).value().is_empty();
-        cx.notify();
+        Self {
+            name: cx.new(|cx| InputState::new(window, cx).placeholder("Weekend in Oslo")),
+        }
     }
 }
 
 impl Render for Form {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let name = Field::text("Name", &self.name)
-            .required()
-            .help("Shown in the list of trips")
-            .error(self.wrong.then_some("Give the trip a name"));
-        let save = Button::new("save", "Save")
-            .primary()
-            .on_click(cx.listener(|form, _, _, cx| form.save(cx)));
-        div()
-            .flex()
-            .flex_col()
-            .gap(tokens::SPACE_16)
-            .child(name)
-            .child(div().flex().child(save))
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        Field::text("Name", &self.name).help("Shown in the list of trips")
     }
 }
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-An icon before the text, or a unit after it.
-
 ![A Website field that starts with a globe, and a Weight field that ends in kg](images/text-field-parts-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: parts -->
 ```rust
@@ -89,29 +57,52 @@ div()
 ```
 <!-- end -->
 
-`kit::field` is only the frame. Name the control in it yourself.
+</details>
 
 ## States
 
-![Three fields: Name with help under it, Email with a red border and an error, and Kind faded](images/text-field-states-light.png)
+![Name with a red star, Email with a red border and an error, and Kind faded](images/text-field-states-light.png)
 
-- **Focus** draws the border in the focus colour.
-- **Required** puts a red star after the label.
-- **Error** takes the place of the help.
-- **Disabled** fades it. Where the value matters, show it as plain text.
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_16)
+    .child(Field::text("Name", &name).required())
+    .child(Field::text("Email", &email).error(Some("This is not a whole address")))
+    .child(Field::text("Kind", &kind).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For a short text, such as a name
+- For a password, with a state that is `masked`
+
+## When not to use
+
+- A text area, for more than one line
+- A number field, for an amount
 
 ## Do and don't
 
-- Do give every field a label.
 - Do wait until the user saves before you check it.
-- Do say how to fix it: "Give the trip a name".
+- Do say how to fix it, such as "Give the trip a name".
 
 ## Accessibility
 
-- A screen reader says the label, "required" and any error.
-- `label_hidden` hides the label but still reads it out.
+Every field needs a label. `label_hidden` hides it but still reads it out. In `kit::field`, name the control yourself.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -128,3 +119,5 @@ div()
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
 | `kit::field(c)` | A rounded field around an input, as the search boxes use. |
 <!-- end -->
+
+</details>

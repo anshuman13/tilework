@@ -7,20 +7,12 @@ related: [text-field, dialog]
 since: 0.1.0
 ---
 
-## When to use
-
-- For notes and messages.
-
-## When not to use
-
-- For a name or a title, use a text field.
-- For code, use gpui-kit's editor.
-
 ## Example
 
-![A field called Notes with room for three lines and a line of help](images/text-area-example-light.png)
+![A field called Notes with room for three lines](images/text-area-example-light.png)
 
-`auto_grow` grows with the text. `rows` is a fixed height.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -42,28 +34,56 @@ impl Note {
 
 impl Render for Note {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        Field::area("Notes", &self.text).help("Only you can read them")
+        Field::area("Notes", &self.text)
     }
 }
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
 ![A Message field with an error, and a faded House rules field](images/text-area-states-light.png)
 
-The states are those of a text field.
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_16)
+    .child(Field::area("Message", &long).error(Some("Leave out the platform, it can change")))
+    .child(Field::area("House rules", &fixed).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For notes and messages
+
+## When not to use
+
+- A text field, for a name or a title
+- gpui-kit's editor, for code
 
 ## Do and don't
 
 - Do make it as high as the text you expect.
 - Do keep the text when saving fails.
 
-## Accessibility
+## Keyboard
 
-- Enter makes a new line, so give a button that saves.
+Enter makes a new line, so give a button that saves.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -78,3 +98,5 @@ The states are those of a text field.
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
 <!-- end -->
+
+</details>

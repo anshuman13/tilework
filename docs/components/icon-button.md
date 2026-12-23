@@ -7,83 +7,87 @@ related: [button, tooltip, menu]
 since: 0.1.0
 ---
 
-## When to use
-
-- For an icon that needs no explanation, such as Search or Close.
-- For something on or off, such as Pin.
-
-## When not to use
-
-- If people may not know the icon, use a button with text.
-- For more than three in a row, use a menu.
-
 ## Example
 
-![A Search button and a Pin button, which is on and has a violet fill](images/icon-button-example-light.png)
+![A Search button with the tooltip Search under it](images/icon-button-example-light.png)
 
-With `on` the button is a toggle.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-struct Note {
-    pinned: bool,
-}
-
-impl Render for Note {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pin = cx.listener(|note, _, _, cx| {
-            note.pinned = !note.pinned;
-            cx.notify();
-        });
-        div()
-            .flex()
-            .gap(tokens::SPACE_4)
-            .child(IconButton::new("search", "Search", "search"))
-            .child(IconButton::new("pin", "Pin", "pinned").on(self.pinned).on_click(pin))
-    }
-}
+IconButton::new("search", "Search", "search")
+    .on_click(|_, _, _| println!("search"))
 ```
 <!-- end -->
+
+</details>
 
 ## Variants
 
-`kit::icon_button` is for rows and shows its label only with `tip`. `kit::hover_button` appears under the pointer.
+In a row, `kit::hover_button` appears under the pointer.
 
-![Two rows, Oslo and Bergen. The pointer is on Oslo, which shows an Archive button beside Edit](images/icon-button-in-rows-light.png)
+![The row Oslo with the pointer on it, which shows an Archive button beside Edit](images/icon-button-in-rows-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: in-rows -->
 ```rust
-let rows = ["Oslo", "Bergen"].map(|name| {
-    kit::row(name, &c)
-        .aria_label(name)
-        .child(kit::lines(name, None, &c))
-        .child(kit::hover_button("archive", "Archive", "archive", &c).tip("Archive"))
-        .child(kit::icon_button("edit", "Edit", "edit", &c).tip("Edit"))
-        .into_any_element()
-});
-kit::list(rows.into(), kit::ROW_PAD, &c)
+let row = kit::row("oslo", &c)
+    .aria_label("Oslo")
+    .child(kit::lines("Oslo", None, &c))
+    .child(kit::hover_button("archive", "Archive", "archive", &c).tip("Archive"))
+    .child(kit::icon_button("edit", "Edit", "edit", &c).tip("Edit"));
+kit::list(vec![row.into_any_element()], kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
-![A plain Pin button, one that is on, and a faded one](images/icon-button-states-light.png)
+![A plain Pin button, one that is on with a violet fill, and a faded one](images/icon-button-states-light.png)
 
-Rest the pointer on it and the label shows:
+<details>
+<summary>Code</summary>
 
-![A Pin button with the tooltip Pin to the top](images/icon-button-tooltip-light.png)
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .gap(tokens::SPACE_4)
+    .child(IconButton::new("plain", "Pin", "pinned"))
+    .child(IconButton::new("on", "Pin", "pinned").on(true))
+    .child(IconButton::new("off", "Pin", "pinned").disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For an icon people know, such as Search
+- For something on or off, such as Pin
+
+## When not to use
+
+- A button with text, if the icon needs explaining
+- A menu, for more than three in a row
 
 ## Do and don't
 
-- Do use one icon for one action.
 - Do name the action, such as "Copy link".
-- Don't let `hover_button` be the only way. Put the action in the row's menu too.
+- Don't let `hover_button` be the only way to do something.
 
-## Accessibility
+## Keyboard
 
-- Tab reaches `IconButton`. The functions in `kit` are for the mouse only.
+Tab reaches `IconButton`. The functions in `kit` are for the mouse only.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -97,3 +101,5 @@ Rest the pointer on it and the label shows:
 | `kit::icon_button_off(id, label, icon_name, c)` | The icon button while it cannot be used. |
 | `kit::hover_button(id, label, icon_name, c)` | An icon button that shows only while its row is hovered. |
 <!-- end -->
+
+</details>

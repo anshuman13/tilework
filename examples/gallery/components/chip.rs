@@ -8,7 +8,8 @@ pub const SAMPLES: &[Sample] = &[Sample::view("example", |_, cx| {
         on: [true, false, false],
     })
     .into()
-})];
+})
+.centred()];
 
 // docs: example
 struct Search {
@@ -25,7 +26,7 @@ impl Render for Search {
                 cx.notify();
             }))
         });
-        div().flex().flex_wrap().gap(tokens::SPACE_8).children(chips)
+        div().flex().gap(tokens::SPACE_8).children(chips)
     }
 }
 // docs: end

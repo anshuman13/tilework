@@ -7,18 +7,12 @@ related: [date-field, text-field, select]
 since: 0.2.0
 ---
 
-## When to use
-
-- For an exact time.
-
-## When not to use
-
-- For a few fixed times, use a select or chips.
-- For how long something takes, use a number field.
-
 ## Example
 
 ![A field called Check in with 15:30, where 15 is marked](images/time-field-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -40,39 +34,78 @@ impl Stay {
 
 impl Render for Stay {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        Field::time("Check in", &self.check_in).help("The desk is open until 22:00")
+        Field::time("Check in", &self.check_in)
     }
 }
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-`hour_cycle` gives AM and PM, and `precision` seconds.
+`hour_cycle` gives AM and PM.
 
-<!-- code: states -->
+![A Wake me field with 7:00 AM](images/time-field-half-day-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: half-day -->
 ```rust
 let wake = window.use_keyed_state("wake", cx, |window, cx| {
-    TimeFieldState::new(window, cx).hour_cycle(HourCycle::H12)
+    let mut state = TimeFieldState::new(window, cx).hour_cycle(HourCycle::H12);
+    state.set_time(time(7, 0, 0, 0), window, cx);
+    state
 });
-let field = Field::time("Wake me", &wake);
+Field::time("Wake me", &wake)
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
-![A Wake me field with AM, a Dinner field with an error, and a faded one](images/time-field-states-light.png)
+![A Dinner field with an error, and a faded one](images/time-field-states-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_16)
+    .child(Field::time("Dinner", &wrong).error(Some("The kitchen opens at 17:00")))
+    .child(Field::time("Check out", &fixed).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For an exact time
+
+## When not to use
+
+- A select, for a few fixed times
+- A number field, for how long something takes
 
 ## Do and don't
 
 - Do fill in a likely time. An empty field looks like midnight.
 - Don't round what the user typed.
 
-## Accessibility
+## Keyboard
 
-- Tab reaches the field once. The arrow keys move between the parts and change them.
+Tab reaches the field once. The arrow keys move between the parts and change them.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -87,3 +120,5 @@ let field = Field::time("Wake me", &wake);
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
 <!-- end -->
+
+</details>

@@ -375,7 +375,7 @@ impl Gallery {
             })
             .rounded(tokens::R_CARD)
             .bg(c.surf_sidebar)
-            .child(div().when(!sample.centred, |d| d.w_full()).child(drawn))
+            .child(sample.sized(drawn))
             .children(show);
         let code = code.filter(|_| shown).map(|code| {
             let id = format!("{}-{}-code", of.0, of.1);

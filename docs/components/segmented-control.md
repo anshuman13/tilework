@@ -7,20 +7,12 @@ related: [tabs, radio-group, switch]
 since: 0.1.0
 ---
 
-## When to use
-
-- To change how the same thing is shown, such as by day or week.
-- For two to five choices of one word.
-
-## When not to use
-
-- For parts with different content, use tabs.
-- For choices that need explaining, use a radio group.
-- For many, use a select.
-
 ## Example
 
 ![Day, Week and Month in one frame. Week is chosen](images/segmented-control-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -41,22 +33,54 @@ impl Render for Plan {
 ```
 <!-- end -->
 
-`kit::segmented` and `kit::seg_item` are the frame and its parts. Tab then stops at each part.
+</details>
 
 ## States
 
 ![A control whose Month is faded, beside one that is faded as a whole](images/segmented-control-states-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+let part = [
+    Choice::new("Day"),
+    Choice::new("Week"),
+    Choice::new("Month").disabled(true),
+];
+div()
+    .flex()
+    .gap(tokens::SPACE_16)
+    .child(Choices::segments("part", "Range", part, 0))
+    .child(Choices::segments("whole", "Range", ["Day", "Week", "Month"], 0).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- To show the same thing in two to five ways
+
+## When not to use
+
+- Tabs, for parts with different content
+- A radio group, for choices that need explaining
 
 ## Do and don't
 
 - Do remember the choice.
 - Don't let it wrap.
 
-## Accessibility
+## Keyboard
 
-- Tab reaches the control. The arrow keys choose.
+Tab reaches the control and the arrow keys choose. With `kit::seg_item`, Tab stops at each part.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -67,3 +91,5 @@ impl Render for Plan {
 | `kit::segmented(items, c)` | A segmented control: a recessed track holding `seg_item`s. |
 | `kit::seg_item(id, label, on, c)` | One choice of a `segmented` control; the caller handles the click. Tab reaches it, and Enter or Space picks it. |
 <!-- end -->
+
+</details>

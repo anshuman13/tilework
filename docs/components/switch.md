@@ -7,18 +7,12 @@ related: [checkbox, segmented-control, list-row]
 since: 0.1.0
 ---
 
-## When to use
-
-- For a setting that works as soon as it is changed.
-
-## When not to use
-
-- In a form with Save, use a checkbox.
-- For two things with names, such as Day and Week, use a segmented control.
-
 ## Example
 
-![Delays with a muted line under it, and a switch that is on at the right](images/switch-example-light.png)
+![The word Delays, and a switch that is on at the right](images/switch-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -28,22 +22,25 @@ struct Settings {
 
 impl Render for Settings {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        Switch::new("alerts", "Delays", self.alerts)
-            .help("Tells you when a train is late")
-            .on_change(cx.listener(|settings, on, _, cx| {
-                settings.alerts = *on;
-                cx.notify();
-            }))
+        Switch::new("alerts", "Delays", self.alerts).on_change(cx.listener(|settings, on, _, cx| {
+            settings.alerts = *on;
+            cx.notify();
+        }))
     }
 }
 ```
 <!-- end -->
+
+</details>
 
 ## Variants
 
 `kit::toggle` is the switch without its text.
 
 ![A list with Delays switched on and Offers switched off](images/switch-bare-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: bare -->
 ```rust
@@ -57,23 +54,50 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
-![Switches that are on, off, and on but disabled](images/switch-states-light.png)
+![A switch that is off, and a faded one that is on](images/switch-states-light.png)
 
-If a change cannot be saved, put it back and say so in a toast.
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_8)
+    .child(Switch::new("off", "Off", false))
+    .child(Switch::new("fixed", "Disabled", true).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For a setting that works as soon as it is changed
+
+## When not to use
+
+- A checkbox, in a form with Save
+- A segmented control, for two things with names
 
 ## Do and don't
 
-- Do name the thing it turns on: "Delays".
+- Do put it back if the change cannot be saved.
 - Don't change the name with the state.
 
-## Accessibility
+## Keyboard
 
-- Tab reaches `Switch`, and Enter or Space changes it.
-- Tab does not reach `kit::toggle`.
+Tab reaches `Switch`, and Enter or Space changes it. Tab does not reach `kit::toggle`.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -85,3 +109,5 @@ If a change cannot be saved, put it back and say so in a toast.
 | `.on_change(set)` | What a press does, with the new value. |
 | `kit::toggle(id, label, on, c)` | An on/off switch drawn in the accent. `label` is what a screen reader says; the caller handles the click. |
 <!-- end -->
+
+</details>

@@ -7,21 +7,12 @@ related: [select, search-field, tag]
 since: 0.1.0
 ---
 
-## When to use
-
-- When the list has more than about 20 values.
-- To choose several values in a form.
-
-## When not to use
-
-- For a short list and one value, use a select.
-- To search the rows of a page, use a search field.
-
 ## Example
 
-![A field called Stops with a list under it. The list has a search field and four cities](images/combobox-example-light.png)
+![A field called Stops with a list under it. The list has a search field and three cities](images/combobox-example-light.png)
 
-`multiple` lets the user choose more than one.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -33,7 +24,7 @@ struct Trip {
 
 impl Trip {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let cities = ["Oslo", "Bergen", "Trondheim", "Tromsø"];
+        let cities = ["Oslo", "Bergen", "Trondheim"];
         let cities = SearchableVec::new(cities.map(SharedString::from).to_vec());
         Self {
             stops: cx.new(|cx| {
@@ -53,20 +44,54 @@ impl Render for Trip {
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
 ![A field with the error Add at least one stop, and a faded one](images/combobox-states-light.png)
 
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_16)
+    .child(Field::combobox("Stops", &wrong).error(Some("Add at least one stop")))
+    .child(Field::combobox("Stops", &fixed).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For a list of more than about 20 values
+- To choose several values in a form
+
+## When not to use
+
+- A select, for a short list and one value
+- A search field, to search the rows of a page
+
 ## Do and don't
 
-- Do say in the placeholder what can be added: "Add cities".
+- Do say in the placeholder what can be added.
+
+## Keyboard
+
+The arrow keys move in the list, Enter chooses and Escape closes it.
 
 ## Accessibility
 
-- The arrow keys move in the list, Enter chooses and Escape closes it.
-- The field has no name for a screen reader yet.
+The field has no name for a screen reader yet.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -81,3 +106,5 @@ impl Render for Trip {
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
 <!-- end -->
+
+</details>

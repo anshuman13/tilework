@@ -7,19 +7,12 @@ related: [checkbox, tag, segmented-control]
 since: 0.1.0
 ---
 
-## When to use
-
-- To narrow a list by things that can be on together.
-
-## When not to use
-
-- If only one can be on, use a segmented control.
-- For a property that cannot be clicked, use a tag.
-- For more than about five, use the menu beside the search field.
-
 ## Example
 
 ![Direct is filled, With a bed and Refundable have a border](images/chip-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -37,26 +30,41 @@ impl Render for Search {
                 cx.notify();
             }))
         });
-        div().flex().flex_wrap().gap(tokens::SPACE_8).children(chips)
+        div().flex().gap(tokens::SPACE_8).children(chips)
     }
 }
 ```
 <!-- end -->
 
+</details>
+
+## When to use
+
+- To narrow a list by things that can be on together
+
+## When not to use
+
+- A segmented control, if only one can be on
+- A tag, for a property that cannot be clicked
+
 ## Do and don't
 
-- Do place them right over the list.
-- Don't use a chip to start an action.
+- Do place chips right over the list.
+- Don't start an action with one.
 
-## Accessibility
+## Keyboard
 
-- A screen reader says the text, and whether it is on.
-- Tab does not reach it. Add `tab_index(0)` when there is no other way.
+Tab does not reach it. Add `tab_index(0)` when there is no other way.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
 | --- | --- |
 | `kit::chip(id, text, on, c)` | A filter chip: muted outline, filled when chosen. |
 <!-- end -->
+
+</details>

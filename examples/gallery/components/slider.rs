@@ -5,8 +5,9 @@ use tilework_gpui::prelude::*;
 use super::Sample;
 
 pub const SAMPLES: &[Sample] = &[
-    Sample::view("example", |_, cx| cx.new(Player::new).into()),
-    Sample::still("range", range),
+    Sample::view("example", |_, cx| cx.new(Player::new).into()).narrow(),
+    Sample::still("range", range).narrow(),
+    Sample::still("states", states).narrow(),
 ];
 
 // docs: example
@@ -38,16 +39,18 @@ fn range(window: &mut Window, cx: &mut App) -> AnyElement {
             .step(100.)
             .default_value(500.0..1800.0)
     });
-    let field = Field::slider("Price of a night", &price);
-    // docs: end
-    let fixed = window.use_keyed_state("fixed", cx, |_, _| {
+    Field::slider("Price of a night", &price)
+        // docs: end
+        .into_any_element()
+}
+
+fn states(window: &mut Window, cx: &mut App) -> AnyElement {
+    let volume = window.use_keyed_state("volume", cx, |_, _| {
         SliderState::new().min(0.).max(100.).default_value(70.)
     });
-    div()
-        .flex()
-        .flex_col()
-        .gap(tokens::SPACE_16)
-        .child(field)
-        .child(Field::slider("Fixed", &fixed).disabled(true))
+    // docs: states
+    Field::slider("Volume", &volume)
+        .disabled(true)
+        // docs: end
         .into_any_element()
 }

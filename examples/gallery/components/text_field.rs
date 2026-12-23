@@ -1,56 +1,31 @@
-use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::input::InputState;
 use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
 use super::Sample;
 
 pub const SAMPLES: &[Sample] = &[
-    Sample::view("example", |window, cx| cx.new(|cx| Form::new(window, cx)).into()),
-    Sample::still("states", states),
-    Sample::still("parts", parts),
+    Sample::view("example", |window, cx| cx.new(|cx| Form::new(window, cx)).into()).narrow(),
+    Sample::still("parts", parts).narrow(),
+    Sample::still("states", states).narrow(),
 ];
 
 // docs: example
 struct Form {
     name: Entity<InputState>,
-    wrong: bool,
 }
 
 impl Form {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let name = cx.new(|cx| InputState::new(window, cx).placeholder("Weekend in Oslo"));
-        // The error goes while the user corrects it.
-        cx.subscribe(&name, |form, _, event, cx| {
-            if matches!(event, InputEvent::Change) {
-                form.wrong = false;
-                cx.notify();
-            }
-        })
-        .detach();
-        Self { name, wrong: false }
-    }
-
-    fn save(&mut self, cx: &mut Context<Self>) {
-        self.wrong = self.name.read(cx).value().is_empty();
-        cx.notify();
+        Self {
+            name: cx.new(|cx| InputState::new(window, cx).placeholder("Weekend in Oslo")),
+        }
     }
 }
 
 impl Render for Form {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let name = Field::text("Name", &self.name)
-            .required()
-            .help("Shown in the list of trips")
-            .error(self.wrong.then_some("Give the trip a name"));
-        let save = Button::new("save", "Save")
-            .primary()
-            .on_click(cx.listener(|form, _, _, cx| form.save(cx)));
-        div()
-            .flex()
-            .flex_col()
-            .gap(tokens::SPACE_16)
-            .child(name)
-            .child(div().flex().child(save))
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        Field::text("Name", &self.name).help("Shown in the list of trips")
     }
 }
 // docs: end
@@ -64,13 +39,15 @@ fn states(window: &mut Window, cx: &mut App) -> AnyElement {
     let name = text("name", "Weekend in Oslo", window, cx);
     let email = text("email", "kim@", window, cx);
     let kind = text("kind", "City break", window, cx);
+    // docs: states
     div()
         .flex()
         .flex_col()
         .gap(tokens::SPACE_16)
-        .child(Field::text("Name", &name).required().help("Shown in the list of trips"))
+        .child(Field::text("Name", &name).required())
         .child(Field::text("Email", &email).error(Some("This is not a whole address")))
         .child(Field::text("Kind", &kind).disabled(true))
+        // docs: end
         .into_any_element()
 }
 

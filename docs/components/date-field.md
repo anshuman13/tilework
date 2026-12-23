@@ -7,19 +7,12 @@ related: [select, text-field]
 since: 0.1.0
 ---
 
-## When to use
-
-- For a day that is near.
-- For a period, such as a hotel stay.
-
-## When not to use
-
-- For a date of birth, use a text field.
-- For Today or Tomorrow, use a segmented control.
-
 ## Example
 
 ![A field called Leaves with an open calendar under it](images/date-field-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -47,32 +40,70 @@ impl Render for Trip {
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
 A state made with `range` takes a first and a last day.
 
-<!-- code: states -->
+![A field called Stay with the text From and to](images/date-field-range-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: range -->
 ```rust
-// A period: the first and the last day.
 let stay = window.use_keyed_state("stay", cx, DatePickerState::range);
-let field = Field::date("Stay", &stay).placeholder("From and to");
+Field::date("Stay", &stay)
+    .placeholder("From and to")
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
-![A Stay field for two days, a Leaves field with an error, and a faded one](images/date-field-states-light.png)
+![A Leaves field with an error, and a faded one](images/date-field-states-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_16)
+    .child(Field::date("Leaves", &wrong).error(Some("Choose the day you leave")))
+    .child(Field::date("Comes back", &fixed).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For a day that is near
+- For a period, such as a hotel stay
+
+## When not to use
+
+- A text field, for a date of birth
+- A segmented control, for Today or Tomorrow
 
 ## Do and don't
 
 - Do limit the calendar to the days that can be chosen.
-- Do show the date the way the user's language writes it.
+- Do write the date the way the user's language does.
 
-## Accessibility
+## Keyboard
 
-- Enter opens the calendar, the arrow keys move and Escape closes.
+Enter opens the calendar, the arrow keys move and Escape closes.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -87,3 +118,5 @@ let field = Field::date("Stay", &stay).placeholder("From and to");
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
 <!-- end -->
+
+</details>

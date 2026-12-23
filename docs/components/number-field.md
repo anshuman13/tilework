@@ -7,20 +7,12 @@ related: [text-field, slider]
 since: 0.1.0
 ---
 
-## When to use
-
-- For a number the user knows, such as nights or kilos.
-
-## When not to use
-
-- For a rough amount, use a slider.
-- For a phone number or a postal code, use a text field.
-
 ## Example
 
 ![A field called Nights with 3 between a minus and a plus](images/number-field-example-light.png)
 
-The state holds the step and the limits.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -37,27 +29,64 @@ impl Stay {
 
 impl Render for Stay {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        Field::number("Nights", &self.nights).help("Up to 30")
+        Field::number("Nights", &self.nights)
     }
 }
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
 ![A Luggage field with 31 kg and an error, and a faded Travellers field](images/number-field-states-light.png)
 
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_16)
+    .child(
+        Field::number("Luggage", &weight)
+            .suffix("kg")
+            .error(Some("At most 23 kg")),
+    )
+    .child(Field::number("Travellers", &fixed).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For a number the user knows, such as nights or kilos
+
+## When not to use
+
+- A slider, for a rough amount
+- A text field, for a phone number or a postal code
+
 ## Do and don't
 
 - Do show the unit with `suffix`.
-- Do say the limit: "At most 23 kg".
+- Do say the limit, such as "At most 23 kg".
+
+## Keyboard
+
+The arrow keys change the number.
 
 ## Accessibility
 
-- The arrow keys change the number.
-- The unit in `suffix` is not read out. Put it in the label when it is not obvious.
+The `suffix` is not read out. Put the unit in the label when it is not obvious.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -72,3 +101,5 @@ impl Render for Stay {
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
 <!-- end -->
+
+</details>

@@ -5,8 +5,8 @@ use tilework_gpui::prelude::*;
 use super::Sample;
 
 pub const SAMPLES: &[Sample] = &[
-    Sample::view("example", |window, cx| cx.new(|cx| Stay::new(window, cx)).into()),
-    Sample::still("states", states),
+    Sample::view("example", |window, cx| cx.new(|cx| Stay::new(window, cx)).into()).narrow(),
+    Sample::still("states", states).narrow(),
 ];
 
 // docs: example
@@ -23,7 +23,7 @@ impl Stay {
 
 impl Render for Stay {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        Field::number("Nights", &self.nights).help("Up to 30")
+        Field::number("Nights", &self.nights)
     }
 }
 // docs: end
@@ -33,6 +33,7 @@ fn states(window: &mut Window, cx: &mut App) -> AnyElement {
         InputState::new(window, cx).default_value("31")
     });
     let fixed = window.use_keyed_state("fixed", cx, |window, cx| InputState::new(window, cx).default_value("2"));
+    // docs: states
     div()
         .flex()
         .flex_col()
@@ -43,5 +44,6 @@ fn states(window: &mut Window, cx: &mut App) -> AnyElement {
                 .error(Some("At most 23 kg")),
         )
         .child(Field::number("Travellers", &fixed).disabled(true))
+        // docs: end
         .into_any_element()
 }

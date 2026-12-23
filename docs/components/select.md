@@ -7,21 +7,12 @@ related: [combobox, radio-group, menu]
 since: 0.1.0
 ---
 
-## When to use
-
-- To choose one of about 5 to 20 values in a form.
-
-## When not to use
-
-- For fewer, use a radio group.
-- For more, or for several, use a combobox.
-- For an action, use a menu.
-
 ## Example
 
 ![A field called City with Bergen chosen. Under it the list is open with Oslo, Bergen and Trondheim](images/select-example-light.png)
 
-`select_state` is for a list of texts. For your own type, use gpui-kit's `SelectState`.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -47,22 +38,52 @@ impl Render for Trip {
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
 ![A field without a choice, one with an error, and a faded one](images/select-states-light.png)
 
-Without a choice the field says "Choose", or your `placeholder`.
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_16)
+    .child(Field::select("From", &none).placeholder("Choose a city"))
+    .child(Field::select("To", &wrong).error(Some("Choose where to go")))
+    .child(Field::select("Home", &fixed).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- To choose one of about 5 to 20 values in a form
+
+## When not to use
+
+- A radio group, for fewer
+- A combobox, for more or for several
+- A menu, for an action
 
 ## Do and don't
 
 - Do sort the list in a way people know.
 - Do choose a value when one is right for most.
 
-## Accessibility
+## Keyboard
 
-- Enter opens it, the arrow keys move and Escape closes.
+Enter opens it, the arrow keys move and Escape closes.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -78,3 +99,5 @@ Without a choice the field says "Choose", or your `placeholder`.
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
 | `select_state(items, at, window, cx)` | The state of a `Field::select` over plain texts, with the one at `at` chosen. |
 <!-- end -->
+
+</details>

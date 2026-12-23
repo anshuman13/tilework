@@ -2,6 +2,7 @@
 //! pages and the pictures come from the same samples. The foundations and the
 //! patterns work the same way.
 
+use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 mod docs;
@@ -168,6 +169,8 @@ pub enum Act {
     Key(&'static str),
 }
 
+const NARROW_W: Pixels = px(320.);
+
 #[derive(Clone, Copy)]
 pub struct Sample {
     /// The end of the name of its pictures.
@@ -178,6 +181,8 @@ pub struct Sample {
     pub room: f32,
     /// As wide as it needs and in the middle, instead of over the whole width.
     pub centred: bool,
+    /// In the middle, as wide as a field in a form.
+    pub narrow: bool,
     /// On the page itself, without the quiet ground of a component.
     pub bare: bool,
 }
@@ -190,6 +195,7 @@ impl Sample {
             acts: &[],
             room: 0.,
             centred: false,
+            narrow: false,
             bare: false,
         }
     }
@@ -211,6 +217,19 @@ impl Sample {
     pub const fn centred(mut self) -> Self {
         self.centred = true;
         self
+    }
+
+    pub const fn narrow(mut self) -> Self {
+        self.narrow = true;
+        self
+    }
+
+    /// The sample at its width.
+    pub fn sized(&self, drawn: AnyElement) -> Div {
+        div()
+            .when(self.narrow, |d| d.w(NARROW_W))
+            .when(!self.narrow && !self.centred, |d| d.w_full())
+            .child(drawn)
     }
 
     pub const fn bare(mut self) -> Self {

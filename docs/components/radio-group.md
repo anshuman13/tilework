@@ -7,22 +7,12 @@ related: [select, segmented-control, checkbox]
 since: 0.1.0
 ---
 
-## When to use
-
-- To choose one of up to six that people compare.
-- When each needs a line of explanation.
-
-## When not to use
-
-- For a few short words, use a segmented control.
-- For a longer list, use a select.
-- To pick several, use checkboxes.
-
 ## Example
 
-![A group called Room with Single chosen, Double, and Family, which is faded and sold out](images/radio-group-example-light.png)
+![Single, Double and Family under each other. Single is chosen](images/radio-group-example-light.png)
 
-`Field::new` puts a visible label over it. The label of `radio` is for the screen reader.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -32,37 +22,84 @@ struct Room {
 
 impl Render for Room {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let sizes = [
-            Choice::new("Single").help("One bed, 14 m²"),
-            Choice::new("Double").help("One wide bed, 20 m²"),
-            Choice::new("Family").help("Sold out").disabled(true),
-        ];
-        let radio = Choices::radio("room", "Room", sizes, self.size).on_pick(cx.listener(|room, at, _, cx| {
-            room.size = *at;
-            cx.notify();
-        }));
-        Field::new("Room", radio)
+        Choices::radio("room", "Room", ["Single", "Double", "Family"], self.size).on_pick(cx.listener(
+            |room, at, _, cx| {
+                room.size = *at;
+                cx.notify();
+            },
+        ))
     }
 }
 ```
 <!-- end -->
 
+</details>
+
+## Variants
+
+![Single and Double, each with a muted line about the bed and the size](images/radio-group-help-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: help -->
+```rust
+let sizes = [
+    Choice::new("Single").help("One bed, 14 m²"),
+    Choice::new("Double").help("One wide bed, 20 m²"),
+];
+Choices::radio("beds", "Room", sizes, 0)
+```
+<!-- end -->
+
+</details>
+
 ## States
 
-![A faded group with Single and Double](images/radio-group-disabled-light.png)
+![Single is chosen, and Family is faded and sold out](images/radio-group-states-light.png)
 
-One choice can be disabled too. Say why in its `help`.
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+let sizes = [
+    Choice::new("Single"),
+    Choice::new("Family").help("Sold out").disabled(true),
+];
+Choices::radio("left", "Room", sizes, 0)
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- To choose one of up to six that people compare
+
+## When not to use
+
+- A segmented control, for a few short words
+- A select, for a longer list
+- Checkboxes, to pick several
 
 ## Do and don't
 
 - Do choose the most likely one from the start.
-- Do put them in an order people expect.
+- Do say why a choice is disabled.
+
+## Keyboard
+
+Tab reaches the group, and the arrow keys choose.
 
 ## Accessibility
 
-- Tab reaches the group. The arrow keys choose.
+The label of `radio` is only read out. `Field::new` puts one over the group.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -76,3 +113,5 @@ One choice can be disabled too. Say why in its `help`.
 | `.count(n)` | How many things a tab holds. |
 | `.disabled(disabled)` | Cannot be chosen now. The arrow keys step over it. |
 <!-- end -->
+
+</details>

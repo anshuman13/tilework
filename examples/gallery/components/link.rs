@@ -3,24 +3,32 @@ use tilework_gpui::prelude::*;
 
 use super::Sample;
 
-pub const SAMPLES: &[Sample] = &[Sample::still("example", example), Sample::still("states", states)];
+pub const SAMPLES: &[Sample] = &[
+    Sample::still("example", example).centred(),
+    Sample::still("website", website).centred(),
+    Sample::still("states", states).centred(),
+];
 
 fn example(_: &mut Window, _: &mut App) -> AnyElement {
     // docs: example
-    div()
-        .flex()
-        .gap(tokens::SPACE_16)
-        .child(Link::new("trips", "All trips").on_click(|_, _, _| println!("to the trips")))
-        .child(Link::new("timetable", "Timetable").url("https://example.com/timetable"))
+    Link::new("trips", "All trips")
+        .on_click(|_, _, _| println!("to the trips"))
+        // docs: end
+        .into_any_element()
+}
+
+fn website(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: website
+    Link::new("timetable", "Timetable")
+        .url("https://example.com/timetable")
         // docs: end
         .into_any_element()
 }
 
 fn states(_: &mut Window, _: &mut App) -> AnyElement {
-    div()
-        .flex()
-        .gap(tokens::SPACE_16)
-        .child(Link::new("plain", "All trips"))
-        .child(Link::new("off", "All trips").disabled(true))
+    // docs: states
+    Link::new("off", "All trips")
+        .disabled(true)
+        // docs: end
         .into_any_element()
 }
