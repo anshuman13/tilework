@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Modifier
 import io.github.anshuman13.tilework.Axis
 import io.github.anshuman13.tilework.BarChart
+import io.github.anshuman13.tilework.BarPart
 import io.github.anshuman13.tilework.BarRow
 import io.github.anshuman13.tilework.ChartEmpty
 import io.github.anshuman13.tilework.ChartLoading
@@ -23,6 +24,7 @@ import io.github.anshuman13.tilework.LevelLine
 import io.github.anshuman13.tilework.LineChart
 import io.github.anshuman13.tilework.PairBars
 import io.github.anshuman13.tilework.PairRow
+import io.github.anshuman13.tilework.PartBar
 import io.github.anshuman13.tilework.ShareBar
 import io.github.anshuman13.tilework.ShareSlice
 import io.github.anshuman13.tilework.Sparkline
@@ -106,7 +108,10 @@ val chartPages = listOf(
             )
         }
     },
-    Page("ShareBar") {
+    Page("ShareBar", "PartBar") {
+        Sample("Without words") {
+            PartBar(listOf(BarPart(chartColor(0), 0.6f), BarPart(chartColor(1), 0.3f), BarPart(chartColor(2), 0.1f)))
+        }
         Sample("Four parts") {
             ShareBar(
                 "Time by task",

@@ -2,7 +2,7 @@
 title: Charts
 group: Marks and content
 summary: Values as lines, bars and tiles.
-names: [LineChart, BarChart, PairBars, CurveChart, ShareBar, Sparkline, Treemap, LevelLine, ChartSeries, ChartPoint, ChartMarker, BarRow, PairRow, CurvePoint, CurveLine, ShareSlice, HeatTile, chartColor, HeatLegend, Legend, Swatch, Axis, ChartTooltip, TooltipRow, ChartEmpty, ChartLoading]
+names: [LineChart, BarChart, PairBars, CurveChart, ShareBar, PartBar, BarPart, Sparkline, Treemap, LevelLine, ChartSeries, ChartPoint, ChartMarker, BarRow, PairRow, CurvePoint, CurveLine, ShareSlice, HeatTile, chartColor, HeatLegend, Legend, Swatch, Axis, ChartTooltip, TooltipRow, ChartEmpty, ChartLoading]
 related: [stat-tile, table, meter]
 since: 0.1.0
 ---
@@ -104,6 +104,13 @@ ShareBar(
     format = { "${it.toInt()} GB" }
 )
 ```
+<!-- end -->
+
+![A thin bar in three colours](images/charts-without-words-light.png)
+
+A `PartBar` is only the bar, for a page whose rows name the parts. TalkBack skips it.
+
+<!-- code: PartBarSample -->
 <!-- end -->
 
 ![Three small lines: up, down and grey](images/charts-up-down-neither-light.png)

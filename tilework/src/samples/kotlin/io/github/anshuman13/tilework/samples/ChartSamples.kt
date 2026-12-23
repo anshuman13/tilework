@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.anshuman13.tilework.Axis
 import io.github.anshuman13.tilework.BarChart
+import io.github.anshuman13.tilework.BarPart
 import io.github.anshuman13.tilework.BarRow
 import io.github.anshuman13.tilework.ChartEmpty
 import io.github.anshuman13.tilework.ChartLoading
@@ -29,6 +30,7 @@ import io.github.anshuman13.tilework.LineChart
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.PairBars
 import io.github.anshuman13.tilework.PairRow
+import io.github.anshuman13.tilework.PartBar
 import io.github.anshuman13.tilework.ShareBar
 import io.github.anshuman13.tilework.ShareSlice
 import io.github.anshuman13.tilework.Sparkline
@@ -218,3 +220,12 @@ internal fun ChartLoadingSample() {
 @PreviewLightDark
 @Composable
 private fun ChartLoadingPreview() = Framed { ChartLoadingSample() }
+
+@Composable
+internal fun PartBarSample() {
+    PartBar(listOf(BarPart(chartColor(0), 0.6f), BarPart(chartColor(1), 0.3f), BarPart(chartColor(2), 0.1f)))
+}
+
+@Preview
+@Composable
+private fun PartBarPreview() = Framed { PartBarSample() }
