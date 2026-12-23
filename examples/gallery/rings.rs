@@ -1,5 +1,5 @@
 //! Whether the focus shows, found in pictures drawn off screen: each part that has a fill, in light and dark and with each
-//! accent.
+//! accent. Also whether an entry of a menu looks the same with keys as without.
 
 use core::prelude::v1::test;
 use std::cell::RefCell;
@@ -10,7 +10,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
 use image::RgbaImage;
-use tilework_gpui::menu::Entry;
+use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::{Button, IconButton, Mode, Pagination, Palettes, Theme, contrast, kit, tokens};
 
 use super::offscreen::Shot;
@@ -210,5 +210,78 @@ fn a_click_shows_no_ring() {
             window.pointer_move(point(px(470.), px(470.)), None, cx);
         });
         assert_eq!(changed(&before, &shot.picture()), None, "part {i}");
+    }
+}
+
+// A menu with icons, a tick and an entry that deletes. Those in `keys` have some.
+struct Entries {
+    keys: &'static [usize],
+    icons: bool,
+}
+
+impl Render for Entries {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let icon = |name| if self.icons { name } else { "" };
+        let entries = [
+            Entry::new("Rename", icon("edit"), |_, _| ()),
+            Entry::toggle("Pinned", self.icons, |_, _| ()),
+            Entry::new("Delete", icon("trash"), |_, _| ()).danger(),
+        ];
+        let entries = entries
+            .into_iter()
+            .enumerate()
+            .map(|(i, e)| if self.keys.contains(&i) { e.keys("f2") } else { e });
+        kit::root(&Theme::of(cx).c).child(menu::on_right_click(
+            "page",
+            div().w(px(300.)).h(px(200.)),
+            Rc::new(entries.collect()),
+        ))
+    }
+}
+
+fn left(picture: &RgbaImage) -> RgbaImage {
+    image::imageops::crop_imm(picture, 0, 0, 120 * LINE, picture.height()).to_image()
+}
+
+#[test]
+fn an_entry_with_keys_looks_as_the_others_do() {
+    for (accent, palettes) in all() {
+        for mode in [Mode::Light, Mode::Dark] {
+            for icons in [true, false] {
+                let pictures = [&[][..], &[0, 1, 2], &[2]].map(|keys| {
+                    let mut shot = Shot::open(size(px(300.), px(200.)), mode, move |window, cx| {
+                        Theme::set(palettes, cx);
+                        Theme::sync_components(window, cx);
+                        Entries { keys, icons }
+                    });
+                    shot.act(|window, cx| {
+                        let at = point(px(20.), px(20.));
+                        window.pointer_move(at, None, cx);
+                        window.pointer_down(at, MouseButton::Right, cx);
+                        window.pointer_up(at, MouseButton::Right, cx);
+                    });
+                    // None is marked at first, then each in turn.
+                    let mut found = vec![shot.picture()];
+                    for _ in 0..3 {
+                        shot.act(|window, cx| {
+                            window.dispatch_keystroke(Keystroke::parse("down").unwrap(), cx);
+                        });
+                        found.push(shot.picture());
+                    }
+                    found
+                });
+                let [plain, others @ ..] = pictures;
+                for step in 1..plain.len() {
+                    assert!(plain[step - 1] != plain[step], "nothing is marked at {step}");
+                }
+                for (with, keys) in others.iter().zip(["all", "one"]) {
+                    for (step, (a, b)) in plain.iter().zip(with).enumerate() {
+                        // The keys make the menu wider, so its right side is left out.
+                        let differs = changed(&left(a), &left(b));
+                        assert_eq!(differs, None, "{accent}, {mode:?}, icons: {icons}, {keys}, step {step}");
+                    }
+                }
+            }
+        }
     }
 }

@@ -2098,3 +2098,61 @@ fn an_arrow_leaves_the_focus_on_a_page_without_rows(cx: &mut TestAppContext) {
     }
     many.read_with(cx, |m, _| assert_eq!(m.opened, ["button 1"]));
 }
+
+// Two parts with names, where only some entries have keys.
+fn entries_with_keys(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let entry = |name: &'static str, icon: &'static str| {
+        let page = page.clone();
+        Entry::new(name, icon, move |_, cx| say(&page, name, cx))
+    };
+    let entries = vec![
+        entry("Rename", "edit").keys("f2").group("This trip"),
+        entry("Copy link", "copy"),
+        entry("Export", "").keys("secondary-e").group("All trips"),
+        entry("Delete", "trash").keys("secondary-backspace").danger(),
+    ];
+    menu::more("more", entries).into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_menu_tells_its_entries_with_keys_by_their_label(cx: &mut TestAppContext) {
+    let (_, cx) = shown(entries_with_keys, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    press("enter", cx);
+    let nodes = nodes(cx);
+    let mut entries: Vec<_> = nodes
+        .iter()
+        .filter(|n| n["aria"]["role"] == "MenuItem")
+        .map(|n| n["aria"]["label"].as_str().unwrap_or_default())
+        .collect();
+    entries.sort_unstable();
+    // The names of the groups are no entries.
+    assert_eq!(entries, ["Copy link", "Delete", "Export", "Rename"]);
+    let keys = if cfg!(target_os = "macos") { "⌘E" } else { "Ctrl+E" };
+    let told = |text: &str| nodes.iter().any(|n| n["aria"]["value"] == text);
+    assert!(told("F2") && told(keys), "{nodes:?}");
+}
+
+#[gpui_kit::test]
+fn the_arrows_choose_an_entry_with_keys_and_pass_the_names_of_groups(cx: &mut TestAppContext) {
+    let (page, cx) = shown(entries_with_keys, cx);
+    for (downs, name) in [(1, "Rename"), (2, "Copy link"), (3, "Export"), (4, "Delete")] {
+        // The focus is on the button again after the first.
+        if downs == 1 {
+            press("tab", cx);
+        }
+        press("enter", cx);
+        for _ in 0..downs {
+            press("down", cx);
+        }
+        press("enter", cx);
+        assert_eq!(said(&page, cx).last().map(String::as_str), Some(name));
+    }
+    // Up from the first entry goes round to the last.
+    for key in ["enter", "down", "up", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx).last().map(String::as_str), Some("Delete"));
+}

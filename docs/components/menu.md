@@ -10,7 +10,7 @@ since: 0.1.0
 
 ## Example
 
-![A page called Oslo with an open menu: Rename, Copy link, and a red Delete under a line](images/menu-example-light.png)
+![A page called Oslo with an open menu: Rename and Copy link with their keys at the right, and a red Delete under a line](images/menu-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -18,8 +18,8 @@ since: 0.1.0
 <!-- code: example -->
 ```rust
 let actions = vec![
-    Entry::new("Rename", "edit", |_, _| println!("rename")),
-    Entry::new("Copy link", "copy", |_, _| println!("copy")),
+    Entry::new("Rename", "edit", |_, _| println!("rename")).keys("f2"),
+    Entry::new("Copy link", "copy", |_, _| println!("copy")).keys("secondary-shift-c"),
     Entry::new("Delete", "trash", |_, _| println!("ask first")).danger(),
 ];
 kit::title_bar("Oslo", None, &c)
@@ -68,7 +68,7 @@ menu::select("order", "Newest", Rc::new(orders.into()))
 
 </details>
 
-![A page called Trips with an open filter menu. Only mine has a tick](images/menu-filter-light.png)
+![A page called Trips with an open filter menu. Only mine and With a hotel stand under the name Show, and Newest first under Order](images/menu-filter-light.png)
 
 <details>
 <summary>Code</summary>
@@ -76,8 +76,9 @@ menu::select("order", "Newest", Rc::new(orders.into()))
 <!-- code: filter -->
 ```rust
 let filters = vec![
-    Entry::toggle("Only mine", true, |_, _| println!("changed")),
+    Entry::toggle("Only mine", true, |_, _| println!("changed")).group("Show"),
     Entry::toggle("With a hotel", false, |_, _| println!("changed")),
+    Entry::toggle("Newest first", true, |_, _| println!("changed")).group("Order"),
 ];
 kit::title_bar("Trips", None, &c)
     .child(menu::filter("filter", filters))
@@ -100,11 +101,12 @@ kit::title_bar("Trips", None, &c)
 
 - Do start an action with a verb.
 - Do put `danger` last.
+- Do bind what `keys` shows.
 - Don't make the right click the only way.
 
 ## Accessibility
 
-Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your root is drawn, to mark the picked entry. Tab shows the button of a row, which `of` names after it.
+Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your root is drawn, to mark the picked entry. Tab shows a row's button, which `of` names.
 
 ## API
 
@@ -129,7 +131,9 @@ Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your roo
 | `menu::Entry::toggle(label, on, act)` | An item of a filter menu. |
 | `.danger()` | Marks an item that deletes or drops something: it is red, under a line. |
 | `.apart()` | Starts a new part of the menu, with a line above the item. |
-| `kit::menu_item(label, key, danger)` | A menu entry with its key at the right. The menu's rows are spaced 28px apart. |
+| `.group(name)` | Starts a new part as `apart` does, with its name above the item. |
+| `.keys(keys)` | The keys that do the same, such as "secondary-c", as `kbd` takes them. They show at the right; bind them in the app. |
+| `kit::menu_item(label, key, danger)` | An entry for a gpui-kit menu, with its key at the right as you write it. The menu's rows are spaced 28px apart. `menu::Entry` writes the keys as the system does. |
 | `kit::menu_row(label, key, cx)` | The content of a `menu_item`, for an item that adds something of its own. |
 <!-- end -->
 

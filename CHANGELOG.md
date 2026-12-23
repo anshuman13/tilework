@@ -35,6 +35,7 @@ middle number and has a line that starts with "Breaking:".
 - `Selection`, which rows are picked with a click, Shift and ⌘ or Ctrl, or with the arrow keys, Space and Shift.
 - `code_block`, code with a copy button.
 - The sizes `SPACE_32`, `SPACE_40`, `SPACE_48` and `TEXT_HEADING`.
+- `Entry::keys` shows the shortcut of a menu entry in the system's signs, and `Entry::group` names the part that starts there.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 
 ### Changed

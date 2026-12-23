@@ -51,7 +51,7 @@ Tab stops at each row of a list, and once at a toolbar or tabs, where the arrows
 
 ## All shortcuts
 
-Your app binds these. `secondary` is ⌘ on a Mac and Ctrl elsewhere.
+Your app binds these, and `Entry::keys` shows them in a menu. `secondary` is ⌘ on a Mac and Ctrl elsewhere.
 
 ![Eight common actions with their keys, such as Find a command and Save](images/keyboard-keys-light.png)
 

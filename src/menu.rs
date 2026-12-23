@@ -6,15 +6,27 @@ use std::rc::Rc;
 
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::menu::{ContextMenuExt, DropdownMenu, PopupMenu, PopupMenuItem};
-use gpui_kit::component::{Icon, Selectable, Sizable};
+use gpui_kit::component::{Icon, Selectable, Sizable, Theme as Base};
 use gpui_kit::prelude::*;
-use gpui_kit::{Anchor, AnyElement, App, Div, ElementId, Hsla, SharedString, Window, div, px};
+use gpui_kit::{
+    Anchor, AnyElement, App, Div, ElementId, Hsla, Rems, SharedString, Window, canvas, div, fill as quad, px, rems,
+    transparent_black,
+};
 
 use crate::hooks::hooks;
+use crate::mark::signs;
+use crate::said::said;
+use crate::theme::Theme;
 use crate::tip::{Tipped, follow};
 use crate::{icons, kit, tokens};
 
 type Act = Rc<dyn Fn(&mut Window, &mut App)>;
+
+// The room gpui-kit leaves at both ends of an entry, and for its icon with the space after it.
+const END: Rems = rems(0.5);
+const ICON_ROOM: Rems = rems(1.);
+// Between the edge of its menu and an entry.
+const EDGE: Rems = rems(0.25);
 
 /// One item of a menu and what it does.
 ///
@@ -24,7 +36,7 @@ type Act = Rc<dyn Fn(&mut Window, &mut App)>;
 /// use tilework_gpui::menu::{self, Entry};
 /// # fn example() -> impl IntoElement {
 /// let entries = vec![
-///     Entry::new("Rename", "edit", |_, _| println!("rename")),
+///     Entry::new("Rename", "edit", |_, _| println!("rename")).keys("f2"),
 ///     Entry::new("Delete", "trash", |_, _| println!("delete")).danger(),
 /// ];
 /// menu::more("more", entries)
@@ -37,6 +49,8 @@ pub struct Entry {
     icon: &'static str,
     danger: bool,
     apart: bool,
+    group: Option<SharedString>,
+    keys: Option<&'static str>,
     on: bool,
     act: Act,
 }
@@ -47,6 +61,8 @@ impl fmt::Debug for Entry {
             .field("label", &self.label)
             .field("danger", &self.danger)
             .field("apart", &self.apart)
+            .field("group", &self.group)
+            .field("keys", &self.keys)
             .field("on", &self.on)
             .finish_non_exhaustive()
     }
@@ -64,6 +80,8 @@ impl Entry {
             icon,
             danger: false,
             apart: false,
+            group: None,
+            keys: None,
             on: false,
             act: Rc::new(act),
         }
@@ -88,6 +106,19 @@ impl Entry {
         self.apart = true;
         self
     }
+
+    /// Starts a new part as [`apart`](Self::apart) does, with its name above the item.
+    pub fn group(mut self, name: impl Into<SharedString>) -> Self {
+        self.group = Some(name.into());
+        self.apart()
+    }
+
+    /// The keys that do the same, such as "secondary-c", as [`kbd`](crate::kbd) takes them. They show at the right; bind
+    /// them in the app.
+    pub fn keys(mut self, keys: &'static str) -> Self {
+        self.keys = Some(keys);
+        self
+    }
 }
 
 fn icon(name: &str) -> Icon {
@@ -95,22 +126,110 @@ fn icon(name: &str) -> Icon {
 }
 
 pub(crate) fn fill(menu: PopupMenu, entries: &[Entry]) -> PopupMenu {
+    let icons = entries.iter().any(|e| e.on || !e.icon.is_empty());
     entries.iter().enumerate().fold(menu, |m, (i, e)| {
         let m = if i > 0 && (e.apart || e.danger && !entries[i - 1].danger) {
             m.separator()
         } else {
             m
         };
-        let act = e.act.clone();
-        let item = PopupMenuItem::new(e.label.clone()).checked(e.on);
-        let item = if e.icon.is_empty() {
-            item
-        } else {
-            item.icon(icon(e.icon))
+        let m = match &e.group {
+            Some(name) => m.label(name.clone()),
+            None => m,
         };
-        let item = if e.danger { item.danger() } else { item };
-        m.item(item.on_click(move |_, window, cx| act(window, cx)))
+        let act = e.act.clone();
+        let item = match e.keys {
+            Some(keys) => with_keys(e, keys, icons),
+            None => {
+                let item = PopupMenuItem::new(e.label.clone());
+                let item = if e.danger { item.danger() } else { item };
+                if e.icon.is_empty() {
+                    item
+                } else {
+                    item.icon(icon(e.icon))
+                }
+            }
+        };
+        m.item(item.checked(e.on).on_click(move |_, window, cx| act(window, cx)))
     })
+}
+
+// gpui-kit shows only the keys of an action, so an entry with its own draws what is in it. `icons` says whether the menu
+// has room for them.
+fn with_keys(e: &Entry, keys: &str, icons: bool) -> PopupMenuItem {
+    let (label, keys, danger, name) = (e.label.clone(), signs(keys), e.danger, e.icon);
+    let item = PopupMenuItem::element(move |_, cx| {
+        let c = Theme::of(cx).c;
+        div()
+            .relative()
+            .flex()
+            .flex_1()
+            .self_stretch()
+            .min_w_0()
+            .items_center()
+            .gap(tokens::SPACE_24)
+            .when(danger, |d| d.child(red_when_marked(icons)))
+            .when(danger && !name.is_empty(), |d| {
+                d.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .bottom_0()
+                        .left(-ICON_ROOM)
+                        .flex()
+                        .items_center()
+                        .child(icon(name).xsmall().text_color(c.err)),
+                )
+            })
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .when(danger, |d| d.text_color(c.err))
+                    .child(label.clone()),
+            )
+            .child(
+                div()
+                    .flex_none()
+                    .text_size(tokens::TEXT_META)
+                    .text_color(c.fg_muted)
+                    .child(said(keys.clone())),
+            )
+    })
+    .accessibility_label(e.label.clone());
+    if name.is_empty() {
+        item
+    } else if danger {
+        // Keeps the room. The one that shows is drawn over the red.
+        item.icon(icon(name).text_color(transparent_black()))
+    } else {
+        item.icon(icon(name))
+    }
+}
+
+// gpui-kit marks an entry drawn by its app with the accent, also one that deletes. This puts the red of the others over
+// it, on the ground of the menu. The colour of the text is the only sign that the entry is marked.
+fn red_when_marked(icons: bool) -> impl IntoElement {
+    let left = if icons { rems(END.0 + ICON_ROOM.0) } else { END };
+    canvas(
+        |_, _, _| (),
+        |entry, (), window, cx| {
+            let t = Base::global(cx);
+            if t.accent_foreground == t.foreground || window.text_style().color != t.accent_foreground {
+                return;
+            }
+            let round = (t.radius - EDGE.to_pixels(window.rem_size())).max(px(0.));
+            let (ground, red) = (t.popover, t.danger.opacity(0.12));
+            window.paint_quad(quad(entry, ground));
+            window.paint_quad(quad(entry, red).corner_radii(round));
+        },
+    )
+    .absolute()
+    .top_0()
+    .bottom_0()
+    .left(-left)
+    .right(-END)
 }
 
 /// The last child of a [`kit::row`], which gives its name with [`RowMenu::of`]. It shows while the pointer is on the row,

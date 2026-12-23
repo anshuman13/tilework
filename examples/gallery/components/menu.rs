@@ -11,15 +11,15 @@ pub const SAMPLES: &[Sample] = &[
     Sample::still("choose", choose)
         .after(&[Act::Click(30., 14.)], 150.)
         .centred(),
-    Sample::still("filter", filter).after(&[Act::Click(576., 14.)], 130.),
+    Sample::still("filter", filter).after(&[Act::Click(576., 14.)], 220.),
 ];
 
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: example
     let actions = vec![
-        Entry::new("Rename", "edit", |_, _| println!("rename")),
-        Entry::new("Copy link", "copy", |_, _| println!("copy")),
+        Entry::new("Rename", "edit", |_, _| println!("rename")).keys("f2"),
+        Entry::new("Copy link", "copy", |_, _| println!("copy")).keys("secondary-shift-c"),
         Entry::new("Delete", "trash", |_, _| println!("ask first")).danger(),
     ];
     kit::title_bar("Oslo", None, &c)
@@ -56,8 +56,9 @@ fn filter(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: filter
     let filters = vec![
-        Entry::toggle("Only mine", true, |_, _| println!("changed")),
+        Entry::toggle("Only mine", true, |_, _| println!("changed")).group("Show"),
         Entry::toggle("With a hotel", false, |_, _| println!("changed")),
+        Entry::toggle("Newest first", true, |_, _| println!("changed")).group("Order"),
     ];
     kit::title_bar("Trips", None, &c)
         .child(menu::filter("filter", filters))

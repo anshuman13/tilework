@@ -419,7 +419,8 @@ pub(crate) fn capsule(id: impl Into<ElementId>, label: impl Into<SharedString>, 
         .child(label)
 }
 
-/// A menu entry with its key at the right. The menu's rows are spaced 28px apart.
+/// An entry for a gpui-kit menu, with its key at the right as you write it. The menu's rows are spaced 28px apart.
+/// [`menu::Entry`](crate::menu::Entry) writes the keys as the system does.
 ///
 /// ```
 /// # use gpui_kit::*;

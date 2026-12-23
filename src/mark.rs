@@ -610,10 +610,6 @@ const OS: OperatingSystem = OperatingSystem::Linux;
 /// # }
 /// ```
 pub fn kbd(keys: &str, c: &Colors) -> Div {
-    let text: Vec<String> = keys
-        .split_whitespace()
-        .map(|k| Keystroke::parse_with_os(k, OS).map_or_else(|_| k.to_owned(), |k| Kbd::format(&k)))
-        .collect();
     div()
         .flex()
         .flex_none()
@@ -627,7 +623,16 @@ pub fn kbd(keys: &str, c: &Colors) -> Div {
         .border_color(c.border_card)
         .text_size(tokens::TEXT_META)
         .text_color(c.fg_muted)
-        .child(said(text.join(" ")))
+        .child(said(signs(keys)))
+}
+
+/// What [`kbd`] shows for these keys.
+pub(crate) fn signs(keys: &str) -> SharedString {
+    let text: Vec<String> = keys
+        .split_whitespace()
+        .map(|k| Keystroke::parse_with_os(k, OS).map_or_else(|_| k.to_owned(), |k| Kbd::format(&k)))
+        .collect();
+    text.join(" ").into()
 }
 
 /// Names and what they are, in two columns: "Size" and "2.1 MB". A long value goes over more lines.
