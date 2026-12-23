@@ -3,12 +3,12 @@ package io.github.anshuman13.tilework
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,12 +40,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.launch
@@ -123,8 +125,19 @@ public fun BadgedIcon(
     badge: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     icon: @Composable () -> Unit
-): Unit =
-    BadgedBox(badge = { badge() }, modifier) { icon() }
+): Unit = Layout({
+    Box { icon() }
+    Box { badge() }
+}, modifier) { (icon, badge), room ->
+    val under = icon.measure(room.copy(minWidth = 0, minHeight = 0))
+    val over = badge.measure(Constraints())
+    // Only the corners touch, so the icon can be seen behind a count with a large text size.
+    val corner = Tokens.sp3.roundToPx()
+    layout(under.width, under.height) {
+        under.placeRelative(0, 0)
+        over.placeRelative(under.width - corner, (corner - over.height).coerceAtLeast(-Tokens.sp6.roundToPx()))
+    }
+}
 
 /**
  * Sets the colour that icons and [SlotText] inside take.

@@ -94,6 +94,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The labels of `BarChart`, `PairBars`, `LineChart`, `CurveChart` and `HeatLegend` do not break, touch or get cut at a large text size.
 - A row of `PairBars` is at least 48dp high, so it can be tapped. It was 18dp.
 - The numbers of a list in `Markdown` stay on one line, also from 10 and with a large text size.
+- The badge of a `BadgedIcon` covers only the corner of the icon.
 
 ## [0.1.0] - 2026-12-23
 

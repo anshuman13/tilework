@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.AvatarGroup
 import io.github.anshuman13.tilework.Badge
+import io.github.anshuman13.tilework.BadgedIcon
 import io.github.anshuman13.tilework.BarChart
 import io.github.anshuman13.tilework.BarRow
 import io.github.anshuman13.tilework.Button
@@ -65,6 +66,7 @@ import io.github.anshuman13.tilework.StatTile
 import io.github.anshuman13.tilework.StatTone
 import io.github.anshuman13.tilework.Table
 import io.github.anshuman13.tilework.TableColumn
+import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.TimeDialog
 import io.github.anshuman13.tilework.colors.DarkColors
@@ -357,5 +359,14 @@ class ReachTest {
         rule.waitUntil { rule.onAllNodesWithText("10.").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, laidOut("10.").lineCount)
         assertEquals(rule.onNodeWithText("Fill the pots").place.left, rule.onNodeWithText("Water them").place.left, 0f)
+    }
+
+    @Test fun aBadgeLeavesItsIconInSight() {
+        show(LARGEST) {
+            Box(Modifier.padding(40.dp)) { BadgedIcon({ Badge("3") }) { TileworkIcon("bell", "New") } }
+        }
+        val icon = rule.onNodeWithContentDescription("New", useUnmergedTree = true).place
+        val badge = rule.onNodeWithText("3", useUnmergedTree = true).place
+        assertTrue("$badge covers $icon", badge.left > icon.center.x)
     }
 }
