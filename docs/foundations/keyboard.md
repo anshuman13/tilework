@@ -42,6 +42,10 @@ Tab stops once at a list, a toolbar or tabs, where the arrows move.
 | Space | presses the button, changes the check or picks the row |
 | Escape | closes what is on top |
 
+## Scrolling
+
+`kit::page` and `Modal` scroll to the control Tab reaches, and `in_view::follow_focus` does it for your own scroll area.
+
 ## Do and don't
 
 - Do put the focus in the first field when a form opens.

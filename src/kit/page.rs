@@ -1,10 +1,13 @@
 // A page: its scroll, column, titles and sections.
+use std::fmt;
+
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use super::button::icon_still;
 use super::text::shortened;
 use crate::colours::Colors;
+use crate::reveal::follow_focus;
 use crate::said::{heading as title_of, said};
 use crate::swipe::Swipe;
 use crate::tokens;
@@ -53,7 +56,55 @@ pub fn side(width: Pixels, c: &Colors) -> Div {
         .border_color(c.border)
 }
 
-/// The scrolling page and its centred column.
+/// A page that scrolls, made with [`page`](crate::kit::page).
+#[derive(IntoElement)]
+#[must_use]
+pub struct Page {
+    id: ElementId,
+    area: Stateful<Div>,
+    scroll: Option<ScrollHandle>,
+}
+
+impl fmt::Debug for Page {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Page").field("id", &self.id).finish_non_exhaustive()
+    }
+}
+
+impl Styled for Page {
+    fn style(&mut self) -> &mut StyleRefinement {
+        self.area.style()
+    }
+}
+
+impl ParentElement for Page {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.area.extend(elements);
+    }
+}
+
+impl InteractiveElement for Page {
+    fn interactivity(&mut self) -> &mut Interactivity {
+        self.area.interactivity()
+    }
+}
+
+impl StatefulInteractiveElement for Page {
+    fn track_scroll(mut self, scroll: &ScrollHandle) -> Self {
+        self.scroll = Some(scroll.clone());
+        self
+    }
+}
+
+impl RenderOnce for Page {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let own = window.use_keyed_state(ElementId::from((self.id, "scroll")), cx, |_, _| ScrollHandle::new());
+        let scroll = self.scroll.unwrap_or_else(|| own.read(cx).clone());
+        follow_focus(self.area.overflow_y_scroll().track_scroll(&scroll), &scroll)
+    }
+}
+
+/// The scrolling page and its centred column. It scrolls to a control that Tab reaches.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -62,13 +113,10 @@ pub fn side(width: Pixels, c: &Colors) -> Div {
 /// kit::page("page", kit::column().child(kit::title_bar("Notes", None, c)))
 /// # }
 /// ```
-pub fn page(id: impl Into<ElementId>, column: Div) -> Stateful<Div> {
-    div()
-        .id(id)
-        .size_full()
-        .overflow_y_scroll()
-        .restrict_scroll_to_axis()
-        .child(column)
+pub fn page(id: impl Into<ElementId>, column: Div) -> Page {
+    let id = id.into();
+    let area = div().id(id.clone()).size_full().restrict_scroll_to_axis().child(column);
+    Page { id, area, scroll: None }
 }
 
 /// Marks what scrolls sideways, so a swipe over it moves it and goes back or forward only from its end.

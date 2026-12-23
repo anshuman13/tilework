@@ -40,9 +40,14 @@ middle number and has a line that starts with "Breaking:".
 - `Series::stroke` sets how a line of a chart is drawn, with the new `chart::Stroke`.
 - `kit::tell` has a screen reader say a text when it changes, such as the number of results, once it stays the same for a moment.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
+- `in_view::follow_focus` has a scroll area of your own scroll to the control that Tab reaches.
 
 ### Changed
 
+- Breaking: `kit::page` returns a `kit::Page`. You style it and add children as before, but a function that returns it as
+  `Stateful<Div>` has to name the new type.
+- `kit::page`, `in_view::LongList` and `Modal` scroll to a control out of view when Tab or an arrow key moves the focus to it. A
+  click scrolls nothing.
 - Breaking: new colours, a violet over greys with a little of it, near black in dark. The main button, a switch, chosen rows and
   the line of a chosen tab are in the accent, and go with your own. In dark the sidebar and the bars are lighter than the page,
   and errors are a clear red. `fg` is softer than `fg_strong`. All pairs of text and background pass `contrast::check`.

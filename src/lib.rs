@@ -148,6 +148,7 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     fonts::load(cx);
     dialog::init(cx);
     overlay::init(cx);
+    reveal::init(cx);
     keys::init(cx);
     toolbar::init(cx);
     #[cfg(feature = "charts")]

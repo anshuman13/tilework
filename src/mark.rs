@@ -11,6 +11,7 @@ use gpui_kit::*;
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::kit::{self, icon};
+use crate::reveal::placed;
 use crate::said::{apart, said, say_plain};
 use crate::theme::Theme;
 use crate::tokens;
@@ -355,7 +356,7 @@ impl RenderOnce for Tag {
         let label = (hooks().strings.remove)(&self.text);
         let off = self.disabled;
         let button = self.remove.map(|take| {
-            div()
+            placed(div(), None)
                 .id("remove")
                 .role(Role::Button)
                 .aria_label(label)

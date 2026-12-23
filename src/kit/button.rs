@@ -7,6 +7,7 @@ use super::card::ROW_GROUP;
 use super::text::icon;
 use crate::colours::Colors;
 use crate::keys;
+use crate::reveal::placed;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -54,7 +55,7 @@ pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c
 // `keys::stop` the control takes the focus of a row instead.
 pub(crate) fn tab_stop(control: Stateful<Div>, c: &Colors) -> Stateful<Div> {
     let focus = c.focus;
-    control
+    placed(control, None)
         .tab_index(0)
         .key_context(keys::CONTROL)
         .focus_visible(move |d| d.border_color(focus))
@@ -62,7 +63,7 @@ pub(crate) fn tab_stop(control: Stateful<Div>, c: &Colors) -> Stateful<Div> {
 
 // The same for a control filled with `fill`, whose text is in `ink`.
 fn filled_stop(control: Stateful<Div>, fill: Hsla, ink: Hsla) -> Stateful<Div> {
-    control
+    placed(control, None)
         .tab_index(0)
         .key_context(keys::CONTROL)
         .focus_visible(ring_inside(fill, ink))

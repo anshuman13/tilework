@@ -1,22 +1,25 @@
 // What a press and a key do in the controls, and where the focus goes.
+use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
+use gpui_kit::component::ElementExt;
 use gpui_kit::component::combobox::ComboboxState;
-use gpui_kit::component::input::OtpState;
+use gpui_kit::component::input::{InputState, OtpState};
 use gpui_kit::component::select::SearchableVec;
 use gpui_kit::prelude::*;
 use gpui_kit::test::{TestEventExt, TestQueryExt, TestWindowExt};
 use gpui_kit::{
-    AnyElement, App, ClickEvent, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke,
-    MouseButton, Render, Role, SharedString, TestAppContext, VisualTestContext, Window, div, point, px, size,
+    AnyElement, App, Bounds, ClickEvent, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent,
+    Keystroke, MouseButton, Pixels, Render, Role, ScrollHandle, SharedString, TestAppContext, VisualTestContext,
+    Window, div, point, px, size,
 };
 use tilework_gpui::kit::Tip;
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Banner, Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, FilePicker, IconButton, Modal, Moment,
-    Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, in_view, keys, kit,
+    Banner, Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, FilePicker, IconButton, Link, Modal,
+    Moment, Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, in_view, keys, kit,
     select_state, split, stat, status_bar, status_item, tokens, toolbar,
 };
 
@@ -2780,4 +2783,295 @@ fn tab_finds_a_long_list_that_scrolled_its_stop_away(cx: &mut TestAppContext) {
     scroll(0, cx);
     press("tab", cx);
     assert_eq!(opened(cx), 2);
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Place {
+    Page,
+    Held,
+    Rows,
+    Dialog,
+    Side,
+}
+
+// A control, and what shows of the area around it.
+type Stand = (Bounds<Pixels>, Bounds<Pixels>);
+
+// More controls than a window has room for, each in a part that tells where it stands and what shows of the area around.
+struct Tall {
+    place: Place,
+    parts: Vec<(FocusHandle, Entity<InputState>)>,
+    drawn: Rc<RefCell<Vec<Option<Stand>>>>,
+    scroll: Option<ScrollHandle>,
+    rows: in_view::LongList,
+    pressed: Rc<RefCell<Vec<usize>>>,
+}
+
+const TALL: usize = 60;
+
+fn part(
+    i: usize,
+    (focus, words): &(FocusHandle, Entity<InputState>),
+    drawn: &Rc<RefCell<Vec<Option<Stand>>>>,
+    pressed: &Rc<RefCell<Vec<usize>>>,
+) -> AnyElement {
+    let (drawn, pressed) = (drawn.clone(), pressed.clone());
+    let press = move |_: &ClickEvent, _: &mut Window, _: &mut App| pressed.borrow_mut().push(i);
+    let name = format!("Control {i}");
+    let control = match i % 5 {
+        0 => Button::new("control", name).on_click(press).into_any_element(),
+        1 => kit::button("control", name, &dark()).on_click(press).into_any_element(),
+        2 => Checkbox::new("control", name, false).into_any_element(),
+        3 => Field::text(name, words).label_hidden().into_any_element(),
+        _ => Link::new("control", name).on_click(press).into_any_element(),
+    };
+    div()
+        .id(i)
+        .track_focus(focus)
+        .flex_none()
+        .child(control)
+        .on_prepaint(move |b, window, _| drawn.borrow_mut()[i] = Some((b, window.content_mask().bounds)))
+        .into_any_element()
+}
+
+impl Render for Tall {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.drawn.replace(vec![None; TALL]);
+        let (drawn, pressed) = (self.drawn.clone(), self.pressed.clone());
+        let all = || (0..TALL).map(|i| part(i, &self.parts[i], &drawn, &pressed));
+        let page = |column| {
+            let page = kit::page("tall", column);
+            match &self.scroll {
+                Some(scroll) => page.track_scroll(scroll),
+                None => page,
+            }
+        };
+        let dialog = || {
+            Modal::new("tall", "Tall", |_, _, _| {})
+                .children(all())
+                .button(Button::new("save", "Save"))
+        };
+        let head = || kit::title_bar("Tall", None, &dark());
+        div().size_full().child(match self.place {
+            Place::Page => page(kit::column().children(all())).into_any_element(),
+            Place::Held => kit::held(head(), page(kit::body().children(all()))).into_any_element(),
+            Place::Rows => {
+                self.rows.set((0..TALL).map(|i| (i.to_string(), None)).collect(), None);
+                let (parts, drawn, pressed) = (self.parts.clone(), drawn.clone(), pressed.clone());
+                let row = move |i: usize, _: &mut Window, _: &mut App| part(i, &parts[i], &drawn, &pressed);
+                kit::held(head(), self.rows.view(row)).into_any_element()
+            }
+            Place::Dialog => dialog().into_any_element(),
+            Place::Side => dialog().side().into_any_element(),
+        })
+    }
+}
+
+fn tall(place: Place, scroll: Option<ScrollHandle>, cx: &mut TestAppContext) -> (Entity<Tall>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let new = |_| (cx.focus_handle(), cx.new(|cx| InputState::new(window, cx)));
+            let parts = (0..TALL).map(new).collect();
+            cx.new(|_| Tall {
+                place,
+                parts,
+                drawn: Rc::default(),
+                scroll,
+                rows: in_view::LongList::default(),
+                pressed: Rc::default(),
+            })
+        })
+    });
+    let (handle, tall) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    (tall, cx)
+}
+
+// Where a control of the last frame stands, and what shows of the area around it.
+fn stands(tall: &Entity<Tall>, i: usize, cx: &mut VisualTestContext) -> Stand {
+    cx.update(|window, cx| window.render_frame(cx));
+    tall.read_with(cx, |t, _| t.drawn.borrow()[i])
+        .unwrap_or_else(|| panic!("control {i} is not drawn"))
+}
+
+fn focused(tall: &Entity<Tall>, cx: &mut VisualTestContext) -> Option<usize> {
+    cx.update(|window, cx| {
+        let parts = tall.read(cx).parts.clone();
+        parts.iter().position(|(focus, _)| focus.contains_focused(window, cx))
+    })
+}
+
+// Presses `key` until the focus was on every control, and finds each inside what shows.
+fn in_view_all_the_way(key: &'static str, tall: &Entity<Tall>, cx: &mut VisualTestContext) {
+    let place = tall.read_with(cx, |t, _| t.place);
+    let mut seen = vec![];
+    // The close button and the one at the foot of a dialog come between.
+    for _ in 0..TALL + 4 {
+        press(key, cx);
+        let Some(i) = focused(tall, cx) else { continue };
+        let (at, view) = stands(tall, i, cx);
+        assert!(
+            at.top() >= view.top() && at.bottom() <= view.bottom(),
+            "{place:?}: {key} to control {i} at {at:?} in {view:?}"
+        );
+        seen.push(i);
+    }
+    seen.sort_unstable();
+    seen.dedup();
+    assert_eq!(seen.len(), TALL, "{place:?}: {key} reached {seen:?}");
+}
+
+#[gpui_kit::test]
+fn a_page_scrolls_to_the_control_that_tab_reaches(cx: &mut TestAppContext) {
+    for place in [Place::Page, Place::Held] {
+        let (tall, cx) = tall(place, None, cx);
+        in_view_all_the_way("tab", &tall, cx);
+        in_view_all_the_way("shift-tab", &tall, cx);
+    }
+}
+
+#[gpui_kit::test]
+fn a_dialog_scrolls_to_the_control_that_tab_reaches(cx: &mut TestAppContext) {
+    for place in [Place::Dialog, Place::Side] {
+        let (tall, cx) = tall(place, None, cx);
+        in_view_all_the_way("tab", &tall, cx);
+        in_view_all_the_way("shift-tab", &tall, cx);
+    }
+}
+
+#[gpui_kit::test]
+fn a_long_list_scrolls_to_the_control_that_tab_reaches(cx: &mut TestAppContext) {
+    let (tall, cx) = tall(Place::Rows, None, cx);
+    let mut last = None;
+    // The list builds only the rows near the view, and Tab goes to one more each time.
+    for key in ["tab"; 50].into_iter().chain(["shift-tab"; 45]) {
+        press(key, cx);
+        let i = focused(&tall, cx).unwrap();
+        let (at, view) = stands(&tall, i, cx);
+        assert!(
+            at.top() >= view.top() && at.bottom() <= view.bottom(),
+            "{key}: {i} at {at:?} in {view:?}"
+        );
+        last = Some(i);
+    }
+    assert_eq!(last, Some(4));
+}
+
+#[gpui_kit::test]
+fn a_page_keeps_the_scroll_of_the_app(cx: &mut TestAppContext) {
+    let scroll = ScrollHandle::new();
+    let (tall, cx) = tall(Place::Page, Some(scroll.clone()), cx);
+    in_view_all_the_way("tab", &tall, cx);
+    let (first, _) = stands(&tall, 0, cx);
+    assert_eq!(scroll.offset().y + tokens::SPACE_32, first.top());
+}
+
+#[gpui_kit::test]
+fn a_click_and_a_control_in_view_leave_the_scroll(cx: &mut TestAppContext) {
+    let scroll = ScrollHandle::new();
+    let (tall, cx) = tall(Place::Page, Some(scroll.clone()), cx);
+    for i in [5, 6, 9] {
+        // Its lower half stands at the top of the window.
+        let (at, _) = stands(&tall, i, cx);
+        scroll.set_offset(point(px(0.), scroll.offset().y - at.center().y));
+        let (at, view) = stands(&tall, i, cx);
+        assert!(at.top() < view.top() && at.bottom() > view.top());
+        let before = scroll.offset();
+        cx.simulate_click(point(at.left() + px(20.), at.bottom() - px(4.)), Default::default());
+        cx.run_until_parked();
+        assert_eq!(tall.read_with(cx, |t, _| t.pressed.borrow().last().copied()), Some(i));
+        assert_eq!(focused(&tall, cx), Some(i));
+        stands(&tall, i, cx);
+        assert_eq!(scroll.offset(), before, "after a click on {i}");
+        // The next one is in view.
+        press("tab", cx);
+        assert_eq!(focused(&tall, cx), Some(i + 1));
+        stands(&tall, i, cx);
+        assert_eq!(scroll.offset(), before, "after Tab from {i}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_row_comes_into_view_with_room_beside_it(cx: &mut TestAppContext) {
+    thread_local! {
+        static SCROLL: ScrollHandle = ScrollHandle::new();
+    }
+    let scroll = SCROLL.with(Clone::clone);
+    let (_, cx) = listed(
+        |_, page, cx| {
+            let c = dark();
+            let scroll = SCROLL.with(Clone::clone);
+            let rows = (0..60_usize).map(|i| {
+                let row = kit::row(("row", i), &c).h(px(44.)).child(format!("Row {i}"));
+                kit::stop(row, &c, cx)
+            });
+            let list = div().children(rows);
+            let after = Button::new("after", "After").on_click(sayer(page, "after"));
+            let page = kit::page("rows", div().child(list).child(after)).track_scroll(&scroll);
+            div()
+                .size_full()
+                .child(keys::over(page, "Rows", Some(&scroll)))
+                .into_any_element()
+        },
+        cx,
+    );
+    let view = cx.update(|window, _| window.viewport_size().height);
+    press("tab", cx);
+    press("tab", cx);
+    let y = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| window.render_frame(cx));
+        SCROLL.with(ScrollHandle::offset).y
+    };
+    // The button, and from there the first row.
+    assert_eq!(y(cx), px(0.));
+    let last = (view / px(44.)) as usize;
+    for _ in 0..last {
+        press("down", cx);
+    }
+    assert_eq!(y(cx), view - px(44.) * (last + 1) as f32 - px(8.));
+    // Tab brings back a row that was scrolled away, now from below.
+    scroll.set_offset(point(px(0.), px(0.)));
+    press("tab", cx);
+    press("shift-tab", cx);
+    assert_eq!(y(cx), px(8.) - px(44.) * last as f32);
+}
+
+#[gpui_kit::test]
+fn an_area_of_the_app_follows_the_focus_and_so_does_the_page_around_it(cx: &mut TestAppContext) {
+    thread_local! {
+        static SCROLLS: [ScrollHandle; 2] = [ScrollHandle::new(), ScrollHandle::new()];
+    }
+    let (_, cx) = shown(
+        |_, _| {
+            let [page, area] = SCROLLS.with(Clone::clone);
+            let names = || (0..20).map(|i| kit::button(("stop", i as usize), format!("Stop {i}"), &dark()));
+            let list = div().id("stops").h(px(200.)).overflow_y_scroll().track_scroll(&area);
+            let list = in_view::follow_focus(list, &area).children(names());
+            let column = kit::column().child(div().h(px(2000.))).child(list);
+            kit::page("page", column).track_scroll(&page).into_any_element()
+        },
+        cx,
+    );
+    let offsets = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| window.render_frame(cx));
+        SCROLLS.with(|all| all.clone().map(|s| s.offset().y))
+    };
+    let height = cx.update(|window, _| window.viewport_size().height);
+    press("tab", cx);
+    let [page, area] = offsets(cx);
+    // Under the column's padding, the space and the gap, and measured inside the button's border.
+    assert_eq!(page, height - px(32. + 2000. + 32. + 27. + 8.));
+    assert_eq!(area, px(0.));
+    for _ in 0..19 {
+        press("tab", cx);
+    }
+    let [page, area] = offsets(cx);
+    assert_eq!(area, px(200. - 20. * 28.));
+    let foot = page + px(32. + 2000. + 32. + 200.);
+    assert!(foot <= height, "{foot}");
 }

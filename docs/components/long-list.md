@@ -2,7 +2,7 @@
 title: Long list
 group: Layout
 summary: Draws only the rows in view, for lists of hundreds or more.
-names: [in_view::list_in_view, in_view::card_rows, in_view::card_part, in_view::rows_in_view, in_view::blocks_in_view, in_view::list_height, in_view::RowsInView, in_view::LongList, in_view::card_row, in_view::in_column, in_view::Top, in_view::Reveal, in_view::into_view]
+names: [in_view::list_in_view, in_view::card_rows, in_view::card_part, in_view::rows_in_view, in_view::blocks_in_view, in_view::list_height, in_view::RowsInView, in_view::LongList, in_view::card_row, in_view::in_column, in_view::Top, in_view::Reveal, in_view::into_view, in_view::follow_focus]
 also: [virtual list, virtualized, windowing, scroll area]
 related: [list-row, card, table, load-more]
 since: 0.1.0
@@ -123,6 +123,7 @@ A screen reader knows only the rows in view, so say the total in the header.
 | `.top()` | Back to the start, where a page's add and search fields are. |
 | `.mark(el)` | Marks the row the keys act on. |
 | `in_view::into_view(scroll, b, window, cx)` | Scrolls so that `b`, a row as laid out in this frame, is in view. |
+| `in_view::follow_focus(area, scroll)` | Has a scroll area of your own scroll to a control in it that Tab or an arrow key reaches. A click never scrolls it. It finds the controls of this library and of gpui-kit, but no `div` with a `tab_index` of its own. `kit::page`, `LongList` and `Modal` do this by themselves. |
 <!-- end -->
 
 </details>

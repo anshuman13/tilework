@@ -4,6 +4,7 @@ use std::fmt;
 use std::rc::Rc;
 
 use gpui_kit::accesskit::Orientation;
+use gpui_kit::base::A11yDisabledExt;
 use gpui_kit::component::TitleBar;
 use gpui_kit::component::resizable::{
     ResizableState, h_resizable, resizable_panel, resize_handle_appearance, v_resizable,
@@ -18,6 +19,7 @@ use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::keys;
 use crate::kit::{icon, tab_stop};
+use crate::reveal::placed;
 use crate::said::said;
 use crate::theme::Theme;
 use crate::tokens;
@@ -290,7 +292,7 @@ impl RenderOnce for Split {
         let now = size(&state, cx);
         let (moved, resized) = (state.clone(), done.clone());
         // Before what stands after the line, so Tab comes to it between the two panes.
-        let line = div()
+        let line = placed(div(), None)
             .id("line")
             .role(Role::Splitter)
             .aria_label(hooks().strings.resize)
@@ -666,6 +668,7 @@ impl RenderOnce for DocTabs {
             .children(parts)
             // The line goes on to the end of the bar.
             .child(div().flex_1().h(tokens::H_HEADER).border_b_1().border_color(c.border))
+            .a11y_disabled(false)
     }
 }
 

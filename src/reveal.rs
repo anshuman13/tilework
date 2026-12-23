@@ -5,7 +5,9 @@ use std::fmt;
 use std::rc::Rc;
 
 use gpui_kit::component::ElementExt;
-use gpui_kit::{App, Bounds, ParentElement, Pixels, ScrollHandle, Window, point, px};
+use gpui_kit::component::scroll::{Scrollbar, ScrollbarAxis, ScrollbarHandle};
+use gpui_kit::prelude::*;
+use gpui_kit::{Action, App, Bounds, FocusHandle, Pixels, Point, ScrollHandle, Size, Window, point, px};
 
 const EDGE: Pixels = px(8.);
 
@@ -68,6 +70,118 @@ pub fn into_view(scroll: &ScrollHandle, b: Bounds<Pixels>, window: &mut Window, 
         scroll.set_offset(next);
         window.defer(cx, |w, _| w.refresh());
     }
+}
+
+// Where a control stands, and what shows of the area around it.
+#[derive(Clone, Copy, PartialEq)]
+struct Spot {
+    control: Bounds<Pixels>,
+    clip: Bounds<Pixels>,
+}
+
+// Sent from the focused control up when a key moved the focus. The control answers where it is, and then each area around
+// it scrolls.
+#[derive(Clone, Default, PartialEq, Action)]
+#[action(namespace = tilework, no_json, no_register)]
+struct Show(Cell<Option<Spot>>);
+
+pub(crate) fn init(cx: &mut App) {
+    cx.intercept_keystrokes(|event, window, cx| {
+        let held = event.keystroke.modifiers;
+        let moves = [
+            "tab", "up", "down", "left", "right", "home", "end", "pageup", "pagedown",
+        ];
+        if held.control || held.alt || held.platform || !moves.contains(&event.keystroke.key.as_str()) {
+            return;
+        }
+        let before = window.focused(cx);
+        // Once the key has done its work.
+        window.defer(cx, move |window, cx| {
+            if let Some(now) = window.focused(cx).filter(|now| Some(now) != before.as_ref()) {
+                now.dispatch_action(&Show::default(), window, cx);
+            }
+        });
+    })
+    .detach();
+}
+
+// Has a control tell the areas around it where it is. The controls of gpui-kit, and ours that end in `a11y_disabled`, tell
+// it in gpui-kit's own way, which a `Stateful<Div>` cannot use. `own` is the focus of a part that has other controls in it.
+pub(crate) fn placed<E: ParentElement + InteractiveElement>(control: E, own: Option<FocusHandle>) -> E {
+    let spot = Rc::new(Cell::new(None));
+    let seen = spot.clone();
+    control
+        .on_prepaint(move |control, window, _| {
+            let clip = window.content_mask().bounds;
+            seen.set(Some(Spot { control, clip }));
+        })
+        .on_action(move |show: &Show, window, cx| {
+            if show.0.get().is_none() && own.as_ref().is_none_or(|own| own.is_focused(window)) {
+                show.0.set(spot.get());
+            }
+            cx.propagate();
+        })
+}
+
+// gpui-kit scrolls a control just to the edge, where the outline of a field is cut. This goes on by `EDGE`.
+struct WithRoom<H>(H);
+
+impl<H: ScrollbarHandle> ScrollbarHandle for WithRoom<H> {
+    fn viewport_bounds(&self) -> Bounds<Pixels> {
+        self.0.viewport_bounds()
+    }
+
+    fn offset(&self) -> Point<Pixels> {
+        self.0.offset()
+    }
+
+    fn set_offset(&self, to: Point<Pixels>) {
+        let room = if to.y < self.offset().y { -EDGE } else { EDGE };
+        let end = (self.viewport_bounds().size.height - self.content_size().height).min(px(0.));
+        self.0.set_offset(point(to.x, (to.y + room).clamp(end, px(0.))));
+    }
+
+    fn content_size(&self) -> Size<Pixels> {
+        self.0.content_size()
+    }
+}
+
+/// Has a scroll area of your own scroll to a control in it that Tab or an arrow key reaches. A click never scrolls it.
+/// It finds the controls of this library and of gpui-kit, but no `div` with a `tab_index` of its own.
+/// [`kit::page`](crate::kit::page), [`LongList`](crate::in_view::LongList) and [`Modal`](crate::Modal) do this by
+/// themselves.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(scroll: &ScrollHandle) -> impl IntoElement {
+/// let area = div().id("stops").h(px(200.)).overflow_y_scroll().track_scroll(scroll);
+/// in_view::follow_focus(area, scroll).child(Button::new("add", "Add a stop"))
+/// # }
+/// ```
+pub fn follow_focus<E: InteractiveElement>(area: E, scroll: &(impl ScrollbarHandle + Clone)) -> E {
+    let kits = Rc::new(WithRoom(scroll.clone()));
+    let scroll = scroll.clone();
+    Scrollbar::bind_scroll_parent(area, kits, ScrollbarAxis::Vertical).on_action(move |show: &Show, window, cx| {
+        cx.propagate();
+        let view = scroll.viewport_bounds();
+        // What opens over the area, such as a dialog, is not in it.
+        let Some(mut spot) = show.0.get().filter(|s| s.clip.intersect(&view) == s.clip) else {
+            return;
+        };
+        let by = shift(spot.control.top(), spot.control.bottom(), view.top(), view.bottom());
+        if by != px(0.) {
+            let at = scroll.offset();
+            let end = (view.size.height - scroll.content_size().height).min(px(0.));
+            let to = (at.y + by).clamp(end, px(0.));
+            scroll.set_offset(point(at.x, to));
+            spot.control.origin.y += to - at.y;
+            window.refresh();
+        }
+        // An area around this one shows what this one shows of it.
+        spot.control = spot.control.intersect(&view);
+        show.0.set(Some(spot));
+    })
 }
 
 impl Reveal {

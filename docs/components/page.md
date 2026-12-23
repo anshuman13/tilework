@@ -2,7 +2,7 @@
 title: Page
 group: Layout
 summary: Arranges a window with a side list, a fixed title and a column that scrolls.
-names: [kit::root, kit::side, kit::held, kit::page, kit::body, kit::column, kit::title_bar, kit::heading]
+names: [kit::root, kit::side, kit::held, kit::page, kit::Page, kit::body, kit::column, kit::title_bar, kit::heading]
 also: [page layout, page header, page template, scaffold, top app bar]
 related: [section, card, breadcrumbs, swipe-back]
 since: 0.1.0
@@ -79,7 +79,8 @@ A screen reader finds the titles of the page and its sections as headings. On a 
 | `kit::root(c)` | The root of a window, with the colours and the font of everything in it. Its children are side by side. |
 | `kit::side(width, c)` | The list at the left of a window, from top to bottom, in the first place of a `root`. |
 | `kit::held(head, body)` | A page whose header stays while the rest scrolls: `head` in the page's column over `body`, a `page` or a long list. |
-| `kit::page(id, column)` | The scrolling page and its centred column. |
+| `kit::page(id, column)` | The scrolling page and its centred column. It scrolls to a control that Tab reaches. |
+| `kit::Page` | A page that scrolls, made with `page`. |
 | `kit::body()` | The column of a page under a held header. |
 | `kit::column()` | The centred column of a page that scrolls as a whole, its parts 32px apart. Pass it to `page`. |
 | `kit::title_bar(title, sub, c)` | A large title of at most two lines over an optional muted line; actions go on the right with `.child`, or below in a narrow page. A screen reader finds the title as a heading of level 1. |

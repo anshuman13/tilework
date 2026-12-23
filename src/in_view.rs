@@ -9,7 +9,7 @@ use gpui_kit::*;
 
 use crate::colours::Colors;
 pub use crate::long::{LongList, Top, card_row, in_column};
-pub use crate::reveal::{Reveal, into_view};
+pub use crate::reveal::{Reveal, follow_focus, into_view};
 use crate::{kit, tokens};
 
 type Tops = Box<dyn Fn(usize) -> Pixels>;

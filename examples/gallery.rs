@@ -614,6 +614,39 @@ mod tests {
         assert_eq!(gallery.read_with(cx, |g, _| g.tab), 0);
     }
 
+    #[gpui_kit::test]
+    fn tab_brings_the_last_related_page_into_view(cx: &mut TestAppContext) {
+        let (gallery, cx) = open(cx);
+        cx.simulate_resize(size(px(1280.), px(600.)));
+        let last = gallery.update(cx, |g, cx| {
+            g.at = g.docs.iter().position(|p| p.slug == "table").unwrap();
+            g.tab = g.docs[g.at].last_read();
+            cx.notify();
+            let slug = g.docs[g.at].related.last().unwrap();
+            g.docs.iter().find(|p| p.slug == slug).unwrap().title.clone()
+        });
+        cx.run_until_parked();
+        cx.update(|window, _| window.activate_window());
+        cx.simulate_accessibility_activation();
+        let scroll = gallery.read_with(cx, |g, _| g.scroll.clone());
+        // How far the foot of the page is below the window.
+        let below = || scroll.max_offset().y + scroll.offset().y;
+        assert!(below() > tokens::SPACE_48, "the page is not longer than the window");
+        let on_link = (0..60).any(|_| {
+            cx.simulate_keystrokes("tab");
+            let tree = cx.update(|window, cx| {
+                window.render_frame(cx);
+                window.debug_a11y_tree_json().unwrap()
+            });
+            let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+            let node = &tree["nodes"][tree["gpui_focus"].as_str().unwrap_or_default()]["aria"];
+            node["role"] == "Link" && node["label"] == last.as_str()
+        });
+        assert!(on_link, "no link to {last}");
+        // The link stands over the padding of the page.
+        assert!(below() <= tokens::SPACE_48, "{} below", below());
+    }
+
     #[test]
     fn every_accent_can_be_read() {
         for i in 0..ACCENTS.len() {

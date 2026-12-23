@@ -12,6 +12,7 @@ use gpui_kit::*;
 use crate::button::{Button, IconButton};
 use crate::hooks::hooks;
 use crate::kit::{self, icon};
+use crate::reveal::placed;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -77,7 +78,7 @@ impl RenderOnce for Breadcrumbs {
         let steps = self.steps.into_iter().enumerate().flat_map(|(i, (name, go))| {
             let slash = (i > 0).then(|| icon("chevron-right", tokens::ICON_SMALL, c.fg_muted).into_any_element());
             let short = name.chars().count() <= SHORT;
-            let step = div()
+            let step = placed(div(), None)
                 .id(i)
                 .min_w_0()
                 .when(short, |d| d.flex_none())

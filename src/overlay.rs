@@ -12,6 +12,7 @@ use gpui_kit::*;
 use crate::button::{Button, IconButton};
 use crate::dialog::Dismiss;
 use crate::hooks::hooks;
+use crate::reveal::follow_focus;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -155,6 +156,12 @@ impl RenderOnce for Modal {
             focus
         });
         let focus = focus.read(cx).clone();
+        let scroll = window.use_keyed_state(
+            ElementId::from((ElementId::from(self.id.clone()), "scroll")),
+            cx,
+            |_, _| ScrollHandle::new(),
+        );
+        let scroll = scroll.read(cx).clone();
         let size = window.viewport_size();
         let side = self.side;
         let close = self.close;
@@ -190,7 +197,9 @@ impl RenderOnce for Modal {
             .min_h_0()
             .gap(tokens::SPACE_12)
             .overflow_y_scroll()
+            .track_scroll(&scroll)
             .children(self.body);
+        let body = follow_focus(body, &scroll);
         let foot = (!self.foot.is_empty()).then(|| {
             div()
                 .flex()

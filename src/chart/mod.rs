@@ -19,6 +19,7 @@ use series::{date, days, nearest, number, strokes, walk};
 
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::reveal::placed;
 use crate::said::{news, said};
 use crate::theme::Theme;
 use crate::tokens;
@@ -249,7 +250,7 @@ impl RenderOnce for Chart {
             let words = format!("{}: {}", day_text(day), values_at(&self.series, day, self.format));
             div().absolute().size_0().overflow_hidden().child(news("").words(words))
         });
-        div()
+        placed(div(), None)
             .id(self.id)
             .role(Role::Image)
             .when(!names.is_empty(), |d| d.aria_label(names))

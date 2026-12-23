@@ -14,7 +14,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::colours::Colors;
-use crate::reveal::into_view;
+use crate::reveal::{into_view, placed};
 
 actions!(
     tilework,
@@ -563,7 +563,8 @@ pub fn stop_on(mut row: Stateful<Div>, on: bool, c: &Colors, cx: &App) -> Statef
     let this = rows.row(id.clone(), cx);
     let bg = c.list_focus_selected;
     let (here, told) = (this.focus.clone(), this.focus.clone());
-    row.track_focus(&this.focus)
+    placed(row, Some(this.focus.clone()))
+        .track_focus(&this.focus)
         .tab_group()
         .tab_index(ORDER)
         .on_action(move |_: &Where, _, cx| {

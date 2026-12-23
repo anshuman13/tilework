@@ -9,6 +9,7 @@ use gpui_kit::component::ElementExt;
 use gpui_kit::*;
 
 use crate::colours::Colors;
+use crate::reveal::follow_focus;
 use crate::{kit, tokens};
 
 /// Where a page is scrolled to: its offset, or for a long list the row at the top and how far into it.
@@ -251,7 +252,14 @@ impl LongList {
     }
 
     /// The list to draw; `row` draws the row at an index of the last `set`.
-    pub fn view(&self, row: impl FnMut(usize, &mut Window, &mut App) -> AnyElement + 'static) -> List {
+    pub fn view(&self, mut row: impl FnMut(usize, &mut Window, &mut App) -> AnyElement + 'static) -> List {
+        let scroll = self.state.clone();
+        // A list hears nothing of the focus itself, so each row has it scroll to a control that Tab reaches.
+        let row = move |i: usize, window: &mut Window, cx: &mut App| {
+            follow_focus(div(), &scroll)
+                .child(row(i, window, cx))
+                .into_any_element()
+        };
         list(self.state.clone(), row).size_full()
     }
 }
