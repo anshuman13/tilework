@@ -278,7 +278,8 @@ impl DocTab {
         self
     }
 
-    /// Whether it has changes that are not saved: a dot takes the place of its close button until the pointer is over it.
+    /// Whether it has changes that are not saved: a dot takes the place of its close button until the pointer is over it,
+    /// and a screen reader says it.
     pub fn unsaved(mut self, unsaved: bool) -> Self {
         self.unsaved = unsaved;
         self
@@ -405,6 +406,7 @@ fn doc_tab(i: usize, tab: DocTab, on: bool, ring: bool, close: Option<Pick>, c: 
         .role(Role::Tab)
         .aria_selected(on)
         .aria_label(tab.label.clone())
+        .when(tab.unsaved, |d| d.aria_description(hooks().strings.unsaved))
         .relative()
         .flex()
         .flex_none()

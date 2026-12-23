@@ -114,7 +114,7 @@ Tab enters them, the arrow keys move and Delete closes the one that shows. Bind 
 | `DocTab` | A document that is open, in `DocTabs`. |
 | `DocTab::new(label)` | A tab with the name of its document. |
 | `.icon(name)` | A codicon before the name. |
-| `.unsaved(unsaved)` | Whether it has changes that are not saved: a dot takes the place of its close button until the pointer is over it. |
+| `.unsaved(unsaved)` | Whether it has changes that are not saved: a dot takes the place of its close button until the pointer is over it, and a screen reader says it. |
 <!-- end -->
 
 </details>

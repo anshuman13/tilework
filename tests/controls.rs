@@ -169,19 +169,24 @@ fn tab_reaches_both_buttons_of_a_changed_field(cx: &mut TestAppContext) {
     assert_eq!(said(&page, cx), ["mine", "mine", "other", "other"]);
 }
 
-// What a screen reader gets of each heading that sorts, found by its name: the order.
-fn orders(cx: &mut VisualTestContext) -> [Option<String>; 2] {
+// What a screen reader adds to the names of these parts.
+fn described(role: &str, names: [&str; 2], cx: &mut VisualTestContext) -> [Option<String>; 2] {
     let tree = cx.update(|window, cx| {
         window.render_frame(cx);
         window.debug_a11y_tree_json().unwrap()
     });
     let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
     let nodes = tree["nodes"].as_object().unwrap();
-    ["Trip", "Price"].map(|name| {
-        let told = |node: &&serde_json::Value| node["aria"]["label"] == name && node["aria"]["role"] == "Button";
-        let heading = nodes.values().find(told).unwrap_or_else(|| panic!("no {name}: {tree}"));
-        heading["aria"]["description"].as_str().map(str::to_owned)
+    names.map(|name| {
+        let told = |node: &&serde_json::Value| node["aria"]["label"] == name && node["aria"]["role"] == role;
+        let part = nodes.values().find(told).unwrap_or_else(|| panic!("no {name}: {tree}"));
+        part["aria"]["description"].as_str().map(str::to_owned)
     })
+}
+
+// The order of each heading that sorts.
+fn orders(cx: &mut VisualTestContext) -> [Option<String>; 2] {
+    described("Button", ["Trip", "Price"], cx)
 }
 
 #[gpui_kit::test]
@@ -272,6 +277,20 @@ fn delete_closes_the_document_that_shows(cx: &mut TestAppContext) {
         press(key, cx);
     }
     assert_eq!(said(&page, cx), ["close 1", "close 1", "show 2"]);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_is_told_of_changes_that_are_not_saved(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let tabs = [DocTab::new("Oslo"), DocTab::new("Bergen").unsaved(true)];
+            DocTabs::new("open", "Open trips", tabs, 0).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let told = described("Tab", ["Oslo", "Bergen"], cx);
+    assert_eq!(told, [None, Some("not saved".to_owned())]);
 }
 
 #[gpui_kit::test]

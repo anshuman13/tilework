@@ -40,8 +40,8 @@ middle number and has a line that starts with "Breaking:".
   the line of a chosen tab are in the accent, and go with your own. In dark the sidebar and the bars are lighter than the page,
   and errors are a clear red. `fg` is softer than `fg_strong`. All pairs of text and background pass `contrast::check`.
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
-- Breaking: `Strings` has `copy`, `find_command`, `no_command`, `sorted_up` and `sorted_down`. Fill the rest with
-  `..Strings::default()`.
+- Breaking: `Strings` has `copy`, `find_command`, `no_command`, `sorted_up`, `sorted_down` and `unsaved`. Fill the rest
+  with `..Strings::default()`.
 - The rows of a `Sidebar` are larger and darker. A closed group looks like a row, the name of an open one is small and muted, and
   the arrow of a group that folds shows under the pointer. The line over the foot is gone.
 - jiff 1, the version gpui-kit has.
@@ -55,7 +55,7 @@ middle number and has a line that starts with "Breaking:".
 - `Toasts` drops an error or a toast that `stays` only for another that stays, and a toast waits while the focus is on its buttons.
 - Tab reaches `Field::code`. A screen reader is told the names of `Field::code` and `Field::combobox`.
 - Delete closes the tab of `DocTabs` that shows, while the focus is on the tabs.
-- A screen reader is told the counts of tabs and of the rows of a `Sidebar`.
+- A screen reader is told the counts of tabs and of the rows of a `Sidebar`, and which `DocTab` has changes that are not saved.
 - `kit::search` has a cross that clears it once it has text.
 - The search field in the list of a select or combobox takes its text from `Strings::search`.
 - The error of a `FilePicker` has the mark that other fields have.
