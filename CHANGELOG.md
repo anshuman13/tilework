@@ -99,6 +99,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - With a large text size the icon and the cross of a `Banner` and the numbers of `Steps` stand beside the first line.
 - A long value in `SettingsRow`, `Chevron`, `Meter`, `Slider` or `MenuItem` wraps and leaves half the width to its name, and what stands `below` a `ListRow` goes on the next line when it does not fit.
 - With a large text size the names in a `NavBar` shrink to fit, but not below their usual size.
+- People who use TalkBack can jump to the headings in `Markdown`.
 - People who use TalkBack can jump to the title of a `Sheet` and a `FormSheet`, and the one of a `PageHeader` is read as a heading.
 - TalkBack says that a `Chip` or `IconBtn` that is `on`, a `ListRow` or `TimelineRow` that is `selected` and a `MenuItem` that is `checked` is chosen, and that a `Chip` is a button.
 - TalkBack offers to expand or collapse the group of a `SectionHeader` that folds.

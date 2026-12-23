@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
@@ -203,6 +205,7 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
         is MdBlock.Para -> Text(inlineText(b.inlines), style = body)
         is MdBlock.Heading -> Text(
             inlineText(b.inlines),
+            Modifier.semantics { heading() },
             style = if (reading) {
                 body.copy(
                     fontWeight = FontWeight.Bold,

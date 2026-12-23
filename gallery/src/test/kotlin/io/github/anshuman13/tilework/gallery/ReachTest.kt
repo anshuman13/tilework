@@ -540,6 +540,12 @@ class ReachTest {
         rule.onNodeWithContentDescription("Storage 42%, 4.2 of 10 GB").assertExists()
     }
 
+    @Test fun aHeadingInMarkdownIsAHeading() {
+        show { Markdown("## Packing\n\nTwo bags.") }
+        rule.waitUntil { rule.onAllNodesWithText("Packing").fetchSemanticsNodes().isNotEmpty() }
+        assertHeading("Packing")
+    }
+
     @Test fun anEmptyPageFitsOnALowScreen() {
         val hint = "What you write down shows here, newest first."
         show(LARGEST) {
