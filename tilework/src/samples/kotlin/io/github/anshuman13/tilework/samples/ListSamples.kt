@@ -282,6 +282,6 @@ internal fun MoreRowSample() {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun MoreRowPreview() = Framed { MoreRowSample() }

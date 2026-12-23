@@ -226,6 +226,6 @@ internal fun PartBarSample() {
     PartBar(listOf(BarPart(chartColor(0), 0.6f), BarPart(chartColor(1), 0.3f), BarPart(chartColor(2), 0.1f)))
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PartBarPreview() = Framed { PartBarSample() }

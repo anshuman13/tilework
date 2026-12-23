@@ -93,6 +93,6 @@ internal fun ButtonRowSample() {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun ButtonRowPreview() = Framed { ButtonRowSample() }
