@@ -62,6 +62,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The error of `LoadMore` has room above the button.
 - In a `KeyValueList` the label stands beside the first line of a long value, which has the same room around it as the others.
 - The `mark` of a `Meter` stands out from the bar, and without an `amount` it says 104% for a value over the limit. It stopped at 100%.
+- The time, the dot or icon and the title of a `TimelineRow` are in line, and all titles start at the same place.
 
 ### Fixed
 

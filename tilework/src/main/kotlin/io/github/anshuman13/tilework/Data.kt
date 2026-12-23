@@ -493,13 +493,13 @@ public fun TimelineRow(
     ) {
         Text(
             time,
-            Modifier.width(Tokens.sp24 * LocalDensity.current.fontScale.coerceAtLeast(1f)).padding(top = Tokens.sp6),
+            Modifier.width(Tokens.sp24 * LocalDensity.current.fontScale.coerceAtLeast(1f)).alignByBaseline(),
             style = Type.subheadline,
             color = c.fgMuted,
             maxLines = 1
         )
         TimelineRail(icon, last)
-        Column(Modifier.weight(1f).padding(vertical = Tokens.sp6)) {
+        Column(Modifier.weight(1f).alignByBaseline().padding(vertical = timelinePad)) {
             Text(title, style = Type.body, color = c.fg)
             if (meta != null) {
                 Text(meta, style = Type.meta, color = c.metaFg)
@@ -508,19 +508,25 @@ public fun TimelineRow(
     }
 }
 
+private val timelinePad = Tokens.sp8 + Tokens.sp1
+
+// Half the height of a line of text, as a share of its size.
+private const val HALF_LINE = 0.6f
+
 @Composable
 private fun TimelineRail(icon: String?, last: Boolean) {
     val c = palette
+    val middle = timelinePad + with(LocalDensity.current) { Type.body.fontSize.toDp() } * HALF_LINE
     Column(
-        Modifier.width(if (icon != null) Tokens.iconSm else Tokens.sp8).fillMaxHeight(),
+        Modifier.width(Tokens.iconSm).fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (icon != null) {
-            TileworkIcon(icon, null, Tokens.iconSm, Modifier.padding(top = Tokens.sp6), tint = c.fgMuted)
+            val top = middle - Tokens.iconSm / 2
+            TileworkIcon(icon, null, Tokens.iconSm, Modifier.padding(top = top), tint = c.fgMuted)
         } else {
-            Box(
-                Modifier.padding(top = Tokens.sp6 + Tokens.sp4).size(Tokens.sp4).clip(CircleShape).background(c.fgMuted)
-            )
+            val top = middle - Tokens.dot / 2
+            Box(Modifier.padding(top = top).size(Tokens.dot).clip(CircleShape).background(c.fgMuted))
         }
         if (!last) Box(Modifier.weight(1f).width(Tokens.hairline).background(c.border))
     }

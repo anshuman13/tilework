@@ -3,6 +3,7 @@ package io.github.anshuman13.tilework.gallery
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -305,12 +306,14 @@ val contentPages = listOf(
             TimelineRow("16:00", "Train home", last = true)
         }
         Sample("Steps") {
-            RailRow(palette.ok, null, "Done") { RailText("Picked the colours") }
-            RailRow(palette.hueSky, palette.hueSky, "Running") {
-                RailText("Painting the fence")
-                Text("Two boards left", role = TextRole.Meta)
+            Column {
+                RailRow(palette.ok, null, "Done") { RailText("Picked the colours") }
+                RailRow(palette.hueSky, palette.hueSky, "Running") {
+                    RailText("Painting the fence")
+                    Text("Two boards left", role = TextRole.Meta)
+                }
+                RailRow(palette.borderStrong, null, "Not started") { RailText("Clean the brushes") }
             }
-            RailRow(palette.borderStrong, null, "Not started") { RailText("Clean the brushes") }
         }
     },
     Page("Text", "Text", "Heading", "OneLine", "ContentColor", "SlotText") {
