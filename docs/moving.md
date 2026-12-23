@@ -1,7 +1,7 @@
 # Moving from AgentView
 
-What replaces each AgentView path. The base is AgentView commit `ea78b150f`. AgentView has jiff 0.2 and the library has jiff 1, so the app moves to jiff 1
-first.
+What replaces each AgentView path. The base is AgentView commit `ea78b150f`. AgentView has jiff 0.2 and the library has
+jiff 1. Both can stand in one app: the hooks pass only text and numbers.
 
 ## Colours, tokens and assets
 
