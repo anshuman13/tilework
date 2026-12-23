@@ -466,4 +466,15 @@ class ReachTest {
         rule.onNodeWithContentDescription("Favourite").assertIsSelected()
         rule.onNodeWithText("Done").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
     }
+
+    @Test fun aGroupSaysThatItFolds() {
+        show {
+            Column {
+                SectionHeader("Finished", open = true, onToggle = {})
+                SectionHeader("Archived", open = false, onToggle = {})
+            }
+        }
+        rule.onNodeWithText("Finished").assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+        rule.onNodeWithText("Archived").assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand))
+    }
 }

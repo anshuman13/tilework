@@ -88,7 +88,7 @@ internal fun FoldArrow(open: Boolean, color: Color = palette.fgMuted) = Tilework
     color
 )
 
-private fun Modifier.folds(open: Boolean, onToggle: () -> Unit) = semantics {
+internal fun Modifier.folds(open: Boolean, onToggle: () -> Unit) = semantics {
     if (open) {
         collapse {
             onToggle()

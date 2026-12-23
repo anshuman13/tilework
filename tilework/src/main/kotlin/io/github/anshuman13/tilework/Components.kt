@@ -269,7 +269,7 @@ public fun SectionHeader(
             ).heightIn(
                 min = Tokens.touchMd
             ).then(
-                onToggle?.let { Modifier.clickable(onClick = it) } ?: Modifier
+                onToggle?.let { Modifier.clickable(role = Role.Button, onClick = it).folds(open == true, it) } ?: Modifier
             ).padding(start = inset, end = Tokens.listPad, top = Tokens.sp4, bottom = Tokens.sp4),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
