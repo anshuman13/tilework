@@ -214,7 +214,7 @@ impl RenderOnce for Pagination {
             div()
                 .id(("place", i))
                 .role(Role::Button)
-                .aria_label(format!("{}", page + 1))
+                .aria_label((words.page)(page + 1))
                 .aria_selected(on)
                 .flex()
                 .items_center()

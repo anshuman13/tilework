@@ -32,6 +32,8 @@ pub struct Strings {
     pub loading: &'static str,
     /// What a screen reader calls the pages under a list.
     pub pages: &'static str,
+    /// What a screen reader calls the button of a page, with its number.
+    pub page: fn(usize) -> String,
     /// The button to the page before.
     pub page_before: &'static str,
     /// The button to the page after.
@@ -74,6 +76,7 @@ pub(crate) const ENGLISH: Strings = Strings {
     remove: |text| format!("Remove {text}"),
     loading: "Loading",
     pages: "Pages",
+    page: |n| format!("Page {n}"),
     page_before: "Previous page",
     page_after: "Next page",
     path: "Path",

@@ -536,6 +536,14 @@ fn the_page_before_one_past_the_end_is_the_last(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn a_screen_reader_is_told_that_a_number_is_a_page(cx: &mut TestAppContext) {
+    let (_, cx) = shown(|_, _| Pagination::new("pages", 0, 3).into_any_element(), cx);
+    cx.simulate_accessibility_activation();
+    let names = named(cx);
+    assert!(names.contains(&("Button".into(), "Page 2".into())), "{names:?}");
+}
+
+#[gpui_kit::test]
 fn the_chosen_tab_scrolls_into_view(cx: &mut TestAppContext) {
     let (page, cx) = shown(
         |state, page| {
