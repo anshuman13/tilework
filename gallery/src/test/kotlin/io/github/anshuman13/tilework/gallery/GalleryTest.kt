@@ -67,8 +67,8 @@ class GalleryTest {
 
     private val components = kotlin(File("../tilework/src/main/kotlin"))
         .flatMap { file -> COMPONENT.findAll(file).map { it.groupValues[1] } }.toSet()
-    private val pages = PICTURE_GROUPS.flatMap { it.pages }
-    private val covered = pages.flatMap { it.covers }
+    private val pages = GROUPS.flatMap { it.pages }
+    private val covered = pages.flatMap { it.covers.toList() }
 
     private fun kotlin(dir: File) = dir.walkTopDown().filter { it.extension == "kt" }.map { it.readText() }.toList()
 
@@ -98,19 +98,17 @@ class GalleryTest {
             fun field(key: String) = text.substringAfter("\n$key: ").substringBefore("\n")
             field("group") to field("title")
         }.toList()
-        assertEquals(expected, GROUPS.flatMap { group -> group.components.map { group.name to it.title } })
-        val shown = GROUPS.flatMap { it.components.toList() }.flatMap { it.pages }
-        assertEquals("Each page has one line", pages.map { it.name }.sorted(), shown.map { it.name }.sorted())
+        assertEquals(expected, GROUPS.flatMap { group -> group.pages.map { group.name to it.title } })
     }
 
     @Test fun everyLineOpensItsPage() {
         open()
-        for (component in GROUPS.flatMap { it.components.toList() }) {
-            val line = hasText(component.title) and hasClickAction() and !hasSetTextAction()
-            rule.onNode(hasScrollToKeyAction()).performScrollToKey(component.title)
+        for (page in pages) {
+            val line = hasText(page.title) and hasClickAction() and !hasSetTextAction()
+            rule.onNode(hasScrollToKeyAction()).performScrollToKey(page.title)
             rule.settle()
             tap(rule.onNode(line))
-            assertEquals(component.title, 0, rule.onAllNodes(hasText("Tilework")).fetchSemanticsNodes().size)
+            assertEquals(page.title, 0, rule.onAllNodes(hasText("Tilework")).fetchSemanticsNodes().size)
             rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
             rule.settle()
             rule.onNodeWithText("Tilework").assertIsDisplayed()
@@ -164,6 +162,9 @@ class GalleryTest {
     private fun pictures(look: String) {
         open()
         keep("home-$look.png")
+        tap(rule.onNodeWithText("Button"))
+        keep("button-$look.png")
+        tap(rule.onNodeWithContentDescription("Back"))
         tap(rule.onNodeWithContentDescription("Theme"))
         keep("theme-$look.png")
         tap(rule.onNodeWithContentDescription("Back"))

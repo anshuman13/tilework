@@ -51,22 +51,20 @@ fun Gallery() {
     var query by rememberSaveable { mutableStateOf("") }
     val list = rememberLazyListState()
     val theme = ACCENTS.first { it.name == themeName }
-    val component = GROUPS.flatMap { it.components.toList() }.find { it.title == open }
+    val page = GROUPS.flatMap { it.pages }.find { it.title == open }
     val home = {
         picking = false
         open = null
     }
-    BackHandler(picking || component != null, home)
+    BackHandler(picking || page != null, home)
     TileworkTheme(theme, mode) {
         AppScaffold { inset ->
             Column(Modifier.fillMaxSize().padding(inset)) {
                 when {
                     picking -> ThemePage(mode, { mode = it }, theme, { themeName = it.name }, home)
-                    component != null -> {
-                        PageHeader(component.title, onBack = home)
-                        key(component.title) {
-                            PageBody(component.pages, Modifier.verticalScroll(rememberScrollState()))
-                        }
+                    page != null -> {
+                        PageHeader(page.title, onBack = home)
+                        key(page.title) { PageBody(page, Modifier.verticalScroll(rememberScrollState())) }
                     }
                     else -> Home(query, { query = it }, list, { picking = true }, { open = it.title })
                 }
@@ -81,21 +79,21 @@ private fun ColumnScope.Home(
     onQuery: (String) -> Unit,
     list: LazyListState,
     onTheme: () -> Unit,
-    onOpen: (Component) -> Unit
+    onOpen: (Page) -> Unit
 ) {
     PageHeader("Tilework") { IconBtn("symbol-color", "Theme", onTheme) }
     SearchField(query, onQuery, "Search")
-    val found = GROUPS.map { group -> group.name to group.components.filter { it.matches(query) } }
-        .filter { (_, components) -> components.isNotEmpty() }
+    val found = GROUPS.map { group -> group.name to group.pages.filter { it.matches(query) } }
+        .filter { (_, pages) -> pages.isNotEmpty() }
     if (found.isEmpty()) {
         EmptyState("No component matches", small = false) { Button("Clear the search", { onQuery("") }) }
         return
     }
     LazyColumn(Modifier.weight(1f), list) {
-        for ((name, components) in found) {
+        for ((name, pages) in found) {
             item("group $name") { SectionHeader(name) }
             lazyGroup(
-                components,
+                pages,
                 { it.title }
             ) { ListRow(it.title, trailing = { Chevron() }, onClick = { onOpen(it) }) }
         }

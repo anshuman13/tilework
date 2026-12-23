@@ -2,13 +2,14 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ForEachOnRange:ChartPages.kt$0..6</ID>
     <ID>MatchingDeclarationName:Accents.kt$Accent</ID>
     <ID>ModifierMissing:MainActivity.kt$Gallery</ID>
     <ID>ModifierMissing:Page.kt$Opener</ID>
+    <ID>ModifierMissing:Page.kt$Parts$Part</ID>
     <ID>ModifierMissing:Page.kt$Sample</ID>
+    <ID>ModifierMissing:Page.kt$Samples</ID>
     <ID>ModifierMissing:Page.kt$Side</ID>
-    <ID>MultipleEmitters:ListPages.kt$CardText</ID>
+    <ID>MultipleEmitters:LayoutPages.kt$CardText</ID>
     <ID>MutableStateAutoboxing:PicturesTest.kt$PicturesTest$mutableStateOf(0)</ID>
   </CurrentIssues>
 </SmellBaseline>

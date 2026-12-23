@@ -47,15 +47,14 @@ private val PICTURE = Regex("""images/([a-z0-9-]+)-light\.png""")
 private fun slug(name: String) = name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
 
 /**
- * The pictures of docs/components: `images/<page>-<sample>-light.png` in a page there is the sample of that name on a
- * page of the gallery with its title, or that shows one of its `names`. Recording writes them, `-PcomparePictures`
- * compares them.
+ * The pictures of docs/components: `images/<page>-<sample>-light.png` in a page there is the sample of that name on the
+ * page of the gallery with its title. Recording writes them, `-PcomparePictures` compares them.
  */
 @OptIn(ExperimentalRoborazziApi::class)
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DocPicturesTest(private val look: String) {
-    private class Shot(val file: String, val pages: List<Page>, val sample: String)
+    private class Shot(val file: String, val page: Page?, val sample: String)
 
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
@@ -66,23 +65,20 @@ class DocPicturesTest(private val look: String) {
 
     @Before fun still() = holdStill()
 
-    private val pages = PICTURE_GROUPS.flatMap { it.pages }
-    private val titled = GROUPS.flatMap { it.components.toList() }.associate { it.title to it.pages }
+    private val pages = GROUPS.flatMap { it.pages }.associateBy { it.title }
 
     private fun shots() = DOCS.listFiles { file -> file.extension == "md" }.orEmpty().sorted().flatMap { file ->
         val page = file.nameWithoutExtension
         val text = file.readText()
         val title = text.substringAfter("\ntitle: ").substringBefore("\n")
-        val names = text.substringAfter("\nnames: [").substringBefore("]").split(", ")
-        val from = (titled[title].orEmpty() + pages.filter { it.covers.any(names::contains) }).distinct()
         PICTURE.findAll(text).map { it.groupValues[1] }.distinct().map { name ->
-            Shot(name, from, name.removePrefix("$page-"))
+            Shot(name, pages[title], name.removePrefix("$page-"))
         }
     }
 
     // A sample has no list of its own, so its name is looked up in the code of the gallery.
     private val samples = File("src/main/kotlin").walkTopDown().filter { it.extension == "kt" }
-        .flatMap { file -> Regex("""\b(?:Sample|Fields|Opener)\(\s*"([^"]+)"""").findAll(file.readText()) }
+        .flatMap { file -> Regex("""\b(?:Samples?|Fields|Opener)\(\s*"([^"]+)"""").findAll(file.readText()) }
         .map { it.groupValues[1] }.toSet().groupBy(::slug)
 
     @Test
@@ -94,14 +90,14 @@ class DocPicturesTest(private val look: String) {
                 Box(Modifier.fillMaxSize().background(palette.bg)) {
                     shown?.let { (page, sample) ->
                         CompositionLocalProvider(LocalPictured provides sample) {
-                            key(page, sample) { PageBody(listOf(page)) }
+                            key(page, sample) { PageBody(page) }
                         }
                     }
                 }
             }
         }
         val missing = shots().filterNot { shot ->
-            shot.pages.any { page -> samples[shot.sample].orEmpty().any { drew(page, it, shot.file) } }
+            shot.page != null && samples[shot.sample].orEmpty().any { drew(shot.page, it, shot.file) }
         }
         assertEquals("No sample for these pictures", emptyList<String>(), missing.map { it.file })
     }
@@ -111,7 +107,7 @@ class DocPicturesTest(private val look: String) {
         rule.settle()
         shown = page to sample
         rule.settle()
-        if (page.name == "Markdown") repeat(10) { Thread.sleep(50).also { rule.settle() } }
+        if (page.title == "Markdown") repeat(10) { Thread.sleep(50).also { rule.settle() } }
         rule.onAllNodes(hasTestTag(OPENER)).run {
             if (fetchSemanticsNodes().isNotEmpty()) get(0).performClick()
         }

@@ -1,0 +1,189 @@
+package io.github.anshuman13.tilework.gallery
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import io.github.anshuman13.tilework.Accordion
+import io.github.anshuman13.tilework.AppScaffold
+import io.github.anshuman13.tilework.Button
+import io.github.anshuman13.tilework.ButtonVariant
+import io.github.anshuman13.tilework.Card
+import io.github.anshuman13.tilework.Divider
+import io.github.anshuman13.tilework.Group
+import io.github.anshuman13.tilework.Hairline
+import io.github.anshuman13.tilework.IconBtn
+import io.github.anshuman13.tilework.ListRow
+import io.github.anshuman13.tilework.LocalFlatGroups
+import io.github.anshuman13.tilework.NavBar
+import io.github.anshuman13.tilework.Panel
+import io.github.anshuman13.tilework.SectionHeader
+import io.github.anshuman13.tilework.SnackFloor
+import io.github.anshuman13.tilework.SnackState
+import io.github.anshuman13.tilework.Text
+import io.github.anshuman13.tilework.TextRole
+import io.github.anshuman13.tilework.ThemeMode
+import io.github.anshuman13.tilework.TileworkIcon
+import io.github.anshuman13.tilework.TileworkTheme
+import io.github.anshuman13.tilework.Tokens
+import io.github.anshuman13.tilework.VerticalDivider
+import io.github.anshuman13.tilework.color
+import io.github.anshuman13.tilework.colors.TileworkColors
+import io.github.anshuman13.tilework.lazyGroup
+import io.github.anshuman13.tilework.palette
+
+val layoutPages = listOf(
+    Page("Theme", "TileworkTheme") {
+        Sample("Its colours") {
+            Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+                COLOUR_ROLES.forEach { (name, color) ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier.size(Tokens.size2xl).background(color(palette))
+                                .border(Tokens.hairline, palette.borderStrong)
+                        )
+                        Text(name)
+                    }
+                }
+            }
+        }
+        Sample("Both palettes in one page") {
+            listOf(ThemeMode.Light, ThemeMode.Dark).forEach { mode ->
+                TileworkTheme(mode = mode) {
+                    Row(
+                        Modifier.fillMaxWidth().background(palette.bg).padding(Tokens.sp6),
+                        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(mode.name)
+                        Button("Save", {}, variant = ButtonVariant.Filled)
+                    }
+                }
+            }
+        }
+    },
+    Page("App scaffold", "AppScaffold") {
+        Sample("With a bar at the bottom", wide = true) {
+            Box(Modifier.height(FRAME)) {
+                val items = mainPages()
+                AppScaffold(
+                    remember { SnackState() },
+                    remember { SnackFloor() },
+                    bottomBar = { NavBar(items) }
+                ) { inset -> Text("The page", Modifier.padding(inset).padding(Tokens.listPad)) }
+            }
+        }
+    },
+    Page("Section", "SectionHeader") {
+        Samples("Plain, with a count, with an action", wide = true) {
+            Part("Plain") { SectionHeader("Today") }
+            Part("With a count") { SectionHeader("This week", count = "8") }
+            Part("With an icon and an action") {
+                SectionHeader("Shared", icon = "person", action = { IconBtn("add", "Add", {}) })
+            }
+        }
+        Samples("Folding, capitals", wide = true) {
+            var open by held(true)
+            Part("Open") { SectionHeader("Finished", count = "3", open = open, onToggle = { open = !open }) }
+            Part("Folded") { SectionHeader("Archived", open = false, onToggle = {}) }
+            Part("Capitals") { SectionHeader(words("Later", "Capitals"), caps = true) }
+        }
+    },
+    Page("Card", "Card", "Panel", "Group", "Hairline") {
+        Samples("Card: plain, chosen, off") {
+            Part("Plain") { Card({}, Modifier.fillMaxWidth()) { CardText("Monthly", "49 kr") } }
+            Part("Chosen") { Card({}, Modifier.fillMaxWidth(), selected = true) { CardText("Yearly", "490 kr") } }
+            Part("Off") { Card({}, Modifier.fillMaxWidth(), enabled = false) { CardText("For ever", "Sold out") } }
+        }
+        Sample("Panel", "Panel, not tappable") {
+            Panel(Modifier.fillMaxWidth()) { Text("Text and controls that belong together") }
+        }
+        Sample("A few rows", wide = true) {
+            Group {
+                ListRow("Garden plan", leading = { TileworkIcon("note") }, onClick = {})
+                Hairline(lead = true)
+                ListRow("Shopping", leading = { TileworkIcon("checklist") }, onClick = {})
+            }
+        }
+        DocsOnly {
+            Sample("A lazy list", wide = true) {
+                LazyColumn(Modifier.heightIn(max = Tokens.menuMin)) {
+                    lazyGroup(listOf("Monday", "Tuesday", "Wednesday"), { it }) { ListRow(it, onClick = {}) }
+                }
+            }
+        }
+        Sample("Flat", "Rows flat on the page", wide = true) {
+            CompositionLocalProvider(LocalFlatGroups provides true) {
+                Group {
+                    ListRow("Garden plan", onClick = {})
+                    Hairline()
+                    ListRow("Shopping", onClick = {})
+                }
+            }
+        }
+    },
+    Page("Divider", "Divider", "VerticalDivider") {
+        Sample("Across") { Divider() }
+        Sample("Between two things") {
+            Row(
+                Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(Tokens.sp6)
+            ) {
+                Text("12 notes")
+                VerticalDivider()
+                Text("3 shared")
+            }
+        }
+    },
+    Page("Accordion", "Accordion") {
+        Sample("Open, closed, off", wide = true) {
+            var open by held(true)
+            Accordion("How do I share a note?", open, { open = !open }) { Text("Open the note and choose Share.") }
+            Hairline()
+            Accordion("Where are my notes kept?", false, {}, hint = "About storage") { }
+            Hairline()
+            Accordion("Can I print?", false, {}, enabled = false) { }
+        }
+    },
+)
+
+private val COLOUR_ROLES = listOf<Pair<String, (TileworkColors) -> Color>>(
+    "bg" to { it.bg },
+    "groupCard" to { it.groupCard },
+    "raised" to { it.raised },
+    "sunken" to { it.sunken },
+    "fg" to { it.fg },
+    "fgMuted" to { it.fgMuted },
+    "accent" to { it.accent },
+    "accentSoft" to { it.accentSoft },
+    "ok" to { it.ok },
+    "warn" to { it.warn },
+    "err" to { it.err },
+)
+
+@Composable
+private fun CardText(name: String, detail: String) {
+    Text(name)
+    Text(detail, role = TextRole.Meta)
+}

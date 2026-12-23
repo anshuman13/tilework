@@ -5,7 +5,7 @@
 
 Phone components for Jetpack Compose: controls, fields, lists, sheets, charts and Markdown, in a light and a dark theme with six ready accents or your own.
 
-![Controls in the light theme](gallery/pictures/controls-light.png)
+![Buttons and links in the light theme](gallery/pictures/actions-light.png)
 
 ## Use it
 
