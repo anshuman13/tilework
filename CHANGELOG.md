@@ -59,6 +59,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The value of a `Chevron` or `SettingsRow` stands close to the arrow.
 - An icon button at the end of a `SectionHeader` is in line with the arrows and menus of the rows below it.
 - The title of an `EmptyState` or `ErrorState` has the text colour, so it stands out from the hint.
+- The error of `LoadMore` has room above the button.
 
 ### Fixed
 

@@ -241,7 +241,7 @@ public fun LoadMore(
     Column(
         modifier.fillMaxWidth().heightIn(min = Tokens.rowOne).padding(horizontal = Tokens.listPad),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.spacedBy(Tokens.sp4, Alignment.CenterVertically)
     ) {
         if (loading) {
             Spinner(Modifier.semantics { contentDescription = s.loading })
