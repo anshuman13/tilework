@@ -93,7 +93,10 @@ impl Render for Hotels {
             .gap(tokens::SPACE_12)
             .child(kit::search(&self.words, &c))
             .child(div().flex().gap(tokens::SPACE_8).children(chips))
-            .child(kit::group(kit::section(count, &c), list))
+            .child(kit::group(
+                kit::section(count.clone(), &c).child(kit::tell("count", count)),
+                list,
+            ))
     }
 }
 // docs: end

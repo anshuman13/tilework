@@ -2,6 +2,7 @@
 use std::collections::HashMap;
 use std::panic::Location;
 use std::rc::{Rc, Weak};
+use std::time::Duration;
 
 use gpui_kit::accesskit::{Live, Node};
 use gpui_kit::prelude::*;
@@ -211,6 +212,77 @@ impl Element for Framed {
         cx: &mut App,
     ) {
         self.body.paint(id, inspector, bounds, layout, prepaint, window, cx);
+    }
+}
+
+// How long the words stay the same before they are said, so that a count is not said at every letter.
+const PAUSE: Duration = Duration::from_millis(700);
+
+struct Told {
+    // What the user knows: what stood there as the page opened, or was said last.
+    known: SharedString,
+    words: SharedString,
+    // Whether `known` was said.
+    said: bool,
+    wait: Option<Task<()>>,
+}
+
+#[derive(IntoElement)]
+struct Tell {
+    id: ElementId,
+    words: SharedString,
+}
+
+/// Has a screen reader say `words` when they change, such as the number of results while someone types. It draws nothing,
+/// is silent as the page opens, and waits until the words stay the same for a moment. Keep it on the page also when
+/// nothing is found. Put it beside the text that shows the same.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(count: String, c: &Colors) -> impl IntoElement {
+/// kit::section(count.clone(), c).child(kit::tell("count", count))
+/// # }
+/// ```
+pub fn tell(id: impl Into<ElementId>, words: impl Into<SharedString>) -> impl IntoElement {
+    Tell {
+        id: id.into(),
+        words: words.into(),
+    }
+}
+
+impl RenderOnce for Tell {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let Self { id, words } = self;
+        let told = window.use_keyed_state(id.clone(), cx, |_, _| Told {
+            known: words.clone(),
+            words: words.clone(),
+            said: false,
+            wait: None,
+        });
+        if told.read(cx).words != words {
+            told.update(cx, |told, cx| {
+                told.words = words;
+                told.wait = Some(cx.spawn(async move |told, cx| {
+                    cx.background_executor().timer(PAUSE).await;
+                    let _ = told.update(cx, |told, cx| {
+                        if told.known != told.words {
+                            told.known = told.words.clone();
+                            told.said = true;
+                            cx.notify();
+                        }
+                    });
+                }));
+            });
+        }
+        let told = told.read(cx);
+        let line = told.said.then(|| Line {
+            id,
+            text: SharedString::default(),
+            words: Some(told.known.clone()),
+            kind: Kind::News,
+        });
+        div().absolute().size_0().overflow_hidden().children(line)
     }
 }
 

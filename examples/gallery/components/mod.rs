@@ -242,6 +242,7 @@ impl Sample {
 mod tests {
     // Over the test macro that gpui_kit exports.
     use core::prelude::v1::test;
+    use std::time::Duration;
 
     use gpui_kit::test::TestWindowExt;
 
@@ -342,6 +343,37 @@ mod tests {
                 assert!(missed.is_empty(), "{} {}: {missed:?}", page.slug, sample.name);
             }
         }
+    }
+
+    #[gpui_kit::test]
+    fn finding_says_how_many_hotels_fit(cx: &mut TestAppContext) {
+        let page = Page::all().into_iter().find(|p| p.slug == "finding").unwrap();
+        let cx = stage(page.samples[0], cx);
+        let news = |cx: &mut VisualTestContext| -> Vec<String> {
+            let tree = tree(cx);
+            let nodes = tree["nodes"].as_object().unwrap().values();
+            nodes
+                .filter(|n| n["aria"]["role"] == "Status")
+                .map(|n| n["aria"]["label"].as_str().unwrap().to_owned())
+                .collect()
+        };
+        let wait = |ms: u64, cx: &mut VisualTestContext| {
+            cx.executor().advance_clock(Duration::from_millis(ms));
+            cx.run_until_parked();
+        };
+        wait(2000, cx);
+        assert!(news(cx).is_empty());
+        press("tab", cx);
+        for letter in ["s", "t", "a"] {
+            cx.simulate_input(letter);
+            wait(200, cx);
+            assert!(news(cx).is_empty(), "said at {letter}");
+        }
+        wait(1000, cx);
+        assert_eq!(news(cx), ["1 hotel"]);
+        cx.simulate_input("x");
+        wait(1000, cx);
+        assert_eq!(news(cx), ["0 hotels"]);
     }
 
     #[gpui_kit::test]

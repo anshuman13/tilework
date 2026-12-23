@@ -40,6 +40,7 @@ const PAIR_H: Pixels = px(120.);
 const BAR_H: Pixels = px(36.);
 const MODES: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
 const MODE_NAMES: [&str; 3] = ["System", "Light", "Dark"];
+const NOTHING: &str = "Nothing has that name";
 const ACCENTS: [&str; 3] = ["Violet", "Gold", "Teal"];
 
 actions!(gallery, [Quit]);
@@ -127,7 +128,13 @@ impl Gallery {
         let words = self.words.read(cx).value();
         let words = words.trim();
         let mut groups: Vec<(SharedString, Vec<SideItem>)> = vec![];
-        for i in components::find(&self.docs, words) {
+        let found = components::find(&self.docs, words);
+        let count = match found.len() {
+            0 => NOTHING.to_owned(),
+            1 => "1 page".to_owned(),
+            n => format!("{n} pages"),
+        };
+        for i in found {
             let page = &self.docs[i];
             // What is found stands in the order of how well it fits, without groups.
             let group = if words.is_empty() {
@@ -160,10 +167,11 @@ impl Gallery {
                 .h(tokens::H_CONTROL)
                 .px(tokens::SPACE_8)
                 .border_color(transparent_black())
-                .bg(c.card),
+                .bg(c.card)
+                .child(kit::tell("found", count)),
         );
         let side = if groups.is_empty() {
-            side.group("Nothing has that name", [])
+            side.group(NOTHING, [])
         } else {
             groups
                 .into_iter()
@@ -544,6 +552,35 @@ mod tests {
         cx.simulate_keystrokes("escape");
         assert_eq!(words.read_with(cx, |words, _| words.value()), "");
         assert_eq!(shown(&gallery, cx), "dialog");
+    }
+
+    #[gpui_kit::test]
+    fn the_search_says_how_many_pages_it_found(cx: &mut TestAppContext) {
+        let (gallery, cx) = open(cx);
+        let words = gallery.read_with(cx, |g, _| g.words.clone());
+        cx.update(|window, cx| {
+            window.activate_window();
+            words.update(cx, |words, cx| words.focus(window, cx));
+        });
+        cx.simulate_accessibility_activation();
+        let mut news = |typed: &str| -> Vec<String> {
+            cx.simulate_input(typed);
+            cx.executor().advance_clock(std::time::Duration::from_secs(1));
+            cx.run_until_parked();
+            let tree = cx.update(|window, cx| {
+                window.render_frame(cx);
+                window.debug_a11y_tree_json().unwrap()
+            });
+            let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+            let nodes = tree["nodes"].as_object().unwrap().values();
+            nodes
+                .filter(|n| n["aria"]["role"] == "Status")
+                .map(|n| n["aria"]["label"].as_str().unwrap().to_owned())
+                .collect()
+        };
+        assert!(news("").is_empty());
+        assert_eq!(news("wcag"), ["1 page"]);
+        assert_eq!(news("x"), [NOTHING]);
     }
 
     #[gpui_kit::test]

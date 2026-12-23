@@ -1691,6 +1691,48 @@ fn a_list_is_the_same_when_a_window_draws_twice_at_once(cx: &mut TestAppContext)
 }
 
 #[gpui_kit::test]
+fn a_changed_count_is_said_once_the_words_stay_the_same(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, _| {
+            let count = state.said.last().map_or("4 hotels", String::as_str).to_owned();
+            kit::section(count.clone(), &dark())
+                .child(kit::tell("count", count))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let news = |cx: &mut VisualTestContext| -> Vec<String> {
+        let all = named(cx).into_iter().filter(|(role, _)| role == "Status");
+        all.map(|(_, name)| name).collect()
+    };
+    let wait = |ms: u64, cx: &mut VisualTestContext| {
+        cx.executor().advance_clock(Duration::from_millis(ms));
+        cx.run_until_parked();
+    };
+    wait(2000, cx);
+    assert!(news(cx).is_empty());
+    for count in ["3 hotels", "2 hotels", "1 hotel"] {
+        cx.update(|_, cx| say(&page, count, cx));
+        wait(300, cx);
+        assert!(news(cx).is_empty(), "{count}");
+    }
+    wait(500, cx);
+    assert_eq!(news(cx), ["1 hotel"]);
+    assert_eq!(headings(cx), [("1 hotel".to_owned(), 2)]);
+    // There and back before the pause is over.
+    for count in ["0 hotels", "1 hotel"] {
+        cx.update(|_, cx| say(&page, count, cx));
+        wait(300, cx);
+    }
+    wait(2000, cx);
+    assert_eq!(news(cx), ["1 hotel"]);
+    cx.update(|_, cx| say(&page, "0 hotels", cx));
+    wait(800, cx);
+    assert_eq!(news(cx), ["0 hotels"]);
+}
+
+#[gpui_kit::test]
 fn an_error_is_read_out(cx: &mut TestAppContext) {
     let (_, cx) = shown(|_, _| kit::failed("Not saved", None, &dark()).into_any_element(), cx);
     cx.simulate_accessibility_activation();

@@ -38,6 +38,7 @@ middle number and has a line that starts with "Breaking:".
 - The sizes `SPACE_32`, `SPACE_40`, `SPACE_48` and `TEXT_HEADING`.
 - `Entry::keys` shows the shortcut of a menu entry in the system's signs, and `Entry::group` names the part that starts there.
 - `Series::stroke` sets how a line of a chart is drawn, with the new `chart::Stroke`.
+- `kit::tell` has a screen reader say a text when it changes, such as the number of results, once it stays the same for a moment.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 
 ### Changed

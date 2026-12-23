@@ -93,7 +93,10 @@ impl Render for Hotels {
             .gap(tokens::SPACE_12)
             .child(kit::search(&self.words, &c))
             .child(div().flex().gap(tokens::SPACE_8).children(chips))
-            .child(kit::group(kit::section(count, &c), list))
+            .child(kit::group(
+                kit::section(count.clone(), &c).child(kit::tell("count", count)),
+                list,
+            ))
     }
 }
 ```
@@ -129,4 +132,4 @@ impl Render for Hotels {
 
 - Bind `keys::find` to ⌘F or Ctrl+F.
 - `keys::over` makes rows with `kit::stop` one Tab stop, with the arrow keys inside.
-- Name each row with `aria_label`.
+- Name each row with `aria_label`, and have the count read out with `kit::tell`.
