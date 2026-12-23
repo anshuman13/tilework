@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -51,6 +52,13 @@ internal fun headingStyle(role: HeadingRole): TextStyle = when (role) {
     HeadingRole.Title -> Type.title
     HeadingRole.Headline -> Type.headline
     HeadingRole.Section -> Type.footnote
+}
+
+// A value beside a name takes at most this [share] of the room, and wraps, so the name can be read.
+internal fun Modifier.atMost(share: Float) = layout { value, room ->
+    val most = if (room.hasBoundedWidth) (room.maxWidth * share).toInt().coerceAtLeast(room.minWidth) else room.maxWidth
+    val shown = value.measure(room.copy(maxWidth = most))
+    layout(shown.width, shown.height) { shown.place(0, 0) }
 }
 
 // A number keeps its sign in front and its unit behind it, also between words that read from right to left.

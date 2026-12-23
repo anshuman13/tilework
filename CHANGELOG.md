@@ -91,6 +91,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A `Button` and an `ExtendedFab` wrap their text when it does not fit, and a `ButtonRow` puts buttons that do not fit below.
 - The choices of a `SegmentedControl` stand under each other when a word does not fit. Words were broken in two.
 - A column of a `Table` and a label of a `KeyValueList` are at least as wide as their longest word. Words were broken in two.
+- The labels of `BarChart`, `PairBars`, `LineChart`, `CurveChart` and `HeatLegend` do not break, touch or get cut at a large text size.
 
 ## [0.1.0] - 2026-12-23
 

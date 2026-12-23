@@ -23,6 +23,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -45,7 +46,11 @@ import io.github.anshuman13.tilework.Choice
 import io.github.anshuman13.tilework.CodeBlock
 import io.github.anshuman13.tilework.CodeField
 import io.github.anshuman13.tilework.ColumnAlign
+import io.github.anshuman13.tilework.CurveChart
+import io.github.anshuman13.tilework.CurveLine
+import io.github.anshuman13.tilework.CurvePoint
 import io.github.anshuman13.tilework.Dialog
+import io.github.anshuman13.tilework.HeatLegend
 import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
 import io.github.anshuman13.tilework.LineChart
@@ -59,6 +64,7 @@ import io.github.anshuman13.tilework.Table
 import io.github.anshuman13.tilework.TableColumn
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.TimeDialog
+import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.palette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -235,10 +241,11 @@ class ReachTest {
         assertTrue(rule.onNode(hasText("7") and !hasSetTextAction(), useUnmergedTree = true).place.left > 100)
     }
 
-    /** The height of the first line of [words], with everything around it that must not cut it. */
-    private fun assertWhole(words: String) = rule.onNodeWithText(words, useUnmergedTree = true).fetchSemanticsNode().run {
+    /** No line of [words] is cut, and no word is broken in two. */
+    private fun assertWhole(words: String) {
+        val node = rule.onNodeWithText(words, useUnmergedTree = true).fetchSemanticsNode()
         val out = mutableListOf<TextLayoutResult>()
-        config[SemanticsActions.GetTextLayoutResult].action?.invoke(out)
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(out)
         val text = out.single()
         assertFalse("$words is cut", text.isLineEllipsized(text.lineCount - 1) || text.multiParagraph.didExceedMaxLines)
         val inside = text.layoutInput.text.text
@@ -288,7 +295,8 @@ class ReachTest {
     }
 
     @Test fun aTableKeepsItsWordsWhole() {
-        val columns = listOf(TableColumn("Plant", 2f), TableColumn("Bed"), TableColumn("Count", align = ColumnAlign.End))
+        val count = TableColumn("Count", align = ColumnAlign.End)
+        val columns = listOf(TableColumn("Plant", 2f), TableColumn("Bed"), count)
         show(LARGEST) { Table(columns, listOf(listOf("Sweet pea, climbing", "B", "8")), Modifier.padding(16.dp)) }
         listOf("Plant", "Bed", "Count", "Sweet pea, climbing").forEach(::assertWhole)
     }
@@ -296,5 +304,38 @@ class ReachTest {
     @Test fun aLongValueKeepsTheWordsOfItsLabelWhole() {
         show(LARGEST) { KeyValueList(listOf(KeyValueItem("Address", "The yellow house behind the old school"))) }
         assertWhole("Address")
+    }
+
+    /** All that show stand clear of each other. */
+    private fun assertApart(vararg words: String, least: Int) {
+        val places = words.flatMap { word ->
+            rule.onAllNodesWithText(word, useUnmergedTree = true).fetchSemanticsNodes()
+                .filter { it.layoutInfo.isPlaced }.map { word to it.boundsInRoot }
+        }
+        assertTrue("Only ${places.map { it.first }} show", places.size >= least)
+        for ((i, a) in places.withIndex()) {
+            places.drop(i + 1).forEach { b -> assertFalse("$a lies on $b", a.second.deflate(1f).overlaps(b.second)) }
+        }
+    }
+
+    @Test fun theNamesOfBarsAreWhole() {
+        val rows = listOf("Tuesday", "Wednesday").map { BarRow(it, it, 4.0) }
+        show(LARGEST) { BarChart(rows, { "$it" }, "Walks", Modifier.padding(16.dp)) }
+        listOf("Tuesday", "Wednesday").forEach(::assertWhole)
+    }
+
+    @Test fun theLabelsUnderAChartStandApart() {
+        val weeks = List(5) { "Week ${it + 1}" }
+        val points = weeks.mapIndexed { i, week -> CurvePoint(week, listOf(i * 1.0, i * 1.1)) }
+        val lines = listOf("Plan", "Done").map { CurveLine(it, DarkColors.fg) }
+        show(LARGEST) { CurveChart(points, lines, { "$it" }, "Boxes", Modifier.padding(16.dp)) }
+        assertApart(*weeks.toTypedArray(), least = 2)
+        listOf("Week 1", "Week 5").forEach(::assertWhole)
+        assertApart("Plan", "Done", least = 2)
+    }
+
+    @Test fun theLegendOfATreemapStandsApart() {
+        show(LARGEST) { HeatLegend(Modifier.padding(16.dp)) }
+        assertApart("-2%", "-1%", "0", "+1%", "+2%", least = 3)
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,15 +47,21 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** One value on one day; [day] is an ISO date such as 2026-01-31. */
 public data class ChartPoint(
@@ -509,19 +516,54 @@ private fun LeftToRight(modifier: Modifier, content: @Composable ColumnScope.() 
         }
     }
 
+// The names beside bars and lines grow with the text size, but leave room for what they name.
+private const val NAMES_SHARE = 0.45f
+
+private fun Modifier.nameColumn() = layout { name, room ->
+    val usual = (Tokens.leadWidth * 3).toPx() * fontScale.coerceAtLeast(1f)
+    val wide = if (room.hasBoundedWidth) minOf(usual, room.maxWidth * NAMES_SHARE) else usual
+    val shown = name.measure(room.copy(minWidth = wide.roundToInt(), maxWidth = wide.roundToInt()))
+    layout(shown.width, shown.height) { shown.place(0, 0) }
+}
+
+// Labels centred at their part of the width, 0 to 1. When they do not all fit it leaves out every second one, or more.
+@Composable
+private fun AxisLabels(labels: List<Pair<Float, String>>, style: TextStyle) = Layout({
+    labels.forEach { (_, text) -> Text(text, style = style, color = palette.fgMuted, maxLines = 1) }
+}, Modifier.fillMaxWidth()) { parts, room ->
+    val shown = parts.map { it.measure(Constraints()) }
+    val left = shown.mapIndexed { i, it ->
+        (labels[i].first * room.maxWidth - it.width / 2f).roundToInt().coerceIn(0, maxOf(0, room.maxWidth - it.width))
+    }
+    val last = shown.lastIndex
+    val step = (1..last).filter { last % it == 0 }.firstOrNull { step ->
+        (step..last step step).all { left[it - step] + shown[it - step].width + Tokens.sp2.roundToPx() <= left[it] }
+    } ?: maxOf(1, last)
+    layout(room.maxWidth, shown.maxOfOrNull { it.height } ?: 0) {
+        for (i in 0..last step step) shown[i].placeRelative(left[i], 0)
+    }
+}
+
 // The names of lines at the height where each line ends, moved apart when they would touch.
 @Composable
 private fun EndLabels(ends: List<Pair<CurveLine, Float>>) {
-    val labelY = spreadLabels(ends.map { it.second }, 0.14f, 1f)
-    Box(Modifier.height(Tokens.spark)) {
-        ends.forEachIndexed { i, (line, _) ->
+    val line = with(LocalDensity.current) { Type.caption.lineHeight.toDp() }
+    val labelY = spreadLabels(ends.map { it.second }, maxOf(0.14f, line / Tokens.spark), 1f)
+    Box(Modifier.atMost(NAMES_SHARE).height(Tokens.spark)) {
+        ends.forEachIndexed { i, (end, _) ->
             Row(
-                Modifier.offset(y = Tokens.spark * labelY[i] - Tokens.sp4),
+                Modifier.offset(y = Tokens.spark * labelY[i] - line / 2),
                 horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Swatch(line.color)
-                Text(line.label, style = Type.caption, color = palette.fg)
+                Swatch(end.color)
+                Text(
+                    end.label,
+                    style = Type.caption,
+                    color = palette.fg,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -610,7 +652,7 @@ private fun BarLine(
     ) {
         OneLine(
             r.label,
-            Modifier.width(Tokens.leadWidth * 3),
+            Modifier.nameColumn(),
             style = Type.caption,
             color = palette.fg,
             inRow = onSelect != null
@@ -657,7 +699,7 @@ public fun PairBars(
                 ) {
                     OneLine(
                         r.label,
-                        Modifier.width(Tokens.leadWidth * 3),
+                        Modifier.nameColumn(),
                         style = Type.caption,
                         color = palette.fg,
                         inRow = true
@@ -678,13 +720,15 @@ public fun PairBars(
                     }
                 }
                 if (open == r.key) {
-                    Text(
-                        series.mapIndexed { i, s -> "${s.label} ${r.values.getOrNull(i)?.let(format) ?: "-"}" }
-                            .joinToString(" · "),
-                        Modifier.padding(start = Tokens.leadWidth * 3 + Tokens.sp4),
-                        style = Type.caption.merge(tnum),
-                        color = palette.fgMuted,
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+                        Spacer(Modifier.nameColumn())
+                        Text(
+                            series.mapIndexed { i, s -> "${s.label} ${r.values.getOrNull(i)?.let(format) ?: "-"}" }
+                                .joinToString(" · "),
+                            style = Type.caption.merge(tnum),
+                            color = palette.fgMuted,
+                        )
+                    }
                 }
             }
         }
@@ -829,9 +873,7 @@ public fun CurveChart(
                     }
                 }
                 Text(format(lo), style = Type.caption.merge(tnum), color = palette.fgMuted)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    points.forEach { Text(it.label, style = Type.caption, color = palette.fgMuted) }
-                }
+                AxisLabels(points.mapIndexed { i, p -> x(i) to p.label }, Type.caption)
             }
             EndLabels(ends)
         }
@@ -951,7 +993,8 @@ public fun Treemap(tiles: List<HeatTile>, label: String, onOpen: (String) -> Uni
     }
 }
 
-private val LEGEND = listOf(1.0 to "-2%", 2.0 to "-1%", 3.5 to "0", 5.0 to "+1%", 6.0 to "+2%")
+// Where each change stands in the seven colours.
+private val LEGEND = listOf(1f / 7 to "-2%", 2f / 7 to "-1%", 0.5f to "0", 5f / 7 to "+1%", 6f / 7 to "+2%")
 
 /**
  * What the colours of a [Treemap] mean; place it under the map.
@@ -968,18 +1011,7 @@ public fun HeatLegend(modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth().height(Tokens.sp4).clip(RoundedCornerShape(Tokens.radiusSm))) {
             (-3..3).forEach { s -> Box(Modifier.weight(1f).fillMaxHeight().background(heatColor(s))) }
         }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val w = maxWidth
-            LEGEND.forEach { (at, text) ->
-                Text(
-                    text,
-                    Modifier.offset(x = w * (at / 7).toFloat() - Tokens.sp4),
-                    style = Type.caption.merge(tnum),
-                    color = palette.fgMuted,
-                    maxLines = 1
-                )
-            }
-        }
+        AxisLabels(LEGEND, Type.caption.merge(tnum))
     }
 }
 
