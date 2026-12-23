@@ -273,8 +273,8 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
 }
 
 /// What an action did ("Copied", "Not saved: ..."), over the foot of the page, so nothing under the pointer moves. The
-/// last child of the page's root, outside its scroll; `end` holds Undo and the close button. A screen reader says it when
-/// it comes and when its text changes.
+/// last child of the page's root, outside its scroll; `end` holds Undo and the close button, which Tab reaches. A screen
+/// reader says it when it comes and when its text changes.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -284,6 +284,11 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
 /// # }
 /// ```
 pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, c: &Colors) -> Div {
+    let end = end.into_iter().map(|mut b| {
+        let bare = b.style().border_widths.top.is_none();
+        let b = b.when(bare, |b| b.border_1().border_color(transparent_black()));
+        tab_stop(b, c)
+    });
     div()
         .absolute()
         .bottom(px(20.))

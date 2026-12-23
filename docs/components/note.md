@@ -59,7 +59,7 @@ let page = kit::noted(page, Some(note));
 
 ## Accessibility
 
-It is read out when it appears, without moving the focus.
+It is read out when it appears, without moving the focus. Tab reaches its buttons.
 
 ## API
 
@@ -69,7 +69,7 @@ It is read out when it appears, without moving the focus.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::note(text, tone, end, c)` | What an action did ("Copied", "Not saved: ..."), over the foot of the page, so nothing under the pointer moves. The last child of the page's root, outside its scroll; `end` holds Undo and the close button. A screen reader says it when it comes and when its text changes. |
+| `kit::note(text, tone, end, c)` | What an action did ("Copied", "Not saved: ..."), over the foot of the page, so nothing under the pointer moves. The last child of the page's root, outside its scroll; `end` holds Undo and the close button, which Tab reaches. A screen reader says it when it comes and when its text changes. |
 | `kit::noted(page, note)` | A page and its note, which takes a strip of its own at the foot, so it hides no row and nothing above it moves. |
 <!-- end -->
 

@@ -55,7 +55,7 @@ middle number and has a line that starts with "Breaking:".
 - `Toasts` drops an error or a toast that `stays` only for another that stays, and a toast waits while the focus is on its buttons.
 - Tab reaches `Field::code`. A screen reader is told the names of `Field::code` and `Field::combobox`.
 - Delete closes the tab of `DocTabs` that shows, while the focus is on the tabs.
-- A screen reader says a `kit::note` when it appears.
+- A screen reader says a `kit::note` when it appears, and Tab reaches its buttons.
 - A screen reader calls a number of `Pagination` "Page 2", from `Strings::page`.
 - A screen reader is told the counts of tabs and of the rows of a `Sidebar`, and which `DocTab` has changes that are not saved.
 - `kit::search` has a cross that clears it once it has text.

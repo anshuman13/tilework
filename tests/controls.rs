@@ -371,6 +371,25 @@ fn a_note_is_read_out(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn tab_reaches_the_buttons_of_a_note(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let c = dark();
+            let (undo, close) = (page.clone(), page.clone());
+            let undo = kit::action("undo", "Undo", "discard", &c).on_click(move |_, _, cx| say(&undo, "undo", cx));
+            let close =
+                kit::icon_button("close", "Close", "close", &c).on_click(move |_, _, cx| say(&close, "close", cx));
+            kit::note("Trip archived", c.fg, vec![undo, close], &c).into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "enter", "tab", "space"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["undo", "close"]);
+}
+
+#[gpui_kit::test]
 fn a_toast_goes_by_itself_and_an_error_stays(cx: &mut TestAppContext) {
     cx.update(|cx| {
         gpui_kit::init(cx);
