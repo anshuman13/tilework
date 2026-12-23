@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.anshuman13.tilework.colors.TileworkColors
 import androidx.compose.material3.Text as M3Text
@@ -51,6 +52,9 @@ internal fun headingStyle(role: HeadingRole): TextStyle = when (role) {
     HeadingRole.Headline -> Type.headline
     HeadingRole.Section -> Type.footnote
 }
+
+// A number keeps its sign in front and its unit behind it, also between words that read from right to left.
+internal fun TextStyle.asValue(): TextStyle = copy(textDirection = TextDirection.ContentOrLtr)
 
 // Meta and caption are muted unless a tone says otherwise.
 internal fun textColor(role: TextRole, tone: TextTone, c: TileworkColors): Color = when (tone) {

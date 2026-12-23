@@ -84,6 +84,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `Tabs`, `ChipRow`, `Breadcrumbs` and `CodeBlock` fade at the side that hides more, also from right to left.
 - From right to left the bars of `BarChart` and `PairBars` start at their names, and the days and steps of `LineChart` and `CurveChart` stay under their points.
 - A `CodeBlock` starts at the left in every language.
+- A number keeps its sign in front and its unit behind it between words that read from right to left: in `StatTile`, `KeyValueList`, `Meter`, `Slider`, `Badge`, `SettingsRow` and the charts.
 
 ## [0.1.0] - 2026-12-23
 

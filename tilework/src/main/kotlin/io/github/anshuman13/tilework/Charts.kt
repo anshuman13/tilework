@@ -133,7 +133,7 @@ private val BAR_H = Tokens.sp6
 private val SPARK_W = Tokens.sp16 * 2
 private val SPARK_H = Tokens.sp12
 private const val AREA_ALPHA = 0.16f
-private val tnum = TextStyle(fontFeatureSettings = "tnum")
+private val tnum = TextStyle(fontFeatureSettings = "tnum").asValue()
 private val CHART_DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
 private fun chartDay(day: String) = runCatching { LocalDate.parse(day).format(CHART_DAY) }.getOrDefault(day)
 private fun epochDay(day: String) = runCatching { LocalDate.parse(day).toEpochDay() }.getOrDefault(0L)
@@ -354,7 +354,7 @@ public fun ChartTooltip(
             .border(Tokens.hairline, palette.border, RoundedCornerShape(Tokens.radiusSm)).padding(Tokens.sp4),
         verticalArrangement = Arrangement.spacedBy(Tokens.gapXs),
     ) {
-        Text(title, style = Type.caption, color = palette.fgMuted)
+        Text(title, style = Type.caption.asValue(), color = palette.fgMuted)
         rows.forEach { r ->
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),

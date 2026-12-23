@@ -382,11 +382,11 @@ public fun SettingsRow(
         onClick != null -> { { Chevron(count = value) } }
         control != null -> {
             {
-                value?.let { Text(it, style = Type.body, color = palette.fgMuted) }
+                value?.let { Text(it, style = Type.body.asValue(), color = palette.fgMuted) }
                 control()
             }
         }
-        value != null -> { { Text(value, style = Type.body, color = palette.fgMuted) } }
+        value != null -> { { Text(value, style = Type.body.asValue(), color = palette.fgMuted) } }
         else -> null
     }
     ListRow(

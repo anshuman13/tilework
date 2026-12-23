@@ -57,7 +57,8 @@ private fun AvatarText(text: String, size: AvatarSize) {
     val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     Text(
         text,
-        style = size.text.copy(fontSize = size.text.fontSize / scale, lineHeight = size.text.lineHeight / scale),
+        style = size.text.copy(fontSize = size.text.fontSize / scale, lineHeight = size.text.lineHeight / scale)
+            .asValue(),
         color = palette.fgMuted,
         maxLines = 1,
         softWrap = false

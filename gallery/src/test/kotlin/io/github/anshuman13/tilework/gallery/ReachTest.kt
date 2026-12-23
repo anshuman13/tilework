@@ -26,6 +26,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.anshuman13.tilework.AvatarGroup
+import io.github.anshuman13.tilework.Badge
 import io.github.anshuman13.tilework.BarChart
 import io.github.anshuman13.tilework.BarRow
 import io.github.anshuman13.tilework.ChartPoint
@@ -33,9 +35,14 @@ import io.github.anshuman13.tilework.ChartSeries
 import io.github.anshuman13.tilework.Chevron
 import io.github.anshuman13.tilework.ChipRow
 import io.github.anshuman13.tilework.CodeBlock
+import io.github.anshuman13.tilework.KeyValueItem
+import io.github.anshuman13.tilework.KeyValueList
 import io.github.anshuman13.tilework.LineChart
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.SectionHeader
+import io.github.anshuman13.tilework.StatChange
+import io.github.anshuman13.tilework.StatTile
+import io.github.anshuman13.tilework.StatTone
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.palette
 import org.junit.Assert.assertEquals
@@ -172,5 +179,17 @@ class ReachTest {
     @Test fun codeReadsFromTheLeft() {
         bothWays { CodeBlock("fun water(pots: Int) {\n    pots * 2\n}", lang = "kotlin") }
         assertSameWords("fun water(pots: Int) {\n    pots * 2\n}")
+    }
+
+    @Test fun aNumberKeepsItsSignInFront() {
+        bothWays {
+            Column {
+                StatTile("", "+320 kr", change = StatChange("-14.0%", StatTone.Loss))
+                KeyValueList(listOf(KeyValueItem("", "-140 kr")))
+                Badge("2 new")
+                AvatarGroup(listOf("Noor", "Sam", "Kim"), max = 2)
+            }
+        }
+        listOf("+320 kr", "-14.0%", "-140 kr", "2 new").forEach(::assertSameWords)
     }
 }

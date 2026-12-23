@@ -100,7 +100,7 @@ public enum class BadgeTone { Default, Quiet, Waiting, Done, Failed, New, Runnin
  */
 @Composable
 public fun Chevron(modifier: Modifier = Modifier, count: String? = null) {
-    if (count != null) Text(count, style = Type.body, color = palette.fgMuted)
+    if (count != null) Text(count, style = Type.body.asValue(), color = palette.fgMuted)
     val place = if (count == null) {
         Modifier.width(Tokens.touch)
     } else {
@@ -139,7 +139,7 @@ public fun Badge(text: String, tone: BadgeTone = BadgeTone.Default, modifier: Mo
     ) {
         Text(
             text,
-            style = Type.label.copy(fontWeight = FontWeight.SemiBold, lineHeight = Tokens.lineXs),
+            style = Type.label.copy(fontWeight = FontWeight.SemiBold, lineHeight = Tokens.lineXs).asValue(),
             color = fg,
             maxLines = 1
         )

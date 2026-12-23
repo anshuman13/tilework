@@ -227,7 +227,7 @@ private fun SliderFrame(
     Column {
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
             FieldLabel(label, Modifier.weight(1f))
-            Text(value, style = Type.label, color = palette.fg)
+            Text(value, style = Type.label.asValue(), color = palette.fg)
         }
         slider()
     }

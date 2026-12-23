@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.colors.TileworkColors
 import androidx.compose.material3.Text as M3Text
@@ -332,11 +334,11 @@ public fun StatTile(
     Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         Text(label, style = Type.caption, color = c.fgMuted)
         val valueColor = tone?.takeIf { it == StatTone.Gain || it == StatTone.Loss }?.color(c) ?: c.fg
-        Text(value, style = Type.title, color = valueColor)
+        Text(value, style = Type.title.asValue(), color = valueColor)
         val text = change?.text.orEmpty()
         if (text.isNotEmpty() || note != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
-                if (text.isNotEmpty()) Text(text, style = Type.subheadline, color = change!!.tone.color(c))
+                if (text.isNotEmpty()) Text(text, style = Type.subheadline.asValue(), color = change!!.tone.color(c))
                 if (note != null) Text(note, style = Type.subheadline, color = c.fgMuted)
             }
         }
@@ -380,7 +382,7 @@ public fun Meter(
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, style = Type.body, color = c.fg)
-            Text(shown, style = Type.body, color = c.fgMuted)
+            Text(shown, style = Type.body.asValue(), color = c.fgMuted)
         }
         Box(
             Modifier.fillMaxWidth().height(if (mark == null) Tokens.sp4 else Tokens.sp6),
@@ -442,6 +444,7 @@ public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier
                     KeyValueTone.Muted -> c.fgMuted
                     null -> c.fg
                 }
+                val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
                 Text(
                     item.value,
                     // A long value leaves a third of the row to the label.
@@ -449,9 +452,9 @@ public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier
                         val shown = text.measure(room.copy(maxWidth = room.maxWidth * 2 / 3))
                         layout(shown.width, shown.height) { shown.place(0, 0) }
                     },
-                    style = Type.body,
+                    style = Type.body.asValue(),
                     color = color,
-                    textAlign = TextAlign.End
+                    textAlign = if (ltr) TextAlign.Right else TextAlign.Left
                 )
             }
         }
