@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -224,6 +225,9 @@ public fun ButtonRow(modifier: Modifier = Modifier, content: @Composable RowScop
     itemVerticalAlignment = Alignment.CenterVertically
 ) { content() }
 
+/** TalkBack says that it is chosen; for what is not, it says nothing. */
+internal fun Modifier.chosen(on: Boolean): Modifier = if (on) semantics { selected = true } else this
+
 /**
  * An action shown as an icon; [label] is what TalkBack reads.
  *
@@ -255,7 +259,7 @@ public fun IconBtn(
             onClickLabel = label,
             role = Role.Button,
             onClick = onClick
-        ).alpha(if (enabled) 1f else DISABLED_ALPHA),
+        ).chosen(on).alpha(if (enabled) 1f else DISABLED_ALPHA),
         contentAlignment = Alignment.Center,
     ) { TileworkIcon(icon, label, iconSize, tint = tint ?: if (on) palette.fg else palette.fgMuted) }
 }
@@ -314,7 +318,7 @@ public fun Chip(
             min = Tokens.size2xl
         ).widthIn(min = Tokens.touch).clip(shape).background(bg).then(outline)
             .then(
-                if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+                if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick).chosen(on) else Modifier
             ).padding(horizontal = Tokens.sp6, vertical = Tokens.sp1),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4, Alignment.CenterHorizontally),

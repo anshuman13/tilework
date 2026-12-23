@@ -555,7 +555,7 @@ public fun TimelineRow(
         modifier.fillMaxWidth().height(IntrinsicSize.Min)
             .heightIn(min = if (meta == null) Tokens.rowOne else Tokens.rowTwo)
             .background(if (selected) c.selected else Color.Transparent)
-            .then(click).semantics(mergeDescendants = true) {}
+            .then(click).semantics(mergeDescendants = true) {}.chosen(selected)
             .padding(horizontal = Tokens.listPad),
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
     ) {

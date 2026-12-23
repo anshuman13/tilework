@@ -63,7 +63,7 @@ A dot tells two kinds apart, a cross takes one away.
 ## Accessibility
 
 - The colour of `late` and `warn` is not read. The text has to say it: "Yesterday".
-- TalkBack does not read `on`. Make sure the list below shows what is filtered.
+- TalkBack says that it is a button, and that a chip that is `on` is chosen.
 - Give `trailingIcon` a `trailingLabel`, such as "Remove Alex".
 - A chip is drawn 32dp high, more with a larger text, and can be tapped on 48dp.
 

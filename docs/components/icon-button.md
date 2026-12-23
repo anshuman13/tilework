@@ -44,7 +44,7 @@ IconBtn("pin", label = "Pin", onClick = { pinned = !pinned }, on = pinned)
 
 - `label` is what TalkBack reads, so it says what the button does: "Delete", not "Trash can".
 - The touch area is 48 by 48dp, whatever `iconSize` is.
-- TalkBack does not read `on`. When it matters, change the label: "Add to favourites", "Remove from favourites".
+- TalkBack says that a button that is `on` is chosen. Change the label too: "Add to favourites", "Remove from favourites".
 
 ## API
 

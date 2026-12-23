@@ -459,7 +459,7 @@ private fun MenuLine(
         enabled = enabled,
         colors = MenuDefaults.itemColors(textColor = color, leadingIconColor = color),
         contentPadding = PaddingValues(horizontal = Tokens.sp6),
-        modifier = modifier.padding(
+        modifier = modifier.chosen(checked).padding(
             horizontal = Tokens.sp2
         ).clip(RoundedCornerShape(Tokens.radius)).heightIn(min = Tokens.touch),
     )

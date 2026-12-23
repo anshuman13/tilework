@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -57,6 +58,7 @@ import io.github.anshuman13.tilework.CurvePoint
 import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.FormSheet
 import io.github.anshuman13.tilework.HeatLegend
+import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
 import io.github.anshuman13.tilework.LineChart
@@ -85,6 +87,7 @@ import io.github.anshuman13.tilework.TableColumn
 import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.TimeDialog
+import io.github.anshuman13.tilework.TimelineRow
 import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.palette
 import org.junit.Assert.assertEquals
@@ -446,5 +449,21 @@ class ReachTest {
     @Test fun theTitleOfASheetIsAHeading() {
         show { Sheet({}, "Move to") {} }
         assertHeading("Move to")
+    }
+
+    @Test fun whatIsChosenIsSaid() {
+        show {
+            Column {
+                Chip("Open", {}, on = true)
+                IconBtn("star-full", "Favourite", {}, on = true)
+                ListRow("Garden plan", selected = true, onClick = {})
+                TimelineRow("09:00", "Breakfast", selected = true)
+                MenuItem("Name", "", {}, checked = true)
+                Chip("Done", {})
+            }
+        }
+        listOf("Open", "Garden plan", "Breakfast", "Name").forEach { rule.onNodeWithText(it).assertIsSelected() }
+        rule.onNodeWithContentDescription("Favourite").assertIsSelected()
+        rule.onNodeWithText("Done").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected))
     }
 }

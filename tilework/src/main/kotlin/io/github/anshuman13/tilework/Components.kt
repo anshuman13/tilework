@@ -540,7 +540,8 @@ public fun ListRow(
         }, onLongClick = longClick)
         else -> Modifier
     }
-    val merge = (if (onClick == null) Modifier.semantics(mergeDescendants = true) {} else Modifier).swipeActions()
+    val merge = (if (onClick == null) Modifier.semantics(mergeDescendants = true) {} else Modifier).chosen(selected)
+        .swipeActions()
     val minH = if (compact) Tokens.touch else if (dense || meta.isNullOrEmpty()) Tokens.rowOne else Tokens.rowTwo
     val pad = if (compact || dense) Tokens.sp2 else Tokens.sp6
     // The band a one-line row fills. Short text centres the row as before; once the title or meta wraps, the row
