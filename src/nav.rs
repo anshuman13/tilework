@@ -251,7 +251,7 @@ impl RenderOnce for Pagination {
             .child(
                 IconButton::new("before", words.page_before, "chevron-left")
                     .disabled(off || at == 0)
-                    .on_click(go(at.saturating_sub(1))),
+                    .on_click(go(at.saturating_sub(1).min(last))),
             )
             .child(
                 div()

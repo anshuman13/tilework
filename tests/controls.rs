@@ -7,7 +7,7 @@ use gpui_kit::{
     AnyElement, App, Context, Entity, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Render, TestAppContext,
     VisualTestContext, Window, div, point, px,
 };
-use tilework_gpui::{Button, Checkbox, Choice, Choices, Field, Modal, Toast, Toasts, Tone, select_state};
+use tilework_gpui::{Button, Checkbox, Choice, Choices, Field, Modal, Pagination, Toast, Toasts, Tone, select_state};
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
 
@@ -246,6 +246,22 @@ fn a_dialog_leaves_the_focus_in_a_field_the_app_chose(cx: &mut TestAppContext) {
     });
     cx.run_until_parked();
     assert!(cx.update(|window, _| field.is_focused(window)));
+}
+
+#[gpui_kit::test]
+fn the_page_before_one_past_the_end_is_the_last(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let page = page.clone();
+            Pagination::new("pages", 50, 9)
+                .on_pick(move |to, _, cx| say(&page, to.to_string(), cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    press("tab", cx);
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["8"]);
 }
 
 type Cities = Entity<
