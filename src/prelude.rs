@@ -7,5 +7,6 @@ pub use gpui_kit::prelude::*;
 pub use crate::kit::{self, Tip};
 pub use crate::{
     Accordion, Avatar, Badge, Banner, Breadcrumbs, Button, Checkbox, Choice, Choices, Colors, Divider, Field,
-    IconButton, Link, Modal, Pagination, Progress, Skeleton, Spinner, Switch, Tag, Theme, Toast, Toasts, Tone, tokens,
+    FilePicker, IconButton, Link, Modal, Pagination, Progress, Skeleton, Spinner, Switch, Tag, Theme,
+    Toast, Toasts, Tone, tokens,
 };

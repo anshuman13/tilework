@@ -82,6 +82,7 @@ pub mod dialog;
 mod field;
 #[cfg(feature = "file-icons")]
 pub mod file_icon;
+mod file_picker;
 mod fonts;
 mod highlight;
 mod hooks;
@@ -108,6 +109,7 @@ pub use button::{Button, IconButton, Link};
 pub use choice::{Checkbox, Choice, Choices, Switch};
 pub use colours::{Colors, dark, light};
 pub use field::{Field, select_state};
+pub use file_picker::FilePicker;
 /// The version of gpui-kit this crate is built on, for apps that want the same one.
 pub use gpui_kit;
 pub use hooks::{DateForm, Hooks};
