@@ -93,8 +93,10 @@ does not know.
 Buttons, links, switches, choices, rows and dialogs tell a screen reader their role, and an icon button cannot be made
 without a label. These parts fall short:
 
-- A line chart has no name, and its values are not read out.
-- `kit::check`, `kit::segmented` and titles have no role.
+- A line chart tells its first and last values, and the day the arrow keys point at. `chart::spark` is not read out.
+- `kit::check` and `kit::segmented` have no role.
+- On a Mac titles are headings without a level.
+- A list does not say how many rows it has.
 - Tab skips most buttons of `kit`. `Button` and `IconButton` are Tab stops.
 - A `kit::row` has a role but no name: add `aria_label`.
 

@@ -55,7 +55,7 @@ kit::group(head, kit::empty("Nothing to do later", &c))
 
 ## Accessibility
 
-It is not announced as a heading.
+A screen reader finds the label as a heading.
 
 ## API
 
