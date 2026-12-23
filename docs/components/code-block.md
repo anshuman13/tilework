@@ -2,7 +2,7 @@
 title: Code block
 group: Marks and content
 summary: Code in a box, with its language and a copy button.
-names: [CodeBlock, Mono, CopyText, rememberCopyText, LocalNotice, well]
+names: [CodeBlock, Mono, CopyText, rememberCopyText, rememberPasteText, LocalNotice, well]
 related: [markdown]
 since: 0.1.0
 ---
