@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -498,6 +500,7 @@ public const val ROW_TITLE_LINES: Int = 2
  * @param toggle Makes the row a switch.
  * @sample io.github.anshuman13.tilework.samples.ListRowSample
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun ListRow(
     title: CharSequence,
@@ -588,10 +591,10 @@ public fun ListRow(
                 }
             }
             if (below != null) {
-                Row(
+                FlowRow(
                     Modifier.fillMaxWidth().padding(top = Tokens.sp4),
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
-                    verticalAlignment = Alignment.CenterVertically
+                    itemVerticalAlignment = Alignment.CenterVertically
                 ) {
                     CompositionLocalProvider(LocalContentColor provides palette.fgMuted) { below() }
                 }

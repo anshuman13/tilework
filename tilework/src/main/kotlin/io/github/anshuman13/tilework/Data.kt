@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -372,6 +374,7 @@ internal fun StatTone.color(c: TileworkColors) = when (this) {
  * @param tone Colours the number itself.
  * @sample io.github.anshuman13.tilework.samples.StatTileSample
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun StatTile(
     label: String,
@@ -388,7 +391,7 @@ public fun StatTile(
         Text(value, style = Type.title.asValue(), color = valueColor)
         val text = change?.text.orEmpty()
         if (text.isNotEmpty() || note != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
                 if (text.isNotEmpty()) Text(text, style = Type.subheadline.asValue(), color = change!!.tone.color(c))
                 if (note != null) Text(note, style = Type.subheadline, color = c.fgMuted)
             }
@@ -431,9 +434,9 @@ public fun Meter(
         modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label $shown" },
         verticalArrangement = Arrangement.spacedBy(Tokens.sp2)
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, style = Type.body, color = c.fg)
-            Text(shown, style = Type.body.asValue(), color = c.fgMuted)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+            Text(label, Modifier.weight(1f), style = Type.body, color = c.fg)
+            Text(shown, Modifier.atMost(VALUE_SHARE), style = Type.body.asValue(), color = c.fgMuted)
         }
         Box(
             Modifier.fillMaxWidth().height(if (mark == null) Tokens.sp4 else Tokens.sp6),

@@ -56,13 +56,17 @@ import io.github.anshuman13.tilework.HeatLegend
 import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
 import io.github.anshuman13.tilework.LineChart
+import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.Markdown
+import io.github.anshuman13.tilework.MenuItem
+import io.github.anshuman13.tilework.Meter
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.PairBars
 import io.github.anshuman13.tilework.PairRow
 import io.github.anshuman13.tilework.PercentRing
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SegmentedControl
+import io.github.anshuman13.tilework.SettingsRow
 import io.github.anshuman13.tilework.StatChange
 import io.github.anshuman13.tilework.StatTile
 import io.github.anshuman13.tilework.StatTone
@@ -391,5 +395,23 @@ class ReachTest {
         fun middle(words: String) = rule.onNodeWithText(words, useUnmergedTree = true).place.center.y
         assertEquals(middle("Saved"), rule.onNodeWithContentDescription("Dismiss").place.center.y, 3f)
         assertEquals(middle("Dig"), rule.onNodeWithContentDescription("Step 1", true).place.center.y, 3f)
+    }
+
+    @Test fun aLongValueLeavesRoomForItsName() {
+        val long = "The yellow house behind the old school"
+        show(LARGEST) {
+            Column {
+                SettingsRow("Place", value = long, onClick = {})
+                Meter("Photos", 4.0, amount = long)
+                MenuItem("Date", "", {}, value = long)
+            }
+        }
+        listOf("Place", "Photos", "Date").forEach(::assertWhole)
+    }
+
+    @Test fun chipsBelowATitleGoOnTheNextLine() {
+        val chips = listOf("Saturday", "Shared", "Garden")
+        show(LARGEST) { ListRow("Paint", below = { chips.forEach { Chip(it, {}) } }) }
+        chips.forEach(::assertWhole)
     }
 }

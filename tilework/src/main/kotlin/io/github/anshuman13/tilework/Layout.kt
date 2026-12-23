@@ -54,6 +54,8 @@ internal fun headingStyle(role: HeadingRole): TextStyle = when (role) {
     HeadingRole.Section -> Type.footnote
 }
 
+internal const val VALUE_SHARE = 0.5f
+
 // A value beside a name takes at most this [share] of the room, and wraps, so the name can be read.
 internal fun Modifier.atMost(share: Float) = layout { value, room ->
     val most = if (room.hasBoundedWidth) (room.maxWidth * share).toInt().coerceAtLeast(room.minWidth) else room.maxWidth

@@ -395,11 +395,11 @@ public fun SettingsRow(
         onClick != null -> { { Chevron(count = value) } }
         control != null -> {
             {
-                value?.let { Text(it, style = Type.body.asValue(), color = palette.fgMuted) }
+                value?.let { SettingValue(it) }
                 control()
             }
         }
-        value != null -> { { Text(value, style = Type.body.asValue(), color = palette.fgMuted) } }
+        value != null -> { { SettingValue(value) } }
         else -> null
     }
     ListRow(
@@ -411,3 +411,7 @@ public fun SettingsRow(
         toggle = toggle
     )
 }
+
+@Composable
+private fun SettingValue(text: String) =
+    Text(text, Modifier.atMost(VALUE_SHARE), style = Type.body.asValue(), color = palette.fgMuted)
