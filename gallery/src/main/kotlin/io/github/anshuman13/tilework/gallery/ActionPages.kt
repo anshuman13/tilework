@@ -1,6 +1,5 @@
 package io.github.anshuman13.tilework.gallery
 
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
@@ -28,7 +27,7 @@ val actionPages = listOf(
             Button("Add an article", {}, variant = ButtonVariant.Filled, size = ButtonSize.Lg, fill = true)
         }
         Sample("Side by side", wide = true) {
-            ButtonRow(if (LocalPictured.current == null) Modifier.width(IntrinsicSize.Max) else Modifier) {
+            ButtonRow {
                 Button("Cancel", {}, Modifier.weight(1f))
                 Button("Save", {}, Modifier.weight(1f), variant = ButtonVariant.Filled)
             }
