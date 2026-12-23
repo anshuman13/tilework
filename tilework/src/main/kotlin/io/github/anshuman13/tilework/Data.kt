@@ -418,14 +418,14 @@ public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier
     Column(modifier.fillMaxWidth()) {
         items.forEach { item ->
             Row(
-                Modifier.fillMaxWidth().heightIn(min = Tokens.touch).padding(horizontal = Tokens.listPad)
+                Modifier.fillMaxWidth().heightIn(min = Tokens.touch)
+                    .padding(horizontal = Tokens.listPad, vertical = Tokens.sp6 + Tokens.sp1)
                     .semantics(mergeDescendants = true) {},
-                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Tokens.sp6)
             ) {
                 Text(
                     item.label,
-                    Modifier.weight(1f),
+                    Modifier.weight(1f).alignByBaseline(),
                     style = Type.body,
                     color = c.fgMuted,
                 )
@@ -438,7 +438,7 @@ public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier
                 Text(
                     item.value,
                     // A long value leaves a third of the row to the label.
-                    Modifier.layout { text, room ->
+                    Modifier.alignByBaseline().layout { text, room ->
                         val shown = text.measure(room.copy(maxWidth = room.maxWidth * 2 / 3))
                         layout(shown.width, shown.height) { shown.place(0, 0) }
                     },
