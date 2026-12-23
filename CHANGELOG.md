@@ -66,6 +66,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The line between `Steps` is as soft as other lines, and each title is in line with its number.
 - A `CodeBlock` without a language has no empty line above the code, and its copy icon is 20dp.
 - A table in `Markdown` has the soft lines of `Table` and none at its end, and a list inside a list stands as close as its other lines.
+- The dot of the page that shows in a `Carousel` is wider than the others.
 
 ### Fixed
 

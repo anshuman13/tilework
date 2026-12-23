@@ -284,8 +284,11 @@ public fun Carousel(
                 horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
             ) {
                 repeat(count) { i ->
-                    val dot = if (i == state.currentPage) palette.primary else palette.fgFaint
-                    Box(Modifier.size(Tokens.dot).clip(CircleShape).background(dot))
+                    val shown = i == state.currentPage
+                    Box(
+                        Modifier.size(if (shown) Tokens.sp10 else Tokens.dot, Tokens.dot).clip(CircleShape)
+                            .background(if (shown) palette.primary else palette.fgFaint)
+                    )
                 }
             }
         }
