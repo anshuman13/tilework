@@ -31,8 +31,10 @@ pub fn empty(text: impl Into<SharedString>, c: &Colors) -> Div {
             .justify_center()
             .min_h(px(64.))
             .px(ROW_PAD)
+            .py(tokens::SPACE_8)
+            .text_center()
             .text_color(c.fg_muted)
-            .child(said(text)),
+            .child(div().min_w_0().child(said(text))),
     )
 }
 
@@ -299,11 +301,15 @@ pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, 
         .justify_center()
         .child(
             note_card(c)
+                .min_w_0()
                 .text_color(tone)
                 .child(div().min_w_0().child(LiveRegion::new("note", text)))
                 .children(end),
         )
 }
+
+// The widest a note or a toast gets.
+pub(crate) const NOTE_W: Pixels = px(600.);
 
 pub(crate) fn note_card(c: &Colors) -> Div {
     div()
@@ -311,7 +317,7 @@ pub(crate) fn note_card(c: &Colors) -> Div {
         .flex()
         .items_center()
         .gap(tokens::SPACE_8)
-        .max_w(px(600.))
+        .max_w(NOTE_W)
         .min_h(px(36.))
         .pl(ROW_PAD)
         .pr(tokens::SPACE_6)

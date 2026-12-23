@@ -124,6 +124,8 @@ middle number and has a line that starts with "Breaking:".
 - The pane of a `split` keeps its size when the window changes, also after a drag or a key.
 - The first column of a `Table` keeps at least 96px. A table too narrow for its columns scrolls sideways, also to the heading that
   Tab reaches.
+- In a narrow place the text of a toast, a `kit::note`, a `kit::empty`, a `Checkbox` and a `Switch` wraps and no longer stands out
+  at the side, and `kit::title_bar` and `kit::setting` shrink with it.
 
 ## [0.1.0] - 2026-12-23
 

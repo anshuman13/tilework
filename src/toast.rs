@@ -472,6 +472,7 @@ impl Render for Toasts {
             });
             kit::note_card(&c)
                 .id(("toast", key))
+                .max_w_full()
                 .child(icon(toast.tone.icon(), tokens::ICON, toast.tone.color(&c)))
                 .child(
                     div()
@@ -500,6 +501,8 @@ impl Render for Toasts {
                         .id("toasts")
                         .flex()
                         .flex_col()
+                        .min_w_0()
+                        .max_w(kit::NOTE_W)
                         .items_center()
                         .gap(tokens::SPACE_8)
                         .on_hover(cx.listener(|this, on: &bool, _, cx| this.hover(*on, cx)))

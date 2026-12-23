@@ -242,8 +242,10 @@ pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors
         div()
             .flex()
             .flex_col()
-            .flex_1()
-            .min_w(px(160.))
+            // An action that leaves the title less room goes below it.
+            .flex_grow_1()
+            .flex_basis(px(160.))
+            .min_w_0()
             .gap(tokens::SPACE_2)
             .child(
                 div()

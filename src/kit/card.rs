@@ -156,8 +156,10 @@ pub fn setting(name: impl Into<SharedString>, help: Option<String>, control: imp
             div()
                 .flex()
                 .flex_col()
-                .flex_1()
-                .min_w(px(160.))
+                // A control that leaves the name less room goes below it.
+                .flex_grow_1()
+                .flex_basis(px(160.))
+                .min_w_0()
                 .child(div().text_color(c.fg_strong).child(said(name)))
                 .children(help.map(|h| {
                     div()
