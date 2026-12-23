@@ -23,8 +23,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.anshuman13.tilework.BarChart
+import io.github.anshuman13.tilework.BarRow
+import io.github.anshuman13.tilework.ChartPoint
+import io.github.anshuman13.tilework.ChartSeries
 import io.github.anshuman13.tilework.Chevron
 import io.github.anshuman13.tilework.ChipRow
+import io.github.anshuman13.tilework.LineChart
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.TileworkTheme
@@ -136,5 +141,18 @@ class ReachTest {
     @Test fun theEdgeThatHidesMoreIsFaded() {
         bothWays { ChipRow { Box(Modifier.size(600.dp, 40.dp).background(palette.fg)) } }
         assertMirrored()
+    }
+
+    @Test fun barsStartAtTheirName() {
+        bothWays { BarChart(listOf(BarRow("a", "", 4.0), BarRow("b", "", -2.0)), { "" }, "Savings", plain = true) }
+        assertMirrored()
+    }
+
+    @Test
+    @Config(qualifiers = RTL)
+    fun theDaysOfAChartStandUnderTheirPoints() {
+        val days = listOf(ChartPoint("2026-03-12", 1.0), ChartPoint("2026-03-21", 2.0))
+        show { LineChart(listOf(ChartSeries("a", color = palette.fg, points = days)), { "" }, "Steps") }
+        assertTrue(rule.onNodeWithText("12 Mar 2026").place.left < rule.onNodeWithText("21 Mar 2026").place.left)
     }
 }

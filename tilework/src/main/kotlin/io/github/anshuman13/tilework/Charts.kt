@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,9 +46,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -401,7 +405,7 @@ public fun LineChart(
     val cross = palette.fgMuted
     val markerFill = palette.fg
     val ring = palette.bg
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+    LeftToRight(modifier) {
         if (legend) Legend(named)
         Text(format(plot.hi), style = Type.caption.merge(tnum), color = palette.fgMuted)
         Row(Modifier.fillMaxWidth().height(Tokens.spark), horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs)) {
@@ -495,6 +499,15 @@ public fun LineChart(
         Axis(chartDay(plot.days.first()), chartDay(plot.days.last()))
     }
 }
+
+// Time runs from left to right in every language, so the days stay under their points.
+@Composable
+private fun LeftToRight(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Box(modifier, propagateMinConstraints = true) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2), content = content)
+        }
+    }
 
 // The names of lines at the height where each line ends, moved apart when they would touch.
 @Composable
@@ -602,7 +615,7 @@ private fun BarLine(
             color = palette.fg,
             inRow = onSelect != null
         )
-        Canvas(Modifier.weight(1f).height(BAR_H)) { drawBar(r.value, zero, span, bar, base) }
+        Canvas(Modifier.weight(1f).height(BAR_H).turned()) { drawBar(r.value, zero, span, bar, base) }
         Text(
             if (tone > 0) "+$value" else value,
             style = Type.caption.merge(tnum),
@@ -649,7 +662,7 @@ public fun PairBars(
                         color = palette.fg,
                         inRow = true
                     )
-                    Canvas(Modifier.weight(1f).height(BAR_H + Tokens.gapXs * 3)) {
+                    Canvas(Modifier.weight(1f).height(BAR_H + Tokens.gapXs * 3).turned()) {
                         val h = (size.height - Tokens.gapXs.toPx()) / series.size.coerceAtLeast(1)
                         series.forEachIndexed { i, s ->
                             val w = (maxOf(0.0, r.values.getOrNull(i) ?: 0.0) / hi).toFloat() * size.width
@@ -793,7 +806,7 @@ public fun CurveChart(
     val ends = lines.mapIndexedNotNull { col, l ->
         points.mapNotNull { it.values.getOrNull(col) }.lastOrNull()?.let { l to y(it) }
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+    LeftToRight(modifier) {
         Text(format(hi), style = Type.caption.merge(tnum), color = palette.fgMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {

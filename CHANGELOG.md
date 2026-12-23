@@ -82,6 +82,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - People who use TalkBack can jump to the title of a `PageHeader` and to every `SectionHeader`.
 - The arrows of `PageHeader`, `Sheet`, `SectionHeader` and `Chevron` turn around in a language that reads from right to left.
 - `Tabs`, `ChipRow`, `Breadcrumbs` and `CodeBlock` fade at the side that hides more, also from right to left.
+- From right to left the bars of `BarChart` and `PairBars` start at their names, and the days and steps of `LineChart` and `CurveChart` stay under their points.
 
 ## [0.1.0] - 2026-12-23
 
