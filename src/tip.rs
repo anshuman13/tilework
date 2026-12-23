@@ -1,6 +1,8 @@
-// The tooltip of a button, which shows on the focus from the keyboard too.
+// The tooltip of a control, which shows on the focus from the keyboard too.
+use std::cell::OnceCell;
+use std::rc::Rc;
+
 use gpui_kit::base::{TOP_PRIORITY, TooltipPositioner};
-use gpui_kit::component::ElementExt;
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -10,98 +12,172 @@ use crate::hooks::hooks;
 actions!(
     tilework,
     [
-        /// Escape while a button shows its tooltip: hides it and does nothing else.
-        HideTip
+        /// Sent from the focused control up. The first part with a tooltip on the way answers it.
+        FindTip
     ]
 );
 
-// The key context of a button while the focus shows its tooltip.
-const TIP: &str = "Tip";
-
-pub(crate) fn init(cx: &mut App) {
-    cx.bind_keys([KeyBinding::new("escape", HideTip, Some(TIP))]);
-}
-
-// The focus of a button, and the tooltip that shows while it came from the keyboard.
-struct TipFocus {
-    handle: FocusHandle,
+// Whether the focus shows the tooltip of a control.
+pub(crate) struct Tipped {
+    // Never has the focus. It stands in the control, and so tells whether the focus is on something around it.
+    inside: FocusHandle,
+    // What had the focus at the last frame, if that was the control or something around it.
+    at: Option<FocusHandle>,
     shown: bool,
-    // The window lost the focus and the button did not.
-    away: bool,
-    _watch: [Subscription; 2],
+    keys: Option<Subscription>,
 }
 
-impl TipFocus {
-    fn new(handle: FocusHandle, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let came = cx.on_focus_in(&handle, window, |this, window, cx| {
-            let back = std::mem::take(&mut this.away);
-            this.show(!back && window.last_input_was_keyboard(), cx);
-        });
-        let left = cx.on_focus_out(&handle, window, |this, _, window, cx| {
-            this.away = this.handle.is_focused(window);
-            this.show(false, cx);
-        });
+impl Tipped {
+    pub(crate) fn new(cx: &mut Context<Self>) -> Self {
         Self {
-            handle,
+            inside: cx.focus_handle(),
+            at: None,
             shown: false,
-            away: false,
-            _watch: [came, left],
+            keys: None,
         }
     }
 
-    fn show(&mut self, shown: bool, cx: &mut Context<Self>) {
-        if self.shown != shown {
-            self.shown = shown;
+    pub(crate) fn shown(&self) -> bool {
+        self.shown
+    }
+
+    fn show(&mut self, cx: &mut Context<Self>) {
+        let this = cx.weak_entity();
+        // Before the key bindings, so that Escape hides the tooltip and does nothing else.
+        self.keys = Some(cx.intercept_keystrokes(move |e, window, cx| {
+            let key = &e.keystroke;
+            let escape = key.key == "escape" && !key.modifiers.modified();
+            if !escape && !matches!(key.key.as_str(), "enter" | "space") {
+                return;
+            }
+            let hid = this.update(cx, |this, cx| {
+                let here = this.at.as_ref().is_some_and(|at| at.is_focused(window));
+                if here {
+                    this.hide(cx);
+                }
+                here
+            });
+            if escape && hid.unwrap_or(false) {
+                cx.stop_propagation();
+            }
+        }));
+        self.shown = true;
+        cx.notify();
+    }
+
+    fn hide(&mut self, cx: &mut Context<Self>) {
+        self.keys = None;
+        if std::mem::take(&mut self.shown) {
             cx.notify();
         }
     }
 }
 
-// Makes a button a Tab stop unless it is `off`, and shows its tooltip under the pointer and while the focus is on it from
-// the keyboard. `focus` is a handle of the caller that follows the focus.
-pub(crate) fn tip_stop(
-    button: Stateful<Div>,
-    id: &ElementId,
-    tip: Option<SharedString>,
-    focus: Option<FocusHandle>,
-    off: bool,
-    window: &mut Window,
-    cx: &mut App,
-) -> Stateful<Div> {
-    let state = window.use_keyed_state(ElementId::from((id.clone(), "tip")), cx, |window, cx| {
-        let handle = focus.unwrap_or_else(|| cx.focus_handle());
-        TipFocus::new(handle.tab_index(0).tab_stop(true), window, cx)
-    });
-    let (handle, shown) = {
-        let state = state.read(cx);
-        (state.handle.clone(), state.shown && !off)
-    };
-    let button = button.when(!off, |d| d.track_focus(&handle));
-    let Some(text) = tip else { return button };
-    let hide = move |state: &Entity<TipFocus>, cx: &mut App| state.update(cx, |s, cx| s.show(false, cx));
-    let (pointed, full) = (state.clone(), text.clone());
-    button
-        .children((hooks().tooltip_mark)(&text))
+type Slot = Rc<OnceCell<Entity<Tipped>>>;
+
+// Shows `text` under the pointer, and while the focus came to `el` from the keyboard. `el` can get its focus after this.
+pub(crate) fn tip(el: Stateful<Div>, text: SharedString) -> Stateful<Div> {
+    let slot = Slot::default();
+    let (pointed, asked, full) = (slot.clone(), slot.clone(), text.clone());
+    el.children((hooks().tooltip_mark)(&text))
         .tooltip(move |window, cx| {
             // One is enough.
-            if pointed.read(cx).shown {
+            if pointed.get().is_some_and(|state| state.read(cx).shown) {
                 cx.new(|_| EmptyView).into()
             } else {
                 Tooltip::new(full.clone()).build(window, cx)
             }
         })
-        .when(shown, |d| {
-            let (escaped, pressed, clicked) = (state.clone(), state.clone(), state);
-            d.key_context(TIP)
-                .on_action(move |_: &HideTip, _, cx| hide(&escaped, cx))
-                .on_key_down(move |e, _, cx| {
-                    if matches!(e.keystroke.key.as_str(), "enter" | "space") {
-                        hide(&pressed, cx);
-                    }
-                })
-                .on_any_mouse_down(move |_, _, cx| hide(&clicked, cx))
-                .on_prepaint(move |bounds, window, cx| draw_tip(text, bounds, window, cx))
+        .on_action(move |_: &FindTip, window, cx| {
+            let Some(state) = asked.get() else { return };
+            state.update(cx, |state, cx| {
+                // Else the focus is on something else in the control.
+                if state.at.as_ref().is_some_and(|at| at.is_focused(window)) {
+                    state.show(cx);
+                }
+            });
         })
+        .child(Follow { slot, text })
+}
+
+#[derive(IntoElement)]
+struct Follow {
+    slot: Slot,
+    text: SharedString,
+}
+
+impl RenderOnce for Follow {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let state = window.use_keyed_state("tip", cx, |_, cx| Tipped::new(cx));
+        self.slot.get_or_init(|| state.clone());
+        follow(state, None, self.text)
+    }
+}
+
+// A part over a control that shows its tooltip. `control` is the focus of the control where the caller knows it.
+pub(crate) fn follow(state: Entity<Tipped>, control: Option<FocusHandle>, text: SharedString) -> impl IntoElement {
+    let pressed = state.clone();
+    canvas(
+        move |bounds, window, cx| {
+            let inside = state.read(cx).inside.clone();
+            window.set_focus_handle(&inside, cx);
+            let here = match &control {
+                Some(control) => control.is_focused(window),
+                None => inside.within_focused(window, cx),
+            };
+            let at = window.focused(cx).filter(|_| here);
+            let moved = state.read(cx).at != at;
+            if moved {
+                state.update(cx, |state, _| state.at = at.clone());
+            }
+            let active = window.is_window_active();
+            if state.read(cx).shown && (moved || !active) {
+                state.update(cx, |state, cx| state.hide(cx));
+            }
+            if let Some(at) = at.filter(|_| moved && active && window.last_input_was_keyboard()) {
+                window.defer(cx, move |window, cx| match control {
+                    Some(_) if at.is_focused(window) => state.update(cx, |state, cx| state.show(cx)),
+                    Some(_) => {}
+                    None => at.dispatch_action(&FindTip, window, cx),
+                });
+            } else if state.read(cx).shown {
+                draw_tip(text, bounds, window, cx);
+            }
+        },
+        move |bounds, (), window, cx| {
+            if pressed.read(cx).shown {
+                window.on_mouse_event(move |e: &MouseDownEvent, phase, _, cx| {
+                    if phase == DispatchPhase::Capture && bounds.contains(&e.position) {
+                        pressed.update(cx, |state, cx| state.hide(cx));
+                    }
+                });
+            }
+        },
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_full()
+}
+
+// Makes a button a Tab stop unless it is `off`, and gives it its tooltip. `focus` is a handle of the caller that follows
+// the focus.
+pub(crate) fn tip_stop(
+    button: Stateful<Div>,
+    id: &ElementId,
+    text: Option<SharedString>,
+    focus: Option<FocusHandle>,
+    off: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Stateful<Div> {
+    let own = window.use_keyed_state(ElementId::from((id.clone(), "focus")), cx, |_, cx| cx.focus_handle());
+    let handle = focus.unwrap_or_else(|| own.read(cx).clone());
+    let button = button.when(!off, |d| d.track_focus(&handle.tab_index(0).tab_stop(true)));
+    match text {
+        Some(text) => tip(button, text),
+        None => button,
+    }
 }
 
 // Beside the button, over everything else. Nothing where the button is scrolled out of view.

@@ -114,7 +114,7 @@ let side = Sidebar::new("slim", "Pages").narrow(true).group(
 
 ## Keyboard
 
-Tab enters it, the arrow keys move and Enter opens.
+Tab enters it, the arrow keys move and Enter opens. In a narrow one they also show the name.
 
 ## API
 
@@ -130,7 +130,7 @@ Tab enters it, the arrow keys move and Enter opens.
 | `.head(el)` | What stays over the rows, such as the app's name and a search field. |
 | `.foot(el)` | What stays under the rows, such as the account and Settings. |
 | `.folds()` | The groups open and close at their heading, and start closed but for the one with the page that shows. For more than about 20 rows. |
-| `.narrow(narrow)` | Only the icons, with the text in a tooltip. Head and foot are left out. |
+| `.narrow(narrow)` | Only the icons, with the text in a tooltip under the pointer and on the focus from the keyboard. Head and foot are left out. |
 | `.width(width)` | Wider or narrower than 240px. In a `split` it is `relative(1.)`. |
 | `.track_scroll(scroll)` | The scroll of its rows, for an app that moves it. |
 | `SideItem` | A row of a `Sidebar`, which can also be used alone in its foot. |

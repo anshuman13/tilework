@@ -11,6 +11,7 @@ use gpui_kit::{
     AnyElement, App, ClickEvent, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke,
     MouseButton, Render, SharedString, TestAppContext, VisualTestContext, Window, div, point, px, size,
 };
+use tilework_gpui::kit::Tip;
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
@@ -1282,6 +1283,156 @@ fn escape_hides_a_tooltip_before_it_closes_the_dialog(cx: &mut TestAppContext) {
     assert!(said(&page, cx).is_empty());
     press("escape", cx);
     assert_eq!(said(&page, cx), ["closed"]);
+}
+
+// Presses the keys from the start, and counts the tooltips after each.
+fn walk(draw: Draw, steps: &[(&'static str, usize)], cx: &mut TestAppContext) {
+    let (_, cx) = shown(draw, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    assert_eq!(tooltips(cx), 0);
+    for (i, (key, tips)) in steps.iter().enumerate() {
+        press(key, cx);
+        assert_eq!(tooltips(cx), *tips, "after {key}, step {i}");
+    }
+}
+
+fn slim(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let item = |name: &'static str| {
+        let page = page.clone();
+        SideItem::new(name, name).on_click(move |_, _, cx| say(&page, name, cx))
+    };
+    Sidebar::new("pages", "Pages")
+        .narrow(true)
+        .group("", [item("Trips"), item("Map")])
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn the_keys_show_the_names_in_a_narrow_sidebar(cx: &mut TestAppContext) {
+    walk(
+        slim,
+        &[("tab", 1), ("escape", 0), ("down", 1), ("enter", 0), ("up", 1)],
+        cx,
+    );
+}
+
+#[gpui_kit::test]
+fn a_wide_sidebar_shows_no_tooltips(cx: &mut TestAppContext) {
+    let wide: Draw = |_, _| {
+        Sidebar::new("pages", "Pages")
+            .group("", [SideItem::new("trips", "Trips"), SideItem::new("map", "Map")])
+            .into_any_element()
+    };
+    walk(wide, &[("tab", 0), ("down", 0)], cx);
+}
+
+#[gpui_kit::test]
+fn a_click_in_a_narrow_sidebar_shows_no_tooltip(cx: &mut TestAppContext) {
+    let (page, cx) = shown(slim, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    let at = point(px(26.), tokens::SPACE_12 + tokens::H_NAV / 2.);
+    cx.simulate_click(at, Default::default());
+    assert_eq!(tooltips(cx), 0);
+    press("down", cx);
+    press("up", cx);
+    assert_eq!(tooltips(cx), 1);
+    cx.simulate_click(at, Default::default());
+    assert_eq!(tooltips(cx), 0);
+    assert_eq!(said(&page, cx), ["Trips", "Trips"]);
+}
+
+#[gpui_kit::test]
+fn tab_shows_the_tooltip_of_an_icon_button_of_kit(cx: &mut TestAppContext) {
+    let icons: Draw = |_, _| {
+        let c = dark();
+        div()
+            .child(kit::icon_button("edit", "Edit", "edit", &c).tip("Edit"))
+            .child(kit::icon_button_off("undo", "Undo", "discard", &c).tip("Nothing to undo"))
+            .child(kit::hover_button("archive", "Archive", "archive", &c).tip("Archive"))
+            .child(kit::button("plain", "Plain", &c))
+            .into_any_element()
+    };
+    let steps = [("tab", 1), ("tab", 1), ("tab", 0), ("shift-tab", 1), ("escape", 0)];
+    walk(icons, &steps, cx);
+}
+
+#[gpui_kit::test]
+fn only_the_part_with_the_focus_shows_its_tooltip(cx: &mut TestAppContext) {
+    // A row and its first button have a tooltip, and the last button has none.
+    let nested: Draw = |_, _| {
+        let c = dark();
+        div()
+            .id("row")
+            .tab_index(0)
+            .tip("Four days in May")
+            .child(kit::icon_button("edit", "Edit", "edit", &c).tip("Edit"))
+            .child(kit::button("plain", "Plain", &c))
+            .into_any_element()
+    };
+    walk(nested, &[("tab", 1), ("tab", 1), ("tab", 0)], cx);
+    // The row has none, so nothing shows until the focus is on the button.
+    let bare: Draw = |_, _| {
+        let c = dark();
+        let row = div()
+            .id("row")
+            .tab_index(0)
+            .child(kit::icon_button("edit", "Edit", "edit", &c).tip("Edit"));
+        div().id("around").tip("Trips").child(row).into_any_element()
+    };
+    walk(bare, &[("tab", 0), ("tab", 1), ("shift-tab", 0)], cx);
+}
+
+fn menus(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let entry = |name: &'static str| {
+        let page = page.clone();
+        vec![Entry::new(name, "", move |_, cx| say(&page, name, cx))]
+    };
+    let c = dark();
+    let row = |name: &'static str| {
+        kit::still_row(name)
+            .child(name)
+            .child(menu::button(name, Rc::new(entry("Rename"))))
+    };
+    div()
+        .child(menu::more("more", entry("Export")))
+        .child(menu::filter("filter", entry("Only mine")))
+        .children(["Oslo", "Bergen"].map(row))
+        .child(kit::button("plain", "Plain", &c))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn tab_shows_the_names_of_the_menu_buttons(cx: &mut TestAppContext) {
+    let steps = [
+        ("tab", 1),
+        ("tab", 1),
+        ("tab", 1),
+        ("tab", 1),
+        ("tab", 0),
+        ("shift-tab", 1),
+        ("escape", 0),
+        ("shift-tab", 1),
+        // Opens the menu.
+        ("enter", 0),
+    ];
+    walk(menus, &steps, cx);
+}
+
+#[gpui_kit::test]
+fn a_click_on_a_menu_button_shows_no_tooltip(cx: &mut TestAppContext) {
+    let (page, cx) = shown(menus, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    let at = point(px(10.), px(10.));
+    press("tab", cx);
+    assert_eq!(tooltips(cx), 1);
+    cx.simulate_click(at, Default::default());
+    assert_eq!(tooltips(cx), 0);
+    press("down", cx);
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["Export"]);
 }
 
 // The titles a screen reader can go to, with their levels, from the top down.

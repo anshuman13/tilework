@@ -57,7 +57,7 @@ let book = Button::new("book", "Book").disabled(true).tip("Choose the dates firs
 
 ## Accessibility
 
-Tab shows it on a `Button` and an `IconButton`, and Escape hides it. Other parts need the pointer, so give a label too.
+Tab shows it on anything the focus reaches, and Escape hides it. Give an icon a label too.
 
 ## API
 
@@ -68,7 +68,7 @@ Tab shows it on a `Button` and an `IconButton`, and Escape hides it. Other parts
 | Name | What it does |
 | --- | --- |
 | `kit::Tip` | A tooltip, which `Hooks::tooltip_mark` can mark for tests. Give every icon button one. |
-| `.tip(text)` | Shows this text while the pointer rests on the element. |
+| `.tip(text)` | Shows this text while the pointer rests on the element, and while it has the focus from the keyboard. Escape, a press or leaving hides it. |
 <!-- end -->
 
 </details>

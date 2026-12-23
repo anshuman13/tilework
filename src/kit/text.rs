@@ -9,7 +9,6 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::colours::Colors;
-use crate::hooks::hooks;
 use crate::said::said;
 use crate::{icons, tokens};
 
@@ -32,16 +31,14 @@ pub(crate) fn counted(name: &SharedString, count: Option<usize>) -> SharedString
 /// # }
 /// ```
 pub trait Tip {
-    /// Shows this text while the pointer rests on the element.
+    /// Shows this text while the pointer rests on the element, and while it has the focus from the keyboard. Escape, a press
+    /// or leaving hides it.
     fn tip(self, text: impl Into<SharedString>) -> Self;
 }
 
 impl Tip for Stateful<Div> {
     fn tip(self, text: impl Into<SharedString>) -> Self {
-        let text = text.into();
-        let note = (hooks().tooltip_mark)(&text);
-        self.children(note)
-            .tooltip(move |w, cx| Tooltip::new(text.clone()).build(w, cx))
+        crate::tip::tip(self, text.into())
     }
 }
 

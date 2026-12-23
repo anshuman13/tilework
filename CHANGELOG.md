@@ -55,7 +55,8 @@ middle number and has a line that starts with "Breaking:".
 - Tab reaches the headings that sort a table, `kit::chip` and the two buttons of `kit::changed`, and Enter or Space presses them.
   A screen reader says which heading sorts, and in which direction.
 - A `Button` keeps its place in the Tab order while it loads, and a screen reader is told its `tip`.
-- The tooltip of a `Button` or `IconButton` shows on the focus from the keyboard too. Escape, a press or leaving hides it.
+- The tooltip of a `Button`, an `IconButton`, the rows of a narrow `Sidebar`, `menu::more`, `menu::filter`, the menu button of a
+  row and any part with `kit::Tip` shows on the focus from the keyboard too. Escape, a press or leaving hides it.
 - `Toasts` drops an error or a toast that `stays` only for another that stays, and a toast waits while the focus is on its buttons.
 - A toast with an action stands for ten seconds, so that the keys can reach it.
 - Tab reaches `Field::code`. A screen reader is told the names of `Field::code` and `Field::combobox`.

@@ -83,7 +83,7 @@ div()
 
 ## Keyboard
 
-Tab reaches it, and Enter or Space presses it. Tab also shows the tooltip of an `IconButton`.
+Tab reaches it, and Enter or Space presses it. Tab also shows its tooltip.
 
 ## API
 

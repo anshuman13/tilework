@@ -224,7 +224,7 @@ impl Sidebar {
         self
     }
 
-    /// Only the icons, with the text in a tooltip. Head and foot are left out.
+    /// Only the icons, with the text in a tooltip under the pointer and on the focus from the keyboard. Head and foot are left out.
     pub fn narrow(mut self, narrow: bool) -> Self {
         self.narrow = narrow;
         self
