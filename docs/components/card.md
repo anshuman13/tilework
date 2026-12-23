@@ -70,7 +70,7 @@ kit::list(days.into(), kit::ROW_PAD, &c)
 | Name | What it does |
 | --- | --- |
 | `kit::card(c)` | A bordered box for rows or other content. |
-| `kit::list(rows, inset, c)` | A card of rows with hairline separators starting at `inset`. A row that fills only a part of itself rounds that part with `round_ends`. |
+| `kit::list(rows, inset, c)` | A card of rows with hairline separators starting at `inset`. A row that fills only a part of itself rounds that part with `round_ends`. A screen reader finds a list and is given its number of rows, unless a row has a role other than `ListItem`; what you add with `.child` stands after the list. |
 | `kit::round_ends(el, first, last)` | Rounds a card's first and last row to the inside of its border: a card clips to a rectangle, so a filled row would show square corners. |
 <!-- end -->
 

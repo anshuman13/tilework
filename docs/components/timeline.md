@@ -97,7 +97,7 @@ Icons and colours are not read out, so say in the title what went wrong.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Timeline` | What happened to something, or the steps of a job, with a line from each to the next. |
+| `Timeline` | What happened to something, or the steps of a job, with a line from each to the next. A screen reader finds a list and is given its number of moments. |
 | `Timeline::new(moments)` | The moments from the top down. |
 | `Moment` | One thing in a `Timeline`. |
 | `Moment::new(title)` | Something that happened, with a dot before it. |

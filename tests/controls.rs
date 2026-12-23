@@ -6,10 +6,10 @@ use gpui_kit::component::combobox::ComboboxState;
 use gpui_kit::component::input::OtpState;
 use gpui_kit::component::select::SearchableVec;
 use gpui_kit::prelude::*;
-use gpui_kit::test::{TestQueryExt, TestWindowExt};
+use gpui_kit::test::{TestEventExt, TestQueryExt, TestWindowExt};
 use gpui_kit::{
     AnyElement, App, ClickEvent, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke,
-    MouseButton, Render, SharedString, TestAppContext, VisualTestContext, Window, div, point, px, size,
+    MouseButton, Render, Role, SharedString, TestAppContext, VisualTestContext, Window, div, point, px, size,
 };
 use tilework_gpui::kit::Tip;
 use tilework_gpui::menu::{self, Entry};
@@ -1587,6 +1587,107 @@ fn a_screen_reader_is_told_which_step_has_not_started(cx: &mut TestAppContext) {
     ];
     assert_eq!(texts(cx), all);
     assert!(named(cx).contains(&("ProgressIndicator".into(), "Loading".into())));
+}
+
+// The number of rows of each list a screen reader finds.
+fn lists(cx: &mut VisualTestContext) -> Vec<u64> {
+    let mut found: Vec<_> = nodes(cx)
+        .iter()
+        .filter(|n| n["aria"]["role"] == "List")
+        .map(|n| n["aria"]["size_of_set"].as_u64().unwrap())
+        .collect();
+    found.sort_unstable();
+    found
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_finds_lists_and_how_many_rows_they_have(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let c = dark();
+            let list = |names: &[&'static str]| {
+                let rows = names.iter().map(|name| kit::row(*name, &c).into_any_element());
+                kit::list(rows.collect(), kit::ROW_PAD, &c)
+            };
+            // Settings have no ids, and stand twice in one parent.
+            let settings = || {
+                let rows = ["Sound", "Mail"].map(|name| kit::setting(name, None, div(), &c).into_any_element());
+                kit::list(rows.into(), kit::ROW_PAD, &c)
+            };
+            let steps = || Timeline::new(["Paid", "Booked", "Sent", "Read"].map(Moment::new));
+            div()
+                .child(list(&["Oslo", "Bergen", "Hamar"]))
+                .child(list(&["Lom"]).child(kit::more_row("more", "More", &c)))
+                .children([settings(), settings()])
+                // The options of a list box are no list.
+                .child(kit::list(
+                    vec![kit::row("photo", &c).role(Role::ListBoxOption).into_any_element()],
+                    kit::ROW_PAD,
+                    &c,
+                ))
+                .children([steps(), steps()])
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    for _ in 0..2 {
+        assert_eq!(lists(cx), [1, 2, 2, 3, 4, 4]);
+    }
+    let rows = nodes(cx).iter().filter(|n| n["aria"]["role"] == "ListItem").count();
+    assert_eq!(rows, 3 + 1 + 4 + 4);
+}
+
+#[gpui_kit::test]
+fn a_button_in_a_list_keeps_the_focus_as_other_lists_come_and_go(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let c = dark();
+            // One place in the code makes a list for each day, and the first day goes.
+            let days: &[&[&'static str]] = match state.said.len() {
+                0 | 3 => &[&["Oslo"], &["Bergen", "Hamar"]],
+                1 | 4 => &[&["Bergen", "Hamar"]],
+                _ => &[&["Hamar", "Lom"]],
+            };
+            let lists = days.iter().map(|names| {
+                let rows = names.iter().map(|name| {
+                    let page = page.clone();
+                    let open = kit::button("open", *name, &c).on_click(move |_, _, cx| say(&page, *name, cx));
+                    kit::still_row(*name).child(open).into_any_element()
+                });
+                kit::list(rows.collect(), kit::ROW_PAD, &c)
+            });
+            div().children(lists).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    // To Hamar, which stays while the lists around it change.
+    for key in ["tab", "tab", "tab", "enter", "enter", "enter", "enter", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["Hamar"; 5]);
+}
+
+#[gpui_kit::test]
+fn a_list_is_the_same_when_a_window_draws_twice_at_once(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let page = page.clone();
+            let row = kit::row("oslo", &dark()).on_click(move |_, _, cx| say(&page, "oslo", cx));
+            kit::list(vec![row.into_any_element()], kit::ROW_PAD, &dark()).into_any_element()
+        },
+        cx,
+    );
+    // A press is lost when the id of what is pressed changes before it ends.
+    let at = point(px(20.), px(20.));
+    cx.update(|window, cx| {
+        window.pointer_move(at, None, cx);
+        window.pointer_down(at, MouseButton::Left, cx);
+        window.render_frame(cx);
+        window.pointer_up(at, MouseButton::Left, cx);
+    });
+    assert_eq!(said(&page, cx), ["oslo"]);
 }
 
 #[gpui_kit::test]

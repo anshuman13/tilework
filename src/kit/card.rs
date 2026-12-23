@@ -1,4 +1,6 @@
 // Cards and their rows.
+use std::panic::Location;
+
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -6,7 +8,7 @@ use super::button::tab_stop;
 use super::text::icon;
 use crate::colours::Colors;
 use crate::hooks::hooks;
-use crate::said::said;
+use crate::said::{listed, said};
 use crate::tokens;
 
 /// The least height of a row.
@@ -74,7 +76,8 @@ pub(crate) fn round_row(row: &mut AnyElement, first: bool, last: bool) {
 }
 
 /// A card of rows with hairline separators starting at `inset`. A row that fills only a part of itself rounds that part
-/// with [`round_ends`](crate::kit::round_ends).
+/// with [`round_ends`](crate::kit::round_ends). A screen reader finds a list and is given its number of rows, unless
+/// a row has a role other than `ListItem`; what you add with `.child` stands after the list.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -84,25 +87,36 @@ pub(crate) fn round_row(row: &mut AnyElement, first: bool, last: bool) {
 /// kit::list(rows.into(), kit::ROW_PAD, c)
 /// # }
 /// ```
+#[track_caller]
 pub fn list(rows: Vec<AnyElement>, inset: Pixels, c: &Colors) -> Div {
-    let mut card = card(c);
-    let last = rows.len().saturating_sub(1);
+    let mut body = div().flex().flex_col();
+    let size = rows.len();
+    let last = size.saturating_sub(1);
+    let mut ids = vec![];
+    // Rows with another role, such as the options of a list box, belong to what the app makes of the card.
+    let mut plain = false;
     let chosen = Fill::from(c.list_selected);
     let mut above = false;
     for (i, mut r) in rows.into_iter().enumerate() {
-        let on = r
-            .downcast_mut::<Stateful<Div>>()
-            .is_some_and(|r| r.style().background.as_ref() == Some(&chosen));
+        let mut on = false;
+        if let Some(r) = r.downcast_mut::<Stateful<Div>>() {
+            on = r.style().background.as_ref() == Some(&chosen);
+            plain |= r.a11y_role().is_some_and(|role| role != Role::ListItem);
+            ids.extend(r.interactivity().element_id.clone());
+        }
         round_row(&mut r, i == 0, i == last);
         if i > 0 {
             // The usual line is lost between two chosen rows.
             let line = if on && above { c.border_strong } else { c.border };
-            card = card.child(div().ml(inset).h(px(1.)).bg(line));
+            body = body.child(div().ml(inset).h(px(1.)).bg(line));
         }
         above = on;
-        card = card.child(r);
+        body = body.child(r);
     }
-    card
+    if plain {
+        return card(c).child(body);
+    }
+    card(c).child(listed(body, size, ids, Location::caller()))
 }
 
 /// A row of a `list` that opens something: add its `on_click`, and an `aria_label` for screen readers.

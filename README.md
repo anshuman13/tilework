@@ -96,7 +96,7 @@ without a label. These parts fall short:
 - A line chart tells its first and last values, and the day the arrow keys point at. `chart::spark` is not read out.
 - `kit::check` and `kit::segmented` have no role.
 - On a Mac titles are headings without a level.
-- A list does not say how many rows it has.
+- A `LongList` does not say how many rows it has.
 - A `kit::row` has a role but no name: add `aria_label`.
 
 ## Working on Tilework and an app at once

@@ -1,5 +1,7 @@
 // Text that a screen reader finds. GPUI leaves a plain string out of the accessibility tree.
 use std::collections::HashMap;
+use std::panic::Location;
+use std::rc::{Rc, Weak};
 
 use gpui_kit::accesskit::{Live, Node};
 use gpui_kit::prelude::*;
@@ -78,6 +80,138 @@ pub(crate) fn apart(name: impl Into<SharedString>, cx: &mut App) -> ElementId {
     let n = cx.default_global::<Drawn>().0.entry(name.clone()).or_default();
     *n += 1;
     ElementId::NamedInteger(name, *n)
+}
+
+// A list that was drawn: its number and the ids of its rows.
+struct Known {
+    n: u64,
+    rows: Vec<ElementId>,
+    // Lives as long as the elements of its frame, which GPUI drops before it draws the next one.
+    frame: Weak<()>,
+}
+
+// The lists that one place in the code draws in one parent.
+#[derive(Default)]
+struct Numbers {
+    // Of the frame before, and of this one.
+    last: Vec<Known>,
+    now: Vec<Known>,
+}
+
+impl Numbers {
+    // The number a list had in the frame before, when it shares a row with it. Lists whose rows have no ids go by their
+    // order.
+    fn of(&mut self, rows: Vec<ElementId>, frame: &Rc<()>) -> u64 {
+        if self.now.iter().all(|list| list.frame.strong_count() == 0) && !self.now.is_empty() {
+            self.last = std::mem::take(&mut self.now);
+        }
+        let free = |n: u64| self.now.iter().all(|list| list.n != n);
+        let same = |old: &[ElementId]| {
+            if rows.is_empty() {
+                old.is_empty()
+            } else {
+                old.iter().any(|id| rows.contains(id))
+            }
+        };
+        let kept = self.last.iter().find(|old| free(old.n) && same(&old.rows));
+        let new = |n: &u64| free(*n) && self.last.iter().all(|old| old.n != *n);
+        let n = kept.map_or_else(|| (1..).find(new).unwrap_or_default(), |old| old.n);
+        let frame = Rc::downgrade(frame);
+        self.now.push(Known { n, rows, frame });
+        n
+    }
+}
+
+/// Rows that a screen reader finds as one list with their number.
+#[derive(IntoElement)]
+pub(crate) struct Listed {
+    body: Div,
+    size: usize,
+    // The ids of the rows that have one.
+    rows: Vec<ElementId>,
+    at: &'static Location<'static>,
+}
+
+/// `body` holds the rows, and `at` is the call that made the list. What is inside a list loses the focus when the id of
+/// the list changes, so the id comes from that call and from the rows.
+pub(crate) fn listed(body: Div, size: usize, rows: Vec<ElementId>, at: &'static Location<'static>) -> Listed {
+    Listed { body, size, rows, at }
+}
+
+impl RenderOnce for Listed {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let place = SharedString::from(format!("list-{}", self.at));
+        let numbers = window.use_keyed_state(place.clone(), cx, |_, _| Numbers::default());
+        let frame = Rc::new(());
+        let n = numbers.update(cx, |numbers, _| numbers.of(self.rows, &frame));
+        let body = self.body.id(ElementId::NamedInteger(place, n));
+        Framed {
+            body: body.role(Role::List).aria_size_of_set(self.size),
+            _frame: frame,
+        }
+    }
+}
+
+// `body`, and what tells that its frame is still being drawn.
+struct Framed {
+    body: Stateful<Div>,
+    _frame: Rc<()>,
+}
+
+impl Element for Framed {
+    type RequestLayoutState = <Stateful<Div> as Element>::RequestLayoutState;
+    type PrepaintState = <Stateful<Div> as Element>::PrepaintState;
+
+    fn id(&self) -> Option<ElementId> {
+        Element::id(&self.body)
+    }
+
+    fn source_location(&self) -> Option<&'static Location<'static>> {
+        self.body.source_location()
+    }
+
+    fn a11y_role(&self) -> Option<Role> {
+        self.body.a11y_role()
+    }
+
+    fn write_a11y_info(&self, node: &mut Node) {
+        self.body.write_a11y_info(node);
+    }
+
+    fn request_layout(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, Self::RequestLayoutState) {
+        self.body.request_layout(id, inspector, window, cx)
+    }
+
+    fn prepaint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        layout: &mut Self::RequestLayoutState,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Self::PrepaintState {
+        self.body.prepaint(id, inspector, bounds, layout, window, cx)
+    }
+
+    fn paint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        layout: &mut Self::RequestLayoutState,
+        prepaint: &mut Self::PrepaintState,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.body.paint(id, inspector, bounds, layout, prepaint, window, cx);
+    }
 }
 
 impl RenderOnce for Said {

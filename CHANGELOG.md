@@ -82,6 +82,8 @@ middle number and has a line that starts with "Breaking:".
 - A screen reader finds a chart by the names of its series, with their first and last values, and says the day the arrow keys
   point at.
 - A screen reader finds the text of a `Timeline`, and which step runs or has not started.
+- A screen reader finds a `kit::list` and a `Timeline` as lists, with their number of rows. If you gave the
+  card of a `kit::list` the role of a list yourself, take that off.
 - A screen reader says `kit::failed` and `kit::changed` when they appear.
 - A screen reader says a `Banner` and the error of a `Field` or `FilePicker` when they appear, and finds the help of a `Field`.
 - A screen reader says a `kit::note` when it appears, and Tab reaches its buttons.

@@ -1,5 +1,6 @@
 // What happened, one thing under the other, and what comes next.
 use std::fmt;
+use std::panic::Location;
 
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -7,7 +8,7 @@ use gpui_kit::*;
 use crate::hooks::hooks;
 use crate::kit::icon;
 use crate::mark::Spinner;
-use crate::said::said;
+use crate::said::{listed, said};
 use crate::theme::Theme;
 use crate::tokens;
 use crate::tone::Tone;
@@ -95,7 +96,8 @@ impl Moment {
     }
 }
 
-/// What happened to something, or the steps of a job, with a line from each to the next.
+/// What happened to something, or the steps of a job, with a line from each to the next. A screen reader finds a list and is given
+/// its number of moments.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -112,13 +114,16 @@ impl Moment {
 #[must_use]
 pub struct Timeline {
     moments: Vec<Moment>,
+    at: &'static Location<'static>,
 }
 
 impl Timeline {
     /// The moments from the top down.
+    #[track_caller]
     pub fn new(moments: impl IntoIterator<Item = Moment>) -> Self {
         Self {
             moments: moments.into_iter().collect(),
+            at: Location::caller(),
         }
     }
 }
@@ -126,7 +131,8 @@ impl Timeline {
 impl RenderOnce for Timeline {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let last = self.moments.len().saturating_sub(1);
+        let size = self.moments.len();
+        let last = size.saturating_sub(1);
         let rows = self.moments.into_iter().enumerate().map(move |(i, m)| {
             let color = m.tone.color(&c);
             let ahead = matches!(m.mark, Mark::Ring);
@@ -186,14 +192,21 @@ impl RenderOnce for Timeline {
                         .child(said(text))
                 }))
                 .children(m.more.map(|el| div().flex().pt(tokens::SPACE_6).child(el)));
-            div().flex().gap(tokens::SPACE_12).child(rail).child(body)
+            div()
+                .id(i)
+                .role(Role::ListItem)
+                .flex()
+                .gap(tokens::SPACE_12)
+                .child(rail)
+                .child(body)
         });
-        div()
+        let body = div()
             .flex()
             .flex_col()
             .w_full()
             .min_w_0()
             .text_size(tokens::TEXT_BODY)
-            .children(rows)
+            .children(rows);
+        listed(body, size, vec![], self.at)
     }
 }
