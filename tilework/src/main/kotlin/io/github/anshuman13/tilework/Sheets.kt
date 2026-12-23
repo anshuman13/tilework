@@ -573,7 +573,7 @@ public fun Dialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = modifier,
+        modifier = modifier.padding(horizontal = Tokens.sp8),
         containerColor = palette.raised,
         shape = RoundedCornerShape(Tokens.radiusLg),
         icon = icon?.let { { TileworkIcon(it, null, Tokens.iconLg, tint = tone.color(palette)) } },
@@ -693,7 +693,7 @@ public fun TextDialog(
     LaunchedEffect(Unit) { focus.requestFocus() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        modifier = modifier,
+        modifier = modifier.padding(horizontal = Tokens.sp8),
         containerColor = palette.raised,
         shape = RoundedCornerShape(Tokens.radiusLg),
         title = { DisableSelection { Text(title, style = Type.headline, color = palette.fg) } },
