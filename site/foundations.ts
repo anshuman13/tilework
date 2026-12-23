@@ -91,12 +91,12 @@ const WRONG = `<div class="col" style="gap:5px"><div class="f ring bad">32 March
 const OFF = `<div class="b fill" style="opacity:.38">Save</div>`;
 const CHOSEN = `<div class="seg"><div class="on">Day</div><div>Week</div></div>`;
 const states = () => cards([
-  [`<div class="b fill">Save</div>`, "On", "Ready to tap."],
-  [OFF, "Off", "Faded, in the same place."],
-  [FIELD, "Has the focus", "An outline in the colour of the text."],
-  [WRONG, "Wrong", "A red outline and the reason under it."],
-  [CHOSEN, "Chosen", "A fill and an outline."],
-  [`<div class="col">${bar(150) + bar(125) + bar(100)}</div>`, "Loading", "Grey shapes in the place of what loads."],
+  [`<div class="b fill">Save</div>`, "On"],
+  [OFF, "Off"],
+  [FIELD, "Has the focus"],
+  [WRONG, "Wrong"],
+  [CHOSEN, "Chosen"],
+  [`<div class="col">${bar(150) + bar(125) + bar(100)}</div>`, "Loading"],
 ]);
 const tap = `<div class="tt">${icon("star-empty", 56)}</div>`;
 const aa = (front: string, back: string) => `<div class="aas">${(["light", "dark"] as Mode[]).map(mode => `<b style="color:${colour(front, mode)};background:${colour(back, mode)}">Aa</b>`).join("")}</div>`;

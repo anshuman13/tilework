@@ -54,7 +54,7 @@ One line is enough.
 
 ### EmptyState
 
-What a list or page shows when it has nothing; `small` = false fills a whole page. Give it one action at most.
+What a list or page shows when it has nothing; `small` = false fills a whole page.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|

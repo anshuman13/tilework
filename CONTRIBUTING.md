@@ -4,7 +4,7 @@ Open an issue before a large change, so we can agree on it first. Small fixes ca
 
 ## Set up
 
-You need JDK 17 and the Android SDK with platform 36. Set `JAVA_HOME` and `ANDROID_HOME`, then run:
+You need JDK 17, the Android SDK with platform 36 and [Bun](https://bun.sh) 1.4. On Linux you also need Chrome. Set `JAVA_HOME` and `ANDROID_HOME`, then run:
 
 ```sh
 ./check.sh
@@ -27,7 +27,7 @@ It runs everything a pull request is checked with.
 
 ## The site
 
-The pages in `docs` are also a site, made with [Bun](https://bun.sh) and no packages.
+The pages in `docs` are also a site, made with Bun and no packages.
 
 ```sh
 bun site/build.ts
@@ -43,6 +43,8 @@ The Overview tab of a component comes from its page in `docs/components`:
 - "Use something else" has the first four lines of "When not to use" that link to another component.
 
 The Foundations pages take their Guidelines tab from `docs/foundations.md` and their colours and sizes from `tokens`. What stands under "In code" there goes to the Code tab. Their Overview tabs are in `site/foundations.ts`. Start is "Use it" in `README.md`, and the table in `docs/components.md` is what the search shows before you type.
+
+`bun test site` builds the site and checks that it stays calm. An Overview tab has one title, one line under it, one large picture, at most three sections and at most 120 words. It has no table, bullets, code names or colour values. No sentence stands on two tabs, and every page fits a screen 360px wide. The rules are in `site/calm.ts`.
 
 A new component needs a small drawing in `site/thumbs.ts`. The build fails without it.
 

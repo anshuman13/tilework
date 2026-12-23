@@ -755,7 +755,7 @@ public fun Loading(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * What a list or page shows when it has nothing; [small] = false fills a whole page. Give it one action at most.
+ * What a list or page shows when it has nothing; [small] = false fills a whole page.
  *
  * @param title What is missing, such as "No notes yet".
  * @param hint What will show here, or what to do.
