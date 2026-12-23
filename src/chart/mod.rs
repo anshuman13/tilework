@@ -19,6 +19,7 @@ use series::{date, days, nearest, number, walk};
 
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::said::{news, said};
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -218,9 +219,9 @@ impl RenderOnce for Chart {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let days: Rc<[i64]> = days(&self.series).into();
-        let (focus, day) = {
+        let (focus, day, keys) = {
             let k = self.cursor.read(cx);
-            (k.focus.clone(), k.day)
+            (k.focus.clone(), k.day, k.keys)
         };
         let day = day.and_then(|d| nearest(&days, d as f64)).map(|i| days[i]);
         let legend = (self.series.len() > 1).then(|| legend(&self.series, day, self.format, &c));
@@ -235,8 +236,23 @@ impl RenderOnce for Chart {
         };
         let (day_back, day_on, week_back, week_on) = (go(-1), go(1), go(-7), go(7));
         let leave = self.cursor.clone();
+        let names: Vec<_> = self
+            .series
+            .iter()
+            .map(|s| s.name.as_ref())
+            .filter(|n| !n.is_empty())
+            .collect();
+        let names = names.join(", ");
+        // The day the keys point at. Under the mouse it would be read out with every move.
+        let pointed = day.filter(|_| keys).map(|day| {
+            let words = format!("{}: {}", day_text(day), values_at(&self.series, day, self.format));
+            div().absolute().size_0().overflow_hidden().child(news("").words(words))
+        });
         div()
             .id(self.id)
+            .role(Role::Image)
+            .when(!names.is_empty(), |d| d.aria_label(names))
+            .aria_description(ends(&self.series, self.format))
             .key_context(CONTEXT)
             .track_focus(&focus)
             .on_action(move |_: &DayBefore, _, cx| day_back(cx))
@@ -257,7 +273,9 @@ impl RenderOnce for Chart {
             .w_full()
             .gap(tokens::SPACE_8)
             .rounded(tokens::R_CONTROL)
+            .relative()
             .focus_visible(|d| d.bg(c.list_hover))
+            .children(pointed)
             .children(legend)
             .child(Plot {
                 cursor: self.cursor,
@@ -272,6 +290,45 @@ impl RenderOnce for Chart {
                 marks: self.marks,
                 c,
             })
+    }
+}
+
+// A text with the name of its series, when there are more.
+fn named(s: &Series, of: usize, text: String) -> String {
+    if of < 2 || s.name.is_empty() {
+        text
+    } else {
+        format!("{} {text}", s.name)
+    }
+}
+
+// What each series says on a day, for a screen reader: "Train 14, Plane -6".
+fn values_at(series: &[Series], day: i64, format: fn(f64) -> String) -> String {
+    let values = series
+        .iter()
+        .filter_map(|s| Some(named(s, series.len(), format(s.at(day)?.1))));
+    values.collect::<Vec<_>>().join(", ")
+}
+
+// Where each series starts and ends, for a screen reader: "Train 1 Jan: 0, 22 Dec: 14".
+fn ends(series: &[Series], format: fn(f64) -> String) -> String {
+    let ends = series.iter().filter_map(|s| {
+        let (first, last) = (s.points.first()?, s.points.last()?);
+        let mut told = vec![first];
+        if last.0 != first.0 {
+            told.push(last);
+        }
+        let told: Vec<_> = told
+            .iter()
+            .map(|p| format!("{}: {}", day_text(p.0), format(p.1)))
+            .collect();
+        Some(named(s, series.len(), told.join(", ")))
+    });
+    let ends = ends.collect::<Vec<_>>().join(". ");
+    if ends.is_empty() {
+        hooks().strings.no_values.to_owned()
+    } else {
+        ends
     }
 }
 
@@ -330,15 +387,15 @@ pub fn head(
                 .line_height(px(32.))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(c.fg_strong)
-                .child(value.into()),
+                .child(said(value)),
         )
         .child(
             div()
                 .flex()
                 .flex_wrap()
                 .gap(tokens::SPACE_8)
-                .children(change.map(|(text, color)| div().text_color(color).child(text)))
-                .child(div().text_color(c.fg_muted).child(when.into())),
+                .children(change.map(|(text, color)| div().text_color(color).child(said(text))))
+                .child(div().text_color(c.fg_muted).child(said(when))),
         )
 }
 
@@ -378,6 +435,8 @@ pub fn head_of(
 mod tests {
     // Over the test macro that gpui_kit exports.
     use core::prelude::v1::test;
+
+    use gpui_kit::test::TestWindowExt;
 
     use super::*;
     use crate::table::{self, Column, Sort, table};
@@ -436,6 +495,41 @@ mod tests {
         assert_eq!(pointed(cx).as_deref(), Some("2026-03-02"));
         cx.simulate_mouse_move(point(px(2.), px(700.)), None, Modifiers::default());
         assert_eq!(pointed(cx), None);
+    }
+
+    #[gpui_kit::test]
+    fn a_screen_reader_is_told_the_ends_and_the_pointed_day(cx: &mut TestAppContext) {
+        struct Words(Entity<Cursor>);
+        impl Render for Words {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                let points = [("2026-03-02", 1.), ("2026-03-03", 3.), ("2026-03-04", 2.)];
+                let points = points.map(|(day, v)| (day.to_string(), v));
+                let line = Series::new("Words", Theme::of(cx).c.chart1, points);
+                div()
+                    .w(px(400.))
+                    .child(chart("words", &self.0, vec![line], number_text))
+            }
+        }
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::init(cx);
+        });
+        let (page, cx) = cx.add_window_view(|_, cx| Words(cursor(cx)));
+        cx.simulate_accessibility_activation();
+        let chart = page.read_with(cx, |p, _| p.0.clone());
+        cx.update(|window, cx| chart.read(cx).focus.clone().focus(window, cx));
+        cx.simulate_keystrokes("left left");
+        cx.run_until_parked();
+        let tree = cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.debug_a11y_tree_json().unwrap()
+        });
+        let day = |d: &str| day_text(number(d).unwrap());
+        let ends = format!("{}: 1, {}: 2", day("2026-03-02"), day("2026-03-04"));
+        let pointed = format!("{}: 3", day("2026-03-03"));
+        for words in ["Words", ends.as_str(), pointed.as_str()] {
+            assert!(tree.contains(&format!("{words:?}")), "no {words}: {tree}");
+        }
     }
 
     // A place that is no number panics in the path of a debug build.

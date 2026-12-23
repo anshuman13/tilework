@@ -61,6 +61,8 @@ middle number and has a line that starts with "Breaking:".
 - A screen reader finds the text of rows, cards, settings, facts, numbers, marks and bars, which GPUI leaves out as plain strings.
   It finds `kit::loading` as "Loading".
 - A screen reader finds the rows, headings and cells of a `Table`, and calls it by its new `label`.
+- A screen reader finds a chart by the names of its series, with their first and last values, and says the day the arrow keys
+  point at.
 - A screen reader finds the text of a `Timeline`, and which step runs or has not started.
 - A screen reader says `kit::failed` and `kit::changed` when they appear.
 - A screen reader says a `kit::note` when it appears, and Tab reaches its buttons.

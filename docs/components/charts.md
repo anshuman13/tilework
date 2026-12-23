@@ -121,7 +121,7 @@ The arrow keys go from day to day, and with Shift by a week.
 
 ## Accessibility
 
-It is not read out yet. Put the most important number in the text.
+A screen reader says the names, the first and last values, and the day the arrow keys point at.
 
 ## API
 
