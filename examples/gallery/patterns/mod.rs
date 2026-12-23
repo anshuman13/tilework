@@ -20,17 +20,17 @@ mod validation;
 /// The pages and their samples. The order is that of `docs/patterns/index.json`.
 pub const SAMPLES: &[(&str, &[Sample])] = &[
     ("forms", forms::SAMPLES),
-    ("choosing-a-field", choosing_a_field::SAMPLES),
     ("validation", validation::SAMPLES),
     ("saving", saving::SAMPLES),
     ("deleting", deleting::SAMPLES),
-    ("error-messages", error_messages::SAMPLES),
-    ("empty-and-loading", empty_and_loading::SAMPLES),
-    ("help", help::SAMPLES),
-    ("status", status::SAMPLES),
     ("finding", finding::SAMPLES),
     ("selecting", selecting::SAMPLES),
     ("reordering", reordering::SAMPLES),
     ("tables", tables::SAMPLES),
     ("dashboards", dashboards::SAMPLES),
+    ("empty-and-loading", empty_and_loading::SAMPLES),
+    ("error-messages", error_messages::SAMPLES),
+    ("status", status::SAMPLES),
+    ("help", help::SAMPLES),
+    ("choosing-a-field", choosing_a_field::SAMPLES),
 ];

@@ -6,21 +6,12 @@ related: [toast, confirm-dialog, menu]
 since: 0.2.0
 ---
 
-## When to use
-
-| What goes | How |
-| --- | --- |
-| Can be brought back | do it at once and offer Undo |
-| Is gone for good | ask first |
-| Is gone for good and is important, such as a whole account | ask, and let the user type its name |
-
-Build Undo when you can. People stop reading a question they see every time.
-
 ## How it works
 
-### At once, with Undo
-
 ![A list with Bergen and Trondheim, and under it a toast that says Oslo archived, with Undo](images/deleting-undo-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: undo -->
 ```rust
@@ -73,42 +64,57 @@ impl Render for Trips {
 ```
 <!-- end -->
 
-The row goes at once and a toast offers Undo for five seconds. Delete for real only when the toast is gone.
+</details>
+
+- **Do it at once and offer Undo** when it can be brought back.
+- **Ask first** when it is gone for good.
+- **Delete for real** only when the toast is gone.
 
 ### Ask first
 
-![A question: Delete this trip? It says what goes with it, and has Cancel and a red Delete trip](images/deleting-ask-light.png)
+Say what else goes, and repeat the verb on the button.
+
+![A question over a faded page: Delete this trip? It has Cancel and a red Delete trip](images/deleting-ask-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: ask -->
 ```rust
-let text = "The plan, 12 photos and 3 bookings go with it. You cannot get them back.";
-kit::dialog(
-    "delete",
-    "Delete this trip?",
-    text,
-    "Delete trip",
-    |_, _, _| println!("deleted"),
-    |_, _, _| println!("kept"),
-)
-.deletes()
+struct Trip {
+    asks: bool,
+}
+
+impl Render for Trip {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let ask = |asks: bool| {
+            cx.listener(move |trip, _: &ClickEvent, _, cx| {
+                trip.asks = asks;
+                cx.notify();
+            })
+        };
+        let question = self.asks.then(|| {
+            let text = "Its plan, 12 photos and 3 bookings go with it. You cannot get them back.";
+            let title = "Delete this trip?";
+            kit::dialog("delete", title, text, "Delete trip", ask(false), ask(false)).deletes()
+        });
+        div()
+            .flex()
+            .child(Button::new("ask", "Delete trip").on_click(ask(true)))
+            .children(question)
+    }
+}
 ```
 <!-- end -->
 
-- The title asks about the thing: "Delete this trip?"
-- The text says what else goes, and that it cannot be undone.
-- The button repeats the verb: "Delete trip".
-- `deletes` makes the button red, and Enter alone does not press it.
-
-### Where the action goes
-
-Last in a menu, under a line, with `Entry::danger`.
+</details>
 
 ## Do and don't
 
-- Do say how many: "Delete 12 photos".
-- Do say "Remove" when the thing still exists elsewhere, and "Delete" when it does not.
+- Do say how many, such as "Delete 12 photos".
+- Do put Delete last in a menu, with `Entry::danger`.
 - Don't write "Are you sure?".
-- Don't put Delete beside Save.
+- Don't say "Delete" when the thing still exists elsewhere. Say "Remove".
 
 ## Accessibility
 

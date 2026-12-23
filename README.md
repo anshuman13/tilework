@@ -55,9 +55,10 @@ In a copy of this repository, `cargo run --example gallery` shows every componen
 with a list, a form, a question and a chart. `cargo doc --open` has an example for each component.
 [docs/foundations](https://github.com/anshuman13/tilework-gpui/tree/main/docs/foundations) starts with the design principles
 and goes on with colour, type, layout, writing, the keyboard and accessibility.
-[docs/components](https://github.com/anshuman13/tilework-gpui/tree/main/docs/components) has a page for each component with
-pictures and code, [docs/patterns](https://github.com/anshuman13/tilework-gpui/tree/main/docs/patterns) says how they work
-together, such as in a form or when something fails, [docs/components.md](https://github.com/anshuman13/tilework-gpui/blob/main/docs/components.md) says which
+[docs/components](https://github.com/anshuman13/tilework-gpui/tree/main/docs/components) has a page for each component: an
+example, its variants, when to use it and its API.
+[docs/patterns](https://github.com/anshuman13/tilework-gpui/tree/main/docs/patterns) shows how they work together, such as in a
+form, with an example and three rules on each page. [docs/components.md](https://github.com/anshuman13/tilework-gpui/blob/main/docs/components.md) says which
 to take for a whole page, and [docs/coverage.md](https://github.com/anshuman13/tilework-gpui/blob/main/docs/coverage.md) lists what is there and what is
 left out.
 

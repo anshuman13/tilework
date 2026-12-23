@@ -2,12 +2,17 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
-use super::{Act, Sample};
+use super::Sample;
 
-pub const SAMPLES: &[Sample] = &[
-    Sample::view("example", |window, cx| cx.new(|cx| Booking::new(window, cx)).into())
-        .after(&[Act::Click(40., 156.)], 320.),
-];
+pub const SAMPLES: &[Sample] = &[Sample::view("example", |window, cx| {
+    // As after a first press of Book.
+    let tried = |cx: &mut Context<Booking>| Booking {
+        tried: true,
+        ..Booking::new(window, cx)
+    };
+    cx.new(tried).into()
+})
+.narrow()];
 
 // docs: example
 struct Booking {
@@ -62,18 +67,11 @@ impl Booking {
 impl Render for Booking {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let [name, email] = if self.tried { self.wrong(cx) } else { [None; 2] };
-        let n = [name, email].iter().flatten().count();
-        let title = if n == 1 {
-            "One field needs a change".to_owned()
-        } else {
-            format!("{n} fields need a change")
-        };
         let save = cx.listener(|booking, _, window, cx| booking.save(window, cx));
         div()
             .flex()
             .flex_col()
             .gap(tokens::SPACE_16)
-            .children((n > 0).then(|| Banner::new("wrong", Tone::Err, title)))
             .child(Field::text("Name", &self.name).error(name))
             .child(Field::text("Email", &self.email).error(email))
             .child(div().flex().child(Button::new("book", "Book").primary().on_click(save)))

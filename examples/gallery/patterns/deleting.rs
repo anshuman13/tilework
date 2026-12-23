@@ -5,7 +5,9 @@ use super::{Act, Sample};
 
 pub const SAMPLES: &[Sample] = &[
     Sample::view("undo", |_, cx| cx.new(Trips::new).into()).after(&[Act::Click(555., 22.)], 0.),
-    Sample::still("ask", ask).after(&[], 240.),
+    Sample::view("ask", |_, cx| cx.new(|_| Trip { asks: false }).into())
+        .after(&[Act::Click(30., 14.)], 280.)
+        .centred(),
 ];
 
 // docs: undo
@@ -57,18 +59,28 @@ impl Render for Trips {
 }
 // docs: end
 
-fn ask(_: &mut Window, _: &mut App) -> AnyElement {
-    // docs: ask
-    let text = "The plan, 12 photos and 3 bookings go with it. You cannot get them back.";
-    kit::dialog(
-        "delete",
-        "Delete this trip?",
-        text,
-        "Delete trip",
-        |_, _, _| println!("deleted"),
-        |_, _, _| println!("kept"),
-    )
-    .deletes()
-    // docs: end
-    .into_any_element()
+// docs: ask
+struct Trip {
+    asks: bool,
 }
+
+impl Render for Trip {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let ask = |asks: bool| {
+            cx.listener(move |trip, _: &ClickEvent, _, cx| {
+                trip.asks = asks;
+                cx.notify();
+            })
+        };
+        let question = self.asks.then(|| {
+            let text = "Its plan, 12 photos and 3 bookings go with it. You cannot get them back.";
+            let title = "Delete this trip?";
+            kit::dialog("delete", title, text, "Delete trip", ask(false), ask(false)).deletes()
+        });
+        div()
+            .flex()
+            .child(Button::new("ask", "Delete trip").on_click(ask(true)))
+            .children(question)
+    }
+}
+// docs: end

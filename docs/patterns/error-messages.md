@@ -6,69 +6,35 @@ related: [error-state, banner, toast, empty-state]
 since: 0.2.0
 ---
 
-## When to use
-
-- When the app could not do or show something.
-
-## When not to use
-
-- For a mistake in a field, see Validation.
-- For nothing to show, see Empty and loading.
-- When the app can try again by itself, do that quietly first.
-
 ## How it works
 
-Choose the place by how much of the page still works.
+![A red banner says Could not save the trip, that the changes are still here, and has Try again](images/error-messages-banner-light.png)
 
-| What happened | Where |
-| --- | --- |
-| The page cannot be shown | in place of the page: `kit::empty_state` |
-| The page is there, but what the user did failed | over it: `Banner` |
-| One part of the page is missing | in that part: `kit::failed` |
-| Something else failed, and the user can go on | at the side: a toast |
-
-### In place of the page
-
-![A lock over the words You cannot open this trip, why, and a button Go to your trips](images/error-messages-page-light.png)
-
-<!-- code: page -->
-```rust
-let text = "It was deleted, or it was never shared with you. Ask the person who sent you the link.";
-kit::empty_state("lock", "You cannot open this trip", text, &c)
-    .child(
-        div()
-            .pt(tokens::SPACE_8)
-            .child(Button::new("trips", "Go to your trips")),
-    )
-```
-<!-- end -->
-
-### Over the page
-
-![A red banner says Could not save the trip and has Try again. The list is under it](images/error-messages-banner-light.png)
+<details>
+<summary>Code</summary>
 
 <!-- code: banner -->
 ```rust
-let failed = Banner::new("not-saved", Tone::Err, "Could not save the trip")
+Banner::new("not-saved", Tone::Err, "Could not save the trip")
     .text("The server did not answer. Your changes are still here.")
-    .button(Button::new("again", "Try again").on_click(|_, _, _| println!("again")));
-let rows = vec![
-    kit::still_row("train")
-        .child(kit::lines("Train to Bergen", Some("Friday at 08:25".into()), &c))
-        .into_any_element(),
-];
-div()
-    .flex()
-    .flex_col()
-    .gap(tokens::SPACE_16)
-    .child(failed)
-    .child(kit::list(rows, kit::ROW_PAD, &c))
+    .button(Button::new("again", "Try again").on_click(|_, _, _| println!("again")))
 ```
 <!-- end -->
 
-### In one part
+</details>
+
+- **Say what did not work,** and why if that helps.
+- **Say what to do now,** with a button.
+- **Keep what the user made,** and tell them so.
+
+### One part of the page
+
+The rest of the page still works.
 
 ![Under Weather a card says Could not load the weather, with Retry](images/error-messages-part-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: part -->
 ```rust
@@ -80,53 +46,25 @@ kit::group(
 ```
 <!-- end -->
 
-### At the side
+</details>
 
-![A toast says that the calendar is not connected, with Connect and a close button](images/error-messages-aside-light.png)
+## When to use
 
-<!-- code: aside -->
-```rust
-let toast = Toast::new("The calendar is not connected. New trips will not show in it.")
-    .tone(Tone::Warn)
-    .action("Connect", |_, _| println!("connect"))
-    .stays();
-toasts.push(toast, cx);
-```
-<!-- end -->
+- A `Banner`, when what the user did failed
+- `kit::failed`, when one part is missing
+- `kit::empty_state`, when the page cannot be shown
 
-### What it says
+## When not to use
 
-1. **What** did not work: "Could not save the trip".
-2. **Why**, if it helps: "The server did not answer."
-3. **What now**: a button, or "Your changes are still here."
-
-| Instead of | Write |
-| --- | --- |
-| Error 504 | Could not save the trip. The server took too long. |
-| Oops! Something went wrong | Could not load your trips |
-| Sorry, you are not authorised | You cannot open this trip. Ask Kim to share it. |
-
-### Common causes
-
-| Cause | What to do |
-| --- | --- |
-| No network | Show what is on the device under one `Banner`. Go on by yourself when it is back. |
-| Signed out | Go to the sign-in page, and come back to the same place. |
-| Not allowed | Say who can give access. |
-| Not found or deleted | Say which, and link to the list. |
-| Took too long | Offer to try again. Say whether anything was saved. |
-| Too many tries | Say when the next one can be made. |
-| Storage is full | Say how much is needed and where to make room. |
-| A fault in the app | Say so. Put the code behind Details. |
+- An error at the field, for a wrong value
 
 ## Do and don't
 
-- Do keep what the user made.
+- Do try again quietly first, when the app can.
 - Don't blame the user.
 - Don't show codes. `kit::failed` puts them behind Details.
-- Don't say the same error twice.
 
 ## Accessibility
 
-- `Banner` and `Toasts` are read out. `kit::failed` is not, so use a banner for what the user waits for.
+- `Banner` and `Toasts` are read out. `kit::failed` is not.
 - An error toast stays until it is closed.

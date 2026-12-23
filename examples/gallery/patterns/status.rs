@@ -3,7 +3,7 @@ use tilework_gpui::prelude::*;
 
 use super::Sample;
 
-pub const SAMPLES: &[Sample] = &[Sample::still("levels", levels), Sample::still("list", list)];
+pub const SAMPLES: &[Sample] = &[Sample::still("list", list), Sample::still("levels", levels)];
 
 fn levels(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;

@@ -6,8 +6,10 @@ use tilework_gpui::prelude::*;
 use super::{Act, Sample};
 
 pub const SAMPLES: &[Sample] = &[
-    Sample::still("field", field),
-    Sample::still("concept", concept).after(&[Act::Click(60., 14.)], 190.),
+    Sample::still("field", field).narrow(),
+    Sample::still("concept", concept)
+        .after(&[Act::Click(60., 14.)], 190.)
+        .centred(),
 ];
 
 fn field(window: &mut Window, cx: &mut App) -> AnyElement {
@@ -31,7 +33,7 @@ fn concept(_: &mut Window, _: &mut App) -> AnyElement {
             .flex()
             .flex_col()
             .gap(tokens::SPACE_8)
-            .child("Everyone you invite sees the plan and can add to it. Only you can delete it.")
+            .child("Everyone you invite can change the plan. Only you can delete it.")
             .child(
                 div()
                     .flex()

@@ -25,7 +25,7 @@ Three things in the look come from there: the page is white and only the areas a
 of its part, and the spaces go on from 24 to 32, 40 and 48 for the parts of a page. Text and controls stay smaller than on a web
 page, because people work in a window all day and want to see much at once.
 
-`docs/patterns` has the pages about components that work together, such as forms, saving and deleting.
+`docs/patterns` shows components that work together, such as in a form, with an example and three rules on each page.
 
 ## Controls
 

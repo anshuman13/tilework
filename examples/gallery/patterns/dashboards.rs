@@ -45,11 +45,9 @@ impl Render for Costs {
         let less = Some(("2 fewer than last spring".into(), Tone::Neutral));
         let numbers = div()
             .flex()
-            .flex_wrap()
             .gap(tokens::SPACE_24)
             .child(stat("Spent", "15,378", over, &c).flex_1())
-            .child(stat("Trips", "4", less, &c).flex_1())
-            .child(stat("Left to pay", "2,650", None, &c).flex_1());
+            .child(stat("Trips", "4", less, &c).flex_1());
         // Then how it came about.
         let line = Series::new("Spent", c.chart1, self.days.clone());
         let budget = Series::new(
@@ -63,21 +61,12 @@ impl Render for Costs {
         let chart = chart::chart("spent", &self.pointed, vec![line, budget], |v| {
             chart::number_text(v.round())
         });
-        // Last what to do about it.
-        let due = kit::row("mill", &c)
-            .aria_label("Old Mill, to pay before Friday")
-            .child(kit::lines("Old Mill", Some("Pay before Friday".into()), &c))
-            .child(kit::end("2,650", c.fg));
         div()
             .flex()
             .flex_col()
             .gap(tokens::SPACE_24)
             .child(numbers)
             .child(kit::group(kit::section("Spent since March", &c), chart))
-            .child(kit::group(
-                kit::section("To pay", &c),
-                kit::list(vec![due.into_any_element()], kit::ROW_PAD, &c),
-            ))
     }
 }
 // docs: end

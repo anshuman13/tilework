@@ -5,22 +5,18 @@ use tilework_gpui::prelude::*;
 
 use super::Sample;
 
-pub const SAMPLES: &[Sample] = &[
-    Sample::view("none", |_, cx| cx.new(|_| Photos::default()).into()),
-    Sample::view("some", |_, cx| {
-        let picked = BTreeSet::from([0, 2]);
-        cx.new(|_| Photos { picked }).into()
-    }),
-];
+pub const SAMPLES: &[Sample] = &[Sample::view("example", |_, cx| {
+    let picked = BTreeSet::from([0, 2]);
+    cx.new(|_| Photos { picked }).into()
+})];
 
-// docs: some
+// docs: example
 const PHOTOS: [(&str, &str); 3] = [
     ("Harbour", "3 May"),
     ("Mountain railway", "4 May"),
     ("Fish market", "4 May"),
 ];
 
-#[derive(Default)]
 struct Photos {
     picked: BTreeSet<usize>,
 }

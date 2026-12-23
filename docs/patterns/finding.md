@@ -1,66 +1,46 @@
 ---
 title: Finding
 group: Patterns
-summary: How search, filters and page numbers work together on one list.
+summary: How search and filters work together on one list.
 related: [search-field, chip, menu, pagination, load-more, long-list]
 since: 0.2.0
 ---
 
-## When to use
-
-- When a list can grow past about 20 rows.
-
-## When not to use
-
-- For a short list, a good order is enough.
-- To compare numbers, use a table that sorts.
-
 ## How it works
 
-![A search field, chips for three cities, the count 9 hotels, four rows, and page numbers](images/finding-example-light.png)
+![A search field, chips for two cities, the count 4 hotels, and four rows](images/finding-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-const PAGE: usize = 4;
-const HOTELS: [(&str, &str); 9] = [
+const HOTELS: [(&str, &str); 4] = [
     ("Harbour House", "Bergen"),
     ("Old Mill", "Oslo"),
     ("Station Hotel", "Oslo"),
-    ("North Light", "Tromsø"),
     ("The Lantern", "Bergen"),
-    ("River Inn", "Trondheim"),
-    ("Garden Rooms", "Oslo"),
-    ("Fjord View", "Bergen"),
-    ("The Attic", "Trondheim"),
 ];
 
 struct Hotels {
     words: Entity<InputState>,
     city: Option<&'static str>,
-    page: usize,
 }
 
 impl Hotels {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let words = cx.new(|cx| InputState::new(window, cx).placeholder("Find a hotel by name"));
-        cx.subscribe(&words, |hotels, _, event, cx| {
+        cx.subscribe(&words, |_, _, event, cx| {
             if matches!(event, InputEvent::Change) {
-                // Another list starts at its first page.
-                hotels.page = 0;
                 cx.notify();
             }
         })
         .detach();
-        Self {
-            words,
-            city: None,
-            page: 0,
-        }
+        Self { words, city: None }
     }
 
     fn clear(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.city = None;
-        self.page = 0;
         self.words.update(cx, |words, cx| words.set_value("", window, cx));
         cx.notify();
     }
@@ -74,11 +54,10 @@ impl Render for Hotels {
             .iter()
             .filter(|(name, city)| name.to_lowercase().contains(&words) && self.city.is_none_or(|only| only == *city))
             .collect();
-        let chips = ["Oslo", "Bergen", "Trondheim"].map(|city| {
+        let chips = ["Oslo", "Bergen"].map(|city| {
             let on = self.city == Some(city);
             kit::chip(city, city, on, &c).on_click(cx.listener(move |hotels, _, _, cx| {
                 hotels.city = (!on).then_some(city);
-                hotels.page = 0;
                 cx.notify();
             }))
         });
@@ -86,7 +65,7 @@ impl Render for Hotels {
             1 => "1 hotel".to_owned(),
             n => format!("{n} hotels"),
         };
-        let rows = found.iter().skip(self.page * PAGE).take(PAGE).map(|(name, city)| {
+        let rows = found.iter().map(|(name, city)| {
             kit::row(*name, &c)
                 .aria_label(*name)
                 .child(kit::lines(*name, None, &c))
@@ -105,17 +84,6 @@ impl Render for Hotels {
         } else {
             kit::list(rows.collect(), kit::ROW_PAD, &c)
         };
-        let pages = found.len().div_ceil(PAGE);
-        let turn = cx.listener(|hotels, page, _, cx| {
-            hotels.page = *page;
-            cx.notify();
-        });
-        let foot = (pages > 1).then(|| {
-            div()
-                .flex()
-                .justify_center()
-                .child(Pagination::new("pages", self.page, pages).on_pick(turn))
-        });
         div()
             .flex()
             .flex_col()
@@ -123,51 +91,36 @@ impl Render for Hotels {
             .child(kit::search(&self.words, &c))
             .child(div().flex().gap(tokens::SPACE_8).children(chips))
             .child(kit::group(kit::section(count, &c), list))
-            .children(foot)
     }
 }
 ```
 <!-- end -->
 
-From top to bottom: search, filters, how many there are, the rows, the pages.
+</details>
 
-### Search
+- **Narrow the list as the user types.** Say what the search looks in.
+- **Show how many there are,** and which filters are on.
+- **Offer to clear it all** when nothing fits.
 
-It narrows the list while the user types. Say what it looks in: "Find a hotel by name". When a server answers, wait 200 ms after
-the last key and keep the old rows until then.
+### Nothing fits
 
-### Filters
+![The search says Castle. A card says No hotel fits, with a button that clears the search and filters](images/finding-none-light.png)
 
-| How many | Component |
-| --- | --- |
-| up to 5 that are used often | `kit::chip` in a row |
-| more, or used less | `menu::filter` beside the search field, highlighted while one is on |
-| many with values, such as a price | a panel with `Modal::side` |
+## When to use
 
-Filters of one kind widen the list, and different kinds narrow it.
+- When a list can grow past about 20 rows
+- `kit::chip` for up to five filters, `menu::filter` for more
 
-### Nothing matches
+## When not to use
 
-![The search holds a z. A card says No hotel fits, with a button that clears the search and filters](images/finding-none-light.png)
-
-### Long lists
-
-| List | Component |
-| --- | --- |
-| Read from the top, such as news | `nav::load_more` |
-| Looked through, where people want to come back to a place | `Pagination`, 25 rows a page |
-| All of it is on the device | `in_view::LongList`, which draws only the rows in view |
-| A group on a page of many | the first 5 to 7 rows, then `kit::show_all` |
-
-If people work in the list all day, let them choose how many rows, with `menu::select`.
+- A good order, for a short list
+- A table that sorts, to compare numbers
 
 ## Do and don't
 
-- Do go back to the first page when the search or a filter changes.
-- Do keep the search and page when the user opens a row and comes back.
-- Do show the count.
+- Do go back to the first page when a filter changes.
+- Do keep the search when the user opens a row and comes back.
 - Don't load more rows by scrolling alone.
-- Don't hide that a filter is on.
 
 ## Accessibility
 

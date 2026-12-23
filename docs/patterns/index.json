@@ -1,16 +1,16 @@
 [
   "forms",
-  "choosing-a-field",
   "validation",
   "saving",
   "deleting",
-  "error-messages",
-  "empty-and-loading",
-  "help",
-  "status",
   "finding",
   "selecting",
   "reordering",
   "tables",
-  "dashboards"
+  "dashboards",
+  "empty-and-loading",
+  "error-messages",
+  "status",
+  "help",
+  "choosing-a-field"
 ]

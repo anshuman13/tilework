@@ -6,31 +6,12 @@ related: [tooltip, popover, sheet, text-field]
 since: 0.2.0
 ---
 
-## When to use
-
-- When people stop at the same place and a better label does not solve it.
-
-## When not to use
-
-- When the label can say it.
-- For what everyone must know. Write it on the page.
-
 ## How it works
 
-Use the smallest one that fits the answer.
+![The field Booking code, and under it where to find the code](images/help-field-light.png)
 
-| What is explained | Where | Length |
-| --- | --- | --- |
-| What an icon does, or a short word | `tip` | a few words |
-| What to type | `Field::help` | one sentence |
-| An idea, such as what sharing means | `popover` at a quiet button | two or three sentences and a link |
-| A list to look things up in, such as search words | `Modal::side` | as long as needed |
-| What the lines of a chart are | its own legend | the names |
-| What a whole new page is for | `kit::empty_state` | one sentence and a button |
-
-### At a field
-
-![The field Booking code, with an example in it and under it where to find the code](images/help-field-light.png)
+<details>
+<summary>Code</summary>
 
 <!-- code: field -->
 ```rust
@@ -39,9 +20,20 @@ Field::text("Booking code", &code)
 ```
 <!-- end -->
 
+</details>
+
+- **Write a better label first.** Many fields then need no help.
+- **Say it in one sentence** under the field.
+- **Put what everyone must know** on the page itself.
+
 ### An idea
 
-![The button What is a shared trip? with a popover open under it: two sentences and a link](images/help-concept-light.png)
+The button asks the question, and the link opens the longer text.
+
+![The button What is a shared trip? with a popover open under it: a sentence and a link](images/help-concept-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: concept -->
 ```rust
@@ -53,7 +45,7 @@ let help = popover("help", what, |_, cx| {
         .flex()
         .flex_col()
         .gap(tokens::SPACE_8)
-        .child("Everyone you invite sees the plan and can add to it. Only you can delete it.")
+        .child("Everyone you invite can change the plan. Only you can delete it.")
         .child(
             div()
                 .flex()
@@ -64,20 +56,21 @@ let help = popover("help", what, |_, cx| {
 ```
 <!-- end -->
 
-The button asks the question. The link opens the longer text.
+</details>
 
-### Something to look up
+## When to use
 
-Open a panel at the side, so the field stays in sight. Examples come first.
+- `Field::help`, for what to type
+- A `popover`, for an idea in two or three sentences
+- `Modal::side`, for a list to look things up in
 
 ## Do and don't
 
 - Do give the answer first, then why.
 - Don't put a rule, a link or a button in a tooltip.
 - Don't put a question mark beside every field.
-- Don't add a guided tour.
 
 ## Accessibility
 
-- A tooltip needs a pointer, so show important information somewhere else too.
+- A tooltip needs a pointer, so say what matters somewhere else too.
 - Escape closes a popover or panel, and the focus goes back.

@@ -525,24 +525,6 @@ mod tests {
         "API",
     ];
 
-    // The pages that are still over the limits or in the old order. Take a page off when it is done.
-    const OVER: &[&str] = &[
-        "forms",
-        "choosing-a-field",
-        "validation",
-        "saving",
-        "deleting",
-        "error-messages",
-        "empty-and-loading",
-        "help",
-        "status",
-        "finding",
-        "selecting",
-        "reordering",
-        "tables",
-        "dashboards",
-    ];
-
     // Public, but with nothing of their own to look at.
     const NOT_DRAWN: &[&str] = &[
         "init",
@@ -807,18 +789,9 @@ mod tests {
 
     #[test]
     fn the_pages_are_short_and_in_order() {
-        let pages = Page::all();
-        for slug in OVER {
-            assert!(pages.iter().any(|p| p.slug == *slug), "no page is called {slug}");
-        }
-        for page in pages {
+        for page in Page::all() {
             let found = [too_long(&page), out_of_place(&page)].concat();
-            let slug = page.slug;
-            if OVER.contains(&slug) {
-                assert!(!found.is_empty(), "{slug} is done: take it off the list");
-            } else {
-                assert!(found.is_empty(), "{slug}: {found:?}");
-            }
+            assert!(found.is_empty(), "{}: {found:?}", page.slug);
         }
     }
 

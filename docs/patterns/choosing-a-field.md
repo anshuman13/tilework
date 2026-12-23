@@ -8,29 +8,13 @@ since: 0.2.0
 
 ## How it works
 
-| What is asked | Values | Component |
-| --- | --- | --- |
-| One | 2 to 6 short ones | `Choices::segments` |
-| One | up to 6 that need a line of explanation | `Choices::radio` |
-| One | 7 to 12, or fewer where room is scarce | `Field::select` |
-| One | more than 12 | `Field::combobox`, or a select that is `searchable` |
-| Several | up to 6 | a `Checkbox` for each |
-| Several | more than 6 | `Field::combobox` with `multiple` |
-| Yes or no, works at once | | `Switch` |
-| Yes or no, saved with a form | | `Checkbox` |
-| A number on a scale, where near enough is fine | | `Field::slider` |
-| An exact number | | `Field::number` |
+![A segmented control with Day, Week and Month, over a select with a city](images/choosing-a-field-one-light.png)
 
-### One of several values
-
-![A segmented control with Day, Week and Month, two radio buttons with a line of help each, and a select with a city](images/choosing-a-field-one-light.png)
+<details>
+<summary>Code</summary>
 
 <!-- code: one -->
 ```rust
-let rooms = [
-    Choice::new("Single").help("One bed, 14 m²"),
-    Choice::new("Double").help("One wide bed, 20 m²"),
-];
 div()
     .flex()
     .flex_col()
@@ -40,18 +24,25 @@ div()
         "Show",
         Choices::segments("show", "Show", ["Day", "Week", "Month"], 1),
     ))
-    // A few values that need a line each.
-    .child(Field::new("Room", Choices::radio("room", "Room", rooms, 0)))
     // More values, of which only the chosen one matters.
     .child(Field::select("City", &city))
 ```
 <!-- end -->
 
-Show the values when people should compare them. Hide them in a select when only the chosen one matters.
+</details>
 
-### More than one
+- **Up to 6 values:** show them all with `Choices::segments`, or `Choices::radio` when each needs a line.
+- **Up to 12:** hide them in a `Field::select`.
+- **More:** let people search in a `Field::combobox`.
 
-![Two checkboxes under Extras, and a field called Stops that says Add cities](images/choosing-a-field-several-light.png)
+### Several values
+
+Past six, use a `Field::combobox` with `multiple`.
+
+![Two checkboxes under Extras: Breakfast is ticked, Late check-out is not](images/choosing-a-field-several-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: several -->
 ```rust
@@ -61,32 +52,26 @@ let extras = div()
     .gap(tokens::SPACE_8)
     .child(Checkbox::new("breakfast", "Breakfast", true))
     .child(Checkbox::new("late", "Late check-out", false));
-div()
-    .flex()
-    .flex_col()
-    .gap(tokens::SPACE_24)
-    .child(Field::new("Extras", extras))
-    .child(Field::combobox("Stops", &stops).placeholder("Add cities"))
+Field::new("Extras", extras)
 ```
 <!-- end -->
 
-### What each can do
+</details>
 
-| | Radio | Segments | Select | Combobox | Checkboxes |
-| --- | --- | --- | --- | --- | --- |
-| Several at once | no | no | no | yes | yes |
-| Search | no | no | yes | yes | no |
-| Help under a value | yes | no | no | no | yes |
-| All values in sight | yes | yes | no | no | yes |
+## When to use
+
+- A `Switch`, for yes or no at once
+- A `Checkbox`, for yes or no in a form with Save
+- `Field::number`, for an exact number
+- `Field::slider`, where near enough is fine
 
 ## Do and don't
 
 - Do choose the usual answer beforehand.
 - Do order values by size, by day, or from A to Z.
 - Do add "None" when it can be left open.
-- Don't mix a switch into a form that has a Save button.
 
 ## Accessibility
 
 - Give the group a label.
-- `Field::combobox` has no name for a screen reader yet. Where that matters, take a `searchable` select.
+- `Field::combobox` has no name for a screen reader yet. Where that matters, use a `searchable` select.

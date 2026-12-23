@@ -6,22 +6,12 @@ related: [button, switch, dialog, note, changed-elsewhere]
 since: 0.2.0
 ---
 
-## When to use
-
-| The change | How it is saved |
-| --- | --- |
-| Is independent and easy to undo | at once |
-| Is one of several that belong together | with Save |
-| Costs money, or other people see it | with Save, or a button that says what happens |
-| Is a long text | by itself as the user types, with a line that says when |
-
-Take one way for the whole page.
-
 ## How it works
 
-### With Save
-
 ![A card with the field Name, and at its foot Not saved yet, with Discard and a filled Save](images/saving-form-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: form -->
 ```rust
@@ -78,12 +68,20 @@ impl Render for Profile {
 ```
 <!-- end -->
 
-The bar shows as soon as something differs. Discard brings the old values back. While it saves, set `loading` and say "Saving…".
-The bar then goes, without a message.
+</details>
+
+- **Show the bar when something differs.** It goes when that is saved.
+- **Discard brings the old values back.**
+- **Take one way for the whole page:** with Save, or at once.
 
 ### At once
 
-![A card with two switches. The day before a trip is on, When a price changes is off](images/saving-at-once-light.png)
+When saving fails, set the switch back and offer Retry in a toast.
+
+![Two switches: The day before a trip is on, When a price changes is off](images/saving-at-once-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: at-once -->
 ```rust
@@ -114,30 +112,20 @@ impl Render for Reminders {
 ```
 <!-- end -->
 
-Show the new state and save in the background. If that fails, set it back and offer Retry in a toast.
+</details>
 
-### The word on the button
+## When to use
 
-- "Save" for changes, "Add trip" for something new.
-- "Apply" for what is not kept, such as filters.
-- "Send", "Book" or "Publish" when it does more than save.
-
-### Leaving with changes
-
-Keep a draft if you can. If not, ask: "Leave without saving?", with "Discard changes" on the button.
-
-### Changed somewhere else
-
-Show `kit::changed` under the field. Don't overwrite either version without asking.
+- With Save, when changes belong together, cost money or are seen by others
+- At once, when a change stands alone and is easy to undo
 
 ## Do and don't
 
-- Do make Save the one `primary` button of the page.
+- Do keep a draft, or ask before the user leaves with changes.
 - Do save with ⌘S or Ctrl+S too.
-- Don't make Save green. Green means done.
-- Don't say "Saved" in a dialog.
+- Don't overwrite what changed elsewhere. Show `kit::changed`.
 
 ## Accessibility
 
-- The bar comes after the fields, so Tab reaches Save from the last one.
+- Put the bar after the fields, so Tab reaches Save from the last one.
 - Leave the focus where it was.

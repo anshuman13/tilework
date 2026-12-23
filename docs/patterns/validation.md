@@ -6,18 +6,12 @@ related: [text-field, banner, checkbox]
 since: 0.2.0
 ---
 
-## When to use
-
-- When a value is missing or wrong.
-
-## When not to use
-
-- When saving fails, use a banner. See Error messages.
-- When the app can understand it anyway, correct it quietly.
-
 ## How it works
 
-![A red banner says that two fields need a change. Under it Name and Email have a red frame and a line that says what to enter](images/validation-example-light.png)
+![The fields Name and Email in red, each with a line that says what to enter, over a button Book](images/validation-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -73,18 +67,11 @@ impl Booking {
 impl Render for Booking {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let [name, email] = if self.tried { self.wrong(cx) } else { [None; 2] };
-        let n = [name, email].iter().flatten().count();
-        let title = if n == 1 {
-            "One field needs a change".to_owned()
-        } else {
-            format!("{n} fields need a change")
-        };
         let save = cx.listener(|booking, _, window, cx| booking.save(window, cx));
         div()
             .flex()
             .flex_col()
             .gap(tokens::SPACE_16)
-            .children((n > 0).then(|| Banner::new("wrong", Tone::Err, title)))
             .child(Field::text("Name", &self.name).error(name))
             .child(Field::text("Email", &self.email).error(email))
             .child(div().flex().child(Button::new("book", "Book").primary().on_click(save)))
@@ -93,40 +80,29 @@ impl Render for Booking {
 ```
 <!-- end -->
 
-1. Save can always be pressed. The first press checks all fields.
-2. `error` takes the place of `help`, so nothing moves.
-3. The focus goes to the first wrong field.
-4. With two or more mistakes, a `Banner` over the form says how many.
-5. The error goes as soon as the value is right.
+</details>
 
-Errors from the server, such as a name that is taken, show at the field too.
+- **Check on Save.** Check again while the user corrects a field.
+- **Say what to enter,** with the limit or an example.
+- **Go to the first wrong field.** Keep everything that was typed.
 
-### What it says
+## When to use
 
-Say what to do, with the limit or an example.
+- When a value is missing or wrong
 
-| Instead of | Write |
-| --- | --- |
-| Invalid email | Enter the whole address, such as kim@example.com |
-| Required | Enter your name |
-| Too long | Use at most 60 letters. This has 74. |
-| Bad date | The last day is before the first |
-| Already exists | A trip has this name. Choose another. |
+## When not to use
 
-### Fewer mistakes
-
-- Accept "10 %", "10%" and "10" alike.
-- Offer a choice or a date field instead of a format.
-- Say a rule in `help` beforehand.
+- A banner, when saving fails
+- Nothing, when the app can understand the value anyway
 
 ## Do and don't
 
-- Do keep everything that was typed.
 - Do show one error per field.
-- Don't show errors before the first save.
-- Don't clear a wrong value.
+- Do show the server's errors at the field too.
+- Don't disable Save because a field is empty.
+- Don't show errors before the first Save.
 
 ## Accessibility
 
-- The focus on the first wrong field makes a screen reader say what is wrong.
-- `Banner` is read out when it shows.
+- Moving the focus to the wrong field lets a screen reader say what is wrong.
+- In a long form, a `Banner` over it says how many fields are wrong, and is read out.

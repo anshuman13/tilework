@@ -2,8 +2,8 @@
 
 Which component to use, and how. `cargo run --example gallery` shows each one, and
 `cargo doc --open` has its code. The names below are those in the code. [Foundations](foundations) says why, from
-the design principles to colour, layout and writing. [Patterns](patterns) has a page with examples for
-forms, saving, deleting, errors, empty pages, help, status, finding, selecting, reordering, tables and dashboards.
+the design principles to colour, layout and writing. [Patterns](patterns) shows components that
+work together, such as in a form: an example and three rules on each page.
 
 ## The page
 

@@ -6,18 +6,12 @@ related: [list-row, menu]
 since: 0.2.0
 ---
 
-## When to use
-
-- When only the user knows the order, such as the stops of a trip.
-
-## When not to use
-
-- When the rows can be sorted by a date or a name.
-- For long lists, use a number or "Move to top".
-
 ## How it works
 
 ![Three numbered stops, Oslo, Bergen and Trondheim, each with a menu button](images/reordering-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -83,21 +77,27 @@ impl Render for Stops {
 ```
 <!-- end -->
 
-- A row can be dragged from anywhere.
-- The row under the pointer lights up. The dragged one lands there.
-- Each row's menu has "Move up" and "Move down".
-- The new order is saved at once.
+</details>
 
-### Between two lists
+- **Drag a row from anywhere.** The row it will land on lights up.
+- **Offer Move up and Move down** in the row's menu.
+- **Save the new order at once.**
 
-Give both lists the same `Dragged` type, with the list a row came from as a field.
+## When to use
+
+- When only the user knows the order, such as the stops of a trip
+
+## When not to use
+
+- Sorting, when a date or a name gives the order
+- "Move to top", in a long list
 
 ## Do and don't
 
 - Do number the rows when the place matters.
-- Don't make dragging the only way. A screen reader cannot drag.
-- Don't start a drag from a button or a field inside the row.
+- Don't start a drag from a button or a field in the row.
 
 ## Accessibility
 
+- A screen reader cannot drag, so the menu has to do the same.
 - Give the focus back to the moved row with `keys::go`.

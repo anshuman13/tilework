@@ -2,11 +2,15 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
-use super::{Act, Sample};
+use super::Sample;
 
 pub const SAMPLES: &[Sample] = &[
-    Sample::view("form", |window, cx| cx.new(|cx| Profile::new(window, cx)).into())
-        .after(&[Act::Click(100., 55.), Act::Key("x")], 190.),
+    Sample::view("form", |window, cx| {
+        let profile = cx.new(|cx| Profile::new(window, cx));
+        let name = profile.read(cx).name.clone();
+        name.update(cx, |name, cx| name.set_value("Kim Berg", window, cx));
+        profile.into()
+    }),
     Sample::view("at-once", |_, cx| cx.new(|_| Reminders { on: [true, false] }).into()),
 ];
 

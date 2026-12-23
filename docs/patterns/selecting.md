@@ -6,28 +6,14 @@ related: [checkbox, list-row, table, menu]
 since: 0.2.0
 ---
 
-## When to use
-
-- When people do the same to many rows, such as delete or move.
-
-## When not to use
-
-- For one row at a time, use the row's menu.
-- To choose values for a form, see Choosing a field.
-
 ## How it works
 
-### Nothing is selected
+![Two of three photos are ticked. The head says 2 of 3 selected, with Move and Delete 2 at its right](images/selecting-example-light.png)
 
-![Three photos with a checkbox each, under a checkbox that says 3 photos](images/selecting-none-light.png)
+<details>
+<summary>Code</summary>
 
-The head says how many rows there are, without actions.
-
-### Some are selected
-
-![Two of three photos are ticked. The head says 2 of 3 selected, with Move and Delete 2 at its right](images/selecting-some-light.png)
-
-<!-- code: some -->
+<!-- code: example -->
 ```rust
 const PHOTOS: [(&str, &str); 3] = [
     ("Harbour", "3 May"),
@@ -35,7 +21,6 @@ const PHOTOS: [(&str, &str); 3] = [
     ("Fish market", "4 May"),
 ];
 
-#[derive(Default)]
 struct Photos {
     picked: BTreeSet<usize>,
 }
@@ -100,22 +85,26 @@ impl Render for Photos {
 ```
 <!-- end -->
 
-The count and the actions take the place of the first line. The box in the head is half on; a press selects all.
+</details>
 
-### More rows than show
+- **Show the actions when something is selected,** at most three.
+- **Put the number on the action:** "Delete 2".
+- **Say what was done** in one toast with Undo, and clear the selection.
 
-The box in the head selects this page. Under it, offer "Select all 312", and repeat that number before deleting.
+## When to use
 
-### After the action
+- When people do the same to many rows, such as delete or move
 
-Clear the selection and say what was done in one toast with Undo. If some failed, keep those selected.
+## When not to use
+
+- The row's menu, for one row at a time
 
 ## Do and don't
 
 - Do keep the selection while the user scrolls, sorts or turns the page.
-- Do put the number on the action: "Delete 2".
-- Don't let one click both open and select. The box selects, the row opens.
-- Don't show more than three actions. The rest go in `menu::more`.
+- Do keep the rows that failed selected.
+- Don't let one click both open and select.
+- Don't select rows out of sight unasked. Offer "Select all 312".
 
 ## Accessibility
 

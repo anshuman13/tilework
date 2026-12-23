@@ -6,51 +6,12 @@ related: [tag, badge, banner, toast]
 since: 0.2.0
 ---
 
-## When to use
-
-- When the user looks for the few things that need them.
-
-## When not to use
-
-- For kinds, use a `Tag` without a tone.
-- For what happened over time, use a timeline.
-
 ## How it works
 
-![Five tags with their meaning: Not known in grey, On time in green, Boarding in blue, Late in amber, Cancelled in red](images/status-levels-light.png)
-
-<!-- code: levels -->
-```rust
-let levels = [
-    ("Not known", Tone::Neutral, "Nothing was heard, or it is not set"),
-    ("On time", Tone::Ok, "As it should be"),
-    ("Boarding", Tone::Info, "Happens now, and is fine"),
-    ("Late", Tone::Warn, "Look at it soon"),
-    ("Cancelled", Tone::Err, "Needs someone now"),
-];
-let rows = levels.map(|(name, tone, means)| {
-    kit::still_row(name)
-        .child(div().w(px(120.)).flex().child(Tag::new(name, name).tone(tone)))
-        .child(div().text_color(c.fg_muted).child(means))
-        .into_any_element()
-});
-kit::list(rows.into(), kit::ROW_PAD, &c)
-```
-<!-- end -->
-
-| Level | It means | Health | Priority | A job |
-| --- | --- | --- | --- | --- |
-| `Tone::Neutral` | nothing is known, or it does not matter | No data | Low | Waiting |
-| `Tone::Ok` | as it should be | Healthy | | Done |
-| `Tone::Info` | happens now, and is fine | Starting | Normal | Running |
-| `Tone::Warn` | look at it soon | Slow | High | Late |
-| `Tone::Err` | someone is needed now | Down | Urgent | Failed |
-
-Use your own words and keep the five levels.
-
-### In a list
-
 ![Three trains. Bergen has a red tag Cancelled, Trondheim an amber 12 min late, and Stavanger none](images/status-list-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: list -->
 ```rust
@@ -71,25 +32,59 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-Leave out the tag of whatever is as it should be, and put the worst first.
+</details>
 
-### Which mark
+- **Put the worst first.**
+- **Leave out the tag** of what is as it should be.
+- **Say how much,** such as "12 min late".
 
-| Where | Mark |
-| --- | --- |
-| In a row or a title | `Tag` with a word |
-| Where there is no room for a word | `Badge::dot`, whose label a screen reader says |
-| How many need something | `Badge::count` |
-| The whole page | `Banner` |
-| It happened just now | a toast |
+### Five levels
+
+Use your own words and keep the levels.
+
+![Five tags with their meaning: Not known in grey, On time in green, Boarding in blue, Late in amber, Cancelled in red](images/status-levels-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: levels -->
+```rust
+let levels = [
+    ("Not known", Tone::Neutral, "Nothing was heard, or it is not set"),
+    ("On time", Tone::Ok, "As it should be"),
+    ("Boarding", Tone::Info, "Happens now, and is fine"),
+    ("Late", Tone::Warn, "Look at it soon"),
+    ("Cancelled", Tone::Err, "Needs someone now"),
+];
+let rows = levels.map(|(name, tone, means)| {
+    kit::still_row(name)
+        .child(div().w(px(120.)).flex().child(Tag::new(name, name).tone(tone)))
+        .child(div().text_color(c.fg_muted).child(means))
+        .into_any_element()
+});
+kit::list(rows.into(), kit::ROW_PAD, &c)
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- A `Tag`, in a row or a title
+- `Badge::dot`, where a word has no room
+- `Badge::count`, for how many need something
+
+## When not to use
+
+- A `Timeline`, for what happened over time
 
 ## Do and don't
 
 - Do use one word for a state everywhere.
-- Do say how much, such as "12 min late".
 - Don't rely on colour alone.
 - Don't use `Tone::Err` unless something failed or needs action now.
 
 ## Accessibility
 
-- Put the state in the `aria_label` of its row: "Bergen, cancelled".
+- Put the state in the `aria_label` of its row, such as "Bergen, cancelled".
+- `Badge::dot` has a label that a screen reader says.
