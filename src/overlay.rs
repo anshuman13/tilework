@@ -26,9 +26,8 @@ pub(crate) fn init(cx: &mut App) {
 }
 
 /// Content over the whole window, in the middle or as a panel at the `side`. Tab stays in it, and Escape, its close
-/// button or a click beside it closes it. Draw it for as long as it is open; the focus goes back when it is gone. An
-/// app that focuses a field in it when it opens also puts the focus back itself. A question with two answers is
-/// [`kit::dialog`](crate::kit::dialog).
+/// button or a click beside it closes it. Draw it for as long as it is open; the focus goes back when it is gone. A
+/// question with two answers is [`kit::dialog`](crate::kit::dialog).
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -49,6 +48,7 @@ pub struct Modal {
     width: Pixels,
     side: bool,
     held: bool,
+    first: Option<FocusHandle>,
     body: Vec<AnyElement>,
     foot: Vec<Button>,
     close: Close,
@@ -79,6 +79,7 @@ impl Modal {
             width: tokens::W_DIALOG,
             side: false,
             held: false,
+            first: None,
             body: vec![],
             foot: vec![],
             close: Rc::new(close),
@@ -109,6 +110,13 @@ impl Modal {
         self
     }
 
+    /// Puts the focus here when it opens, such as in its first field: `.focus(&name.focus_handle(cx))`. The focus goes
+    /// back all the same when it closes, which it does not when the app moves it itself.
+    pub fn focus(mut self, field: &FocusHandle) -> Self {
+        self.first = Some(field.clone());
+        self
+    }
+
     /// A button at its foot. The main one comes last.
     pub fn button(mut self, button: Button) -> Self {
         self.foot.push(button);
@@ -125,6 +133,7 @@ impl ParentElement for Modal {
 impl RenderOnce for Modal {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
+        let first = self.first;
         let focus = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
             let back = window.focused(cx);
             let focus = cx.focus_handle();
@@ -132,7 +141,7 @@ impl RenderOnce for Modal {
             // After the first frame, which tells whether the app put the focus in a field of the dialog.
             window.defer(cx, move |window, cx| {
                 if !own.contains_focused(window, cx) {
-                    own.focus(window, cx);
+                    first.unwrap_or(own).focus(window, cx);
                 }
             });
             cx.on_release_in(window, move |_, window, cx| {

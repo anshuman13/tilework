@@ -249,6 +249,29 @@ fn a_dialog_leaves_the_focus_in_a_field_the_app_chose(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn a_dialog_focuses_its_first_field_and_gives_the_focus_back(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, _| {
+            let field = div().id("field").track_focus(&state.field);
+            let dialog = || Modal::new("trip", "New trip", |_, _, _| {}).focus(&state.field);
+            div()
+                .children(state.open.then(|| dialog().child(field)))
+                .into_any_element()
+        },
+        cx,
+    );
+    let (before, field) = page.read_with(cx, |p, _| (p.focus.clone(), p.field.clone()));
+    for (open, focus) in [(true, field), (false, before)] {
+        page.update(cx, |p, cx| {
+            p.open = open;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert!(cx.update(|window, _| focus.is_focused(window)), "open: {open}");
+    }
+}
+
+#[gpui_kit::test]
 fn the_page_before_one_past_the_end_is_the_last(cx: &mut TestAppContext) {
     let (page, cx) = shown(
         |_, page| {

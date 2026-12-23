@@ -5,6 +5,10 @@ middle number and has a line that starts with "Breaking:".
 
 ## [Unreleased]
 
+### Added
+
+- `Modal::focus` puts the focus in a field as the dialog opens.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
