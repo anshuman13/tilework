@@ -47,7 +47,7 @@ Table(
 ## Accessibility
 
 - TalkBack reads cell by cell, from left to right. Keep the text clear without its header.
-- Cells wrap when the text of the phone grows.
+- Cells wrap when the text of the phone grows, and a column is never less wide than its longest word while all fit.
 
 ## API
 

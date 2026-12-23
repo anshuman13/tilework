@@ -27,4 +27,10 @@ class PartsTest {
         assertEquals(listOf("a" to 0), rows("b"))
         assertEquals(listOf("a" to 0, "b" to 1, "c" to 2), rows("a", "b"))
     }
+
+    @Test fun aColumnIsAsWideAsItsLongestWord() {
+        assertEquals(listOf(200, 100, 100), shares(400, listOf(2f, 1f, 1f), listOf(80, 50, 90)))
+        assertEquals(listOf(180, 90, 130), shares(400, listOf(2f, 1f, 1f), listOf(80, 50, 130)))
+        assertEquals(listOf(100, 200), shares(300, listOf(1f, 1f), listOf(200, 400)))
+    }
 }

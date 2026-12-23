@@ -44,6 +44,7 @@ import io.github.anshuman13.tilework.ChipRow
 import io.github.anshuman13.tilework.Choice
 import io.github.anshuman13.tilework.CodeBlock
 import io.github.anshuman13.tilework.CodeField
+import io.github.anshuman13.tilework.ColumnAlign
 import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
@@ -54,6 +55,8 @@ import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.StatChange
 import io.github.anshuman13.tilework.StatTile
 import io.github.anshuman13.tilework.StatTone
+import io.github.anshuman13.tilework.Table
+import io.github.anshuman13.tilework.TableColumn
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.TimeDialog
 import io.github.anshuman13.tilework.palette
@@ -282,5 +285,16 @@ class ReachTest {
         val (list, board) = listOf("List", "Board").map { rule.onNodeWithText(it).place }
         assertEquals(list.top, board.top, 0f)
         assertEquals(list.width, board.width, 1f)
+    }
+
+    @Test fun aTableKeepsItsWordsWhole() {
+        val columns = listOf(TableColumn("Plant", 2f), TableColumn("Bed"), TableColumn("Count", align = ColumnAlign.End))
+        show(LARGEST) { Table(columns, listOf(listOf("Sweet pea, climbing", "B", "8")), Modifier.padding(16.dp)) }
+        listOf("Plant", "Bed", "Count", "Sweet pea, climbing").forEach(::assertWhole)
+    }
+
+    @Test fun aLongValueKeepsTheWordsOfItsLabelWhole() {
+        show(LARGEST) { KeyValueList(listOf(KeyValueItem("Address", "The yellow house behind the old school"))) }
+        assertWhole("Address")
     }
 }

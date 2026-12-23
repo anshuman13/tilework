@@ -28,7 +28,7 @@ KeyValueList(listOf(KeyValueItem("Leaves", "9:12"), KeyValueItem("Seats", "41 an
 
 ![Five facts, with a gain, a loss, a muted value and a long address](images/key-value-list-facts-light.png)
 
-A long value wraps and leaves a third of the row to its name.
+A long value wraps and leaves a third of the row to its name, or more when a word needs it.
 
 ## Do and don't
 

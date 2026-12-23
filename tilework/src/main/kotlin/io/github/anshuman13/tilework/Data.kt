@@ -25,11 +25,18 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -37,8 +44,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -134,25 +143,21 @@ public fun Table(
     empty: String? = null
 ) {
     val c = palette
+    val heavy = Type.subheadline.copy(fontWeight = FontWeight.SemiBold)
 
     @Composable
-    fun Line(cells: List<String>, header: Boolean) = Row(
-        Modifier.fillMaxWidth().padding(vertical = Tokens.sp4),
-        horizontalArrangement = Arrangement.spacedBy(Tokens.sp6)
-    ) {
-        columns.forEachIndexed { i, col ->
-            M3Text(
-                cells.getOrElse(i) { "" },
-                Modifier.weight(col.weight),
-                style = if (header) Type.subheadline.copy(fontWeight = FontWeight.SemiBold) else Type.subheadline,
-                color = c.fg,
-                textAlign = col.align.text(),
-            )
-        }
+    fun Line(cells: List<String>, style: TextStyle) = columns.forEachIndexed { i, col ->
+        M3Text(cells.getOrElse(i) { "" }, style = style, color = c.fg, textAlign = col.align.text())
     }
     Column(modifier.fillMaxWidth()) {
-        Line(columns.map { it.header }, header = true)
-        HorizontalDivider(thickness = Tokens.hairline, color = c.border)
+        Layout({
+            Line(columns.map { it.header }, heavy)
+            rows.forEach { r ->
+                HorizontalDivider(thickness = Tokens.hairline, color = c.border)
+                Line(r, Type.subheadline)
+            }
+            if (rows.isEmpty()) HorizontalDivider(thickness = Tokens.hairline, color = c.border)
+        }, measurePolicy = remember(columns) { TablePolicy(columns.map { it.weight }) })
         if (rows.isEmpty() && empty != null) {
             M3Text(
                 empty,
@@ -162,10 +167,56 @@ public fun Table(
                 textAlign = TextAlign.Center
             )
         }
-        rows.forEachIndexed { i, r ->
-            Line(r, header = false)
-            if (i < rows.lastIndex) HorizontalDivider(thickness = Tokens.hairline, color = c.border)
+    }
+}
+
+// Lines of one cell for each column, with a divider after each line but the last.
+private class TablePolicy(private val weights: List<Float>) : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        if (weights.isEmpty()) return layout(constraints.minWidth, constraints.minHeight) {}
+        val gap = Tokens.sp6.roundToPx()
+        val pad = Tokens.sp4.roundToPx()
+        val lines = measurables.chunked(weights.size + 1)
+        val least = weights.indices.map { i -> lines.maxOf { it.getOrNull(i)?.minIntrinsicWidth(Int.MAX_VALUE) ?: 0 } }
+        val gaps = gap * (weights.size - 1)
+        val wide = if (constraints.hasBoundedWidth) constraints.maxWidth else least.sum() + gaps
+        val widths = shares(wide - gaps, weights, least)
+        val cells = lines.map { line ->
+            line.mapIndexed { i, it -> it.measure(Constraints.fixedWidth(widths.getOrElse(i) { wide })) }
         }
+        val heights = cells.map { line -> line.take(widths.size).maxOf { it.height } + pad * 2 }
+        val rules = cells.sumOf { it.getOrNull(widths.size)?.height ?: 0 }
+        return layout(wide, heights.sum() + rules) {
+            var y = 0
+            cells.forEachIndexed { n, line ->
+                var x = 0
+                widths.forEachIndexed { i, w ->
+                    line[i].placeRelative(x, y + pad)
+                    x += w + gap
+                }
+                y += heights[n]
+                line.getOrNull(widths.size)?.let {
+                    it.placeRelative(0, y)
+                    y += it.height
+                }
+            }
+        }
+    }
+}
+
+/** Splits [room] by [weights], but gives no column less than [least], its longest word, while there is room for all. */
+internal fun shares(room: Int, weights: List<Float>, least: List<Int>): List<Int> {
+    if (least.sum() >= room) return least.map { (it.toLong() * room / least.sum().coerceAtLeast(1)).toInt() }
+    val fixed = mutableSetOf<Int>()
+    while (true) {
+        val free = weights.indices - fixed
+        val left = room - fixed.sumOf { least[it] }
+        val total = free.sumOf { weights[it].toDouble() }
+        val short = free.filter { least[it] > left * weights[it] / total }
+        if (short.isEmpty()) {
+            return weights.indices.map { if (it in fixed) least[it] else (left * weights[it] / total).toInt() }
+        }
+        fixed += short
     }
 }
 
@@ -426,15 +477,9 @@ public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier
     val c = palette
     Column(modifier.fillMaxWidth()) {
         items.forEach { item ->
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = Tokens.touch)
-                    .padding(horizontal = Tokens.listPad, vertical = Tokens.sp6 + Tokens.sp1)
-                    .semantics(mergeDescendants = true) {},
-                horizontalArrangement = Arrangement.spacedBy(Tokens.sp6)
-            ) {
+            Layout({
                 Text(
                     item.label,
-                    Modifier.weight(1f).alignByBaseline(),
                     style = Type.body,
                     color = c.fgMuted,
                 )
@@ -447,17 +492,34 @@ public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier
                 val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
                 Text(
                     item.value,
-                    // A long value leaves a third of the row to the label.
-                    Modifier.alignByBaseline().layout { text, room ->
-                        val shown = text.measure(room.copy(maxWidth = room.maxWidth * 2 / 3))
-                        layout(shown.width, shown.height) { shown.place(0, 0) }
-                    },
                     style = Type.body.asValue(),
                     color = color,
                     textAlign = if (ltr) TextAlign.Right else TextAlign.Left
                 )
-            }
+            }, Modifier.fillMaxWidth().heightIn(min = Tokens.touch)
+                .padding(horizontal = Tokens.listPad, vertical = Tokens.sp6 + Tokens.sp1)
+                .semantics(mergeDescendants = true) {}, KeyValuePolicy)
         }
+    }
+}
+
+// A long value leaves a third of the row to the label, or more when its longest word needs it.
+private val KeyValuePolicy = MeasurePolicy { (label, value), room ->
+    val all = if (room.hasBoundedWidth) {
+        room.maxWidth
+    } else {
+        label.maxIntrinsicWidth(Constraints.Infinity) * 2 + value.maxIntrinsicWidth(Constraints.Infinity) * 2
+    }
+    val wide = all - Tokens.sp6.roundToPx()
+    val word = label.minIntrinsicWidth(Constraints.Infinity).coerceAtMost(wide / 2)
+    val end = value.measure(Constraints(maxWidth = minOf(all * 2 / 3, wide - word)))
+    val start = label.measure(Constraints(maxWidth = wide - end.width))
+    val line = maxOf(start[FirstBaseline], end[FirstBaseline])
+    val (startTop, endTop) = line - start[FirstBaseline] to line - end[FirstBaseline]
+    val height = maxOf(startTop + start.height, endTop + end.height, room.minHeight)
+    layout(all, height) {
+        start.placeRelative(0, startTop)
+        end.placeRelative(all - end.width, endTop)
     }
 }
 
