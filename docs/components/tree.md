@@ -7,19 +7,12 @@ related: [accordion, list-row, icon]
 since: 0.1.0
 ---
 
-## When to use
-
-- For files and folders, over more than two levels.
-
-## When not to use
-
-- For two levels, use sections with rows.
-
 ## Example
 
-![Trips holds Oslo with two files, and Bergen. Old trips is faded](images/tree-example-light.png)
+![Trips holds Oslo with two files, and Bergen](images/tree-example-light.png)
 
-The state is gpui-kit's `TreeState`. Give the tree a height.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -37,9 +30,8 @@ impl Files {
             .expanded(true)
             .child(oslo)
             .child(TreeItem::new("bergen", "Bergen").folder(true));
-        let old = TreeItem::new("old", "Old trips").folder(true).disabled(true);
         Self {
-            tree: cx.new(|cx| TreeState::new(cx).items(vec![trips, old])),
+            tree: cx.new(|cx| TreeState::new(cx).items(vec![trips])),
         }
     }
 }
@@ -51,25 +43,57 @@ impl Render for Files {
             (true, false) => "folder",
             _ => "file",
         };
-        div().h(px(150.)).w(px(280.)).child(nav::tree(&self.tree, icon))
+        div().h(px(120.)).w(px(280.)).child(nav::tree(&self.tree, icon))
     }
 }
 ```
 <!-- end -->
 
+</details>
+
+## States
+
+![A folder called Trips, and a faded one called Old trips](images/tree-states-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+let trips = TreeItem::new("trips", "Trips").folder(true);
+let old = TreeItem::new("old", "Old trips").folder(true).disabled(true);
+TreeState::new(cx).items(vec![trips, old])
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For folders and files over more than two levels
+
+## When not to use
+
+- Sections with rows, for two levels
+
 ## Do and don't
 
+- Do give the tree a height.
 - Do remember which folders are open.
-- Don't go deeper than about five levels.
 
-## Accessibility
+## Keyboard
 
-- The up and down arrows move. Right opens a folder and left closes it.
+The up and down arrows move. Right opens a folder and left closes it.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
 | --- | --- |
 | `nav::tree(state, icon_of)` | A tree of rows with an icon each. The state is gpui-kit's: ↑ and ↓ move in it, ← and → close and open, and it tells the app what is chosen. `icon_of` gives the codicon of an item, with whether it is open. Give it a height. |
 <!-- end -->
+
+</details>

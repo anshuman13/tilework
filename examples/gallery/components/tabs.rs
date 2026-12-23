@@ -4,7 +4,9 @@ use tilework_gpui::prelude::*;
 use super::Sample;
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Trip { part: 0 }).into()),
-    Sample::still("many", many),
+    Sample::still("count", count),
+    Sample::still("many", many).narrow(),
+    Sample::still("states", states),
 ];
 
 // docs: example
@@ -14,11 +16,7 @@ struct Trip {
 
 impl Render for Trip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let parts = [
-            Choice::new("Plan"),
-            Choice::new("Bookings").count(3),
-            Choice::new("Costs"),
-        ];
+        let parts = ["Plan", "Bookings", "Costs"].map(Choice::new);
         let tabs =
             Choices::tabs("parts", "Parts of the trip", parts, self.part).on_pick(cx.listener(|trip, at, _, cx| {
                 trip.part = *at;
@@ -30,11 +28,26 @@ impl Render for Trip {
 }
 // docs: end
 
+fn count(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: count
+    let parts = [Choice::new("Plan"), Choice::new("Bookings").count(3)];
+    Choices::tabs("count", "Parts of the trip", parts, 0)
+        // docs: end
+        .into_any_element()
+}
+
 fn many(_: &mut Window, _: &mut App) -> AnyElement {
-    let names = ["Overview", "Bookings", "Travellers", "Documents", "Costs", "Off"];
-    let tabs = names.map(|name| Choice::new(name).disabled(name == "Off"));
-    div()
-        .w(px(360.))
-        .child(Choices::tabs("many", "Parts", tabs, 3))
+    // docs: many
+    let parts = ["Overview", "Bookings", "Travellers", "Documents", "Costs"].map(Choice::new);
+    Choices::tabs("many", "Parts of the trip", parts, 0)
+        // docs: end
+        .into_any_element()
+}
+
+fn states(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: states
+    let parts = [Choice::new("Plan"), Choice::new("Costs").disabled(true)];
+    Choices::tabs("states", "Parts of the trip", parts, 0)
+        // docs: end
         .into_any_element()
 }

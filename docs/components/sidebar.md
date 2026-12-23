@@ -7,18 +7,12 @@ related: [document-tabs, tree, split, page]
 since: 0.2.0
 ---
 
-## When to use
-
-- For the main pages of an app, when there are more than three.
-
-## When not to use
-
-- For the parts of one page, use tabs.
-- For folders, use a tree. It can go in the sidebar.
-
 ## Example
 
 ![A sidebar with Trips chosen, Map, a group Money with Bills and Budget, and Settings at the foot](images/sidebar-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -29,25 +23,18 @@ struct Pages {
 impl Render for Pages {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let item = |id: &'static str, label, icon| {
-            SideItem::new(id, label)
+        let item = |name: &'static str, icon| {
+            SideItem::new(name, name)
                 .icon(icon)
-                .on(self.at == id)
+                .on(self.at == name)
                 .on_click(cx.listener(move |pages, _, _, cx| {
-                    pages.at = id;
+                    pages.at = name;
                     cx.notify();
                 }))
         };
         let side = Sidebar::new("pages", "Pages")
-            .head(kit::section("Travel", &c).px(tokens::SPACE_8))
-            .group("", [item("trips", "Trips", "calendar"), item("map", "Map", "globe")])
-            .group(
-                "Money",
-                [
-                    item("bills", "Bills", "credit-card").count(3),
-                    item("budget", "Budget", "graph"),
-                ],
-            )
+            .group("", [item("Trips", "calendar"), item("Map", "globe")])
+            .group("Money", [item("Bills", "credit-card"), item("Budget", "graph")])
             .foot(
                 SideItem::new("settings", "Settings")
                     .icon("settings-gear")
@@ -55,19 +42,27 @@ impl Render for Pages {
             );
         div()
             .flex()
-            .h(px(340.))
+            .h(px(280.))
+            .border_1()
+            .border_color(c.border)
+            .bg(c.surf_bg)
             .child(side)
-            .child(div().p(tokens::SPACE_24).child(format!("The page {}", self.at)))
+            .child(div().p(tokens::SPACE_24).child(self.at))
     }
 }
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
 With more than about 20 rows, `folds` closes the groups except the one in use.
 
-![Three countries, of which Norway is open with Bergen chosen](images/sidebar-folds-light.png)
+![Two countries, of which Norway is open with Bergen chosen](images/sidebar-folds-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: folds -->
 ```rust
@@ -75,44 +70,55 @@ let items = |names: [&'static str; 3], on: &str| names.map(|name| SideItem::new(
 let side = Sidebar::new("places", "Places")
     .folds()
     .group("Norway", items(["Oslo", "Bergen", "Tromsø"], "Bergen"))
-    .group("Sweden", items(["Stockholm", "Gothenburg", "Malmö"], ""))
-    .group("Denmark", items(["Copenhagen", "Aarhus", "Odense"], ""));
+    .group("Sweden", items(["Stockholm", "Gothenburg", "Malmö"], ""));
 ```
 <!-- end -->
 
-`narrow` leaves only the icons, with the names in tooltips.
+</details>
 
 ![Three icons under each other, the first chosen](images/sidebar-narrow-light.png)
 
+<details>
+<summary>Code</summary>
+
 <!-- code: narrow -->
 ```rust
-let side = Sidebar::new("slim", "Pages")
-    .narrow(true)
-    .group(
-        "Plan",
-        [
-            SideItem::new("slim-trips", "Trips").icon("calendar").on(true),
-            SideItem::new("slim-map", "Map").icon("globe"),
-        ],
-    )
-    .group("Money", [SideItem::new("slim-bills", "Bills").icon("credit-card")]);
+let side = Sidebar::new("slim", "Pages").narrow(true).group(
+    "",
+    [
+        SideItem::new("slim-trips", "Trips").icon("calendar").on(true),
+        SideItem::new("slim-map", "Map").icon("globe"),
+        SideItem::new("slim-bills", "Bills").icon("credit-card"),
+    ],
+);
 ```
 <!-- end -->
+
+</details>
+
+## When to use
+
+- For the main pages of an app, when there are more than three
+
+## When not to use
+
+- Tabs, for the parts of one page
+- A tree, for folders
 
 ## Do and don't
 
 - Do name a page as its title does.
-- Do put the most used first, and Settings at the foot.
 - Do count only what waits for the user.
-- Don't put actions between the pages. They go in the head.
-- Don't change the order by yourself.
+- Don't put actions between the pages.
 
-## Accessibility
+## Keyboard
 
-- It is read as navigation, also when it is narrow.
-- Tab enters it, the arrow keys move and Enter opens.
+Tab enters it, the arrow keys move and Enter opens.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -133,3 +139,5 @@ let side = Sidebar::new("slim", "Pages")
 | `.on(on)` | Whether this is the page that shows. |
 | `.on_click(click)` | What a press does: open the page. |
 <!-- end -->
+
+</details>

@@ -3,7 +3,10 @@ use gpui_kit::*;
 use tilework_gpui::nav;
 
 use super::Sample;
-pub const SAMPLES: &[Sample] = &[Sample::view("example", |_, cx| cx.new(Files::new).into())];
+pub const SAMPLES: &[Sample] = &[
+    Sample::view("example", |_, cx| cx.new(Files::new).into()).centred(),
+    Sample::still("states", states).centred(),
+];
 
 // docs: example
 struct Files {
@@ -20,9 +23,8 @@ impl Files {
             .expanded(true)
             .child(oslo)
             .child(TreeItem::new("bergen", "Bergen").folder(true));
-        let old = TreeItem::new("old", "Old trips").folder(true).disabled(true);
         Self {
-            tree: cx.new(|cx| TreeState::new(cx).items(vec![trips, old])),
+            tree: cx.new(|cx| TreeState::new(cx).items(vec![trips])),
         }
     }
 }
@@ -34,7 +36,22 @@ impl Render for Files {
             (true, false) => "folder",
             _ => "file",
         };
-        div().h(px(150.)).w(px(280.)).child(nav::tree(&self.tree, icon))
+        div().h(px(120.)).w(px(280.)).child(nav::tree(&self.tree, icon))
     }
 }
 // docs: end
+
+fn states(window: &mut Window, cx: &mut App) -> AnyElement {
+    let tree = window.use_keyed_state("old", cx, |_, cx| {
+        // docs: states
+        let trips = TreeItem::new("trips", "Trips").folder(true);
+        let old = TreeItem::new("old", "Old trips").folder(true).disabled(true);
+        TreeState::new(cx).items(vec![trips, old])
+        // docs: end
+    });
+    div()
+        .h(px(48.))
+        .w(px(280.))
+        .child(nav::tree(&tree, |_, _| "folder"))
+        .into_any_element()
+}

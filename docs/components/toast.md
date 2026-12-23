@@ -7,23 +7,12 @@ related: [banner, note, confirm-dialog]
 since: 0.1.0
 ---
 
-## When to use
-
-- After something the page doesn't show, such as copying a link.
-- After deleting or archiving, with Undo.
-- When something failed in the background.
-
-## When not to use
-
-- For a field, use its `error`.
-- For a state that lasts, use a banner.
-- When the page already shows the result.
-
 ## Example
 
 ![Trip archived with an Undo button, at the bottom of the window](images/toast-example-light.png)
 
-Keep one `Toasts` per window and draw it last in the root.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -47,37 +36,64 @@ impl Trip {
 impl Render for Trip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let archive = cx.listener(|trip, _, _, cx| trip.archive(cx));
-        // The toasts come last in the root of the window.
         div()
             .relative()
-            .h(px(160.))
-            .child(div().flex().child(Button::new("archive", "Archive").on_click(archive)))
+            .h(px(120.))
+            .child(
+                div()
+                    .flex()
+                    .justify_center()
+                    .child(Button::new("archive", "Archive").on_click(archive)),
+            )
             .child(self.toasts.clone())
     }
 }
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-![Three toasts: Link copied, Trip archived with Undo, and an error](images/toast-kinds-light.png)
+An error waits to be closed, and the others go after five seconds.
 
-- It goes after five seconds, or later while the pointer is on it.
-- An error, or one with `stays`, waits to be closed.
-- At most three show.
+![Two toasts: Link copied, and an error](images/toast-kinds-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: kinds -->
+```rust
+toasts.push(Toast::new("Link copied").tone(Tone::Ok), cx);
+toasts.push(Toast::new("Could not save the trip: Not connected").tone(Tone::Err), cx);
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- After something the page does not show, such as copying a link
+- After deleting, with Undo
+
+## When not to use
+
+- The `error` of a field, for a wrong value
+- A banner, for a state that lasts
 
 ## Do and don't
 
-- Do use a few words: "Trip archived".
-- Do name the reason of a failure.
-- Don't put more than one action in it.
+- Do keep one `Toasts` per window, drawn last in its root.
+- Do say why something failed.
 
 ## Accessibility
 
-- It is read out without moving the focus.
-- Five seconds are too short for some. Offer Undo elsewhere too.
+It is read out without moving the focus. Five seconds are too short for some, so offer Undo elsewhere too.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -91,3 +107,5 @@ impl Render for Trip {
 | `.action(label, act)` | A button such as Undo, which closes the toast too. |
 | `.stays()` | Stays until the user closes it. |
 <!-- end -->
+
+</details>

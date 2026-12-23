@@ -7,41 +7,62 @@ related: [tabs, section, tree]
 since: 0.1.0
 ---
 
-## When to use
-
-- For questions and answers.
-
-## When not to use
-
-- If most people need all parts, show them as sections.
-- If they need one part at a time, use tabs.
-
 ## Example
 
-![Three questions in a card. The first is open and shows its answer, the last is faded](images/accordion-example-light.png)
+![Two questions in a card. The first is open and shows its answer](images/accordion-example-light.png)
 
-With `one_at_a_time`, opening one closes the others.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
 Accordion::new("help")
     .open_part("Can I change the dates?", "Yes, until the day before you leave.")
     .part("Can I bring a dog?", "In the last coach.")
-    .disabled_part("Can I bring a horse?")
-    .one_at_a_time()
 ```
 <!-- end -->
 
+</details>
+
+## States
+
+![A closed question, and a faded one](images/accordion-states-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+Accordion::new("states")
+    .part("Can I bring a dog?", "In the last coach.")
+    .disabled_part("Can I bring a horse?")
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For questions and answers
+
+## When not to use
+
+- Sections, if most people need all parts
+- Tabs, if they need one part at a time
+
 ## Do and don't
 
-- Do open the part people come for, with `open_part`.
+- Do open the part people come for.
 - Don't put an accordion in an accordion.
 
-## Accessibility
+## Keyboard
 
-- Tab goes from title to title. Enter and Space open and close one.
+Tab goes from title to title. Enter and Space open and close one.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -53,3 +74,5 @@ Accordion::new("help")
 | `.disabled_part(title)` | A part that cannot be opened now. |
 | `.one_at_a_time()` | Opening a part closes the others. |
 <!-- end -->
+
+</details>

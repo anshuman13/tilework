@@ -7,20 +7,12 @@ related: [icon-button, hover-card, keyboard-hint]
 since: 0.1.0
 ---
 
-## When to use
-
-- To name an icon. `IconButton` does this itself.
-- To say why a button is disabled.
-- To show a text that is cut. `kit::cut` does this itself.
-
-## When not to use
-
-- For more than one line, use a popover.
-- For help at a field, use its `help`.
-
 ## Example
 
 ![A refresh button with the tooltip Get new prices](images/tooltip-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -28,17 +20,34 @@ let refresh = kit::icon_button("refresh", "Get new prices", "refresh", &c).tip("
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-`Button` has a `tip`, which also shows while it is disabled.
+The tooltip of a `Button` also shows while it is disabled.
 
 ![A faded Book button with the tooltip Choose the dates first](images/tooltip-reason-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: reason -->
 ```rust
 let book = Button::new("book", "Book").disabled(true).tip("Choose the dates first");
 ```
 <!-- end -->
+
+</details>
+
+## When to use
+
+- To name an icon
+- To say why a button is disabled
+
+## When not to use
+
+- A popover, for more than one line
+- The `help` of a field, to explain it
 
 ## Do and don't
 
@@ -47,9 +56,12 @@ let book = Button::new("book", "Book").disabled(true).tip("Choose the dates firs
 
 ## Accessibility
 
-- The keyboard and a screen reader do not reach it. Give a label too.
+The keyboard and a screen reader do not reach it. Give a label too.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -57,3 +69,5 @@ let book = Button::new("book", "Book").disabled(true).tip("Choose the dates firs
 | `kit::Tip` | A tooltip, which `Hooks::tooltip_mark` can mark for tests. Give every icon button one. |
 | `.tip(text)` | Shows this text while the pointer rests on the element. |
 <!-- end -->
+
+</details>

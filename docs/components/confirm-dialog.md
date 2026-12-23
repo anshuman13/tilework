@@ -7,21 +7,12 @@ related: [dialog, toast, button]
 since: 0.1.0
 ---
 
-## When to use
-
-- Before deleting something for good.
-- Before something that reaches other people.
-
-## When not to use
-
-- When it can be undone, do it and offer Undo in a toast.
-- For a form, use a dialog.
-
 ## Example
 
 ![A question over a faded page: Delete the trip? It has the buttons Cancel and a red Delete](images/confirm-dialog-example-light.png)
 
-The first function runs when the user agrees, the second when they do not.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -58,25 +49,56 @@ impl Render for Trip {
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
 Without `deletes`, the button is not red and Enter presses it.
 
 ![A question about moving a trip, with the buttons Cancel and Move](images/confirm-dialog-safe-light.png)
 
+<details>
+<summary>Code</summary>
+
+<!-- code: safe -->
+```rust
+let text = "Everyone on the trip gets a message.";
+kit::dialog(
+    "move",
+    "Move the trip to May?",
+    text,
+    "Move",
+    |_, _, _| println!("moved"),
+    |_, _, _| println!("kept"),
+)
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- Before deleting something for good
+- Before something that reaches other people
+
+## When not to use
+
+- A toast with Undo, if it can be undone
+
 ## Do and don't
 
-- Do name the thing: "Delete the trip?".
 - Do say what goes with it, such as the bookings.
 - Do repeat the verb on the button: "Delete".
 - Don't ask about things people do all day.
 
-## Accessibility
+## Keyboard
 
-- With `deletes`, Enter alone does nothing.
-- Escape cancels, and the focus goes back.
+With `deletes`, Enter alone does nothing. Escape cancels, and the focus goes back.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -85,3 +107,5 @@ Without `deletes`, the button is not red and Enter presses it.
 | `dialog::Dialog` | A question over the whole window, made with `dialog`. Draw it with `children` for as long as the app asks. |
 | `.deletes()` | Deletes or drops what cannot be had back at once: the button is red and Enter alone does not press it. |
 <!-- end -->
+
+</details>

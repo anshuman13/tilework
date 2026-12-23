@@ -6,7 +6,8 @@ use super::{Act, Sample};
 
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |window, cx| cx.new(|cx| Trips::new(window, cx)).into())
-        .after(&[Act::Click(30., 14.)], 320.),
+        .after(&[Act::Click(30., 14.)], 300.)
+        .centred(),
 ];
 
 // docs: example
@@ -35,7 +36,7 @@ impl Render for Trips {
         let dialog = self.asks.then(|| {
             let close = || cx.listener(|trips, _: &ClickEvent, _, cx| trips.ask(false, cx));
             Modal::new("new-trip", "New trip", close())
-                .text("You can change all of it later.")
+                .held()
                 .focus(&self.name.focus_handle(cx))
                 .child(Field::text("Name", &self.name))
                 .button(Button::new("cancel", "Cancel").on_click(close()))

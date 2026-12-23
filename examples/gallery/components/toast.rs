@@ -3,8 +3,8 @@ use tilework_gpui::prelude::*;
 
 use super::{Act, Sample};
 pub const SAMPLES: &[Sample] = &[
-    Sample::view("example", |_, cx| cx.new(Trip::new).into()).after(&[Act::Click(30., 14.)], 160.),
-    Sample::still("kinds", kinds).after(&[], 200.),
+    Sample::view("example", |_, cx| cx.new(Trip::new).into()).after(&[Act::Click(296., 14.)], 120.),
+    Sample::still("kinds", kinds).after(&[], 150.),
 ];
 
 // docs: example
@@ -28,11 +28,15 @@ impl Trip {
 impl Render for Trip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let archive = cx.listener(|trip, _, _, cx| trip.archive(cx));
-        // The toasts come last in the root of the window.
         div()
             .relative()
-            .h(px(160.))
-            .child(div().flex().child(Button::new("archive", "Archive").on_click(archive)))
+            .h(px(120.))
+            .child(
+                div()
+                    .flex()
+                    .justify_center()
+                    .child(Button::new("archive", "Archive").on_click(archive)),
+            )
             .child(self.toasts.clone())
     }
 }
@@ -41,10 +45,11 @@ impl Render for Trip {
 fn kinds(window: &mut Window, cx: &mut App) -> AnyElement {
     let toasts = window.use_keyed_state("toasts", cx, |_, cx| {
         let mut toasts = Toasts::default();
+        // docs: kinds
         toasts.push(Toast::new("Link copied").tone(Tone::Ok), cx);
-        toasts.push(Toast::new("Trip archived").action("Undo", |_, _| {}).stays(), cx);
         toasts.push(Toast::new("Could not save the trip: Not connected").tone(Tone::Err), cx);
+        // docs: end
         toasts
     });
-    div().h(px(150.)).child(toasts).into_any_element()
+    div().h(px(100.)).child(toasts).into_any_element()
 }

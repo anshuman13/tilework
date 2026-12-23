@@ -7,17 +7,12 @@ related: [link, tabs, page]
 since: 0.1.0
 ---
 
-## When to use
-
-- On a page that is two or more levels down.
-
-## When not to use
-
-- For the steps of a form.
-
 ## Example
 
 ![Trips, Oslo and Hotel with arrows between them. Hotel is strong](images/breadcrumbs-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -28,21 +23,49 @@ Breadcrumbs::new("path")
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-Names over 16 letters are cut, with the whole name in a tooltip.
+Without room for all, a long name is cut and a tooltip shows it whole.
 
-![A path in which two long names are cut](images/breadcrumbs-long-light.png)
+![A path in which the long name in the middle is cut](images/breadcrumbs-long-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: long -->
+```rust
+Breadcrumbs::new("long")
+    .step("Trips", |_, _| println!("to all trips"))
+    .step("Oslo in the winter with everyone we know", |_, _| println!("to Oslo"))
+    .here("Hotel")
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- On a page two or more levels down
+
+## When not to use
+
+- A link, for one step back
 
 ## Do and don't
 
 - Do use the titles the pages have.
+- Don't use them for the steps of a form.
 
-## Accessibility
+## Keyboard
 
-- Tab goes from step to step and Enter opens one.
+Tab goes from step to step and Enter opens one.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -52,3 +75,5 @@ Names over 16 letters are cut, with the whole name in a tooltip.
 | `.step(name, go)` | A page above this one, and how to go there. |
 | `.here(name)` | This page, last. |
 <!-- end -->
+
+</details>

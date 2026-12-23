@@ -2,7 +2,10 @@ use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
 use super::Sample;
-pub const SAMPLES: &[Sample] = &[Sample::still("example", example), Sample::still("long", long)];
+pub const SAMPLES: &[Sample] = &[
+    Sample::still("example", example).centred(),
+    Sample::still("long", long).narrow(),
+];
 
 fn example(_: &mut Window, _: &mut App) -> AnyElement {
     // docs: example
@@ -15,14 +18,11 @@ fn example(_: &mut Window, _: &mut App) -> AnyElement {
 }
 
 fn long(_: &mut Window, _: &mut App) -> AnyElement {
-    div()
-        .w(px(400.))
-        .child(
-            Breadcrumbs::new("long")
-                .step("Trips", |_, _| {})
-                .step("Oslo in the winter with everyone we know", |_, _| {})
-                .step("Hotels that take groups of more than ten", |_, _| {})
-                .here("Rooms"),
-        )
+    // docs: long
+    Breadcrumbs::new("long")
+        .step("Trips", |_, _| println!("to all trips"))
+        .step("Oslo in the winter with everyone we know", |_, _| println!("to Oslo"))
+        .here("Hotel")
+        // docs: end
         .into_any_element()
 }

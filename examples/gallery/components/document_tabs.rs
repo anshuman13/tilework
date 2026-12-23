@@ -1,10 +1,10 @@
 use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
-use super::{Act, Sample};
+use super::Sample;
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Open::new()).into()),
-    Sample::view("unsaved", |_, cx| cx.new(|_| Open::new()).into()).after(&[Act::Hover(120., 18.)], 0.),
+    Sample::still("unsaved", unsaved),
 ];
 
 // docs: example
@@ -32,10 +32,7 @@ impl Open {
 
 impl Render for Open {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let tabs = self
-            .trips
-            .iter()
-            .map(|trip| DocTab::new(*trip).icon("file").unsaved(*trip == "Bergen"));
+        let tabs = self.trips.iter().map(|trip| DocTab::new(*trip));
         let tabs = DocTabs::new("open", "Open trips", tabs, self.at)
             .on_pick(cx.listener(|open, at, _, cx| {
                 open.at = *at;
@@ -54,3 +51,12 @@ impl Render for Open {
     }
 }
 // docs: end
+
+fn unsaved(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: unsaved
+    let tabs = [DocTab::new("Oslo"), DocTab::new("Bergen").unsaved(true)];
+    DocTabs::new("changed", "Open trips", tabs, 0)
+        .on_close(|at, _, _| println!("ask before closing {at}"))
+        // docs: end
+        .into_any_element()
+}

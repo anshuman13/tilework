@@ -7,21 +7,12 @@ related: [dialog, popover, page]
 since: 0.1.0
 ---
 
-## When to use
-
-- For more filters or details than fit in a popover.
-- For a form too high for a dialog.
-
-## When not to use
-
-- For a short question, use a dialog.
-- For details beside a list in use, use a split. A sheet blocks the page.
-
 ## Example
 
 ![A panel called Filters at the right with a switch and a Done button. The page at the left is faded](images/sheet-example-light.png)
 
-A sheet is a `Modal` with `side`.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -58,16 +49,31 @@ impl Render for Trips {
 ```
 <!-- end -->
 
+</details>
+
+## When to use
+
+- For filters or details that do not fit in a popover
+- For a form too high for a dialog
+
+## When not to use
+
+- A dialog, for a short question
+- A split, to keep using the page beside it
+
 ## Do and don't
 
 - Do let filters work at once.
 - Do use `held` when it holds a form.
 
-## Accessibility
+## Keyboard
 
-- It behaves as a dialog.
+Tab stays inside, Escape closes, and the focus goes back.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -81,3 +87,5 @@ impl Render for Trips {
 | `.focus(field)` | Puts the focus here when it opens, such as in its first field: `.focus(&name.focus_handle(cx))`. The focus goes back all the same when it closes, which it does not when the app moves it itself. |
 | `.button(button)` | A button at its foot. The main one comes last. |
 <!-- end -->
+
+</details>

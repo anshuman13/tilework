@@ -3,8 +3,12 @@ use tilework_gpui::prelude::*;
 
 use super::{Act, Sample};
 pub const SAMPLES: &[Sample] = &[
-    Sample::still("example", example).after(&[Act::Hover(14., 14.)], 100.),
-    Sample::still("reason", reason).after(&[Act::Hover(40., 14.)], 100.),
+    Sample::still("example", example)
+        .after(&[Act::Hover(14., 14.)], 100.)
+        .centred(),
+    Sample::still("reason", reason)
+        .after(&[Act::Hover(40., 14.)], 100.)
+        .centred(),
 ];
 
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {

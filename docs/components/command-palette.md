@@ -7,83 +7,78 @@ related: [menu, combobox, keyboard-hint]
 since: 0.2.0
 ---
 
-## When to use
-
-- In an app with more commands than its pages can show. The usual key is ⌘K.
-
-## When not to use
-
-- As the only way to do something.
-- To pick a value in a form, use a combobox.
-
 ## Example
 
-![The palette over the page with New trip, Export as PDF, two pages to go to and Settings, some with their keys](images/command-palette-example-light.png)
+![The palette over the page with New trip and its key, Export as PDF, and Map to go to](images/command-palette-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-#[derive(Default)]
 struct Trips {
     finds: bool,
-    did: SharedString,
-}
-
-impl Trips {
-    fn finds(&mut self, finds: bool, cx: &mut Context<Self>) {
-        self.finds = finds;
-        cx.notify();
-    }
 }
 
 impl Render for Trips {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let open = Button::new("find", "Find a command").on_click(cx.listener(|trips, _, _, cx| trips.finds(true, cx)));
+        let open = cx.listener(|trips, _, _, cx| {
+            trips.finds = true;
+            cx.notify();
+        });
         let trips = cx.entity();
         let palette = self.finds.then(|| {
-            let command = |label: &'static str, icon: &'static str| {
-                let trips = trips.clone();
-                Command::new(label, icon, move |_, cx| {
-                    trips.update(cx, |trips, cx| {
-                        trips.did = label.into();
-                        cx.notify();
-                    });
-                })
-            };
-            let close = trips.clone();
             CommandPalette::new("commands", move |_, cx| {
-                close.update(cx, |trips, cx| trips.finds(false, cx))
+                trips.update(cx, |trips, cx| {
+                    trips.finds = false;
+                    cx.notify();
+                })
             })
-            .command(command("New trip", "add").group("Trips").keys("secondary-n"))
-            .command(command("Export as PDF", "file").group("Trips").words(["print", "save"]))
-            .command(command("Go to Map", "globe").group("Go to").keys("secondary-2"))
-            .command(command("Go to Bills", "credit-card").group("Go to").keys("secondary-3"))
-            .command(command("Settings", "settings-gear").group("App").keys("secondary-,"))
+            .command(
+                Command::new("New trip", "add", |_, _| println!("new"))
+                    .group("Trips")
+                    .keys("secondary-n"),
+            )
+            .command(
+                Command::new("Export as PDF", "file", |_, _| println!("export"))
+                    .group("Trips")
+                    .words(["print"]),
+            )
+            .command(Command::new("Map", "globe", |_, _| println!("map")).group("Go to"))
         });
         div()
-            .flex()
-            .items_center()
-            .gap(tokens::SPACE_12)
-            .child(open)
-            .child(self.did.clone())
+            .child(Button::new("find", "Find a command").on_click(open))
             .children(palette)
     }
 }
 ```
 <!-- end -->
 
+</details>
+
+## When to use
+
+- In an app with more commands than its pages can show
+
+## When not to use
+
+- A combobox, for a value in a form
+
 ## Do and don't
 
-- Do start with a verb: "Export as PDF".
-- Do show the keys of a command.
+- Do open it with ⌘K.
 - Do give `words` for other names, such as "print".
 - Don't list a command that can't run now.
+- Don't make it the only way to do something.
 
-## Accessibility
+## Keyboard
 
-- The field has the focus, and gives it back when the palette closes.
-- The arrow keys move, Enter runs and Escape closes.
+The arrow keys move, Enter runs and Escape closes. The focus goes back.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -99,3 +94,5 @@ impl Render for Trips {
 | `.keys(keys)` | The keys that do the same, such as "secondary-n", as `kbd` takes them. Bind them in the app. |
 | `.words(words)` | Other words people look for it with. |
 <!-- end -->
+
+</details>

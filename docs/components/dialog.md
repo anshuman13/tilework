@@ -7,22 +7,12 @@ related: [confirm-dialog, sheet, popover]
 since: 0.1.0
 ---
 
-## When to use
-
-- For a short form that must be finished or cancelled.
-
-## When not to use
-
-- For yes or no before deleting, use a confirm dialog.
-- To keep the list in view, use a sheet.
-- For something that is done, use a toast.
-- For a long form, make a page.
-
 ## Example
 
 ![A dialog called New trip over a faded page, with a Name field and the buttons Cancel and Make trip](images/dialog-example-light.png)
 
-`close` runs on Escape, on the close button and on a click beside it.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -51,7 +41,7 @@ impl Render for Trips {
         let dialog = self.asks.then(|| {
             let close = || cx.listener(|trips, _: &ClickEvent, _, cx| trips.ask(false, cx));
             Modal::new("new-trip", "New trip", close())
-                .text("You can change all of it later.")
+                .held()
                 .focus(&self.name.focus_handle(cx))
                 .child(Field::text("Name", &self.name))
                 .button(Button::new("cancel", "Cancel").on_click(close()))
@@ -63,24 +53,31 @@ impl Render for Trips {
 ```
 <!-- end -->
 
-## Variants
+</details>
 
-- `width` makes it wider than 400 px.
-- `held` keeps it open on a click beside it, for a form.
-- `side` makes it a sheet.
+## When to use
+
+- For a short form
+
+## When not to use
+
+- A confirm dialog, before deleting
+- A sheet, for a longer form
 
 ## Do and don't
 
 - Do name the button after what it does: "Make trip".
-- Do focus the first field with `focus`.
+- Do use `held` for a form, so a click beside it loses nothing.
 - Don't open a dialog from a dialog.
 
-## Accessibility
+## Keyboard
 
-- Tab stays inside, Escape closes, and the focus goes back.
-- A screen reader says the title and `text`.
+Tab stays inside, Escape closes, and the focus goes back.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -94,3 +91,5 @@ impl Render for Trips {
 | `.focus(field)` | Puts the focus here when it opens, such as in its first field: `.focus(&name.focus_handle(cx))`. The focus goes back all the same when it closes, which it does not when the app moves it itself. |
 | `.button(button)` | A button at its foot. The main one comes last. |
 <!-- end -->
+
+</details>

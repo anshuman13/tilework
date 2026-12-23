@@ -3,7 +3,9 @@ use tilework_gpui::prelude::*;
 use tilework_gpui::{facts, popover};
 
 use super::{Act, Sample};
-pub const SAMPLES: &[Sample] = &[Sample::still("example", example).after(&[Act::Click(30., 14.)], 170.)];
+pub const SAMPLES: &[Sample] = &[Sample::still("example", example)
+    .after(&[Act::Click(30., 14.)], 170.)
+    .centred()];
 
 fn example(_: &mut Window, _: &mut App) -> AnyElement {
     // docs: example

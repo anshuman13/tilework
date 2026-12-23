@@ -7,21 +7,12 @@ related: [pagination, long-list, card]
 since: 0.1.0
 ---
 
-## When to use
-
-- `kit::show_all` under the first five to seven rows of a group.
-- `kit::more_row` for your own words, such as "Older trips".
-- `kit::more_link` when the rest is on another page.
-- `nav::load_more` when the rows have to be fetched.
-
-## When not to use
-
-- For one long list, use a long list.
-- To jump to a page, use pagination.
-
 ## Example
 
 ![Three cities in a card, and under them Show all 5 with an arrow](images/load-more-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -55,42 +46,74 @@ impl Render for Trips {
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-![A card that ends in Older trips, and under it a link to 12 more in the archive](images/load-more-link-light.png)
+Use `kit::more_link` when the rest is on another page.
+
+![A card with Oslo, and under it a link to 12 more in the archive](images/load-more-link-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: link -->
 ```rust
-let oslo = kit::row("oslo", &c)
-    .child(kit::icon("home", px(18.), c.fg_muted))
-    .child("Oslo");
+let oslo = kit::row("oslo", &c).child("Oslo").into_any_element();
 div()
     .flex()
     .flex_col()
     .items_start()
     .gap(tokens::SPACE_8)
-    .child(
-        kit::list(vec![oslo.into_any_element()], kit::LEAD_INSET, &c)
-            .w_full()
-            .child(kit::more_row("older", "Older trips", &c)),
-    )
+    .child(kit::list(vec![oslo], kit::ROW_PAD, &c).w_full())
     .child(kit::more_link("archive", "12 more in the archive", &c))
 ```
 <!-- end -->
 
+</details>
+
+## States
+
 ![A Load more button, and one that says Loading with a turning ring](images/load-more-button-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: button -->
+```rust
+div()
+    .child(nav::load_more("more", "Load more", false, |_, _, _| {
+        println!("next rows")
+    }))
+    .child(nav::load_more("busy", "Loading…", true, |_, _, _| {}))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- `kit::show_all`, for the rest of a short list
+- `nav::load_more`, to fetch more rows
+
+## When not to use
+
+- Pagination, to go to a certain page
+- A long list, for many rows in memory
 
 ## Do and don't
 
 - Do say how many there are.
-- Do add the new rows under the old ones.
 - Don't hide only one row.
 
-## Accessibility
+## Keyboard
 
-- Tab reaches `load_more`. Wrap the others in `kit::stop` for the arrow keys.
+Tab reaches only `nav::load_more`. Put the others in `kit::stop` for the arrow keys.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -100,3 +123,5 @@ div()
 | `kit::more_link(id, label, c)` | A muted line under a card that goes to where the rest of its rows are. |
 | `nav::load_more(id, label, loading, more)` | The button under a list that gets its next rows, with a ring while it does. |
 <!-- end -->
+
+</details>

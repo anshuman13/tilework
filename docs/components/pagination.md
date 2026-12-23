@@ -7,20 +7,12 @@ related: [load-more, table, long-list]
 since: 0.1.0
 ---
 
-## When to use
-
-- For results where people go back to a page they remember.
-
-## When not to use
-
-- For a list read from the top, use load more.
-- For rows in memory, use a long list.
-
 ## Example
 
 ![Page numbers 1, 5, 6, 7 and 20 with dots between them. 6 is chosen](images/pagination-example-light.png)
 
-Pages count from 0 in the code and from 1 on the screen.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -39,22 +31,52 @@ impl Render for Archive {
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
-![The first of 20 pages with a faded arrow at the left, a row of three pages, and a faded row](images/pagination-states-light.png)
+Disable the row while a page loads.
 
-The row keeps its width. Disable it while a page loads.
+![The first of five pages with a faded arrow at the left, and a faded row](images/pagination-states-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_16)
+    .child(Pagination::new("first", 0, 5))
+    .child(Pagination::new("loading", 1, 5).disabled(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For results where people go back to a page they remember
+
+## When not to use
+
+- Load more, for a list read from the top
+- A long list, for rows in memory
 
 ## Do and don't
 
+- Do count pages from 0 in the code. The screen starts at 1.
 - Do go to the first page when the filter or order changes.
-- Do scroll to the top after a change.
 
-## Accessibility
+## Keyboard
 
-- Tab goes from number to number.
+Tab goes from number to number and Enter opens one.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -64,3 +86,5 @@ The row keeps its width. Disable it while a page loads.
 | `.disabled(disabled)` | No page can be chosen now, such as while one loads. |
 | `.on_pick(pick)` | What a choice does, with the page from 0. |
 <!-- end -->
+
+</details>

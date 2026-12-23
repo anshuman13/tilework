@@ -7,18 +7,12 @@ related: [tabs, sidebar, window-bar]
 since: 0.2.0
 ---
 
-## When to use
-
-- When people go back and forth between several documents.
-
-## When not to use
-
-- For the parts of one page, use `Choices::tabs`.
-- When only one document can be open.
-
 ## Example
 
-![Three tabs with files, Oslo chosen, Bergen with a dot for changes that are not saved](images/document-tabs-example-light.png)
+![Three tabs, Oslo, Bergen and Tromsø. Oslo is chosen and has a close button](images/document-tabs-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -46,10 +40,7 @@ impl Open {
 
 impl Render for Open {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let tabs = self
-            .trips
-            .iter()
-            .map(|trip| DocTab::new(*trip).icon("file").unsaved(*trip == "Bergen"));
+        let tabs = self.trips.iter().map(|trip| DocTab::new(*trip));
         let tabs = DocTabs::new("open", "Open trips", tabs, self.at)
             .on_pick(cx.listener(|open, at, _, cx| {
                 open.at = *at;
@@ -70,24 +61,48 @@ impl Render for Open {
 ```
 <!-- end -->
 
-## Variants
+</details>
+
+## States
 
 `unsaved` puts a dot where the close button is.
 
-![The pointer over Bergen, where the close button took the place of the dot](images/document-tabs-unsaved-light.png)
+![Two tabs. Bergen has a dot for changes that are not saved](images/document-tabs-unsaved-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: unsaved -->
+```rust
+let tabs = [DocTab::new("Oslo"), DocTab::new("Bergen").unsaved(true)];
+DocTabs::new("changed", "Open trips", tabs, 0)
+    .on_close(|at, _, _| println!("ask before closing {at}"))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- To go back and forth between open documents
+
+## When not to use
+
+- Tabs, for the parts of one page
 
 ## Do and don't
 
 - Do ask before closing a tab with changes.
-- Do bind ⌘W and ⌃Tab. The library binds no keys of the app.
 - Don't open a tab for each click in a list.
 
-## Accessibility
+## Keyboard
 
-- Tab enters them and the arrow keys move.
-- The close button is for the pointer. Give a key for it too.
+Tab enters them and the arrow keys move. The close button needs the pointer, so bind a key such as ⌘W too.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -101,3 +116,5 @@ impl Render for Open {
 | `.icon(name)` | A codicon before the name. |
 | `.unsaved(unsaved)` | Whether it has changes that are not saved: a dot takes the place of its close button until the pointer is over it. |
 <!-- end -->
+
+</details>

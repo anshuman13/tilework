@@ -3,7 +3,9 @@ use tilework_gpui::prelude::*;
 
 use super::{Act, Sample};
 pub const SAMPLES: &[Sample] = &[
-    Sample::view("example", |_, cx| cx.new(|_| Trip { asks: false }).into()).after(&[Act::Click(30., 14.)], 280.),
+    Sample::view("example", |_, cx| cx.new(|_| Trip { asks: false }).into())
+        .after(&[Act::Click(30., 14.)], 280.)
+        .centred(),
     Sample::still("safe", safe).after(&[], 240.),
 ];
 
@@ -41,14 +43,16 @@ impl Render for Trip {
 // docs: end
 
 fn safe(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: safe
     let text = "Everyone on the trip gets a message.";
     kit::dialog(
         "move",
         "Move the trip to May?",
         text,
         "Move",
-        |_, _, _| {},
-        |_, _, _| {},
+        |_, _, _| println!("moved"),
+        |_, _, _| println!("kept"),
     )
+    // docs: end
     .into_any_element()
 }

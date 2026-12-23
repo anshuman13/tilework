@@ -36,18 +36,14 @@ impl Render for Root {
             },
         );
         let edge = cx.try_global::<Swipe>().and_then(Swipe::edge);
-        // Before the first swipe, for the picture, both arrows show.
-        let arrows = match (edge, self.said) {
-            (Some(back), _) => vec![back],
-            (None, "") => vec![true, false],
-            _ => vec![],
-        };
+        // Before the first swipe, for the picture, one arrow shows.
+        let arrow = edge.or(self.said.is_empty().then_some(true));
         div()
             .relative()
             .h(px(120.))
             .child(div().py(tokens::SPACE_24).text_center().child(self.said))
             .child(listen.absolute().inset_0())
-            .children(arrows.into_iter().map(|back| kit::swipe_arrow(back, &c)))
+            .children(arrow.map(|back| kit::swipe_arrow(back, &c)))
     }
 }
 // docs: end

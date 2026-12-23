@@ -7,24 +7,12 @@ related: [button, select, list-row, search-field]
 since: 0.1.0
 ---
 
-## When to use
-
-- `menu::more` for the less used actions of a page.
-- `menu::button` and `menu::on_right_click` for the actions of a row.
-- `menu::select` for the order or the view of a list.
-- `menu::filter` for filters.
-- `menu::count` for the names behind "3 people".
-
-## When not to use
-
-- For the most used action, use a button.
-- For a value in a form, use a select.
-
 ## Example
 
 ![A page called Oslo with an open menu: Rename, Copy link, and a red Delete under a line](images/menu-example-light.png)
 
-`danger` makes an entry red, under a line. Put it last.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -38,11 +26,16 @@ kit::title_bar("Oslo", None, &c)
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-A right click opens the same menu.
+A row can open its menu with a right click.
 
 ![A row called Oslo with a menu at the pointer](images/menu-row-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: row -->
 ```rust
@@ -58,28 +51,26 @@ kit::list(vec![row], kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-![A button that says Newest with an arrow, and the muted text 3 people](images/menu-choose-light.png)
+</details>
+
+![A button that says Newest, with Newest and Oldest under it](images/menu-choose-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: choose -->
 ```rust
 let orders = ["Newest", "Oldest"].map(|name| Entry::new(name, "", move |_, _| println!("{name}")));
-let people = ["Kim", "Alex", "Robin"].map(|name| Entry::new(name, "", move |_, _| println!("{name}")));
-div()
-    .flex()
-    .items_center()
-    .gap(tokens::SPACE_16)
-    .child(menu::select("order", "Newest", Rc::new(orders.into())))
-    .child(menu::count(
-        "people",
-        "3 people".into(),
-        "Who comes along".into(),
-        people.into(),
-        c.fg_muted,
-    ))
+menu::select("order", "Newest", Rc::new(orders.into()))
 ```
 <!-- end -->
 
+</details>
+
 ![A page called Trips with an open filter menu. Only mine has a tick](images/menu-filter-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: filter -->
 ```rust
@@ -92,50 +83,32 @@ kit::title_bar("Trips", None, &c)
 ```
 <!-- end -->
 
-`apart` starts a new part. `filter_on` says whether the button is highlighted.
+</details>
 
-![An open menu: By name with a tick, By date, and Show past trips under a line](images/menu-parts-light.png)
+## When to use
 
-<!-- code: parts -->
-```rust
-let by_date = false;
-let view = vec![
-    Entry::toggle("By name", !by_date, |_, _| println!("name")),
-    Entry::toggle("By date", by_date, |_, _| println!("date")),
-    Entry::toggle("Show past trips", false, |_, _| println!("past")).apart(),
-];
-kit::title_bar("Trips", None, &c)
-    .child(menu::filter_on("view", by_date, view))
-```
-<!-- end -->
+- For the less used actions of a page or row
+- For the order or filters of a list
 
-`kit::menu_item` and `kit::menu_row` are for a menu you build with gpui-kit.
+## When not to use
 
-![A menu with Open and its key, and a red Delete with its key](images/menu-keys-light.png)
-
-<!-- code: keys -->
-```rust
-let trip = Plain::new("trip").label("Trip").dropdown_menu(|menu, _, _| {
-    menu.item(kit::menu_item("Open", "↩", false))
-        .item(kit::menu_item("Delete", "⌫", true))
-});
-```
-<!-- end -->
+- A button, for the most used action
+- A select, for a value in a form
 
 ## Do and don't
 
-- Do start each entry with a verb.
-- Do give all entries an icon, or none.
+- Do start an action with a verb.
+- Do put `danger` last.
 - Don't make the right click the only way.
-- Don't go past about ten.
 
 ## Accessibility
 
-- Enter opens it, the arrow keys move and Escape closes.
-- Call `Theme::sync_menus` each time your root is drawn, to mark the picked entry for the keys.
-- The button of a row needs the pointer. Give another way too.
+Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your root is drawn, to mark the picked entry. The button of a row needs the pointer, so give another way too.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -156,3 +129,5 @@ let trip = Plain::new("trip").label("Trip").dropdown_menu(|menu, _, _| {
 | `kit::menu_item(label, key, danger)` | A menu entry with its key at the right. The menu's rows are spaced 28px apart. |
 | `kit::menu_row(label, key, cx)` | The content of a `menu_item`, for an item that adds something of its own. |
 <!-- end -->
+
+</details>

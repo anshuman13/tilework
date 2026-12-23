@@ -7,18 +7,12 @@ related: [tooltip, popover, avatar]
 since: 0.1.0
 ---
 
-## When to use
-
-- For a preview of what a click opens, such as a person.
-
-## When not to use
-
-- For a word or two, use a tooltip.
-- For anything the user must know or do, use a popover.
-
 ## Example
 
 ![A pill with Kim Berg, and under it a card with an avatar and On 3 of your trips](images/hover-card-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -33,6 +27,17 @@ let who = hover_card("kim", kit::pill("Kim Berg", c.hue_blue), move |_, _| {
 ```
 <!-- end -->
 
+</details>
+
+## When to use
+
+- For a preview of what a click opens, such as a person
+
+## When not to use
+
+- A tooltip, for a word or two
+- A popover, for anything the user must know or do
+
 ## Do and don't
 
 - Do show the same facts on the page it opens.
@@ -40,12 +45,17 @@ let who = hover_card("kim", kit::pill("Kim Berg", c.hue_blue), move |_, _| {
 
 ## Accessibility
 
-- The keyboard and a screen reader do not reach it.
+The keyboard and a screen reader do not reach it.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
 | --- | --- |
 | `hover_card(id, trigger, content)` | More about something while the pointer rests on it. Say nothing here that is not said elsewhere: the keyboard does not reach it. |
 <!-- end -->
+
+</details>

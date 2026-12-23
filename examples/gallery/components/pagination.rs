@@ -3,8 +3,8 @@ use tilework_gpui::prelude::*;
 
 use super::Sample;
 pub const SAMPLES: &[Sample] = &[
-    Sample::view("example", |_, cx| cx.new(|_| Archive { page: 5 }).into()),
-    Sample::still("states", states),
+    Sample::view("example", |_, cx| cx.new(|_| Archive { page: 5 }).into()).centred(),
+    Sample::still("states", states).centred(),
 ];
 
 // docs: example
@@ -23,13 +23,13 @@ impl Render for Archive {
 // docs: end
 
 fn states(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: states
     div()
         .flex()
         .flex_col()
-        .items_start()
-        .gap(tokens::SPACE_12)
-        .child(Pagination::new("first", 0, 20))
-        .child(Pagination::new("few", 1, 3))
-        .child(Pagination::new("off", 1, 3).disabled(true))
+        .gap(tokens::SPACE_16)
+        .child(Pagination::new("first", 0, 5))
+        .child(Pagination::new("loading", 1, 5).disabled(true))
+        // docs: end
         .into_any_element()
 }

@@ -3,7 +3,9 @@ use tilework_gpui::hover_card;
 use tilework_gpui::prelude::*;
 
 use super::{Act, Sample};
-pub const SAMPLES: &[Sample] = &[Sample::still("example", example).after(&[Act::Hover(20., 10.)], 130.)];
+pub const SAMPLES: &[Sample] = &[Sample::still("example", example)
+    .after(&[Act::Hover(20., 10.)], 130.)
+    .centred()];
 
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;

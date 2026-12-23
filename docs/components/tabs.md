@@ -7,20 +7,12 @@ related: [segmented-control, accordion, breadcrumbs]
 since: 0.1.0
 ---
 
-## When to use
-
-- When a page has parts and the user needs one at a time.
-
-## When not to use
-
-- For another view of the same, use a segmented control.
-- For other pages, use the sidebar.
-
 ## Example
 
-![Plan, Bookings with a 3, and Costs over a line. Plan is underlined](images/tabs-example-light.png)
+![Plan, Bookings and Costs over a line. Plan is underlined, and its text is below](images/tabs-example-light.png)
 
-`count` says how many are behind a tab.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -30,11 +22,7 @@ struct Trip {
 
 impl Render for Trip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let parts = [
-            Choice::new("Plan"),
-            Choice::new("Bookings").count(3),
-            Choice::new("Costs"),
-        ];
+        let parts = ["Plan", "Bookings", "Costs"].map(Choice::new);
         let tabs =
             Choices::tabs("parts", "Parts of the trip", parts, self.part).on_pick(cx.listener(|trip, at, _, cx| {
                 trip.part = *at;
@@ -47,24 +35,78 @@ impl Render for Trip {
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
+
+![Two tabs, Plan and Bookings. Bookings has a 3](images/tabs-count-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: count -->
+```rust
+let parts = [Choice::new("Plan"), Choice::new("Bookings").count(3)];
+Choices::tabs("count", "Parts of the trip", parts, 0)
+```
+<!-- end -->
+
+</details>
 
 Tabs that do not fit scroll sideways.
 
 ![Tabs cut off at the right side of a narrow page](images/tabs-many-light.png)
 
+<details>
+<summary>Code</summary>
+
+<!-- code: many -->
+```rust
+let parts = ["Overview", "Bookings", "Travellers", "Documents", "Costs"].map(Choice::new);
+Choices::tabs("many", "Parts of the trip", parts, 0)
+```
+<!-- end -->
+
+</details>
+
+## States
+
+![Plan is chosen, and Costs is faded](images/tabs-states-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+let parts = [Choice::new("Plan"), Choice::new("Costs").disabled(true)];
+Choices::tabs("states", "Parts of the trip", parts, 0)
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- To show one part of a page at a time
+
+## When not to use
+
+- A segmented control, for another view of the same
+- The sidebar, for other pages
+
 ## Do and don't
 
-- Do use one or two words.
 - Do put the most used first.
 - Don't hide an error behind a closed tab. Mark the tab.
 
 ## Accessibility
 
-- Tab reaches the row. The arrow keys choose.
-- The count is not read out. Put it in the page too.
+Tab reaches the row and the arrow keys choose. The count is not read out, so put it in the page too.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -78,3 +120,5 @@ Tabs that do not fit scroll sideways.
 | `.count(n)` | How many things a tab holds. |
 | `.disabled(disabled)` | Cannot be chosen now. The arrow keys step over it. |
 <!-- end -->
+
+</details>

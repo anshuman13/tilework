@@ -9,7 +9,7 @@ pub const SAMPLES: &[Sample] = &[Sample::view("example", |_, cx| {
     })
     .into()
 })
-.after(&[Act::Click(30., 14.)], 340.)];
+.after(&[Act::Click(30., 14.)], 300.)];
 
 // docs: example
 struct Trips {

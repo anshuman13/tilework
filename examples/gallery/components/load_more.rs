@@ -5,8 +5,8 @@ use tilework_gpui::prelude::*;
 use super::Sample;
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Trips { all: false }).into()),
-    Sample::still("button", button),
     Sample::still("link", link),
+    Sample::still("button", button).centred(),
 ];
 
 const CITIES: [&str; 5] = ["Oslo", "Bergen", "Trondheim", "Tromsø", "Bodø"];
@@ -41,30 +41,28 @@ impl Render for Trips {
 }
 // docs: end
 
-fn button(_: &mut Window, _: &mut App) -> AnyElement {
-    div()
-        .child(nav::load_more("more", "Load more", false, |_, _, _| {}))
-        .child(nav::load_more("busy", "Loading…", true, |_, _, _| {}))
-        .into_any_element()
-}
-
 fn link(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: link
-    let oslo = kit::row("oslo", &c)
-        .child(kit::icon("home", px(18.), c.fg_muted))
-        .child("Oslo");
+    let oslo = kit::row("oslo", &c).child("Oslo").into_any_element();
     div()
         .flex()
         .flex_col()
         .items_start()
         .gap(tokens::SPACE_8)
-        .child(
-            kit::list(vec![oslo.into_any_element()], kit::LEAD_INSET, &c)
-                .w_full()
-                .child(kit::more_row("older", "Older trips", &c)),
-        )
+        .child(kit::list(vec![oslo], kit::ROW_PAD, &c).w_full())
         .child(kit::more_link("archive", "12 more in the archive", &c))
+        // docs: end
+        .into_any_element()
+}
+
+fn button(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: button
+    div()
+        .child(nav::load_more("more", "Load more", false, |_, _, _| {
+            println!("next rows")
+        }))
+        .child(nav::load_more("busy", "Loading…", true, |_, _, _| {}))
         // docs: end
         .into_any_element()
 }
