@@ -34,7 +34,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import kotlin.math.roundToInt
 import androidx.compose.material3.RangeSlider as M3RangeSlider
 import androidx.compose.material3.Slider as M3Slider
@@ -229,6 +233,19 @@ private fun SliderFrame(
     }
 }
 
+// The thumb has room for its focus ring around it. Without this it would stop short of the label and the value.
+private fun Modifier.toTheMargins() = layout { slider, constraints ->
+    val ring = Tokens.sp2.roundToPx()
+    val wide = slider.measure(constraints.offset(horizontal = ring * 2))
+    layout(wide.width - ring * 2, wide.height) { wide.place(-ring, 0) }
+}
+
+// The two ends of the track are stops too, but a dot there looks like a chip out of the line.
+private fun DrawScope.innerTick(at: Offset, color: Color) {
+    val r = size.height / 2
+    if (at.x > size.height && at.x < size.width - size.height) drawCircle(color, r, at)
+}
+
 @Composable
 private fun SliderThumb(interaction: MutableInteractionSource) {
     val focused by interaction.collectIsFocusedAsState()
@@ -285,7 +302,7 @@ public fun Slider(
         M3Slider(
             value,
             onValueChange,
-            Modifier.semantics {
+            Modifier.toTheMargins().semantics {
                 contentDescription = label
                 stateDescription = words
             },
@@ -302,6 +319,7 @@ public fun Slider(
                     enabled = enabled,
                     colors = colors,
                     drawStopIndicator = null,
+                    drawTick = { at, color -> innerTick(at, color) },
                     thumbTrackGapSize = 0.dp,
                     trackInsideCornerSize = 0.dp
                 )
@@ -343,7 +361,7 @@ public fun RangeSlider(
         M3RangeSlider(
             value,
             onValueChange,
-            Modifier.semantics { contentDescription = label },
+            Modifier.toTheMargins().semantics { contentDescription = label },
             enabled = enabled,
             valueRange = range,
             onValueChangeFinished = onDone,
@@ -359,6 +377,7 @@ public fun RangeSlider(
                     enabled = enabled,
                     colors = colors,
                     drawStopIndicator = null,
+                    drawTick = { at, color -> innerTick(at, color) },
                     thumbTrackGapSize = 0.dp,
                     trackInsideCornerSize = 0.dp
                 )

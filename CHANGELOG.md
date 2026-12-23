@@ -45,6 +45,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Icons at the ends of a `TextField` are muted, and the text of a round one starts 16dp in. The icon of `SearchField` is 20dp.
 - `FieldSize.Lg` is 56dp high. It was as high as `Md`.
 - The chosen part of a `SegmentedControl` has a fill and heavier text in place of an outline, and the control is round like a button.
+- The thumb of a `Slider` reaches the margins, and the ends of its track have no dots.
 
 ### Fixed
 
