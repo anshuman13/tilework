@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `PageSheet`, the page of one thing over the list it came from.
 - `muted` of `Markdown`.
 - `rememberPasteText` reads the text on the clipboard.
+- `Steps`, the numbered steps of a task.
 
 ### Changed
 

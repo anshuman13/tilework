@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ColumnAlign
 import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
@@ -17,6 +18,9 @@ import io.github.anshuman13.tilework.ProgressTone
 import io.github.anshuman13.tilework.RailRow
 import io.github.anshuman13.tilework.StatTile
 import io.github.anshuman13.tilework.StatTone
+import io.github.anshuman13.tilework.Step
+import io.github.anshuman13.tilework.StepState
+import io.github.anshuman13.tilework.Steps
 import io.github.anshuman13.tilework.Table
 import io.github.anshuman13.tilework.TableColumn
 import io.github.anshuman13.tilework.Text
@@ -90,6 +94,20 @@ val dataPages = listOf(
             TimelineRow("09:00", "Breakfast", icon = "home")
             TimelineRow("11:30", "Walk to the lighthouse", meta = "Bring water", selected = true, onClick = {})
             TimelineRow("16:00", "Train home", last = true)
+        }
+    },
+    Page("Steps") {
+        Sample("States", wide = true) {
+            Steps(
+                listOf(
+                    Step("Pick a bed", StepState.Done),
+                    Step("Dig it over", StepState.Failed, meta = "The ground is frozen"),
+                    Step("Order the seeds", StepState.Current, meta = "Two shops have them") {
+                        Button("Order", {})
+                    },
+                    Step("Plant them")
+                )
+            )
         }
     },
     Page("RailRow") {

@@ -1,6 +1,7 @@
 package io.github.anshuman13.tilework
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -554,4 +556,92 @@ public fun RailRow(
         }
         Column(Modifier.weight(1f).padding(start = Tokens.sp4), content = content)
     }
+}
+
+/** How far a step of [Steps] is. */
+public enum class StepState { Todo, Current, Done, Failed }
+
+/** One step of [Steps]. */
+public class Step(
+    /** What is done in this step. */
+    public val title: String,
+    /** How far it is. */
+    public val state: StepState = StepState.Todo,
+    /** A muted line under the title. */
+    public val meta: String? = null,
+    /** What belongs to the step, such as a button; usually only for the current one. */
+    public val content: (@Composable ColumnScope.() -> Unit)? = null
+)
+
+/**
+ * The steps of a task under each other, numbered, with the one people are at.
+ *
+ * @param steps The steps, in their order.
+ * @sample io.github.anshuman13.tilework.samples.StepsSample
+ */
+@Composable
+public fun Steps(steps: List<Step>, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(horizontal = Tokens.listPad)) {
+        steps.forEachIndexed { i, step ->
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Tokens.sp6)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    StepMark(step.state, i + 1, steps.size)
+                    if (i < steps.lastIndex) {
+                        VerticalDivider(Modifier.weight(1f), Tokens.hairline, palette.borderStrong)
+                    }
+                }
+                Column(
+                    Modifier.weight(1f).padding(bottom = if (i < steps.lastIndex) Tokens.sp12 else 0.dp),
+                    verticalArrangement = Arrangement.spacedBy(Tokens.sp2)
+                ) {
+                    val now = step.state == StepState.Current
+                    Text(
+                        step.title,
+                        style = if (now) Type.headline else Type.body,
+                        color = if (step.state == StepState.Todo) palette.fgMuted else palette.fg
+                    )
+                    if (step.meta != null) Text(step.meta, role = TextRole.Meta)
+                    step.content?.invoke(this)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepMark(state: StepState, number: Int, of: Int) {
+    val c = palette
+    val s = LocalStrings.current
+    val word = when (state) {
+        StepState.Todo -> s.notStarted
+        StepState.Current -> s.current
+        StepState.Done -> s.done
+        StepState.Failed -> s.failed
+    }
+    val spoken = s.stepOf.replace("%1", "$number").replace("%2", "$of")
+    val (fill, edge, fg) = when (state) {
+        StepState.Todo -> Triple(c.bg, c.borderStrong, c.fgMuted)
+        StepState.Current -> Triple(c.bg, c.fg, c.fg)
+        StepState.Done -> Triple(c.primary, c.primary, c.onPrimary)
+        StepState.Failed -> Triple(c.errContainer, c.err, c.onErrContainer)
+    }
+    Box(
+        Modifier.size(Tokens.leadWidth).clip(CircleShape).background(fill)
+            .border(if (state == StepState.Current) Tokens.strokeBold else Tokens.hairline, edge, CircleShape)
+            .clearAndSetSemantics { contentDescription = "$spoken, $word" },
+        contentAlignment = Alignment.Center
+    ) {
+        when (state) {
+            StepState.Done -> TileworkIcon("check", null, Tokens.iconSm, tint = fg)
+            StepState.Failed -> TileworkIcon("close", null, Tokens.iconSm, tint = fg)
+            else -> OneSize("$number", fg)
+        }
+    }
+}
+
+// A number in a circle of a fixed size does not grow with the text size of the phone.
+@Composable
+private fun OneSize(text: String, color: Color) {
+    val size = with(LocalDensity.current) { Tokens.sp6.toSp() }
+    Text(text, style = Type.label.copy(fontSize = size, lineHeight = size), color = color)
 }

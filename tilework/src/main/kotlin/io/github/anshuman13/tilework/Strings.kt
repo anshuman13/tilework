@@ -66,6 +66,8 @@ public data class Strings(
     public val running: String = "Running",
     /** The word for work that is finished. */
     public val done: String = "Done",
+    public val current: String = "Current",
+    public val stepOf: String = "Step %1 of %2",
     /** The word for work that failed. */
     public val failed: String = "Failed",
     /** Read out for a dot on something new. */

@@ -3,6 +3,7 @@ package io.github.anshuman13.tilework.samples
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ColumnAlign
 import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
@@ -10,6 +11,9 @@ import io.github.anshuman13.tilework.Meter
 import io.github.anshuman13.tilework.Progress
 import io.github.anshuman13.tilework.RailRow
 import io.github.anshuman13.tilework.StatTile
+import io.github.anshuman13.tilework.Step
+import io.github.anshuman13.tilework.StepState
+import io.github.anshuman13.tilework.Steps
 import io.github.anshuman13.tilework.Table
 import io.github.anshuman13.tilework.TableColumn
 import io.github.anshuman13.tilework.Text
@@ -88,3 +92,18 @@ internal fun RailRowSample() {
 @PreviewLightDark
 @Composable
 private fun RailRowPreview() = Framed { RailRowSample() }
+
+@Composable
+internal fun StepsSample() {
+    Steps(
+        listOf(
+            Step("Pick a bed", StepState.Done),
+            Step("Order the seeds", StepState.Current, meta = "Two shops have them") { Button("Order", onClick = {}) },
+            Step("Plant them")
+        )
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun StepsPreview() = Framed { StepsSample() }
