@@ -545,6 +545,25 @@ fn the_action_of_a_toast_can_push_another(cx: &mut TestAppContext) {
     assert!(!left.contains("Deleted") && left.contains("Restored"), "{left}");
 }
 
+#[gpui_kit::test]
+fn a_toast_with_an_action_stands_for_ten_seconds(cx: &mut TestAppContext) {
+    let (toasts, cx) = toasts(cx);
+    toasts.update(cx, |t, cx| {
+        t.push(Toast::new("Copied"), cx);
+        t.push(Toast::new("Deleted").action("Undo", |_, _| ()), cx);
+    });
+    for (seconds, copied, deleted) in [(4, true, true), (2, false, true), (3, false, true), (2, false, false)] {
+        cx.executor().advance_clock(Duration::from_secs(seconds));
+        cx.run_until_parked();
+        let left = held(&toasts, cx);
+        assert_eq!(
+            (left.contains("Copied"), left.contains("Deleted")),
+            (copied, deleted),
+            "{left}"
+        );
+    }
+}
+
 // A page with a place for the focus, which `hidden` takes away, a field and toasts.
 struct News {
     page: FocusHandle,

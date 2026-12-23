@@ -272,8 +272,9 @@ impl Toast {
     }
 }
 
-// How long a toast stands, and how many at once.
+// How long a toast stands, longer with an action to reach, and how many at once.
 const STAY: Duration = Duration::from_secs(5);
+const STAY_WITH_ACTION: Duration = Duration::from_secs(10);
 const MOST: usize = 3;
 
 struct Held {
@@ -334,7 +335,7 @@ impl fmt::Debug for Toasts {
 }
 
 impl Toasts {
-    /// Shows a toast for five seconds, or longer while the pointer or the focus is on one.
+    /// Shows a toast for five seconds, or ten when it has an action, and longer while the pointer or the focus is on one.
     /// When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another
     /// that stays. When one goes while the focus is on it, the focus goes back to where it was.
     pub fn push(&mut self, toast: Toast, cx: &mut Context<Self>) {
@@ -349,6 +350,11 @@ impl Toasts {
             watch: vec![],
         };
         let stays = held.stays();
+        let time = if held.toast.action.is_some() {
+            STAY_WITH_ACTION
+        } else {
+            STAY
+        };
         if self.held.len() >= MOST {
             let goes = self.held.iter().position(|h| !h.stays());
             // Beside three that stay, a new one that goes by itself is one more for its time.
@@ -359,7 +365,7 @@ impl Toasts {
         self.held.push(held);
         if !stays {
             cx.spawn(async move |this, cx| {
-                cx.background_executor().timer(STAY).await;
+                cx.background_executor().timer(time).await;
                 // The window may be gone.
                 let _ = this.update(cx, |this, cx| this.over(key, cx));
             })
