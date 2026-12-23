@@ -3,7 +3,7 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Android 8.0 or later](https://img.shields.io/badge/minSdk-26-green)
 
-Calm phone components for Jetpack Compose: controls, fields, lists, sheets, charts and Markdown, in a light and a dark theme that take your own accent colour.
+Phone components for Jetpack Compose: controls, fields, lists, sheets, charts and Markdown, in a light and a dark theme that take your own accent colour.
 
 ![Controls in the light theme](gallery/pictures/controls-light.png)
 
@@ -79,7 +79,8 @@ Both builds need the same version of the Android Gradle plugin, now 9.5.1.
 - `sample` is a small notes app that uses the published library.
 - `./gradlew :tilework:dokkaGenerate` writes the documentation, with an example for each component, to `tilework/build/dokka/html`.
 - [docs/components.md](docs/components.md) says which component to use when.
-- [docs/coverage.md](docs/coverage.md) compares the components with Material 3 and shadcn/ui.
+- [docs/foundations.md](docs/foundations.md) has the rules for colour, text, layout, states and motion.
+- [docs/components](docs/components) has a page for every component, with pictures, examples and its parameters.
 
 ## Versions and support
 
