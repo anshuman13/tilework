@@ -665,6 +665,39 @@ where
         .children(rows)
 }
 
+/// A number that a page is about: what it counts, the number, and how it changed when that is known.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// stat("Nights this year", "42", Some(("6 more than last year".into(), Tone::Ok)), c)
+/// # }
+/// ```
+pub fn stat(
+    label: impl Into<SharedString>,
+    value: impl Into<SharedString>,
+    change: Option<(String, Tone)>,
+    c: &Colors,
+) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .min_w_0()
+        .gap(tokens::SPACE_2)
+        .text_size(tokens::TEXT_SMALL)
+        .child(div().text_color(c.fg_muted).child(label.into()))
+        .child(
+            div()
+                .text_size(tokens::TEXT_LARGE_TITLE)
+                .line_height(relative(1.2))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(c.fg_strong)
+                .child(value.into()),
+        )
+        .children(change.map(|(text, tone)| div().text_color(tone.color(c)).child(text)))
+}
+
 #[cfg(test)]
 mod tests {
     // Over the test macro that gpui_kit exports.

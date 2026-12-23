@@ -115,7 +115,7 @@ pub use file_picker::FilePicker;
 pub use gpui_kit;
 pub use hooks::{DateForm, Hooks};
 pub use icons::Assets;
-pub use mark::{Avatar, Badge, Divider, Progress, Skeleton, Spinner, Tag, avatars, facts, kbd};
+pub use mark::{Avatar, Badge, Divider, Progress, Skeleton, Spinner, Tag, avatars, facts, kbd, stat};
 pub use nav::{Accordion, Breadcrumbs, Pagination};
 pub use overlay::{Modal, hover_card, popover};
 pub use strings::Strings;
