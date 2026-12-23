@@ -64,7 +64,7 @@ val dataPages = listOf(
     },
     Page("StatTile") {
         Sample("Changes") {
-            Side {
+            Side(Alignment.Top) {
                 StatTile("Steps", "8 214", change = statChange(8214.0, 7600.0))
                 StatTile("Sleep", "6 h 10 min", change = statChange(370.0, 430.0))
                 StatTile("Water", "1.5 l", note = "Goal 2 l")

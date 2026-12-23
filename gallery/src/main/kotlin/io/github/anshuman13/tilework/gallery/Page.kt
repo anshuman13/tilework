@@ -82,10 +82,10 @@ fun Fields(name: String, content: @Composable ColumnScope.() -> Unit) =
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Side(content: @Composable () -> Unit) = FlowRow(
+fun Side(align: Alignment.Vertical = Alignment.CenterVertically, content: @Composable () -> Unit) = FlowRow(
     horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
     verticalArrangement = Arrangement.spacedBy(Tokens.sp4),
-    itemVerticalAlignment = Alignment.CenterVertically
+    itemVerticalAlignment = align
 ) { content() }
 
 /** A button that opens something over the page; the pictures tap every one of them. */
