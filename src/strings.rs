@@ -42,6 +42,12 @@ pub struct Strings {
     pub choose: &'static str,
     /// A date field without a date.
     pub choose_date: &'static str,
+    /// The button that copies a block of code.
+    pub copy: &'static str,
+    /// The field of the command palette before anything is typed.
+    pub find_command: &'static str,
+    /// The command palette when nothing has that name.
+    pub no_command: &'static str,
     /// What a screen reader says of a field that must be filled in, after its label.
     pub required: &'static str,
 }
@@ -67,6 +73,9 @@ pub(crate) const ENGLISH: Strings = Strings {
     path: "Path",
     choose: "Choose",
     choose_date: "Choose a date",
+    copy: "Copy",
+    find_command: "Find a command",
+    no_command: "No command has that name",
     required: "required",
 };
 

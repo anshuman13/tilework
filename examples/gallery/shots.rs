@@ -47,7 +47,7 @@ impl Render for Stage {
 
 /// The gallery with the page `slug`, for the README.
 pub fn write_window(slug: &'static str) {
-    let mut shot = Shot::open(size(px(1100.), px(800.)), Mode::Light, move |window, cx| {
+    let mut shot = Shot::open(size(px(1280.), px(860.)), Mode::Light, move |window, cx| {
         let mut gallery = Gallery::new(window, cx);
         gallery.at = gallery.docs.iter().position(|p| p.slug == slug).unwrap();
         gallery.mode = MODES.iter().position(|m| *m == Mode::Light).unwrap();
@@ -87,8 +87,12 @@ fn picture(sample: &Sample, mode: Mode) -> RgbaImage {
     let (mut shot, _) = stage(end.max(px(sample.room)));
     let corner = tokens::SPACE_24;
     for act in sample.acts {
+        let keys = match act {
+            components::Act::ShiftClick(..) => Modifiers::shift(),
+            _ => Modifiers::default(),
+        };
         let (x, y, button) = match *act {
-            components::Act::Click(x, y) => (x, y, Some(MouseButton::Left)),
+            components::Act::Click(x, y) | components::Act::ShiftClick(x, y) => (x, y, Some(MouseButton::Left)),
             components::Act::RightClick(x, y) => (x, y, Some(MouseButton::Right)),
             components::Act::Hover(x, y) => (x, y, None),
             components::Act::Key(key) => {
@@ -101,6 +105,7 @@ fn picture(sample: &Sample, mode: Mode) -> RgbaImage {
         let at = point(corner + px(x), corner + px(y));
         shot.act(move |window, cx| {
             window.pointer_move(at, None, cx);
+            window.change_modifiers(keys, cx);
             if let Some(button) = button {
                 window.pointer_down(at, button, cx);
                 window.pointer_up(at, button, cx);

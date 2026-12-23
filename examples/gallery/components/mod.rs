@@ -16,12 +16,15 @@ mod changed_elsewhere;
 mod charts;
 mod checkbox;
 mod chip;
+mod code_block;
 mod combobox;
+mod command_palette;
 mod confirm_dialog;
 mod date_field;
 mod description_list;
 mod dialog;
 mod divider;
+mod document_tabs;
 mod empty_state;
 mod error_state;
 mod file_picker;
@@ -46,11 +49,16 @@ mod search_field;
 mod section;
 mod segmented_control;
 mod select;
+mod selection;
+mod setting_row;
 mod sheet;
+mod sidebar;
 mod skeleton;
 mod slider;
 mod spinner;
+mod split;
 mod stat;
+mod status_bar;
 mod swipe_back;
 mod switch;
 mod table;
@@ -62,8 +70,10 @@ mod text_field;
 mod time_field;
 mod timeline;
 mod toast;
+mod toolbar;
 mod tooltip;
 mod tree;
+mod window_bar;
 
 pub use docs::{Page, write};
 
@@ -77,6 +87,7 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("switch", switch::SAMPLES),
     ("segmented-control", segmented_control::SAMPLES),
     ("chip", chip::SAMPLES),
+    ("toolbar", toolbar::SAMPLES),
     ("text-field", text_field::SAMPLES),
     ("text-area", text_area::SAMPLES),
     ("number-field", number_field::SAMPLES),
@@ -89,6 +100,8 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("slider", slider::SAMPLES),
     ("file-picker", file_picker::SAMPLES),
     ("tabs", tabs::SAMPLES),
+    ("sidebar", sidebar::SAMPLES),
+    ("document-tabs", document_tabs::SAMPLES),
     ("breadcrumbs", breadcrumbs::SAMPLES),
     ("pagination", pagination::SAMPLES),
     ("load-more", load_more::SAMPLES),
@@ -102,6 +115,7 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("hover-card", hover_card::SAMPLES),
     ("tooltip", tooltip::SAMPLES),
     ("menu", menu::SAMPLES),
+    ("command-palette", command_palette::SAMPLES),
     ("toast", toast::SAMPLES),
     ("note", note::SAMPLES),
     ("banner", banner::SAMPLES),
@@ -117,6 +131,7 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("error-state", error_state::SAMPLES),
     ("changed-elsewhere", changed_elsewhere::SAMPLES),
     ("keyboard-hint", keyboard_hint::SAMPLES),
+    ("code-block", code_block::SAMPLES),
     ("description-list", description_list::SAMPLES),
     ("stat", stat::SAMPLES),
     ("timeline", timeline::SAMPLES),
@@ -124,10 +139,15 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("charts", charts::SAMPLES),
     ("text", text::SAMPLES),
     ("page", page::SAMPLES),
+    ("window-bar", window_bar::SAMPLES),
+    ("status-bar", status_bar::SAMPLES),
+    ("split", split::SAMPLES),
     ("section", section::SAMPLES),
     ("card", card::SAMPLES),
+    ("setting-row", setting_row::SAMPLES),
     ("list-row", list_row::SAMPLES),
     ("long-list", long_list::SAMPLES),
+    ("selection", selection::SAMPLES),
 ];
 
 /// How a sample is drawn: anew each time, or by a view that holds what the user did.
@@ -142,6 +162,7 @@ pub enum Draw {
 pub enum Act {
     Click(f32, f32),
     RightClick(f32, f32),
+    ShiftClick(f32, f32),
     Hover(f32, f32),
     Key(&'static str),
 }

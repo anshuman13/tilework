@@ -108,6 +108,38 @@ pub fn row(id: impl Into<ElementId>, c: &Colors) -> Stateful<Div> {
     still_row(id).cursor_pointer().hover(|d| d.bg(c.card_hover))
 }
 
+/// A setting: its name, one muted line when the name does not say enough, and its control at the right. For a
+/// [`list`]; a [`Switch`](crate::Switch) has its own text and stands in the list without it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// let view = Choices::segments("start", "Start with", ["Day", "Week"], 1);
+/// kit::list(vec![kit::setting("Start with", None, view, c).into_any_element()], kit::ROW_PAD, c)
+/// # }
+/// ```
+pub fn setting(name: impl Into<SharedString>, help: Option<String>, control: impl IntoElement, c: &Colors) -> Div {
+    div()
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap(tokens::SPACE_12)
+        .min_h(ROW_MIN)
+        .px(ROW_PAD)
+        .py(tokens::SPACE_8)
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .flex_1()
+                .min_w(px(160.))
+                .child(div().text_color(c.fg_strong).child(name.into()))
+                .children(help.map(|h| div().text_size(tokens::TEXT_SMALL).text_color(c.fg_muted).child(h))),
+        )
+        .child(div().flex().flex_none().child(control))
+}
+
 /// A row that is not clickable itself, for rows with only a button in them.
 ///
 /// ```

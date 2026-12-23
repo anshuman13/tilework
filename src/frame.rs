@@ -1,0 +1,587 @@
+// The frame of a window: its bar, tools, open documents, panes and the line at its foot.
+use std::cell::Cell;
+use std::fmt;
+use std::rc::Rc;
+
+use gpui_kit::component::TitleBar;
+use gpui_kit::component::resizable::{h_resizable, resizable_panel, v_resizable};
+use gpui_kit::component::text::{TextView, TextViewStyle};
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use crate::button::IconButton;
+use crate::choice::{Choice, step};
+use crate::colours::Colors;
+use crate::hooks::hooks;
+use crate::kit::icon;
+use crate::theme::Theme;
+use crate::tokens;
+
+type Pick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
+type Resized = Rc<dyn Fn(&Pixels, &mut Window, &mut App)>;
+
+/// The bar at the top of a window that draws its own: it moves the window, keeps room for the system's window buttons
+/// and draws them where the system does not. Open the window with gpui-kit's `TitleBar::window_options()`. Children
+/// stand after the title.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// window_bar("Trips", c).child(IconButton::new("find", "Search", "search"))
+/// # }
+/// ```
+pub fn window_bar(title: impl Into<SharedString>, c: &Colors) -> TitleBar {
+    TitleBar::new()
+        .bg(c.surf_chrome)
+        .border_color(c.border)
+        .pr(tokens::SPACE_8)
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .overflow_hidden()
+                .text_ellipsis()
+                .whitespace_nowrap()
+                .text_size(tokens::TEXT_SMALL)
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(c.fg_strong)
+                .child(title.into()),
+        )
+}
+
+/// A row of tools over what they work on. Part them with [`Divider::upright`](crate::Divider::upright), and push the
+/// last ones to the right with `div().flex_1()`. `label` is what a screen reader calls it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// toolbar("tools", "Map tools", c)
+///     .child(IconButton::new("undo", "Undo", "discard"))
+///     .child(Divider::new().upright())
+///     .child(IconButton::new("pin", "Pin", "pinned").on(true))
+/// # }
+/// ```
+pub fn toolbar(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
+    div()
+        .id(id)
+        .role(Role::Toolbar)
+        .aria_label(label.into())
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(tokens::SPACE_4)
+        .h(tokens::H_HEADER + tokens::SPACE_6)
+        .px(tokens::SPACE_8)
+        .py(tokens::SPACE_6)
+        .bg(c.surf_bg)
+        .border_b_1()
+        .border_color(c.border)
+}
+
+/// The line at the foot of a window: what is true of the whole of it now, in a few words. Its children are
+/// [`status_item`]s.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// status_bar(c)
+///     .child(status_item("saved", "Saved", "check", c))
+///     .child(div().flex_1())
+///     .child(status_item("zoom", "100%", "", c))
+/// # }
+/// ```
+pub fn status_bar(c: &Colors) -> Div {
+    div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(tokens::SPACE_4)
+        .h(tokens::H_TREE)
+        .px(tokens::SPACE_8)
+        .bg(c.surf_chrome)
+        .border_t_1()
+        .border_color(c.border)
+        .text_size(tokens::TEXT_META)
+        .text_color(c.fg_muted)
+}
+
+/// A word in the [`status_bar`], after a codicon when `icon_name` is not empty. Add an `on_click` when it leads somewhere,
+/// and `cursor_pointer` with it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// status_item("sync", "3 to send", "sync", c).cursor_pointer().on_click(|_, _, _| println!("show them"))
+/// # }
+/// ```
+pub fn status_item(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    icon_name: &str,
+    c: &Colors,
+) -> Stateful<Div> {
+    let label = label.into();
+    div()
+        .id(id)
+        .aria_label(label.clone())
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(tokens::SPACE_4)
+        .px(tokens::SPACE_4)
+        .rounded(tokens::R_ROW)
+        .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
+        .when(!icon_name.is_empty(), |d| {
+            d.child(icon(icon_name, tokens::ICON_SMALL, c.fg_muted))
+        })
+        .child(label)
+}
+
+/// Two panes with a line between them that the user drags. Made with [`split`].
+#[derive(IntoElement)]
+#[must_use]
+pub struct Split {
+    id: ElementId,
+    pane: AnyElement,
+    rest: AnyElement,
+    size: Pixels,
+    least: Pixels,
+    most: Pixels,
+    last: bool,
+    down: bool,
+    done: Option<Resized>,
+}
+
+impl fmt::Debug for Split {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Split")
+            .field("id", &self.id)
+            .field("size", &self.size)
+            .finish_non_exhaustive()
+    }
+}
+
+/// `pane` beside `rest`, with a line between them that the user drags. The pane keeps its size when the window grows, and
+/// the rest takes the room.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// split("panes", "The list", "The trip").size(px(260.)).within(px(180.), px(400.))
+/// # }
+/// ```
+pub fn split(id: impl Into<ElementId>, pane: impl IntoElement, rest: impl IntoElement) -> Split {
+    Split {
+        id: id.into(),
+        pane: pane.into_any_element(),
+        rest: rest.into_any_element(),
+        size: px(240.),
+        least: px(160.),
+        most: px(480.),
+        last: false,
+        down: false,
+        done: None,
+    }
+}
+
+impl Split {
+    /// How big the pane is at first: 240px without it.
+    pub fn size(mut self, size: Pixels) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// The smallest and largest the user can make the pane.
+    pub fn within(mut self, least: Pixels, most: Pixels) -> Self {
+        self.least = least;
+        self.most = most;
+        self
+    }
+
+    /// The pane stands at the right, or at the foot with `down`: for details of what the rest shows.
+    pub fn at_end(mut self) -> Self {
+        self.last = true;
+        self
+    }
+
+    /// The panes stand over each other.
+    pub fn down(mut self) -> Self {
+        self.down = true;
+        self
+    }
+
+    /// Runs after a drag with the new size of the pane, to keep it for the next start.
+    pub fn on_resize(mut self, done: impl Fn(&Pixels, &mut Window, &mut App) + 'static) -> Self {
+        self.done = Some(Rc::new(done));
+        self
+    }
+}
+
+impl RenderOnce for Split {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let group = if self.down {
+            v_resizable(self.id)
+        } else {
+            h_resizable(self.id)
+        };
+        let pane = resizable_panel()
+            .size(self.size)
+            .size_range(self.least..self.most)
+            .flex_none()
+            .child(self.pane);
+        let rest = resizable_panel().child(self.rest);
+        let last = self.last;
+        let group = if last {
+            group.child(rest).child(pane)
+        } else {
+            group.child(pane).child(rest)
+        };
+        match self.done {
+            Some(done) => group.on_resize(move |state, window, cx| {
+                let size = state.read(cx).sizes().get(usize::from(last)).copied();
+                if let Some(size) = size {
+                    done(&size, window, cx);
+                }
+            }),
+            None => group,
+        }
+    }
+}
+
+/// A document that is open, in [`DocTabs`].
+#[derive(Clone, Debug)]
+#[must_use]
+pub struct DocTab {
+    label: SharedString,
+    icon: Option<SharedString>,
+    unsaved: bool,
+}
+
+impl DocTab {
+    /// A tab with the name of its document.
+    pub fn new(label: impl Into<SharedString>) -> Self {
+        Self {
+            label: label.into(),
+            icon: None,
+            unsaved: false,
+        }
+    }
+
+    /// A codicon before the name.
+    pub fn icon(mut self, name: impl Into<SharedString>) -> Self {
+        self.icon = Some(name.into());
+        self
+    }
+
+    /// Whether it has changes that are not saved: a dot stands where its close button is until the pointer comes.
+    pub fn unsaved(mut self, unsaved: bool) -> Self {
+        self.unsaved = unsaved;
+        self
+    }
+}
+
+/// The documents that are open, in tabs that can be closed. A middle click closes one too. For the parts of one page
+/// take [`Choices::tabs`](crate::Choices::tabs).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// DocTabs::new("open", "Open trips", [DocTab::new("Oslo"), DocTab::new("Bergen").unsaved(true)], 0)
+///     .on_pick(|at, _, _| println!("show {at}"))
+///     .on_close(|at, _, _| println!("close {at}"))
+/// # }
+/// ```
+#[derive(IntoElement)]
+#[must_use]
+pub struct DocTabs {
+    id: ElementId,
+    label: SharedString,
+    tabs: Vec<DocTab>,
+    at: usize,
+    pick: Option<Pick>,
+    close: Option<Pick>,
+}
+
+impl fmt::Debug for DocTabs {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("DocTabs")
+            .field("id", &self.id)
+            .field("tabs", &self.tabs)
+            .field("at", &self.at)
+            .finish_non_exhaustive()
+    }
+}
+
+impl DocTabs {
+    /// Tabs of which the one at `at` shows. `label` is what a screen reader calls them.
+    pub fn new(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        tabs: impl IntoIterator<Item = DocTab>,
+        at: usize,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            tabs: tabs.into_iter().collect(),
+            at,
+            pick: None,
+            close: None,
+        }
+    }
+
+    /// What a press on a tab does, with its place.
+    pub fn on_pick(mut self, pick: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
+        self.pick = Some(Rc::new(pick));
+        self
+    }
+
+    /// Adds a close button to each tab. Ask first when its document has changes that would be lost.
+    pub fn on_close(mut self, close: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
+        self.close = Some(Rc::new(close));
+        self
+    }
+}
+
+#[derive(Clone)]
+struct Kept {
+    focus: FocusHandle,
+    scroll: ScrollHandle,
+    seen: Rc<Cell<Option<usize>>>,
+}
+
+const TAB_GROUP: &str = "doc-tab";
+
+fn doc_tab(i: usize, tab: DocTab, on: bool, ring: bool, close: Option<Pick>, c: &Colors) -> Stateful<Div> {
+    let c = *c;
+    let dot = tab.unsaved.then(|| {
+        div()
+            .absolute()
+            .size(tokens::SPACE_8)
+            .rounded_full()
+            .bg(c.fg_muted)
+            .group_hover(TAB_GROUP, |d| d.invisible())
+    });
+    let end = close.clone().map(|close| {
+        // The dot and the close button share a place, so the tab keeps its width.
+        div()
+            .relative()
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .size(tokens::H_PILL)
+            .children(dot)
+            .child(
+                div()
+                    .id("close")
+                    .role(Role::Button)
+                    .aria_label(format!("{} {}", hooks().strings.close, tab.label))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .size(tokens::H_PILL)
+                    .rounded(tokens::R_ROW)
+                    .cursor_pointer()
+                    .when(!on || tab.unsaved, |d| d.invisible())
+                    .group_hover(TAB_GROUP, |d| d.visible())
+                    .hover(|d| d.bg(c.list_hover))
+                    .child(icon("close", tokens::ICON, c.fg_muted))
+                    .on_click(move |_, window, cx| {
+                        cx.stop_propagation();
+                        close(&i, window, cx);
+                    }),
+            )
+    });
+    div()
+        .id(i)
+        .group(TAB_GROUP)
+        .role(Role::Tab)
+        .aria_selected(on)
+        .aria_label(tab.label.clone())
+        .relative()
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(tokens::SPACE_6)
+        .h(tokens::H_HEADER)
+        .max_w(px(220.))
+        .pl(tokens::SPACE_12)
+        .pr(if end.is_some() {
+            tokens::SPACE_6
+        } else {
+            tokens::SPACE_12
+        })
+        .border_r_1()
+        .border_color(c.border)
+        .cursor_pointer()
+        .text_size(tokens::TEXT_SMALL)
+        .map(|d| {
+            if on {
+                d.bg(c.surf_bg).text_color(c.fg_strong)
+            } else {
+                d.text_color(c.fg_muted).hover(|d| d.text_color(c.fg_strong))
+            }
+        })
+        .children(tab.icon.map(|name| icon(&name, tokens::ICON, c.fg_muted)))
+        .child(
+            div()
+                .min_w_0()
+                .overflow_hidden()
+                .text_ellipsis()
+                .whitespace_nowrap()
+                .child(tab.label),
+        )
+        .children(end)
+        // The chosen tab has no line under it, so it is one with the page.
+        .child(
+            div()
+                .absolute()
+                .bottom_0()
+                .left_0()
+                .right_0()
+                .h(tokens::LINE)
+                .bg(if on { c.surf_bg } else { c.border }),
+        )
+        .when(on, |d| {
+            d.child(
+                div()
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .right_0()
+                    .h(tokens::SPACE_2)
+                    .bg(c.accent_2),
+            )
+        })
+        .when(ring, |d| {
+            d.child(div().absolute().inset_0().border_1().border_color(c.focus))
+        })
+        .when_some(close, |d, close| {
+            d.on_mouse_down(MouseButton::Middle, move |_, window, cx| close(&i, window, cx))
+        })
+}
+
+impl RenderOnce for DocTabs {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let Self {
+            id,
+            label,
+            tabs,
+            at,
+            pick,
+            close,
+        } = self;
+        let kept = window.use_keyed_state(id.clone(), cx, |_, cx| Kept {
+            focus: cx.focus_handle(),
+            scroll: ScrollHandle::new(),
+            seen: Rc::default(),
+        });
+        let Kept { focus, scroll, seen } = kept.read(cx).clone();
+        let focus = focus.tab_index(0).tab_stop(true);
+        if seen.replace(Some(at)) != Some(at) {
+            scroll.scroll_to_item(at);
+        }
+        let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
+        let places: Vec<_> = tabs.iter().map(|t| Choice::new(t.label.clone())).collect();
+        let n = tabs.len();
+        let parts: Vec<_> = tabs
+            .into_iter()
+            .enumerate()
+            .map(|(i, tab)| {
+                let on = i == at;
+                let part = doc_tab(i, tab, on, ringed && on, close.clone(), &c)
+                    .aria_position_in_set(i + 1)
+                    .aria_size_of_set(n);
+                match pick.clone() {
+                    Some(pick) => part.on_click(move |_, window, cx| pick(&i, window, cx)),
+                    None => part,
+                }
+            })
+            .collect();
+        div()
+            .id(id)
+            .role(Role::TabList)
+            .aria_label(label)
+            .track_focus(&focus)
+            .track_scroll(&scroll)
+            .overflow_x_scroll()
+            .restrict_scroll_to_axis()
+            .flex()
+            .flex_none()
+            .w_full()
+            .bg(c.surf_chrome)
+            .when_some(pick, |d, pick| {
+                d.on_key_down(move |e, window, cx| {
+                    if e.keystroke.modifiers.modified() {
+                        return;
+                    }
+                    if let Some(to) = step(&e.keystroke.key, Some(at), &places) {
+                        cx.stop_propagation();
+                        pick(&to, window, cx);
+                    }
+                })
+            })
+            .children(parts)
+            // The line goes on to the end of the bar.
+            .child(div().flex_1().h(tokens::H_HEADER).border_b_1().border_color(c.border))
+    }
+}
+
+/// Code to read and copy, with the colours of its language, such as "rust". Long lines scroll sideways. The colours need
+/// gpui-kit's feature for the language, such as `tree-sitter-rust`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// code_block("start", "let trip = Trip::new(\"Oslo\");", "rust", c)
+/// # }
+/// ```
+pub fn code_block(
+    id: impl Into<SharedString>,
+    code: impl Into<SharedString>,
+    language: &str,
+    c: &Colors,
+) -> Stateful<Div> {
+    let (id, code) = (id.into(), code.into());
+    // A fence longer than any in the code.
+    let longest = code.split(|ch| ch != '`').map(str::len).max().unwrap_or(0);
+    let fence = "`".repeat(longest.max(2) + 1);
+    let text = format!("{fence}{language}\n{}\n{fence}", code.trim_end());
+    // A long line scrolls sideways.
+    let mut plain = StyleRefinement::default()
+        .p(tokens::SPACE_12)
+        .border_0()
+        .bg(transparent_black())
+        .whitespace_nowrap()
+        .text_size(tokens::CODE)
+        .font_family(tokens::FONT_CODE);
+    plain.overflow.x = Some(Overflow::Scroll);
+    let ground = c.surf_panel;
+    let view = TextView::markdown(SharedString::from(format!("{id}-text")), text)
+        .selectable(true)
+        .style(TextViewStyle::default().code_block(plain))
+        .code_block_actions(move |_, _, _| {
+            let code = code.clone();
+            let copy = IconButton::new("copy", hooks().strings.copy, "copy")
+                .on_click(move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(code.to_string())));
+            // Over the end of a long line.
+            div().bg(ground).mr(-tokens::SPACE_8).pr(tokens::SPACE_8).child(copy)
+        });
+    div()
+        .id(id)
+        .rounded(tokens::R_CARD)
+        .border_1()
+        .border_color(c.border)
+        .bg(c.surf_panel)
+        .overflow_hidden()
+        .child(view)
+}

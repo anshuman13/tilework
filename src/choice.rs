@@ -346,7 +346,7 @@ impl fmt::Debug for Choices {
 }
 
 // Where a key goes from `at` over the choices that can be made, or None when it goes nowhere.
-fn step(key: &str, at: Option<usize>, items: &[Choice]) -> Option<usize> {
+pub(crate) fn step(key: &str, at: Option<usize>, items: &[Choice]) -> Option<usize> {
     let open = |i: &usize| !items[*i].disabled;
     let n = items.len();
     let at = at.filter(|i| *i < n);

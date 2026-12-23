@@ -11,6 +11,22 @@ Material Components for Android.
 
 In the "From" column, K is gpui-kit, S is shadcn/ui, E is Elastic UI and M is Material 3.
 
+## What a desktop needs
+
+Elastic UI documents 108 components in nine groups. Many are web page parts, phone parts, or helpers for things that every gpui
+element does by itself. A desktop app also needs parts that a web library has little of, so these were added:
+
+- the frame of a window: `window_bar`, `toolbar`, `status_bar` and `split`
+- going between pages and documents: `Sidebar`, `DocTabs` and `CommandPalette`
+- work with many rows: `Selection`, with the click and the keys of the system's own lists
+- settings that are saved at once: `kit::setting`
+
+Three things were taken over in the look: the page is white and only what stands around it is tinted, a heading is the darkest text
+of its part, and the spaces go on from 24 to 32, 40 and 48 for the parts of a page. Text and controls stay smaller than on a web
+page, because people work in a window all day and want to see much at once.
+
+`docs/patterns` has the pages about components that work together, such as forms, saving and deleting.
+
 ## Controls
 
 | Component | From | Status | Here |
@@ -29,7 +45,7 @@ In the "From" column, K is gpui-kit, S is shadcn/ui, E is Elastic UI and M is Ma
 | Slider | K S E M | added | `Field::slider` |
 | Rating | K | left out, because no app here rates anything; gpui-kit's `rating` works | |
 | Clipboard button | K E | left out, because `IconButton` with `cx.write_to_clipboard` is two lines | |
-| Toolbar | K M | left out, because it is a flex row of `IconButton`s | |
+| Toolbar | K M | added | `toolbar` |
 | Floating action button, its menu | M | left out, because it is for a thumb; on a desktop the action is `kit::primary` in the title bar | |
 | Filter group, filter chip | E M | have | `kit::chip` in a row; as a menu `menu::filter` |
 | Key pad menu | E | left out, because it starts apps from large tiles; `kit::row` in a card takes less room | |
@@ -54,7 +70,7 @@ In the "From" column, K is gpui-kit, S is shadcn/ui, E is Elastic UI and M is Ma
 | Colour picker | K E | left out, because colours come from the theme; gpui-kit's `color_picker` works | |
 | File picker | E | added | `FilePicker` |
 | Password field | E | have | `Field::text` with a `masked` state |
-| Selectable list | E | have | `Field::combobox`; on a page `kit::row` with `Checkbox` |
+| Selectable list | E | have | `Field::combobox`; on a page `kit::row` with `Checkbox` or `Selection` |
 | Date range with "last 7 days" | E | have | `Field::date` with a range, beside `menu::select` for the usual periods |
 | Query bar | E | left out, because the language of a search is the app's; `kit::search` holds the text | |
 | Inline edit | E | left out, because a field that looks like text is hard to find; use `Field::text` or a dialog | |
@@ -69,17 +85,18 @@ In the "From" column, K is gpui-kit, S is shadcn/ui, E is Elastic UI and M is Ma
 | Breadcrumb | K S E | added | `Breadcrumbs` |
 | Pagination | K S E | added | `Pagination` |
 | Load more | | added | `nav::load_more`; in a card `kit::more_row` and `kit::show_all` |
+| Tabs of open documents | | added | `DocTabs` |
 | Accordion | K S E | added | `Accordion` |
 | Collapsible | K S E | added | `Accordion` with one part |
 | Tree | K E | added | `nav::tree` |
-| Sidebar | K S E M | left out, because its content is the app's; build it from `kit::row`, `nav::tree` and `keys::over` | |
+| Sidebar | K S E M | added | `Sidebar` with `SideItem`s, in groups that fold; narrow with only icons |
 | Navigation menu, menubar | K S E | left out, because the system's menu bar does this (`cx.set_menus`); elsewhere gpui-kit's `AppMenuBar` | |
 | Header, top app bar | E M | have | `kit::title_bar`, `kit::heading` |
-| Navigation bar, navigation rail | M | left out, because they are for a phone or tablet; a desktop has room for a sidebar | |
+| Navigation bar, navigation rail | M | have | a narrow `Sidebar` |
 | Facet | E | have | `kit::row` with a `Badge` |
 | Skip link | E | left out, because it jumps over a web page's menu; Tab starts in an app's own page | |
 | Stepper, steps | K E | added | the steps of a job are a `Timeline`; a form stands on one page |
-| Settings pages | K | left out, because they are app pages; `kit::group`, `kit::row` and `Switch` make one | |
+| Settings pages | K | added | `kit::setting` in a `kit::list` under a `kit::section` |
 
 ## Over the page
 
@@ -95,7 +112,7 @@ In the "From" column, K is gpui-kit, S is shadcn/ui, E is Elastic UI and M is Ma
 | Menu, dropdown menu | K S E M | have | `menu` |
 | Context menu | K S E | have | `menu::on_right_click` |
 | Native menu | K | left out, because it is the system's; gpui-kit's `native_menu` works | |
-| Command palette | K S E | left out, because its commands and search are the app's; gpui-kit's `command` takes our colours | |
+| Command palette | K S E | added | `CommandPalette` |
 | Toast, notification, sonner | K S E M | added | `Toasts`; one line of a page `kit::note` |
 | Banner, alert | K S E | added | `Banner` |
 | Bottom bar | E M | have | `kit::note`, for changes that are not saved |
@@ -131,7 +148,7 @@ In the "From" column, K is gpui-kit, S is shadcn/ui, E is Elastic UI and M is Ma
 | Data grid | E | left out, because it is a spreadsheet; `table` sorts, and `in_view` draws long ones | |
 | Charts, plot | K S E | have | `chart` |
 | Typography | S E M | have | `tokens::TEXT_*`, `kit::title_bar`, `kit::heading`, `kit::lines` |
-| Markdown text, code block | K S E | have | gpui-kit's `text`, with the `syn_*` colours |
+| Markdown text, code block | K S E | added | `code_block`; other text with gpui-kit's `text`, in the `syn_*` colours |
 | Markdown editor | E | left out, because it is an app part, not a control; `Field::area` holds the text | |
 | Diff | K | left out, because it is a part of an editor; gpui-kit's `diff` works | |
 | Carousel | K S M | left out, because a dense desktop page shows its rows at once | |
@@ -145,11 +162,13 @@ In the "From" column, K is gpui-kit, S is shadcn/ui, E is Elastic UI and M is Ma
 | Flex, spacer, panel | E | left out, because every gpui element does it with `tokens::SPACE_*`; a framed panel is `kit::card` | |
 | Page template, scaffold | E M | have | `kit::root`, `kit::page`, `kit::column` |
 | Drag and drop | E | left out, because gpui has `on_drag` and `on_drop` on every element | |
-| Resizable panels | K S E | have | gpui-kit's `component::resizable`, whose handle takes our border and focus colours |
+| Resizable panels | K S E | added | `split`; more than two with gpui-kit's `component::resizable` |
 | Scroll area | K S E | have | `kit::page`, `kit::sideways`; the bar is gpui-kit's `scroll` |
 | Virtual list | K | have | `in_view::LongList` |
 | Direction | S | left out, because gpui-kit's `LayoutDirection` sets it for its own parts, and ours are left to right only | |
-| Status bar, title bar, window border | K | left out, because the window frame is the app's | |
+| Title bar of a window | K | added | `window_bar` |
+| Status bar | K | added | `status_bar` with `status_item`s |
+| Window border | K | left out, because gpui-kit's `open_window` draws it where the system does not | |
 | Dock | K | left out, because it is an app's workspace, not a component | |
 | Live region | K | have | gpui-kit's `component::live_region`; `Toasts` and `Banner` are read out by their role |
 | History, inspector | K | left out, because they are tools without a look | |

@@ -25,6 +25,11 @@ middle number and has a line that starts with "Breaking:".
 - `Hooks::failure` decides what an error says and what goes behind Details.
 - The colours `surf_card`, `segment_on`, `accent_2`, `knob`, `err_fill` and `on_err_fill`.
 - 14 pages in `docs/patterns`, with examples of components that work together.
+- Parts for the window of a desktop app: `Sidebar`, `DocTabs`, `CommandPalette`, `split`, `window_bar`, `toolbar` and `status_bar`.
+- `kit::setting`, a setting with its control at the right.
+- `Selection`, which rows are picked with a click, Shift and ⌘ or Ctrl.
+- `code_block`, code with a copy button.
+- The sizes `SPACE_32`, `SPACE_40`, `SPACE_48` and `TEXT_HEADING`.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 
 ### Changed
@@ -32,11 +37,15 @@ middle number and has a line that starts with "Breaking:".
 - Breaking: new colours, a complementary pair of blue and gold over navy or cream. The main button, a switch and a chosen
   row are in the accent, and go with your own. All pairs of text and background pass `contrast::check`.
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
+- Breaking: `Strings` has `copy`, `find_command` and `no_command`. Fill the rest with `..Strings::default()`.
 - jiff 1, the version gpui-kit has.
 - The focused row has a line at its left, and stands out more in dark.
 - Fields have a stronger outline, and the search field shows when it has the keys.
 - Tab reaches each part of a `kit::segmented` control.
-- `kit::section` starts where its card does.
+- `kit::section` starts where its card does, and its label is as dark as a title.
+- In light the page is white, and only the sidebar, the bars and panels are cream.
+- The parts of a `kit::column` stand 32px apart.
+- The gallery shows the advice of each page, the code of each sample and a list of what is on the page.
 
 ### Fixed
 

@@ -271,6 +271,13 @@ impl Theme {
             t.link_hover = c.accent;
             t.link_active = c.accent;
             t.ring = c.focus;
+            t.sidebar = c.surf_sidebar;
+            t.sidebar_border = c.border;
+            t.sidebar_foreground = c.fg;
+            t.title_bar = c.surf_chrome;
+            t.title_bar_border = c.border;
+            t.status_bar = c.surf_chrome;
+            t.status_bar_border = c.border;
             t.switch = c.control;
             t.switch_thumb = c.knob;
         });
