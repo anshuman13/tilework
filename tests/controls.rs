@@ -1,4 +1,5 @@
 // What a press and a key do in the controls, and where the focus goes.
+use std::rc::Rc;
 use std::time::Duration;
 
 use gpui_kit::prelude::*;
@@ -7,7 +8,7 @@ use gpui_kit::{
     AnyElement, App, Context, Entity, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Render, TestAppContext,
     VisualTestContext, Window, div, point, px,
 };
-use tilework_gpui::menu::Entry;
+use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::{Button, Checkbox, Choice, Choices, Field, Modal, Pagination, Toast, Toasts, Tone, select_state};
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -386,4 +387,27 @@ fn a_split_button_works_with_the_keys_alone(cx: &mut TestAppContext) {
         press(key, cx);
     }
     assert_eq!(said(&page, cx), ["now", "later"]);
+}
+
+#[gpui_kit::test]
+fn a_select_menu_ticks_only_the_current_choice(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let orders = ["Newest", "Oldest", "By name"].map(|name| Entry::new(name, "", |_, _| ()));
+            menu::select("order", "Oldest", Rc::new(orders.into())).into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "enter"] {
+        press(key, cx);
+    }
+    let ticked = cx.update(|window, cx| {
+        window.render_frame(cx);
+        ["Newest", "Oldest", "By name"].map(|name| {
+            let named = window.find_all_by_label(name);
+            assert!(!named.is_empty(), "{name} does not show");
+            named.iter().any(|e| e.checked() == Some(true))
+        })
+    });
+    assert_eq!(ticked, [false, true, false]);
 }

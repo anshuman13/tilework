@@ -53,7 +53,7 @@ kit::list(vec![row], kit::ROW_PAD, &c)
 
 </details>
 
-![A button that says Newest, with Newest and Oldest under it](images/menu-choose-light.png)
+![A button that says Newest, with Newest and Oldest under it. Newest has a tick](images/menu-choose-light.png)
 
 <details>
 <summary>Code</summary>
@@ -117,7 +117,7 @@ Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your roo
 | `menu::button(key, entries)` | The last child of a `kit::row`. |
 | `menu::button_on(key, on, entries)` | The same, which also shows while its row is `on`: the one the keys act on. |
 | `menu::on_right_click(key, row, entries)` | `row` with the menu on a right click. |
-| `menu::select(id, chosen, entries)` | A button that says what is chosen and opens the choices. |
+| `menu::select(id, chosen, entries)` | A button that says what is chosen and opens the choices. The one called `chosen` has a tick. |
 | `menu::count(id, label, tip, entries, color)` | Muted text in a page's header that opens what it counts, such as the names behind "3 people". |
 | `menu::filter(id, entries)` | The filters of a page, at the right of its search field. It stays highlighted while one is on. |
 | `menu::filter_on(id, on, entries)` | The same for choices of which one always has the tick: `on` says whether they narrow or change what shows. |

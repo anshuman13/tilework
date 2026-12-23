@@ -241,7 +241,7 @@ impl Theme {
             t.secondary_foreground = c.fg_strong;
             t.button = c.field;
             t.button_hover = c.list_hover;
-            t.button_active = c.border;
+            t.button_active = c.list_focus_selected;
             t.button_foreground = c.fg_strong;
             t.button_secondary = c.field;
             t.button_secondary_hover = c.list_hover;

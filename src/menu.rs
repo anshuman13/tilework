@@ -155,7 +155,7 @@ pub fn button_on(key: &str, on: bool, entries: Rc<Vec<Entry>>) -> impl IntoEleme
         )
 }
 
-/// A button that says what is chosen and opens the choices.
+/// A button that says what is chosen and opens the choices. The one called `chosen` has a tick.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -168,9 +168,15 @@ pub fn button_on(key: &str, on: bool, entries: Rc<Vec<Entry>>) -> impl IntoEleme
 /// # }
 /// ```
 pub fn select(id: &'static str, chosen: &'static str, entries: Rc<Vec<Entry>>) -> impl IntoElement {
+    let entries: Vec<_> = entries
+        .iter()
+        .map(|e| Entry {
+            on: e.on || e.label == chosen,
+            ..e.clone()
+        })
+        .collect();
     Button::new(id)
         .label(chosen)
-        .outline()
         .dropdown_caret(true)
         .dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| fill(m, &entries))
 }

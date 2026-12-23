@@ -52,6 +52,7 @@ middle number and has a line that starts with "Breaking:".
 - The parts of a `kit::column` stand 32px apart.
 - The line between two chosen rows of a `kit::list` is stronger, so that it shows.
 - A row under the pointer stands out more in dark, and so does an icon button on it.
+- `menu::select` has a tick at the choice called `chosen`, and its open button is violet as the other menu buttons are.
 - The gallery shows the advice of each page, the code of each sample and a list of what is on the page.
 
 ### Fixed
