@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -450,7 +451,9 @@ public fun Checkbox(
         colors = CheckboxDefaults.colors(
             checkedColor = palette.primary,
             uncheckedColor = palette.borderStrong,
-            checkmarkColor = palette.onPrimary
+            checkmarkColor = palette.onPrimary,
+            disabledCheckedColor = palette.primary,
+            disabledUncheckedColor = palette.borderStrong
         )
     )
 }
@@ -486,18 +489,25 @@ public fun Switch(
         checked,
         null,
         enabled = enabled,
-        colors = switchColors()
+        colors = switchColors(faded = true)
     )
 }
 
 // Filled with the same colour as the main button when it is on.
+// [faded] is for a row that is faded as a whole when it is off.
 @Composable
-internal fun switchColors() = SwitchDefaults.colors(
-    checkedThumbColor = palette.onPrimary,
-    checkedTrackColor = palette.primary,
-    disabledCheckedThumbColor = palette.onPrimary,
-    disabledCheckedTrackColor = palette.primary.copy(alpha = DISABLED_TRACK_ALPHA)
-)
+internal fun switchColors(faded: Boolean = false): SwitchColors {
+    val off = if (faded) 1f else DISABLED_TRACK_ALPHA
+    return SwitchDefaults.colors(
+        checkedThumbColor = palette.onPrimary,
+        checkedTrackColor = palette.primary,
+        disabledCheckedThumbColor = palette.onPrimary,
+        disabledCheckedTrackColor = palette.primary.copy(alpha = off),
+        disabledUncheckedThumbColor = palette.borderStrong.copy(alpha = off),
+        disabledUncheckedTrackColor = palette.sunken.copy(alpha = off),
+        disabledUncheckedBorderColor = palette.borderStrong.copy(alpha = off)
+    )
+}
 
 @Composable
 internal fun ChoiceLine(

@@ -150,7 +150,10 @@ public fun TriStateCheckbox(
             colors = CheckboxDefaults.colors(
                 checkedColor = palette.primary,
                 uncheckedColor = palette.borderStrong,
-                checkmarkColor = palette.onPrimary
+                checkmarkColor = palette.onPrimary,
+                disabledCheckedColor = palette.primary,
+                disabledUncheckedColor = palette.borderStrong,
+                disabledIndeterminateColor = palette.primary
             )
         )
     }
