@@ -3,6 +3,11 @@
 set -eu
 cd "$(dirname "$0")"
 
+if ! command -v cargo >/dev/null; then
+    echo "cargo is not on the PATH; rustup usually puts it in \$HOME/.cargo/bin, or Homebrew in /opt/homebrew/opt/rustup/bin" >&2
+    exit 127
+fi
+
 sh tests/names.sh
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
