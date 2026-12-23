@@ -7,56 +7,35 @@ related: [icon-button, link, menu]
 since: 0.1.0
 ---
 
-## When to use
-
-- To do something at once, such as save or send.
-- `primary` for the main action, at most one on a page.
-- `danger` for the button that deletes, in the question before it.
-- `quiet` in headers and rows.
-
-## When not to use
-
-- To go to another page, use a link.
-- For an icon everyone knows, use an icon button.
-- For on or off, use a switch.
-- For more than three side by side, use a menu.
-
 ## Example
 
 ![A Cancel button beside a filled Save button](images/button-example-light.png)
 
-While `loading` is true it shows a ring and takes no clicks.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-struct Trip {
-    saves: bool,
-}
-
-impl Render for Trip {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let save = cx.listener(|trip, _, _, cx| {
-            trip.saves = true;
-            cx.notify();
-        });
-        div()
-            .flex()
-            .gap(tokens::SPACE_8)
-            .child(Button::new("cancel", "Cancel"))
-            .child(
-                Button::new("save", if self.saves { "Saving…" } else { "Save" })
-                    .primary()
-                    .loading(self.saves)
-                    .on_click(save),
-            )
-    }
-}
+div()
+    .flex()
+    .gap(tokens::SPACE_8)
+    .child(Button::new("cancel", "Cancel"))
+    .child(
+        Button::new("save", "Save")
+            .primary()
+            .on_click(|_, _, _| println!("saved")),
+    )
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-![The four kinds side by side: Save is filled, Copy link has a border, Edit has neither, and Delete is red](images/button-kinds-light.png)
+![Save is filled, Copy link has a border, Edit has neither, and Delete is red](images/button-kinds-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: kinds -->
 ```rust
@@ -64,65 +43,61 @@ div()
     .flex()
     .gap(tokens::SPACE_8)
     .child(Button::new("save", "Save").primary())
-    .child(Button::new("share", "Copy link").icon("copy"))
-    .child(Button::new("edit", "Edit").quiet().icon("edit"))
+    .child(Button::new("share", "Copy link"))
+    .child(Button::new("edit", "Edit").quiet())
     .child(Button::new("delete", "Delete").danger())
 ```
 <!-- end -->
 
-With `others` the button is split. The arrow opens other ways to do the same.
-
-![A bordered Copy link button with an arrow, a faded one, and a filled Book now button whose arrow has a menu open](images/button-split-light.png)
-
-<!-- code: split -->
-```rust
-let others = vec![
-    Entry::new("Book and pay later", "", |_, _| println!("later")),
-    Entry::new("Hold for a day", "", |_, _| println!("hold")),
-];
-let book = Button::new("book", "Book now")
-    .primary()
-    .others(others)
-    .on_click(|_, _, _| println!("booked"));
-```
-<!-- end -->
-
-The functions in `kit` draw small actions for headers and rows. Tab does not reach them, so take `Button` when there is no other
-way to the action.
-
-![A section called Today with a quiet Add at its right, over a row with a Run now button](images/button-in-rows-light.png)
-
-<!-- code: in-rows -->
-```rust
-let head = kit::section("Today", &c).child(kit::action("add", "Add", "add", &c));
-let row = kit::still_row("summary")
-    .child(kit::lines("Morning summary", Some("Every day at 07:00".into()), &c))
-    .child(kit::button("run", "Run now", &c));
-kit::group(head, kit::list(vec![row.into_any_element()], kit::ROW_PAD, &c))
-```
-<!-- end -->
+</details>
 
 ## States
 
-![A row of faded buttons, and under it two buttons with a turning ring](images/button-states-light.png)
+![A faded Save button, and a Saving button with a turning ring](images/button-states-light.png)
 
-- **Focus** draws the border in the focus colour, for the keyboard only.
-- **Disabled** fades it, and Tab skips it. Say why in `tip`.
-- **Loading** puts a ring where the icon was. Change the text too: "Saving…".
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+div()
+    .flex()
+    .gap(tokens::SPACE_8)
+    .child(Button::new("off", "Save").primary().disabled(true))
+    .child(Button::new("saving", "Saving…").primary().loading(true))
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- To do something at once
+- Filled for the one main action
+
+## When not to use
+
+- A link, to open a page
+- A switch, for on or off
 
 ## Do and don't
 
-- Do start with a verb: "Save", "Copy link".
-- Do put the primary button last in a dialog.
-- Don't disable Save because a form is incomplete. Show what is missing.
-- Don't place `danger` beside everyday actions.
+![Cancel beside a filled Save trip](images/button-do-light.png)
 
-## Accessibility
+- Do start with a verb.
 
-- Tab reaches it. Enter and Space press it.
-- A screen reader says the label, and that it is unavailable while disabled or loading.
+![Two filled buttons, OK and Yes](images/button-dont-light.png)
+
+- Don't fill two buttons.
+
+## Keyboard
+
+Tab reaches it. Enter and Space press it. Tab skips the ones made with `kit`.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -143,3 +118,5 @@ kit::group(head, kit::list(vec![row.into_any_element()], kit::ROW_PAD, &c))
 | `kit::action(id, label, icon_name, c)` | A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a Back button, is cut. |
 | `kit::button(id, label, c)` | A quiet bordered capsule for secondary actions in rows. |
 <!-- end -->
+
+</details>

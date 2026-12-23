@@ -23,7 +23,9 @@ const SAMPLE_W: f32 = 640.;
 struct Stage {
     draw: Draw,
     view: Option<AnyView>,
-    end: Rc<Cell<Pixels>>,
+    centred: bool,
+    // Where the sample starts, and where its picture ends.
+    seen: Rc<Cell<(Point<Pixels>, Pixels)>>,
 }
 
 impl Render for Stage {
@@ -35,26 +37,50 @@ impl Render for Stage {
                 view.clone().into_any_element()
             }
         };
-        let end = self.end.clone();
-        let page = div()
-            .w_full()
-            .p(tokens::SPACE_24)
+        let seen = self.seen.clone();
+        let sample = div()
+            .when(!self.centred, |d| d.w_full())
             .child(drawn)
-            .on_prepaint(move |b, _, _| end.set(b.bottom()));
+            .on_prepaint(move |b, _, _| seen.set((b.origin, b.bottom() + tokens::SPACE_24)));
+        let page = div().flex().justify_center().w_full().p(tokens::SPACE_24).child(sample);
         kit::root(&Theme::of(cx).c).items_start().child(page)
     }
 }
 
-/// The gallery with the page `slug`, for the README.
-pub fn write_window(slug: &'static str) {
-    let mut shot = Shot::open(size(px(1280.), px(860.)), Mode::Light, move |window, cx| {
+// The gallery at a tab of the page `at`.
+fn window(at: usize, tab: usize, mode: Mode) -> RgbaImage {
+    let mut shot = Shot::open(size(px(1280.), px(860.)), mode, move |window, cx| {
         let mut gallery = Gallery::new(window, cx);
-        gallery.at = gallery.docs.iter().position(|p| p.slug == slug).unwrap();
-        gallery.mode = MODES.iter().position(|m| *m == Mode::Light).unwrap();
+        (gallery.at, gallery.tab) = (at, tab);
+        gallery.mode = MODES.iter().position(|m| *m == mode).unwrap();
         gallery
     });
+    shot.picture()
+}
+
+fn place(slug: &str) -> usize {
+    let pages = components::Page::all();
+    let at = pages.iter().position(|p| p.slug == slug);
+    at.unwrap_or_else(|| panic!("no page is called {slug}"))
+}
+
+/// The gallery with the page `slug`, for the README.
+pub fn write_window(slug: &str) {
     let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/gallery.png");
-    shot.picture().save(file).unwrap();
+    window(place(slug), 0, Mode::Light).save(file).unwrap();
+}
+
+/// The gallery with each tab of the page `slug`, in light and dark, to look at.
+pub fn write_tabs(slug: &str, dir: &str) {
+    let at = place(slug);
+    std::fs::create_dir_all(dir).unwrap();
+    for (i, tab) in components::Page::all()[at].tabs.iter().enumerate() {
+        let tab = tab.name.to_lowercase().replace(' ', "-");
+        for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
+            let file = Path::new(dir).join(format!("{slug}-{tab}-{name}.png"));
+            window(at, i, mode).save(file).unwrap();
+        }
+    }
 }
 
 /// The pictures of all pages, or of the ones named.
@@ -78,14 +104,19 @@ pub fn write(only: &[String]) {
 fn picture(sample: &Sample, mode: Mode) -> RgbaImage {
     let stage = |h: Pixels| {
         let draw = sample.draw;
-        let end = Rc::new(Cell::default());
-        let seen = end.clone();
-        let shot = Shot::open(size(px(SAMPLE_W), h), mode, move |_, _| Stage { draw, view: None, end });
-        (shot, seen.get())
+        let centred = sample.centred;
+        let seen = Rc::new(Cell::default());
+        let told = seen.clone();
+        let shot = Shot::open(size(px(SAMPLE_W), h), mode, move |_, _| Stage {
+            draw,
+            view: None,
+            centred,
+            seen,
+        });
+        (shot, told.get())
     };
-    let (_, end) = stage(px(TALL));
-    let (mut shot, _) = stage(end.max(px(sample.room)));
-    let corner = tokens::SPACE_24;
+    let (_, (_, end)) = stage(px(TALL));
+    let (mut shot, (corner, _)) = stage(end.max(px(sample.room)));
     for act in sample.acts {
         let keys = match act {
             components::Act::ShiftClick(..) => Modifiers::shift(),
@@ -102,7 +133,7 @@ fn picture(sample: &Sample, mode: Mode) -> RgbaImage {
                 continue;
             }
         };
-        let at = point(corner + px(x), corner + px(y));
+        let at = corner + point(px(x), px(y));
         shot.act(move |window, cx| {
             window.pointer_move(at, None, cx);
             window.change_modifiers(keys, cx);

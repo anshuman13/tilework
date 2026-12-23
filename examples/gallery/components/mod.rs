@@ -76,7 +76,7 @@ mod tooltip;
 mod tree;
 mod window_bar;
 
-pub use docs::{Page, Part, write};
+pub use docs::{Page, Part, Tab, write};
 
 /// The pages and their samples. The order is that of `docs/components/index.json`.
 const SAMPLES: &[(&str, &[Sample])] = &[
@@ -176,6 +176,8 @@ pub struct Sample {
     pub acts: &'static [Act],
     /// The least height of its picture, for what opens over it.
     pub room: f32,
+    /// As wide as it needs and in the middle, instead of over the whole width.
+    pub centred: bool,
 }
 
 impl Sample {
@@ -185,6 +187,7 @@ impl Sample {
             draw,
             acts: &[],
             room: 0.,
+            centred: false,
         }
     }
 
@@ -199,6 +202,11 @@ impl Sample {
     pub const fn after(mut self, acts: &'static [Act], room: f32) -> Self {
         self.acts = acts;
         self.room = room;
+        self
+    }
+
+    pub const fn centred(mut self) -> Self {
+        self.centred = true;
         self
     }
 }

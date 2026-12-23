@@ -1,12 +1,12 @@
 //! The foundations, every component and the patterns, each on a page of its own: `cargo run --example gallery`.
 //! With `-- --docs` it writes the pictures, the code and the API of the pages in `docs` instead, and shows no window.
+//! With `-- --window button shots` it draws each tab of that page into a folder.
 
-use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
-use std::rc::Rc;
 
-use gpui_kit::base::ElementExt;
+use gpui_kit::component::button::{Button as Plain, ButtonVariants};
 use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 use tilework_gpui::*;
@@ -24,14 +24,19 @@ mod reader;
 #[path = "gallery/shots.rs"]
 mod shots;
 
-use components::{Draw, Part, Sample};
+use components::{Draw, Part, Sample, Tab};
 
-// The list of the page's headings, and the window that has room for it.
-const TOC_W: Pixels = px(200.);
-const WIDE: Pixels = px(1160.);
+// The column of a page, with its sides.
+const COLUMN_W: Pixels = px(704.);
+const TOP: Pixels = px(64.);
+// The least heights of the first sample of a page, of the ones after it, and of two side by side.
+const FIRST_H: Pixels = px(200.);
+const LATER_H: Pixels = px(136.);
+const PAIR_H: Pixels = px(120.);
 // The room of the window buttons, which stand over the list on a Mac.
 const BAR_H: Pixels = px(36.);
 const MODES: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
+const MODE_NAMES: [&str; 3] = ["System", "Light", "Dark"];
 const ACCENTS: [&str; 3] = ["Violet", "Gold", "Teal"];
 
 actions!(gallery, [Quit]);
@@ -54,6 +59,8 @@ fn palettes(accent: usize) -> Palettes {
 
 struct Gallery {
     at: usize,
+    // Which part of the page shows.
+    tab: usize,
     docs: Vec<components::Page>,
     // The samples that hold what the user did, by their page and name.
     views: HashMap<(&'static str, &'static str), AnyView>,
@@ -66,8 +73,6 @@ struct Gallery {
     scroll: ScrollHandle,
     // The samples whose code shows.
     codes: HashSet<(&'static str, &'static str)>,
-    // Where each heading of the page was drawn.
-    tops: Rc<RefCell<HashMap<String, Pixels>>>,
 }
 
 impl Gallery {
@@ -83,6 +88,7 @@ impl Gallery {
         .detach();
         Self {
             at: 0,
+            tab: 0,
             docs: components::Page::all(),
             views: HashMap::new(),
             mode: 0,
@@ -91,7 +97,6 @@ impl Gallery {
             bar: false,
             scroll: ScrollHandle::new(),
             codes: HashSet::new(),
-            tops: Rc::default(),
         }
     }
 
@@ -103,7 +108,7 @@ impl Gallery {
 
     fn open(&mut self, at: usize, cx: &mut Context<Self>) {
         self.at = at;
-        self.tops.borrow_mut().clear();
+        self.tab = 0;
         self.scroll.set_offset(Point::default());
         cx.notify();
     }
@@ -132,20 +137,19 @@ impl Gallery {
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(c.fg_strong)
             .child("Tilework");
-        let mode = cx.listener(|g, i: &usize, window, cx| {
-            g.mode = *i;
-            g.dress(window, cx);
-        });
-        let modes = Choices::segments("mode", "Colours", ["System", "Light", "Dark"], self.mode).on_pick(mode);
         // What is found shows at once, so its groups do not fold.
         let side = if words.is_empty() {
             Sidebar::new("pages", "Pages").folds()
         } else {
             Sidebar::new("found", "Found pages")
         };
-        let side = side
-            .head(name)
-            .head(kit::search(&self.words, &c).h(tokens::H_CONTROL + tokens::SPACE_4));
+        let side = side.head(name).head(
+            kit::search(&self.words, &c)
+                .h(tokens::H_CONTROL)
+                .px(tokens::SPACE_8)
+                .border_color(transparent_black())
+                .bg(c.card),
+        );
         let side = if groups.is_empty() {
             side.group("Nothing has that name", [])
         } else {
@@ -153,44 +157,49 @@ impl Gallery {
                 .into_iter()
                 .fold(side, |side, (title, items)| side.group(title, items))
         };
-        side.foot(
-            div()
-                .flex()
-                .flex_col()
-                .items_center()
-                .gap(tokens::SPACE_12)
-                .child(modes)
-                .child(self.accents(cx)),
-        )
+        side.foot(self.appearance(cx))
     }
 
-    // The accents, each as a dot in its colour.
-    fn accents(&self, cx: &mut Context<Self>) -> Div {
-        let Theme { dark, c, .. } = *Theme::of(cx);
-        let dots = (0..ACCENTS.len()).map(|i| {
-            let of = palettes(i);
-            let color = if dark { of.dark.accent } else { of.light.accent };
-            let line = if i == self.accent { color } else { transparent_black() };
-            div()
-                .id(("accent", i))
-                .role(Role::RadioButton)
-                .aria_label(ACCENTS[i])
-                .aria_toggled((i == self.accent).into())
-                .tab_index(0)
-                .key_context(keys::CONTROL)
-                .cursor_pointer()
-                .p(tokens::SPACE_2)
-                .rounded_full()
-                .border_1()
-                .border_color(line)
-                .focus_visible(move |d| d.border_color(c.focus))
-                .child(div().size(tokens::ICON).rounded_full().bg(color))
-                .on_click(cx.listener(move |g, _, window, cx| {
-                    g.accent = i;
-                    g.dress(window, cx);
-                }))
-        });
-        div().flex().gap(tokens::SPACE_8).children(dots)
+    // Light or dark and the accent, behind one button.
+    fn appearance(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let c = Theme::of(cx).c;
+        let gallery = cx.weak_entity();
+        let (mode, accent) = (self.mode, self.accent);
+        Plain::new("appearance")
+            .ghost()
+            .w_full()
+            .h(tokens::H_NAV)
+            .px(tokens::SPACE_8)
+            .text_color(c.fg_muted)
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .items_center()
+                    .gap(tokens::SPACE_8)
+                    .text_size(tokens::TEXT_SMALL)
+                    .child(kit::icon("color-mode", tokens::ICON, c.fg_muted))
+                    .child("Appearance"),
+            )
+            .dropdown_menu_with_anchor(Anchor::BottomLeft, move |menu, _, _| {
+                let item = |name: &'static str, on: bool, set: fn(&mut Self, usize), i: usize| {
+                    let gallery = gallery.clone();
+                    PopupMenuItem::new(name).checked(on).on_click(move |_, window, cx| {
+                        // The window can be gone by now.
+                        let _ = gallery.update(cx, |g, cx| {
+                            set(g, i);
+                            g.dress(window, cx);
+                            cx.notify();
+                        });
+                    })
+                };
+                let menu = (0..MODES.len()).fold(menu, |menu, i| {
+                    menu.item(item(MODE_NAMES[i], i == mode, |g, i| g.mode = i, i))
+                });
+                (0..ACCENTS.len()).fold(menu.separator(), |menu, i| {
+                    menu.item(item(ACCENTS[i], i == accent, |g, i| g.accent = i, i))
+                })
+            })
     }
 
     fn sample(
@@ -212,165 +221,189 @@ impl Gallery {
         }
     }
 
-    // The page that shows: its title, what it is about, its body and its headings.
-    fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> (SharedString, String, Div, Vec<String>) {
+    // The page that shows: its title, what it is about, its tabs and the one that is open.
+    fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         Theme::sync_menus(window, cx);
+        let c = Theme::of(cx).c;
         let page = self.docs[self.at].clone();
-        let mut body = div().flex().flex_col().gap(tokens::SPACE_16);
-        let mut heads = vec![];
-        for (i, part) in page.parts.iter().enumerate() {
-            body = body.child(match part {
-                Part::Heading(title) => {
-                    heads.push(title.clone());
-                    self.heading(title, i == 0, cx)
-                }
-                Part::Text(text) => reader::text(&page, i, text),
-                Part::Advice(lines) => reader::advice(&page, i, lines, cx),
-                Part::Code(code) => reader::code(&page, i, code, cx),
-                Part::Api(rows) => reader::api(&page, rows, cx),
-                Part::Sample(name, code) => {
-                    let sample = page.samples.iter().find(|s| s.name == name);
-                    let sample = sample.unwrap_or_else(|| panic!("{} has no sample {name}", page.slug));
-                    let drawn = self.sample(page.slug, sample, window, cx);
-                    self.framed((page.slug, sample.name), drawn, code.as_deref(), cx)
-                }
-            });
-        }
-        let also = page.related.iter().filter_map(|slug| {
-            let at = self.docs.iter().position(|p| p.slug == slug)?;
-            let name = self.docs[at].title.clone();
-            Some(Link::new(("related", at), name).on_click(cx.listener(move |g, _, _, cx| g.open(at, cx))))
-        });
-        let also = div().flex().flex_wrap().gap(tokens::SPACE_16).children(also);
-        let body = body.child(self.heading("See also", false, cx)).child(also);
-        heads.push("See also".into());
-        (page.title.clone().into(), page.summary.clone(), body, heads)
-    }
-
-    // A heading that tells where it is, for the list at the right.
-    fn heading(&self, title: &str, first: bool, cx: &App) -> AnyElement {
-        let (tops, name) = (self.tops.clone(), title.to_owned());
-        reader::heading(title, first, &Theme::of(cx).c)
-            .on_prepaint(move |b, _, _| {
-                tops.borrow_mut().insert(name.clone(), b.top());
-            })
-            .into_any_element()
-    }
-
-    // A sample that works, over its code.
-    fn framed(
-        &self,
-        of: (&'static str, &'static str),
-        drawn: AnyElement,
-        code: Option<&str>,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
-        let c = Theme::of(cx).c;
-        let shown = self.codes.contains(&of);
-        let foot = code.map(|code| {
-            let label = if shown { "Hide code" } else { "Show code" };
-            let show = Link::new("show-code", label).on_click(cx.listener(move |g, _, _, cx| {
-                if !g.codes.remove(&of) {
-                    g.codes.insert(of);
-                }
-                cx.notify();
-            }));
-            let id = format!("{}-{}-code", of.0, of.1);
-            div()
-                .border_t_1()
-                .border_color(c.border)
-                .child(
-                    div()
-                        .flex()
-                        .px(tokens::SPACE_16)
-                        .py(tokens::SPACE_8)
-                        .text_size(tokens::TEXT_SMALL)
-                        .child(show),
-                )
-                .when(shown, |d| {
-                    d.child(div().px(tokens::SPACE_12).pb(tokens::SPACE_12).child(code_block(
-                        id,
-                        code.to_owned(),
-                        "rust",
-                        &c,
-                    )))
-                })
-        });
-        div()
-            .id(of.1)
-            .rounded(tokens::R_CARD)
-            .border_1()
-            .border_color(c.border_card)
-            .child(div().p(tokens::SPACE_24).child(drawn))
-            .children(foot)
-            .into_any_element()
-    }
-
-    // The headings of the page, of which the one that is read stands out.
-    fn on_this_page(&self, heads: Vec<String>, cx: &mut Context<Self>) -> Div {
-        let c = Theme::of(cx).c;
-        let top = self.scroll.bounds().top();
-        let tops = self.tops.borrow();
-        let end = self.scroll.offset().y <= -self.scroll.max_offset().y + px(1.) && self.scroll.offset().y < px(0.);
-        let read = if end {
-            heads.len().saturating_sub(1)
-        } else {
-            let seen = |head: &String| tops.get(head).is_some_and(|y| *y <= top + tokens::SPACE_48);
-            heads.iter().rposition(seen).unwrap_or(0)
-        };
-        let rows = heads.into_iter().enumerate().map(|(i, head)| {
-            let on = i == read;
-            let to = head.clone();
-            div()
-                .id(("head", i))
-                .pl(tokens::SPACE_12)
-                .py(tokens::SPACE_4)
-                .border_l_2()
-                .border_color(if on { c.accent } else { c.border })
-                .cursor_pointer()
-                .text_color(if on { c.accent } else { c.fg_muted })
-                .hover(|d| d.text_color(c.fg_strong))
-                .child(head)
-                .on_click(cx.listener(move |g, _, _, cx| {
-                    if let Some(y) = g.tops.borrow().get(&to) {
-                        let mut offset = g.scroll.offset();
-                        offset.y += g.scroll.bounds().top() - *y;
-                        offset.y = offset.y.max(-g.scroll.max_offset().y).min(px(0.));
-                        g.scroll.set_offset(offset);
-                    }
-                    cx.notify();
-                }))
-        });
+        let names = page.tabs.iter().map(|t| t.name.clone());
+        let tabs = Choices::tabs("tabs", "Parts of the page", names, self.tab).on_pick(cx.listener(|g, at, _, cx| {
+            g.tab = *at;
+            g.scroll.set_offset(Point::default());
+            cx.notify();
+        }));
+        let tabs = div().pt(tokens::SPACE_24).pb(tokens::SPACE_32).child(tabs);
         div()
             .flex()
             .flex_col()
-            .flex_none()
-            .w(TOC_W)
-            .pt(tokens::SPACE_32)
-            .pr(tokens::SPACE_24)
-            .text_size(tokens::TEXT_SMALL)
-            .child(
-                div()
-                    .pb(tokens::SPACE_8)
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(c.fg_strong)
-                    .child("On this page"),
-            )
-            .children(rows)
+            .child(kit::title_bar(page.title.clone(), Some(page.summary.clone()), &c))
+            .child(if page.tabs.len() > 1 {
+                tabs
+            } else {
+                div().h(tokens::SPACE_32)
+            })
+            .child(self.tab(&page, &page.tabs[self.tab], window, cx))
+    }
+
+    // The headings of a tab, each over its parts.
+    fn tab(&mut self, page: &components::Page, tab: &Tab, window: &mut Window, cx: &mut Context<Self>) -> Div {
+        let c = Theme::of(cx).c;
+        let mut out = div().flex().flex_col().gap(tokens::SPACE_48);
+        let is_head = |p: &Part| matches!(p, Part::Heading(_));
+        let mut sections: Vec<_> = tab.parts.chunk_by(|_, next| !is_head(next)).collect();
+        // When to use it stands beside what to use instead.
+        let list = |parts: &[Part], name: &str| matches!(parts, [Part::Heading(h), Part::List(_)] if h == name);
+        if let [when, not, ..] = sections[..]
+            && list(when, "When to use")
+            && list(not, "When not to use")
+        {
+            let halves = [when, not].map(|parts| self.section(page, parts, false, window, cx).flex_1().min_w_0());
+            out = out.child(div().flex().gap(tokens::SPACE_40).children(halves));
+            sections.drain(..2);
+        }
+        for (i, parts) in sections.into_iter().enumerate() {
+            let first = i == 0 && tab.name == page.tabs[0].name;
+            out = out.child(self.section(page, parts, first, window, cx));
+        }
+        out.text_color(c.fg)
+    }
+
+    fn section(
+        &mut self,
+        page: &components::Page,
+        parts: &[Part],
+        first: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let c = Theme::of(cx).c;
+        let mut out = div().flex().flex_col().gap(tokens::SPACE_12);
+        let mut least = if first { FIRST_H } else { LATER_H };
+        let mut rest = parts;
+        while let [part, others @ ..] = rest {
+            // What to do beside what not to do, each under its picture.
+            if let [
+                Part::Sample(good, None),
+                Part::Advice(does),
+                Part::Sample(bad, None),
+                Part::Advice(donts),
+                after @ ..,
+            ] = rest
+            {
+                let halves = [(good, does), (bad, donts)].map(|(name, lines)| {
+                    div()
+                        .flex()
+                        .flex_col()
+                        .flex_1()
+                        .min_w_0()
+                        .gap(tokens::SPACE_8)
+                        .child(self.stage(page, name, None, PAIR_H, window, cx))
+                        .child(reader::advice(page, name, lines, cx))
+                });
+                out = out.child(div().flex().gap(tokens::SPACE_16).children(halves));
+                rest = after;
+                continue;
+            }
+            rest = others;
+            // Its own among the tabs, headings and parts.
+            let id = format!("{}-{:p}", self.tab, part);
+            out = out.child(match part {
+                Part::Heading(title) => reader::heading(title, &c).into_any_element(),
+                Part::Text(text) => reader::text(page, &id, text, &c),
+                Part::List(lines) => reader::list(page, &id, lines),
+                Part::Advice(lines) => reader::advice(page, &id, lines, cx),
+                Part::Code(code) => reader::code(page, &id, code, cx),
+                Part::Api(rows) => reader::api(page, rows, cx),
+                Part::Sample(name, code) => {
+                    let stage = self.stage(page, name, code.as_deref(), least, window, cx);
+                    least = LATER_H;
+                    stage
+                }
+            });
+        }
+        out
+    }
+
+    // A sample that works, on a quiet ground, and its code under it when asked for.
+    fn stage(
+        &mut self,
+        page: &components::Page,
+        name: &str,
+        code: Option<&str>,
+        least: Pixels,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let sample = page.samples.iter().find(|s| s.name == name);
+        let sample = sample.unwrap_or_else(|| panic!("{} has no sample {name}", page.slug));
+        let of = (page.slug, sample.name);
+        let drawn = self.sample(page.slug, sample, window, cx);
+        let c = Theme::of(cx).c;
+        let shown = self.codes.contains(&of);
+        let show = code.map(|_| {
+            let label = if shown { "Hide code" } else { "Code" };
+            let show = Plain::new("code")
+                .ghost()
+                .text_color(c.fg_muted)
+                .child(div().text_size(tokens::TEXT_SMALL).child(label))
+                .on_click(cx.listener(move |g, _, _, cx| {
+                    if !g.codes.remove(&of) {
+                        g.codes.insert(of);
+                    }
+                    cx.notify();
+                }));
+            div()
+                .absolute()
+                .right(tokens::SPACE_4)
+                .bottom(tokens::SPACE_4)
+                .child(show)
+        });
+        let ground = div()
+            .relative()
+            .flex()
+            .items_center()
+            .justify_center()
+            .min_h(least)
+            .px(tokens::SPACE_24)
+            .py(if code.is_some() {
+                tokens::SPACE_40
+            } else {
+                tokens::SPACE_24
+            })
+            .rounded(tokens::R_CARD)
+            .bg(c.surf_sidebar)
+            .child(div().when(!sample.centred, |d| d.w_full()).child(drawn))
+            .children(show);
+        let code = code.filter(|_| shown).map(|code| {
+            let id = format!("{}-{}-code", of.0, of.1);
+            code_block(id, code.to_owned(), "rust", &c)
+        });
+        div()
+            .id(of.1)
+            .flex()
+            .flex_col()
+            .gap(tokens::SPACE_8)
+            .child(ground)
+            .children(code)
+            .into_any_element()
     }
 }
 
 impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let (title, summary, content, heads) = self.content(window, cx);
-        let head = kit::title_bar(title, Some(summary), &c);
-        let shown = kit::page("shown", kit::body().child(content)).track_scroll(&self.scroll);
-        let wide = window.viewport_size().width >= WIDE;
+        let column = div()
+            .w_full()
+            .max_w(COLUMN_W)
+            .mx_auto()
+            .px(tokens::SPACE_32)
+            .pt(TOP)
+            .pb(tokens::SPACE_48)
+            .child(self.content(window, cx));
+        let shown = kit::page("shown", column).track_scroll(&self.scroll);
         kit::root(&c)
             .child(self.side(cx))
-            .child(div().flex_1().min_w_0().h_full().child(kit::held(head, shown)))
-            .when(wide, |d| d.child(self.on_this_page(heads, cx)))
+            .child(div().flex_1().min_w_0().h_full().child(shown))
     }
 }
 
@@ -381,15 +414,16 @@ fn main() {
         ["--docs"] => {
             components::write();
             shots::write(&[]);
-            shots::write_window("text-field");
+            shots::write_window("button");
         }
+        ["--window", page, dir] => shots::write_tabs(page, dir),
         // Only the pictures of these pages.
         ["--docs", ..] => {
             components::write();
             shots::write(&args[1..]);
         }
         _ => {
-            eprintln!("gallery [--docs [<page>...]]");
+            eprintln!("gallery [--docs [<page>...] | --window <page> <folder>]");
             std::process::exit(2);
         }
     }

@@ -7,7 +7,7 @@
 Calm, dense desktop components for [GPUI](https://www.gpui.rs) in Rust: buttons, forms, lists, tables, menus, dialogs and
 charts, in light and dark.
 
-![The gallery: a window with the components in a list at the left and form fields at the right](docs/gallery.png)
+![The gallery: a window with the components in a list at the left and the page of the button at the right](docs/gallery.png)
 
 ## Start
 

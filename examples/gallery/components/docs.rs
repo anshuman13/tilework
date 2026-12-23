@@ -15,6 +15,8 @@ use crate::{foundations, patterns};
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 const END: &str = "<!-- end -->";
+const OVERVIEW: &str = "Overview";
+const GUIDELINES: &str = "Guidelines";
 
 type Pages = &'static [(&'static str, &'static [Sample])];
 
@@ -36,16 +38,25 @@ pub struct Page {
     pub group: String,
     pub summary: String,
     pub names: Vec<String>,
-    pub related: Vec<String>,
+    #[cfg(test)]
+    related: Vec<String>,
     text: String,
     /// What the page says, to draw it in the gallery.
-    pub parts: Rc<[Part]>,
+    pub tabs: Rc<[Tab]>,
+}
+
+/// The parts of a page that show together.
+pub struct Tab {
+    pub name: String,
+    pub parts: Vec<Part>,
 }
 
 /// A part of a page.
 pub enum Part {
     Heading(String),
     Text(String),
+    /// Lines that each stand alone.
+    List(Vec<String>),
     /// Lines that say what to do or not to do.
     Advice(Vec<(bool, String)>),
     /// The sample of this name, and its code.
@@ -67,7 +78,8 @@ fn parts(slug: &str, text: &str) -> Vec<Part> {
         Some(name.strip_suffix("-light.png)")?.to_owned())
     };
     while let Some(line) = lines.next() {
-        if line.trim().is_empty() {
+        let fold = ["<details>", "<summary>", "</details>"];
+        if line.trim().is_empty() || fold.iter().any(|tag| line.starts_with(tag)) {
         } else if let Some(title) = line.strip_prefix("## ") {
             out.push(Part::Heading(title.to_owned()));
         } else if let Some(name) = picture(line) {
@@ -78,7 +90,10 @@ fn parts(slug: &str, text: &str) -> Vec<Part> {
                 let code: Vec<_> = inside.filter(|l| !l.starts_with("```")).collect();
                 let code = code.join("\n");
                 // A line may stand between a picture and its code.
-                let own = out.iter_mut().rev().find(|p| !matches!(p, Part::Text(_)));
+                let own = out
+                    .iter_mut()
+                    .rev()
+                    .find(|p| !matches!(p, Part::Text(_) | Part::List(_)));
                 match own {
                     Some(Part::Sample(_, own @ None)) => *own = Some(code),
                     _ => out.push(Part::Code(code)),
@@ -96,26 +111,77 @@ fn parts(slug: &str, text: &str) -> Vec<Part> {
             while let Some(more) = lines.next_if(|l| !l.trim().is_empty()) {
                 text = text + "\n" + more;
             }
-            let bullets: Option<Vec<_>> = format!("\n{text}")
-                .split("\n- ")
-                .skip(1)
-                .map(|l| {
-                    let good = l.starts_with("Do ");
-                    (good || l.starts_with("Don't ")).then(|| (good, l.replace("\n  ", " ")))
-                })
-                .collect();
-            out.push(match bullets {
-                Some(lines) if !lines.is_empty() => Part::Advice(lines),
-                _ => Part::Text(text),
+            let text = format!("\n{text}");
+            let Some(list) = text.strip_prefix("\n- ") else {
+                out.push(Part::Text(text.trim_start().to_owned()));
+                continue;
+            };
+            let list: Vec<_> = list.split("\n- ").map(|l| l.replace("\n  ", " ")).collect();
+            let good = |l: &String| {
+                let good = l.starts_with("Do ");
+                (good || l.starts_with("Don't ")).then_some(good)
+            };
+            let marks: Option<Vec<_>> = list.iter().map(good).collect();
+            out.push(match marks {
+                Some(marks) => Part::Advice(marks.into_iter().zip(list).collect()),
+                None => Part::List(list),
             });
         }
     }
-    // In the gallery the example comes first.
-    let head = |p: &Part| matches!(p, Part::Heading(_));
-    if let Some(at) = out.iter().position(|p| matches!(p, Part::Heading(h) if h == "Example")) {
-        let end = out[at + 1..].iter().position(head).map_or(out.len(), |n| at + 1 + n);
-        out[..end].rotate_right(end - at);
+    out
+}
+
+// The tab a heading of a page belongs to.
+fn tab_of<'a>(kind: &str, heading: &'a str) -> &'a str {
+    match (kind, heading) {
+        // Every token of a foundation, such as "All colours".
+        ("foundations", h) if h.starts_with("All ") => h,
+        ("foundations", _) => OVERVIEW,
+        (_, "When to use" | "When not to use" | "Do and don't" | "Keyboard" | "Accessibility") => GUIDELINES,
+        (_, "API") => "API",
+        _ => OVERVIEW,
     }
+}
+
+// The parts in their tabs, of which Overview is the first.
+fn tabs(kind: &str, parts: Vec<Part>) -> Vec<Tab> {
+    let mut out: Vec<Tab> = [OVERVIEW, GUIDELINES]
+        .map(|name| Tab {
+            name: name.to_owned(),
+            parts: vec![],
+        })
+        .into();
+    let mut at = 0;
+    for part in parts {
+        if let Part::Heading(title) = &part {
+            let name = tab_of(kind, title);
+            at = out.iter().position(|t| t.name == name).unwrap_or_else(|| {
+                out.push(Tab {
+                    name: name.to_owned(),
+                    parts: vec![],
+                });
+                out.len() - 1
+            });
+            // The tab says it already.
+            if title == name {
+                continue;
+            }
+        }
+        out[at].parts.push(part);
+    }
+    // The example needs no heading over it, and comes first.
+    let parts = &mut out[0].parts;
+    let example = |p: &Part| matches!(p, Part::Heading(h) if h == "Example" || h == "How it works");
+    if let Some(from) = parts.iter().position(example) {
+        let head = |p: &Part| matches!(p, Part::Heading(_));
+        let end = parts[from + 1..]
+            .iter()
+            .position(head)
+            .map_or(parts.len(), |n| from + 1 + n);
+        parts[..end].rotate_right(end - from);
+        parts.remove(0);
+    }
+    out.retain(|t| !t.parts.is_empty());
     out
 }
 
@@ -164,8 +230,9 @@ impl Page {
             group: field("group").to_owned(),
             summary: field("summary").to_owned(),
             names: list("names"),
+            #[cfg(test)]
             related: list("related"),
-            parts: parts(slug, &text).into(),
+            tabs: tabs(kind, parts(slug, &text)).into(),
             text: text.clone(),
         }
     }
@@ -437,23 +504,121 @@ mod tests {
         "Patterns",
     ];
 
-    const PATTERN_HEADINGS: [&str; 5] = [
+    const PATTERN_HEADINGS: [&str; 6] = [
+        "How it works",
         "When to use",
         "When not to use",
-        "How it works",
         "Do and don't",
+        "Keyboard",
         "Accessibility",
     ];
 
-    const HEADINGS: [&str; 8] = [
-        "When to use",
-        "When not to use",
+    const HEADINGS: [&str; 9] = [
         "Example",
         "Variants",
         "States",
+        "When to use",
+        "When not to use",
         "Do and don't",
+        "Keyboard",
         "Accessibility",
         "API",
+    ];
+
+    // The pages that are still over the limits or in the old order. Take a page off when it is done.
+    const OVER: &[&str] = &[
+        "principles",
+        "colour",
+        "typography",
+        "layout",
+        "surfaces",
+        "motion",
+        "writing",
+        "keyboard",
+        "accessibility",
+        "theming",
+        "icon-button",
+        "link",
+        "checkbox",
+        "radio-group",
+        "switch",
+        "segmented-control",
+        "chip",
+        "toolbar",
+        "text-field",
+        "text-area",
+        "number-field",
+        "search-field",
+        "one-time-code",
+        "select",
+        "combobox",
+        "date-field",
+        "time-field",
+        "slider",
+        "file-picker",
+        "tabs",
+        "sidebar",
+        "document-tabs",
+        "breadcrumbs",
+        "pagination",
+        "load-more",
+        "accordion",
+        "tree",
+        "swipe-back",
+        "dialog",
+        "confirm-dialog",
+        "sheet",
+        "popover",
+        "hover-card",
+        "tooltip",
+        "menu",
+        "command-palette",
+        "toast",
+        "note",
+        "banner",
+        "badge",
+        "tag",
+        "avatar",
+        "icon",
+        "divider",
+        "progress",
+        "spinner",
+        "skeleton",
+        "empty-state",
+        "error-state",
+        "changed-elsewhere",
+        "keyboard-hint",
+        "code-block",
+        "description-list",
+        "stat",
+        "timeline",
+        "table",
+        "charts",
+        "text",
+        "page",
+        "window-bar",
+        "status-bar",
+        "split",
+        "section",
+        "card",
+        "setting-row",
+        "list-row",
+        "long-list",
+        "selection",
+        "forms",
+        "choosing-a-field",
+        "validation",
+        "saving",
+        "deleting",
+        "error-messages",
+        "empty-and-loading",
+        "help",
+        "status",
+        "finding",
+        "selecting",
+        "reordering",
+        "tables",
+        "dashboards",
     ];
 
     // Public, but with nothing of their own to look at.
@@ -580,25 +745,158 @@ mod tests {
                 );
             }
             assert!(!page.text.contains('\u{2014}'), "{slug} has an em dash");
-            let known: &[&str] = match page.kind {
-                "components" => &HEADINGS,
-                "patterns" => &PATTERN_HEADINGS,
-                // Each foundation has headings of its own.
-                _ => continue,
-            };
-            let headings = page.text.lines().filter_map(|l| l.strip_prefix("## "));
-            let places: Vec<_> = headings
-                .map(|h| {
-                    known
-                        .iter()
-                        .position(|x| *x == h)
-                        .unwrap_or_else(|| panic!("{slug}: {h}"))
-                })
-                .collect();
-            assert!(
-                places.is_sorted_by(|a, b| a < b),
-                "{slug}: the headings are out of order"
-            );
+            let known = known(page.kind);
+            for h in page.text.lines().filter_map(|l| l.strip_prefix("## ")) {
+                assert!(
+                    known.is_empty() || known.contains(&h),
+                    "{slug}: no heading is called {h}"
+                );
+            }
+        }
+    }
+
+    // The headings a page may have, in their order. Each foundation has headings of its own.
+    fn known(kind: &str) -> &'static [&'static str] {
+        match kind {
+            "components" => &HEADINGS,
+            "patterns" => &PATTERN_HEADINGS,
+            _ => &[],
+        }
+    }
+
+    // What of a page is in another place than on the other pages.
+    fn out_of_place(page: &Page) -> Vec<String> {
+        let mut found = vec![];
+        let known = known(page.kind);
+        let headings = page.text.lines().filter_map(|l| l.strip_prefix("## "));
+        let places = headings.filter_map(|h| known.iter().position(|x| *x == h));
+        if !places.is_sorted_by(|a, b| a < b) {
+            found.push("the headings are out of order".to_owned());
+        }
+        let count = |what| page.text.matches(what).count();
+        if count("\n<details>\n") != count("\n<!-- code: ") + count("\n<!-- api -->") {
+            found.push("code or API stands outside <details>".to_owned());
+        }
+        found
+    }
+
+    fn words(text: &str) -> usize {
+        let word = |w: &&str| w.contains(char::is_alphanumeric);
+        text.split_whitespace().filter(word).count()
+    }
+
+    fn sentences(text: &str) -> usize {
+        let end = |w: &&str| w.ends_with(['.', '?', '!', ':']);
+        let ends = text.split_whitespace().filter(end).count();
+        ends + usize::from(!text.trim_end().ends_with(['.', '?', '!', ':']))
+    }
+
+    // The rows of a table, without its head.
+    fn table(text: &str) -> Option<usize> {
+        text.starts_with('|').then(|| text.lines().count().saturating_sub(2))
+    }
+
+    // What of a page is longer than it may be.
+    fn too_long(page: &Page) -> Vec<String> {
+        let mut found = vec![];
+        let mut most = |what: &str, n: usize, max: usize| {
+            if n > max {
+                found.push(format!("{what}: {n}, at most {max}"));
+            }
+        };
+        let foundation = page.kind == "foundations";
+        let mut all = words(&page.title) + words(&page.summary);
+        let (mut usage, mut advice, mut access) = (0, 0, 0);
+        for tab in page.tabs.iter() {
+            let overview = tab.name == OVERVIEW;
+            let (mut samples, mut said, mut heading) = (0, 0, "");
+            for part in &tab.parts {
+                let lines = match part {
+                    Part::Heading(title) => {
+                        (heading, said) = (title, 0);
+                        all += words(title);
+                        continue;
+                    }
+                    Part::Sample(..) => {
+                        samples += 1;
+                        continue;
+                    }
+                    Part::Code(_) | Part::Api(_) => continue,
+                    Part::Text(text) if text.starts_with("### ") => {
+                        said = 0;
+                        all += words(text);
+                        continue;
+                    }
+                    Part::Text(text) => {
+                        let rows = table(text);
+                        if !(foundation && rows.is_some()) {
+                            all += words(text);
+                        }
+                        if overview {
+                            match rows {
+                                Some(rows) => most("rows of a table", rows, if foundation { 6 } else { 0 }),
+                                None => {
+                                    said += sentences(text);
+                                    most("sentences under a heading", said, 1);
+                                    most("words under a heading", words(text), 20);
+                                }
+                            }
+                        }
+                        rows.unwrap_or_else(|| sentences(text))
+                    }
+                    Part::List(list) => {
+                        all += list.iter().map(|l| words(l)).sum::<usize>();
+                        if overview {
+                            // The rules of a guide.
+                            most(
+                                "lines of a list",
+                                list.len(),
+                                if page.kind == "components" { 0 } else { 3 },
+                            );
+                            for line in list {
+                                most("words in a line", words(line), 20);
+                            }
+                        }
+                        list.len()
+                    }
+                    Part::Advice(lines) => {
+                        all += lines.iter().map(|(_, l)| words(l)).sum::<usize>();
+                        advice += lines.len();
+                        continue;
+                    }
+                };
+                match heading {
+                    "When to use" | "When not to use" => usage += lines,
+                    "Do and don't" => advice += lines,
+                    "Keyboard" | "Accessibility" => access += lines,
+                    _ => {}
+                }
+            }
+            if overview {
+                most("samples", samples, 4);
+            }
+        }
+        most("lines of when to use it", usage, 4);
+        most("lines of do and don't", advice, 4);
+        most("lines on accessibility", access, 3);
+        most("words", all, if page.kind == "components" { 120 } else { 150 });
+        found
+    }
+
+    #[test]
+    fn the_pages_are_short_and_in_order() {
+        let pages = Page::all();
+        for slug in OVER {
+            assert!(pages.iter().any(|p| p.slug == *slug), "no page is called {slug}");
+        }
+        for page in pages {
+            let found = [too_long(&page), out_of_place(&page)].concat();
+            let slug = page.slug;
+            if OVER.contains(&slug) {
+                assert!(!found.is_empty(), "{slug} is done: take it off the list");
+            } else {
+                assert!(found.is_empty(), "{slug}: {found:?}");
+            }
         }
     }
 

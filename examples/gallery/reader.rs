@@ -16,36 +16,68 @@ fn markdown(id: String, text: &str) -> Div {
         .child(TextView::markdown(SharedString::from(id), text.to_owned()).selectable(true))
 }
 
-pub fn heading(title: &str, first: bool, c: &Colors) -> Div {
+// What a heading of `docs` says in the gallery, where its tab says the rest.
+fn short(title: &str) -> &str {
+    match title {
+        "Variants" => "Kinds",
+        "When to use" => "Use it",
+        "When not to use" => "Use something else",
+        title => title,
+    }
+}
+
+pub fn heading(title: &str, c: &Colors) -> Div {
     div()
-        .when(!first, |d| d.pt(tokens::SPACE_16))
-        .text_size(tokens::TEXT_HEADING)
+        .text_size(tokens::TEXT_TITLE)
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(c.fg_strong)
-        .child(title.to_owned())
+        .child(short(title).to_owned())
 }
 
-pub fn text(page: &Page, i: usize, text: &str) -> AnyElement {
-    markdown(format!("{}-{i}", page.slug), text).into_any_element()
+pub fn text(page: &Page, id: &str, text: &str, c: &Colors) -> AnyElement {
+    if let Some(title) = text.strip_prefix("### ") {
+        return heading(title, c).pt(tokens::SPACE_24).into_any_element();
+    }
+    markdown(format!("{}-{id}", page.slug), text)
+        .text_color(c.fg_muted)
+        .into_any_element()
 }
 
-/// What to do and not to do, each with its mark.
-pub fn advice(page: &Page, i: usize, lines: &[(bool, String)], cx: &App) -> AnyElement {
+/// Lines with room between them in place of dots.
+pub fn list(page: &Page, id: &str, lines: &[String]) -> AnyElement {
+    let rows = lines
+        .iter()
+        .enumerate()
+        .map(|(n, line)| markdown(format!("{}-{id}-{n}", page.slug), line));
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::SPACE_16)
+        .children(rows)
+        .into_any_element()
+}
+
+/// What to do and not to do, with that word in its colour.
+pub fn advice(page: &Page, id: &str, lines: &[(bool, String)], cx: &App) -> AnyElement {
     let c = Theme::of(cx).c;
     let rows = lines.iter().enumerate().map(|(n, (good, line))| {
-        let (name, color) = if *good { ("pass", c.ok) } else { ("circle-slash", c.err) };
+        let (word, color) = if *good { ("Do", c.ok) } else { ("Don't", c.err) };
+        let line = line[word.len()..].trim_start();
+        let first = line.chars().next().map(char::to_uppercase);
+        let line: String = first.into_iter().flatten().chain(line.chars().skip(1)).collect();
         div()
             .flex()
             .gap(tokens::SPACE_8)
+            .text_size(tokens::TEXT_SMALL)
             .child(
                 div()
-                    .flex()
                     .flex_none()
-                    .items_center()
-                    .h(LINE)
-                    .child(kit::icon(name, px(16.), color)),
+                    .line_height(LINE)
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(color)
+                    .child(word),
             )
-            .child(markdown(format!("{}-{i}-{n}", page.slug), line).flex_1().min_w_0())
+            .child(markdown(format!("{}-{id}-{n}", page.slug), &line).flex_1().min_w_0())
     });
     div()
         .flex()
@@ -55,9 +87,9 @@ pub fn advice(page: &Page, i: usize, lines: &[(bool, String)], cx: &App) -> AnyE
         .into_any_element()
 }
 
-pub fn code(page: &Page, i: usize, code: &str, cx: &App) -> AnyElement {
+pub fn code(page: &Page, id: &str, code: &str, cx: &App) -> AnyElement {
     code_block(
-        format!("{}-{i}-code", page.slug),
+        format!("{}-{id}-code", page.slug),
         code.to_owned(),
         "rust",
         &Theme::of(cx).c,
