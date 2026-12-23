@@ -52,6 +52,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The pages of a `NavRail` that are not chosen have muted names, as in `NavBar`.
 - `Tabs` that do not fit fade at the edge.
 - `Breadcrumbs` start at the margin, and the title of a `CloseHeader` where the one of a `PageHeader` does.
+- The icon `clock` is a plain clock, also in a `TimeField`. It was the same as `history`.
 
 ### Fixed
 
