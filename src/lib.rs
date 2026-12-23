@@ -101,6 +101,7 @@ mod strings;
 pub mod swipe;
 pub mod table;
 mod theme;
+mod timeline;
 mod toast;
 pub mod tokens;
 mod tone;
@@ -119,6 +120,7 @@ pub use nav::{Accordion, Breadcrumbs, Pagination};
 pub use overlay::{Modal, hover_card, popover};
 pub use strings::Strings;
 pub use theme::{Mode, Palettes, Theme};
+pub use timeline::{Moment, Timeline};
 pub use toast::{Banner, Toast, Toasts};
 pub use tone::Tone;
 
