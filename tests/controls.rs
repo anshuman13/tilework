@@ -5,7 +5,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::test::{TestQueryExt, TestWindowExt};
 use gpui_kit::{
     AnyElement, App, Context, Entity, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Render, TestAppContext,
-    VisualTestContext, Window, div,
+    VisualTestContext, Window, div, point, px,
 };
 use tilework_gpui::{Button, Checkbox, Choice, Choices, Field, Modal, Toast, Toasts, Tone, select_state};
 
@@ -195,6 +195,30 @@ fn the_action_of_a_toast_can_push_another(cx: &mut TestAppContext) {
     press("enter", cx);
     let left = toasts.read_with(cx, |t, _| format!("{t:?}"));
     assert!(!left.contains("Deleted") && left.contains("Restored"), "{left}");
+}
+
+#[gpui_kit::test]
+fn a_toast_goes_by_itself_after_hovered_ones_were_cleared(cx: &mut TestAppContext) {
+    let (toasts, cx) = toasts(cx);
+    toasts.update(cx, |t, cx| t.push(Toast::new("Copied"), cx));
+    cx.run_until_parked();
+    let size = cx.update(|window, _| window.viewport_size());
+    let on_it = point(size.width / 2., size.height - px(32.));
+    cx.simulate_mouse_move(on_it, None, Default::default());
+    cx.run_until_parked();
+    cx.executor().advance_clock(Duration::from_secs(6));
+    cx.run_until_parked();
+    let held = toasts.read_with(cx, |t, _| format!("{t:?}"));
+    assert!(held.contains("Copied"), "the pointer is not on the toast: {held}");
+    toasts.update(cx, |t, cx| t.clear(cx));
+    cx.run_until_parked();
+    cx.simulate_mouse_move(point(px(1.), px(1.)), None, Default::default());
+    toasts.update(cx, |t, cx| t.push(Toast::new("Saved"), cx));
+    cx.run_until_parked();
+    cx.executor().advance_clock(Duration::from_secs(6));
+    cx.run_until_parked();
+    let left = toasts.read_with(cx, |t, _| format!("{t:?}"));
+    assert!(!left.contains("Saved"), "{left}");
 }
 
 type Cities = Entity<

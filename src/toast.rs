@@ -252,6 +252,7 @@ impl Toasts {
     /// Takes all toasts away.
     pub fn clear(&mut self, cx: &mut Context<Self>) {
         self.held.clear();
+        self.hovered = false;
         cx.notify();
     }
 
