@@ -225,6 +225,14 @@ private fun HeaderLead(open: Boolean?, icon: String?, color: Color) {
     if (icon != null) TileworkIcon(icon, null, Tokens.icon, tint = palette.fgMuted)
 }
 
+@Composable
+private fun HeaderText(label: String, caps: Boolean, color: Color, modifier: Modifier = Modifier) = Text(
+    if (caps) label.uppercase() else label,
+    modifier.semantics { heading() },
+    style = if (caps) Type.label else Type.callout,
+    color = color
+)
+
 /**
  * The label over a group of rows, with a count and actions; with [onToggle] it folds the group.
  *
@@ -262,18 +270,13 @@ public fun SectionHeader(
             ).heightIn(
                 min = Tokens.touchMd
             ).then(
-                if (onToggle != null) Modifier.clickable(onClick = onToggle) else Modifier
+                onToggle?.let { Modifier.clickable(onClick = it) } ?: Modifier
             ).padding(start = inset, end = Tokens.listPad, top = Tokens.sp4, bottom = Tokens.sp4),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
         ) {
-            HeaderLead(if (onToggle != null) open == true else null, icon, color)
-            Text(
-                if (caps) label.uppercase() else label,
-                style = if (caps) Type.label else Type.callout,
-                color = if (icon != null) palette.fg else color,
-                modifier = Modifier.weight(1f, fill = false).semantics { heading() }
-            )
+            HeaderLead((open == true).takeIf { onToggle != null }, icon, color)
+            HeaderText(label, caps, palette.fg.takeIf { icon != null } ?: color, Modifier.weight(1f, fill = false))
             if (count != null) Badge(count, BadgeTone.Quiet)
         }
         if (action != null) CompositionLocalProvider(LocalContentColor provides palette.fgMuted) { action() }

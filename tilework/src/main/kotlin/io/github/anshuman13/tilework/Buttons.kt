@@ -66,7 +66,9 @@ private const val ICON_VIEW = 22f
 private const val ICON_INSET = 1f
 private const val DASH_STROKES = 3
 
-/** How strong a button looks; one [Filled] on a screen, [Danger] for an action that deletes, [Plain] for only its text. */
+/**
+ * How strong a button looks; one [Filled] on a screen, [Danger] for an action that deletes, [Plain] for only its text.
+ */
 public enum class ButtonVariant { Filled, Outlined, Danger, Plain }
 
 /** How large a button is; [Lg] for the one action at the bottom of a page. */
@@ -295,7 +297,9 @@ public fun Chip(
         else -> Modifier
     }
     Row(
-        modifier.minimumInteractiveComponentSize().height(Tokens.size2xl).widthIn(min = Tokens.touch).clip(shape).background(bg).then(outline)
+        modifier.minimumInteractiveComponentSize().height(
+            Tokens.size2xl
+        ).widthIn(min = Tokens.touch).clip(shape).background(bg).then(outline)
             .then(
                 if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
             ).padding(horizontal = Tokens.sp6),

@@ -66,7 +66,9 @@ public data class Strings(
     public val running: String = "Running",
     /** The word for work that is finished. */
     public val done: String = "Done",
+    /** Read out for the step of [Steps] that people are at. */
     public val current: String = "Current",
+    /** Read out for the number of a step; `%1` is the step and `%2` how many there are. */
     public val stepOf: String = "Step %1 of %2",
     /** The word for work that failed. */
     public val failed: String = "Failed",
@@ -90,7 +92,9 @@ public data class Strings(
     public val tryAgain: String = "Try again",
     /** The button at the end of a list with more rows. */
     public val loadMore: String = "Load more",
+    /** Shows the message of the system in an [ErrorState]. */
     public val showDetails: String = "Show details",
+    /** Hides that message again. */
     public val hideDetails: String = "Hide details",
     /** `%1` is the page that shows and `%2` how many there are. */
     public val pageOf: String = "%1 of %2",

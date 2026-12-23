@@ -681,34 +681,6 @@ public data class ShareSlice(
     public val share: Double
 )
 
-/** One part of a [PartBar]. */
-public class BarPart(
-    /** The colour of the part. */
-    public val color: Color,
-    /** Its size, compared with the other parts. */
-    public val share: Float
-)
-
-// A small part still shows as a sliver.
-private const val LEAST_PART = 0.005f
-
-/**
- * The parts of a whole side by side in one thin bar, without words. TalkBack skips it, so name the parts in the rows
- * under it; [ShareBar] brings its own names.
- *
- * @param parts The parts, the largest first.
- * @sample io.github.anshuman13.tilework.samples.PartBarSample
- */
-@Composable
-public fun PartBar(parts: List<BarPart>, modifier: Modifier = Modifier): Unit = Row(
-    modifier.fillMaxWidth().height(Tokens.sp4).clip(RoundedCornerShape(Tokens.radiusPill)),
-    horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs)
-) {
-    parts.forEach { p ->
-        Box(Modifier.weight(p.share.coerceAtLeast(LEAST_PART)).fillMaxHeight().background(p.color))
-    }
-}
-
 /**
  * Shares of a whole as one split bar, with label, value and percent under it; hidden below [min] rows.
  *

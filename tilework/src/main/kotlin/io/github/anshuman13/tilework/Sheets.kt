@@ -87,11 +87,11 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import io.github.anshuman13.tilework.colors.TileworkColors
-import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * A sheet that rises over the screen, for picks and details that keep the screen behind them. With [onBack] it shows a
@@ -475,12 +475,12 @@ private const val MENU_MAX = 6
  * @sample io.github.anshuman13.tilework.samples.MenuEntriesSample
  */
 @Composable
-public fun MenuEntries(entries: List<MenuEntry>, dismiss: () -> Unit) {
+public fun MenuEntries(entries: List<MenuEntry>, dismiss: () -> Unit, modifier: Modifier = Modifier) {
     var more by remember { mutableStateOf(false) }
     val (danger, plain) = entries.partition { it.danger }
     val room = (MENU_MAX - danger.size).coerceAtLeast(1)
     val first = if (plain.size > room) plain.take(room - 1) else plain
-    Column {
+    Column(modifier) {
         if (more) {
             plain.drop(first.size).forEach { Entry(it, dismiss) }
         } else {

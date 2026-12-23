@@ -192,8 +192,8 @@ public fun Modifier.swipeActions(): Modifier {
 }
 
 /**
- * A row with a swipe action on each side; letting go past 96dp runs it, and the row springs back. [background] draws behind the row
- * for the side being swiped, usually a [SwipeLabel]; give the content the fill of [rowFill].
+ * A row with a swipe action on each side; letting go past 96dp runs it, and the row springs back. [background] draws
+ * behind the row for the side being swiped, usually a [SwipeLabel]; give the content the fill of [rowFill].
  *
  * @param onStart The action of a swipe to the right; null for none.
  * @param onEnd The action of a swipe to the left; null for none.

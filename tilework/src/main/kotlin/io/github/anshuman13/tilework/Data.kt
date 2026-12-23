@@ -587,24 +587,25 @@ public fun Steps(steps: List<Step>, modifier: Modifier = Modifier) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     StepMark(step.state, i + 1, steps.size)
                     if (i < steps.lastIndex) {
-                        VerticalDivider(Modifier.weight(1f), Tokens.hairline, palette.borderStrong)
+                        VerticalDivider(Modifier.weight(1f), palette.borderStrong)
                     }
                 }
-                Column(
-                    Modifier.weight(1f).padding(bottom = if (i < steps.lastIndex) Tokens.sp12 else 0.dp),
-                    verticalArrangement = Arrangement.spacedBy(Tokens.sp2)
-                ) {
-                    val now = step.state == StepState.Current
-                    Text(
-                        step.title,
-                        style = if (now) Type.headline else Type.body,
-                        color = if (step.state == StepState.Todo) palette.fgMuted else palette.fg
-                    )
-                    if (step.meta != null) Text(step.meta, role = TextRole.Meta)
-                    step.content?.invoke(this)
-                }
+                StepBody(step, Modifier.weight(1f).padding(bottom = if (i < steps.lastIndex) Tokens.sp12 else 0.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun StepBody(step: Step, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+        Text(
+            step.title,
+            style = if (step.state == StepState.Current) Type.headline else Type.body,
+            color = if (step.state == StepState.Todo) palette.fgMuted else palette.fg
+        )
+        if (step.meta != null) Text(step.meta, role = TextRole.Meta)
+        step.content?.invoke(this)
     }
 }
 

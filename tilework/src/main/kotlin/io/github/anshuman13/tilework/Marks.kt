@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -167,3 +169,31 @@ public fun VerticalDivider(
     modifier: Modifier = Modifier,
     color: Color = palette.border
 ): Unit = M3VerticalDivider(modifier, Tokens.hairline, color)
+
+/** One part of a [PartBar]. */
+public class BarPart(
+    /** The colour of the part. */
+    public val color: Color,
+    /** Its size, compared with the other parts. */
+    public val share: Float
+)
+
+// A small part still shows as a sliver.
+private const val LEAST_PART = 0.005f
+
+/**
+ * The parts of a whole side by side in one thin bar, without words. TalkBack skips it, so name the parts in the rows
+ * under it; [ShareBar] brings its own names.
+ *
+ * @param parts The parts, the largest first.
+ * @sample io.github.anshuman13.tilework.samples.PartBarSample
+ */
+@Composable
+public fun PartBar(parts: List<BarPart>, modifier: Modifier = Modifier): Unit = Row(
+    modifier.fillMaxWidth().height(Tokens.sp4).clip(RoundedCornerShape(Tokens.radiusPill)),
+    horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs)
+) {
+    parts.forEach { p ->
+        Box(Modifier.weight(p.share.coerceAtLeast(LEAST_PART)).fillMaxHeight().background(p.color))
+    }
+}
