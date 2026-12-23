@@ -132,8 +132,12 @@ impl RenderOnce for FilePicker {
                     .id("error")
                     .role(Role::Alert)
                     .aria_label(error.clone())
+                    .flex()
+                    .items_center()
+                    .gap(tokens::SPACE_4)
                     .text_color(c.err)
-                    .child(error),
+                    .child(icon("error", tokens::ICON_SMALL, c.err))
+                    .child(div().min_w_0().child(error)),
             ),
             (None, Some(help)) => Some(div().id("help").text_color(c.fg_muted).child(help)),
             _ => None,

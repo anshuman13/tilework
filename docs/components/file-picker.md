@@ -27,7 +27,7 @@ FilePicker::new("tickets", "Choose tickets or drop them here")
 
 ## States
 
-![A box with an error in red, and a faded one](images/file-picker-states-light.png)
+![A box with an error mark and the reason in red, and a faded one](images/file-picker-states-light.png)
 
 <details>
 <summary>Code</summary>
