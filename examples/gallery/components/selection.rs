@@ -6,7 +6,7 @@ use super::{Act, Sample};
 pub const SAMPLES: &[Sample] = &[Sample::view("example", |_, cx| cx.new(|_| Photos::default()).into())
     .after(&[Act::Click(80., 60.), Act::ShiftClick(80., 140.)], 0.)];
 
-const PHOTOS: [&str; 5] = ["Harbour", "Opera", "Museum", "Forest", "Train"];
+const PHOTOS: [&str; 4] = ["Harbour", "Opera", "Museum", "Forest"];
 
 // docs: example
 #[derive(Default)]
@@ -37,10 +37,7 @@ impl Render for Photos {
                 }));
             kit::round_ends(row, first, last).into_any_element()
         });
-        let count = match self.picked.len() {
-            0 => "None picked".to_owned(),
-            n => format!("{n} picked"),
-        };
+        let count = format!("{} picked", self.picked.len());
         kit::group(kit::section(count, &c), kit::list(rows.collect(), px(0.), &c))
     }
 }

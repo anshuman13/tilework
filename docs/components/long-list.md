@@ -7,22 +7,12 @@ related: [list-row, card, table, load-more]
 since: 0.1.0
 ---
 
-## When to use
-
-- `in_view::list_in_view` for a card of rows of one height.
-- `in_view::card_rows` for the same with a head or a foot.
-- `in_view::LongList` for rows of any height.
-
-## When not to use
-
-- Up to about 100 rows, use a plain list.
-- For columns, use a table. It does this by itself.
-
 ## Example
 
 ![A list with Day 1 to Day 4 and more below](images/long-list-example-light.png)
 
-Give the number of rows, their height, and a function that draws one.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -36,11 +26,16 @@ let page = div().id("days").h(px(180.)).overflow_y_scroll().child(days);
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-Give each row of a `LongList` a key, so the list stays in place when rows come or go.
+The keys of a `LongList` keep it in place when rows come or go.
 
 ![Rows of one and two lines under each other](images/long-list-unlike-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: unlike -->
 ```rust
@@ -71,9 +66,17 @@ impl Render for Diary {
 ```
 <!-- end -->
 
-`in_view::blocks_in_view` is for groups of known heights, and `in_view::card_part` for what goes between rows.
+</details>
 
-`Top` keeps the place of a page. `Reveal` scrolls a row into view.
+## When to use
+
+- `in_view::list_in_view`, for rows of one height
+- `in_view::LongList`, for rows of any height
+
+## When not to use
+
+- A plain list, up to about 100 rows
+- A table, for columns
 
 ## Do and don't
 
@@ -83,9 +86,12 @@ impl Render for Diary {
 
 ## Accessibility
 
-- A screen reader knows only the rows in view. Say the total in the header.
+A screen reader knows only the rows in view, so say the total in the header.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -117,3 +123,5 @@ impl Render for Diary {
 | `.mark(el)` | Marks the row the keys act on. |
 | `in_view::into_view(scroll, b, window, cx)` | Scrolls so that `b`, a row as laid out in this frame, is in view. |
 <!-- end -->
+
+</details>

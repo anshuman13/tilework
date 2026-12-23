@@ -1,27 +1,20 @@
 ---
 title: Skeleton
-group: Marks and content
+group: Content
 summary: Shows grey shapes where something is still loading.
 names: [kit::loading, Skeleton]
 related: [spinner, empty-state, error-state]
 since: 0.1.0
 ---
 
-## When to use
-
-- `kit::loading` the first time a list or card loads.
-- `Skeleton` for a shape of your own.
-
-## When not to use
-
-- When there is old data, keep showing it.
-- For an action, use a spinner.
-
 ## Example
+
+It shows nothing for the first 300 ms, so a fast answer does not flash.
 
 ![Three rows of grey bars in a card](images/skeleton-example-light.png)
 
-It shows nothing for the first 300 ms, so a fast answer does not flash.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -29,27 +22,36 @@ kit::loading("trips-loading", 3)
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-![A grey block, and under it a circle beside a line](images/skeleton-own-light.png)
+![A grey circle beside a grey line](images/skeleton-own-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: own -->
 ```rust
 div()
     .flex()
-    .flex_col()
-    .gap(tokens::SPACE_12)
-    .child(Skeleton::block(relative(1.), px(80.)))
-    .child(
-        div()
-            .flex()
-            .items_center()
-            .gap(tokens::SPACE_8)
-            .child(Skeleton::avatar())
-            .child(div().flex_1().child(Skeleton::line(relative(0.4)))),
-    )
+    .items_center()
+    .gap(tokens::SPACE_8)
+    .child(Skeleton::avatar())
+    .child(Skeleton::line(px(160.)))
 ```
 <!-- end -->
+
+</details>
+
+## When to use
+
+- The first time a list or card loads
+
+## When not to use
+
+- The old data, when there is some
+- A spinner, for an action
 
 ## Do and don't
 
@@ -58,9 +60,12 @@ div()
 
 ## Accessibility
 
-- The bars are not read out. Name the page.
+The bars are not read out, so give the page a name.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -71,3 +76,5 @@ div()
 | `Skeleton::block(w, h)` | A picture or card of this size. |
 | `Skeleton::avatar()` | An avatar. |
 <!-- end -->
+
+</details>

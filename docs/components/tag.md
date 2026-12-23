@@ -1,27 +1,18 @@
 ---
 title: Tag
-group: Marks and content
+group: Content
 summary: Marks something with a word that the user can remove.
 names: [Tag, kit::pill]
 related: [chip, badge]
 since: 0.1.0
 ---
 
-## When to use
-
-- For words the user adds, such as "Family".
-- `kit::pill` for a state, such as "Booked".
-
-## When not to use
-
-- For a filter, use a chip.
-- For a number, use a badge.
-
 ## Example
 
-![The tags Family, Winter and By train, each with a cross](images/tag-example-light.png)
+![The tags Family and Winter, each with a cross](images/tag-example-light.png)
 
-Without `on_remove` the tag has no cross.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -38,43 +29,74 @@ impl Render for Trip {
                 cx.notify();
             }))
         });
-        div().flex().flex_wrap().gap(tokens::SPACE_8).children(tags)
+        div().flex().gap(tokens::SPACE_8).children(tags)
     }
 }
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-![Train to Oslo is Booked in green, Hotel is Not paid in amber](images/tag-pill-light.png)
+`kit::pill` shows a state that the user cannot remove.
+
+![Train to Oslo is Booked, in green](images/tag-pill-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: pill -->
 ```rust
-let rows = [("Train to Oslo", "Booked", c.ok), ("Hotel", "Not paid", c.warn)].map(|(name, state, color)| {
-    kit::row(name, &c)
-        .child(kit::lines(name, None, &c))
-        .child(kit::pill(state, color))
-        .into_any_element()
-});
-kit::list(rows.into(), kit::ROW_PAD, &c)
+let row = kit::row("train", &c)
+    .child(kit::lines("Train to Oslo", None, &c))
+    .child(kit::pill("Booked", c.ok));
 ```
 <!-- end -->
 
+</details>
+
 ## States
 
-![A grey tag, a green one, an amber one and a faded one](images/tag-states-light.png)
+![A grey tag, an amber one and a faded one](images/tag-states-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: states -->
+```rust
+let tags = [
+    Tag::new("plain", "Family"),
+    Tag::new("warn", "Almost full").tone(Tone::Warn),
+    Tag::new("off", "Winter").on_remove(|_, _, _| {}).disabled(true),
+];
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For words the user adds, such as "Family"
+
+## When not to use
+
+- A chip, for a filter
+- A badge, for a number
 
 ## Do and don't
 
 - Do use one or two words.
-- Do give a row one at most.
 - Don't rely on the colour.
 
 ## Accessibility
 
-- Tab reaches the cross, called "Remove Family".
+Tab reaches the cross, which is called "Remove Family".
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -86,3 +108,5 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 | `.on_remove(take)` | Adds a button that takes it away. |
 | `kit::pill(text, tone)` | A tinted capsule: status, counts, schedules. |
 <!-- end -->
+
+</details>

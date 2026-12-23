@@ -7,37 +7,20 @@ related: [section, card, breadcrumbs, swipe-back]
 since: 0.1.0
 ---
 
-## When to use
-
-- `kit::root` once in every window.
-- `kit::held` for a title that stays while the rest scrolls.
-- `kit::column` for a page that scrolls as a whole.
-
-## When not to use
-
-- For a short task, use a dialog.
-
 ## Example
-
-![A small window with Trips and Bookings at the side, the title Trips with a New trip button, and two sections](images/page-example-light.png)
 
 The column is at most 780 px wide.
 
+![A small window with Trips at the side, the title Trips, and a card that says No trips yet](images/page-example-light.png)
+
+<details>
+<summary>Code</summary>
+
 <!-- code: example -->
 ```rust
-let side = kit::side(px(150.), &c)
-    .p(tokens::SPACE_12)
-    .gap(tokens::SPACE_8)
-    .child("Trips")
-    .child("Bookings");
-let head = kit::title_bar("Trips", Some("3 this month".into()), &c)
-    .child(kit::primary("new", "New trip", "add", &c).on_click(|_, _, _| println!("new")));
-let body = kit::body()
-    .child(kit::group(
-        kit::section("This week", &c),
-        kit::empty("No trips this week", &c),
-    ))
-    .child(kit::group(kit::section("Later", &c), kit::empty("No trips later", &c)));
+let side = kit::side(px(150.), &c).p(tokens::SPACE_12).child("Trips");
+let head = kit::title_bar("Trips", None, &c);
+let body = kit::body().child(kit::empty("No trips yet", &c));
 let page = kit::held(head, kit::page("trips", body));
 let window = kit::root(&c)
     .child(side)
@@ -45,11 +28,16 @@ let window = kit::root(&c)
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
 `kit::heading` is a smaller title, beside a list.
 
 ![Reminders with a line under it and a Reset button at the right](images/page-heading-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: heading -->
 ```rust
@@ -58,17 +46,31 @@ let head = kit::heading("Reminders", Some("When the app tells you about a trip".
 ```
 <!-- end -->
 
+</details>
+
+## When to use
+
+- `kit::held`, for a title that stays while the rest scrolls
+- `kit::column`, for a page that scrolls as a whole
+
+## When not to use
+
+- A dialog, for a short task
+
 ## Do and don't
 
-- Do give a page one job.
+- Do use `kit::root` once in every window.
 - Do let one part scroll.
 - Don't put a card around the whole page.
 
 ## Accessibility
 
-- A screen reader cannot jump between titles yet.
+A screen reader cannot jump between titles yet.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -82,3 +84,5 @@ let head = kit::heading("Reminders", Some("When the app tells you about a trip".
 | `kit::title_bar(title, sub, c)` | A large title of at most two lines over an optional muted line; actions go on the right with `.child`, or below in a narrow page. |
 | `kit::heading(title, sub, c)` | The head of a page that has its own list beside it: what the page is, a line under it when there is something to tell, and its actions on the right with `.child`. |
 <!-- end -->
+
+</details>

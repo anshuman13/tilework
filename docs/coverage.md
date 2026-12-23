@@ -118,7 +118,7 @@ page, because people work in a window all day and want to see much at once.
 | Bottom bar | E M | have | `kit::note`, for changes that are not saved |
 | Tour, beacon | E | left out, because they lie over the work; `kit::empty_state` tells a new user what to do | |
 
-## Marks and content
+## Content
 
 | Component | From | Status | Here |
 | --- | --- | --- | --- |

@@ -8,9 +8,7 @@ pub const SAMPLES: &[Sample] = &[Sample::still("example", example)];
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: example
-    let bar = window_bar("Trips", &c)
-        .child(IconButton::new("find", "Search", "search"))
-        .child(IconButton::new("settings", "Settings", "settings-gear"));
+    let bar = window_bar("Trips", &c).child(IconButton::new("find", "Search", "search"));
     // docs: end
-    bar.into_any_element()
+    div().border_1().border_color(c.border).child(bar).into_any_element()
 }

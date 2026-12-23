@@ -7,33 +7,29 @@ related: [sidebar, sheet, page]
 since: 0.2.0
 ---
 
-## When to use
-
-- For a list beside what is chosen in it.
-- For details at the right, with `at_end`.
-- For a log under the page, with `down`.
-
-## When not to use
-
-- For two equal parts, give both `flex_1`.
-- For a quick look, use a sheet.
-
 ## Example
 
 ![A list of 200px beside the trip](images/split-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
 let panes = split("panes", pane("The list"), pane("The trip"))
     .size(px(200.))
-    .within(px(140.), px(320.))
-    .on_resize(|size, _, _| println!("keep {size}"));
+    .within(px(140.), px(320.));
 ```
 <!-- end -->
+
+</details>
 
 ## Variants
 
 ![The map with a pane Details at the right](images/split-end-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: end-pane -->
 ```rust
@@ -43,17 +39,33 @@ let panes = split("details", pane("Details"), pane("The map"))
 ```
 <!-- end -->
 
+</details>
+
 ![The trip with a pane under it](images/split-down-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: down -->
 ```rust
 let panes = split("log", pane("What happened"), pane("The trip"))
     .size(px(80.))
-    .within(px(60.), px(140.))
     .down()
     .at_end();
 ```
 <!-- end -->
+
+</details>
+
+## When to use
+
+- For a list beside what is chosen in it
+- For details at the right, or a log under the page
+
+## When not to use
+
+- `flex_1` on both, for two equal parts
+- A sheet, for a quick look
 
 ## Do and don't
 
@@ -62,9 +74,12 @@ let panes = split("log", pane("What happened"), pane("The trip"))
 
 ## Accessibility
 
-- The line needs a pointer, so make everything reachable at the starting size.
+The line needs a pointer, so make everything reachable at the starting size.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -77,3 +92,5 @@ let panes = split("log", pane("What happened"), pane("The trip"))
 | `.down()` | One pane is above the other. |
 | `.on_resize(done)` | Runs after a drag with the new size of the pane, to keep it for the next start. |
 <!-- end -->
+
+</details>

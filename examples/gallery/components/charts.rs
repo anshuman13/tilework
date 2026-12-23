@@ -7,9 +7,9 @@ use tilework_gpui::prelude::*;
 use super::{Act, Sample};
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(Price::new).into()),
-    Sample::view("pointed", |_, cx| cx.new(Price::new).into()).after(&[Act::Hover(300., 150.)], 0.),
-    Sample::view("percent", |_, cx| cx.new(Funds::new).into()),
-    Sample::still("spark", spark),
+    Sample::view("percent", |_, cx| Other::view(Other::percent, cx)),
+    Sample::still("spark", spark).centred(),
+    Sample::view("pointed", |_, cx| Other::view(Other::head, cx)).after(&[Act::Hover(300., 150.)], 0.),
 ];
 
 // Made-up values over a year, every third day: a wave around a straight line.
@@ -46,44 +46,59 @@ impl Render for Price {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let line = Series::new("Price", c.chart1, self.days.clone());
-        div()
-            .flex()
-            .flex_col()
-            .gap(tokens::SPACE_12)
-            .children(chart::head_of(
-                &line,
-                &self.pointed,
-                "past year",
-                chart::number_text,
-                cx,
-            ))
-            .child(chart::chart("price", &self.pointed, vec![line], chart::number_text))
+        chart::chart("price", &self.pointed, vec![line], chart::number_text)
     }
 }
 // docs: end
 
-struct Funds {
+// A chart with a number over it, or one of two lines.
+struct Other {
     pointed: Entity<chart::Cursor>,
+    draw: fn(&Self, &mut Context<Self>) -> AnyElement,
 }
 
-impl Funds {
-    fn new(cx: &mut Context<Self>) -> Self {
-        Self {
-            pointed: chart::cursor(cx),
-        }
+impl Render for Other {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        (self.draw)(self, cx)
     }
 }
 
-impl Render for Funds {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+impl Other {
+    fn view(draw: fn(&Self, &mut Context<Self>) -> AnyElement, cx: &mut App) -> AnyView {
+        cx.new(|cx| Self {
+            pointed: chart::cursor(cx),
+            draw,
+        })
+        .into()
+    }
+
+    fn head(&self, cx: &mut Context<Self>) -> AnyElement {
+        let c = Theme::of(cx).c;
+        let line = Series::new("Price", c.chart1, wave(1240., 1420., 60.));
+        // docs: pointed
+        let head = chart::head_of(&line, &self.pointed, "past year", chart::number_text, cx);
+        let chart = chart::chart("price", &self.pointed, vec![line], chart::number_text);
+        // docs: end
+        div()
+            .flex()
+            .flex_col()
+            .gap(tokens::SPACE_12)
+            .children(head)
+            .child(chart)
+            .into_any_element()
+    }
+
+    fn percent(&self, cx: &mut Context<Self>) -> AnyElement {
         let c = Theme::of(cx).c;
         // docs: percent
         let lines = vec![
             Series::new("Train", c.chart1, wave(0., 14., 4.)),
             Series::new("Plane", c.chart2, wave(0., -6., 3.)),
         ];
-        chart::chart("change", &self.pointed, lines, chart::percent_text).percent()
-        // docs: end
+        chart::chart("change", &self.pointed, lines, chart::percent_text)
+            .percent()
+            // docs: end
+            .into_any_element()
     }
 }
 
@@ -98,7 +113,6 @@ fn spark(_: &mut Window, cx: &mut App) -> AnyElement {
         .gap(tokens::SPACE_24)
         .child(chart::spark(&up, Some(true), &c))
         .child(chart::spark(&down, Some(false), &c))
-        .child(chart::spark(&up, None, &c))
         // docs: end
         .into_any_element()
 }

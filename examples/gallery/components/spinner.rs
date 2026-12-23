@@ -2,7 +2,10 @@ use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
 use super::Sample;
-pub const SAMPLES: &[Sample] = &[Sample::still("example", example), Sample::still("sizes", sizes)];
+pub const SAMPLES: &[Sample] = &[
+    Sample::still("example", example).centred(),
+    Sample::still("sizes", sizes).centred(),
+];
 
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
@@ -12,19 +15,23 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
         .items_center()
         .gap(tokens::SPACE_8)
         .child(Spinner::new())
-        .child(kit::meta("Looking for trains…", c.fg_muted))
+        .child(div().text_color(c.fg_muted).child("Looking for trains…"))
         // docs: end
         .into_any_element()
 }
 
-fn sizes(_: &mut Window, cx: &mut App) -> AnyElement {
-    let c = Theme::of(cx).c;
+fn sizes(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: sizes
+    let spinners = [
+        Spinner::new().size(tokens::ICON_SMALL),
+        Spinner::new(),
+        Spinner::new().size(tokens::SPACE_24),
+    ];
+    // docs: end
     div()
         .flex()
         .items_center()
         .gap(tokens::SPACE_16)
-        .child(Spinner::new().size(tokens::ICON_SMALL))
-        .child(Spinner::new())
-        .child(Spinner::new().size(tokens::SPACE_24).color(c.accent))
+        .children(spinners)
         .into_any_element()
 }

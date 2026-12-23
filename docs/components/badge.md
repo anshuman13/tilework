@@ -1,59 +1,88 @@
 ---
 title: Badge
-group: Marks and content
+group: Content
 summary: Shows how many there are, or that there is something new.
 names: [Badge]
 related: [tag, tabs, list-row]
 since: 0.1.0
 ---
 
-## When to use
-
-- For a number that needs attention, such as unread messages.
-- `Badge::dot` when the number does not matter.
-
-## When not to use
-
-- For a state in words, use a tag.
-- For plain information, use muted text.
-
 ## Example
 
-![Messages with a 3 and Offers with a dot](images/badge-example-light.png)
+![Messages with a 3 at the right](images/badge-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-let rows = vec![
-    kit::row("messages", &c)
-        .child(kit::lines("Messages", None, &c))
-        .child(Badge::count(3))
-        .into_any_element(),
-    kit::row("offers", &c)
-        .child(kit::lines("Offers", None, &c))
-        .child(Badge::dot("New"))
-        .into_any_element(),
-];
-kit::list(rows, kit::ROW_PAD, &c)
+let row = kit::row("messages", &c)
+    .child(kit::lines("Messages", None, &c))
+    .child(Badge::count(3));
 ```
 <!-- end -->
 
-## Variants
+</details>
 
-![Counts in grey, blue and red, and three dots in different colours](images/badge-tones-light.png)
+## Variants
 
 Above 99 it says "99+".
 
+![A 3 in grey, a 3 in blue and 99+ in red](images/badge-tones-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: tones -->
+```rust
+let badges = [
+    Badge::count(3),
+    Badge::count(3).tone(Tone::Info),
+    Badge::count(120).tone(Tone::Err),
+];
+```
+<!-- end -->
+
+</details>
+
+![Offers with a dot at the right](images/badge-dot-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: dot -->
+```rust
+let row = kit::row("offers", &c)
+    .child(kit::lines("Offers", None, &c))
+    .child(Badge::dot("New"));
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For a number that needs attention, such as unread messages
+- A dot, when the number does not matter
+
+## When not to use
+
+- A tag, for a state in words
+- Muted text, for plain information
+
 ## Do and don't
 
-- Do take it away once the user has seen the thing, or the count is 0.
+- Do take it away once the user has seen the thing.
 - Don't put badges on everything.
 
 ## Accessibility
 
-- Label a dot, such as "New".
-- Say in the row what is counted.
+Say in the row what is counted, and label a dot, such as "New".
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -63,3 +92,5 @@ Above 99 it says "99+".
 | `Badge::dot(label)` | A dot. `label` is what a screen reader says, such as "Unread". |
 | `.tone(tone)` | What it is about, which gives its colour. |
 <!-- end -->
+
+</details>

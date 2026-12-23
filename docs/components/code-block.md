@@ -1,24 +1,18 @@
 ---
 title: Code block
-group: Marks and content
+group: Content
 summary: Shows code to read and copy, with syntax colours.
 names: [code_block]
 related: [text, keyboard-hint]
 since: 0.2.0
 ---
 
-## When to use
-
-- For code, a command or a file that people read or copy.
-
-## When not to use
-
-- For code people change. That is gpui-kit's `Editor`.
-- For a name in a sentence, use `tokens::FONT_CODE`.
-
 ## Example
 
 ![Three lines of Rust in colour with a copy button at the top right](images/code-block-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -29,11 +23,16 @@ println!("{}", trip.price());"#;
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
 A long line scrolls sideways.
 
 ![A long line of JSON that is cut at the edge](images/code-block-wide-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: wide -->
 ```rust
@@ -43,6 +42,17 @@ let block = code_block("json", line, "json", &c);
 ```
 <!-- end -->
 
+</details>
+
+## When to use
+
+- For code, a command or a file that people read or copy
+
+## When not to use
+
+- The `Editor` of gpui-kit, for code people change
+- `tokens::FONT_CODE`, for a name in a sentence
+
 ## Do and don't
 
 - Do name the language, or the code has one colour.
@@ -50,12 +60,17 @@ let block = code_block("json", line, "json", &c);
 
 ## Accessibility
 
-- Tab reaches the copy button, which has a name.
+Tab reaches the copy button, which has a name.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
 | --- | --- |
 | `code_block(id, code, language, c)` | Code to read and copy, with the colours of its language, such as "rust". Long lines scroll sideways. The colours need gpui-kit's feature for the language, such as `tree-sitter-rust`. |
 <!-- end -->
+
+</details>

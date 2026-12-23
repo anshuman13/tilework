@@ -2,7 +2,10 @@ use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
 use super::Sample;
-pub const SAMPLES: &[Sample] = &[Sample::still("example", example), Sample::still("list", list)];
+pub const SAMPLES: &[Sample] = &[
+    Sample::still("example", example).narrow(),
+    Sample::still("list", list).narrow(),
+];
 
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
@@ -11,7 +14,7 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
         .p(tokens::SPACE_16)
         .gap(tokens::SPACE_8)
         .child(div().text_color(c.fg_strong).child("Weather in Oslo"))
-        .child("Snow in the morning, clear and −4° after noon.")
+        .child("Snow in the morning, clear after noon.")
         // docs: end
         .into_any_element()
 }

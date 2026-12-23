@@ -1,27 +1,18 @@
 ---
 title: Charts
-group: Marks and content
+group: Content
 summary: Shows how values change over days, as a line.
 names: [chart::chart, chart::Chart, chart::Series, chart::Reading, chart::cursor, chart::Cursor, chart::head, chart::head_of, chart::spark, chart::number_text, chart::percent_text, chart::day_text]
 related: [table, progress]
 since: 0.1.0
 ---
 
-## When to use
-
-- For values over time, such as a price over a year.
-- `chart::spark` for a small line in a row of a table.
-
-## When not to use
-
-- For a few values, use a table.
-- For shares of a whole, use progress bars.
-
 ## Example
 
-![A price of 1,420 with +14.5% over a line that rises over a year](images/charts-example-light.png)
+![A line that rises over a year](images/charts-example-light.png)
 
-`chart::cursor` in your view holds the day under the pointer, and the number follows it.
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -44,28 +35,22 @@ impl Render for Price {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let line = Series::new("Price", c.chart1, self.days.clone());
-        div()
-            .flex()
-            .flex_col()
-            .gap(tokens::SPACE_12)
-            .children(chart::head_of(
-                &line,
-                &self.pointed,
-                "past year",
-                chart::number_text,
-                cx,
-            ))
-            .child(chart::chart("price", &self.pointed, vec![line], chart::number_text))
+        chart::chart("price", &self.pointed, vec![line], chart::number_text)
     }
 }
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
 
-With `percent` the lines start at 0%. Two or more get a legend.
+With `percent` the lines start at 0%.
 
 ![Two lines, Train and Plane, that go apart from 0%](images/charts-percent-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: percent -->
 ```rust
@@ -73,11 +58,17 @@ let lines = vec![
     Series::new("Train", c.chart1, wave(0., 14., 4.)),
     Series::new("Plane", c.chart2, wave(0., -6., 3.)),
 ];
-chart::chart("change", &self.pointed, lines, chart::percent_text).percent()
+chart::chart("change", &self.pointed, lines, chart::percent_text)
+    .percent()
 ```
 <!-- end -->
 
-![Three small lines: green, red and grey](images/charts-spark-light.png)
+</details>
+
+![Two small lines, a green one and a red one](images/charts-spark-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: spark -->
 ```rust
@@ -86,27 +77,56 @@ div()
     .gap(tokens::SPACE_24)
     .child(chart::spark(&up, Some(true), &c))
     .child(chart::spark(&down, Some(false), &c))
-    .child(chart::spark(&up, None, &c))
 ```
 <!-- end -->
 
+</details>
+
 ## States
+
+`chart::head_of` shows the value of the day under the pointer.
 
 ![A line with a mark on one day, and the value of that day over the chart](images/charts-pointed-light.png)
 
-Without points it says "No values for this period". A week without values leaves a gap.
+<details>
+<summary>Code</summary>
+
+<!-- code: pointed -->
+```rust
+let head = chart::head_of(&line, &self.pointed, "past year", chart::number_text, cx);
+let chart = chart::chart("price", &self.pointed, vec![line], chart::number_text);
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For values over time, such as a price over a year
+- `chart::spark`, for a small line in a row
+
+## When not to use
+
+- A table, for a few values
+- Progress bars, for shares of a whole
 
 ## Do and don't
 
 - Do draw at most four lines.
 - Do say the period in words.
 
+## Keyboard
+
+The arrow keys go from day to day, and with Shift by a week.
+
 ## Accessibility
 
-- Tab reaches it. The arrow keys go from day to day, with Shift by a week.
-- It is not read out yet. Put the most important number in the text.
+It is not read out yet. Put the most important number in the text.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -132,3 +152,5 @@ Without points it says "No values for this period". A week without values leaves
 | `chart::percent_text(value)` | A change such as "+1.5%", for the format of a chart that is `percent` and for the change in `head`. |
 | `chart::day_text(day)` | "14 Dec", or "14 Dec 2025", as `Hooks::day_text` writes it: the text beside a hovered day's number. `day` counts from 1970, as in `Cursor::day`; one outside the calendar is written as the first. |
 <!-- end -->
+
+</details>

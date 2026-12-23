@@ -7,17 +7,12 @@ related: [list-row, checkbox, table]
 since: 0.2.0
 ---
 
-## When to use
-
-- When people do one thing with many rows.
-
-## When not to use
-
-- When a click opens the row, use a checkbox and call `toggle`.
-
 ## Example
 
-![Five photos, of which three are picked](images/selection-example-light.png)
+![Four photos, of which three are picked](images/selection-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -49,27 +44,40 @@ impl Render for Photos {
                 }));
             kit::round_ends(row, first, last).into_any_element()
         });
-        let count = match self.picked.len() {
-            0 => "None picked".to_owned(),
-            n => format!("{n} picked"),
-        };
+        let count = format!("{} picked", self.picked.len());
         kit::group(kit::section(count, &c), kit::list(rows.collect(), px(0.), &c))
     }
 }
 ```
 <!-- end -->
 
+</details>
+
+## When to use
+
+- When people do one thing with many rows
+
+## When not to use
+
+- A checkbox that calls `toggle`, when a click opens the row
+
 ## Do and don't
 
 - Do say how many are picked.
 - Do call `clear` when the list is sorted or filtered.
 
+## Keyboard
+
+Bind ⌘A to `all` and Escape to `clear`.
+
 ## Accessibility
 
-- Give each row `aria_selected`.
-- Bind ⌘A to `all` and Escape to `clear`.
+Give each row `aria_selected`.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -84,3 +92,5 @@ impl Render for Photos {
 | `.is_empty()` | Whether none is picked. |
 | `.iter()` | The places of the picked rows, from the top. |
 <!-- end -->
+
+</details>

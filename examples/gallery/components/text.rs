@@ -2,7 +2,11 @@ use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
 use super::Sample;
-pub const SAMPLES: &[Sample] = &[Sample::still("example", example), Sample::still("sizes", sizes)];
+pub const SAMPLES: &[Sample] = &[
+    Sample::still("example", example).centred(),
+    Sample::still("sizes", sizes),
+    Sample::still("cut", cut).centred(),
+];
 
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
@@ -24,17 +28,13 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
                 .text_color(c.fg_muted)
                 .child("Changed on 22 Dec"),
         )
-        .child(
-            div()
-                .w(px(260.))
-                .child(kit::cut("One line that is cut where its room ends")),
-        )
         // docs: end
         .into_any_element()
 }
 
 fn sizes(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
+    // docs: sizes
     let sizes = [
         ("TEXT_LARGE_TITLE", tokens::TEXT_LARGE_TITLE),
         ("TEXT_TITLE", tokens::TEXT_TITLE),
@@ -42,6 +42,7 @@ fn sizes(_: &mut Window, cx: &mut App) -> AnyElement {
         ("TEXT_SMALL", tokens::TEXT_SMALL),
         ("TEXT_META", tokens::TEXT_META),
     ];
+    // docs: end
     let rows = sizes.map(|(name, size)| {
         kit::still_row(name)
             .child(
@@ -55,4 +56,13 @@ fn sizes(_: &mut Window, cx: &mut App) -> AnyElement {
             .into_any_element()
     });
     kit::list(rows.into(), kit::ROW_PAD, &c).into_any_element()
+}
+
+fn cut(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: cut
+    div()
+        .w(px(260.))
+        .child(kit::cut("One line that is cut where its room ends"))
+        // docs: end
+        .into_any_element()
 }

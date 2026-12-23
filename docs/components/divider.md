@@ -1,25 +1,18 @@
 ---
 title: Divider
-group: Marks and content
+group: Content
 summary: Draws a line between two things.
 names: [Divider]
 related: [section, card]
 since: 0.1.0
 ---
 
-## When to use
-
-- Between parts that would run together without it.
-- With a word, between two ways: "or".
-
-## When not to use
-
-- Between sections, use space and a label.
-- Between rows, use a list.
-
 ## Example
 
-![Lines between texts: one across, one upright between Train and Hotel, and one with the word or](images/divider-example-light.png)
+![A line between Four days in Oslo and Two days in Bergen](images/divider-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -29,18 +22,54 @@ div()
     .gap(tokens::SPACE_16)
     .child("Four days in Oslo")
     .child(Divider::new())
-    .child(
-        div()
-            .flex()
-            .gap(tokens::SPACE_12)
-            .child("Train")
-            .child(Divider::new().upright())
-            .child("Hotel"),
-    )
-    .child(Divider::new().label("or"))
     .child("Two days in Bergen")
 ```
 <!-- end -->
+
+</details>
+
+## Variants
+
+![An upright line between Train and Hotel](images/divider-upright-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: upright -->
+```rust
+div()
+    .flex()
+    .gap(tokens::SPACE_12)
+    .child("Train")
+    .child(Divider::new().upright())
+    .child("Hotel")
+```
+<!-- end -->
+
+</details>
+
+![A line with the word or in the middle](images/divider-label-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: label -->
+```rust
+Divider::new()
+    .label("or")
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- Between parts that would run together without it
+
+## When not to use
+
+- Space and a label, between sections
+- A list, between rows
 
 ## Do and don't
 
@@ -48,9 +77,12 @@ div()
 
 ## Accessibility
 
-- A screen reader does not mention it.
+A screen reader does not mention it.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -60,3 +92,5 @@ div()
 | `.label(text)` | A short text in the middle of the line. |
 | `.upright()` | A line from top to bottom, for a flex row. |
 <!-- end -->
+
+</details>

@@ -1,34 +1,24 @@
 ---
 title: Table
-group: Marks and content
+group: Content
 summary: Shows many things in columns, to compare and sort.
 names: [table::table, table::Table, table::Column, table::Row, table::Sort, table::number]
 related: [list-row, long-list, charts, pagination]
 since: 0.1.0
 ---
 
-## When to use
-
-- When people compare or sort rows by their numbers.
-
-## When not to use
-
-- For a title and one line, use a list.
-- For facts about one thing, use a description list.
-
 ## Example
 
-![A table with Trip, Nights and Price. The highest price is first, and an arrow marks the heading Price](images/table-example-light.png)
+The page sorts its own rows, and a click on a heading gives the new order.
 
-The page sorts its own rows and keeps the `Sort`. A click on a heading gives the new order.
+![A table with Trip and Price. The highest price is first, and an arrow marks the heading Price](images/table-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-const COLUMNS: &[Column] = &[
-    Column::first("Trip", "name"),
-    Column::new("Nights", "nights", px(80.)),
-    Column::new("Price", "price", px(110.)),
-];
+const COLUMNS: &[Column] = &[Column::first("Trip", "name"), Column::new("Price", "price", px(110.))];
 
 struct Trips {
     sort: Sort,
@@ -38,29 +28,22 @@ impl Render for Trips {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let sort = self.sort;
-        let mut trips = [
-            ("Oslo", 3., Some(4200.)),
-            ("Bergen", 5., Some(7950.)),
-            ("Trondheim", 2., None),
-        ];
+        let mut trips = [("Oslo", 4200.), ("Bergen", 7950.), ("Trondheim", 3100.)];
         trips.sort_by(|a, b| match sort.by {
             "name" => sort.words(a.0, b.0),
-            "nights" => sort.numbers(Some(a.1), Some(b.1)),
-            _ => sort.numbers(a.2, b.2),
+            _ => sort.numbers(Some(a.1), Some(b.1)),
         });
         let pick = cx.listener(|trips, sort, _, cx| {
             trips.sort = *sort;
             cx.notify();
         });
         table::table("trips", COLUMNS, sort, pick, trips.len(), move |i, _, _| {
-            let (name, nights, price) = trips[i];
-            let price = price.map_or("-".into(), chart::number_text);
+            let (name, price) = trips[i];
             Row {
                 frame: kit::row(i, &c).aria_label(name),
                 cells: vec![
                     kit::cut(name).into_any_element(),
-                    table::number(chart::number_text(nights), c.fg, None, &c),
-                    table::number(price, c.fg_strong, None, &c),
+                    table::number(chart::number_text(price), c.fg_strong, None, &c),
                 ],
             }
         })
@@ -69,14 +52,16 @@ impl Render for Trips {
 ```
 <!-- end -->
 
-## Variants
+</details>
 
-- `wide_only` leaves a column out when the table is under 700 px.
-- `menu` gives each row a menu at a right click.
-- `foot` puts a line under the rows.
-- `table::number` can show a muted number under the first.
+## When to use
 
-Only the rows in view are built, so thousands are fine.
+- When people compare or sort rows by their numbers
+
+## When not to use
+
+- A list, for a title and one line
+- A description list, for facts about one thing
 
 ## Do and don't
 
@@ -86,10 +71,12 @@ Only the rows in view are built, so thousands are fine.
 
 ## Accessibility
 
-- Which heading sorts is not read out, and Tab skips the headings. Offer the order with `menu::select` too.
-- Give each row an `aria_label`.
+Tab skips the headings, and the order is not read out. Offer it with `menu::select` too. Give each row an `aria_label`.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -111,3 +98,5 @@ Only the rows in view are built, so thousands are fine.
 | `.words(a, b)` | Compares two texts in this order, without regard to capitals. |
 | `table::number(text, color, under, c)` | A number at the right of its column, with a muted one under it. |
 <!-- end -->
+
+</details>

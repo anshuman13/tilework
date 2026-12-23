@@ -1,84 +1,77 @@
 ---
 title: Icon
-group: Marks and content
+group: Content
 summary: Draws a small, familiar picture beside a word.
 names: [kit::icon, kit::tile, file_icon::icon, file_icon::kind_of, file_icon::folder_color]
 related: [icon-button, avatar]
 since: 0.1.0
 ---
 
-## When to use
-
-- Before the text of a row or button.
-- `kit::tile` for the kind of thing a row is.
-- `file_icon::icon` for files and folders.
-
-## When not to use
-
-- As decoration.
-- For an action, use an icon button.
-
 ## Example
 
-![A calendar in grey, a green tick, an amber triangle and a red cross](images/icon-example-light.png)
+The name is that of a codicon, and a wrong one draws nothing.
 
-The name is that of a codicon. A wrong name draws nothing.
+![A grey calendar before the word Friday](images/icon-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
 div()
     .flex()
-    .gap(tokens::SPACE_16)
+    .items_center()
+    .gap(tokens::SPACE_6)
     .child(kit::icon("calendar", tokens::ICON, c.fg_muted))
-    .child(kit::icon("check", tokens::ICON, c.ok))
-    .child(kit::icon("warning", tokens::ICON, c.warn))
-    .child(kit::icon("error", tokens::ICON, c.err))
+    .child("Friday")
 ```
 <!-- end -->
+
+</details>
 
 ## Variants
 
-![Three rows that start with a coloured tile: Bookings, Guidebook and Costs](images/icon-tile-light.png)
+![A row that starts with a book on a teal tile](images/icon-tile-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: tile -->
 ```rust
-let rows = [
-    ("Bookings", "calendar", c.hue_blue),
-    ("Guidebook", "book", c.hue_teal),
-    ("Costs", "credit-card", c.hue_amber),
-]
-.map(|(name, icon, color)| {
-    kit::row(name, &c)
-        .child(kit::tile(icon, color))
-        .child(kit::lines(name, None, &c))
-        .into_any_element()
-});
-kit::list(rows.into(), kit::TILE_INSET, &c)
+let row = kit::row("guidebook", &c)
+    .child(kit::tile("book", c.hue_teal))
+    .child(kit::lines("Guidebook", None, &c));
 ```
 <!-- end -->
 
-![An open folder, a closed one and four files, each with the icon of its kind](images/icon-files-light.png)
+</details>
+
+![A folder, a Rust file and a picture, each with its own icon](images/icon-files-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: files -->
 ```rust
-let files = [
-    ("src", true, true),
-    ("docs", true, false),
-    ("main.rs", false, false),
-    ("page.tsx", false, false),
-    ("notes.md", false, false),
-    ("photo.png", false, false),
+let icons = [
+    file_icon::icon("docs", true, false),
+    file_icon::icon("main.rs", false, false),
+    file_icon::icon("photo.png", false, false),
 ];
-let files = files.map(|(name, folder, open)| {
-    div()
-        .flex()
-        .items_center()
-        .gap(tokens::SPACE_6)
-        .child(file_icon::icon(name, folder, open))
-        .child(name)
-});
 ```
 <!-- end -->
+
+</details>
+
+## When to use
+
+- Before the text of a row or button
+- A tile, for the kind of thing a row is
+
+## When not to use
+
+- An icon button, for an action
+- No icon, as decoration
 
 ## Do and don't
 
@@ -87,9 +80,12 @@ let files = files.map(|(name, folder, open)| {
 
 ## Accessibility
 
-- Icons are not read out, so the word beside one must say the same.
+Icons are not read out, so the word beside one must say the same.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -100,3 +96,5 @@ let files = files.map(|(name, folder, open)| {
 | `file_icon::kind_of(name)` | The icon of a file by its name or path, without drawing it. |
 | `file_icon::folder_color(name)` | The colour of a folder by its name, as 0xrrggbb. |
 <!-- end -->
+
+</details>

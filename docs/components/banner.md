@@ -1,50 +1,73 @@
 ---
 title: Banner
-group: Marks and content
+group: Content
 summary: Shows a message about the whole page until it no longer applies.
 names: [Banner, Tone]
 related: [toast, error-state]
 since: 0.1.0
 ---
 
-## When to use
-
-- For a state of the whole page, such as being offline.
-
-## When not to use
-
-- For the result of an action, use a toast.
-- For a part that failed to load, use an error state in its place.
-
 ## Example
 
-![An amber banner that says This trip has no hotel, with the button Find one and a cross](images/banner-example-light.png)
+![An amber banner that says This trip has no hotel, with the button Find one](images/banner-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
 Banner::new("no-hotel", Tone::Warn, "This trip has no hotel")
-    .text("Rooms in Oslo go fast in May.")
     .button(Button::new("find", "Find one").on_click(|_, _, _| println!("search")))
-    .on_close(|_, _, _| println!("closed"))
 ```
 <!-- end -->
 
+</details>
+
 ## Variants
+
+The tone gives the colour and the icon.
 
 ![Four banners: blue for news, green for done, amber for a risk and red for a failure](images/banner-tones-light.png)
 
-The tone gives the colour and the icon. Leave `on_close` out while the user has to know.
+<details>
+<summary>Code</summary>
+
+<!-- code: tones -->
+```rust
+let banners = [
+    Banner::new("info", Tone::Info, "The timetable changes on Sunday"),
+    Banner::new("ok", Tone::Ok, "Everything is booked"),
+    Banner::new("warn", Tone::Warn, "This trip has no hotel"),
+    Banner::new("err", Tone::Err, "The payment did not go through"),
+];
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- For a state of the whole page, such as being offline
+
+## When not to use
+
+- A toast, for the result of an action
+- An error state, for a part that failed to load
 
 ## Do and don't
 
 - Do put it at the top of the page, under the title.
 - Do show one at a time.
+- Don't add `on_close` when the user has to know.
 
 ## Accessibility
 
-- `Tone::Err` is read out at once, the others when the screen reader is free.
+`Tone::Err` is read out at once, and the others when the screen reader is free.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
@@ -62,3 +85,5 @@ The tone gives the colour and the icon. Leave `on_close` out while the user has 
 | `Tone::Err` | It failed. |
 | `.color(c)` | Its colour in these colours. |
 <!-- end -->
+
+</details>

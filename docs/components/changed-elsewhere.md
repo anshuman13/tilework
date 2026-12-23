@@ -1,26 +1,18 @@
 ---
 title: Changed elsewhere
-group: Marks and content
+group: Content
 summary: Lets the user choose a version when a text was changed in two places.
 names: [kit::changed]
 related: [text-area, banner]
 since: 0.1.0
 ---
 
-## When to use
-
-- When a text the user is typing in was changed on another device.
-
-## When not to use
-
-- When the user has not typed, show the new text at once.
-- When both changes can be kept, join them.
-
 ## Example
 
 ![A Notes field, and under it Changed elsewhere with the other text and the buttons Keep mine and Use the other](images/changed-elsewhere-example-light.png)
 
-It shows the first line of the other text, or "Cleared elsewhere".
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -35,6 +27,17 @@ div()
 ```
 <!-- end -->
 
+</details>
+
+## When to use
+
+- When a text the user is typing in was changed on another device
+
+## When not to use
+
+- The new text at once, when the user has not typed
+- Both changes, when they can be joined
+
 ## Do and don't
 
 - Do keep what the user typed until they choose.
@@ -42,12 +45,17 @@ div()
 
 ## Accessibility
 
-- Tab does not reach the two buttons. Add `tab_index(0)` to them.
+Tab does not reach the two buttons. Add `tab_index(0)` to them.
 
 ## API
+
+<details>
+<summary>API</summary>
 
 <!-- api -->
 | Name | What it does |
 | --- | --- |
 | `kit::changed(other, mine, theirs, c)` | Under a field that was typed in while another device changed the same text: what the other wrote, and the choice. |
 <!-- end -->
+
+</details>

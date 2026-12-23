@@ -27,8 +27,7 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     // docs: example
     let panes = split("panes", pane("The list"), pane("The trip"))
         .size(px(200.))
-        .within(px(140.), px(320.))
-        .on_resize(|size, _, _| println!("keep {size}"));
+        .within(px(140.), px(320.));
     // docs: end
     frame(panes, cx)
 }
@@ -46,7 +45,6 @@ fn down(_: &mut Window, cx: &mut App) -> AnyElement {
     // docs: down
     let panes = split("log", pane("What happened"), pane("The trip"))
         .size(px(80.))
-        .within(px(60.), px(140.))
         .down()
         .at_end();
     // docs: end

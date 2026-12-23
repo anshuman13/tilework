@@ -5,12 +5,13 @@ use super::Sample;
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| {
         cx.new(|_| Trip {
-            tags: vec!["Family", "Winter", "By train"],
+            tags: vec!["Family", "Winter"],
         })
         .into()
-    }),
-    Sample::still("states", states),
-    Sample::still("pill", pill),
+    })
+    .centred(),
+    Sample::still("pill", pill).narrow(),
+    Sample::still("states", states).centred(),
 ];
 
 // docs: example
@@ -27,32 +28,28 @@ impl Render for Trip {
                 cx.notify();
             }))
         });
-        div().flex().flex_wrap().gap(tokens::SPACE_8).children(tags)
+        div().flex().gap(tokens::SPACE_8).children(tags)
     }
 }
 // docs: end
 
-fn states(_: &mut Window, _: &mut App) -> AnyElement {
-    div()
-        .flex()
-        .gap(tokens::SPACE_8)
-        .child(Tag::new("plain", "Family"))
-        .child(Tag::new("ok", "Booked").tone(Tone::Ok))
-        .child(Tag::new("warn", "Almost full").tone(Tone::Warn))
-        .child(Tag::new("off", "Family").disabled(true).on_remove(|_, _, _| {}))
-        .into_any_element()
-}
-
 fn pill(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: pill
-    let rows = [("Train to Oslo", "Booked", c.ok), ("Hotel", "Not paid", c.warn)].map(|(name, state, color)| {
-        kit::row(name, &c)
-            .child(kit::lines(name, None, &c))
-            .child(kit::pill(state, color))
-            .into_any_element()
-    });
-    kit::list(rows.into(), kit::ROW_PAD, &c)
-        // docs: end
-        .into_any_element()
+    let row = kit::row("train", &c)
+        .child(kit::lines("Train to Oslo", None, &c))
+        .child(kit::pill("Booked", c.ok));
+    // docs: end
+    kit::list(vec![row.into_any_element()], kit::ROW_PAD, &c).into_any_element()
+}
+
+fn states(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: states
+    let tags = [
+        Tag::new("plain", "Family"),
+        Tag::new("warn", "Almost full").tone(Tone::Warn),
+        Tag::new("off", "Winter").on_remove(|_, _, _| {}).disabled(true),
+    ];
+    // docs: end
+    div().flex().gap(tokens::SPACE_8).children(tags).into_any_element()
 }
