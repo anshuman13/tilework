@@ -1,6 +1,6 @@
 ---
 title: Timeline
-group: Data
+group: Content
 summary: What happened, in the order of time.
 names: [TimelineRow, RailRow, railRowH]
 related: [list-row, status-dot]

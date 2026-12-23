@@ -1,6 +1,6 @@
 ---
 title: Slider
-group: Choices
+group: Input
 summary: A value in a range, for when the exact number matters little.
 names: [Slider, RangeSlider]
 related: [number-field]

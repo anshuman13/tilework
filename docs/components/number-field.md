@@ -1,6 +1,6 @@
 ---
 title: Number field
-group: Text fields
+group: Input
 summary: A whole number with buttons for one less and one more.
 names: [NumberField]
 related: [slider, text-field]

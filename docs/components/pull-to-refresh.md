@@ -1,6 +1,6 @@
 ---
 title: Pull to refresh
-group: Lists
+group: Content
 summary: Reads a list again when it is pulled down.
 names: [PullToRefresh]
 related: [list-row, spinner, load-more]

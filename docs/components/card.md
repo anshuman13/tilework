@@ -1,6 +1,6 @@
 ---
 title: Card
-group: Theme and layout
+group: Layout
 summary: A surface for things that belong together.
 names: [Card, Panel, Group, lazyGroup, groupSlice, LocalFlatGroups]
 related: [list-row, section, divider]

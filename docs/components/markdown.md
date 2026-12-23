@@ -1,6 +1,6 @@
 ---
 title: Markdown
-group: Text and media
+group: Content
 summary: Shows Markdown text as a page to read.
 names: [Markdown, readingDensity]
 related: [text, code-block, link]

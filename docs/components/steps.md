@@ -1,6 +1,6 @@
 ---
 title: Steps
-group: Messages and loading
+group: Feedback
 summary: The steps of a task, numbered, with the one people are at.
 names: [Steps, Step, StepState]
 related: [timeline, progress, accordion]

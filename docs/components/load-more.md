@@ -1,6 +1,6 @@
 ---
 title: Load more
-group: Lists
+group: Content
 summary: The end of a list that has more rows.
 names: [LoadMore, ShowAll, MoreRow]
 related: [list-row, spinner, error-state]

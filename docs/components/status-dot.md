@@ -1,6 +1,6 @@
 ---
 title: Status dot
-group: Badges and labels
+group: Feedback
 summary: The state of a row as a small mark.
 names: [StatusDot, DotState, dotWord, StateIcon, RowState, label, WorkArc, rememberBeat]
 related: [badge, spinner, list-row]

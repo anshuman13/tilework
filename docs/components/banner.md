@@ -1,6 +1,6 @@
 ---
 title: Banner
-group: Messages and loading
+group: Feedback
 summary: A message that stays in the page until its cause is gone.
 names: [Banner]
 related: [toast, error-state, tag]

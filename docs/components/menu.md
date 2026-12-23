@@ -1,6 +1,6 @@
 ---
 title: Menu
-group: Dialogs and menus
+group: Overlays
 summary: A short list of actions or choices at the element it opens from.
 names: [Menu, MenuItem, MenuLabel, MenuSeparator, MenuEntries, MenuEntry, MoreButton]
 related: [sheet, select, popover]

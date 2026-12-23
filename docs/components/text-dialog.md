@@ -1,6 +1,6 @@
 ---
 title: Text dialog
-group: Dialogs and menus
+group: Overlays
 summary: Asks for one line of text.
 names: [TextDialog]
 related: [dialog, text-field, form-sheet]

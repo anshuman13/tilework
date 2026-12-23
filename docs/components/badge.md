@@ -1,6 +1,6 @@
 ---
 title: Badge
-group: Badges and labels
+group: Feedback
 summary: A small pill with a count or a word.
 names: [Badge, BadgeTone]
 related: [tag, status-dot, nav-bar]

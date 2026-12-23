@@ -1,6 +1,6 @@
 ---
 title: Stat tile
-group: Data
+group: Content
 summary: One number with its name and its change.
 names: [StatTile, StatChange, StatTone, statChange]
 related: [meter, key-value-list, charts]

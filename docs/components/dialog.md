@@ -1,6 +1,6 @@
 ---
 title: Dialog
-group: Dialogs and menus
+group: Overlays
 summary: A question or a short form that has to be answered before going on.
 names: [Dialog, DialogTone]
 related: [confirm-dialog, text-dialog, sheet, popover]

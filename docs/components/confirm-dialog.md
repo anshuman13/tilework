@@ -1,6 +1,6 @@
 ---
 title: Confirm dialog
-group: Dialogs and menus
+group: Overlays
 summary: Asks before one action that cannot be undone.
 names: [ConfirmDialog]
 related: [dialog, toast, button]

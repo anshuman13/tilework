@@ -1,6 +1,6 @@
 ---
 title: Meter
-group: Data
+group: Content
 summary: A value against its limit.
 names: [Meter]
 related: [progress, stat-tile]

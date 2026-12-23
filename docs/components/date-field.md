@@ -1,6 +1,6 @@
 ---
 title: Date field
-group: Choices
+group: Input
 summary: A day or a period, picked in a calendar.
 names: [DateField, DateRangeField, DateDialog, DateRangeDialog]
 related: [time-field, select]

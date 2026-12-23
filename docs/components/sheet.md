@@ -1,6 +1,6 @@
 ---
 title: Sheet
-group: Dialogs and menus
+group: Overlays
 summary: A sheet that rises over the page, for picks and details.
 names: [Sheet, keepScrollInside]
 related: [form-sheet, dialog, menu]

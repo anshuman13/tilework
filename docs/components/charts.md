@@ -1,6 +1,6 @@
 ---
 title: Charts
-group: Data
+group: Content
 summary: Values as lines, bars and tiles.
 names: [LineChart, BarChart, PairBars, CurveChart, ShareBar, PartBar, BarPart, Sparkline, Treemap, LevelLine, ChartSeries, ChartPoint, ChartMarker, BarRow, PairRow, CurvePoint, CurveLine, ShareSlice, HeatTile, chartColor, HeatLegend, Legend, Swatch, Axis, ChartTooltip, TooltipRow, ChartEmpty, ChartLoading]
 related: [stat-tile, table, meter]

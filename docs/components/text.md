@@ -1,6 +1,6 @@
 ---
 title: Text
-group: Text and media
+group: Content
 summary: Words on a page, with their size and colour set by what they are for.
 names: [Text, Heading, SlotText, OneLine, ContentColor, TextRole, TextTone, HeadingRole, textStyle, currentContentColor]
 related: [markdown, link, section]

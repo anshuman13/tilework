@@ -1,6 +1,6 @@
 ---
 title: Empty state
-group: Messages and loading
+group: Feedback
 summary: What a list or page shows when it has nothing.
 names: [EmptyState]
 related: [error-state, skeleton]

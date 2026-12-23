@@ -1,6 +1,6 @@
 ---
 title: Avatar
-group: Badges and labels
+group: Content
 summary: A person or a group as a round picture or initials.
 names: [Avatar, AvatarGroup, AvatarSize]
 related: [icon, list-row]

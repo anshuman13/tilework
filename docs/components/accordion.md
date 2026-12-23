@@ -1,6 +1,6 @@
 ---
 title: Accordion
-group: Theme and layout
+group: Layout
 summary: A title that opens and closes the text under it.
 names: [Accordion]
 related: [section, tree]

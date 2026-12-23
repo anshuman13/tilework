@@ -21,18 +21,14 @@ private val HEADINGS = listOf(
     "Accessibility",
     "API"
 )
-private val GROUPS = setOf(
-    "Buttons and links",
-    "Text fields",
-    "Choices",
-    "Lists",
+private val GROUPS = listOf(
+    "Actions",
+    "Input",
     "Navigation",
-    "Dialogs and menus",
-    "Messages and loading",
-    "Badges and labels",
-    "Data",
-    "Text and media",
-    "Theme and layout"
+    "Content",
+    "Feedback",
+    "Overlays",
+    "Layout"
 )
 
 /** The pages in docs/components, which the site reads. */
@@ -58,6 +54,9 @@ class DocsTest {
             .map { it.jsonPrimitive.content }
         assertEquals(index.distinct(), index)
         assertEquals(pages.keys.sorted(), index.sorted())
+        val groups = index.map { GROUPS.indexOf(front(pages.getValue(it))["group"]) }
+        assertEquals("The index is not in the order of the groups", groups.sorted(), groups)
+        assertEquals("Groups with a page", GROUPS.indices.toList(), groups.distinct())
     }
 
     @Test fun pagesHaveTheSameShape() = pages.forEach { (slug, text) ->

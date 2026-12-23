@@ -1,6 +1,6 @@
 ---
 title: Floating button
-group: Buttons and links
+group: Actions
 summary: The main action of a list, floating over it.
 names: [Fab, ExtendedFab]
 related: [button, app-scaffold, list-row]

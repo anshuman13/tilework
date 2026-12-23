@@ -1,6 +1,6 @@
 ---
 title: Checkbox
-group: Choices
+group: Input
 summary: A yes or no that is saved with a form, or one of several picks.
 names: [Checkbox, TriStateCheckbox, ChoiceSize]
 related: [switch, radio-group, combobox]

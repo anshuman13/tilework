@@ -1,6 +1,6 @@
 ---
 title: Switch
-group: Choices
+group: Input
 summary: An on or off that applies at once.
 names: [Switch, Toggle]
 related: [checkbox, list-row, segmented-control]

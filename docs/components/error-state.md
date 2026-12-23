@@ -1,6 +1,6 @@
 ---
 title: Error state
-group: Messages and loading
+group: Feedback
 summary: What a list or page shows when it could not load.
 names: [ErrorState]
 related: [empty-state, banner, load-more]

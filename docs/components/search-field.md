@@ -1,6 +1,6 @@
 ---
 title: Search field
-group: Text fields
+group: Input
 summary: The search box above a list.
 names: [SearchField, highlight]
 related: [text-field, chip, combobox]

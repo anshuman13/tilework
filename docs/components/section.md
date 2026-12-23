@@ -1,6 +1,6 @@
 ---
 title: Section
-group: Lists
+group: Layout
 summary: The name over a group of rows.
 names: [SectionHeader]
 related: [card, list-row, accordion]

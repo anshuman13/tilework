@@ -1,6 +1,6 @@
 ---
 title: Radio group
-group: Choices
+group: Input
 summary: One pick out of a few that all stay in view.
 names: [RadioGroup, ChoiceRow, Choice]
 related: [select, segmented-control, checkbox]

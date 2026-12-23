@@ -1,6 +1,6 @@
 ---
 title: Text field
-group: Text fields
+group: Input
 summary: A box to type one line of text in.
 names: [TextField, FieldLabel, FieldSize]
 related: [text-area, number-field, search-field, form-sheet]

@@ -1,6 +1,6 @@
 ---
 title: Swipe row
-group: Lists
+group: Content
 summary: A row with an action behind each side.
 names: [SwipeRow, DragSwipeRow, SwipeLabel, SwipeAction, SwipeSide]
 related: [list-row, toast, menu]

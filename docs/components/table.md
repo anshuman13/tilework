@@ -1,6 +1,6 @@
 ---
 title: Table
-group: Data
+group: Content
 summary: Short values in rows and columns.
 names: [Table, TableColumn, ColumnAlign]
 related: [key-value-list, list-row, charts]

@@ -1,6 +1,6 @@
 ---
 title: Tooltip
-group: Dialogs and menus
+group: Overlays
 summary: A few words that show on a long press.
 names: [Tooltip]
 related: [popover, icon-button]

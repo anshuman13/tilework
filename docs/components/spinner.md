@@ -1,6 +1,6 @@
 ---
 title: Spinner
-group: Messages and loading
+group: Feedback
 summary: Says that something is on its way.
 names: [Spinner, Loading]
 related: [skeleton, progress, status-dot, load-more]
