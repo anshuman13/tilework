@@ -40,6 +40,8 @@ middle number and has a line that starts with "Breaking:".
   accent, and go with your own; a chosen row is grey until you set one. All pairs of text and background pass `contrast::check`.
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
 - Breaking: `Strings` has `copy`, `find_command` and `no_command`. Fill the rest with `..Strings::default()`.
+- The rows of a `Sidebar` are larger and darker. A closed group looks like a row, the name of an open one is small and muted, and
+  the arrow of a group that folds shows under the pointer. The line over the foot is gone.
 - jiff 1, the version gpui-kit has.
 - The focused row has a line at its left, and stands out more in dark.
 - Fields have a stronger outline, and the search field shows when it has the keys.

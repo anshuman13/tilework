@@ -14,6 +14,8 @@ use crate::tokens;
 type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 const CONTEXT: &str = "Sidebar";
+// The heading of a group that folds, whose arrow shows under the pointer.
+const HEAD: &str = "sidebar-head";
 /// How wide a [`Sidebar`] is by itself.
 const WIDTH: Pixels = px(240.);
 // A row with only its icon, and the space at both sides of it.
@@ -99,15 +101,14 @@ impl SideItem {
             .px(tokens::SPACE_8)
             .rounded(tokens::R_CONTROL)
             .cursor_pointer()
-            .text_size(tokens::TEXT_SMALL)
+            .text_size(tokens::TEXT_BODY)
             .map(|d| {
                 if on {
                     d.bg(c.list_selected)
                         .text_color(c.accent)
                         .font_weight(FontWeight::MEDIUM)
                 } else {
-                    d.text_color(c.fg_muted)
-                        .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
+                    d.text_color(c.fg).hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
                 }
             })
             .children(mark)
@@ -125,11 +126,11 @@ impl SideItem {
                     .child(self.label),
             )
             .children(self.count.map(|n| {
-                div().flex_none().text_size(tokens::TEXT_META).child(if n > 99 {
-                    "99+".to_owned()
-                } else {
-                    n.to_string()
-                })
+                div()
+                    .flex_none()
+                    .text_size(tokens::TEXT_META)
+                    .text_color(color)
+                    .child(if n > 99 { "99+".to_owned() } else { n.to_string() })
             }))
         };
         let row = kit::stop(row, &c, cx);
@@ -266,7 +267,12 @@ impl RenderOnce for Sidebar {
         for (at, (title, items)) in self.groups.into_iter().enumerate() {
             let has = items.iter().any(|item| item.on);
             let open = !self.folds || narrow || turned.read(cx).get(&title).copied().unwrap_or(has);
-            let gap = if self.folds { tokens::SPACE_4 } else { tokens::SPACE_16 };
+            // A closed group reads as a row, and the name over open rows steps back.
+            let (gap, size, color) = if open {
+                (tokens::SPACE_12, tokens::TEXT_META, c.fg_muted)
+            } else {
+                (tokens::SPACE_4, tokens::TEXT_BODY, c.fg)
+            };
             if narrow {
                 rows = rows.when(at > 0, |d| {
                     d.child(div().flex_none().h(tokens::LINE).my(tokens::SPACE_6).bg(c.border))
@@ -281,9 +287,8 @@ impl RenderOnce for Sidebar {
                     .px(tokens::SPACE_8)
                     .when(at > 0, |d| d.mt(gap))
                     .rounded(tokens::R_CONTROL)
-                    .text_size(tokens::TEXT_SMALL)
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(c.fg_strong)
+                    .text_size(size)
+                    .text_color(color)
                     .child(div().flex_1().child(title.clone()));
                 rows = rows.child(if self.folds {
                     let turned = turned.clone();
@@ -294,8 +299,15 @@ impl RenderOnce for Sidebar {
                         .aria_expanded(open)
                         .relative()
                         .cursor_pointer()
+                        .group(HEAD)
                         .hover(|d| d.bg(c.list_hover))
-                        .child(icon(name, tokens::ICON, c.fg_muted));
+                        .child(
+                            div()
+                                .flex_none()
+                                .opacity(0.)
+                                .group_hover(HEAD, |d| d.opacity(1.))
+                                .child(icon(name, tokens::ICON, c.fg_muted)),
+                        );
                     kit::stop(head, &c, cx).on_click(move |_, _, cx| {
                         turned.update(cx, |turned, cx| {
                             turned.insert(title.clone(), !open);
@@ -342,8 +354,6 @@ impl RenderOnce for Sidebar {
                         .flex_none()
                         .gap(tokens::SPACE_8)
                         .p(tokens::SPACE_12)
-                        .border_t_1()
-                        .border_color(c.border)
                         .children(self.foot),
                 )
             });
