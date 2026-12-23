@@ -1,5 +1,5 @@
 // The colours in use, light or dark by the app's choice or the system's.
-use gpui_kit::{App, Global, Hsla, Window, WindowAppearance};
+use gpui_kit::{App, Global, Hsla, Window, WindowAppearance, linear_color_stop, linear_gradient};
 
 use crate::colours::{self, Colors};
 use crate::hooks::hooks;
@@ -205,7 +205,7 @@ impl Theme {
             t.muted = c.surf_panel;
             t.muted_foreground = c.fg_muted;
             t.border = c.border;
-            t.input = c.border;
+            t.input = c.border_strong;
             t.selection = c.selection;
             t.danger = c.err;
             t.danger_hover = c.err.opacity(0.9);
@@ -230,7 +230,7 @@ impl Theme {
             // Menus, popovers and tooltips, as the command palette.
             t.popover = c.surf_overlay;
             t.popover_foreground = c.fg;
-            t.accent = c.list_selected;
+            t.accent = c.list_focus_selected;
             t.accent_foreground = c.fg_strong;
             t.list_hover = c.list_hover;
             t.list_active = c.list_selected;
@@ -245,7 +245,32 @@ impl Theme {
             t.switch_thumb = c.on_primary;
         });
     }
+
+    /// Marks the picked row of gpui-kit's menus with the line of [`kit::at`](crate::kit::at) while the keys are in use.
+    /// Call it each time your root is drawn. Without it the picked row is grey.
+    ///
+    /// # Panics
+    ///
+    /// When [`init`](crate::init) has not run.
+    pub fn sync_menus(window: &Window, cx: &mut App) {
+        let c = Theme::of(cx).c;
+        let grey = c.list_focus_selected;
+        // gpui-kit gives the picked row no hook, so the line is a part of its fill.
+        let fill = if window.last_input_was_keyboard() {
+            let line = linear_color_stop(c.focus, MENU_LINE);
+            linear_gradient(90., line, linear_color_stop(grey, MENU_LINE + 0.001))
+        } else {
+            grey.into()
+        };
+        let theme = gpui_kit::component::Theme::global(cx);
+        if theme.tokens.accent.background != fill {
+            gpui_kit::component::Theme::global_mut(cx).tokens.accent.background = fill;
+        }
+    }
 }
+
+// The line's share of a menu's width: about 2px.
+const MENU_LINE: f32 = 0.012;
 
 #[cfg(test)]
 mod tests {
