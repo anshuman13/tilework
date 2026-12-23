@@ -15,13 +15,13 @@ use gpui_kit::*;
 
 use crate::hooks::hooks;
 use crate::kit::icon;
-use crate::said::said;
+use crate::said::{plain, said};
 use crate::theme::Theme;
 use crate::tokens;
 
 // What the control gets from its field.
 struct Given {
-    // The label, and that it must be filled in.
+    // The label, the unit, and that it must be filled in.
     said: SharedString,
     placeholder: Option<SharedString>,
     before: Option<AnyElement>,
@@ -59,6 +59,8 @@ pub struct Field {
     placeholder: Option<SharedString>,
     before: Option<AnyElement>,
     after: Option<AnyElement>,
+    // What `after` says, when it is plain text.
+    unit: Option<SharedString>,
     // Without a frame for a control that draws its own.
     framed: bool,
     // Read while drawing, since a field is made without a `cx`.
@@ -94,6 +96,7 @@ impl Field {
             placeholder: None,
             before: None,
             after: None,
+            unit: None,
             framed,
             find_focus: None,
             draw: Box::new(draw),
@@ -406,9 +409,11 @@ impl Field {
         self
     }
 
-    /// Something after the text of a text or number field, such as "kg".
+    /// Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label.
     pub fn suffix(mut self, el: impl IntoElement) -> Self {
-        self.after = Some(el.into_any_element());
+        let mut el = el.into_any_element();
+        self.unit = plain(&mut el);
+        self.after = Some(el);
         self
     }
 }
@@ -418,11 +423,11 @@ impl RenderOnce for Field {
         let c = Theme::of(cx).c;
         let focus = self.find_focus.map(|find| find(cx));
         let focused = focus.as_ref().is_some_and(|f| f.contains_focused(window, cx));
-        let name = if self.required {
-            format!("{}, {}", self.label, hooks().strings.required).into()
-        } else {
-            self.label.clone()
-        };
+        let required = self.required.then(|| hooks().strings.required.into());
+        let name: Vec<SharedString> = [Some(self.label.clone()), self.unit, required]
+            .into_iter()
+            .flatten()
+            .collect();
         let disabled = self.disabled;
         let line = match (&self.error, focused && !disabled) {
             (Some(_), _) => c.err,
@@ -431,7 +436,7 @@ impl RenderOnce for Field {
         };
         let line = if disabled { line.opacity(tokens::OFF) } else { line };
         let given = Given {
-            said: name,
+            said: name.join(", ").into(),
             placeholder: self.placeholder,
             before: self.before,
             after: self.after,

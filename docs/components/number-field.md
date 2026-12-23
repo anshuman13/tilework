@@ -82,7 +82,7 @@ The arrow keys change the number.
 
 ## Accessibility
 
-The `suffix` is not read out. Put the unit in the label when it is not obvious.
+A screen reader says a plain text `suffix` after the label.
 
 ## API
 
@@ -100,7 +100,7 @@ The `suffix` is not read out. Put the unit in the label when it is not obvious.
 | `.disabled(disabled)` | Cannot be changed now. |
 | `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
-| `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
+| `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. |
 <!-- end -->
 
 </details>

@@ -1170,6 +1170,42 @@ fn tab_reaches_a_code_and_a_code_and_a_combobox_have_names(cx: &mut TestAppConte
     }
 }
 
+struct Luggage([Entity<InputState>; 4]);
+
+impl Render for Luggage {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let [luggage, bags, nights, weight] = &self.0;
+        div()
+            .size_full()
+            .child(Field::number("Luggage", luggage).suffix("kg"))
+            .child(Field::number("Bags", bags).suffix(String::from("pieces")).required())
+            .child(Field::number("Nights", nights).suffix(div().child("n")))
+            .child(Field::text("Weight", weight).suffix("lb"))
+    }
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_the_unit_in_the_name_of_a_field(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let states = [(); 4].map(|()| cx.new(|cx| InputState::new(window, cx).default_value("31")));
+            cx.new(|_| Luggage(states))
+        })
+    });
+    let (handle, _) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    let names = named(cx);
+    for name in ["Luggage, kg", "Bags, pieces, required", "Nights", "Weight, lb"] {
+        assert!(names.iter().any(|(_, n)| n == name), "no {name}: {names:?}");
+    }
+}
+
 struct SignUp {
     code: Entity<OtpState>,
     stops: Entity<ComboboxState<SearchableVec<SharedString>>>,

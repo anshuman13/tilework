@@ -97,7 +97,7 @@ Enter opens it, the arrow keys move and Escape closes.
 | `.disabled(disabled)` | Cannot be changed now. |
 | `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
-| `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
+| `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. |
 | `select_state(items, at, window, cx)` | The state of a `Field::select` over plain texts, with the one at `at` chosen. |
 <!-- end -->
 

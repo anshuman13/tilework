@@ -119,7 +119,7 @@ Tab reaches the field once. The arrow keys move between the parts and change the
 | `.disabled(disabled)` | Cannot be changed now. |
 | `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
-| `.suffix(el)` | Something after the text of a text or number field, such as "kg". |
+| `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. |
 <!-- end -->
 
 </details>

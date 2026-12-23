@@ -48,13 +48,17 @@ pub(crate) fn news(text: impl Into<SharedString>) -> Said {
     }
 }
 
-/// Gives a plain string its node, and leaves any other element as it is.
-pub(crate) fn say_plain(mut el: AnyElement) -> AnyElement {
-    let text = match el.downcast_mut::<SharedString>() {
+/// The text of an element that is a plain string.
+pub(crate) fn plain(el: &mut AnyElement) -> Option<SharedString> {
+    match el.downcast_mut::<SharedString>() {
         Some(text) => Some(text.clone()),
         None => el.downcast_mut::<&'static str>().map(|text| (*text).into()),
-    };
-    text.map_or(el, |text| said(text).into_any_element())
+    }
+}
+
+/// Gives a plain string its node, and leaves any other element as it is.
+pub(crate) fn say_plain(mut el: AnyElement) -> AnyElement {
+    plain(&mut el).map_or(el, |text| said(text).into_any_element())
 }
 
 impl Said {

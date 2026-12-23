@@ -40,6 +40,7 @@ middle number and has a line that starts with "Breaking:".
 - `Series::stroke` sets how a line of a chart is drawn, with the new `chart::Stroke`.
 - `kit::tell` has a screen reader say a text when it changes, such as the number of results, once it stays the same for a moment.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
+- A plain text `Field::suffix`, such as "kg", is in the name that a screen reader gets for the field.
 - `in_view::follow_focus` has a scroll area of your own scroll to the control that Tab reaches.
 
 ### Changed
