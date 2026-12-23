@@ -55,39 +55,44 @@ public data class TabItem(
  * @param items The views, in the order they show.
  * @param selected The `id` of the view that shows.
  * @param onSelect Gets the `id` of the tab that was tapped.
+ * @param plain Marks the chosen tab with heavier text only, without lines.
  * @sample io.github.anshuman13.tilework.samples.TabsSample
  */
 @Composable
-public fun Tabs(items: List<TabItem>, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    val c = palette
+public fun Tabs(
+    items: List<TabItem>,
+    selected: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    plain: Boolean = false
+) {
     Column(modifier.fillMaxWidth()) {
         Row(
             Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = Tokens.listPad),
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp8)
-        ) {
-            for (t in items) {
-                val on = t.id == selected
-                Column(
-                    Modifier.width(
-                        IntrinsicSize.Max
-                    ).heightIn(min = Tokens.touch).selectable(on, role = Role.Tab, onClick = { onSelect(t.id) }),
-                    verticalArrangement = Arrangement.Bottom,
-                ) {
-                    Box(
-                        Modifier.weight(1f, fill = false).padding(vertical = Tokens.sp6),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        M3Text(t.label, style = Type.subheadline, color = if (on) c.fg else c.fgMuted, maxLines = 1)
-                    }
-                    Box(
-                        Modifier.fillMaxWidth().height(
-                            Tokens.strokeBold
-                        ).clip(CircleShape).background(if (on) c.fg else c.bg.copy(alpha = 0f))
-                    )
-                }
-            }
+        ) { items.forEach { t -> OneTab(t, t.id == selected, plain) { onSelect(t.id) } } }
+        if (!plain) HorizontalDivider(thickness = Tokens.hairline, color = palette.border)
+    }
+}
+
+@Composable
+private fun OneTab(t: TabItem, on: Boolean, plain: Boolean, onClick: () -> Unit) {
+    val c = palette
+    val style = if (!plain) Type.subheadline else if (on) Type.headline else Type.body
+    Column(
+        Modifier.width(IntrinsicSize.Max).heightIn(min = Tokens.touch)
+            .selectable(on, role = Role.Tab, onClick = onClick),
+        verticalArrangement = Arrangement.Bottom
+    ) {
+        Box(Modifier.weight(1f, fill = false).padding(vertical = Tokens.sp6), contentAlignment = Alignment.Center) {
+            M3Text(t.label, style = style, color = if (on) c.fg else c.fgMuted, maxLines = 1)
         }
-        HorizontalDivider(thickness = Tokens.hairline, color = c.border)
+        if (!plain) {
+            Box(
+                Modifier.fillMaxWidth().height(Tokens.strokeBold).clip(CircleShape)
+                    .background(if (on) c.fg else c.bg.copy(alpha = 0f))
+            )
+        }
     }
 }
 

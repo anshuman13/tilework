@@ -124,6 +124,10 @@ val navigationPages = listOf(
             var at by held<String>("a")
             Tabs(short, at, { at = it })
         }
+        Sample("Plain", wide = true) {
+            var at by held<String>("a")
+            Tabs(short, at, { at = it }, plain = true)
+        }
         Sample("More than fit", wide = true) {
             var at by held("Method")
             Tabs(long, at, { at = it })

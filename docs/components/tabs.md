@@ -37,6 +37,10 @@ Column {
 
 Tabs that do not fit scroll sideways.
 
+![Two tabs without lines, the chosen one in heavier text](images/tabs-plain-light.png)
+
+`plain` leaves out the lines, for tabs right under a `PageHeader`.
+
 ## Do and don't
 
 - Do keep each name to one or two words.
@@ -47,7 +51,7 @@ Tabs that do not fit scroll sideways.
 ## Accessibility
 
 - TalkBack reads each one as a tab and says which one is chosen.
-- The chosen tab has a line under it as well as stronger text.
+- The chosen tab has a line under it, or heavier text with `plain`, as well as a stronger colour.
 
 ## API
 
