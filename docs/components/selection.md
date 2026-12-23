@@ -9,7 +9,7 @@ since: 0.2.0
 
 ## Example
 
-![Four photos, of which three are picked](images/selection-example-light.png)
+![Four photos. Three are picked, and the pointer is on the last](images/selection-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -34,7 +34,7 @@ impl Render for Photos {
                     if on {
                         d.bg(c.list_selected)
                     } else {
-                        d.hover(|d| d.bg(c.card_hover))
+                        d.hover(|d| d.bg(c.list_hover))
                     }
                 })
                 .child(kit::lines(*name, None, &c))

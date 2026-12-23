@@ -113,7 +113,7 @@ pub fn list(rows: Vec<AnyElement>, inset: Pixels, c: &Colors) -> Div {
 /// # }
 /// ```
 pub fn row(id: impl Into<ElementId>, c: &Colors) -> Stateful<Div> {
-    still_row(id).cursor_pointer().hover(|d| d.bg(c.card_hover))
+    still_row(id).cursor_pointer().hover(|d| d.bg(c.list_hover))
 }
 
 /// A setting: its name, one muted line when the name does not say enough, and its control at the right. For a
@@ -194,7 +194,7 @@ pub fn more_row(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Co
         .text_size(tokens::TEXT_SMALL)
         .text_color(c.fg_muted)
         .cursor_pointer()
-        .hover(|d| d.bg(c.card_hover).text_color(c.fg_strong))
+        .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
         .child(label)
         .child(icon("chevron-down", px(12.), c.fg_muted))
 }

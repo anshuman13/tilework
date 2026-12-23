@@ -141,12 +141,8 @@ fn surfaces(_: &mut Window, cx: &mut App) -> AnyElement {
         ("card", c.card, "The track of a segmented control"),
         ("segment_on", c.segment_on, "The chosen part of that control"),
         ("field", c.field, "What is typed in"),
-        ("card_hover", c.card_hover, "A row of a card under the pointer"),
-        (
-            "list_hover",
-            c.list_hover,
-            "A row of the side list or a quiet button under the pointer",
-        ),
+        ("card_hover", c.card_hover, "The heading of a table in a text"),
+        ("list_hover", c.list_hover, "A row or a button under the pointer"),
         ("list_selected", c.list_selected, "The chosen row"),
         (
             "list_focus_selected",

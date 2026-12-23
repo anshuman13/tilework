@@ -156,7 +156,8 @@ pub fn icon_button(
         .role(Role::Button)
         .aria_label(label)
         .cursor_pointer()
-        .hover(|d| d.bg(c.list_hover))
+        // See-through, so that it shows on a hovered row too.
+        .hover(|d| d.bg(c.fg_muted.opacity(tokens::TINT * 2.)))
 }
 
 /// The icon button while it cannot be used.

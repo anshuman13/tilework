@@ -3,8 +3,12 @@ use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
 use super::{Act, Sample};
-pub const SAMPLES: &[Sample] = &[Sample::view("example", |_, cx| cx.new(|_| Photos::default()).into())
-    .after(&[Act::Click(80., 60.), Act::ShiftClick(80., 140.)], 0.)];
+pub const SAMPLES: &[Sample] = &[
+    Sample::view("example", |_, cx| cx.new(|_| Photos::default()).into()).after(
+        &[Act::Click(80., 60.), Act::ShiftClick(80., 140.), Act::Hover(80., 190.)],
+        0.,
+    ),
+];
 
 const PHOTOS: [&str; 4] = ["Harbour", "Opera", "Museum", "Forest"];
 
@@ -27,7 +31,7 @@ impl Render for Photos {
                     if on {
                         d.bg(c.list_selected)
                     } else {
-                        d.hover(|d| d.bg(c.card_hover))
+                        d.hover(|d| d.bg(c.list_hover))
                     }
                 })
                 .child(kit::lines(*name, None, &c))
