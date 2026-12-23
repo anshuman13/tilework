@@ -11,6 +11,7 @@ use gpui_kit::*;
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::kit::{self, icon};
+use crate::said::{said, say_plain};
 use crate::theme::Theme;
 use crate::tokens;
 use crate::tone::Tone;
@@ -524,7 +525,7 @@ pub fn avatars(people: impl IntoIterator<Item = Avatar>, most: usize, c: &Colors
                     .pl(tokens::SPACE_4)
                     .text_size(tokens::TEXT_META)
                     .text_color(c.fg_muted)
-                    .child(format!("+{more}")),
+                    .child(said(format!("+{more}"))),
             )
         })
 }
@@ -584,7 +585,7 @@ impl RenderOnce for Divider {
                         .truncate()
                         .text_size(tokens::TEXT_META)
                         .text_color(c.fg_muted)
-                        .child(text),
+                        .child(said(text)),
                 )
                 .child(line())
             })
@@ -626,7 +627,7 @@ pub fn kbd(keys: &str, c: &Colors) -> Div {
         .border_color(c.border_card)
         .text_size(tokens::TEXT_META)
         .text_color(c.fg_muted)
-        .child(text.join(" "))
+        .child(said(text.join(" ")))
 }
 
 /// Names and what they are, in two columns: "Size" and "2.1 MB". A long value goes over more lines.
@@ -653,9 +654,15 @@ where
                     .w(kit::END_W)
                     .text_color(c.fg_muted)
                     .truncate()
-                    .child(name.into()),
+                    .child(said(name)),
             )
-            .child(div().flex_1().min_w_0().text_color(c.fg_strong).child(value))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .text_color(c.fg_strong)
+                    .child(say_plain(value.into_any_element())),
+            )
     });
     div()
         .flex()
@@ -686,16 +693,16 @@ pub fn stat(
         .min_w_0()
         .gap(tokens::SPACE_2)
         .text_size(tokens::TEXT_SMALL)
-        .child(div().text_color(c.fg_muted).child(label.into()))
+        .child(div().text_color(c.fg_muted).child(said(label)))
         .child(
             div()
                 .text_size(tokens::TEXT_LARGE_TITLE)
                 .line_height(relative(1.2))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(c.fg_strong)
-                .child(value.into()),
+                .child(said(value)),
         )
-        .children(change.map(|(text, tone)| div().text_color(tone.color(c)).child(text)))
+        .children(change.map(|(text, tone)| div().text_color(tone.color(c)).child(said(text))))
 }
 
 #[cfg(test)]

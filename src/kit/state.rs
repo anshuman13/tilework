@@ -10,6 +10,7 @@ use super::card::{ROW_MIN, ROW_PAD, card, list};
 use super::text::icon;
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::said::said;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -31,7 +32,7 @@ pub fn empty(text: impl Into<SharedString>, c: &Colors) -> Div {
             .min_h(px(64.))
             .px(ROW_PAD)
             .text_color(c.fg_muted)
-            .child(text.into()),
+            .child(said(text)),
     )
 }
 
@@ -62,7 +63,7 @@ pub fn empty_state(name: &str, title: impl Into<SharedString>, text: impl Into<S
             div()
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(c.fg_strong)
-                .child(title.into()),
+                .child(said(title)),
         )
         .child(
             div()
@@ -70,7 +71,7 @@ pub fn empty_state(name: &str, title: impl Into<SharedString>, text: impl Into<S
                 .text_center()
                 .text_size(tokens::TEXT_SMALL)
                 .text_color(c.fg)
-                .child(text.into()),
+                .child(said(text)),
         )
 }
 
@@ -144,7 +145,7 @@ impl RenderOnce for Failed {
                             .min_w_0()
                             .text_size(tokens::TEXT_SMALL)
                             .text_color(c.err)
-                            .child(self.line),
+                            .child(said(self.line)),
                     )
                     .children(details)
                     .children(self.retry),
@@ -155,7 +156,7 @@ impl RenderOnce for Failed {
                     .pb(tokens::SPACE_8)
                     .text_size(tokens::TEXT_SMALL)
                     .text_color(c.fg_muted)
-                    .child(raw)
+                    .child(said(raw))
             }))
     }
 }
@@ -215,7 +216,9 @@ impl RenderOnce for Loading {
                 .child(bar(0.12))
                 .into_any_element()
         });
-        list(rows.collect(), ROW_PAD, &c)
+        // Said and not shown.
+        let words = said("").words(hooks().strings.loading);
+        list(rows.collect(), ROW_PAD, &c).child(div().absolute().size_0().overflow_hidden().child(words))
     }
 }
 
@@ -262,7 +265,14 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
         .py(tokens::SPACE_4)
         .text_size(tokens::TEXT_SMALL)
         .font_weight(FontWeight::NORMAL)
-        .child(div().flex_1().min_w(px(240.)).text_color(c.warn).truncate().child(line))
+        .child(
+            div()
+                .flex_1()
+                .min_w(px(240.))
+                .text_color(c.warn)
+                .truncate()
+                .child(said(line)),
+        )
         .child(
             div()
                 .flex()

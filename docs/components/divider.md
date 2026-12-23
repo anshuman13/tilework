@@ -77,7 +77,7 @@ Divider::new()
 
 ## Accessibility
 
-A screen reader does not mention it.
+A screen reader says its text and leaves out the line.
 
 ## API
 

@@ -17,7 +17,7 @@ pub use text::*;
 
 pub(crate) use button::{segment, tab_stop};
 pub(crate) use state::plain;
-pub(crate) use text::counted;
+pub(crate) use text::{counted, cut_named};
 
 pub use crate::dialog::dialog;
 pub use crate::keys::{at, picked, stop};

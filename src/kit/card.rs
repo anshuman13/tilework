@@ -5,6 +5,7 @@ use gpui_kit::*;
 use super::text::icon;
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::said::said;
 use crate::tokens;
 
 /// The least height of a row.
@@ -142,8 +143,13 @@ pub fn setting(name: impl Into<SharedString>, help: Option<String>, control: imp
                 .flex_col()
                 .flex_1()
                 .min_w(px(160.))
-                .child(div().text_color(c.fg_strong).child(name.into()))
-                .children(help.map(|h| div().text_size(tokens::TEXT_SMALL).text_color(c.fg_muted).child(h))),
+                .child(div().text_color(c.fg_strong).child(said(name)))
+                .children(help.map(|h| {
+                    div()
+                        .text_size(tokens::TEXT_SMALL)
+                        .text_color(c.fg_muted)
+                        .child(said(h))
+                })),
         )
         .child(div().flex().flex_none().child(control))
 }

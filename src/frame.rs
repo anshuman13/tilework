@@ -14,6 +14,7 @@ use crate::choice::{Choice, step};
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::kit::icon;
+use crate::said::said;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -46,7 +47,7 @@ pub fn window_bar(title: impl Into<SharedString>, c: &Colors) -> TitleBar {
                 .text_size(tokens::TEXT_SMALL)
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(c.fg_strong)
-                .child(title.into()),
+                .child(said(title)),
         )
 }
 
@@ -108,7 +109,7 @@ pub fn status_item(
         .when(!icon_name.is_empty(), |d| {
             d.child(icon(icon_name, tokens::ICON_SMALL, c.fg_muted))
         })
-        .child(label)
+        .child(said(label))
 }
 
 /// Two panes with a line between them that the user drags. Made with [`split`].

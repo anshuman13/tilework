@@ -60,7 +60,7 @@ div()
 
 ## Accessibility
 
-The bars are not read out, so give the page a name.
+A screen reader finds `kit::loading` as "Loading", and leaves out a `Skeleton`.
 
 ## API
 

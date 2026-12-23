@@ -86,7 +86,7 @@ impl RenderOnce for Breadcrumbs {
                 .border_1()
                 .border_color(transparent_black())
                 .aria_label(name.clone())
-                .child(kit::cut(name));
+                .child(kit::cut_named(name));
             let step = match go {
                 Some(go) => step
                     .role(Role::Link)

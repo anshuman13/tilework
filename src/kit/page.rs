@@ -5,7 +5,7 @@ use gpui_kit::*;
 use super::button::icon_still;
 use super::text::shortened;
 use crate::colours::Colors;
-use crate::said::heading as title_of;
+use crate::said::{heading as title_of, said};
 use crate::swipe::Swipe;
 use crate::tokens;
 
@@ -207,7 +207,7 @@ pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors
             )
             .children(
                 sub.filter(|s| !s.is_empty())
-                    .map(|s| div().text_size(tokens::TEXT_BODY).text_color(c.fg_muted).child(s)),
+                    .map(|s| div().text_size(tokens::TEXT_BODY).text_color(c.fg_muted).child(said(s))),
             ),
     )
 }
@@ -237,7 +237,7 @@ pub fn heading(title: impl Into<SharedString>, sub: Option<String>, c: &Colors) 
                     .text_color(c.fg_strong)
                     .child(title_of(title, 1)),
             )
-            .children(sub.map(|s| div().text_size(tokens::TEXT_BODY).text_color(c.fg).child(s))),
+            .children(sub.map(|s| div().text_size(tokens::TEXT_BODY).text_color(c.fg).child(said(s)))),
     )
 }
 

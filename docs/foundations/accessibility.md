@@ -44,3 +44,4 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 - Do try each page with only the keys, and with a screen reader.
 - Don't point by colour or place alone, such as "the red one".
 - Don't let a message that needs an answer go away by itself.
+- Don't put a plain string in your own `div`. `text!` can be read out.

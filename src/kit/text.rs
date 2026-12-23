@@ -10,6 +10,7 @@ use gpui_kit::*;
 
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::said::said;
 use crate::{icons, tokens};
 
 /// The column of a time or a number at the end of a row.
@@ -151,6 +152,15 @@ pub(super) fn shortened(
 /// ```
 pub fn cut(text: impl Into<SharedString>) -> Stateful<Div> {
     let text = text.into();
+    cut_as(text.clone(), said(text))
+}
+
+// `cut` in a part whose own name says the text.
+pub(crate) fn cut_named(text: SharedString) -> Stateful<Div> {
+    cut_as(text.clone(), text)
+}
+
+fn cut_as(text: SharedString, shown: impl IntoElement) -> Stateful<Div> {
     let too_wide = |text: &SharedString, room: Pixels, window: &mut Window| {
         // A line cannot be shaped with a break in it.
         let line: SharedString = text.replace('\n', " ").into();
@@ -160,7 +170,7 @@ pub fn cut(text: impl Into<SharedString>) -> Stateful<Div> {
         let shaped = window.text_system().shape_line(line, size, &[run], None);
         shaped.width() > room + px(0.5)
     };
-    shortened(ElementId::Name(text.clone()), text.clone(), text, too_wide).whitespace_nowrap()
+    shortened(ElementId::Name(text.clone()), text, shown, too_wide).whitespace_nowrap()
 }
 
 /// A title over a muted line, filling the row.
@@ -197,7 +207,7 @@ pub fn lines(title: impl Into<Title>, meta: Option<String>, c: &Colors) -> Div {
                 .overflow_hidden()
                 .text_ellipsis()
                 .whitespace_nowrap()
-                .child(m)
+                .child(said(m))
         }))
 }
 
@@ -219,7 +229,7 @@ pub fn meta(text: impl Into<SharedString>, color: Hsla) -> Div {
         .whitespace_nowrap()
         .text_size(tokens::TEXT_SMALL)
         .text_color(color)
-        .child(text.into())
+        .child(said(text))
 }
 
 /// The time or number at the end of a row, in a column of one width so that the rows line up.
@@ -256,7 +266,7 @@ pub fn pill(text: impl Into<SharedString>, tone: Hsla) -> Div {
         .text_size(tokens::TEXT_META)
         .font_weight(FontWeight::MEDIUM)
         .text_color(tone)
-        .child(text.into())
+        .child(said(text))
 }
 
 /// The round check of a task row; done fills it with the primary colour and a tick.

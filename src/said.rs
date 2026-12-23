@@ -15,12 +15,15 @@ enum Kind {
 #[derive(IntoElement)]
 pub(crate) struct Said {
     text: SharedString,
+    // What is read out, when that is more than what shows.
+    words: Option<SharedString>,
     kind: Kind,
 }
 
 pub(crate) fn said(text: impl Into<SharedString>) -> Said {
     Said {
         text: text.into(),
+        words: None,
         kind: Kind::Text,
     }
 }
@@ -33,25 +36,48 @@ pub(crate) fn heading(text: impl Into<SharedString>, level: usize) -> Said {
     }
 }
 
-// How often each text was drawn in this frame. GPUI panics in a debug build when two nodes have the same id, and the
-// same text can stand twice in one parent.
+/// Gives a plain string its node, and leaves any other element as it is.
+pub(crate) fn say_plain(mut el: AnyElement) -> AnyElement {
+    let text = match el.downcast_mut::<SharedString>() {
+        Some(text) => Some(text.clone()),
+        None => el.downcast_mut::<&'static str>().map(|text| (*text).into()),
+    };
+    text.map_or(el, |text| said(text).into_any_element())
+}
+
+impl Said {
+    pub(crate) fn words(mut self, words: impl Into<SharedString>) -> Self {
+        self.words = Some(words.into());
+        self
+    }
+}
+
+// How often each name was used in this frame. GPUI panics in a debug build when two nodes have the same id, and the same
+// text can stand twice in one parent.
 #[derive(Default)]
 struct Drawn(HashMap<SharedString, u64>);
 
 impl Global for Drawn {}
 
+/// An id for a part that has none of its own, which no other part in the frame has.
+fn apart(name: impl Into<SharedString>, cx: &mut App) -> ElementId {
+    let name = name.into();
+    if cx.default_global::<Drawn>().0.is_empty() {
+        // Runs when the frame is done.
+        cx.defer(|cx| cx.default_global::<Drawn>().0.clear());
+    }
+    let n = cx.default_global::<Drawn>().0.entry(name.clone()).or_default();
+    *n += 1;
+    ElementId::NamedInteger(name, *n)
+}
+
 impl RenderOnce for Said {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        if cx.default_global::<Drawn>().0.is_empty() {
-            // Runs when the frame is done.
-            cx.defer(|cx| cx.default_global::<Drawn>().0.clear());
-        }
-        let key = self.text.clone();
-        let n = cx.default_global::<Drawn>().0.entry(key.clone()).or_default();
-        *n += 1;
+        let key = &self.text;
         Line {
-            id: ElementId::NamedInteger(format!("said-{key}").into(), *n),
+            id: apart(format!("said-{key}"), cx),
             text: self.text,
+            words: self.words,
             kind: self.kind,
         }
     }
@@ -60,6 +86,7 @@ impl RenderOnce for Said {
 struct Line {
     id: ElementId,
     text: SharedString,
+    words: Option<SharedString>,
     kind: Kind,
 }
 
@@ -83,7 +110,7 @@ impl Element for Line {
     }
 
     fn write_a11y_info(&self, node: &mut Node) {
-        let words = self.text.to_string();
+        let words = self.words.as_ref().unwrap_or(&self.text).to_string();
         match self.kind {
             Kind::Text => node.set_value(words),
             Kind::Heading(level) => {

@@ -15,7 +15,7 @@ use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, IconButton, Modal, Pagination, SideItem,
-    Sidebar, Toast, Toasts, Tone, dark, kit, select_state, tokens, toolbar,
+    Sidebar, Toast, Toasts, Tone, dark, facts, kit, select_state, stat, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -1055,4 +1055,37 @@ fn a_screen_reader_finds_the_titles_and_their_levels(cx: &mut TestAppContext) {
     for _ in 0..2 {
         assert_eq!(headings(cx), titles);
     }
+}
+
+// The plain text a screen reader finds.
+fn texts(cx: &mut VisualTestContext) -> Vec<String> {
+    let mut found: Vec<_> = nodes(cx)
+        .iter()
+        .filter(|n| n["aria"]["role"] == "Label")
+        .map(|n| n["aria"]["value"].as_str().unwrap().to_owned())
+        .collect();
+    found.sort();
+    found
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_finds_the_text_of_rows_and_facts(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let c = dark();
+            let row = kit::row("oslo", &c)
+                .child(kit::lines("Oslo", Some("Four days".into()), &c))
+                .child(kit::end("22 Dec", c.fg_muted));
+            div()
+                .child(kit::list(vec![row.into_any_element()], kit::ROW_PAD, &c))
+                // Two facts with the same value.
+                .child(facts([("Beds", "2"), ("Nights", "2")], &c))
+                .child(stat("Trips", "7", None, &c))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let all = ["2", "2", "22 Dec", "7", "Beds", "Four days", "Nights", "Oslo", "Trips"];
+    assert_eq!(texts(cx), all);
 }
