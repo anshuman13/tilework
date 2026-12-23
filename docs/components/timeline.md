@@ -86,7 +86,7 @@ Timeline::new([
 
 ## Accessibility
 
-The dots and icons are not read out, so say it in the title.
+Icons and colours are not read out, so say in the title what went wrong.
 
 ## API
 
@@ -105,7 +105,7 @@ The dots and icons are not read out, so say it in the title.
 | `.icon(name)` | A codicon in place of the dot, by its name. |
 | `.tone(tone)` | What it is about, which gives the dot or icon its colour. |
 | `.running()` | It goes on now: a turning ring in place of the dot. |
-| `.ahead()` | It has not happened yet: muted, with an empty ring in place of the dot. |
+| `.ahead()` | It has not happened yet: muted, with an empty ring in place of the dot. A screen reader says that it has not started. |
 | `.child(el)` | Something of your own under the text, such as a button. |
 <!-- end -->
 

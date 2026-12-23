@@ -4,8 +4,10 @@ use std::fmt;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::hooks::hooks;
 use crate::kit::icon;
 use crate::mark::Spinner;
+use crate::said::said;
 use crate::theme::Theme;
 use crate::tokens;
 use crate::tone::Tone;
@@ -80,7 +82,7 @@ impl Moment {
         self
     }
 
-    /// It has not happened yet: muted, with an empty ring in place of the dot.
+    /// It has not happened yet: muted, with an empty ring in place of the dot. A screen reader says that it has not started.
     pub fn ahead(mut self) -> Self {
         self.mark = Mark::Ring;
         self
@@ -128,6 +130,11 @@ impl RenderOnce for Timeline {
         let rows = self.moments.into_iter().enumerate().map(move |(i, m)| {
             let color = m.tone.color(&c);
             let ahead = matches!(m.mark, Mark::Ring);
+            let words = if ahead {
+                format!("{}, {}", m.title, hooks().strings.ahead).into()
+            } else {
+                m.title.clone()
+            };
             let dot = || div().size(tokens::SPACE_8).rounded_full();
             let mark = match m.mark {
                 Mark::Dot => dot().bg(color).into_any_element(),
@@ -155,14 +162,14 @@ impl RenderOnce for Timeline {
                         .flex_1()
                         .min_w_0()
                         .text_color(if ahead { c.fg_muted } else { c.fg_strong })
-                        .child(m.title),
+                        .child(said(m.title).words(words)),
                 )
                 .children(m.when.map(|when| {
                     div()
                         .flex_none()
                         .text_size(tokens::TEXT_SMALL)
                         .text_color(c.fg_muted)
-                        .child(when)
+                        .child(said(when))
                 }));
             let body = div()
                 .flex()
@@ -172,10 +179,12 @@ impl RenderOnce for Timeline {
                 .gap(tokens::SPACE_2)
                 .when(i < last, |d| d.pb(tokens::SPACE_16))
                 .child(head)
-                .children(
-                    m.text
-                        .map(|text| div().text_size(tokens::TEXT_SMALL).text_color(c.fg_muted).child(text)),
-                )
+                .children(m.text.map(|text| {
+                    div()
+                        .text_size(tokens::TEXT_SMALL)
+                        .text_color(c.fg_muted)
+                        .child(said(text))
+                }))
                 .children(m.more.map(|el| div().flex().pt(tokens::SPACE_6).child(el)));
             div().flex().gap(tokens::SPACE_12).child(rail).child(body)
         });

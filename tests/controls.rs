@@ -14,8 +14,8 @@ use gpui_kit::{
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, IconButton, Modal, Pagination, SideItem,
-    Sidebar, Toast, Toasts, Tone, dark, facts, kit, select_state, stat, tokens, toolbar,
+    Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, IconButton, Modal, Moment, Pagination,
+    SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, kit, select_state, stat, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -1125,6 +1125,31 @@ fn a_screen_reader_finds_the_rows_and_cells_of_a_table(cx: &mut TestAppContext) 
     assert_eq!(roles, all);
     assert!(named(cx).contains(&("Table".into(), "Trips".into())));
     assert_eq!(texts(cx), ["2", "2"]);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_is_told_which_step_has_not_started(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            Timeline::new([
+                Moment::new("Paid").when("09:12").text("With a card"),
+                Moment::new("Booking the train").running(),
+                Moment::new("Booking the hotel").ahead(),
+            ])
+            .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let all = [
+        "09:12",
+        "Booking the hotel, not started",
+        "Booking the train",
+        "Paid",
+        "With a card",
+    ];
+    assert_eq!(texts(cx), all);
+    assert!(named(cx).contains(&("ProgressIndicator".into(), "Loading".into())));
 }
 
 #[gpui_kit::test]

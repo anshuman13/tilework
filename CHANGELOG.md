@@ -40,7 +40,7 @@ middle number and has a line that starts with "Breaking:".
   the line of a chosen tab are in the accent, and go with your own. In dark the sidebar and the bars are lighter than the page,
   and errors are a clear red. `fg` is softer than `fg_strong`. All pairs of text and background pass `contrast::check`.
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
-- Breaking: `Strings` has `copy`, `find_command`, `no_command`, `page`, `sorted_up`, `sorted_down` and `unsaved`. Fill
+- Breaking: `Strings` has `ahead`, `copy`, `find_command`, `no_command`, `page`, `sorted_up`, `sorted_down` and `unsaved`. Fill
   the rest with `..Strings::default()`.
 - The rows of a `Sidebar` are larger and darker. A closed group looks like a row, the name of an open one is small and muted, and
   the arrow of a group that folds shows under the pointer. The line over the foot is gone.
@@ -61,6 +61,7 @@ middle number and has a line that starts with "Breaking:".
 - A screen reader finds the text of rows, cards, settings, facts, numbers, marks and bars, which GPUI leaves out as plain strings.
   It finds `kit::loading` as "Loading".
 - A screen reader finds the rows, headings and cells of a `Table`, and calls it by its new `label`.
+- A screen reader finds the text of a `Timeline`, and which step runs or has not started.
 - A screen reader says `kit::failed` and `kit::changed` when they appear.
 - A screen reader says a `kit::note` when it appears, and Tab reaches its buttons.
 - A screen reader calls a number of `Pagination` "Page 2", from `Strings::page`.
