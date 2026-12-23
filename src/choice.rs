@@ -531,9 +531,9 @@ impl RenderOnce for Choices {
                 let part = match form {
                     Form::Radio => radio(i, item, on, ring, &c),
                     Form::Tabs => tab(i, item, on, ring, &c),
-                    Form::Segments => kit::seg_item(i, item.label.clone(), on, &c)
-                        .when(!on, |d| d.border_1().border_color(transparent_black()))
-                        .when(ring, |d| d.border_color(c.focus)),
+                    Form::Segments => {
+                        kit::segment(i, item.label.clone(), on, &c).when(ring, |d| d.border_color(c.focus))
+                    }
                 };
                 let off = disabled || item.disabled;
                 let part = part

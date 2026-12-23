@@ -6,6 +6,7 @@ use gpui_kit::*;
 use super::card::ROW_GROUP;
 use super::text::icon;
 use crate::colours::Colors;
+use crate::keys;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -280,7 +281,8 @@ pub fn segmented(items: impl IntoIterator<Item = Stateful<Div>>, c: &Colors) -> 
         .children(items)
 }
 
-/// One choice of a [`segmented`](crate::kit::segmented) control; the caller handles the click.
+/// One choice of a [`segmented`](crate::kit::segmented) control; the caller handles the click. Tab reaches it, and Enter
+/// or Space picks it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -290,6 +292,15 @@ pub fn segmented(items: impl IntoIterator<Item = Stateful<Div>>, c: &Colors) -> 
 /// # }
 /// ```
 pub fn seg_item(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
+    let focus = c.focus;
+    segment(id, label, on, c)
+        .tab_index(0)
+        .key_context(keys::CONTROL)
+        .focus_visible(move |d| d.border_color(focus))
+}
+
+// Its look, for a control that moves through its parts with the arrows.
+pub(crate) fn segment(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
     let label = label.into();
     div()
         .id(id)
@@ -303,9 +314,10 @@ pub fn seg_item(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bo
         .rounded(px(7.))
         .text_size(tokens::TEXT_SMALL)
         .cursor_pointer()
+        .border_1()
+        .border_color(transparent_black())
         .when(on, |d| {
             d.bg(c.card_hover)
-                .border_1()
                 .border_color(c.border_strong)
                 .text_color(c.fg_strong)
                 .font_weight(FontWeight::MEDIUM)
@@ -358,18 +370,32 @@ pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colo
 /// ```
 pub fn menu_item(label: &'static str, key: &'static str, danger: bool) -> PopupMenuItem {
     PopupMenuItem::element(move |_, cx| {
-        let c = Theme::of(cx).c;
-        div()
-            .flex()
-            .flex_1()
-            .items_center()
-            .justify_between()
-            .gap(tokens::SPACE_24)
-            .when(danger, |d| d.text_color(c.err))
-            .child(label)
-            .child(div().text_size(tokens::TEXT_META).text_color(c.fg_muted).child(key))
+        let err = Theme::of(cx).c.err;
+        menu_row(label, key, cx).when(danger, |d| d.text_color(err))
     })
     .accessibility_label(label)
+}
+
+/// What stands in a [`menu_item`](crate::kit::menu_item), for an item that adds something of its own.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use gpui_kit::component::menu::PopupMenuItem;
+/// # fn example() -> PopupMenuItem {
+/// PopupMenuItem::element(|_, cx| kit::menu_row("Rename", "F2", cx).child("New"))
+/// # }
+/// ```
+pub fn menu_row(label: &'static str, key: &'static str, cx: &App) -> Div {
+    let c = Theme::of(cx).c;
+    div()
+        .flex()
+        .flex_1()
+        .items_center()
+        .justify_between()
+        .gap(tokens::SPACE_24)
+        .child(label)
+        .child(div().text_size(tokens::TEXT_META).text_color(c.fg_muted).child(key))
 }
 
 #[cfg(test)]

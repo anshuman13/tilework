@@ -15,5 +15,7 @@ pub use page::*;
 pub use state::*;
 pub use text::*;
 
+pub(crate) use button::segment;
+
 pub use crate::dialog::dialog;
-pub use crate::keys::stop;
+pub use crate::keys::{at, picked, stop};
