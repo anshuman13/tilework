@@ -68,9 +68,10 @@ public fun Tabs(
     modifier: Modifier = Modifier,
     plain: Boolean = false
 ) {
+    val scroll = rememberScrollState()
     Column(modifier.fillMaxWidth()) {
         Row(
-            Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = Tokens.listPad),
+            Modifier.edgeFade(scroll).horizontalScroll(scroll).selectableGroup().padding(horizontal = Tokens.listPad),
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp8)
         ) { items.forEach { t -> OneTab(t, t.id == selected, plain) { onSelect(t.id) } } }
         if (!plain) HorizontalDivider(thickness = Tokens.hairline, color = palette.border)
