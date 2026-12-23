@@ -403,17 +403,19 @@ mod tests {
                 rest.split(|c: char| !c.is_alphanumeric() && c != '_').next()
             });
             for name in names {
-                if module == "lib" {
-                    found.insert(name.to_owned());
-                } else if given(&lib, module).iter().any(|n| n == name) {
-                    found.insert(name.to_owned());
-                } else if given(&kit, module).iter().any(|n| n == name) {
-                    found.insert(format!("kit::{name}"));
+                let given_by = |text: &str| given(text, module).iter().any(|n| n == name);
+                let path = if module == "lib" || given_by(&lib) {
+                    name.to_owned()
+                } else if given_by(&kit) {
+                    format!("kit::{name}")
                 } else if lib.contains(&format!("\npub mod {module};")) {
-                    found.insert(format!("{module}::{name}"));
-                } else if given(&in_view, module).iter().any(|n| n == name) {
-                    found.insert(format!("in_view::{name}"));
-                }
+                    format!("{module}::{name}")
+                } else if given_by(&in_view) {
+                    format!("in_view::{name}")
+                } else {
+                    continue;
+                };
+                found.insert(path);
             }
         }
         found
