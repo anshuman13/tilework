@@ -16,12 +16,13 @@ struct Room {
 
 impl Render for Room {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        Choices::radio("room", "Room", ["Single", "Double", "Family"], self.size).on_pick(cx.listener(
+        let sizes = Choices::radio("room", "Room", ["Single", "Double", "Family"], self.size).on_pick(cx.listener(
             |room, at, _, cx| {
                 room.size = *at;
                 cx.notify();
             },
-        ))
+        ));
+        Field::new("Room", sizes)
     }
 }
 // docs: end
@@ -32,7 +33,7 @@ fn help(_: &mut Window, _: &mut App) -> AnyElement {
         Choice::new("Single").help("One bed, 14 m²"),
         Choice::new("Double").help("One wide bed, 20 m²"),
     ];
-    Choices::radio("beds", "Room", sizes, 0)
+    Field::new("Room", Choices::radio("beds", "Room", sizes, 0))
         // docs: end
         .into_any_element()
 }
@@ -43,7 +44,7 @@ fn states(_: &mut Window, _: &mut App) -> AnyElement {
         Choice::new("Single"),
         Choice::new("Family").help("Sold out").disabled(true),
     ];
-    Choices::radio("left", "Room", sizes, 0)
+    Field::new("Room", Choices::radio("left", "Room", sizes, 0))
         // docs: end
         .into_any_element()
 }

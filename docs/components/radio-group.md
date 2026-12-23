@@ -9,7 +9,7 @@ since: 0.1.0
 
 ## Example
 
-![Single, Double and Family under each other. Single is chosen](images/radio-group-example-light.png)
+![Single, Double and Family under the label Room. Single is chosen](images/radio-group-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -22,12 +22,13 @@ struct Room {
 
 impl Render for Room {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        Choices::radio("room", "Room", ["Single", "Double", "Family"], self.size).on_pick(cx.listener(
+        let sizes = Choices::radio("room", "Room", ["Single", "Double", "Family"], self.size).on_pick(cx.listener(
             |room, at, _, cx| {
                 room.size = *at;
                 cx.notify();
             },
-        ))
+        ));
+        Field::new("Room", sizes)
     }
 }
 ```
@@ -37,7 +38,7 @@ impl Render for Room {
 
 ## Variants
 
-![Single and Double, each with a muted line about the bed and the size](images/radio-group-help-light.png)
+![Single and Double under the label Room, each with a muted line about the bed and the size](images/radio-group-help-light.png)
 
 <details>
 <summary>Code</summary>
@@ -48,7 +49,7 @@ let sizes = [
     Choice::new("Single").help("One bed, 14 m²"),
     Choice::new("Double").help("One wide bed, 20 m²"),
 ];
-Choices::radio("beds", "Room", sizes, 0)
+Field::new("Room", Choices::radio("beds", "Room", sizes, 0))
 ```
 <!-- end -->
 
@@ -56,7 +57,7 @@ Choices::radio("beds", "Room", sizes, 0)
 
 ## States
 
-![Single is chosen, and Family is faded and sold out](images/radio-group-states-light.png)
+![Under the label Room, Single is chosen, and Family is faded and sold out](images/radio-group-states-light.png)
 
 <details>
 <summary>Code</summary>
@@ -67,7 +68,7 @@ let sizes = [
     Choice::new("Single"),
     Choice::new("Family").help("Sold out").disabled(true),
 ];
-Choices::radio("left", "Room", sizes, 0)
+Field::new("Room", Choices::radio("left", "Room", sizes, 0))
 ```
 <!-- end -->
 
@@ -94,7 +95,7 @@ Tab reaches the group, and the arrow keys choose.
 
 ## Accessibility
 
-The label of `radio` is only read out. `Field::new` puts one over the group.
+The label of `radio` is only read out, so show one with `Field::new`.
 
 ## API
 
