@@ -9,7 +9,7 @@ const row = (t: string, m = "", end = "", lead = "") => d("r", lead + d("grow", 
 const ph = (h: string, top = false) => d("ph" + (top ? " top" : ""), h);
 const ln = (w: number | string) => d("ln", "", `width:${typeof w === "number" ? w + "px" : w}`);
 const check = (on: boolean, t: string) => d("r tight", d("cb" + (on ? " on" : ""), on ? icon("check", 12) : "") + d("t", t));
-const radio = (on: boolean, t: string) => d("r", d("t grow", t) + (on ? icon("check", 15) : ""), "width:170px");
+const radio = (on: boolean, t: string) => d("r tight", d("rb" + (on ? " on" : "")) + d("t", t));
 const veil = (h: string, end = false) => ph(d("veil" + (end ? " end" : ""), h));
 const dlg = (h: string) => d("dlg", h);
 const lines = ln("100%") + ln("76%");
@@ -32,7 +32,7 @@ const THUMBS: Record<string, string> = {
   "radio-group": d("col", radio(true, "English") + radio(false, "Norwegian") + radio(false, "Hindi")),
   "switch": d("sw on", "<i></i>") + d("sw", "<i></i>"),
   "segmented-control": d("seg", d("on", "Day") + d("", "Week") + d("", "Month")),
-  "chip": d("chip on", icon("check", 13) + "Home") + d("chip", "Garden") + d("chip", "Trips"),
+  "chip": d("chip on", "Home") + d("chip", "Garden") + d("chip", "Trips"),
   "select": lab("Notebook", box(d("grow", "Home") + icon("chevron-down", 15))),
   "combobox": d("col", box("Gar<span class='caret'></span>") + d("menu", d("mi on", "Garden") + d("mi", "Garage"), "width:190px"), "gap:5px"),
   "slider": d("sl", "<i></i><b></b>"),

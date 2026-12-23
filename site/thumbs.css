@@ -22,18 +22,20 @@
 .th .f{height:40px;border-radius:8px;background:var(--field);display:flex;align-items:center;gap:8px;padding:0 12px;white-space:nowrap}
 .th .caret{display:inline-block;width:1.5px;height:1.2em;background:var(--accent);vertical-align:-.2em;margin-left:1px}
 .th .otp{width:34px;height:42px;border-radius:8px;background:var(--field);display:grid;place-items:center;font-size:17px;margin:0 -4px}
-.th .otp.now{box-shadow:0 0 0 1.5px var(--accent)}
+.th .otp.now{box-shadow:0 0 0 1.5px var(--ink)}
 .th .cb{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--ctl);display:grid;place-items:center}
 .th .cb.on{background:var(--ink);border-color:var(--ink);color:var(--onink)}
+.th .rb{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ctl)}
+.th .rb.on{border-color:var(--ink);background:radial-gradient(var(--ink) 4.5px,transparent 5px)}
 .th .sw{width:46px;height:26px;border-radius:99px;border:1.5px solid var(--ctl);padding:4px;display:flex}
 .th .sw i{width:15px;height:15px;border-radius:50%;background:var(--ctl)}
 .th .sw.on{background:var(--ink);border-color:var(--ink);justify-content:flex-end}
 .th .sw.on i{background:var(--onink)}
-.th .seg{display:flex;background:var(--field);border-radius:8px;padding:2px}
-.th .seg div{padding:8px 15px;border-radius:6px;border:1px solid transparent}
-.th .seg .on{background:var(--sel);border-color:var(--ctl);font-weight:500}
-.th .chip{height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line2);display:flex;align-items:center;gap:5px;margin:0 -3px}
-.th .chip.on{background:var(--sel);font-weight:500}
+.th .seg{display:flex;background:var(--field);border-radius:99px;padding:4px}
+.th .seg div{padding:7px 15px;border-radius:99px}
+.th .seg .on{background:var(--page);font-weight:600}
+.th .chip{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);display:flex;align-items:center;gap:5px;margin:0 -3px}
+.th .chip.on{background:var(--soft);color:var(--accent);border-color:var(--accent);font-weight:500}
 .th .menu{background:var(--over);border:1px solid var(--line2);border-radius:12px;padding:5px;box-shadow:0 8px 24px #00000024}
 .th .mi{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:7px}
 .th .mi.on{background:var(--sel)}

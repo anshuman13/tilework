@@ -233,7 +233,7 @@ export const FOUNDATIONS: Record<string, Foundation> = {
     overview: () => ({
       "": hero(tap),
       "Easy to read": cards([[aa("fg", "surface"), "Text"], [aa("fgMuted", "surface"), "Small facts"], [aa("onPrimary", "primary"), "Button"]]),
-      "Clear without colour": cards([[OFF, "Off", "Faded, in the same place."], [WRONG, "Wrong", "The reason is under it."], [CHOSEN, "Chosen", "A fill and an outline."]]),
+      "Clear without colour": cards([[OFF, "Off", "Faded, in the same place."], [WRONG, "Wrong", "The reason is under it."], [CHOSEN, "Chosen", "A fill and heavier text."]]),
     }),
     guidelines: () => {
       const { States, ...rest } = rules("Accessibility");
