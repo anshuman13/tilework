@@ -1091,6 +1091,43 @@ fn a_screen_reader_finds_the_text_of_rows_and_facts(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn a_screen_reader_finds_the_rows_and_cells_of_a_table(cx: &mut TestAppContext) {
+    const COLUMNS: &[Column] = &[Column::first("Trip", "name"), Column::new("Nights", "nights", px(80.))];
+    let (_, cx) = shown(
+        |_, _| {
+            let row = |i: usize, _: &mut Window, _: &mut App| Row {
+                frame: kit::row(i, &dark()),
+                // The same text twice.
+                cells: vec!["2".into_any_element(), table::number("2", dark().fg, None, &dark())],
+            };
+            table::table("trips", COLUMNS, Sort::up("name"), |_, _, _| {}, 1, row)
+                .label("Trips")
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let mut roles: Vec<_> = nodes(cx)
+        .iter()
+        .map(|n| n["aria"]["role"].as_str().unwrap().to_owned())
+        .filter(|role| !["Window", "Button", "Label"].contains(&role.as_str()))
+        .collect();
+    roles.sort();
+    let all = [
+        "Cell",
+        "ColumnHeader",
+        "ColumnHeader",
+        "Row",
+        "Row",
+        "RowHeader",
+        "Table",
+    ];
+    assert_eq!(roles, all);
+    assert!(named(cx).contains(&("Table".into(), "Trips".into())));
+    assert_eq!(texts(cx), ["2", "2"]);
+}
+
+#[gpui_kit::test]
 fn an_error_is_read_out(cx: &mut TestAppContext) {
     let (_, cx) = shown(|_, _| kit::failed("Not saved", None, &dark()).into_any_element(), cx);
     cx.simulate_accessibility_activation();

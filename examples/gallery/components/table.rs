@@ -41,6 +41,7 @@ impl Render for Trips {
                 ],
             }
         })
+        .label("Trips")
     }
 }
 // docs: end

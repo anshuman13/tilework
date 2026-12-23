@@ -60,6 +60,7 @@ middle number and has a line that starts with "Breaking:".
 - A screen reader finds `kit::title_bar` and `kit::heading` as headings of level 1, and `kit::section` as one of level 2.
 - A screen reader finds the text of rows, cards, settings, facts, numbers, marks and bars, which GPUI leaves out as plain strings.
   It finds `kit::loading` as "Loading".
+- A screen reader finds the rows, headings and cells of a `Table`, and calls it by its new `label`.
 - A screen reader says `kit::failed` and `kit::changed` when they appear.
 - A screen reader says a `kit::note` when it appears, and Tab reaches its buttons.
 - A screen reader calls a number of `Pagination` "Page 2", from `Strings::page`.

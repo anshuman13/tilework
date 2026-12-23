@@ -14,6 +14,7 @@ use crate::hooks::hooks;
 use crate::in_view::card_rows;
 use crate::kit::tab_stop;
 use crate::menu::{Entry, on_right_click};
+use crate::said::{said, say_plain};
 use crate::theme::Theme;
 use crate::{kit, tokens};
 
@@ -174,8 +175,13 @@ pub fn number(text: impl Into<SharedString>, color: Hsla, under: Option<String>,
         .flex_col()
         .items_end()
         .whitespace_nowrap()
-        .child(div().text_color(color).child(text.into()))
-        .children(under.map(|u| div().text_size(tokens::TEXT_SMALL).text_color(c.fg_muted).child(u)))
+        .child(div().text_color(color).child(said(text)))
+        .children(under.map(|u| {
+            div()
+                .text_size(tokens::TEXT_SMALL)
+                .text_color(c.fg_muted)
+                .child(said(u))
+        }))
         .into_any_element()
 }
 
@@ -187,6 +193,7 @@ type Menu = Box<dyn Fn(usize) -> Option<(String, Vec<Entry>)>>;
 #[derive(IntoElement)]
 pub struct Table {
     id: ElementId,
+    label: Option<SharedString>,
     columns: Rc<[Column]>,
     sort: Sort,
     pick: Pick,
@@ -251,6 +258,7 @@ pub fn table(
 ) -> Table {
     Table {
         id: id.into(),
+        label: None,
         columns: columns.into(),
         sort,
         pick: Rc::new(pick),
@@ -262,6 +270,12 @@ pub fn table(
 }
 
 impl Table {
+    /// What a screen reader calls it, such as the title over it.
+    pub fn label(mut self, text: impl Into<SharedString>) -> Self {
+        self.label = Some(text.into());
+        self
+    }
+
     /// What a right click on a row offers, with a key of its own for each row.
     pub fn menu(mut self, of: impl Fn(usize) -> Option<(String, Vec<Entry>)> + 'static) -> Self {
         self.menu = Some(Box::new(of));
@@ -275,10 +289,16 @@ impl Table {
     }
 }
 
-fn heading(col: &Column, sort: Sort, pick: &Pick, c: &Colors) -> Div {
+fn heading(i: usize, col: &Column, sort: Sort, pick: &Pick, c: &Colors) -> Stateful<Div> {
+    let cell = col
+        .cell()
+        .id(("heading", i))
+        .role(Role::ColumnHeader)
+        .aria_label(col.label.clone())
+        .aria_column_index(i);
     let text = div().id(col.label.clone()).flex().items_center().gap(tokens::SPACE_2);
     if col.key.is_empty() {
-        return col.cell().child(text.child(col.label.clone()));
+        return cell.child(text.child(col.label.clone()));
     }
     let arrow = (sort.by == col.key).then(|| {
         let name = if sort.up { "arrow-up" } else { "arrow-down" };
@@ -310,7 +330,7 @@ fn heading(col: &Column, sort: Sort, pick: &Pick, c: &Colors) -> Div {
         .children(before)
         .child(col.label.clone())
         .children(after);
-    col.cell().child(tab_stop(button, c))
+    cell.child(tab_stop(button, c))
 }
 
 impl RenderOnce for Table {
@@ -323,16 +343,29 @@ impl RenderOnce for Table {
         let head = shown
             .iter()
             .filter(|col| is_wide || !col.wide_only)
-            .map(|col| heading(col, self.sort, &self.pick, &c));
+            .enumerate()
+            .map(|(i, col)| heading(i, col, self.sort, &self.pick, &c));
         let rows = card_rows(self.n, ROW_H, kit::ROW_PAD, true, &c, move |i, window, cx| {
             let row = draw(i, window, cx);
             let cells = columns
                 .iter()
                 .zip(row.cells)
                 .filter(|(col, _)| is_wide || !col.wide_only)
-                .map(|(col, cell)| col.cell().child(cell));
+                .enumerate()
+                .map(|(at, (col, cell))| {
+                    let role = if col.width.is_none() {
+                        Role::RowHeader
+                    } else {
+                        Role::Cell
+                    };
+                    let place = col.cell().id(("cell", at)).role(role).aria_column_index(at);
+                    place.child(say_plain(cell))
+                });
             let row = row
                 .frame
+                .role(Role::Row)
+                // After the headings.
+                .aria_row_index(i + 1)
                 .flex()
                 .items_center()
                 .gap(GAP)
@@ -349,11 +382,18 @@ impl RenderOnce for Table {
         });
         div()
             .id(self.id)
+            .role(Role::Table)
+            .when_some(self.label, |d, label| d.aria_label(label))
+            .aria_row_count(self.n + 1)
+            .aria_column_count(shown.iter().filter(|col| is_wide || !col.wide_only).count())
             .flex()
             .flex_col()
             .gap(tokens::SPACE_4)
             .child(
                 div()
+                    .id("headings")
+                    .role(Role::Row)
+                    .aria_row_index(0)
                     .flex()
                     .items_center()
                     .gap(GAP)

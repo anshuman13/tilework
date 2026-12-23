@@ -38,6 +38,7 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
             }
         },
     )
+    .label("Bookings")
     // docs: end
     .into_any_element()
 }

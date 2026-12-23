@@ -44,6 +44,7 @@ table::table(
         }
     },
 )
+.label("Bookings")
 ```
 <!-- end -->
 

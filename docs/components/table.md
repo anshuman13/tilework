@@ -47,6 +47,7 @@ impl Render for Trips {
                 ],
             }
         })
+        .label("Trips")
     }
 }
 ```
@@ -71,7 +72,7 @@ impl Render for Trips {
 
 ## Accessibility
 
-Give each row an `aria_label`.
+Name the table with `label` and each row with `aria_label`.
 
 ## API
 
@@ -83,6 +84,7 @@ Give each row an `aria_label`.
 | --- | --- |
 | `table::table(id, columns, sort, pick, n, draw)` | `n` rows that are in the order of `sort` already; `pick` keeps the new order after a click on a heading. `draw` runs for the rows in view only: both get at the page through `cx.processor`. |
 | `table::Table` | A table with headings that sort, made with `table`. Tab reaches those headings, and Enter or Space presses one. |
+| `.label(text)` | What a screen reader calls it, such as the title over it. |
 | `.menu(of)` | What a right click on a row offers, with a key of its own for each row. |
 | `.foot(el)` | A last line in the card, such as "Show all 40". |
 | `table::Column` | A column of a table. A key that is empty makes a heading that does not sort. |
