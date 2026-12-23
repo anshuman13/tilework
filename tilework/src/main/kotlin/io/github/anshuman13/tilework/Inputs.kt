@@ -223,7 +223,7 @@ public fun MultiCombobox(
 
 // A number outside the range counts as the nearest end, so the caller never gets a value it has to refuse.
 internal fun numberIn(text: String, range: IntRange): Int? =
-    text.toLongOrNull()?.coerceIn(range.first.toLong(), range.last.toLong())?.toInt()
+    text.toBigIntegerOrNull()?.coerceIn(range.first.toBigInteger(), range.last.toBigInteger())?.toInt()
 
 /**
  * A whole number with buttons for one [step] less or more; what is typed is kept inside [range].

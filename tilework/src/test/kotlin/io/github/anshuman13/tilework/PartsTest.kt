@@ -9,6 +9,8 @@ class PartsTest {
         assertEquals(7, numberIn("7", 0..10))
         assertEquals(10, numberIn("99999999999", 0..10))
         assertEquals(-5, numberIn("-9", -5..5))
+        assertEquals(10, numberIn("9".repeat(30), 0..10))
+        assertEquals(-5, numberIn("-" + "9".repeat(30), -5..5))
         assertNull(numberIn("-", -5..5))
         assertNull(numberIn("", 0..10))
     }
