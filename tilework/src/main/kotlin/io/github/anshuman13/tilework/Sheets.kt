@@ -432,10 +432,24 @@ public fun MenuItem(
     enabled: Boolean = true,
     checked: Boolean = false,
     value: String = ""
+): Unit = MenuLine(text, icon, onClick, modifier, danger, enabled, checked, value)
+
+// Without an [icon] of its own a line keeps the place empty, unless no line of the menu has one ([bare]).
+@Composable
+private fun MenuLine(
+    text: String,
+    icon: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    danger: Boolean = false,
+    enabled: Boolean = true,
+    checked: Boolean = false,
+    value: String = "",
+    bare: Boolean = false
 ) {
     val color = if (danger) palette.err else palette.fg
     DropdownMenuItem(
-        text = { MenuItemText(text, if (checked) "check" else icon, value) },
+        text = { MenuItemText(text, if (checked) "check" else icon, value, bare) },
         onClick = onClick,
         enabled = enabled,
         colors = MenuDefaults.itemColors(textColor = color, leadingIconColor = color),
@@ -477,23 +491,26 @@ private const val MENU_MAX = 6
 @Composable
 public fun MenuEntries(entries: List<MenuEntry>, dismiss: () -> Unit, modifier: Modifier = Modifier) {
     var more by remember { mutableStateOf(false) }
+    val bare = entries.all { it.icon.isEmpty() }
     val (danger, plain) = entries.partition { it.danger }
     val room = (MENU_MAX - danger.size).coerceAtLeast(1)
     val first = if (plain.size > room) plain.take(room - 1) else plain
     Column(modifier) {
         if (more) {
-            plain.drop(first.size).forEach { Entry(it, dismiss) }
+            plain.drop(first.size).forEach { Entry(it, bare, dismiss) }
         } else {
-            first.forEach { Entry(it, dismiss) }
-            if (first.size < plain.size) MenuItem(LocalStrings.current.more, "ellipsis", { more = true })
+            first.forEach { Entry(it, bare, dismiss) }
+            if (first.size < plain.size) {
+                MenuLine(LocalStrings.current.more, "ellipsis", { more = true }, bare = bare)
+            }
             if (danger.isNotEmpty() && plain.isNotEmpty()) MenuSeparator()
-            danger.forEach { Entry(it, dismiss) }
+            danger.forEach { Entry(it, bare, dismiss) }
         }
     }
 }
 
 @Composable
-private fun Entry(e: MenuEntry, dismiss: () -> Unit) = MenuItem(
+private fun Entry(e: MenuEntry, bare: Boolean, dismiss: () -> Unit) = MenuLine(
     e.text,
     e.icon,
     {
@@ -502,16 +519,19 @@ private fun Entry(e: MenuEntry, dismiss: () -> Unit) = MenuItem(
     },
     danger = e.danger,
     enabled = e.enabled,
-    value = e.value
+    value = e.value,
+    bare = bare
 )
 
 @Composable
-private fun MenuItemText(text: String, icon: String, value: String) {
+private fun MenuItemText(text: String, icon: String, value: String, bare: Boolean) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon.isEmpty()) Spacer(Modifier.size(Tokens.iconMd)) else TileworkIcon(icon, null, Tokens.iconMd)
+        if (!bare) {
+            if (icon.isEmpty()) Spacer(Modifier.size(Tokens.iconMd)) else TileworkIcon(icon, null, Tokens.iconMd)
+        }
         Text(text, Modifier.weight(1f), style = Type.body)
         if (value.isNotEmpty()) Text(value, style = Type.subheadline, color = palette.fgMuted)
     }
@@ -528,7 +548,7 @@ public fun MenuLabel(
     modifier: Modifier = Modifier
 ): Unit = Text(
     text,
-    modifier.padding(start = Tokens.sp6, end = Tokens.sp6, top = Tokens.sp4, bottom = Tokens.sp2),
+    modifier.padding(start = Tokens.sp8, end = Tokens.sp8, top = Tokens.sp4, bottom = Tokens.sp2),
     style = Type.label,
     color = palette.fgMuted
 )
