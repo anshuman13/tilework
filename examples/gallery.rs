@@ -249,7 +249,8 @@ fn run() {
     gpui_kit::application().with_assets(Assets).run(|cx| {
         gpui_kit::init(cx);
         tilework_gpui::init(cx);
-        cx.bind_keys([KeyBinding::new("secondary-q", Quit, None)]);
+        // Only `load` knows which key "secondary" is on this system.
+        cx.bind_keys(KeyBinding::load("secondary-q", Box::new(Quit), None, false, None, cx));
         cx.on_action(|_: &Quit, cx| cx.quit());
         cx.on_window_closed(|cx, _| cx.quit()).detach();
         let bounds = Bounds::centered(None, size(px(1100.), px(800.)), cx);
