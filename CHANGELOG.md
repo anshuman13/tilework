@@ -57,6 +57,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A `Tag` has 2dp above and below its word.
 - `StateIcon` shows a check mark for done and a cross for failed. They were two dots that differed only in colour.
 - The value of a `Chevron` or `SettingsRow` stands close to the arrow.
+- An icon button at the end of a `SectionHeader` is in line with the arrows and menus of the rows below it.
 
 ### Fixed
 

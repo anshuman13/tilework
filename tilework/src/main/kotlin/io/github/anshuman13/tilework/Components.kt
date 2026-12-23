@@ -279,7 +279,9 @@ public fun SectionHeader(
             HeaderText(label, caps, palette.fg.takeIf { icon != null } ?: color, Modifier.weight(1f, fill = false))
             if (count != null) Badge(count, BadgeTone.Quiet)
         }
-        if (action != null) CompositionLocalProvider(LocalContentColor provides palette.fgMuted) { action() }
+        if (action != null) {
+            CompositionLocalProvider(LocalContentColor provides palette.fgMuted, LocalRowEnd provides true) { action() }
+        }
     }
 }
 
