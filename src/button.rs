@@ -11,7 +11,8 @@ use gpui_kit::*;
 use crate::hooks::hooks;
 use crate::kit::{icon, ring_inside};
 use crate::mark::Spinner;
-use crate::menu::{self, Entry};
+use crate::menu::Entry;
+use crate::menu_keys::MenuKeys;
 use crate::press::{pressed, pressed_filled};
 use crate::theme::Theme;
 use crate::tip::tip_stop;
@@ -251,6 +252,10 @@ impl Button {
         if !split {
             return (main, None);
         }
+        let focus = window.use_keyed_state(ElementId::from((self.id.clone(), "others")), cx, |_, cx| {
+            cx.focus_handle()
+        });
+        let focus = focus.read(cx).clone();
         let arrow = Arrow {
             base: div()
                 .id("others")
@@ -268,7 +273,7 @@ impl Button {
                 .bg(fill)
                 .child(icon("chevron-down", tokens::ICON_SMALL, icon_color))
                 .when(!still, |d| {
-                    d.tab_index(0)
+                    d.track_focus(&focus.clone().tab_index(0).tab_stop(true))
                         .cursor_pointer()
                         .hover(move |d| d.bg(hover))
                         .active(press)
@@ -278,16 +283,18 @@ impl Button {
             still,
             open: false,
         };
-        let entries = self.others;
+        let keys = MenuKeys::new(self.id, Rc::new(self.others), None, window, cx);
+        let build = keys.clone();
         let arrow = if still {
             arrow.into_any_element()
         } else {
             arrow
-                .dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| menu::fill(m, &entries))
+                .dropdown_menu_with_anchor(Anchor::TopRight, move |m, window, cx| build.build(m, window, cx))
                 .into_any_element()
         };
         // The page shows between two filled parts. Two borders lie on each other.
-        let arrow = div()
+        let arrow = keys
+            .on(div(), Some(focus))
             .flex_none()
             .ml(if filled { tokens::LINE } else { -tokens::LINE })
             .child(arrow);

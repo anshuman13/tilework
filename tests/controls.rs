@@ -4742,3 +4742,314 @@ fn a_screen_reader_gets_the_results_of_a_command_palette(cx: &mut TestAppContext
     wait(800, cx);
     assert_eq!(news(cx), ["3 commands"]);
 }
+
+fn trip_entries(page: &Entity<Page>) -> Vec<Entry> {
+    let entry = |name: &'static str| {
+        let page = page.clone();
+        Entry::new(name, "", move |_, cx| say(&page, name, cx))
+    };
+    vec![entry("Rename"), entry("Delete").danger()]
+}
+
+// Every button that opens a menu, between two others.
+fn menu_buttons(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let entries = || trip_entries(page);
+    let people = ("3 people".into(), "Who is here".into());
+    let buttons = [
+        menu::select("order", "Newest", Rc::new(entries())).into_any_element(),
+        menu::filter("filter", entries()).into_any_element(),
+        menu::more("more", entries()).into_any_element(),
+        menu::count("who", people.0, people.1, entries(), dark().fg).into_any_element(),
+        menu::button("oslo", Rc::new(entries())).of("Oslo").into_any_element(),
+        Button::new("book", "Book now").others(entries()).into_any_element(),
+    ];
+    div()
+        .child(Button::new("before", "Before"))
+        .children(buttons)
+        .child(Button::new("after", "After"))
+        .into_any_element()
+}
+
+fn menus_open(cx: &mut VisualTestContext) -> usize {
+    told("Menu", cx).len()
+}
+
+#[gpui_kit::test]
+fn tab_closes_a_menu_and_goes_on_from_its_button(cx: &mut TestAppContext) {
+    let (page, cx) = shown(menu_buttons, cx);
+    cx.simulate_accessibility_activation();
+    let order = [
+        "Before",
+        "Newest",
+        "Filter",
+        "More",
+        "3 people",
+        "More for Oslo",
+        "Book now",
+        // The arrow of the split button.
+        "More",
+        "After",
+    ];
+    press("tab", cx);
+    for around in order.windows(3) {
+        let [before, name, after] = around else { unreachable!() };
+        press("tab", cx);
+        assert_eq!(focused_name(cx), *name);
+        if *name == "Book now" {
+            continue;
+        }
+        for (key, back, to) in [("tab", "shift-tab", after), ("shift-tab", "tab", before)] {
+            press("enter", cx);
+            press("down", cx);
+            assert_eq!(menus_open(cx), 1, "{name}");
+            press(key, cx);
+            assert_eq!(menus_open(cx), 0, "{name}: {key}");
+            assert_eq!(focused_name(cx), *to, "{name}: {key}");
+            press(back, cx);
+            assert_eq!(focused_name(cx), *name, "{name}: {back}");
+        }
+    }
+    assert!(said(&page, cx).is_empty());
+}
+
+#[gpui_kit::test]
+fn tab_goes_on_from_the_button_of_a_menu_that_a_click_opened(cx: &mut TestAppContext) {
+    let (_, cx) = shown(menu_buttons, cx);
+    cx.simulate_accessibility_activation();
+    for (name, key, to) in [("Newest", "tab", "Filter"), ("3 people", "shift-tab", "More")] {
+        let at = cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.find_by_label(name).bounds().center()
+        });
+        cx.simulate_click(at, Default::default());
+        cx.run_until_parked();
+        assert_eq!(menus_open(cx), 1, "{name}");
+        press(key, cx);
+        assert_eq!(menus_open(cx), 0, "{name}");
+        assert_eq!(focused_name(cx), to);
+    }
+}
+
+#[gpui_kit::test]
+fn tab_closes_a_menu_in_a_toolbar_and_leaves_the_toolbar(cx: &mut TestAppContext) {
+    for (key, to) in [("tab", "after"), ("shift-tab", "before")] {
+        let (page, cx) = shown(tools, cx);
+        cx.simulate_accessibility_activation();
+        for key in ["tab", "tab", "end", "left", "enter"] {
+            press(key, cx);
+        }
+        assert_eq!(menus_open(cx), 1);
+        press(key, cx);
+        assert_eq!(menus_open(cx), 0);
+        press("enter", cx);
+        assert_eq!(said(&page, cx), [to]);
+    }
+}
+
+#[gpui_kit::test]
+fn tab_closes_a_menu_in_a_dialog_and_stays_in_the_dialog(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let close = page.clone();
+            let trip = Modal::new("trip", "New trip", move |_, _, cx| say(&close, "closed", cx))
+                .child(menu::more("more", trip_entries(page)));
+            div()
+                .child(Button::new("behind", "Behind"))
+                .child(trip)
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let reach = |cx: &mut VisualTestContext| {
+        for _ in 0..4 {
+            if focused_name(cx) == "More" {
+                return;
+            }
+            press("tab", cx);
+        }
+        panic!("Tab does not reach the menu");
+    };
+    for key in ["tab", "shift-tab"] {
+        reach(cx);
+        press("enter", cx);
+        assert_eq!(menus_open(cx), 1);
+        press(key, cx);
+        assert_eq!(menus_open(cx), 0);
+        assert_eq!(focused_name(cx), "Close", "{key}");
+    }
+    reach(cx);
+    for key in ["enter", "end", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["Delete"]);
+}
+
+fn rows_with_menus(_: &Page, page: &Entity<Page>, cx: &App) -> AnyElement {
+    let c = dark();
+    let rows = ["Oslo", "Bergen", "Molde"].map(|name| {
+        let entries = Rc::new(trip_entries(page));
+        let row = kit::row(name, &c)
+            .child(name)
+            .child(menu::button(name, entries.clone()).of(name))
+            .on_click(sayer(page, name));
+        menu::on_right_click(name, kit::stop(row, &c, cx), entries)
+    });
+    div()
+        .child(Button::new("before", "Before").on_click(sayer(page, "before")))
+        .child(keys::over(div(), "Trips", None).children(rows))
+        .child(Button::new("after", "After").on_click(sayer(page, "after")))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn tab_closes_the_menu_of_a_row_and_goes_on_from_the_row(cx: &mut TestAppContext) {
+    let (page, cx) = listed(rows_with_menus, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    goes(
+        &[("tab", "before"), ("tab", "after"), ("tab", "Oslo"), ("down", "Bergen")],
+        &page,
+        cx,
+    );
+    press("tab", cx);
+    for (key, at) in [("shift-tab", "Bergen"), ("tab", "before")] {
+        assert_eq!(focused_name(cx), "More for Bergen");
+        press("enter", cx);
+        assert_eq!(menus_open(cx), 1);
+        press(key, cx);
+        assert_eq!(menus_open(cx), 0);
+        press("enter", cx);
+        assert_eq!(said(&page, cx).last().map(String::as_str), Some(at), "{key}");
+        press("tab", cx);
+    }
+}
+
+#[gpui_kit::test]
+fn tab_closes_the_menu_of_a_right_click(cx: &mut TestAppContext) {
+    let (page, cx) = listed(rows_with_menus, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    goes(&[("tab", "before"), ("tab", "after"), ("tab", "Oslo")], &page, cx);
+    let right_click = |cx: &mut VisualTestContext| {
+        let row = cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.find_all_by_label("More for Bergen")[0].bounds()
+        });
+        let at = point(px(20.), row.center().y);
+        cx.simulate_mouse_down(at, MouseButton::Right, Default::default());
+        cx.simulate_mouse_up(at, MouseButton::Right, Default::default());
+        cx.run_until_parked();
+        assert_eq!(menus_open(cx), 1);
+    };
+    // The press puts the focus on the row, and the list comes after the other controls.
+    for (key, at) in [("tab", "More for Bergen"), ("shift-tab", "After")] {
+        right_click(cx);
+        press(key, cx);
+        assert_eq!(menus_open(cx), 0);
+        assert_eq!(focused_name(cx), at, "{key}");
+    }
+    right_click(cx);
+    for key in ["end", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx).last().map(String::as_str), Some("Delete"));
+}
+
+fn grouped_menu(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let entry = |name: &'static str| {
+        let page = page.clone();
+        Entry::new(name, "", move |_, cx| say(&page, name, cx))
+    };
+    let entries = vec![
+        entry("Rename").keys("f2").group("Export this"),
+        entry("Copy link"),
+        entry("Copy text").apart(),
+        entry("Export").group("All trips"),
+        entry("Copy all"),
+        entry("Delete").danger(),
+    ];
+    menu::more("more", entries).into_any_element()
+}
+
+#[gpui_kit::test]
+fn home_end_and_letters_move_in_a_menu_with_groups(cx: &mut TestAppContext) {
+    let (page, cx) = shown(grouped_menu, cx);
+    press("tab", cx);
+    let ways: [(&[&str], &str); 12] = [
+        (&["end"], "Delete"),
+        (&["end", "home"], "Rename"),
+        (&["end", "down"], "Rename"),
+        (&["home", "up"], "Delete"),
+        (&["e"], "Export"),
+        (&["c"], "Copy link"),
+        (&["c", "c"], "Copy text"),
+        (&["c", "c", "c", "c"], "Copy link"),
+        (&["c", "o", "p", "y", "space", "a"], "Copy all"),
+        (&["down", "down", "c"], "Copy text"),
+        (&["home", "z"], "Rename"),
+        (&["shift-d"], "Delete"),
+    ];
+    for (keys, name) in ways {
+        press("enter", cx);
+        for key in keys {
+            cx.simulate_keystrokes(key);
+        }
+        press("enter", cx);
+        assert_eq!(said(&page, cx).last().map(String::as_str), Some(name), "{keys:?}");
+    }
+    assert_eq!(said(&page, cx).len(), ways.len());
+}
+
+#[gpui_kit::test]
+fn letters_go_to_an_entry_after_the_pointer_marked_another(cx: &mut TestAppContext) {
+    let (page, cx) = shown(grouped_menu, cx);
+    cx.simulate_accessibility_activation();
+    for key in ["tab", "enter", "down"] {
+        press(key, cx);
+    }
+    let at = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find_by_label("Copy all").bounds().center()
+    });
+    cx.simulate_mouse_move(at, None, Default::default());
+    cx.run_until_parked();
+    for key in ["c", "c", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["Copy text"]);
+}
+
+#[gpui_kit::test]
+fn the_keys_scroll_a_long_menu(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let people = (0..40).map(|i| {
+                let page = page.clone();
+                let name = format!("{} {i}", if i == 30 { "Zoe" } else { "Ada" });
+                Entry::toggle(name.clone(), i == 0, move |_, cx| say(&page, name.clone(), cx))
+            });
+            let c = dark();
+            menu::count("who", "40 people".into(), "Who is here".into(), people.collect(), c.fg).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    for key in ["tab", "enter"] {
+        press(key, cx);
+    }
+    for (key, name) in [("end", "Ada 39"), ("home", "Ada 0"), ("z", "Zoe 30")] {
+        press(key, cx);
+        let (menu, entry) = cx.update(|window, cx| {
+            window.render_frame(cx);
+            let menu = window.find("popup-menu").bounds();
+            (menu, window.find_by_label(name).bounds())
+        });
+        assert!(
+            menu.top() <= entry.top() && entry.bottom() <= menu.bottom(),
+            "{name}: {entry:?} in {menu:?}"
+        );
+    }
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["Zoe 30"]);
+}

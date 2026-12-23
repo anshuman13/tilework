@@ -35,8 +35,8 @@ Tab stops once at a list, tree, toolbar or tabs, where arrows move, and passes a
 
 | Key | What it does |
 | --- | --- |
-| Tab, Shift Tab | the next control or list, the one before; from a row, its own buttons first |
-| ↑ ↓ | the next row, the one before; in a tree, Home, End and letters move too; in a calendar, a week |
+| Tab, Shift Tab | the next control or list, the one before; from a row, its own buttons first; closes a menu |
+| ↑ ↓ | the next row, the one before; in a tree or menu, Home, End and letters move too; in a calendar, a week |
 | Enter | opens the row, or presses the button |
 | Shift ↑ ↓ | picks the next row too, where rows can be picked |
 | Space | presses the button, changes the check or picks the row |

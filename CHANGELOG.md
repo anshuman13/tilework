@@ -52,6 +52,7 @@ middle number and has a line that starts with "Breaking:".
   Page Down by a month, past disabled days. Enter or Space chooses, and Escape gives the focus back to the field. A screen
   reader gets the day the keys are on and buttons for the months. Make the state after `init`.
 - Home and End go to the ends of a `nav::tree`, and typed letters go to the next row whose name starts with them.
+- Home and End go to the ends of an open menu, and typed letters go to the next entry whose label starts with them.
 
 ### Changed
 
@@ -149,6 +150,7 @@ middle number and has a line that starts with "Breaking:".
 - The letters of an avatar stood on nothing in a dark popover.
 - Two `Spinner`s, dots of `Badge` or avatars of one name in the same parent panicked in a debug build while a screen reader ran.
 - A `LongList` at its start stays there when its rows load.
+- Tab and Shift Tab close an open menu and go on from its button. The menu stayed open over the page.
 - The focus goes back to where it was when a toast or a `Banner` that has it goes.
 - The pane of a `split` keeps its size when the window changes, also after a drag or a key.
 - The first column of a `Table` keeps at least 96px. A table too narrow for its columns scrolls sideways, also to the heading that

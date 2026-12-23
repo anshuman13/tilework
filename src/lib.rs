@@ -92,9 +92,11 @@ mod icons;
 pub mod in_view;
 pub mod keys;
 pub mod kit;
+mod letters;
 mod long;
 mod mark;
 pub mod menu;
+mod menu_keys;
 pub mod nav;
 mod overlay;
 mod palette;
@@ -155,6 +157,7 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     reveal::init(cx);
     keys::init(cx);
     toolbar::init(cx);
+    menu_keys::init(cx);
     #[cfg(feature = "charts")]
     chart::init(cx);
     Theme::follow(Mode::System, cx.window_appearance(), cx);

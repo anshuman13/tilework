@@ -9,13 +9,14 @@ use gpui_kit::component::menu::{ContextMenuExt, DropdownMenu, PopupMenu, PopupMe
 use gpui_kit::component::{Icon, Selectable, Sizable, Theme as Base};
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    Anchor, AnyElement, App, Div, ElementId, Hsla, Interactivity, Rems, SharedString, StyleRefinement, Window, canvas,
-    div, fill as quad, px, rems, transparent_black,
+    Anchor, AnyElement, App, ElementId, Hsla, Interactivity, Pixels, Rems, SharedString, StyleRefinement, Window,
+    canvas, div, fill as quad, px, rems, transparent_black,
 };
 
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::mark::key_hint;
+use crate::menu_keys::MenuKeys;
 use crate::press::pressed;
 use crate::theme::Theme;
 use crate::tip::{Tipped, follow};
@@ -355,7 +356,9 @@ impl RenderOnce for IconMenu {
         let focus = focus.read(cx).clone();
         let tip = window.use_keyed_state(ElementId::from((id.clone(), "tip")), cx, |_, cx| Tipped::new(cx));
         let shown = tip.read(cx).shown();
-        div()
+        let keys = MenuKeys::new(id.clone(), entries, None, window, cx);
+        let build = keys.clone();
+        keys.on(div(), Some(focus.clone()))
             .flex()
             .flex_none()
             .child(
@@ -375,7 +378,7 @@ impl RenderOnce for IconMenu {
                         }
                     })
                     .map(Opener)
-                    .dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| fill(m, &entries)),
+                    .dropdown_menu_with_anchor(Anchor::TopRight, move |m, window, cx| build.build(m, window, cx)),
             )
             .child(follow(tip, Some(focus), name))
     }
@@ -401,12 +404,14 @@ pub fn select(id: &'static str, chosen: &'static str, entries: Rc<Vec<Entry>>) -
             ..e.clone()
         })
         .collect();
-    let button = Button::new(id).label(chosen).dropdown_caret(true);
-    pressable(
-        button,
-        |c| c.list_hover,
-        |button| button.dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| fill(m, &entries)),
-    )
+    TextMenu {
+        id: id.into(),
+        button: Button::new(id).label(chosen).dropdown_caret(true),
+        hover: |c| c.list_hover,
+        anchor: Anchor::TopRight,
+        max_h: None,
+        entries: Rc::new(entries),
+    }
 }
 
 // A button of gpui-kit that tells a screen reader whether its menu is open. gpui-kit only draws that.
@@ -451,23 +456,31 @@ impl RenderOnce for Opener {
     }
 }
 
-// A button of gpui-kit that looks pressed as ours do. `hover` is its fill under the pointer.
-fn pressable<E: IntoElement>(
+// A button of gpui-kit with a text that opens a menu, and looks pressed as ours do.
+#[derive(IntoElement)]
+struct TextMenu {
+    id: ElementId,
     button: Button,
+    // Its fill under the pointer.
     hover: fn(&Colors) -> Hsla,
-    open: impl FnOnce(Opener) -> E + 'static,
-) -> impl IntoElement {
-    Pressable(Box::new(move |c| {
-        open(Opener(button.active(pressed(hover(c), c)))).into_any_element()
-    }))
+    anchor: Anchor,
+    max_h: Option<Pixels>,
+    entries: Rc<Vec<Entry>>,
 }
 
-#[derive(IntoElement)]
-struct Pressable(Box<dyn FnOnce(&Colors) -> AnyElement>);
-
-impl RenderOnce for Pressable {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        (self.0)(&Theme::of(cx).c)
+impl RenderOnce for TextMenu {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let focus = window.use_keyed_state(ElementId::from((self.id.clone(), "focus")), cx, |_, cx| {
+            cx.focus_handle()
+        });
+        let focus = focus.read(cx).clone();
+        let keys = MenuKeys::new(self.id, self.entries, self.max_h, window, cx);
+        let build = keys.clone();
+        let button = self.button.active(pressed((self.hover)(&c), &c)).track_focus(&focus);
+        keys.on(div(), Some(focus)).flex().child(
+            Opener(button).dropdown_menu_with_anchor(self.anchor, move |m, window, cx| build.build(m, window, cx)),
+        )
     }
 }
 
@@ -490,15 +503,14 @@ pub fn count(id: &'static str, label: String, tip: String, entries: Vec<Entry>, 
         .px(tokens::SPACE_4)
         .text_color(color)
         .tooltip(tip);
-    pressable(
+    TextMenu {
+        id: id.into(),
         button,
-        |c| c.list_focus_selected,
-        |button| {
-            button.dropdown_menu_with_anchor(Anchor::TopLeft, move |m, _, _| {
-                fill(m.max_h(px(420.)).scrollable(true), &entries)
-            })
-        },
-    )
+        hover: |c| c.list_focus_selected,
+        anchor: Anchor::TopLeft,
+        max_h: Some(px(420.)),
+        entries: Rc::new(entries),
+    }
 }
 
 /// The rest of a page's actions, in its header.
@@ -567,9 +579,28 @@ pub fn filter_on(id: &'static str, on: bool, entries: Vec<Entry>) -> impl IntoEl
 /// # }
 /// ```
 pub fn on_right_click(key: &str, row: impl IntoElement, entries: Rc<Vec<Entry>>) -> AnyElement {
-    let holder: Div = div().child(row);
-    holder
-        .id(SharedString::from(format!("menu-at-{key}")))
-        .context_menu(move |m, _, _| fill(m, &entries))
-        .into_any_element()
+    RightClick {
+        id: format!("menu-at-{key}").into(),
+        row: row.into_any_element(),
+        entries,
+    }
+    .into_any_element()
+}
+
+#[derive(IntoElement)]
+struct RightClick {
+    id: SharedString,
+    row: AnyElement,
+    entries: Rc<Vec<Entry>>,
+}
+
+impl RenderOnce for RightClick {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let keys = MenuKeys::new(self.id.clone(), self.entries, None, window, cx);
+        let build = keys.clone();
+        keys.on(div(), None)
+            .child(self.row)
+            .id(self.id)
+            .context_menu(move |m, window, cx| build.build(m, window, cx))
+    }
 }

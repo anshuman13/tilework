@@ -89,8 +89,8 @@ kit::title_bar("Trips", None, &c)
 
 ## When to use
 
-- For the less used actions of a page or row
-- For the order or filters of a list
+- For a page or row's less used actions
+- For a list's order or filters
 
 ## When not to use
 
@@ -106,7 +106,7 @@ kit::title_bar("Trips", None, &c)
 
 ## Accessibility
 
-Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your root is drawn, to mark the picked entry. Tab shows a row's button, which `of` names.
+Tab or Escape closes it, and Home, End and letters move in it. Call `Theme::sync_menus` as your root is drawn, to mark the picked entry. Tab shows a row's button, which `of` names.
 
 ## API
 

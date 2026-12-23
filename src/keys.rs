@@ -252,8 +252,15 @@ fn before_tab(event: &KeystrokeEvent, window: &mut Window, cx: &mut App) {
         }
         return;
     }
-    let row = around(&part, window, cx).row;
-    cx.global::<Rows>().from.replace(Some((part, row)));
+    tab_from(&part, window, cx);
+}
+
+// Tab goes on from `part`, also when what had the focus as it was pressed has closed.
+pub(crate) fn tab_from(part: &FocusHandle, window: &mut Window, cx: &mut App) {
+    let row = around(part, window, cx).row;
+    if let Some(rows) = cx.try_global::<Rows>() {
+        rows.from.replace(Some((part.clone(), row)));
+    }
 }
 
 // After it: goes on past the buttons in rows other than the one it came from.

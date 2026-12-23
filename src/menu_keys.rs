@@ -1,0 +1,205 @@
+// The keys of an open menu that gpui-kit does not have: Tab, Home, End and letters.
+use std::rc::Rc;
+
+use gpui_kit::base::actions::{Cancel, SelectDown, SelectUp};
+use gpui_kit::component::menu::PopupMenu;
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use crate::keys::tab_from;
+use crate::letters::{Letters, find};
+use crate::menu::{Entry, fill};
+
+actions!(
+    tilework,
+    [
+        /// Tab in a menu: closes it and goes on from its button.
+        LeaveMenu,
+        /// Shift and Tab in a menu: closes it and goes back from its button.
+        LeaveMenuBack
+    ]
+);
+
+// The key context of gpui-kit's menu.
+const CONTEXT: &str = "PopupMenu";
+
+pub(crate) fn init(cx: &mut App) {
+    cx.bind_keys([
+        KeyBinding::new("tab", LeaveMenu, Some(CONTEXT)),
+        KeyBinding::new("shift-tab", LeaveMenuBack, Some(CONTEXT)),
+    ]);
+}
+
+#[derive(Clone, Copy, Default)]
+enum Marked {
+    #[default]
+    None,
+    Entry(usize),
+    // The pointer has moved and may have marked another one.
+    Unknown,
+}
+
+// gpui-kit does not tell which entry is marked, so this counts along.
+#[derive(Default)]
+struct Open {
+    menu: Option<WeakEntity<PopupMenu>>,
+    marked: Marked,
+    pointer: Point<Pixels>,
+    letters: Letters,
+}
+
+impl Open {
+    fn marked(&mut self, window: &Window) -> Marked {
+        if self.pointer != window.mouse_position() {
+            self.pointer = window.mouse_position();
+            self.marked = Marked::Unknown;
+        }
+        self.marked
+    }
+
+    // As gpui-kit moves for ↑ and ↓, which go round.
+    fn step(&mut self, down: bool, len: usize, window: &Window) {
+        self.marked = match (self.marked(window), down) {
+            (Marked::Unknown, _) => Marked::Unknown,
+            (Marked::None, true) => Marked::Entry(0),
+            (Marked::None, false) => Marked::Entry(len.saturating_sub(1)),
+            (Marked::Entry(at), true) => Marked::Entry(if at + 1 < len { at + 1 } else { 0 }),
+            (Marked::Entry(at), false) => Marked::Entry(at.checked_sub(1).unwrap_or(len.saturating_sub(1))),
+        };
+    }
+}
+
+#[derive(Clone)]
+pub(crate) struct MenuKeys {
+    open: Entity<Open>,
+    entries: Rc<Vec<Entry>>,
+    max_h: Option<Pixels>,
+}
+
+impl MenuKeys {
+    // `max_h` is the height from which the menu scrolls.
+    pub(crate) fn new(
+        id: impl Into<ElementId>,
+        entries: Rc<Vec<Entry>>,
+        max_h: Option<Pixels>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Self {
+        let open = window.use_keyed_state(ElementId::from((id.into(), "keys")), cx, |_, _| Open::default());
+        Self { open, entries, max_h }
+    }
+
+    fn fill(&self, menu: PopupMenu) -> PopupMenu {
+        let menu = match self.max_h {
+            Some(max_h) => menu.max_h(max_h).scrollable(true),
+            None => menu,
+        };
+        fill(menu, &self.entries)
+    }
+
+    // Fills a menu that opens.
+    pub(crate) fn build(&self, menu: PopupMenu, window: &Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+        let this = cx.weak_entity();
+        self.open.update(cx, |open, _| {
+            *open = Open {
+                menu: Some(this),
+                pointer: window.mouse_position(),
+                ..Open::default()
+            };
+        });
+        self.fill(menu)
+    }
+
+    // The menu, while it has the focus.
+    fn menu(&self, window: &Window, cx: &App) -> Option<Entity<PopupMenu>> {
+        let menu = self.open.read(cx).menu.as_ref()?.upgrade()?;
+        menu.focus_handle(cx).is_focused(window).then_some(menu)
+    }
+
+    fn mark(&self, menu: &Entity<PopupMenu>, to: usize, window: &mut Window, cx: &mut App) {
+        // Marks none, and the arrows start at an end.
+        menu.update(cx, |menu, cx| menu.rebuild(window, cx, |menu, _, _| self.fill(menu)));
+        let focus = menu.focus_handle(cx);
+        if to + 1 == self.entries.len() {
+            focus.dispatch_action(&SelectUp, window, cx);
+        } else {
+            for _ in 0..=to {
+                focus.dispatch_action(&SelectDown, window, cx);
+            }
+        }
+        self.open.update(cx, |open, _| {
+            open.pointer = window.mouse_position();
+            open.marked = Marked::Entry(to);
+        });
+    }
+
+    // Says whether it was a key for the menu.
+    fn press(&self, key: &Keystroke, window: &mut Window, cx: &mut App) -> bool {
+        let held = key.modifiers;
+        if held.control || held.alt || held.platform || held.function || self.entries.is_empty() {
+            return false;
+        }
+        let Some(menu) = self.menu(window, cx) else {
+            return false;
+        };
+        let now = cx.background_executor().now();
+        let to = match key.key.as_str() {
+            "home" if !held.shift => Some(0),
+            "end" if !held.shift => Some(self.entries.len() - 1),
+            _ => {
+                let names = self.entries.iter().map(|e| e.label.clone()).enumerate();
+                let found = self.open.update(cx, |open, _| {
+                    let at = match open.marked(window) {
+                        Marked::Entry(at) => Some(at),
+                        Marked::None | Marked::Unknown => None,
+                    };
+                    open.letters.add(key, now).map(|typed| find(names, typed, at))
+                });
+                let Some(to) = found else { return false };
+                to
+            }
+        };
+        if let Some(to) = to {
+            self.mark(&menu, to, window, cx);
+        }
+        true
+    }
+
+    // Gives the keys to `part`, which is around the menu. Tab goes on from `button`, or without one from what had the
+    // focus before.
+    pub(crate) fn on<E: InteractiveElement>(self, part: E, button: Option<FocusHandle>) -> E {
+        let leave = |keys: Self, button: Option<FocusHandle>| {
+            move |window: &mut Window, cx: &mut App| {
+                if let Some(menu) = keys.menu(window, cx) {
+                    let menu = menu.focus_handle(cx);
+                    if let Some(button) = &button {
+                        button.focus(window, cx);
+                    }
+                    menu.dispatch_action(&Cancel, window, cx);
+                    if let Some(from) = window.focused(cx) {
+                        tab_from(&from, window, cx);
+                    }
+                }
+                // The Tab of what is around the menu moves the focus.
+                cx.propagate();
+            }
+        };
+        let step = |keys: Self, down: bool| {
+            move |window: &mut Window, cx: &mut App| {
+                let len = keys.entries.len();
+                keys.open.update(cx, |open, _| open.step(down, len, window));
+            }
+        };
+        let (next, back) = (leave(self.clone(), button.clone()), leave(self.clone(), button));
+        let (up, down) = (step(self.clone(), false), step(self.clone(), true));
+        part.on_action(move |_: &LeaveMenu, window, cx| next(window, cx))
+            .on_action(move |_: &LeaveMenuBack, window, cx| back(window, cx))
+            .capture_action(move |_: &SelectUp, window, cx| up(window, cx))
+            .capture_action(move |_: &SelectDown, window, cx| down(window, cx))
+            .on_key_down(move |event, window, cx| {
+                if self.press(&event.keystroke, window, cx) {
+                    cx.stop_propagation();
+                }
+            })
+    }
+}

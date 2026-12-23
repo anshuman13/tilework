@@ -3,7 +3,6 @@
 use std::cell::Cell;
 use std::fmt;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
 
 use gpui_kit::base::A11yDisabledExt;
 use gpui_kit::base::actions::{ExtendSelectionDown, ExtendSelectionUp, SelectDown, SelectLeft, SelectRight, SelectUp};
@@ -17,6 +16,7 @@ use crate::button::{Button, IconButton};
 use crate::hooks::hooks;
 use crate::keys::mark;
 use crate::kit::{self, icon};
+use crate::letters::{Letters, find};
 use crate::press::pressed;
 use crate::reveal::placed;
 use crate::theme::Theme;
@@ -424,9 +424,6 @@ impl RenderOnce for Accordion {
     }
 }
 
-// Letters typed closer together than this are one name.
-const TYPING: Duration = Duration::from_secs(1);
-
 /// A tree of rows with an icon each. The state is gpui-kit's, and it tells the app what is chosen. Tab stops at it once.
 /// ↑ and ↓ move in it, → and ← open and close a folder, Home and End go to the ends, and letters go to the next row whose
 /// name starts with them. `icon_of` gives the codicon of an item, with whether it is open. Give it a height.
@@ -542,8 +539,7 @@ struct TreeKeys {
     focused: bool,
     // Whether a key brought the focus.
     by_key: bool,
-    typed: String,
-    last: Option<Instant>,
+    letters: Letters,
 }
 
 fn entries(state: &TreeState) -> impl DoubleEndedIterator<Item = (usize, &TreeEntry)> {
@@ -551,21 +547,6 @@ fn entries(state: &TreeState) -> impl DoubleEndedIterator<Item = (usize, &TreeEn
     (0..len)
         .filter_map(|i| Some((i, state.entry(i)?)))
         .filter(|(_, entry)| !entry.is_disabled())
-}
-
-// The row that the letters lead to. The same letter again goes on to the next row that starts with it.
-fn find_typed(state: &TreeState, typed: &str) -> Option<usize> {
-    let mut letters = typed.chars();
-    let first = letters.next()?;
-    let one = letters.all(|l| l == first);
-    let words = if one { first.to_string() } else { typed.to_owned() };
-    // A longer name can still be the row it is on.
-    let from = state.selected_index().map_or(0, |i| if one { i + 1 } else { i });
-    let found: Vec<_> = entries(state)
-        .filter(|(_, entry)| entry.item().label.to_lowercase().starts_with(&words))
-        .map(|(i, _)| i)
-        .collect();
-    found.iter().find(|i| **i >= from).or(found.first()).copied()
 }
 
 // Does what gpui-kit's tree has no key for, and says whether it was one of these.
@@ -578,25 +559,18 @@ fn tree_key(key: &Keystroke, state: &Entity<TreeState>, keys: &Entity<TreeKeys>,
         "home" if !held.shift => entries(state.read(cx)).next().map(|(i, _)| i),
         "end" if !held.shift => entries(state.read(cx)).next_back().map(|(i, _)| i),
         _ => {
-            let Some(letters) = key.key_char.as_ref().filter(|l| !l.chars().any(char::is_control)) else {
-                return false;
-            };
             let now = cx.background_executor().now();
-            let typed = keys.update(cx, |keys, _| {
-                if keys.last.is_none_or(|last| now.duration_since(last) > TYPING) {
-                    keys.typed.clear();
-                }
-                // A name does not start with a space.
-                if !keys.typed.is_empty() || !letters.trim().is_empty() {
-                    keys.typed.push_str(&letters.to_lowercase());
-                    keys.last = Some(now);
-                }
-                keys.typed.clone()
+            let tree = state.read(cx);
+            let names: Vec<_> = entries(tree)
+                .map(|(i, entry)| (i, entry.item().label.clone()))
+                .collect();
+            let at = tree.selected_index();
+            let found = keys.update(cx, |keys, _| {
+                let typed = keys.letters.add(key, now)?;
+                Some(find(names.into_iter(), typed, at))
             });
-            if typed.is_empty() {
-                return false;
-            }
-            find_typed(state.read(cx), &typed)
+            let Some(to) = found else { return false };
+            to
         }
     };
     if let Some(to) = to {
