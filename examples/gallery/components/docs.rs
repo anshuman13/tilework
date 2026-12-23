@@ -527,14 +527,6 @@ mod tests {
 
     // The pages that are still over the limits or in the old order. Take a page off when it is done.
     const OVER: &[&str] = &[
-        "principles",
-        "typography",
-        "layout",
-        "surfaces",
-        "motion",
-        "writing",
-        "keyboard",
-        "accessibility",
         "forms",
         "choosing-a-field",
         "validation",

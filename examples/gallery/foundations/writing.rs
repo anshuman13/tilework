@@ -3,7 +3,7 @@ use tilework_gpui::prelude::*;
 
 use super::Sample;
 
-pub const SAMPLES: &[Sample] = &[Sample::still("before-after", before_after)];
+pub const SAMPLES: &[Sample] = &[Sample::still("before-after", before_after).bare()];
 
 fn before_after(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
@@ -14,10 +14,7 @@ fn before_after(_: &mut Window, cx: &mut App) -> AnyElement {
             "Oops! Something went wrong.",
             "Could not save the trip. Check your connection.",
         ),
-        ("Invalid date", "The end is before the start"),
         ("No data", "No trips yet"),
-        ("Enable Notifications", "Tell me when a train is late"),
-        ("Please wait while we process your request", "Booking…"),
     ];
     let line = |before: AnyElement, after: AnyElement| {
         div()

@@ -5,9 +5,10 @@ use super::Sample;
 
 pub const SAMPLES: &[Sample] = &[
     Sample::still("example", example),
-    Sample::still("sizes", sizes),
-    Sample::still("weights", weights),
-    Sample::still("fonts", fonts),
+    Sample::still("used", used).bare(),
+    Sample::still("sizes", sizes).bare(),
+    Sample::still("weights", weights).bare(),
+    Sample::still("fonts", fonts).bare(),
 ];
 
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
@@ -47,24 +48,44 @@ fn shown(name: &'static str, text: Div, what: String, cx: &App) -> AnyElement {
         .into_any_element()
 }
 
-fn sizes(_: &mut Window, cx: &mut App) -> AnyElement {
-    let sizes = [
-        (
-            "TEXT_LARGE_TITLE",
-            tokens::TEXT_LARGE_TITLE,
-            "the page, and a number it is about",
-        ),
-        ("TEXT_HEADING", tokens::TEXT_HEADING, "a part of a text that is read"),
-        ("TEXT_TITLE", tokens::TEXT_TITLE, "a dialog or a part"),
-        ("TEXT_BODY", tokens::TEXT_BODY, "rows, fields and text"),
-        ("TEXT_SMALL", tokens::TEXT_SMALL, "buttons, descriptions"),
-        ("TEXT_META", tokens::TEXT_META, "tags, counts, errors"),
-    ];
+type Size = (&'static str, Pixels, &'static str);
+
+const LARGE_TITLE: Size = ("TEXT_LARGE_TITLE", tokens::TEXT_LARGE_TITLE, "the title of a page");
+const TITLE: Size = ("TEXT_TITLE", tokens::TEXT_TITLE, "a dialog or a part");
+const BODY: Size = ("TEXT_BODY", tokens::TEXT_BODY, "rows, fields and text");
+const SMALL: Size = ("TEXT_SMALL", tokens::TEXT_SMALL, "buttons, descriptions");
+
+fn sized<const N: usize>(sizes: [Size; N], cx: &App) -> AnyElement {
     let rows = sizes.map(|(name, size, what)| {
         let what = format!("{name}, {} px: {what}", f32::from(size));
-        shown(name, div().text_size(size).child("Four days"), what, cx)
+        let text = div().text_size(size).child("Four days");
+        let text = if name == "CODE" {
+            text.font_family(tokens::FONT_CODE)
+        } else {
+            text
+        };
+        shown(name, text, what, cx)
     });
     kit::list(rows.into(), kit::ROW_PAD, &Theme::of(cx).c).into_any_element()
+}
+
+fn used(_: &mut Window, cx: &mut App) -> AnyElement {
+    sized([LARGE_TITLE, TITLE, BODY, SMALL], cx)
+}
+
+fn sizes(_: &mut Window, cx: &mut App) -> AnyElement {
+    let all = [
+        LARGE_TITLE,
+        ("TEXT_HEADING", tokens::TEXT_HEADING, "a part of a long text"),
+        TITLE,
+        ("TEXT_HEADLINE", tokens::TEXT_HEADLINE, "over a longer text"),
+        BODY,
+        ("TEXT_READING", tokens::TEXT_READING, "longer text"),
+        SMALL,
+        ("CODE", tokens::CODE, "code and output"),
+        ("TEXT_META", tokens::TEXT_META, "tags, counts, errors"),
+    ];
+    sized(all, cx)
 }
 
 fn weights(_: &mut Window, cx: &mut App) -> AnyElement {

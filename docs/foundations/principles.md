@@ -1,25 +1,17 @@
 ---
 title: Design principles
 group: Foundations
-summary: Six rules that every component and page follows.
+summary: Show what matters and leave out the rest.
 related: [colour, layout, writing, accessibility]
 since: 0.2.0
 ---
 
-## Six rules
+## Example
 
-1. **Show the user's things first.** Leave out what nobody would miss.
-2. **Have one main action.** A page has one filled button.
-3. **Put urgent things at the top.**
-4. **Be consistent.** Use the same word, icon and colour for the same thing.
-5. **Respond at once.** Do it and offer Undo instead of asking first.
-6. **Make it work for everyone.** Test it without a mouse and without colour.
+![Three trips. Bergen is first, with an amber tag Not paid, and New trip is the only filled button](images/principles-calm-light.png)
 
-When two rules conflict, readability comes first, then safety, then calm.
-
-## The same page twice
-
-![A list of three trips. Bergen is first, with an amber tag Not paid, and New trip is the only filled button](images/principles-calm-light.png)
+<details>
+<summary>Code</summary>
 
 <!-- code: calm -->
 ```rust
@@ -45,10 +37,14 @@ div()
 ```
 <!-- end -->
 
-The same trips without them:
+</details>
 
-![The same trips, each in a card of its own with an icon, two tags and two filled buttons, under two more filled buttons](images/principles-busy-light.png)
+## Rules
 
-## Before a page is done
+- Give a page one filled button.
+- Put what needs attention first, and colour only that.
+- Do things at once and offer Undo, instead of asking first.
 
-Try it empty, loading and failed. Then without the mouse, in dark, and in a narrow window.
+## Too much at once
+
+![Two of the same trips, each in its own card with an icon, two tags and two filled buttons](images/principles-busy-light.png)

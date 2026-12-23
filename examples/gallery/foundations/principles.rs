@@ -31,12 +31,11 @@ fn calm(_: &mut Window, cx: &mut App) -> AnyElement {
         .into_any_element()
 }
 
-// The same trips without the principles, to compare.
+// Two of the same trips with everything on them, to compare.
 fn busy(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     let trips = [
         ("Oslo", "Mon 18 May, 4 nights", "Paid", Tone::Ok, c.hue_violet),
-        ("Tromsø", "Sat 6 June, 2 nights", "Paid", Tone::Ok, c.hue_teal),
         ("Bergen", "Fri 8 May, 3 nights", "Not paid", Tone::Warn, c.hue_amber),
     ];
     let cards = trips.map(|(name, when, state, tone, hue)| {
@@ -49,18 +48,10 @@ fn busy(_: &mut Window, cx: &mut App) -> AnyElement {
             .child(Button::new((name, 3usize), "Delete").danger());
         kit::card(&c).child(row)
     });
-    let head = kit::title_bar(
-        "Trips",
-        Some("Here you can see and manage all of your trips!".into()),
-        &c,
-    )
-    .child(Button::new("new", "New trip").primary())
-    .child(Button::new("export", "Export").primary());
     div()
         .flex()
         .flex_col()
         .gap(tokens::SPACE_12)
-        .child(head)
         .children(cards)
         .into_any_element()
 }

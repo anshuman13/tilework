@@ -1,14 +1,17 @@
 ---
 title: Layout and spacing
 group: Foundations
-summary: The parts of a window, and how much space goes between them.
+summary: The parts of a window, and the space between them.
 related: [page, sidebar, split, window-bar, status-bar, surfaces]
 since: 0.2.0
 ---
 
-## The parts of a window
+## Example
 
 ![A window with a bar at the top, a list of pages at the left, the page Trips with its button and two rows, and a status bar at the bottom](images/layout-window-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: window -->
 ```rust
@@ -47,24 +50,16 @@ let window = div()
 ```
 <!-- end -->
 
-| Part | What it holds | Component |
-| --- | --- | --- |
-| Bar of the window | the window buttons, search, and what is for the whole app | `window_bar` |
-| Side list | the pages, at most two levels | `Sidebar` |
-| Tools | what works on the open document | `toolbar` |
-| Page | the work, with its title and one main action | `kit::held`, `kit::page` |
-| Panel beside it | details of the chosen row | `split` |
-| Status bar | short facts about the whole window, such as "Saved 14:02" | `status_bar` |
+</details>
 
-Leave out what your app does not need.
+## Space
 
-## Spaces
-
-![Ten spaces from 2 to 48 px, each with its name and where it is used](images/layout-spaces-light.png)
-
-Keep related things close. Leave at least twice that space before the next group, without a line.
+Leave at least twice as much space between groups as inside them.
 
 ![Two sections, There and Back. Each label is close to its value, and the sections are far apart](images/layout-together-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: together -->
 ```rust
@@ -87,7 +82,7 @@ let section = |title, parts: [Div; 2]| {
 div()
     .flex()
     .flex_col()
-    .gap(tokens::SPACE_32) // another section
+    .gap(tokens::SPACE_32) // between the sections
     .child(section(
         "There",
         [part("Train", "08:25 from Oslo"), part("Seat", "42, at the window")],
@@ -99,25 +94,22 @@ div()
 ```
 <!-- end -->
 
-## Heights
-
-![Six heights from 20 to 44 px: a tag, a tree row, a control, a side row, a header and a list row](images/layout-heights-light.png)
-
-Controls are 28 px high, so they line up in a row. These heights are too small for touch.
-
-## Small windows
-
-| The window is | What changes |
-| --- | --- |
-| wide | the side list, the page and a panel are side by side |
-| about half a screen | the panel becomes `Modal::side`, over the page |
-| a third of a screen | `Sidebar::narrow` leaves only the icons, and controls go under their labels |
-
-Set a least size for the window, such as 480 by 400 px. Give the row that holds the text `min_w_0()`, or a long name pushes the
-buttons out.
+</details>
 
 ## Do and don't
 
-- Do keep one left edge.
 - Do let one area scroll, and keep the title in view with `kit::held`.
+- Do give the row that holds the text `min_w_0()`, or a long name pushes the buttons out.
 - Don't stretch a form over a wide window.
+
+## All sizes
+
+### Spaces
+
+![Ten spaces from 2 to 48 px, each with its name and where it is used](images/layout-spaces-light.png)
+
+### Heights
+
+These heights are too small for touch.
+
+![Seven heights from 20 to 44 px: a tag, a tree row, a control, a side row, a header, a table row and a list row](images/layout-heights-light.png)

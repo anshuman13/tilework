@@ -1,14 +1,17 @@
 ---
 title: Surfaces and corners
 group: Foundations
-summary: Colour and lines separate the layers of a window. Only menus, dialogs and toasts have a shadow.
+summary: Colour and lines separate the layers. Only what opens over the page has a shadow.
 related: [colour, card, dialog, layout]
 since: 0.2.0
 ---
 
-## Three layers
+## Example
 
-![A grey side list, a white page with a card in a thin line, and a box with a shadow over both](images/surfaces-layers-light.png)
+![A grey side list, a page with a card in a thin line, and a box with a shadow over both](images/surfaces-layers-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: layers -->
 ```rust
@@ -46,19 +49,13 @@ div()
 ```
 <!-- end -->
 
-| Layer | What is in it | How it shows |
-| --- | --- | --- |
-| Window | bars and the side list | `surf_chrome` and `surf_sidebar`, a line to the page |
-| Page | text, cards and lists | `surf_bg`, and `surf_card` with `border_card` |
-| Over the page | menus, dialogs, toasts | `surf_overlay` with a line and a shadow |
-
-In dark, higher layers are lighter.
+</details>
 
 ## Corners
 
-![Five squares with corners of 4, 8 and 12 px](images/surfaces-corners-light.png)
+Larger things have rounder corners.
 
-Larger things have rounder corners. `kit::round_ends` rounds the first and last row of a card.
+![Three shapes: a row with corners of 4 px, a control or menu with 8 and a card or dialog with 12](images/surfaces-corners-light.png)
 
 ## Do and don't
 

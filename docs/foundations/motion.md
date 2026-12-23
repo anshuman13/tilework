@@ -6,9 +6,12 @@ related: [spinner, progress, skeleton, toast]
 since: 0.2.0
 ---
 
-## What moves
+## Example
 
 ![A ring beside Saving, a bar under Copying 12 of 30 photos, and two grey lines](images/motion-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -46,25 +49,14 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-These three show work in progress. Everything else changes at once.
-
-## Times
-
-| After | What the page does |
-| --- | --- |
-| at once | the button or row shows that it was pressed |
-| 300 ms | `kit::loading` shows grey rows. A load that is faster shows nothing in between |
-| a few seconds | words say what is going on: "Copying 12 of 30 photos" |
-| 5 s | a toast without an error goes away. While the pointer is on it, it stays |
-
-For longer work, show how far it is and offer Cancel.
+</details>
 
 ## Less motion
 
-After `cx.set_reduce_motion(true)` nothing moves. gpui does not read the system's setting, so your app has to.
+Call `cx.set_reduce_motion(true)` when the system asks for less motion, because gpui does not read that setting.
 
 ## Do and don't
 
 - Do put words beside everything that moves.
-- Do keep the size of a button while it works.
-- Don't move what someone is reading. Show "3 new" and add the rows when they click it.
+- Do show how far long work is, and offer Cancel.
+- Don't move what someone is reading. Show "3 new" and add the rows on a click.

@@ -3,7 +3,10 @@ use tilework_gpui::prelude::*;
 
 use super::Sample;
 
-pub const SAMPLES: &[Sample] = &[Sample::still("layers", layers), Sample::still("corners", corners)];
+pub const SAMPLES: &[Sample] = &[
+    Sample::still("layers", layers),
+    Sample::still("corners", corners).bare(),
+];
 
 fn layers(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
@@ -47,10 +50,8 @@ fn corners(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     let all = [
         ("R_ROW", tokens::R_ROW, "A row, and marks inside one"),
-        ("R_CONTROL", tokens::R_CONTROL, "A button or a field"),
-        ("R_MENU", tokens::R_MENU, "A menu"),
-        ("R_CARD", tokens::R_CARD, "A card or a list"),
-        ("R_DIALOG", tokens::R_DIALOG, "A dialog"),
+        ("R_CONTROL, R_MENU", tokens::R_CONTROL, "A button, a field or a menu"),
+        ("R_CARD, R_DIALOG", tokens::R_CARD, "A card, a list or a dialog"),
     ];
     let rows = all.map(|(name, size, what)| {
         let square = div()

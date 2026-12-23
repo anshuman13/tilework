@@ -6,9 +6,9 @@ use super::Sample;
 
 pub const SAMPLES: &[Sample] = &[
     Sample::still("window", window),
-    Sample::still("spaces", spaces),
-    Sample::still("together", together),
-    Sample::still("heights", heights),
+    Sample::still("together", together).centred(),
+    Sample::still("spaces", spaces).bare(),
+    Sample::still("heights", heights).bare(),
 ];
 
 fn window(_: &mut Window, cx: &mut App) -> AnyElement {
@@ -48,9 +48,10 @@ fn window(_: &mut Window, cx: &mut App) -> AnyElement {
         .child(status_bar(&c).child(status_item("saved", "Saved 14:02", "check", &c)));
     // docs: end
     div()
-        .h(px(380.))
+        .h(px(320.))
         .border_1()
         .border_color(c.border)
+        .bg(c.surf_bg)
         .overflow_hidden()
         .child(window)
         .into_any_element()
@@ -109,7 +110,7 @@ fn together(_: &mut Window, cx: &mut App) -> AnyElement {
     div()
         .flex()
         .flex_col()
-        .gap(tokens::SPACE_32) // another section
+        .gap(tokens::SPACE_32) // between the sections
         .child(section(
             "There",
             [part("Train", "08:25 from Oslo"), part("Seat", "42, at the window")],
@@ -129,6 +130,7 @@ fn heights(_: &mut Window, cx: &mut App) -> AnyElement {
         ("H_CONTROL", tokens::H_CONTROL, "A button or a field"),
         ("H_NAV", tokens::H_NAV, "A row in the side list"),
         ("H_HEADER", tokens::H_HEADER, "The header of a panel"),
+        ("ROW_H", tokens::ROW_H, "A row in a table"),
         (
             "kit::ROW_MIN",
             kit::ROW_MIN,

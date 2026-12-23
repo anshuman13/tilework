@@ -1,14 +1,17 @@
 ---
 title: Keyboard and mouse
 group: Foundations
-summary: How people use an app with the keyboard, and what the mouse adds.
+summary: An app has to work with the keys alone.
 related: [keyboard-hint, command-palette, menu, selection, accessibility]
 since: 0.2.0
 ---
 
-## Where the keyboard is
+## Example
 
 ![Three buttons. The second has a violet line around it](images/keyboard-focus-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: focus -->
 ```rust
@@ -21,14 +24,13 @@ div()
 ```
 <!-- end -->
 
-The ring shows only while people use the keys. Each component draws its own.
+</details>
 
-- Tab follows the order of reading.
-- A list, tabs or a segmented control is one stop. The arrow keys move inside.
-- A dialog keeps Tab inside, then gives the focus back.
-- When a row goes, focus the one after it.
+After Tab, a ring shows which control has the focus.
 
-## Keys that mean the same everywhere
+## Keys
+
+A list or a row of tabs is one stop for Tab, and the arrow keys move inside it.
 
 | Key | What it does |
 | --- | --- |
@@ -37,13 +39,22 @@ The ring shows only while people use the keys. Each component draws its own.
 | Enter | opens the row, or presses the button |
 | Space | presses the button, or changes the check |
 | Escape | closes what is on top |
-| Home, End | the first and the last |
 
-`keys::over` gives a page of rows the arrow keys and Enter.
+## Do and don't
 
-## Shortcuts
+- Do put the focus in the first field when a form opens.
+- Do focus the next row when one goes.
+- Don't take the focus away while someone types.
+- Don't hide the only way to an action behind a right click or a drag.
+
+## All shortcuts
+
+Your app binds these. `secondary` is ⌘ on a Mac and Ctrl elsewhere.
 
 ![Eight common actions with their keys, such as Find a command and Save](images/keyboard-keys-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: keys -->
 ```rust
@@ -67,24 +78,4 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-Use the keys people know. Your app binds them; the library does not. `secondary` is ⌘ on a Mac and Ctrl elsewhere.
-
-Show a shortcut in the menu, the tooltip and `CommandPalette`.
-
-## The mouse
-
-| With the mouse | What it does | Where it is without one |
-| --- | --- | --- |
-| Click | opens or chooses | Enter |
-| Click with Shift, or with ⌘ or Ctrl | picks several rows, with `Selection` | shortcuts of the app |
-| Right click | a menu for that row, with `menu::on_right_click` | the same menu behind `menu::button` |
-| Rest on something | its name or a little more, with a tooltip or `hover_card` | the page it leads to |
-| Drag | moves or sizes something | buttons or a menu that do the same |
-
-A row that can be clicked changes colour under the pointer.
-
-## Do and don't
-
-- Do put the focus in the first field when a dialog with a form opens.
-- Don't take the focus away while someone types.
-- Don't hide the only way to an action behind a right click.
+</details>

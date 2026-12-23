@@ -1,14 +1,17 @@
 ---
 title: Typography
 group: Foundations
-summary: Six sizes, three weights and a muted colour show what matters most.
+summary: Size, weight and a muted colour show what matters most.
 related: [text, section, writing, layout]
 since: 0.2.0
 ---
 
-## How it is used
+## Example
 
 ![The page title Bergen, 3 nights in May under it, the label Bookings, and two rows with a price at the right](images/typography-example-light.png)
+
+<details>
+<summary>Code</summary>
 
 <!-- code: example -->
 ```rust
@@ -30,32 +33,30 @@ div()
 ```
 <!-- end -->
 
-One large title, a semibold label over each group, and a muted line under each name. `kit::title_bar`, `kit::section` and
-`kit::lines` set this for you.
+</details>
 
-## Sizes
+## Most used
 
-![Six sizes from 28 to 12 px, each with its name and use](images/typography-sizes-light.png)
-
-Most of a page is 14 px. To make something stand out, try space first, then the strong colour, then weight.
-
-## Weights
-
-![Normal, medium and semibold, each with its use](images/typography-weights-light.png)
-
-## Fonts
-
-![A line of Inter and a line of code in the font of the system](images/typography-fonts-light.png)
-
-The interface is in Inter, which comes with the library. Code is in the system's font.
-
-## Reading
-
-- A page is at most 780 px wide.
-- Numbers are right-aligned, with the same number of decimals.
-- `kit::cut` shortens a long name and shows it whole in a tooltip. A sentence wraps.
+![Four sizes: 28 px for a page, 16 for a dialog, 14 for text and 13 for descriptions](images/typography-used-light.png)
 
 ## Do and don't
 
-- Do use `TEXT_LARGE_TITLE` once on a page.
+- Do try space first to make something stand out, then the strong colour, then weight.
+- Do align numbers right, with the same number of decimals.
 - Don't set text in capitals.
+
+## All text styles
+
+### Sizes
+
+![Nine sizes from 28 to 12 px, each with its name and use](images/typography-sizes-light.png)
+
+### Weights
+
+![Normal, medium and semibold, each with its use](images/typography-weights-light.png)
+
+### Fonts
+
+Inter comes with the library. The code font is the one of the system.
+
+![A line of Inter and a line of code in the font of the system](images/typography-fonts-light.png)
