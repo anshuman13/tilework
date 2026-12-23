@@ -26,8 +26,9 @@ pub(crate) fn init(cx: &mut App) {
 }
 
 /// Content over the whole window, in the middle or as a panel at the `side`. Tab stays in it, and Escape, its close
-/// button or a click beside it closes it. Draw it for as long as it is open; the focus goes back when it is gone. A
-/// question with two answers is [`kit::dialog`](crate::kit::dialog).
+/// button or a click beside it closes it. Draw it for as long as it is open; the focus goes back when it is gone. An
+/// app that focuses a field in it when it opens also puts the focus back itself. A question with two answers is
+/// [`kit::dialog`](crate::kit::dialog).
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -127,7 +128,13 @@ impl RenderOnce for Modal {
         let focus = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
             let back = window.focused(cx);
             let focus = cx.focus_handle();
-            focus.focus(window, cx);
+            let own = focus.clone();
+            // After the first frame, which tells whether the app put the focus in a field of the dialog.
+            window.defer(cx, move |window, cx| {
+                if !own.contains_focused(window, cx) {
+                    own.focus(window, cx);
+                }
+            });
             cx.on_release_in(window, move |_, window, cx| {
                 // Not when closing it put the focus somewhere else.
                 let elsewhere = window.focused(cx).is_some_and(|now| now.is_rendered(window));

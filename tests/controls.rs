@@ -13,6 +13,7 @@ type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
 
 struct Page {
     focus: FocusHandle,
+    field: FocusHandle,
     said: Vec<String>,
     open: bool,
     draw: Draw,
@@ -43,8 +44,9 @@ fn shown(draw: Draw, cx: &mut TestAppContext) -> (Entity<Page>, &mut VisualTestC
         gpui_kit::open_window(Default::default(), cx, move |window, cx| {
             let focus = cx.focus_handle();
             focus.focus(window, cx);
-            cx.new(|_| Page {
+            cx.new(|cx| Page {
                 focus,
+                field: cx.focus_handle(),
                 said: vec![],
                 open: false,
                 draw,
@@ -219,6 +221,31 @@ fn a_toast_goes_by_itself_after_hovered_ones_were_cleared(cx: &mut TestAppContex
     cx.run_until_parked();
     let left = toasts.read_with(cx, |t, _| format!("{t:?}"));
     assert!(!left.contains("Saved"), "{left}");
+}
+
+#[gpui_kit::test]
+fn a_dialog_leaves_the_focus_in_a_field_the_app_chose(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, _| {
+            let field = div().id("field").track_focus(&state.field);
+            div()
+                .when(state.open, |d| {
+                    d.child(Modal::new("trip", "New trip", |_, _, _| {}).child(field))
+                })
+                .into_any_element()
+        },
+        cx,
+    );
+    let field = page.read_with(cx, |p, _| p.field.clone());
+    cx.update(|window, cx| {
+        page.update(cx, |p, cx| {
+            p.open = true;
+            cx.notify();
+        });
+        field.focus(window, cx);
+    });
+    cx.run_until_parked();
+    assert!(cx.update(|window, _| field.is_focused(window)));
 }
 
 type Cities = Entity<
