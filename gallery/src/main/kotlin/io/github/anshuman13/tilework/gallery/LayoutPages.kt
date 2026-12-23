@@ -91,7 +91,9 @@ val layoutPages = listOf(
                     remember { SnackState() },
                     remember { SnackFloor() },
                     bottomBar = { NavBar(items) }
-                ) { inset -> Text("The page", Modifier.padding(inset).padding(Tokens.listPad)) }
+                ) { inset ->
+                    Text("The page", Modifier.fillMaxWidth().padding(inset).padding(Tokens.listPad))
+                }
             }
         }
     },
