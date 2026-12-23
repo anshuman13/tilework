@@ -25,9 +25,9 @@ let refresh = kit::icon_button("refresh", "Get new prices", "refresh", &c).tip("
 
 ## Variants
 
-A disabled `Button` still shows its tooltip under the pointer.
+Tab reaches a disabled `Button` or `IconButton` that has a `tip`.
 
-![A faded Book button with the tooltip Choose the dates first](images/tooltip-reason-light.png)
+![A faded Book button with a ring and the tooltip Choose the dates first](images/tooltip-reason-light.png)
 
 <details>
 <summary>Code</summary>

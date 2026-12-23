@@ -154,6 +154,8 @@ fn picture(sample: &Sample, mode: Mode) -> RgbaImage {
             components::Act::RightClick(x, y) => (x, y, Some(MouseButton::Right)),
             components::Act::Hover(x, y) => (x, y, None),
             components::Act::Key(key) => {
+                // The focus brings a tooltip only in the active window.
+                shot.act(|window, _| window.activate_window());
                 shot.act(move |window, cx| {
                     window.dispatch_keystroke(Keystroke::parse(key).unwrap(), cx);
                 });

@@ -1272,8 +1272,9 @@ fn tab_shows_a_tooltip_until_the_focus_leaves(cx: &mut TestAppContext) {
     cx.update(|window, _| window.activate_window());
     cx.simulate_accessibility_activation();
     assert_eq!(tooltips(cx), 0);
-    // Past the disabled one, to Search, Book and Plain.
+    // The disabled one, Search, Book and Plain.
     for (key, tips) in [
+        ("tab", 1),
         ("tab", 1),
         ("tab", 1),
         ("tab", 0),
@@ -1286,6 +1287,132 @@ fn tab_shows_a_tooltip_until_the_focus_leaves(cx: &mut TestAppContext) {
         assert_eq!(tooltips(cx), tips, "after {key}");
     }
     assert_eq!(said(&page, cx), ["search"]);
+}
+
+// Two that are off with a reason and two without, before one that works.
+fn reasons(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let on = |word: &'static str| {
+        let page = page.clone();
+        move |_: &_, _: &mut _, cx: &mut App| say(&page, word, cx)
+    };
+    let other = vec![Entry::new("Hold", "", |_, _| ())];
+    let book = Button::new("book", "Book").tip("Choose the dates first").others(other);
+    let undo = IconButton::new("undo", "Undo", "discard").tip("Nothing to undo");
+    div()
+        .child(Button::new("off", "Off").disabled(true).on_click(on("off")))
+        .child(book.disabled(true).on_click(on("book")))
+        .child(
+            IconButton::new("pin", "Pin", "pinned")
+                .disabled(true)
+                .on_click(on("pin")),
+        )
+        .child(undo.disabled(true).on_click(on("undo")))
+        .child(Button::new("save", "Save").on_click(on("save")))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn tab_reaches_a_disabled_button_that_says_why(cx: &mut TestAppContext) {
+    let (page, cx) = shown(reasons, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    for (step, (key, tips)) in [
+        ("tab", 1),
+        ("enter", 0),
+        ("space", 0),
+        // Past the arrow of the split button and Pin.
+        ("tab", 1),
+        ("enter", 0),
+        ("space", 0),
+        ("tab", 0),
+        ("enter", 0),
+        ("shift-tab", 1),
+        ("shift-tab", 1),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        press(key, cx);
+        assert_eq!(tooltips(cx), tips, "after {key}, step {step}");
+    }
+    assert_eq!(said(&page, cx), ["save"]);
+    // Book and Undo are the second and the fourth of the column.
+    for row in [1.5, 3.5] {
+        let at = point(tokens::H_CONTROL / 2., tokens::H_CONTROL * row);
+        cx.simulate_click(at, Default::default());
+        assert_eq!(tooltips(cx), 0);
+    }
+    assert_eq!(said(&page, cx), ["save"]);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_is_told_why_a_button_is_disabled(cx: &mut TestAppContext) {
+    let (_, cx) = shown(reasons, cx);
+    cx.simulate_accessibility_activation();
+    let nodes = nodes(cx);
+    for (name, why) in [
+        ("Off", None),
+        ("Book", Some("Choose the dates first")),
+        ("Pin", None),
+        ("Undo", Some("Nothing to undo")),
+        ("Save", None),
+    ] {
+        let node = nodes.iter().find(|n| n["aria"]["label"] == name).unwrap();
+        assert_eq!(node["aria"]["description"].as_str(), why, "{node}");
+    }
+}
+
+#[gpui_kit::test]
+fn the_arrows_reach_a_disabled_tool_that_says_why(cx: &mut TestAppContext) {
+    let bar: Draw = |_, _| {
+        let bar = toolbar("tools", "Map tools", &dark())
+            .child(Button::new("in", "In"))
+            .child(Button::new("off", "Off").disabled(true))
+            .child(
+                IconButton::new("undo", "Undo", "discard")
+                    .tip("Nothing to undo")
+                    .disabled(true),
+            )
+            .child(Button::new("out", "Out"));
+        div().child(bar).child(Button::new("after", "After")).into_any_element()
+    };
+    let steps = [
+        ("tab", 0),
+        ("right", 1),
+        ("enter", 0),
+        ("right", 0),
+        ("left", 1),
+        ("home", 0),
+    ];
+    walk(bar, &steps, cx);
+}
+
+#[gpui_kit::test]
+fn enter_runs_no_disabled_button_of_a_dialog(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let on = |word: &'static str| {
+                let page = page.clone();
+                move |_: &_, _: &mut _, cx: &mut App| say(&page, word, cx)
+            };
+            let make = Button::new("make", "Make trip").primary().tip("Give it a name first");
+            Modal::new("trip", "New trip", on("closed"))
+                .button(make.disabled(true).on_click(on("made")))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    // The cross is the first.
+    for key in ["tab", "tab"] {
+        press(key, cx);
+    }
+    assert_eq!(tooltips(cx), 1);
+    for key in ["enter", "space"] {
+        press(key, cx);
+    }
+    assert!(said(&page, cx).is_empty());
 }
 
 #[gpui_kit::test]

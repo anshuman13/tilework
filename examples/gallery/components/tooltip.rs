@@ -7,7 +7,7 @@ pub const SAMPLES: &[Sample] = &[
         .after(&[Act::Hover(14., 14.)], 100.)
         .centred(),
     Sample::still("reason", reason)
-        .after(&[Act::Hover(40., 14.)], 100.)
+        .after(&[Act::Key("tab")], 100.)
         .centred(),
 ];
 

@@ -16,6 +16,10 @@ use crate::theme::Theme;
 use crate::tip::tip_stop;
 use crate::tokens;
 
+fn faded(color: Hsla, off: bool) -> Hsla {
+    if off { color.opacity(tokens::OFF) } else { color }
+}
+
 type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -106,14 +110,14 @@ impl Button {
         self
     }
 
-    /// Text in a tooltip, under the pointer and on the focus from the keyboard. A disabled button shows it only under the
-    /// pointer.
+    /// Text in a tooltip, under the pointer and on the focus from the keyboard. Tab reaches a disabled button that has one,
+    /// so say there why it is disabled.
     pub fn tip(mut self, text: impl Into<SharedString>) -> Self {
         self.tip = Some(text.into());
         self
     }
 
-    /// Cannot be pressed now.
+    /// Cannot be pressed now. Tab passes it, unless it has a `tip`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -156,8 +160,9 @@ impl Selectable for Button {
     }
 }
 
-impl RenderOnce for Button {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+impl Button {
+    // The button, and the part with the arrow of one that is split.
+    fn parts(self, window: &mut Window, cx: &mut App) -> (impl Element + use<>, Option<AnyElement>) {
         let c = Theme::of(cx).c;
         let still = self.disabled || self.loading;
         let (fill, line, text, hover) = match self.kind {
@@ -166,15 +171,18 @@ impl RenderOnce for Button {
             Kind::Danger => (c.err_fill, c.err_fill, c.on_err_fill, c.err_fill.opacity(0.9)),
             Kind::Quiet => (transparent_black(), transparent_black(), c.fg, c.list_hover),
         };
+        let icon_color = if self.kind == Kind::Quiet { c.fg_muted } else { text };
+        // Fades the colours one by one. An opacity on the button would fade its ring too.
+        let [fill, line, text, icon_color] = [fill, line, text, icon_color].map(|color| faded(color, self.disabled));
         let filled = matches!(self.kind, Kind::Primary | Kind::Danger);
         let ring = move |d: StyleRefinement| {
-            if filled {
+            // The text of a disabled one is too weak for a ring.
+            if filled && !self.disabled {
                 ring_inside(fill, text)(d)
             } else {
                 d.border_color(c.focus)
             }
         };
-        let icon_color = if self.kind == Kind::Quiet { c.fg_muted } else { text };
         let lead = if self.loading {
             Some(Spinner::new().color(icon_color).into_any_element())
         } else {
@@ -205,17 +213,17 @@ impl RenderOnce for Button {
             .children(lead)
             .child(div().min_w_0().truncate().child(self.label))
             .when_some(self.tip.clone(), |d, tip| d.aria_description(tip))
-            .when(self.disabled, |d| d.opacity(tokens::OFF))
-            // A loading one keeps the focus, so that the keys go on from it.
-            .when(!self.disabled, |d| d.focus_visible(ring))
+            .focus_visible(ring)
             .when(!still, |d| {
                 d.cursor_pointer()
                     .hover(move |d| d.bg(hover))
                     .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
             });
-        let main = tip_stop(main, &self.id, self.tip, self.focus, self.disabled, window, cx).a11y_disabled(still);
+        // A loading one keeps the focus, so that the keys go on from it. A disabled one has it to say its reason.
+        let passed = self.disabled && self.tip.is_none();
+        let main = tip_stop(main, &self.id, self.tip, self.focus, passed, window, cx).a11y_disabled(still);
         if !split {
-            return main.into_any_element();
+            return (main, None);
         }
         let arrow = Arrow {
             base: div()
@@ -233,7 +241,6 @@ impl RenderOnce for Button {
                 .border_color(line)
                 .bg(fill)
                 .child(icon("chevron-down", tokens::ICON_SMALL, icon_color))
-                .when(self.disabled, |d| d.opacity(tokens::OFF))
                 .when(!still, |d| {
                     d.tab_index(0)
                         .cursor_pointer()
@@ -253,18 +260,28 @@ impl RenderOnce for Button {
                 .into_any_element()
         };
         // The page shows between two filled parts. Two borders lie on each other.
+        let arrow = div()
+            .flex_none()
+            .ml(if filled { tokens::LINE } else { -tokens::LINE })
+            .child(arrow);
+        (main, Some(arrow.into_any_element()))
+    }
+}
+
+impl RenderOnce for Button {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let id = ElementId::from((self.id.clone(), "split"));
+        let (main, arrow) = self.parts(window, cx);
+        let Some(arrow) = arrow else {
+            return main.into_any_element();
+        };
         div()
-            .id(ElementId::from((self.id, "split")))
+            .id(id)
             .flex()
             .flex_none()
             .max_w_full()
             .child(main)
-            .child(
-                div()
-                    .flex_none()
-                    .ml(if filled { tokens::LINE } else { -tokens::LINE })
-                    .child(arrow),
-            )
+            .child(arrow)
             .into_any_element()
     }
 }
@@ -311,7 +328,7 @@ impl RenderOnce for Arrow {
     }
 }
 
-/// A button with only an icon. Its label is the tooltip and what a screen reader says.
+/// A button with only an icon. Its label is what a screen reader says, and the tooltip unless it has a `tip`.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -326,6 +343,7 @@ pub struct IconButton {
     id: ElementId,
     label: SharedString,
     icon: SharedString,
+    tip: Option<SharedString>,
     on: Option<bool>,
     disabled: bool,
     open: bool,
@@ -350,6 +368,7 @@ impl IconButton {
             id: id.into(),
             label: label.into(),
             icon: icon.into(),
+            tip: None,
             on: None,
             disabled: false,
             open: false,
@@ -364,7 +383,13 @@ impl IconButton {
         self
     }
 
-    /// Cannot be pressed now.
+    /// Text in the tooltip in place of the label. Tab reaches a disabled button that has one, so say there why it is disabled.
+    pub fn tip(mut self, text: impl Into<SharedString>) -> Self {
+        self.tip = Some(text.into());
+        self
+    }
+
+    /// Cannot be pressed now. Tab passes it, unless it has a `tip`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -398,11 +423,13 @@ impl RenderOnce for IconButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let lit = self.on == Some(true) || self.open;
-        let color = if lit { c.fg_strong } else { c.fg_muted };
+        let color = faded(if lit { c.fg_strong } else { c.fg_muted }, self.disabled);
+        let passed = self.disabled && self.tip.is_none();
         let button = div()
             .id(self.id.clone())
             .role(Role::Button)
             .aria_label(self.label.clone())
+            .when_some(self.tip.clone(), |d, tip| d.aria_description(tip))
             .when_some(self.on, |d, on| d.aria_toggled(on.into()))
             .flex()
             .flex_none()
@@ -412,21 +439,20 @@ impl RenderOnce for IconButton {
             .rounded(tokens::R_CONTROL)
             .border_1()
             .border_color(transparent_black())
-            .when(lit, |d| d.bg(c.list_selected))
+            .when(lit, |d| d.bg(faded(c.list_selected, self.disabled)))
             .child(icon(&self.icon, tokens::ICON, color))
-            .when(self.disabled, |d| d.opacity(tokens::OFF))
+            .focus_visible(move |d| d.border_color(c.focus))
             .when(!self.disabled, |d| {
                 d.cursor_pointer()
                     .hover(move |d| d.bg(c.list_hover))
-                    .focus_visible(move |d| d.border_color(c.focus))
                     .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
             });
         tip_stop(
             button,
             &self.id,
-            Some(self.label),
+            Some(self.tip.unwrap_or(self.label)),
             self.focus,
-            self.disabled,
+            passed,
             window,
             cx,
         )
@@ -531,5 +557,61 @@ impl RenderOnce for Link {
                     })
             })
             .a11y_disabled(self.disabled)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui_kit::accesskit::Node;
+    use gpui_kit::prelude::*;
+    use gpui_kit::{App, Context, Element, Render, Role, TestAppContext, Window, div};
+
+    use super::{Button, IconButton};
+
+    // Keeps what a screen reader gets of the buttons: that they are disabled, and why.
+    #[derive(Default)]
+    struct Page(Vec<(bool, Option<String>)>);
+
+    fn told(button: &impl Element) -> (bool, Option<String>) {
+        let mut node = Node::new(Role::Button);
+        button.write_a11y_info(&mut node);
+        (node.is_disabled(), node.description().map(str::to_owned))
+    }
+
+    impl Render for Page {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let cx: &mut App = cx;
+            let button = Button::new("book", "Book");
+            let icon = IconButton::new("undo", "Undo", "discard");
+            self.0 = vec![
+                told(&button.clone().parts(window, cx).0),
+                told(&button.clone().disabled(true).parts(window, cx).0),
+                told(&button.disabled(true).tip("Choose the dates first").parts(window, cx).0),
+                told(&icon.clone().render(window, cx).into_element()),
+                told(&icon.clone().disabled(true).render(window, cx).into_element()),
+                told(
+                    &icon
+                        .disabled(true)
+                        .tip("Nothing to undo")
+                        .render(window, cx)
+                        .into_element(),
+                ),
+            ];
+            div()
+        }
+    }
+
+    #[gpui_kit::test]
+    fn a_screen_reader_is_told_that_a_button_is_disabled_and_why(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::init(cx);
+        });
+        let (page, cx) = cx.add_window_view(|_, _| Page::default());
+        let why = |text: &str| (true, Some(text.to_owned()));
+        let told = page.read_with(cx, |p, _| p.0.clone());
+        let (on, off) = ((false, None), (true, None));
+        assert_eq!(told[..3], [on.clone(), off.clone(), why("Choose the dates first")]);
+        assert_eq!(told[3..], [on, off, why("Nothing to undo")]);
     }
 }

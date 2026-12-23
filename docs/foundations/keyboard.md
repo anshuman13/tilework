@@ -31,7 +31,7 @@ Press Tab, and a ring shows which control has the focus, inside the edge of a fi
 
 ## Keys
 
-Tab stops once at a list, a toolbar or tabs, where the arrows move.
+Tab stops once at a list, toolbar or tabs, where arrows move, and passes a disabled button without a `tip`.
 
 | Key | What it does |
 | --- | --- |

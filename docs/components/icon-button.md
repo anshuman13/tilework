@@ -83,7 +83,7 @@ div()
 
 ## Keyboard
 
-Tab reaches it, and Enter or Space presses it. Tab also shows its tooltip.
+Tab reaches it, and Enter or Space presses it. Tab also shows its tooltip, and passes a disabled one without a `tip`.
 
 ## API
 
@@ -93,13 +93,14 @@ Tab reaches it, and Enter or Space presses it. Tab also shows its tooltip.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `IconButton` | A button with only an icon. Its label is the tooltip and what a screen reader says. |
+| `IconButton` | A button with only an icon. Its label is what a screen reader says, and the tooltip unless it has a `tip`. |
 | `IconButton::new(id, label, icon)` | A button that shows the codicon `icon`. |
 | `.on(on)` | Makes it a toggle, filled while it is on. |
-| `.disabled(disabled)` | Cannot be pressed now. |
+| `.tip(text)` | Text in the tooltip in place of the label. Tab reaches a disabled button that has one, so say there why it is disabled. |
+| `.disabled(disabled)` | Cannot be pressed now. Tab passes it, unless it has a `tip`. |
 | `.on_click(click)` | What a press does. |
 | `kit::icon_button(id, label, icon_name, c)` | An icon button. `label` is what a screen reader says; show it with `tip` too. Tab reaches it, and Enter or Space presses it. |
-| `kit::icon_button_off(id, label, icon_name, c)` | The icon button while it cannot be used. Tab passes it. |
+| `kit::icon_button_off(id, label, icon_name, c)` | The icon button while it cannot be used. Tab passes it, also with a `tip`; an `IconButton` can say its reason to the keys. |
 | `kit::hover_button(id, label, icon_name, c)` | An icon button that shows only while its row is hovered or the button has the focus from the keyboard. |
 <!-- end -->
 

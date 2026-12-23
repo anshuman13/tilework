@@ -206,7 +206,8 @@ pub fn icon_button(
     tab_stop(button, c)
 }
 
-/// The icon button while it cannot be used. Tab passes it.
+/// The icon button while it cannot be used. Tab passes it, also with a `tip`; an [`IconButton`](crate::IconButton) can say
+/// its reason to the keys.
 ///
 /// ```
 /// # use gpui_kit::*;

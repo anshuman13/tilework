@@ -38,6 +38,7 @@ middle number and has a line that starts with "Breaking:".
 - The sizes `SPACE_32`, `SPACE_40`, `SPACE_48` and `TEXT_HEADING`.
 - `Entry::keys` shows the shortcut of a menu entry in the system's signs, and `Entry::group` names the part that starts there.
 - `Series::stroke` sets how a line of a chart is drawn, with the new `chart::Stroke`.
+- `IconButton::tip` shows a text in the tooltip in place of the label, such as why the button is disabled.
 - `kit::tell` has a screen reader say a text when it changes, such as the number of results, once it stays the same for a moment.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 - A plain text `Field::suffix`, such as "kg", is in the name that a screen reader gets for the field.
@@ -65,6 +66,8 @@ middle number and has a line that starts with "Breaking:".
 - Breaking: the rows of a `keys::over` are one Tab stop, and so is a `Sidebar`. Tab enters at the row the user left, else at
   the chosen one, else at the first, goes on to the buttons inside that row and then leaves. The buttons of the other rows are
   reached from their own row, and no longer come before the list. Rows outside `keys::over` stay stops of their own.
+- Breaking: a disabled `Button` with a `tip` is a Tab stop and shows the tooltip on the focus from the keyboard, so that the keys
+  reach the reason. The arrow keys of a `toolbar` stop at it too. It still cannot be pressed, and one without a `tip` stays out.
 - The lines of a chart with two or more differ in their strokes as well as their colours, and its legend shows a piece of each
   line.
 - The arrow keys stay in the list of their own `keys::over`, and move on from a button inside a row.

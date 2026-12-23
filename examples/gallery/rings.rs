@@ -93,7 +93,7 @@ fn open(palettes: Palettes, mode: Mode, asks: Option<bool>) -> (Shot<Parts>, Pla
     (shot, kept)
 }
 
-fn tab(shot: &mut Shot<Parts>) {
+fn tab<V: Render>(shot: &mut Shot<V>) {
     shot.act(|window, cx| {
         window.dispatch_keystroke(Keystroke::parse("tab").unwrap(), cx);
     });
@@ -194,6 +194,81 @@ fn the_focus_shows_on_the_filled_button_of_a_dialog() {
                 let [_, top, _, bottom] = stands_out(&before, &shot.picture(), 3, &what);
                 let high = f32::from(tokens::H_CONTROL) as u32 * LINE;
                 assert_eq!(bottom + 1 - top, high, "{what}");
+            }
+        }
+    }
+}
+
+// Buttons that are off and say why, each on the page.
+struct Off(Places);
+
+impl Render for Off {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.0.borrow_mut().clear();
+        let off = |id: &'static str| Button::new(id, "Book").tip("Choose the dates first").disabled(true);
+        let pin = |id: &'static str| {
+            IconButton::new(id, "Pin", "pinned")
+                .tip("Pick a place first")
+                .disabled(true)
+        };
+        let parts = [
+            off("plain").into_any_element(),
+            off("primary").primary().into_any_element(),
+            off("danger").danger().into_any_element(),
+            off("quiet").quiet().into_any_element(),
+            pin("pin").into_any_element(),
+            pin("pinned").on(true).into_any_element(),
+        ];
+        let parts = parts.into_iter().map(|part| {
+            let places = self.0.clone();
+            div()
+                .flex()
+                .flex_none()
+                .child(part)
+                .on_prepaint(move |b, _, _| places.borrow_mut().push(b))
+        });
+        // Far apart, so that a tooltip covers no other part.
+        let column = div()
+            .flex()
+            .flex_col()
+            .items_start()
+            .gap(tokens::SPACE_48)
+            .p(tokens::SPACE_48)
+            .children(parts);
+        kit::root(&Theme::of(cx).c).child(column)
+    }
+}
+
+#[test]
+fn the_focus_shows_on_a_disabled_button_that_says_why() {
+    for (accent, palettes) in all() {
+        for mode in [Mode::Light, Mode::Dark] {
+            let places = Places::default();
+            let kept = places.clone();
+            let mut shot = Shot::open(size(px(480.), px(560.)), mode, move |window, cx| {
+                Theme::set(palettes, cx);
+                Theme::sync_components(window, cx);
+                Off(places)
+            });
+            let before = shot.picture();
+            let room = kept.borrow().clone();
+            for (part, b) in room.into_iter().enumerate() {
+                tab(&mut shot);
+                let after = shot.picture();
+                let what = format!("{accent}, {mode:?}, part {part}");
+                let [left, top, right, bottom] =
+                    [b.left(), b.top(), b.right(), b.bottom()].map(|v| f32::from(v) as u32 * LINE);
+                // Clear of the round corners and of the icon.
+                let x = left + (right - left) * 3 / 10;
+                let fill = before.get_pixel(x, top + 2 * LINE);
+                let page = before.get_pixel(x, top - 2 * LINE);
+                for y in [top, top + 1, bottom - 2, bottom - 1] {
+                    let line = after.get_pixel(x, y);
+                    for (beside, name) in [(fill, "fill"), (page, "page")] {
+                        let got = ratio(line, beside);
+                        assert!(got >= 3., "{what}: {got:.2} to the {name}");
+                    }
+                }
             }
         }
     }

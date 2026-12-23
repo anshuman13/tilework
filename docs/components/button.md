@@ -95,7 +95,7 @@ div()
 
 ## Keyboard
 
-Tab reaches it, also while it loads. Enter and Space press it.
+Tab reaches it, also while it loads, and passes a disabled one without a `tip`. Enter and Space press it.
 
 ## API
 
@@ -111,8 +111,8 @@ Tab reaches it, also while it loads. Enter and Space press it.
 | `.danger()` | Filled in red: it deletes or drops something. |
 | `.quiet()` | Without a border, for headers and rows. |
 | `.icon(name)` | A codicon before the text, by its name. |
-| `.tip(text)` | Text in a tooltip, under the pointer and on the focus from the keyboard. A disabled button shows it only under the pointer. |
-| `.disabled(disabled)` | Cannot be pressed now. |
+| `.tip(text)` | Text in a tooltip, under the pointer and on the focus from the keyboard. Tab reaches a disabled button that has one, so say there why it is disabled. |
+| `.disabled(disabled)` | Cannot be pressed now. Tab passes it, unless it has a `tip`. |
 | `.loading(loading)` | Works on what was asked: it shows a turning ring, cannot be pressed again and keeps the focus. |
 | `.on_click(click)` | What a press does. |
 | `.others(entries)` | Splits the button: a part with an arrow at its end opens other ways to do the same. |

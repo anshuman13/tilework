@@ -38,12 +38,12 @@ toolbar("tools", "Map tools", &c)
 
 ## Do and don't
 
-- Do disable a tool that cannot be used, and keep it in its place.
+- Do keep a disabled tool in its place, with a `tip` that says why.
 - Don't fill the row. Put the rest in `menu::more`.
 
 ## Keyboard
 
-Tab enters and leaves the row, and the arrow keys move between the tools.
+Tab enters and leaves the row, and the arrow keys move between the tools. They pass a disabled one without a `tip`.
 
 ## API
 
