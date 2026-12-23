@@ -39,6 +39,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Warnings are amber in place of blue-grey: `warn`, `modified`, `warnContainer` and `onWarnContainer`.
 - Every colour of `DarkColors` and `LightColors` meets the contrast rules. Light `fgMuted`, `fgFaint`, `accent`, some `hue` and most `ansi` colours are a little darker, and dark `hueViolet` is lighter.
 - `Contrast.check` leaves nothing out. Colours you copied from an older palette can fail it now.
+- The hint of a `Checkbox`, `Switch` or `RadioGroup` stands right under its label, and the box stays beside the first line. A small `Switch` ends at the margin.
 
 ### Fixed
 

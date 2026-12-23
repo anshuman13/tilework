@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -31,9 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.error
@@ -49,12 +53,13 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import io.github.anshuman13.tilework.colors.TileworkColors
 import androidx.compose.material3.Checkbox as M3Checkbox
 import androidx.compose.material3.Switch as M3Switch
 
 private const val CHOICE_SM_SCALE = 0.8f
+private const val HALF = 0.5f
 private const val DISABLED_ALPHA = 0.5f
 private const val DISABLED_TRACK_ALPHA = 0.38f
 
@@ -403,11 +408,10 @@ internal fun FieldColumn(
 }
 
 @Composable
-private fun FieldNote(hint: String?, error: String?, indent: Dp = 0.dp) {
-    val m = Modifier.padding(start = indent)
+private fun FieldNote(hint: String?, error: String?) {
     when {
-        error != null -> Text(error, m.semantics { error(error) }, style = Type.caption, color = palette.err)
-        hint != null -> Text(hint, m, style = Type.caption, color = palette.fgMuted)
+        error != null -> Text(error, Modifier.semantics { error(error) }, style = Type.caption, color = palette.err)
+        hint != null -> Text(hint, style = Type.caption, color = palette.fgMuted)
     }
 }
 
@@ -507,21 +511,27 @@ internal fun ChoiceLine(
     trailing: Boolean,
     control: @Composable () -> Unit
 ) {
-    Column(modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA)) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = Tokens.touch).then(action),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
-        ) {
-            if (!trailing) Box(Modifier.scale(size.scale)) { control() }
-            Text(
-                label,
-                Modifier.weight(1f),
-                style = if (size == ChoiceSize.Sm) Type.meta else Type.body,
-                color = palette.fg
-            )
-            if (trailing) Box(Modifier.scale(size.scale)) { control() }
+    val style = if (size == ChoiceSize.Sm) Type.meta else Type.body
+    val line = with(LocalDensity.current) { style.lineHeight.toDp() }
+    // The control stands beside the first line of the label, and the note right under the label.
+    val band = maxOf(Tokens.touch, line + Tokens.sp4 * 2)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // A small switch keeps its end on the margin.
+    val origin = if (!trailing) TransformOrigin.Center else TransformOrigin(if (rtl) 0f else 1f, HALF)
+    val shrink = Modifier.height(band).graphicsLayer {
+        scaleX = size.scale
+        scaleY = size.scale
+        transformOrigin = origin
+    }
+    Row(
+        modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA).then(action),
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+    ) {
+        if (!trailing) Box(shrink, Alignment.Center) { control() }
+        Column(Modifier.weight(1f).padding(bottom = Tokens.sp4)) {
+            Text(label, Modifier.firstLineIn(band), style = style, color = palette.fg)
+            FieldNote(hint, error)
         }
-        FieldNote(hint, error, indent = if (trailing) 0.dp else Tokens.sp12 + Tokens.sp4)
+        if (trailing) Box(shrink, Alignment.Center) { control() }
     }
 }

@@ -169,7 +169,7 @@ private fun TitleLines(
 }
 
 // Centres the first line of a text in a band of this height; more lines go below it.
-private fun Modifier.firstLineIn(band: Dp) = layout { measurable, constraints ->
+internal fun Modifier.firstLineIn(band: Dp) = layout { measurable, constraints ->
     val text = measurable.measure(constraints)
     val line = text.height - (text[LastBaseline] - text[FirstBaseline])
     val top = ((band.roundToPx() - line) / 2f).roundToInt().coerceAtLeast(0)
