@@ -1,9 +1,5 @@
 package io.github.anshuman13.tilework.gallery
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.view.View
-import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -33,7 +29,6 @@ import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.ThemeMode
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.palette
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -43,23 +38,16 @@ import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowLooper
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
-import kotlin.math.abs
 
 private const val PAGE = "page"
 private const val GAP = 24
 private const val COLUMNS = 4
-private const val SETTLE_MS = 300L
 private const val LARGE_TEXT = 1.3f
-
-// Edges of letters differ a little between systems.
-private const val CHANNEL_STEP = 32
-private const val CHANGED_SHARE = 0.0001
 
 /**
  * One picture for each group in light and dark, in `pictures/`, and one with large text in `build/large/`. With
@@ -123,23 +111,7 @@ class PicturesTest(private val look: String, private val index: Int) {
         join()
     }
 
-    // `waitForIdle` never returns while the field of a dialog has the focus.
-    private fun settle() {
-        repeat(3) {
-            ShadowLooper.idleMainLooper()
-            rule.mainClock.advanceTimeBy(SETTLE_MS)
-        }
-        ShadowLooper.idleMainLooper()
-        rule.runOnUiThread { WindowInspector.getGlobalWindowViews().forEach(::drawn) }
-    }
-
-    // Nothing else draws a window when the pictures are not recorded.
-    private fun drawn(window: View) {
-        if (window.width == 0 || window.height == 0) return
-        val bitmap = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888)
-        window.draw(Canvas(bitmap))
-        bitmap.recycle()
-    }
+    private fun settle() = rule.settle()
 
     private fun opened(next: Page) {
         rule.onAllNodes(hasTestTag(OPENER)).fetchSemanticsNodes().indices.forEach { i ->
@@ -175,26 +147,15 @@ class PicturesTest(private val look: String, private val index: Int) {
             dispose()
         }
         val name = "${group.name.lowercase().replace(' ', '-')}-$look.png"
-        if (look != "large" && System.getProperty("comparePictures") == "true") return compare(name, sheet)
+        if (look != "large" && System.getProperty("comparePictures") == "true") {
+            return compare(
+                File("pictures", name),
+                sheet
+            )
+        }
         val dir = File(if (look == "large") "build/large" else "pictures").apply { mkdirs() }
         ImageIO.write(sheet, "png", File(dir, name))
     }
-
-    private fun compare(name: String, new: BufferedImage) {
-        val old = ImageIO.read(File("pictures", name))
-        val hint = "$name has changed. Look at build/changed, then run ./gradlew :gallery:recordRoborazziDebug"
-        val same = old.width == new.width && old.height == new.height &&
-            changed(old, new) <= new.width * new.height * CHANGED_SHARE
-        if (!same) ImageIO.write(new, "png", File("build/changed").apply { mkdirs() }.resolve(name))
-        assertTrue(hint, same)
-    }
-
-    private fun changed(old: BufferedImage, new: BufferedImage) = (0 until new.height).sumOf { y ->
-        (0 until new.width).count { x -> differs(old.getRGB(x, y), new.getRGB(x, y)) }
-    }
-
-    private fun differs(a: Int, b: Int) =
-        listOf(16, 8, 0).any { abs((a shr it and 0xFF) - (b shr it and 0xFF)) > CHANNEL_STEP }
 
     companion object {
         @JvmStatic
