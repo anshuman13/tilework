@@ -14,6 +14,10 @@ middle number and has a line that starts with "Breaking:".
 
 - jiff 1, the version gpui-kit has.
 
+### Fixed
+
+- A disabled text field was faded twice and could hardly be read, and a disabled slider was not faded.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

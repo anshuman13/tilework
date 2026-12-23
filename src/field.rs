@@ -185,6 +185,7 @@ impl Field {
                 .accessibility_label(given.said)
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose.into()))
                 .disabled(given.disabled)
+                .when(given.disabled, |d| d.opacity(tokens::OFF))
                 .into_any_element()
         })
         .focused_by(state)
@@ -203,6 +204,7 @@ impl Field {
                 .small()
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose.into()))
                 .disabled(given.disabled)
+                .when(given.disabled, |d| d.opacity(tokens::OFF))
                 .into_any_element()
         })
         .focused_by(state)
@@ -219,6 +221,7 @@ impl Field {
                 .accessibility_label(given.said)
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose_date.into()))
                 .disabled(given.disabled)
+                .when(given.disabled, |d| d.opacity(tokens::OFF))
                 .into_any_element()
         })
         .focused_by(state)
@@ -239,6 +242,7 @@ impl Field {
                 .items_center()
                 .gap(tokens::SPACE_12)
                 .h(tokens::H_CONTROL)
+                .when(given.disabled, |d| d.opacity(tokens::OFF))
                 .child(
                     Slider::new(&slider)
                         .accessibility_label(given.said)
@@ -330,6 +334,7 @@ impl RenderOnce for Field {
             (_, true) => c.focus,
             _ => c.border_card,
         };
+        let line = if disabled { line.opacity(tokens::OFF) } else { line };
         let control = if self.framed {
             div()
                 .flex()
@@ -340,7 +345,6 @@ impl RenderOnce for Field {
                 .border_1()
                 .border_color(line)
                 .bg(c.surf_bg)
-                .when(disabled, |d| d.opacity(tokens::OFF))
                 .child(div().flex_1().min_w_0().child(control))
                 .into_any_element()
         } else {
