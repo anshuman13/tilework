@@ -20,7 +20,7 @@ use crate::hooks::hooks;
 use crate::keys;
 use crate::kit::{icon, tab_stop};
 use crate::reveal::placed;
-use crate::said::said;
+use crate::said::{said, tell};
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -92,6 +92,7 @@ pub struct StatusItem {
     label: SharedString,
     item: Stateful<Div>,
     pressed: bool,
+    tell: bool,
 }
 
 impl fmt::Debug for StatusItem {
@@ -137,6 +138,7 @@ pub fn status_item(
         label,
         item,
         pressed: false,
+        tell: false,
     }
 }
 
@@ -145,6 +147,13 @@ impl StatusItem {
     pub fn on_click(mut self, click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.pressed = true;
         self.item = self.item.on_click(click);
+        self
+    }
+
+    /// Has a screen reader say the text when it changes, once it stays the same for a moment. Without it a change is
+    /// silent, which suits a clock or a zoom.
+    pub fn tell(mut self) -> Self {
+        self.tell = true;
         self
     }
 }
@@ -166,7 +175,13 @@ impl StatefulInteractiveElement for StatusItem {}
 impl RenderOnce for StatusItem {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let Self { label, item, pressed } = self;
+        let Self {
+            label,
+            item,
+            pressed,
+            tell: tells,
+        } = self;
+        let item = item.when(tells, |d| d.child(tell("tell", label.clone())));
         if !pressed {
             return item.child(said(label));
         }

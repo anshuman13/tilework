@@ -42,7 +42,7 @@ let bar = status_bar(&c)
 
 ## Accessibility
 
-- Changes are not read out, so tell important ones in a toast too.
+- A change is silent. Add `tell` to an item whose news matters, but not to a clock or a zoom.
 - Tab stops at an item with an `on_click`, and Enter or Space presses it.
 
 ## API
@@ -57,6 +57,7 @@ let bar = status_bar(&c)
 | `status_item(id, label, icon_name, c)` | A word in the `status_bar`, after a codicon when `icon_name` is not empty. Add an `on_click` when it leads somewhere: then Tab reaches it, and Enter or Space presses it. |
 | `StatusItem` | A word in the `status_bar`, made with `status_item`. |
 | `.on_click(click)` | What a press does. |
+| `.tell()` | Has a screen reader say the text when it changes, once it stays the same for a moment. Without it a change is silent, which suits a clock or a zoom. |
 <!-- end -->
 
 </details>

@@ -2205,6 +2205,41 @@ fn tab_reaches_only_the_status_items_that_can_be_pressed(cx: &mut TestAppContext
     assert_eq!(buttons.len(), 2, "{names:?}");
 }
 
+#[gpui_kit::test]
+fn a_status_item_says_its_change_only_when_asked(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, _| {
+            let c = dark();
+            let last = |i: usize, first: &'static str| state.said.get(i).cloned().unwrap_or(first.into());
+            status_bar(&c)
+                .child(status_item("sync", last(0, "Sending"), "sync", &c).tell())
+                .child(
+                    status_item("trips", last(1, "2 trips"), "", &c)
+                        .on_click(|_, _, _| ())
+                        .tell(),
+                )
+                .child(status_item("clock", format!("14:0{}", state.said.len()), "", &c))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let news = |cx: &mut VisualTestContext| -> Vec<String> {
+        cx.executor().advance_clock(Duration::from_secs(1));
+        cx.run_until_parked();
+        let all = named(cx).into_iter().filter(|(role, _)| role == "Status");
+        let mut all: Vec<_> = all.map(|(_, name)| name).collect();
+        all.sort();
+        all
+    };
+    assert!(news(cx).is_empty());
+    cx.update(|_, cx| say(&page, "Saved", cx));
+    assert_eq!(news(cx), ["Saved"]);
+    assert!(texts(cx).contains(&"14:01".to_owned()));
+    cx.update(|_, cx| say(&page, "3 trips", cx));
+    assert_eq!(news(cx), ["3 trips", "Saved"]);
+}
+
 // 300 buttons, and then rows with a "Show all" that the arrows reach too.
 struct Many {
     focus: FocusHandle,

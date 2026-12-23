@@ -42,6 +42,7 @@ middle number and has a line that starts with "Breaking:".
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 - A plain text `Field::suffix`, such as "kg", is in the name that a screen reader gets for the field.
 - A screen reader gets the names of the keys that `kbd` and `Entry::keys` show, such as "Command Shift F".
+- `StatusItem::tell` has a screen reader say the text of the item when it changes.
 - `in_view::follow_focus` has a scroll area of your own scroll to the control that Tab reaches.
 
 ### Changed
