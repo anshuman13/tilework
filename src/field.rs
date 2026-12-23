@@ -332,7 +332,7 @@ impl RenderOnce for Field {
         let line = match (&self.error, focused && !disabled) {
             (Some(_), _) => c.err,
             (_, true) => c.focus,
-            _ => c.border_card,
+            _ => c.border_strong,
         };
         let line = if disabled { line.opacity(tokens::OFF) } else { line };
         let control = if self.framed {
