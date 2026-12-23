@@ -268,10 +268,10 @@ mod tests {
             gpui_kit::init(cx);
             tilework_gpui::init(cx);
         });
-        for (page, samples) in SAMPLES {
-            for sample in *samples {
+        for page in Page::all() {
+            for sample in page.samples {
                 // The last one is where it stopped.
-                println!("{page} {}", sample.name);
+                println!("{} {}", page.slug, sample.name);
                 let window = cx
                     .update(|cx| gpui_kit::open_window(Default::default(), cx, |_, cx| cx.new(|_| One(*sample, None))));
                 let (handle, _) = cx.foreground_executor().block_test(window).unwrap();
