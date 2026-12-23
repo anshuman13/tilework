@@ -48,7 +48,7 @@ The words that components show by themselves, such as Cancel, are fields of `Str
 
 ## Accessibility
 
-- The colours are made for text that can be read in both themes. `Contrast.check` leaves out the few pairs of the built-in palettes that are lower.
+- `DarkColors` and `LightColors` pass every rule of `Contrast.check`: 4.5 to 1 for text, 3 to 1 for icons and outlines.
 - Check `motionOff` before you move something yourself, and skip the motion when it is true.
 
 ## API
@@ -157,7 +157,7 @@ The contrast rules (WCAG) of the palettes; check your own colours with them in a
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
-| `check` | `fun(colors: TileworkColors)` | `none` | * The pairs of `colors` below their minimum: empty when the colours are fine. Some pairs of `DarkColors` and * `LightColors` are too low themselves, such as muted text on a selected row; those are left out while both colours * are unchanged. |
+| `check` | `fun(colors: TileworkColors)` | `none` | The pairs of `colors` below their minimum: empty when the colours are fine. |
 
 ### LowContrast
 

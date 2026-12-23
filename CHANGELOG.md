@@ -33,6 +33,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - An `EmptyState` or `ErrorState` that fills a page starts a third down the screen in place of its middle.
 - A `Chip` is at least 48dp wide.
 - `WorkArc` turns smoothly, at a low frame rate.
+- Warnings are amber in place of blue-grey: `warn`, `modified`, `warnContainer` and `onWarnContainer`.
+- Every colour of `DarkColors` and `LightColors` meets the contrast rules. Light `fgMuted`, `fgFaint`, `accent`, some `hue` and most `ansi` colours are a little darker, and dark `hueViolet` is lighter.
+- `Contrast.check` leaves nothing out. Colours you copied from an older palette can fail it now.
 
 ### Fixed
 

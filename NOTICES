@@ -153,7 +153,10 @@ SOFTWARE.
 ==============================================================================
 Colours of n8n Werk
 Most colours in tokens/colours.json are copied from n8n's design system Werk.
-The field "werk" names the source of each copied colour; roles without it are not from Werk.
+The field "werk" names the source of each copied colour. Roles without it are not from Werk,
+except one value of these, whose other value was changed to be easier to read: the dark
+muted, faint, accent, amber, teal, green, red, ansi3, ansi6, ansi7 and ansi9 to ansi14, and
+the light violet.
 Changes: only the values are used, under other names; see-through colours are stored as
 they look on Werk's surface. Apache License 2.0, text below.
 

@@ -124,11 +124,6 @@ object TokenGen {
             appendLine("import io.github.anshuman13.tilework.ContrastRule")
             appendLine("import io.github.anshuman13.tilework.Surface")
             appendLine()
-            appendLine("// Colours taken over from another design system, which may stay as they are there.")
-            appendLine("internal val COPIED_COLOURS = setOf(")
-            roles.filter { "werk" in it.value.jsonObject }.keys.mapNotNull(name).forEach { appendLine("    $it.name,") }
-            appendLine(")")
-            appendLine()
             appendLine("internal val CONTRAST_RULES = listOf(")
             source.getValue("contrast").jsonArray.map { it.jsonObject }.forEach { rule ->
                 val part = { key: String, find: (String) -> String? ->

@@ -3,9 +3,6 @@ package io.github.anshuman13.tilework
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import io.github.anshuman13.tilework.colors.CONTRAST_RULES
-import io.github.anshuman13.tilework.colors.COPIED_COLOURS
-import io.github.anshuman13.tilework.colors.DarkColors
-import io.github.anshuman13.tilework.colors.LightColors
 import io.github.anshuman13.tilework.colors.TileworkColors
 import kotlin.math.floor
 import kotlin.math.pow
@@ -42,11 +39,7 @@ public data class LowContrast(
 
 /** The contrast rules (WCAG) of the palettes; check your own colours with them in a test of your app. */
 public object Contrast {
-    /**
-     * The pairs of [colors] below their minimum: empty when the colours are fine. Some pairs of [DarkColors] and
-     * [LightColors] are too low themselves, such as muted text on a selected row; those are left out while both colours
-     * are unchanged.
-     */
+    /** The pairs of [colors] below their minimum: empty when the colours are fine. */
     public fun check(colors: TileworkColors): List<LowContrast> = CONTRAST_RULES.flatMap { rule ->
         rule.texts.flatMap { text -> rule.on.mapNotNull { on -> low(colors, rule.min, text, on) } }
     }.distinct()
@@ -57,9 +50,8 @@ public object Contrast {
         text: KProperty1<TileworkColors, Color>,
         on: Surface
     ): LowContrast? {
-        val shown = shown(c, text, on)
-        if (text.name in COPIED_COLOURS && SHIPPED.any { shown(it, text, on) == shown }) return null
-        val got = ratio(shown.first, shown.second)
+        val (front, back) = shown(c, text, on)
+        val got = ratio(front, back)
         if (got >= min) return null
         val name = if (on.percent == 0) on.base.name else "${(on.top ?: text).name} ${on.percent}% over ${on.base.name}"
         return LowContrast(text.name, name, floor(got * CENT) / CENT, min)
@@ -99,7 +91,6 @@ public object Contrast {
         return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
 
-    private val SHIPPED = listOf(DarkColors, LightColors)
     private const val CENT = 100.0
     private const val BYTE = 0xFF
 }

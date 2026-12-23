@@ -5,7 +5,7 @@ What every screen shares, whichever components it uses.
 ## Accessibility
 
 - Everything people can tap is at least 48 by 48dp, also when it looks smaller.
-- Text has a contrast of at least 4.5 to 1 with what is behind it, and icons and outlines 3 to 1. `Contrast.check` tests this for your own colours.
+- Text has a contrast of at least 4.5 to 1 with what is behind it, and icons and outlines 3 to 1. The built-in palettes pass, and `Contrast.check` tests your own colours.
 - Colour never says something alone. Put a word or an icon beside it.
 - Each `IconBtn` has a label for TalkBack. Give an icon a `desc` only when no text beside it says the same.
 - Text grows with the text size of the phone. Try each screen at the largest size.
@@ -46,7 +46,7 @@ What every screen shares, whichever components it uses.
 
 - The accent is for links, the caret and the marks of your own app. What is chosen or on takes the colour of the text.
 - A screen has one `ButtonVariant.Filled` button at most. Every other one is outlined.
-- `ok`, `warn` and `err` stand beside a word or an icon, so nobody has to tell states apart by colour alone.
+- `warn` is amber, `ok` green and `err` red. They stand beside a word or an icon, so nobody has to tell states apart by colour alone.
 - Text is `fg` or `fgMuted`. `fgFaint` is for icons and things that are off, never for text.
 
 ## Text

@@ -23,8 +23,8 @@ class ContrastTest {
         }
     }
 
-    @Test fun aChangedPageShowsThePairsThatWereLeftOut() {
-        val low = Contrast.check(LightColors.copy(selected = Color(0xFFE0E0E0)))
+    @Test fun mutedTextOnADarkerRowIsTooLow() {
+        val low = Contrast.check(LightColors.copy(selected = Color(0xFFC8C8C8)))
         assertTrue("$low", low.any { it.text == "fgMuted" && it.on == "selected" })
     }
 
