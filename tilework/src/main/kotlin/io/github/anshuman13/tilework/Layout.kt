@@ -74,7 +74,7 @@ internal fun Modifier.besideName(): Modifier = layout { value, room ->
     layout(shown.width, shown.height) { shown.place(0, 0) }
 }
 
-// A name at the start and its value at the end. When both do not fit on a line, each gets half or what the other leaves.
+// A name at the start and its value at the end. When both do not fit on a line, each gets half, or what is left.
 @Composable
 internal fun NameAndValue(modifier: Modifier = Modifier, content: @Composable () -> Unit) =
     Layout(content, modifier) { (name, value), room ->

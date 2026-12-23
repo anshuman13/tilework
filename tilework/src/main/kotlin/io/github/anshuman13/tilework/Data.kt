@@ -184,7 +184,7 @@ private class TablePolicy(private val weights: List<Float>) : MeasurePolicy {
         val wide = if (constraints.hasBoundedWidth) constraints.maxWidth else least.sum() + gaps
         val widths = shares(wide - gaps, weights, least)
         val cells = lines.map { line ->
-            line.mapIndexed { i, it -> it.measure(Constraints.fixedWidth(widths.getOrElse(i) { wide })) }
+            line.mapIndexed { i, cell -> cell.measure(Constraints.fixedWidth(widths.getOrElse(i) { wide })) }
         }
         val heights = cells.map { line -> line.take(widths.size).maxOf { it.height } + pad * 2 }
         val rules = cells.sumOf { it.getOrNull(widths.size)?.height ?: 0 }
@@ -482,31 +482,37 @@ public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier
     val c = palette
     Column(modifier.fillMaxWidth()) {
         items.forEach { item ->
-            Layout({
-                Text(
-                    item.label,
-                    style = Type.body,
-                    color = c.fgMuted,
-                )
-                val color = when (item.tone) {
-                    KeyValueTone.Gain -> c.gain
-                    KeyValueTone.Loss -> c.loss
-                    KeyValueTone.Muted -> c.fgMuted
-                    null -> c.fg
+            Layout(
+                modifier = Modifier.fillMaxWidth().heightIn(min = Tokens.touch)
+                    .padding(horizontal = Tokens.listPad, vertical = Tokens.sp6 + Tokens.sp1)
+                    .semantics(mergeDescendants = true) {},
+                measurePolicy = KeyValuePolicy,
+                content = {
+                    Text(
+                        item.label,
+                        style = Type.body,
+                        color = c.fgMuted,
+                    )
+                    val color = when (item.tone) {
+                        KeyValueTone.Gain -> c.gain
+                        KeyValueTone.Loss -> c.loss
+                        KeyValueTone.Muted -> c.fgMuted
+                        null -> c.fg
+                    }
+                    val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
+                    Text(
+                        item.value,
+                        style = Type.body.asValue(),
+                        color = color,
+                        textAlign = if (ltr) TextAlign.Right else TextAlign.Left
+                    )
                 }
-                val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
-                Text(
-                    item.value,
-                    style = Type.body.asValue(),
-                    color = color,
-                    textAlign = if (ltr) TextAlign.Right else TextAlign.Left
-                )
-            }, Modifier.fillMaxWidth().heightIn(min = Tokens.touch)
-                .padding(horizontal = Tokens.listPad, vertical = Tokens.sp6 + Tokens.sp1)
-                .semantics(mergeDescendants = true) {}, KeyValuePolicy)
+            )
         }
     }
 }
+
+private const val VALUE_SHARE = 2f / 3
 
 // A long value leaves a third of the row to the label, or more when its longest word needs it.
 private val KeyValuePolicy = MeasurePolicy { (label, value), room ->
@@ -517,7 +523,7 @@ private val KeyValuePolicy = MeasurePolicy { (label, value), room ->
     }
     val wide = all - Tokens.sp6.roundToPx()
     val word = label.minIntrinsicWidth(Constraints.Infinity).coerceAtMost(wide / 2)
-    val end = value.measure(Constraints(maxWidth = minOf(all * 2 / 3, wide - word)))
+    val end = value.measure(Constraints(maxWidth = minOf((all * VALUE_SHARE).toInt(), wide - word)))
     val start = label.measure(Constraints(maxWidth = wide - end.width))
     val line = maxOf(start[FirstBaseline], end[FirstBaseline])
     val (startTop, endTop) = line - start[FirstBaseline] to line - end[FirstBaseline]

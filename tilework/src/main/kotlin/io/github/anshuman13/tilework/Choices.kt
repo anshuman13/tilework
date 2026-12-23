@@ -218,12 +218,12 @@ private val SegmentPolicy = MeasurePolicy { parts, room ->
     val each = if (beside) share else wide
     val heights = parts.map { it.minIntrinsicHeight(each).coerceAtLeast(least) }
     val tallest = maxOf(heights.maxOrNull() ?: 0, if (beside) room.minHeight else 0)
-    val shown = parts.mapIndexed { i, it -> it.measure(Constraints.fixed(each, if (beside) tallest else heights[i])) }
+    val shown = parts.zip(heights) { part, own -> part.measure(Constraints.fixed(each, if (beside) tallest else own)) }
     layout(wide, if (beside) tallest else heights.sum()) {
         var y = 0
-        shown.forEachIndexed { i, it ->
-            it.placeRelative(if (beside) wide * i / shown.size else 0, y)
-            if (!beside) y += it.height
+        shown.forEachIndexed { i, part ->
+            part.placeRelative(if (beside) wide * i / shown.size else 0, y)
+            if (!beside) y += part.height
         }
     }
 }

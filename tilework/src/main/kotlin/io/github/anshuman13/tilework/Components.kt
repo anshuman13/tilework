@@ -269,7 +269,9 @@ public fun SectionHeader(
             ).heightIn(
                 min = Tokens.touchMd
             ).then(
-                onToggle?.let { Modifier.clickable(role = Role.Button, onClick = it).folds(open == true, it) } ?: Modifier
+                onToggle?.let {
+                    Modifier.clickable(role = Role.Button, onClick = it).folds(open == true, it)
+                } ?: Modifier
             ).padding(start = inset, end = Tokens.listPad, top = Tokens.sp4, bottom = Tokens.sp4),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
@@ -501,7 +503,6 @@ public const val ROW_TITLE_LINES: Int = 2
  * @param toggle Makes the row a switch.
  * @sample io.github.anshuman13.tilework.samples.ListRowSample
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun ListRow(
     title: CharSequence,
@@ -593,13 +594,7 @@ public fun ListRow(
                 }
             }
             if (below != null) {
-                FlowRow(
-                    Modifier.fillMaxWidth().padding(top = Tokens.sp4),
-                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
-                    itemVerticalAlignment = Alignment.CenterVertically
-                ) {
-                    CompositionLocalProvider(LocalContentColor provides palette.fgMuted) { below() }
-                }
+                BelowTitle(below)
             }
         }
         if (stateSlot && state != null) {
@@ -642,6 +637,15 @@ public fun ListRow(
     }
 }
 
+// What does not fit goes on the next line.
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BelowTitle(content: @Composable RowScope.() -> Unit) = FlowRow(
+    Modifier.fillMaxWidth().padding(top = Tokens.sp4),
+    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+    itemVerticalAlignment = Alignment.CenterVertically
+) { CompositionLocalProvider(LocalContentColor provides palette.fgMuted) { content() } }
+
 // True inside a ListRow's trailing and menu slots. There a 48dp icon box (IconBtn, MoreButton, Chevron) reaches
 // 8dp into the row's 16dp end margin, so every trailing glyph sits on one line while text, badges and buttons keep
 // the margin.
@@ -679,13 +683,13 @@ public fun OneLine(
     align: TextAlign? = null,
 ): Unit = CutText(text, modifier, Modifier, style, color, deco, inRow, popup, lines, align)
 
-// [words] goes on the text itself, so TalkBack reads what it says together with the text.
+// [textModifier] goes on the text itself, so TalkBack reads what it says together with the text.
 @Composable
 private fun CutText(
     text: CharSequence,
-    modifier: Modifier,
-    words: Modifier,
-    style: TextStyle,
+    modifier: Modifier = Modifier,
+    textModifier: Modifier = Modifier,
+    style: TextStyle = Type.body,
     color: Color = palette.fg,
     deco: TextDecoration? = null,
     inRow: Boolean = false,
@@ -698,29 +702,38 @@ private fun CutText(
     var open by remember(full) { mutableStateOf(false) }
     var shown by remember(full) { mutableStateOf(false) }
     val label = LocalStrings.current.let { if (open) it.fold else it.showAll }
-    val act = when {
-        inRow && popup && cut -> Modifier.pointerInput(full) { onLongPressOnly { shown = true } }
-        !inRow && (cut || open) -> Modifier.clickable(onClickLabel = label) { open = !open }
-        else -> Modifier
+    val act = if (inRow) {
+        Modifier.showsAll(full, popup && cut) { shown = true }
+    } else {
+        Modifier.unfolds(label, cut || open) { open = !open }
     }
     Box(modifier) {
         Text(
             full,
-            words.then(act),
+            textModifier.then(act),
             style = style,
             color = color,
             maxLines = if (open) Int.MAX_VALUE else lines,
             overflow = TextOverflow.Ellipsis,
             textDecoration = deco,
-            onTextLayout = { r -> if (!open) cut = r.hasVisualOverflow || r.isLineEllipsized(r.lineCount - 1) },
+            onTextLayout = { if (!open) cut = it.isCut() },
             textAlign = align,
         )
-        if (shown) FullTextPopup(full, style) { shown = false }
+        FullTextPopup(shown, full, style) { shown = false }
     }
 }
 
+private fun TextLayoutResult.isCut() = hasVisualOverflow || isLineEllipsized(lineCount - 1)
+
+private fun Modifier.showsAll(text: AnnotatedString, on: Boolean, onHold: () -> Unit) =
+    if (on) pointerInput(text) { onLongPressOnly(onHold) } else this
+
+private fun Modifier.unfolds(label: String, on: Boolean, onTap: () -> Unit) =
+    if (on) clickable(onClickLabel = label, onClick = onTap) else this
+
 @Composable
-private fun FullTextPopup(text: AnnotatedString, style: TextStyle, onDismiss: () -> Unit) =
+private fun FullTextPopup(shown: Boolean, text: AnnotatedString, style: TextStyle, onDismiss: () -> Unit) {
+    if (!shown) return
     Popup(onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
         Text(
             text,
@@ -730,6 +743,7 @@ private fun FullTextPopup(text: AnnotatedString, style: TextStyle, onDismiss: ()
             color = palette.fg,
         )
     }
+}
 
 // Sees a long-press without taking a short tap from the row underneath; after a long-press it takes the rest of
 // the gesture, so the row does not also count it as a tap.
