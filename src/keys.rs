@@ -475,7 +475,7 @@ pub fn find(input: &Entity<InputState>, window: &mut Window, cx: &mut App) -> bo
 }
 
 // The line at the left edge of the row that has the keys, over its padding. It goes with the first move of the mouse.
-fn mark(c: &Colors, has_keys: impl Fn(&Window, &App) -> bool + 'static) -> impl IntoElement {
+pub(crate) fn mark<F: Fn(&Window, &App) -> bool + 'static>(c: &Colors, has_keys: F) -> impl IntoElement + use<F> {
     let color = c.focus;
     canvas(
         |_, _, _| (),

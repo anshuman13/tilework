@@ -36,7 +36,8 @@ impl Render for Files {
             (true, false) => "folder",
             _ => "file",
         };
-        div().h(px(120.)).w(px(280.)).child(nav::tree(&self.tree, icon))
+        let tree = nav::tree(&self.tree, icon).label("Files");
+        div().h(px(120.)).w(px(280.)).child(tree)
     }
 }
 // docs: end
@@ -52,6 +53,6 @@ fn states(window: &mut Window, cx: &mut App) -> AnyElement {
     div()
         .h(px(48.))
         .w(px(280.))
-        .child(nav::tree(&tree, |_, _| "folder"))
+        .child(nav::tree(&tree, |_, _| "folder").label("Trips"))
         .into_any_element()
 }

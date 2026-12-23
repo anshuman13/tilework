@@ -7,13 +7,14 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui_kit::base::ElementExt;
+use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::prelude::*;
 use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
 use image::RgbaImage;
 use tilework_gpui::chart::{self, Series, Stroke};
 use tilework_gpui::menu::{self, Entry};
-use tilework_gpui::{Button, IconButton, Mode, Pagination, Palettes, Theme, contrast, kit, tokens};
+use tilework_gpui::{Button, IconButton, Mode, Pagination, Palettes, Theme, contrast, kit, nav, tokens};
 
 use super::offscreen::Shot;
 use super::{ACCENTS, palettes};
@@ -287,6 +288,61 @@ fn a_click_shows_no_ring() {
             window.pointer_move(point(px(470.), px(470.)), None, cx);
         });
         assert_eq!(changed(&before, &shot.picture()), None, "part {i}");
+    }
+}
+
+struct Files(Entity<TreeState>);
+
+impl Render for Files {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let tree = nav::tree(&self.0, |_, _| "folder").h(px(96.)).w(px(200.));
+        kit::root(&Theme::of(cx).c).child(div().p(tokens::SPACE_24).child(tree))
+    }
+}
+
+#[test]
+fn the_focus_shows_on_a_row_of_a_tree() {
+    for (accent, palettes) in all() {
+        for mode in [Mode::Light, Mode::Dark] {
+            let mut shot = Shot::open(size(px(300.), px(160.)), mode, move |window, cx| {
+                Theme::set(palettes, cx);
+                Theme::sync_components(window, cx);
+                let items = ["Oslo", "Bergen", "Voss"].map(|name| TreeItem::new(name, name));
+                let items: Vec<_> = items.into_iter().collect();
+                Files(cx.new(|cx| TreeState::new(cx).items(items)))
+            });
+            // Pixels at the left edge and in the fill of a row, in the middle of its height.
+            let (left, top) = (f32::from(tokens::SPACE_24) as u32, f32::from(tokens::SPACE_24) as u32);
+            let high = f32::from(tokens::H_TREE) as u32;
+            let at = |row: u32, x: u32| ((left + x) * LINE, (top + high * row + high / 2) * LINE);
+            let before = shot.picture();
+            // Nothing is chosen at first, and then the second row is.
+            for (row, key) in [(0, "tab"), (1, "down")] {
+                shot.act(move |window, cx| {
+                    window.dispatch_keystroke(Keystroke::parse(key).unwrap(), cx);
+                });
+                let after = shot.picture();
+                let what = format!("{accent}, {mode:?}, row {row}");
+                let [line, fill] = [0, 4].map(|x| {
+                    let (x, y) = at(row, x);
+                    (after.get_pixel(x, y), before.get_pixel(x, y))
+                });
+                assert_ne!(fill.0, fill.1, "{what}: no fill");
+                for beside in [fill.0, line.1] {
+                    let got = ratio(line.0, beside);
+                    assert!(got >= 3., "{what}: {got:.2}");
+                }
+                let [_, t, _, b] = changed(&before, &after).unwrap();
+                assert!(
+                    t >= (top + high * row) * LINE && b < (top + high * (row + 1)) * LINE,
+                    "{what}: more than one row"
+                );
+            }
+            // The line goes with the mouse, and the row stays chosen.
+            shot.act(|window, cx| window.pointer_move(point(px(290.), px(150.)), None, cx));
+            let (after, (x, y), (beside, _)) = (shot.picture(), at(1, 0), at(1, 4));
+            assert_eq!(after.get_pixel(x, y), after.get_pixel(beside, y), "{accent}, {mode:?}");
+        }
     }
 }
 

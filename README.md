@@ -97,6 +97,7 @@ without a label. These parts fall short:
 - `kit::check` and `kit::segmented` have no role.
 - On a Mac titles are headings without a level.
 - A `LongList` does not say how many rows it has.
+- A row of a `nav::tree` does not say its level.
 - A `kit::row` has a role but no name: add `aria_label`.
 
 ## Working on Tilework and an app at once

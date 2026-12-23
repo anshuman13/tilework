@@ -7,6 +7,7 @@ use gpui_kit::component::ElementExt;
 use gpui_kit::component::combobox::ComboboxState;
 use gpui_kit::component::input::{InputState, OtpState};
 use gpui_kit::component::select::SearchableVec;
+use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::prelude::*;
 use gpui_kit::test::{TestEventExt, TestQueryExt, TestWindowExt};
 use gpui_kit::{
@@ -20,7 +21,7 @@ use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Banner, Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, FilePicker, IconButton, Link, Modal,
     Moment, Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, in_view, kbd, keys,
-    kit, select_state, split, stat, status_bar, status_item, tokens, toolbar,
+    kit, nav, select_state, split, stat, status_bar, status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -3501,4 +3502,195 @@ fn a_narrow_table_keeps_its_names_and_scrolls_to_the_heading_that_tab_reaches(cx
         cx.simulate_keystrokes("shift-tab");
     }
     assert!(sides("name", cx).0 >= px(0.));
+}
+
+// A tree between two buttons.
+struct Files {
+    page: FocusHandle,
+    tree: Entity<TreeState>,
+}
+
+impl Render for Files {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let tree = nav::tree(&self.tree, |_, _| "file").label("Trip files");
+        div()
+            .size_full()
+            .child(div().id("page").track_focus(&self.page))
+            .child(Button::new("before", "Before"))
+            .child(tree.h(px(72.)).w(px(240.)))
+            .child(Button::new("after", "After"))
+    }
+}
+
+fn files(items: Vec<TreeItem>, cx: &mut TestAppContext) -> (Entity<Files>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let page = cx.focus_handle();
+            page.focus(window, cx);
+            let tree = cx.new(|cx| TreeState::new(cx).items(items));
+            cx.new(|_| Files { page, tree })
+        })
+    });
+    let (handle, files) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    (files, cx)
+}
+
+// Archive is disabled, and so are the first row and the last.
+fn trip_files() -> Vec<TreeItem> {
+    let item = |name: &'static str| TreeItem::new(name, name);
+    vec![
+        item("Locked").disabled(true),
+        item("Trips")
+            .expanded(true)
+            .child(item("Oslo").child(item("Map")))
+            .child(item("Old trips")),
+        item("Archive").disabled(true),
+        item("Tickets"),
+        item("Åre"),
+        item("Trash").disabled(true),
+    ]
+}
+
+fn chosen(files: &Entity<Files>, cx: &VisualTestContext) -> Option<String> {
+    files.read_with(cx, |f, cx| {
+        f.tree.read(cx).selected_item().map(|item| item.label.to_string())
+    })
+}
+
+// The role and the name of what has the focus.
+fn focus_of(cx: &mut VisualTestContext) -> (String, String) {
+    let tree = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.debug_a11y_tree_json().unwrap()
+    });
+    let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+    let node = &tree["nodes"][tree["gpui_focus"].as_str().unwrap_or_default()]["aria"];
+    let text = |key: &str| node[key].as_str().unwrap_or_default().to_owned();
+    (text("role"), text("label"))
+}
+
+#[gpui_kit::test]
+fn a_tree_is_one_stop_of_tab_on_both_sides(cx: &mut TestAppContext) {
+    let (files, cx) = files(trip_files(), cx);
+    let button = |name: &str| ("Button".to_owned(), name.to_owned());
+    for (key, at) in [
+        ("tab", button("Before")),
+        ("tab", ("Tree".into(), String::new())),
+        ("tab", button("After")),
+        ("shift-tab", ("Tree".into(), String::new())),
+        ("shift-tab", button("Before")),
+    ] {
+        cx.simulate_keystrokes(key);
+        cx.run_until_parked();
+        assert_eq!(focus_of(cx), at, "{key}");
+    }
+    // Passing through chooses nothing.
+    assert_eq!(chosen(&files, cx), None);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_the_name_of_a_tree(cx: &mut TestAppContext) {
+    let (_, cx) = files(trip_files(), cx);
+    let nodes = nodes(cx);
+    let group = nodes.iter().find(|n| n["aria"]["label"] == "Trip files").unwrap();
+    assert_eq!(group["aria"]["role"], "Group");
+    let named = named(cx);
+    assert!(named.contains(&("TreeItem".into(), "Trips".into())), "{named:?}");
+}
+
+#[gpui_kit::test]
+fn the_keys_move_all_through_a_tree(cx: &mut TestAppContext) {
+    let (files, cx) = files(trip_files(), cx);
+    press("tab", cx);
+    press("tab", cx);
+    for (key, at) in [
+        // The first row that can be chosen has the focus already.
+        ("down", "Oslo"),
+        ("right", "Oslo"),
+        ("down", "Map"),
+        ("down", "Old trips"),
+        ("down", "Tickets"),
+        ("up", "Old trips"),
+        ("end", "Åre"),
+        ("home", "Trips"),
+        ("left", "Trips"),
+        ("down", "Tickets"),
+    ] {
+        press(key, cx);
+        assert_eq!(chosen(&files, cx).as_deref(), Some(at), "{key}");
+    }
+}
+
+#[gpui_kit::test]
+fn left_and_right_work_on_the_row_where_tab_lands(cx: &mut TestAppContext) {
+    let (files, cx) = files(trip_files(), cx);
+    press("tab", cx);
+    press("tab", cx);
+    press("left", cx);
+    assert_eq!(chosen(&files, cx).as_deref(), Some("Trips"));
+    let is_open = |cx: &VisualTestContext| files.read_with(cx, |f, cx| f.tree.read(cx).entry(6).is_some());
+    assert!(!is_open(cx));
+    press("right", cx);
+    assert!(is_open(cx));
+}
+
+#[gpui_kit::test]
+fn letters_find_a_row_of_a_tree(cx: &mut TestAppContext) {
+    let (files, cx) = files(trip_files(), cx);
+    press("tab", cx);
+    press("tab", cx);
+    for (keys, at) in [
+        // Trash is disabled, so it goes round.
+        ("t", "Trips"),
+        ("t t", "Trips"),
+        ("t", "Tickets"),
+        ("shift-t r", "Trips"),
+        ("o l d space t", "Old trips"),
+        ("å", "Åre"),
+        // No such row, and a disabled one.
+        ("x", "Åre"),
+        ("a r c", "Åre"),
+        ("space", "Åre"),
+        ("cmd-o", "Åre"),
+    ] {
+        cx.simulate_keystrokes(keys);
+        cx.run_until_parked();
+        assert_eq!(chosen(&files, cx).as_deref(), Some(at), "{keys}");
+        cx.executor().advance_clock(Duration::from_secs(2));
+    }
+}
+
+#[gpui_kit::test]
+fn a_tree_scrolls_to_the_row_the_keys_reach(cx: &mut TestAppContext) {
+    let items = (0..40).map(|i| TreeItem::new(format!("{i}"), format!("Day {i}")));
+    let (files, cx) = files(items.collect(), cx);
+    let scroll = files.read_with(cx, |f, cx| {
+        f.tree.read(cx).scroll_handle().0.borrow().base_handle.clone()
+    });
+    let top = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        cx.update(|window, cx| window.render_frame(cx));
+        scroll.offset().y
+    };
+    press("tab", cx);
+    press("tab", cx);
+    press("end", cx);
+    let end = tokens::H_TREE * 3. - tokens::H_TREE * 40.;
+    assert_eq!(top(cx), end);
+    press("home", cx);
+    assert_eq!(top(cx), px(0.));
+    cx.simulate_keystrokes("d a y space 3 9");
+    assert_eq!(top(cx), end);
+    // The chosen row is in view when Tab comes back.
+    press("tab", cx);
+    scroll.set_offset(point(px(0.), px(0.)));
+    cx.simulate_keystrokes("shift-tab");
+    assert_eq!(top(cx), end);
 }

@@ -2,7 +2,7 @@
 title: Tree
 group: Navigation
 summary: Shows folders and what is in them.
-names: [nav::tree]
+names: [nav::tree, nav::Tree]
 also: [tree view, file tree, outline]
 related: [accordion, list-row, icon]
 since: 0.1.0
@@ -44,7 +44,8 @@ impl Render for Files {
             (true, false) => "folder",
             _ => "file",
         };
-        div().h(px(120.)).w(px(280.)).child(nav::tree(&self.tree, icon))
+        let tree = nav::tree(&self.tree, icon).label("Files");
+        div().h(px(120.)).w(px(280.)).child(tree)
     }
 }
 ```
@@ -79,12 +80,12 @@ TreeState::new(cx).items(vec![trips, old])
 
 ## Do and don't
 
-- Do give the tree a height.
+- Do give the tree a height and a `label`.
 - Do remember which folders are open.
 
 ## Keyboard
 
-The up and down arrows move. Right opens a folder and left closes it.
+Tab stops at the tree once. The up and down arrows, Home and End move, and typed letters find a name. Right opens a folder and left closes it.
 
 ## API
 
@@ -94,7 +95,11 @@ The up and down arrows move. Right opens a folder and left closes it.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `nav::tree(state, icon_of)` | A tree of rows with an icon each. The state is gpui-kit's: ↑ and ↓ move in it, ← and → close and open, and it tells the app what is chosen. `icon_of` gives the codicon of an item, with whether it is open. Give it a height. |
+| `nav::tree(state, icon_of)` | A tree of rows with an icon each. The state is gpui-kit's, and it tells the app what is chosen. Tab stops at it once. ↑ and ↓ move in it, → and ← open and close a folder, Home and End go to the ends, and letters go to the next row whose name starts with them. `icon_of` gives the codicon of an item, with whether it is open. Give it a height. |
+| `nav::Tree` | Folders and what is in them, made with `tree`. |
+| `.label(label)` | What a screen reader calls the tree, such as "Files". |
+| `.context_menu(build)` | A menu for a right click on a row, as gpui-kit's tree has it. |
+| `.scroll_bounce(on)` | Whether it bounces at its ends, as gpui-kit's tree has it. |
 <!-- end -->
 
 </details>

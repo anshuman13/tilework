@@ -1,16 +1,21 @@
 //! Ways through an app: the path to a page, the pages of a list, parts that open, and trees.
 
+use std::cell::Cell;
 use std::fmt;
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 use gpui_kit::base::A11yDisabledExt;
+use gpui_kit::base::actions::{ExtendSelectionDown, ExtendSelectionUp, SelectDown, SelectLeft, SelectRight, SelectUp};
 use gpui_kit::component::list::ListItem;
-use gpui_kit::component::tree::{Tree, TreeItem, TreeState};
+use gpui_kit::component::menu::PopupMenu;
+use gpui_kit::component::tree::{Tree as KitTree, TreeEntry, TreeItem, TreeState};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::button::{Button, IconButton};
 use crate::hooks::hooks;
+use crate::keys::mark;
 use crate::kit::{self, icon};
 use crate::press::pressed;
 use crate::reveal::placed;
@@ -419,19 +424,27 @@ impl RenderOnce for Accordion {
     }
 }
 
-/// A tree of rows with an icon each. The state is gpui-kit's: ↑ and ↓ move in it, ← and → close and open, and it tells
-/// the app what is chosen. `icon_of` gives the codicon of an item, with whether it is open. Give it a height.
+// Letters typed closer together than this are one name.
+const TYPING: Duration = Duration::from_secs(1);
+
+/// A tree of rows with an icon each. The state is gpui-kit's, and it tells the app what is chosen. Tab stops at it once.
+/// ↑ and ↓ move in it, → and ← open and close a folder, Home and End go to the ends, and letters go to the next row whose
+/// name starts with them. `icon_of` gives the codicon of an item, with whether it is open. Give it a height.
 ///
 /// ```
 /// # use gpui_kit::*;
 /// # use tilework_gpui::*;
 /// # use gpui_kit::component::tree::TreeState;
 /// # fn example(files: &Entity<TreeState>) -> impl IntoElement {
-/// nav::tree(files, |_, open| if open { "folder-opened" } else { "folder" }).h(px(240.))
+/// nav::tree(files, |_, open| if open { "folder-opened" } else { "folder" })
+///     .label("Files")
+///     .h(px(240.))
 /// # }
 /// ```
 pub fn tree(state: &Entity<TreeState>, icon_of: impl Fn(&TreeItem, bool) -> &'static str + 'static) -> Tree {
-    Tree::new(state, move |i, entry, _, _, cx| {
+    let at = Rc::new(Cell::new(None));
+    let marked = at.clone();
+    let kit = KitTree::new(state, move |i, entry, chosen, window, cx| {
         let c = Theme::of(cx).c;
         let item = entry.item();
         let open = entry.is_expanded();
@@ -440,6 +453,7 @@ pub fn tree(state: &Entity<TreeState>, icon_of: impl Fn(&TreeItem, bool) -> &'st
             (true, false) => icon("chevron-right", tokens::ICON_SMALL, c.fg_muted).into_any_element(),
             _ => div().flex_none().size(tokens::ICON_SMALL).into_any_element(),
         };
+        let here = marked.get() == Some(i);
         ListItem::new(i)
             .accessibility_label(item.label.clone())
             .h(tokens::H_TREE)
@@ -448,6 +462,11 @@ pub fn tree(state: &Entity<TreeState>, icon_of: impl Fn(&TreeItem, bool) -> &'st
             .pl(tokens::SPACE_8 + tokens::SPACE_16 * entry.depth())
             .rounded(tokens::R_ROW)
             .text_size(tokens::TEXT_SMALL)
+            .when(here && !chosen && window.last_input_was_keyboard(), |d| {
+                d.bg(c.list_focus_selected)
+            })
+            // The suffix stands in the row itself, so the line is at its edge.
+            .when(here, |d| d.suffix(move |_, _| mark(&c, |_, _| true)))
             .child(
                 div()
                     .flex()
@@ -458,7 +477,200 @@ pub fn tree(state: &Entity<TreeState>, icon_of: impl Fn(&TreeItem, bool) -> &'st
                     .child(icon(icon_of(item, open), tokens::ICON, c.fg_muted))
                     .child(div().flex_1().min_w_0().truncate().child(item.label.clone())),
             )
-    })
+    });
+    Tree {
+        state: state.clone(),
+        kit,
+        style: StyleRefinement::default(),
+        label: None,
+        at,
+    }
+}
+
+/// Folders and what is in them, made with [`tree`].
+#[derive(IntoElement)]
+#[must_use]
+pub struct Tree {
+    state: Entity<TreeState>,
+    kit: KitTree,
+    style: StyleRefinement,
+    label: Option<SharedString>,
+    // The row that shows the focus, for the rows as they are drawn.
+    at: Rc<Cell<Option<usize>>>,
+}
+
+impl fmt::Debug for Tree {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Tree")
+            .field("state", &self.state.entity_id())
+            .field("label", &self.label)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Styled for Tree {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
+impl Tree {
+    /// What a screen reader calls the tree, such as "Files".
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// A menu for a right click on a row, as gpui-kit's tree has it.
+    pub fn context_menu(
+        mut self,
+        build: impl Fn(usize, &TreeEntry, PopupMenu, &mut Window, &mut Context<PopupMenu>) -> PopupMenu + 'static,
+    ) -> Self {
+        self.kit = self.kit.context_menu(build);
+        self
+    }
+
+    /// Whether it bounces at its ends, as gpui-kit's tree has it.
+    pub fn scroll_bounce(mut self, on: bool) -> Self {
+        self.kit = self.kit.scroll_bounce(on);
+        self
+    }
+}
+
+#[derive(Default)]
+struct TreeKeys {
+    focused: bool,
+    // Whether a key brought the focus.
+    by_key: bool,
+    typed: String,
+    last: Option<Instant>,
+}
+
+fn entries(state: &TreeState) -> impl DoubleEndedIterator<Item = (usize, &TreeEntry)> {
+    let len = (0..).take_while(|i| state.entry(*i).is_some()).count();
+    (0..len)
+        .filter_map(|i| Some((i, state.entry(i)?)))
+        .filter(|(_, entry)| !entry.is_disabled())
+}
+
+// The row that the letters lead to. The same letter again goes on to the next row that starts with it.
+fn find_typed(state: &TreeState, typed: &str) -> Option<usize> {
+    let mut letters = typed.chars();
+    let first = letters.next()?;
+    let one = letters.all(|l| l == first);
+    let words = if one { first.to_string() } else { typed.to_owned() };
+    // A longer name can still be the row it is on.
+    let from = state.selected_index().map_or(0, |i| if one { i + 1 } else { i });
+    let found: Vec<_> = entries(state)
+        .filter(|(_, entry)| entry.item().label.to_lowercase().starts_with(&words))
+        .map(|(i, _)| i)
+        .collect();
+    found.iter().find(|i| **i >= from).or(found.first()).copied()
+}
+
+// Does what gpui-kit's tree has no key for, and says whether it was one of these.
+fn tree_key(key: &Keystroke, state: &Entity<TreeState>, keys: &Entity<TreeKeys>, cx: &mut App) -> bool {
+    let held = key.modifiers;
+    if held.control || held.alt || held.platform || held.function {
+        return false;
+    }
+    let to = match key.key.as_str() {
+        "home" if !held.shift => entries(state.read(cx)).next().map(|(i, _)| i),
+        "end" if !held.shift => entries(state.read(cx)).next_back().map(|(i, _)| i),
+        _ => {
+            let Some(letters) = key.key_char.as_ref().filter(|l| !l.chars().any(char::is_control)) else {
+                return false;
+            };
+            let now = cx.background_executor().now();
+            let typed = keys.update(cx, |keys, _| {
+                if keys.last.is_none_or(|last| now.duration_since(last) > TYPING) {
+                    keys.typed.clear();
+                }
+                // A name does not start with a space.
+                if !keys.typed.is_empty() || !letters.trim().is_empty() {
+                    keys.typed.push_str(&letters.to_lowercase());
+                    keys.last = Some(now);
+                }
+                keys.typed.clone()
+            });
+            if typed.is_empty() {
+                return false;
+            }
+            find_typed(state.read(cx), &typed)
+        }
+    };
+    if let Some(to) = to {
+        state.update(cx, |state, cx| {
+            state.set_selected_index(Some(to), cx);
+            state.scroll_to_item(to, ScrollStrategy::Nearest);
+        });
+    }
+    true
+}
+
+impl RenderOnce for Tree {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let Self {
+            state,
+            kit,
+            style,
+            label,
+            at,
+        } = self;
+        let id = ElementId::from(("tree-keys", state.entity_id()));
+        let keys = window.use_keyed_state(id.clone(), cx, |_, _| TreeKeys::default());
+        // Every copy of the handle has it from now on, also the one gpui-kit draws with.
+        let focus = state.focus_handle(cx).tab_stop(true);
+        let focused = focus.is_focused(window);
+        let came = keys.update(cx, |keys, _| {
+            let came = focused && !keys.focused;
+            if came {
+                keys.by_key = window.last_input_was_keyboard();
+            }
+            if !focused {
+                *keys = TreeKeys::default();
+            }
+            keys.focused = focused;
+            came && keys.by_key
+        });
+        let tree = state.read(cx);
+        // With nothing chosen the keys start at the first row, which shows it and is not chosen yet.
+        let start = (focused && keys.read(cx).by_key && tree.selected_indices().is_empty())
+            .then(|| entries(tree).next().map(|(i, _)| i))
+            .flatten();
+        let here = tree.selected_index().or(start).filter(|_| focused);
+        at.set(here);
+        if let Some(here) = here.filter(|_| came) {
+            state.update(cx, |state, _| state.scroll_to_item(here, ScrollStrategy::Nearest));
+        }
+
+        let begin = {
+            let state = state.clone();
+            Rc::new(move |cx: &mut App| {
+                if start.is_some() && state.read(cx).selected_index().is_none() {
+                    state.update(cx, |state, cx| state.set_selected_index(start, cx));
+                }
+            })
+        };
+        let (up, down, left, right) = (begin.clone(), begin.clone(), begin.clone(), begin.clone());
+        let (more_up, more_down) = (begin.clone(), begin);
+        let mut part = div().size_full();
+        part.style().refine(&style);
+        placed(part.id(id), Some(focus))
+            .when_some(label, |d, label| d.role(Role::Group).aria_label(label))
+            .capture_action(move |_: &SelectUp, _, cx| up(cx))
+            .capture_action(move |_: &SelectDown, _, cx| down(cx))
+            .capture_action(move |_: &SelectLeft, _, cx| left(cx))
+            .capture_action(move |_: &SelectRight, _, cx| right(cx))
+            .capture_action(move |_: &ExtendSelectionUp, _, cx| more_up(cx))
+            .capture_action(move |_: &ExtendSelectionDown, _, cx| more_down(cx))
+            .on_key_down(move |event, _, cx| {
+                if tree_key(&event.keystroke, &state, &keys, cx) {
+                    cx.stop_propagation();
+                }
+            })
+            .child(kit)
+    }
 }
 
 /// The button under a list that gets its next rows, with a ring while it does.

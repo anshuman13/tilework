@@ -45,11 +45,15 @@ middle number and has a line that starts with "Breaking:".
 - A screen reader gets the names of the keys that `kbd` and `Entry::keys` show, such as "Command Shift F".
 - `StatusItem::tell` has a screen reader say the text of the item when it changes.
 - `in_view::follow_focus` has a scroll area of your own scroll to the control that Tab reaches.
+- `nav::Tree::label` names a tree for a screen reader.
+- Home and End go to the ends of a `nav::tree`, and typed letters go to the next row whose name starts with them.
 
 ### Changed
 
 - Breaking: `kit::page` returns a `kit::Page`. You style it and add children as before, but a function that returns it as
   `Stateful<Div>` has to name the new type.
+- Breaking: `nav::tree` returns a `nav::Tree`. You size and style it as before, but a function that returns it as gpui-kit's
+  `Tree` has to name the new type. Tab stops at it once, and the row the keys are on shows the focus.
 - `kit::page`, `in_view::LongList` and `Modal` scroll to a control out of view when Tab or an arrow key moves the focus to it. A
   click scrolls nothing.
 - A `Sidebar` scrolls to its chosen row when it is first drawn and when another row is chosen, and opens the group of that row if
