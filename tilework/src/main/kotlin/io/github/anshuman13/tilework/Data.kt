@@ -660,11 +660,14 @@ public class Step(
  */
 @Composable
 public fun Steps(steps: List<Step>, modifier: Modifier = Modifier) {
+    // The mark stands beside the first line of the title.
+    val line = with(LocalDensity.current) { Type.body.lineHeight.toDp() }
+    val top = ((line - Tokens.leadWidth) / 2).coerceAtLeast(0.dp)
     Column(modifier.fillMaxWidth().padding(horizontal = Tokens.listPad)) {
         steps.forEachIndexed { i, step ->
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Tokens.sp6)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    StepMark(step.state, i + 1, steps.size)
+                    StepMark(step.state, i + 1, steps.size, Modifier.padding(top = top))
                     if (i < steps.lastIndex) {
                         VerticalDivider(Modifier.weight(1f))
                     }
@@ -689,7 +692,7 @@ private fun StepBody(step: Step, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StepMark(state: StepState, number: Int, of: Int) {
+private fun StepMark(state: StepState, number: Int, of: Int, modifier: Modifier = Modifier) {
     val c = palette
     val s = LocalStrings.current
     val word = when (state) {
@@ -706,7 +709,7 @@ private fun StepMark(state: StepState, number: Int, of: Int) {
         StepState.Failed -> Triple(c.errContainer, c.err, c.onErrContainer)
     }
     Box(
-        Modifier.size(Tokens.leadWidth).clip(CircleShape).background(fill)
+        modifier.size(Tokens.leadWidth).clip(CircleShape).background(fill)
             .border(if (state == StepState.Current) Tokens.strokeBold else Tokens.hairline, edge, CircleShape)
             .clearAndSetSemantics { contentDescription = "$spoken, $word" },
         contentAlignment = Alignment.Center

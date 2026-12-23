@@ -96,6 +96,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The numbers of a list in `Markdown` stay on one line, also from 10 and with a large text size.
 - The badge of a `BadgedIcon` covers only the corner of the icon.
 - The number in a `PercentRing` keeps the size of the ring with a large text size.
+- With a large text size the icon and the cross of a `Banner` and the numbers of `Steps` stand beside the first line.
 
 ## [0.1.0] - 2026-12-23
 

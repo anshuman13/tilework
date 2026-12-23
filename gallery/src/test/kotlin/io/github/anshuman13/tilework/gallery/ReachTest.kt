@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.AvatarGroup
 import io.github.anshuman13.tilework.Badge
 import io.github.anshuman13.tilework.BadgedIcon
+import io.github.anshuman13.tilework.Banner
 import io.github.anshuman13.tilework.BarChart
 import io.github.anshuman13.tilework.BarRow
 import io.github.anshuman13.tilework.Button
@@ -65,6 +66,9 @@ import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.StatChange
 import io.github.anshuman13.tilework.StatTile
 import io.github.anshuman13.tilework.StatTone
+import io.github.anshuman13.tilework.Step
+import io.github.anshuman13.tilework.StepState
+import io.github.anshuman13.tilework.Steps
 import io.github.anshuman13.tilework.Table
 import io.github.anshuman13.tilework.TableColumn
 import io.github.anshuman13.tilework.TileworkIcon
@@ -375,5 +379,17 @@ class ReachTest {
         show(LARGEST) { PercentRing(100, DarkColors.fg, Modifier.testTag("ring")) }
         val number = rule.onNode(hasAnyAncestor(hasTestTag("ring")), useUnmergedTree = true).place
         assertTrue("$number", number.width < rule.onNodeWithTag("ring").place.width - 4)
+    }
+
+    @Test fun marksStandBesideTheFirstLine() {
+        show(LARGEST) {
+            Column {
+                Banner("Saved", onDismiss = {})
+                Steps(listOf(Step("Dig", StepState.Todo)))
+            }
+        }
+        fun middle(words: String) = rule.onNodeWithText(words, useUnmergedTree = true).place.center.y
+        assertEquals(middle("Saved"), rule.onNodeWithContentDescription("Dismiss").place.center.y, 3f)
+        assertEquals(middle("Dig"), rule.onNodeWithContentDescription("Step 1", true).place.center.y, 3f)
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -66,12 +68,15 @@ public fun Banner(
 ) {
     val ink = status.onContainer()
     val shape = RoundedCornerShape(Tokens.radius)
+    // The icon and the cross stand beside the first line.
+    val line = with(LocalDensity.current) { Type.subheadline.lineHeight.toDp() }
+    val band = maxOf(Tokens.touch, line + Tokens.sp6 * 2)
     Row(
         modifier.fillMaxWidth().clip(shape).background(status.container())
             .padding(start = Tokens.sp6, end = if (onDismiss == null) Tokens.sp6 else Tokens.gapXs),
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
     ) {
-        Box(Modifier.heightIn(min = Tokens.touch), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(band), contentAlignment = Alignment.Center) {
             TileworkIcon(status.icon(), null, Tokens.icon, tint = ink)
         }
         Column(
@@ -96,7 +101,11 @@ public fun Banner(
                 )
             }
         }
-        if (onDismiss != null) IconBtn("close", LocalStrings.current.dismiss, onDismiss, tint = ink)
+        if (onDismiss != null) {
+            Box(Modifier.height(band), contentAlignment = Alignment.Center) {
+                IconBtn("close", LocalStrings.current.dismiss, onDismiss, tint = ink)
+            }
+        }
     }
 }
 
