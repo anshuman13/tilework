@@ -200,8 +200,10 @@ impl LongList {
             let top = self.state.logical_scroll_top();
             let new = range.start..range.start + n;
             self.state.splice_focusable(range.clone(), handles.drain(new));
-            if old.is_empty() {
-                // The list counts a place in no rows as after the new ones.
+            let at_start = top.item_ix == 0 && top.offset_in_item == px(0.);
+            if old.is_empty() || (at_start && range.contains(&0)) {
+                // The list counts a place in no rows as after the new ones, and a list at its start stays there when
+                // its first rows load.
                 self.state.scroll_to(ListOffset::default());
             } else if range.contains(&top.item_ix)
                 && let Some(top) = kept_top(&old, &keys, top)
@@ -331,6 +333,15 @@ mod tests {
         list.top();
         list.set(vec![("page".into(), None), ("series".into(), None)], None);
         assert_eq!(list.at().row, 0);
+    }
+
+    #[test]
+    fn a_list_at_its_start_stays_there_when_its_rows_load() {
+        let list = LongList::default();
+        for rows in ["xc", "abc"] {
+            list.set(keys(rows).into_iter().map(|k| (k, None)).collect(), None);
+            assert_eq!(list.at().row, 0, "{rows}");
+        }
     }
 
     #[test]

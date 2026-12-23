@@ -37,6 +37,7 @@ middle number and has a line that starts with "Breaking:".
 
 - A disabled text field was faded twice and could hardly be read, and a disabled slider was not faded.
 - The letters of an avatar stood on nothing in a dark popover.
+- A `LongList` at its start stays there when its rows load.
 
 ## [0.1.0] - 2026-12-23
 
