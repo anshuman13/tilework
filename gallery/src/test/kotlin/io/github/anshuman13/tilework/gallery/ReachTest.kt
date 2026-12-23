@@ -30,11 +30,13 @@ import io.github.anshuman13.tilework.AvatarGroup
 import io.github.anshuman13.tilework.Badge
 import io.github.anshuman13.tilework.BarChart
 import io.github.anshuman13.tilework.BarRow
+import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ChartPoint
 import io.github.anshuman13.tilework.ChartSeries
 import io.github.anshuman13.tilework.Chevron
 import io.github.anshuman13.tilework.ChipRow
 import io.github.anshuman13.tilework.CodeBlock
+import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
 import io.github.anshuman13.tilework.LineChart
@@ -44,6 +46,7 @@ import io.github.anshuman13.tilework.StatChange
 import io.github.anshuman13.tilework.StatTile
 import io.github.anshuman13.tilework.StatTone
 import io.github.anshuman13.tilework.TileworkTheme
+import io.github.anshuman13.tilework.TimeDialog
 import io.github.anshuman13.tilework.palette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -57,6 +60,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
+private const val LARGEST = 2f
 private const val RTL = "ar-ldrtl-w360dp-h720dp-mdpi"
 
 // How far the shade of two points may lie apart, and the share of them that may.
@@ -191,5 +195,23 @@ class ReachTest {
             }
         }
         listOf("+320 kr", "-14.0%", "-140 kr", "2 new").forEach(::assertSameWords)
+    }
+
+    @Test
+    @Config(qualifiers = RTL)
+    fun theButtonsOfADialogStandApart() {
+        show { TimeDialog("Start", 9, 30, "Set", "Cancel", { _, _ -> }, {}, {}) }
+        val gap = rule.onNodeWithText("Cancel").place.left - rule.onNodeWithText("Set").place.right
+        assertEquals(8f, gap, 1f)
+    }
+
+    @Test fun theButtonsOfADialogGoUnderEachOther() {
+        show(LARGEST) {
+            Dialog("Close it?", {}, actions = {
+                Button("Keep writing", {})
+                Button("Discard it all", {})
+            })
+        }
+        assertTrue(rule.onNodeWithText("Keep writing").place.bottom <= rule.onNodeWithText("Discard it all").place.top)
     }
 }

@@ -107,17 +107,14 @@ public fun DateDialog(
         shape = RoundedCornerShape(Tokens.radiusLg),
         colors = colors,
         confirmButton = {
-            DisableSelection {
+            DialogButtons(Modifier.padding(end = Tokens.sp5, bottom = Tokens.sp4)) {
+                Button(dismiss, onDismissButton)
                 Button(
                     confirm,
                     { onConfirm(picker.selectedDateMillis?.let(::utcDay)) },
-                    Modifier.padding(end = Tokens.sp5, bottom = Tokens.sp4),
                     variant = ButtonVariant.Filled
                 )
             }
-        },
-        dismissButton = {
-            DisableSelection { Button(dismiss, onDismissButton, Modifier.padding(bottom = Tokens.sp4)) }
         },
     ) {
         DisableSelection {
@@ -162,18 +159,15 @@ public fun DateRangeDialog(
         shape = RoundedCornerShape(Tokens.radiusLg),
         colors = colors,
         confirmButton = {
-            DisableSelection {
+            DialogButtons(Modifier.padding(end = Tokens.sp5, bottom = Tokens.sp4)) {
+                Button(dismiss, onDismissButton)
                 Button(
                     confirm,
                     { if (start != null && end != null) onConfirm(start..end) },
-                    Modifier.padding(end = Tokens.sp5, bottom = Tokens.sp4),
                     variant = ButtonVariant.Filled,
                     enabled = start != null && end != null
                 )
             }
-        },
-        dismissButton = {
-            DisableSelection { Button(dismiss, onDismissButton, Modifier.padding(bottom = Tokens.sp4)) }
         },
     ) {
         DisableSelection {
@@ -231,16 +225,14 @@ public fun TimeDialog(
         title = { DisableSelection { Text(title, style = Type.headline, color = palette.fg) } },
         text = { DisableSelection { TimePicker(time, colors = timeColors()) } },
         confirmButton = {
-            DisableSelection {
+            DialogButtons {
+                Button(dismiss, onDismissButton)
                 Button(
                     confirm,
                     { onConfirm(time.hour, time.minute) },
                     variant = ButtonVariant.Filled
                 )
             }
-        },
-        dismissButton = {
-            DisableSelection { Button(dismiss, onDismissButton) }
         },
     )
 }

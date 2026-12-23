@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -193,7 +195,9 @@ private fun SheetBody(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
                 ) {
-                    if (onBack != null) IconBtn("arrow-left", LocalStrings.current.back, onBack, Modifier.turned(), tint = c.fg)
+                    if (onBack != null) {
+                        IconBtn("arrow-left", LocalStrings.current.back, onBack, Modifier.turned(), tint = c.fg)
+                    }
                     Row(
                         Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
@@ -755,10 +759,15 @@ public fun Dialog(
                 }
             }
         },
-        confirmButton = {
-            DisableSelection { Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4), content = actions) }
-        },
+        confirmButton = { DialogButtons(content = actions) },
     )
+}
+
+// Buttons that do not fit beside each other go under each other, the main one last.
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DialogButtons(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) = DisableSelection {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(Tokens.sp4, Alignment.End)) { content() }
 }
 
 /** The colour of a dialog's icon; [Warn] when the answer can lose something. */
@@ -894,15 +903,13 @@ public fun TextDialog(
             }
         },
         confirmButton = {
-            DisableSelection {
+            DialogButtons {
+                Button(LocalStrings.current.cancel, onDismiss)
                 Button(action, {
                     onSave(text)
                     onDismiss()
                 }, variant = ButtonVariant.Filled)
             }
-        },
-        dismissButton = {
-            DisableSelection { Button(LocalStrings.current.cancel, onDismiss) }
         },
     )
 }
