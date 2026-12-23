@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.AvatarGroup
@@ -35,6 +37,7 @@ import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ChartPoint
 import io.github.anshuman13.tilework.ChartSeries
 import io.github.anshuman13.tilework.Chevron
+import io.github.anshuman13.tilework.Chip
 import io.github.anshuman13.tilework.ChipRow
 import io.github.anshuman13.tilework.CodeBlock
 import io.github.anshuman13.tilework.CodeField
@@ -51,6 +54,7 @@ import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.TimeDialog
 import io.github.anshuman13.tilework.palette
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -222,5 +226,26 @@ class ReachTest {
     fun aShortCodeStandsOnTheSideOfItsLabel() {
         show { CodeField("7", {}, "Code", length = 4) }
         assertTrue(rule.onNode(hasText("7") and !hasSetTextAction(), useUnmergedTree = true).place.left > 100)
+    }
+
+    /** The height of the first line of [words], with everything around it that must not cut it. */
+    private fun assertWhole(words: String) = rule.onNodeWithText(words, useUnmergedTree = true).fetchSemanticsNode().run {
+        val out = mutableListOf<TextLayoutResult>()
+        config[SemanticsActions.GetTextLayoutResult].action?.invoke(out)
+        val text = out.single()
+        assertFalse("$words is cut", text.isLineEllipsized(text.lineCount - 1) || text.multiParagraph.didExceedMaxLines)
+        val inside = text.layoutInput.text.text
+        val broken = (0 until text.lineCount - 1).map { text.getLineEnd(it) }.filter {
+            inside[it - 1].isLetter() && inside[it].isLetter()
+        }
+        assertEquals("$words is broken inside a word", emptyList<Int>(), broken)
+    }
+
+    @Test fun aChipGrowsWithItsText() {
+        show(LARGEST) { Chip("Shared", {}) }
+        assertWhole("Shared")
+        val chip = rule.onNodeWithText("Shared").place
+        val text = rule.onNodeWithText("Shared", useUnmergedTree = true).place
+        assertTrue("The chip is not higher than its text", chip.height >= text.height + 4)
     }
 }

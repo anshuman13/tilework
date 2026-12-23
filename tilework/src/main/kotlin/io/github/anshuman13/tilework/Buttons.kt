@@ -305,12 +305,12 @@ public fun Chip(
         else -> Modifier.border(Tokens.hairline, c.border, shape)
     }
     Row(
-        modifier.minimumInteractiveComponentSize().height(
-            Tokens.size2xl
+        modifier.minimumInteractiveComponentSize().heightIn(
+            min = Tokens.size2xl
         ).widthIn(min = Tokens.touch).clip(shape).background(bg).then(outline)
             .then(
                 if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
-            ).padding(horizontal = Tokens.sp6),
+            ).padding(horizontal = Tokens.sp6, vertical = Tokens.sp1),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4, Alignment.CenterHorizontally),
     ) {
