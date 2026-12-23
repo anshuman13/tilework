@@ -40,9 +40,13 @@ Box {
 
 ![A menu with a heading, a checked item, a value, a line and a red Delete](images/menu-menu-light.png)
 
+### Behind More
+
 ![A menu of six lines, with More above the line and Delete below it](images/menu-from-a-list-light.png)
 
-`MenuEntries` makes the items from a list. It shows six at most and puts the rest behind More.
+Shows six at most, the rest behind More.
+
+`MenuEntries` makes the items from a list.
 
 <!-- code: MenuEntriesSample -->
 ```kotlin
@@ -59,7 +63,11 @@ MoreButton { dismiss ->
 ```
 <!-- end -->
 
+### In a row
+
 ![A row with the three dots at its end](images/menu-in-a-row-light.png)
+
+Opens from three dots at the end.
 
 <!-- code: MoreButtonSample -->
 ```kotlin

@@ -37,15 +37,11 @@ ListRow(
 
 ![Rows with a title alone, with an icon and an arrow, with a state, and with a picture and three dots](images/list-row-text-and-slots-light.png)
 
-![A chosen row, a finished one, a dense one and a compact one](images/list-row-looks-light.png)
-
-![A title that wraps, one cut after two lines and a file name on one line](images/list-row-long-texts-light.png)
-
-Texts wrap. Set `clamp` only where a tap shows the whole title, and `oneLine` only for names such as file paths.
-
-![A row that is a switch, and one with a chip under its title](images/list-row-as-a-switch-and-with-chips-below-light.png)
+### Settings
 
 ![Settings with a value and an arrow, with switches, and with a button](images/list-row-value-switch-control-light.png)
+
+A value, a switch or a button at the end.
 
 <!-- code: SettingsRowSample -->
 ```kotlin
@@ -57,6 +53,28 @@ Group {
 }
 ```
 <!-- end -->
+
+### Looks
+
+![A chosen row, a finished one, a dense one and a compact one](images/list-row-looks-light.png)
+
+Chosen, finished, dense and compact.
+
+### Long texts
+
+![A title that wraps, one cut after two lines and a file name on one line](images/list-row-long-texts-light.png)
+
+Texts wrap unless you cut them.
+
+Set `clamp` only where a tap shows the whole title, and `oneLine` only for names such as file paths.
+
+### Switches and chips
+
+![A row that is a switch, and one with a chip under its title](images/list-row-as-a-switch-and-with-chips-below-light.png)
+
+The whole row is the switch.
+
+### With an arrow
 
 <!-- code: ChevronSample -->
 ```kotlin

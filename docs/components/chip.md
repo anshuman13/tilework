@@ -38,13 +38,21 @@ ChipRow {
 
 A `ChipRow` scrolls sideways and fades at the edge when its chips do not fit.
 
+### Facts
+
 ![Chips with a calendar: tomorrow, yesterday in red, today in the warning colour and no date with a dashed outline](images/chip-facts-light.png)
+
+A date or another value that a tap changes.
 
 `late` and `warn` colour the text, and `quiet` gives a value that is not set a dashed outline. With `onClick` set to null the chip only shows something.
 
+### Kinds
+
 ![Chips with a blue and a violet dot, and a chosen one with a cross](images/chip-tones-and-a-mark-at-the-end-light.png)
 
-`tone` tells two kinds apart with a dot. `trailingIcon` stands after the text; a tap on it is a tap on the chip.
+A dot tells two kinds apart, a cross takes one away.
+
+`tone` sets the colour of the dot. `trailingIcon` stands after the text; a tap on it is a tap on the chip.
 
 ## Do and don't
 

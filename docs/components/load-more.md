@@ -31,7 +31,22 @@ Column {
 
 ## Variants
 
+### Show all
+
 ![The lines "Show all 24" and "Show 5 more"](images/load-more-a-shortened-list-light.png)
+
+Opens the rest of a shortened list.
+
+<!-- code: ShowAllSample -->
+```kotlin
+val notes = List(12) { "Note ${it + 1}" }
+var all by remember { mutableStateOf(false) }
+Column {
+    (if (all) notes else notes.take(2)).forEach { ListRow(it) }
+    if (!all) ShowAll(notes.size, onClick = { all = true })
+}
+```
+<!-- end -->
 
 `MoreRow` is the same line with words of your own.
 
@@ -42,17 +57,6 @@ val steps = listOf("Dig", "Plant", "Water", "Wait")
 Column {
     steps.take(if (open) steps.size else 2).forEach { ListRow(it) }
     if (!open) MoreRow("Show 2 more", onClick = { open = true })
-}
-```
-<!-- end -->
-
-<!-- code: ShowAllSample -->
-```kotlin
-val notes = List(12) { "Note ${it + 1}" }
-var all by remember { mutableStateOf(false) }
-Column {
-    (if (all) notes else notes.take(2)).forEach { ListRow(it) }
-    if (!all) ShowAll(notes.size, onClick = { all = true })
 }
 ```
 <!-- end -->

@@ -40,9 +40,13 @@ if (open) {
 
 Set `padded` to false for rows, since they bring their own space at the sides.
 
+### Second step
+
 ![A sheet with a back arrow, a title and the button Done](images/sheet-sheet-with-a-back-arrow-and-an-action-light.png)
 
-`onBack` is for a second step in the same sheet.
+An arrow leads back to the first one.
+
+Pass `onBack` for the arrow.
 
 ## Do and don't
 

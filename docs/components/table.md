@@ -32,9 +32,13 @@ Table(
 
 ![Plants with their bed and count, with the counts at the end](images/table-rows-light.png)
 
+`weight` shares the width between the columns.
+
+### Empty
+
 ![The headers with "Nothing planted" under them](images/table-empty-light.png)
 
-`weight` shares the width between the columns.
+The headers stay, with a line under them.
 
 ## Do and don't
 

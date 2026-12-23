@@ -30,17 +30,27 @@ PageHeader("Garden plan", onBack = {}) {
 
 ## Variants
 
+![A header with a back arrow, a line under the title and two actions](images/page-header-opened-page-light.png)
+
+### Main page
+
 ![A header with a menu button, the title Notes and a search button](images/page-header-top-page-light.png)
 
-![A header with a back arrow, a line under the title and two actions](images/page-header-opened-page-light.png)
+A menu button takes the place of the arrow.
+
+### Long title
 
 ![A header whose title takes two lines](images/page-header-long-title-light.png)
 
-A long title shows two lines, and a tap shows the rest.
+Two lines at most. A tap shows the rest.
+
+### With a cross
 
 ![Two headers with a cross: one with "1 of 8" and a share button, one with a title](images/page-header-a-count-a-title-light.png)
 
-A `CloseHeader` is for a page that covers everything and is closed again, such as a picture.
+For a page that covers everything, such as a picture.
+
+A `CloseHeader` is closed again with its cross.
 
 <!-- code: CloseHeaderSample -->
 ```kotlin

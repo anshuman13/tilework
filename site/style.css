@@ -12,7 +12,7 @@ button{background:none;border:0;padding:0;cursor:pointer}
 svg,img{display:block}
 img{height:auto;max-width:100%}
 code{font:13px/1.5 JB,ui-monospace,monospace}
-:root[data-theme=dark] img.light,:root:not([data-theme=dark]) img.dark{display:none}
+:root[data-theme=dark] .shot.light,:root:not([data-theme=dark]) .shot.dark{display:none}
 
 /* Frame */
 header,.shell{max-width:1440px;margin:auto;padding:0 40px}
@@ -64,17 +64,19 @@ dialog p{margin:0;padding:0 20px 20px;color:var(--muted)}
 dialog p:empty{display:none}
 
 /* Component pages */
-.tabs2{display:flex;gap:28px;margin:32px 0 28px}
+.tabs2{display:flex;gap:28px;margin:32px 0 24px}
 .tabs2 a{color:var(--muted);padding:8px 0;border-bottom:2px solid transparent}
 .tabs2 a:hover{color:var(--fg);text-decoration:none}
 .tabs2 a[aria-current]{color:var(--fg);font-weight:600;border-color:var(--fg)}
 figure{margin:0}
 figcaption{font-size:14px;color:var(--muted);margin-top:10px}
 .stage{background:var(--side);border-radius:20px;display:flex;justify-content:center;align-items:center;padding:28px 16px;overflow:hidden}
-.hero{min-height:320px}
+.stage.hero{height:auto;min-height:340px;padding:40px 24px}
+.shot{overflow:hidden;border-radius:16px;max-width:100%}
+.shot img{max-width:none}
 /* The pictures have the dark page behind them; this lets the surface through. */
-.stage img.dark{mix-blend-mode:lighten}
-.stages{display:grid;gap:24px;margin:20px 0}
+.dark img{mix-blend-mode:lighten}
+.stages{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin:20px 0}
 .stages.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .stages.two figure{display:flex;flex-direction:column}
 .stages.two .stage{flex:1}
@@ -84,6 +86,17 @@ figcaption{font-size:14px;color:var(--muted);margin-top:10px}
 .pair li:before{position:absolute;left:2px;font-weight:700}
 .yes li:before{content:"✓";color:var(--ok)}
 .no li:before{content:"✕";color:var(--err)}
+.tabs2~h2{margin-top:80px}
+.tabs2+h2{margin-top:48px}
+.variants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}
+.variants figure{display:flex;flex-direction:column}
+.variants .stage{flex:1;min-height:180px}
+.variants figcaption{font-size:15px;margin-top:12px}
+.variants strong{display:block;font-size:16px;font-weight:600;color:var(--fg)}
+.instead p{margin:0;padding:14px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px}
+.instead p:first-child{border:0}
+.instead a{font-weight:550;white-space:nowrap}
+.instead span:last-child{text-align:right}
 .related{display:flex;gap:8px 24px;flex-wrap:wrap}
 ul{padding-left:20px;margin:10px 0}
 li{margin:8px 0}
@@ -180,10 +193,10 @@ h1{font-size:40px}
 .cards strong{font-size:15px;margin-top:10px;line-height:1.35}
 .cards .th{height:150px}
 .cards .in{zoom:.68}
-.pair,.stages.two,.demo,.motion>div{grid-template-columns:minmax(0,1fr)}
+.pair,.stages.two,.variants,.demo,.motion>div{grid-template-columns:minmax(0,1fr)}
 .pair{gap:24px}
-.hero{min-height:220px}
 .stage{padding:20px 8px}
+.stage.hero{min-height:220px;padding:20px 8px}
 .code pre{padding:52px 18px 18px}
 .api thead{display:none}
 .api tr{display:block;border-top:1px solid var(--line);padding:10px 0}

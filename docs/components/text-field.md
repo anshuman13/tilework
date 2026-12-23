@@ -31,13 +31,21 @@ TextField(name, { name = it }, label = "Name", placeholder = "Garden plan", sing
 
 ## Variants
 
+### Something at the ends
+
 ![A password field with an icon before the text and a button after it](images/text-field-something-at-the-ends-light.png)
+
+An icon before, a button after.
 
 `leading` and `trailing` hold an icon or an `IconBtn`. A password is hidden when the keyboard type is `KeyboardType.Password`.
 
+### Sizes
+
 ![Three sizes, and a field with round ends](images/text-field-sizes-and-a-round-one-light.png)
 
-`Md` and `Lg` are at least 48dp high, `Sm` is 32dp and only for a dense row. `pill` is for a box that stands alone, such as one for a message.
+Small only for a dense row, round for a box that stands alone.
+
+`Md` and `Lg` are at least 48dp high and `Sm` is 32dp. `pill` gives round ends.
 
 ## States
 

@@ -27,9 +27,13 @@ SearchField(query, { query = it }, placeholder = "Search notes")
 
 ## Variants
 
+### Found words
+
 ![Two rows with the words that were searched for marked](images/search-field-found-words-light.png)
 
-`highlight` marks the words that were found, in a row or a text.
+The words that were searched for are marked.
+
+`highlight` marks the words, in a row or a text.
 
 <!-- code: HighlightSample -->
 ```kotlin

@@ -40,6 +40,8 @@ SwipeRow(
 
 Draw what shows behind with a `SwipeLabel`, and give the row the fill of `rowFill`.
 
+### More than one action
+
 <!-- code: DragSwipeRowSample -->
 ```kotlin
 var word by remember { mutableStateOf("Drag to the left") }

@@ -29,9 +29,13 @@ Combobox(cities, chosen, { chosen = it }, label = "City", placeholder = "Choose 
 
 ## Variants
 
+### Several picks
+
 ![A field that says "3 chosen", and an empty one with a hint](images/combobox-several-picks-light.png)
 
-With several picks every tap applies at once, and Done closes the sheet.
+The field says how many are chosen.
+
+With `MultiCombobox` every tap applies at once, and Done closes the sheet.
 
 <!-- code: MultiComboboxSample -->
 ```kotlin

@@ -10,8 +10,15 @@ since: 0.1.0
 ## When to use
 
 - For an action on this page: save, share, delete.
-- `Filled` is for the one main action of a page, sheet or dialog.
-- `Lg` with `fill` is for the action at the bottom of a page.
+- The small size goes in a card or a row.
+- The large size stands alone at the bottom of a page, over the full width.
+- Two or three can share the width, with the main one last.
+
+![The three sizes](images/button-sizes-light.png)
+
+![A large button over the full width](images/button-full-width-light.png)
+
+![Two buttons that share the width](images/button-side-by-side-light.png)
 
 ## When not to use
 
@@ -32,26 +39,7 @@ Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
 ```
 <!-- end -->
 
-## Variants
-
-![The four variants: Filled, Outlined, Danger and Plain](images/button-variants-light.png)
-
-| Variant | For |
-|---|---|
-| `Filled` | The main action. One on a screen at most. |
-| `Outlined` | Every other action. This is the default. |
-| `Danger` | An action that deletes something. |
-| `Plain` | An action that matters least, beside an outlined one. |
-
-![The three sizes](images/button-sizes-light.png)
-
-`Md` is 44dp high and fits most places. `Sm` (32dp) goes in a card or a row, and `Lg` (56dp) stands alone at the bottom of a page.
-
-![Buttons with an icon before the text](images/button-with-an-icon-light.png)
-
-![A large button over the full width](images/button-full-width-light.png)
-
-![Two buttons that share the width](images/button-side-by-side-light.png)
+`Md` is 44dp high and fits most places. `Sm` is 32dp and `Lg` is 56dp. `fill` takes the full width.
 
 A `ButtonRow` puts two or three buttons over the width of a page.
 
@@ -64,6 +52,21 @@ ButtonRow {
 ```
 <!-- end -->
 
+## Variants
+
+![Buttons with an icon before the text](images/button-with-an-icon-light.png)
+
+### Looks
+
+![The four variants: Filled, Outlined, Danger and Plain](images/button-variants-light.png)
+
+| Look | For |
+|---|---|
+| Filled | The main action, one on a screen |
+| Outlined | Every other action |
+| Danger | Deletes something |
+| Plain | Matters least |
+
 ## States
 
 ![The four variants turned off](images/button-off-light.png)
@@ -73,7 +76,6 @@ A button that is off is faded and takes no taps. While its action runs, turn it 
 ## Do and don't
 
 - Do start with a verb and keep it to one to three words: "Add note".
-- Do put the main action last in a row of buttons.
 - Don't place two `Filled` buttons on one screen.
 - Don't turn Save off because a field is empty. Leave it on and show the error at the field.
 - Don't rely on the red of `Danger` alone. The word has to say it too: "Delete".

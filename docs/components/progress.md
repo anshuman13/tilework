@@ -29,7 +29,11 @@ Progress(value = 3f, max = 8f)
 
 ![Bars at 35%, full in green, grey, thin, and empty](images/progress-tones-light.png)
 
+### Ring
+
 ![Rings at 0, 35, 80 and 100](images/progress-empty-to-full-light.png)
+
+For a small place, such as the end of a row.
 
 <!-- code: PercentRingSample -->
 ```kotlin

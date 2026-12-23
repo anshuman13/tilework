@@ -30,9 +30,13 @@ Checkbox(checked, { checked = it }, label = "Remind me", hint = "One hour before
 
 ## Variants
 
+### All, some or none
+
 ![A checkbox that is on for all, one with a dash for some and one that is off](images/checkbox-three-states-light.png)
 
-A `TriStateCheckbox` stands above a list of checkboxes. It shows a dash when only some are on.
+One box above a list, with a dash for some.
+
+A `TriStateCheckbox` stands above a list of checkboxes.
 
 <!-- code: TriStateCheckboxSample -->
 ```kotlin

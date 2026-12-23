@@ -36,6 +36,12 @@ bun --watch site/serve.ts
 
 The first writes all pages to `site/build` and fails on a broken link. The second shows the site on port 4178 (set `PORT` for another) and reads `docs` again each time you load a page.
 
+The Overview tab of a component comes from its page in `docs/components`:
+
+- The large picture is the first one on the page. `site/covers.ts` picks another one, or a part of it.
+- Each `###` under Variants that starts with a picture is a card, with the first sentence without code under it. Everything else there goes to the Code tab.
+- "Use something else" has the first four lines of "When not to use" that link to another component.
+
 A new component needs a small drawing in `site/thumbs.ts`. The build fails without it.
 
 ## Commits

@@ -29,7 +29,11 @@ SkeletonRows(count = 3, leading = true)
 
 ![Grey rows, with and without a round shape before them](images/skeleton-rows-light.png)
 
+### One block
+
 ![One grey block](images/skeleton-one-block-light.png)
+
+For a card or a picture.
 
 <!-- code: SkeletonSample -->
 ```kotlin

@@ -34,7 +34,11 @@ Column {
 
 ![A plain header, one with a count and one with an icon and an add button](images/section-plain-with-a-count-with-an-action-light.png)
 
+### Folding and capitals
+
 ![An open and a closed group, and a header in capitals](images/section-folding-capitals-light.png)
+
+A tap folds the group away.
 
 ## Do and don't
 

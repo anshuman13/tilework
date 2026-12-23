@@ -30,7 +30,17 @@ DateField(day, { day = it }, label = "Due", clearable = true)
 
 ## Variants
 
+### Day
+
 ![The dialog with a month and a chosen day](images/date-field-day-light.png)
+
+The calendar opens on a tap.
+
+### Period
+
+![The dialog with a chosen period](images/date-field-period-light.png)
+
+A first and a last day in one calendar.
 
 <!-- code: DateRangeFieldSample -->
 ```kotlin
@@ -41,9 +51,7 @@ DateRangeField(trip, { trip = it }, label = "Trip")
 ```
 <!-- end -->
 
-![The dialog with a chosen period](images/date-field-period-light.png)
-
-In the dialogs you name both buttons yourself, so the second one can also say "No date".
+In the dialogs you name both buttons yourself, so the second one can also say "No date". With `clearable` it is Clear in place of Cancel.
 
 ## States
 

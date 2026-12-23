@@ -28,7 +28,11 @@ TimeField(time, { time = it }, label = "Wake up")
 
 ## Variants
 
+### Clock
+
 ![The dialog with a clock](images/time-field-time-light.png)
+
+Opens on a tap, always with 24 hours.
 
 <!-- code: TimeDialogSample -->
 ```kotlin

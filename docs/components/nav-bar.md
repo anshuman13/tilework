@@ -35,6 +35,8 @@ NavBar(
 
 ![A bar with Notes chosen, Calendar with a badge that says 3, and Settings](images/nav-bar-three-pages-light.png)
 
+### With a badge
+
 `BadgedIcon` puts a `Badge` on the corner of an icon.
 
 <!-- code: BadgedIconSample -->

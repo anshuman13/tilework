@@ -35,7 +35,11 @@ RadioGroup(
 
 ## Variants
 
+### In a list
+
 ![A list of languages with a check mark at the chosen one](images/radio-group-in-a-list-light.png)
+
+For a page or a sheet that is all choices.
 
 A `ChoiceRow` marks the chosen one with a check at the end.
 

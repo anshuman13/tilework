@@ -28,11 +28,15 @@ TileworkIcon("star-full", desc = "Favourite", tint = palette.accent)
 
 ## Variants
 
-![A calendar in three sizes](images/icon-sizes-light.png)
-
 ![26 of the icons](images/icon-some-of-the-icons-light.png)
 
-The names are those of Codicons. Common ones are drawn with Lucide icons, so they are thin lines. An unknown name draws nothing.
+The names are those of `Codicons`. Common ones are drawn with Lucide icons, so they are thin lines. An unknown name draws nothing.
+
+### Sizes
+
+![A calendar in three sizes](images/icon-sizes-light.png)
+
+Small beside small text, large when it stands alone.
 
 ## Do and don't
 

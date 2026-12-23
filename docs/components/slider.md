@@ -30,9 +30,17 @@ Slider(volume, { volume = it }, label = "Volume")
 
 ![A slider for the volume at 40%](images/slider-plain-light.png)
 
+### With stops
+
 ![A slider for people from 1 to 6, with a stop at each number](images/slider-with-stops-light.png)
 
+For a few whole numbers.
+
 `steps` is the number of stops between the ends, so 1 to 6 has 4. `format` writes the value beside the label.
+
+### With two handles
+
+`RangeSlider` has a lowest and a highest value.
 
 <!-- code: RangeSliderSample -->
 ```kotlin

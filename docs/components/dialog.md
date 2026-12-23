@@ -43,9 +43,13 @@ if (open) {
 
 ![A dialog with an icon, a title, a line of detail and two buttons](images/dialog-plain-light.png)
 
+### With a warning
+
 ![A dialog with a warning icon and text of its own](images/dialog-with-a-warning-and-content-light.png)
 
-`DialogTone.Warn` colours the icon when an answer can lose something. `content` holds what goes below the detail.
+When an answer can lose something.
+
+`DialogTone.Warn` colours the icon. `content` holds what goes below the detail.
 
 ## Do and don't
 

@@ -31,9 +31,13 @@ ListRow("Backup", state = { StatusDot(DotState.Ok, desc = "Up to date") })
 
 ![The eight states of a dot, each with its name](images/status-dot-states-light.png)
 
+### At the start of a row
+
 ![Rows with a mark for each state, and one without](images/status-dot-states-and-none-light.png)
 
-A `StateIcon` with null keeps its place, so the texts of all rows line up.
+A row without a mark keeps its place.
+
+Pass null to a `StateIcon` for that, so the texts of all rows line up.
 
 <!-- code: StateIconSample -->
 ```kotlin
@@ -44,9 +48,13 @@ Column {
 ```
 <!-- end -->
 
+### Long work
+
 ![An open ring that turns](images/status-dot-long-work-light.png)
 
-`WorkArc` turns at a low frame rate, so it can stay on screen for long. For a mark of your own, `rememberBeat` changes once a second.
+Turns slowly, for work that takes minutes.
+
+A `WorkArc` can stay on screen for long. For a mark of your own, `rememberBeat` changes once a second.
 
 <!-- code: WorkArcSample -->
 ```kotlin

@@ -32,18 +32,11 @@ Card(onClick = { chosen = !chosen }, selected = chosen) {
 
 ## Variants
 
-![A card with an outline around a text](images/card-panel-light.png)
-
-<!-- code: PanelSample -->
-```kotlin
-Panel {
-    Heading("This week", role = HeadingRole.Headline)
-    Text("Three notes, all in the garden.")
-}
-```
-<!-- end -->
+### Rows
 
 ![Two rows in one card with a line between them](images/card-a-few-rows-light.png)
+
+A few rows that belong together.
 
 <!-- code: GroupSample -->
 ```kotlin
@@ -58,7 +51,26 @@ Column {
 ```
 <!-- end -->
 
+### Text and controls
+
+![A card with an outline around a text](images/card-panel-light.png)
+
+For what is not a row.
+
+<!-- code: PanelSample -->
+```kotlin
+Panel {
+    Heading("This week", role = HeadingRole.Headline)
+    Text("Three notes, all in the garden.")
+}
+```
+<!-- end -->
+
+### Long list
+
 ![Three weekdays as one card in a list](images/card-a-lazy-list-light.png)
+
+Looks like one card, and only draws what shows.
 
 <!-- code: LazyGroupSample -->
 ```kotlin
@@ -70,7 +82,11 @@ LazyColumn(Modifier.height(Tokens.scrollTall)) {
 ```
 <!-- end -->
 
+### Flat
+
 ![The same rows without a card](images/card-flat-light.png)
+
+The same rows without a card.
 
 Provide `LocalFlatGroups` with true on a page where groups should lie flat.
 

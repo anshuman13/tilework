@@ -32,7 +32,11 @@ Column {
 
 ![Three events on a line, with the second one chosen](images/timeline-a-day-light.png)
 
+### Steps
+
 ![Three steps: done, running with a ring around its dot, and not started](images/timeline-steps-light.png)
+
+For something that runs, close under each other.
 
 A `RailRow` takes any content.
 

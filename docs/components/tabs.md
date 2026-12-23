@@ -33,13 +33,19 @@ Column {
 
 ![Two tabs with the first one chosen](images/tabs-two-light.png)
 
+### More than fit
+
 ![Five tabs that run over the edge of the screen](images/tabs-more-than-fit-light.png)
 
-Tabs that do not fit scroll sideways.
+They scroll sideways.
+
+### Plain
 
 ![Two tabs without lines, the chosen one in heavier text](images/tabs-plain-light.png)
 
-`plain` leaves out the lines, for tabs right under a `PageHeader`.
+Without lines, for right under a page header.
+
+Set `plain` to leave out the lines.
 
 ## Do and don't
 

@@ -27,13 +27,21 @@ ErrorState("Notes could not load", detail = "There is no connection.", onRetry =
 
 ## Variants
 
+![An error on a page, with the reason and a button](images/error-state-on-a-page-light.png)
+
+### In a list
+
 ![An error in a list, with a button to try again](images/error-state-in-a-list-light.png)
 
-![An error on a page, with the reason and a button](images/error-state-on-a-page-light.png)
+For one part of a page.
+
+### With details
 
 ![An error with a button to try again and the line "Show details"](images/error-state-with-the-raw-message-light.png)
 
-`raw` keeps the message of the system behind "Show details", for someone who has to report it.
+The message of the system stays behind a tap.
+
+Pass that message as `raw`, for someone who has to report it.
 
 ## Do and don't
 

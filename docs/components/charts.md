@@ -43,15 +43,19 @@ LineChart(
 
 ![A line over days with the space under it filled](images/charts-one-line-filled-light.png)
 
+A touch on a `LineChart` shows the values of that day.
+
+### Lines
+
 ![Two lines with a dashed baseline and triangles for two events](images/charts-two-lines-a-baseline-and-marks-light.png)
 
-A touch on a `LineChart` shows the values of that day.
+### Bars
 
 ![Bars to the right for gains and to the left for losses](images/charts-gains-and-losses-light.png)
 
-![Bars of one colour](images/charts-plain-can-be-tapped-light.png)
-
 Set `plain` on a `BarChart` when the sign means nothing.
+
+![Bars of one colour](images/charts-plain-can-be-tapped-light.png)
 
 <!-- code: BarChartSample -->
 ```kotlin
@@ -63,6 +67,8 @@ BarChart(
 )
 ```
 <!-- end -->
+
+### Pairs
 
 ![Two bars for each name](images/charts-two-values-light.png)
 
@@ -76,6 +82,8 @@ PairBars(
 )
 ```
 <!-- end -->
+
+### Curves
 
 ![A solid line with dots and a dashed line](images/charts-plan-and-what-happened-light.png)
 
@@ -94,6 +102,8 @@ CurveChart(
 ```
 <!-- end -->
 
+### Parts of a whole
+
 ![One bar split in four, with names and percentages under it](images/charts-four-parts-light.png)
 
 <!-- code: ShareBarSample -->
@@ -106,15 +116,17 @@ ShareBar(
 ```
 <!-- end -->
 
-![A thin bar in three colours](images/charts-without-words-light.png)
-
 A `PartBar` is only the bar, for a page whose rows name the parts. TalkBack skips it.
+
+![A thin bar in three colours](images/charts-without-words-light.png)
 
 <!-- code: PartBarSample -->
 ```kotlin
 PartBar(listOf(BarPart(chartColor(0), 0.6f), BarPart(chartColor(1), 0.3f), BarPart(chartColor(2), 0.1f)))
 ```
 <!-- end -->
+
+### Small lines
 
 ![Three small lines: up, down and grey](images/charts-up-down-neither-light.png)
 
@@ -123,6 +135,8 @@ PartBar(listOf(BarPart(chartColor(0), 0.6f), BarPart(chartColor(1), 0.3f), BarPa
 ListRow("Steps", state = { Sparkline(listOf(6.0, 7.5, 7.0, 8.4), up = true) }, fitState = true)
 ```
 <!-- end -->
+
+### Tiles
 
 ![Tiles from a large loss to a large gain, with the legend under them](images/charts-every-step-light.png)
 
@@ -143,6 +157,8 @@ Column {
 ```
 <!-- end -->
 
+### Sound
+
 ![A line of sound levels](images/charts-speech-light.png)
 
 <!-- code: LevelLineSample -->
@@ -152,9 +168,11 @@ LevelLine(levels = { levels }, Modifier.fillMaxWidth())
 ```
 <!-- end -->
 
-![A tooltip, an axis and a legend](images/charts-for-a-chart-you-draw-yourself-light.png)
+### Your own chart
 
 `ChartTooltip`, `Axis`, `Legend` and `Swatch` give a chart of your own the same look.
+
+![A tooltip, an axis and a legend](images/charts-for-a-chart-you-draw-yourself-light.png)
 
 <!-- code: ChartTooltipSample -->
 ```kotlin

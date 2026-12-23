@@ -31,7 +31,11 @@ Loading("Loading notes")
 
 ![A spinner with "Loading notes" under it](images/spinner-with-its-text-light.png)
 
+### Alone
+
 ![A spinner alone](images/spinner-short-load-light.png)
+
+For a short load in a small place.
 
 <!-- code: SpinnerSample -->
 ```kotlin

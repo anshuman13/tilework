@@ -29,7 +29,11 @@ Fab("add", label = "New note", onClick = {})
 
 ![A round button with a plus](images/fab-icon-alone-light.png)
 
+### With words
+
 ![Two long buttons with "New note", one with an icon and one without](images/fab-with-words-light.png)
+
+When the plus alone does not say what is added.
 
 <!-- code: ExtendedFabSample -->
 ```kotlin

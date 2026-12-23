@@ -38,9 +38,13 @@ if (shown) {
 
 ## Variants
 
+![A warning that the phone is offline and news about an update, both with an action and a cross](images/banner-with-a-title-an-action-and-a-way-to-close-light.png)
+
+### Statuses
+
 ![Six banners, one for each status](images/banner-statuses-light.png)
 
-![A warning that the phone is offline and news about an update, both with an action and a cross](images/banner-with-a-title-an-action-and-a-way-to-close-light.png)
+Each one has its own colour, and an icon that fits.
 
 ## Do and don't
 

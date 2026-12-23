@@ -30,11 +30,13 @@ Badge("3", BadgeTone.New)
 
 ![The seven tones](images/badge-tones-light.png)
 
-`Quiet` is for a count that asks for nothing.
+### Counts
 
 ![A count, a quiet count and a count on the corner of a bell](images/badge-counts-light.png)
 
-To put one on an icon use a [`BadgedIcon`](nav-bar.md).
+In a row, or on the corner of an icon.
+
+`Quiet` is for a count that asks for nothing. To put one on an icon use a [`BadgedIcon`](nav-bar.md).
 
 ## Do and don't
 

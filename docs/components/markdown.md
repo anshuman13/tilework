@@ -28,7 +28,11 @@ Markdown("## Packing\n\n- **Rain jacket**\n- Charger\n\nSee the [weather](https:
 
 ![Headings, lists, a quote, a table and code](images/markdown-every-part-light.png)
 
+### For reading
+
 ![A sentence in the larger style for long texts](images/markdown-reading-style-light.png)
+
+Larger text for an article.
 
 Set `muted` for a text that matters less than the rest of the page.
 

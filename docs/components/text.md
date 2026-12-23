@@ -35,9 +35,29 @@ Column {
 
 ![The five roles, from body to reading](images/text-roles-light.png)
 
+### Tones
+
 ![The four tones: default, muted, red and green](images/text-tones-light.png)
 
+Muted for less, red for failed, green for done.
+
+### Headings
+
+![The four levels of a heading](images/text-levels-light.png)
+
+Four levels, by weight and size.
+
+<!-- code: HeadingSample -->
+```kotlin
+Heading("Garden plan")
+```
+<!-- end -->
+
+### Parts of a sentence
+
 ![A sentence with bold and coloured words](images/text-with-spans-light.png)
+
+Bold or coloured words.
 
 <!-- code: TextSpansSample -->
 ```kotlin
@@ -50,17 +70,11 @@ Text(
 ```
 <!-- end -->
 
-![The four levels of a heading](images/text-levels-light.png)
-
-<!-- code: HeadingSample -->
-```kotlin
-Heading("Garden plan")
-```
-<!-- end -->
+### One line
 
 ![A long name cut off at the end of its line](images/text-tap-to-unfold-light.png)
 
-A tap on a cut `OneLine` shows all of it, and a second tap folds it again.
+Cut at the end. A tap shows the rest.
 
 <!-- code: OneLineSample -->
 ```kotlin
@@ -68,9 +82,11 @@ OneLine("A long name that is cut at the end of the line and opens when you tap i
 ```
 <!-- end -->
 
-![An icon and a word in the accent colour](images/text-icons-and-text-take-the-colour-light.png)
+### Icons and text in one colour
 
 `ContentColor` sets the colour that icons and `SlotText` inside it take.
+
+![An icon and a word in the accent colour](images/text-icons-and-text-take-the-colour-light.png)
 
 <!-- code: ContentColorSample -->
 ```kotlin

@@ -1,5 +1,5 @@
 import { readdirSync } from "fs";
-import { componentCode, componentUsage } from "./component";
+import { componentCode, componentGuidelines, componentOverview } from "./component";
 import { FOUNDATIONS } from "./foundations";
 import { esc, rich } from "./markdown";
 import { type Component, components, FONTS, GROUPS, IMAGES, type Mode, read, role, sections } from "./repo";
@@ -85,7 +85,8 @@ export const routes = (): Map<string, () => string | Bun.BunFile> => {
   for (const title of Object.keys(GROUPS)) out.set(groupHref(title), () => group(title, all));
   for (const title of Object.keys(FOUNDATIONS)) out.set(foundationHref(title), () => foundation(title, all));
   for (const c of all) {
-    out.set(`/${c.id}/`, () => componentUsage(c, all));
+    out.set(`/${c.id}/`, () => componentOverview(c, all));
+    out.set(`/${c.id}/guidelines/`, () => componentGuidelines(c, all));
     out.set(`/${c.id}/code/`, () => componentCode(c, all));
   }
   out.set("/style.css", style);

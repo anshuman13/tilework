@@ -27,10 +27,6 @@ Avatar("Noor Lind")
 
 ## Variants
 
-![Initials in three sizes](images/avatar-sizes-light.png)
-
-![A round picture, and the initial of someone with one name](images/avatar-with-a-picture-one-name-light.png)
-
 ![Three people, and six people as three circles and "+3"](images/avatar-groups-light.png)
 
 <!-- code: AvatarGroupSample -->
@@ -38,6 +34,18 @@ Avatar("Noor Lind")
 AvatarGroup(listOf("Noor Lind", "Sam Berg", "Kai Holm", "Ada Vik", "Bo Dahl"), max = 3)
 ```
 <!-- end -->
+
+### Sizes
+
+![Initials in three sizes](images/avatar-sizes-light.png)
+
+Small in a line, large on a page about the person.
+
+### Picture or initial
+
+![A round picture, and the initial of someone with one name](images/avatar-with-a-picture-one-name-light.png)
+
+Without a picture it shows the initials.
 
 ## Do and don't
 

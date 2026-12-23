@@ -29,11 +29,15 @@ EmptyState("No notes yet", hint = "Write one and it shows up here.", icon = "not
 
 ## Variants
 
-!["No notes yet" as one line in a list](images/empty-state-in-a-list-light.png)
-
 ![An icon, a title, a hint and a button on a page](images/empty-state-on-a-page-light.png)
 
 Set `small` to false on a page. It then starts a third down the screen, in the same place on every page.
+
+### In a list
+
+!["No notes yet" as one line in a list](images/empty-state-in-a-list-light.png)
+
+One line is enough.
 
 ## Do and don't
 

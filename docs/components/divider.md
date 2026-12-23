@@ -32,8 +32,6 @@ Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
 
 ## Variants
 
-![A line over the full width](images/divider-across-light.png)
-
 !["12 notes" and "3 shared" with a line between them](images/divider-between-two-things-light.png)
 
 The row around a `VerticalDivider` needs a height, such as `IntrinsicSize.Min`.
@@ -48,7 +46,11 @@ Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spac
 ```
 <!-- end -->
 
+### Across
+
 With `lead` a `Hairline` starts after the leading icon of the rows, in line with their text.
+
+![A line over the full width](images/divider-across-light.png)
 
 ## Do and don't
 
