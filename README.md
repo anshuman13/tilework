@@ -81,6 +81,7 @@ Both builds need the same version of the Android Gradle plugin, now 9.5.1.
 - [docs/components.md](docs/components.md) says which component to use when.
 - [docs/foundations.md](docs/foundations.md) has the rules for colour, text, layout, states and motion.
 - [docs/components](docs/components) has a page for every component, with pictures, examples and its parameters.
+- `site` turns those pages into a website; [CONTRIBUTING.md](CONTRIBUTING.md#the-site) says how to build it.
 
 ## Versions and support
 

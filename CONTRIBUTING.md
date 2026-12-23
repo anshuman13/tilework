@@ -25,6 +25,19 @@ It runs everything a pull request is checked with.
 - Add a line to `CHANGELOG.md` under "Unreleased". Start it with "Breaking:" when apps have to change their code.
 - Use invented names in samples and tests.
 
+## The site
+
+The pages in `docs` are also a site, made with [Bun](https://bun.sh) and no packages.
+
+```sh
+bun site/build.ts
+bun --watch site/serve.ts
+```
+
+The first writes all pages to `site/build` and fails on a broken link. The second shows the site on port 4178 (set `PORT` for another) and reads `docs` again each time you load a page.
+
+A new component needs a small drawing in `site/thumbs.ts`. The build fails without it.
+
 ## Commits
 
 One change in each commit, with a subject of 50 characters or fewer that says what it does: "Add a hint to Select".
