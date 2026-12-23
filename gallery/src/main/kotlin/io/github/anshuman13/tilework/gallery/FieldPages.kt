@@ -27,7 +27,7 @@ val DAY: LocalDate = LocalDate.of(2026, 3, 12)
 
 val fieldPages = listOf(
     Page("TextField", "FieldLabel") {
-        Sample("Empty, filled, off") {
+        Fields("Empty, filled, off") {
             var name by held("Garden plan")
             TextField("", {}, label = "Title", placeholder = "Give it a name", singleLine = true)
             TextField(name, { name = it }, label = "Title", hint = "Shown in the list", singleLine = true)
@@ -65,7 +65,7 @@ val fieldPages = listOf(
         }
     },
     Page("NumberField") {
-        Sample("States") {
+        Fields("States") {
             var count by held<Int?>(4)
             NumberField(count, { count = it }, "Guests", range = 1..12, hint = "At most 12")
             NumberField(null, {}, "Tables", placeholder = "0")
@@ -74,7 +74,7 @@ val fieldPages = listOf(
         }
     },
     Page("CodeField") {
-        Sample("States") {
+        Fields("States") {
             var code by held("482")
             CodeField(code, { code = it }, "Code from the message")
             CodeField("482913", {}, "Code from the message", error = "This code is too old")
@@ -82,7 +82,7 @@ val fieldPages = listOf(
         }
     },
     Page("Select") {
-        Sample("States") {
+        Fields("States") {
             var pick by held<String?>("Green")
             Select(COLOURS, pick, { pick = it }, "Colour", hint = "Used in the calendar")
             Select(COLOURS, null, {}, "Colour")
@@ -91,20 +91,20 @@ val fieldPages = listOf(
         }
     },
     Page("Combobox", "MultiCombobox") {
-        Sample("One pick") {
+        Fields("One pick") {
             var pick by held<String?>("Blue")
             Combobox(COLOURS, pick, { pick = it }, "Colour")
             Combobox(COLOURS, null, {}, "Colour", error = "Pick a colour")
             Combobox(COLOURS, null, {}, "Colour", enabled = false)
         }
-        Sample("Several picks") {
+        Fields("Several picks") {
             var picks by held(setOf("Red", "Green", "Blue"))
             MultiCombobox(COLOURS, picks, { picks = it }, "Colours")
             MultiCombobox(COLOURS, emptySet(), {}, "Colours", hint = "As many as you like")
         }
     },
     Page("DateField") {
-        Sample("States") {
+        Fields("States") {
             var day by held<LocalDate?>(DAY)
             DateField(day, { day = it }, "Day", clearable = true)
             DateField(null, {}, "Day", error = "Pick a day")
@@ -112,7 +112,7 @@ val fieldPages = listOf(
         }
     },
     Page("DateRangeField") {
-        Sample("States") {
+        Fields("States") {
             var days by held<ClosedRange<LocalDate>?>(DAY..DAY.plusDays(9))
             DateRangeField(days, { days = it }, "Holiday", clearable = true)
             DateRangeField(null, {}, "Holiday", hint = "Both days count")
@@ -120,7 +120,7 @@ val fieldPages = listOf(
         }
     },
     Page("TimeField") {
-        Sample("States") {
+        Fields("States") {
             var time by held<LocalTime?>(LocalTime.of(9, 30))
             TimeField(time, { time = it }, "Start")
             TimeField(null, {}, "End", error = "Pick a time")

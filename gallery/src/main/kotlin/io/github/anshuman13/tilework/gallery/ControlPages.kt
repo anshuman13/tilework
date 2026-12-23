@@ -167,7 +167,7 @@ val controlPages = listOf(
             var value by held(3f)
             Slider(value, { value = it }, "People", range = 1f..6f, steps = 4, format = { "${it.toInt()}" })
         }
-        Sample("Ends and off") {
+        Fields("Ends and off") {
             Slider(0f, {}, "Empty", hint = "Nothing yet")
             Slider(1f, {}, "Full")
             Slider(0.6f, {}, "Off", enabled = false)

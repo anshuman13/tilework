@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.Text
@@ -55,19 +56,29 @@ fun PageBody(page: Page, modifier: Modifier = Modifier) = Column(
     verticalArrangement = Arrangement.spacedBy(Tokens.sp12)
 ) { page.content(this) }
 
-/** One state of a component under its name; [wide] is for rows that bring their own side padding. */
+/** States of a component under a name, [gap] apart; [wide] is for rows that bring their own side padding. */
 @Composable
-fun Sample(name: String, wide: Boolean = false, content: @Composable ColumnScope.() -> Unit) = Column(
+fun Sample(
+    name: String,
+    wide: Boolean = false,
+    gap: Dp = if (wide) 0.dp else Tokens.sp4,
+    content: @Composable ColumnScope.() -> Unit
+) = Column(
     Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(Tokens.sp3)
 ) {
     Text(name, Modifier.padding(horizontal = Tokens.listPad), TextRole.Caption, TextTone.Muted)
     Column(
         Modifier.fillMaxWidth().padding(horizontal = if (wide) 0.dp else Tokens.listPad),
-        verticalArrangement = Arrangement.spacedBy(if (wide) 0.dp else Tokens.sp4),
+        verticalArrangement = Arrangement.spacedBy(gap),
         content = content
     )
 }
+
+/** Fields under each other, as far apart as in a form, so a hint does not touch the next label. */
+@Composable
+fun Fields(name: String, content: @Composable ColumnScope.() -> Unit) =
+    Sample(name, gap = Tokens.sp8, content = content)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
