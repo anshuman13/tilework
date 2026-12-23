@@ -1,7 +1,9 @@
 //! Every component on a page of its own: `cargo run --example gallery`.
 //! With `-- --shots <folder>` it writes a light and a dark picture of each group instead, and shows no window.
+//! With `-- --docs` it writes the pictures, the code and the API of the pages in `docs/components`.
 
 use std::cell::Cell;
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -18,6 +20,8 @@ use tilework_gpui::in_view::{LongList, Reveal};
 use tilework_gpui::table::Sort;
 use tilework_gpui::*;
 
+#[path = "gallery/components/mod.rs"]
+mod components;
 #[path = "shared/offscreen.rs"]
 mod offscreen;
 #[path = "gallery/pages.rs"]
@@ -25,7 +29,8 @@ mod pages;
 #[path = "gallery/shots.rs"]
 mod shots;
 
-use pages::{PAGES, Page};
+use components::{Draw, Sample};
+use pages::PAGES;
 
 const NAV_W: Pixels = px(220.);
 const MODES: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
@@ -94,7 +99,11 @@ impl Inputs {
 }
 
 struct Gallery {
+    // First the components of `docs`, then `PAGES`.
     at: usize,
+    docs: Vec<components::Page>,
+    // The samples that hold what the user did, by their page and name.
+    views: HashMap<(&'static str, &'static str), AnyView>,
     mode: usize,
     accent: usize,
     // For a picture: the page alone, without the side list and without a scroll.
@@ -143,6 +152,8 @@ impl Gallery {
         let face = image::RgbaImage::from_fn(64, 64, |x, y| image::Rgba([(x * 3) as u8, 120, (y * 3) as u8, 255]));
         Self {
             at,
+            docs: components::Page::all(),
+            views: HashMap::new(),
             mode: 0,
             accent: 0,
             bare: false,
@@ -178,13 +189,13 @@ impl Gallery {
         cx.notify();
     }
 
-    fn nav_row(&self, i: usize, page: &Page, cx: &mut Context<Self>) -> Stateful<Div> {
+    fn nav_row(&self, i: usize, name: SharedString, cx: &mut Context<Self>) -> Stateful<Div> {
         let c = Theme::of(cx).c;
         let on = i == self.at;
         let row = div()
             .id(("page", i))
             .role(Role::Button)
-            .aria_label(page.name)
+            .aria_label(name.clone())
             .flex()
             .flex_none()
             .items_center()
@@ -194,7 +205,7 @@ impl Gallery {
             .cursor_pointer()
             .when(on, |d| d.bg(c.list_selected).text_color(c.fg_strong))
             .when(!on, |d| d.hover(|d| d.bg(c.list_hover)))
-            .child(page.name)
+            .child(name)
             .on_click(cx.listener(move |g, _, _, cx| g.open(i, cx)));
         kit::stop(row, &c, cx)
     }
@@ -210,18 +221,24 @@ impl Gallery {
             .overflow_y_scroll()
             .track_scroll(&self.nav.scroll)
             .p(tokens::SPACE_12);
-        let mut group = "";
-        for (i, page) in PAGES.iter().enumerate() {
-            if page.group != group {
+        let mut last = SharedString::default();
+        let docs = self
+            .docs
+            .iter()
+            .map(|p| (p.group.clone().into(), p.title.clone().into()));
+        let more = PAGES.iter().map(|p| (p.group.into(), p.name.into()));
+        let all: Vec<(SharedString, SharedString)> = docs.chain(more).collect();
+        for (i, (group, name)) in all.into_iter().enumerate() {
+            if group != last {
                 rows = rows.child(
-                    kit::section(page.group, &c)
+                    kit::section(group.clone(), &c)
                         .flex_none()
                         .px(tokens::SPACE_8)
                         .when(i > 0, |d| d.mt(tokens::SPACE_12)),
                 );
-                group = page.group;
+                last = group;
             }
-            rows = rows.child(self.nav_row(i, page, cx));
+            rows = rows.child(self.nav_row(i, name, cx));
         }
         let mode = cx.listener(|g, i: &usize, window, cx| {
             g.mode = *i;
@@ -243,31 +260,68 @@ impl Gallery {
         kit::side(NAV_W, &c).child(rows).child(switches)
     }
 
-    // What the page shows and the names it stands for.
-    fn content(&mut self, page: &Page, window: &mut Window, cx: &mut Context<Self>) -> Div {
+    fn sample(
+        &mut self,
+        slug: &'static str,
+        sample: &Sample,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        match sample.draw {
+            Draw::Still(draw) => draw(window, cx),
+            Draw::View(view) => {
+                let view = self
+                    .views
+                    .entry((slug, sample.name))
+                    .or_insert_with(|| view(window, cx));
+                view.clone().into_any_element()
+            }
+        }
+    }
+
+    // The title of the page that shows, what it is about, its body and the names it stands for.
+    fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> (SharedString, SharedString, Div) {
         let c = Theme::of(cx).c;
+        let (title, summary, body, names) = if let Some(page) = self.docs.get(self.at).cloned() {
+            let parts: Vec<_> = page
+                .samples
+                .iter()
+                .map(|sample| {
+                    let drawn = self.sample(page.slug, sample, window, cx);
+                    let label = sample.name.replace('-', " ");
+                    kit::group(kit::section(label, &c), div().id(sample.name).child(drawn))
+                })
+                .collect();
+            let body = div().flex().flex_col().gap(tokens::SPACE_24).children(parts);
+            let names = page.names.join(", ");
+            (page.title.into(), page.summary.into(), body.into_any_element(), names)
+        } else {
+            let page = &PAGES[self.at - self.docs.len()];
+            let body = (page.draw)(self, window, cx);
+            (page.name.into(), page.summary.into(), body, page.pieces.join(", "))
+        };
         let pressed = self.pressed.clone().map(|p| kit::meta(p, c.fg_muted));
-        div()
+        let content = div()
             .flex()
             .flex_col()
             .gap(tokens::SPACE_24)
-            .child((page.draw)(self, window, cx))
+            .child(body)
             .children(pressed)
             .child(
                 div()
                     .font_family(tokens::FONT_CODE)
                     .text_size(tokens::TEXT_META)
                     .text_color(c.fg_muted)
-                    .child(page.pieces.join(", ")),
-            )
+                    .child(names),
+            );
+        (title, summary, content)
     }
 }
 
 impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let page = &PAGES[self.at];
-        let content = self.content(page, window, cx);
+        let (title, summary, content) = self.content(window, cx);
         let root = kit::root(&c);
         if self.bare {
             let end = self.end.clone();
@@ -277,12 +331,12 @@ impl Render for Gallery {
                 .w_full()
                 .gap(tokens::SPACE_16)
                 .p(tokens::SPACE_24)
-                .child(kit::heading(page.name, page.summary, &c))
+                .child(kit::heading(title, summary, &c))
                 .child(content)
                 .on_prepaint(move |b, _, _| end.set(b.bottom()));
             return root.items_start().child(page).child(self.toasts.clone());
         }
-        let head = kit::title_bar(page.name, Some(page.summary.into()), &c);
+        let head = kit::title_bar(title, Some(summary.to_string()), &c);
         let shown = kit::page("shown", kit::body().child(content)).track_scroll(&self.scroll);
         let side = keys::over(self.side(cx), "Pages", Some(&self.nav.scroll));
         root.child(side)
@@ -296,8 +350,17 @@ fn main() {
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         [] => run(),
         ["--shots", dir] => shots::write(dir.as_ref()),
+        ["--docs"] => {
+            components::write();
+            shots::write_docs(&[]);
+        }
+        // Only the pictures of these pages.
+        ["--docs", ..] => {
+            components::write();
+            shots::write_docs(&args[1..]);
+        }
         _ => {
-            eprintln!("gallery [--shots <folder>]");
+            eprintln!("gallery [--shots <folder> | --docs [<page>...]]");
             std::process::exit(2);
         }
     }

@@ -1,12 +1,17 @@
 //! The pictures of the gallery, drawn off screen: a light and a dark sheet of each group, and of the window itself.
 
+use std::cell::Cell;
 use std::path::Path;
+use std::rc::Rc;
 
+use gpui_kit::base::ElementExt;
+use gpui_kit::prelude::*;
 use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
 use image::RgbaImage;
-use tilework_gpui::{Mode, tokens};
+use tilework_gpui::{Mode, Theme, kit, tokens};
 
+use super::components::{self, Draw, Sample};
 use super::offscreen::Shot;
 use super::pages::{Act, PAGES, Page, spot_bounds};
 use super::{Gallery, MODES};
@@ -54,7 +59,7 @@ fn shoot(i: usize, size: Size<Pixels>, bare: bool, act: Option<&Act>, mode: Mode
     let mut shot = Shot::open(size, mode, move |window, cx| Gallery {
         bare,
         mode: MODES.iter().position(|m| *m == mode).unwrap(),
-        ..Gallery::new(i, window, cx)
+        ..Gallery::new(components::Page::all().len() + i, window, cx)
     });
     if let Some(act) = act {
         shot.act(|window, cx| {
@@ -108,4 +113,79 @@ fn sheet(shots: &[RgbaImage]) -> RgbaImage {
         image::imageops::replace(&mut sheet, shot, x.into(), y.into());
     }
     sheet
+}
+
+const SAMPLE_W: f32 = 640.;
+
+/// One sample alone in a window.
+struct Stage {
+    draw: Draw,
+    view: Option<AnyView>,
+    end: Rc<Cell<Pixels>>,
+}
+
+impl Render for Stage {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let drawn = match self.draw {
+            Draw::Still(draw) => draw(window, cx),
+            Draw::View(view) => {
+                let view = self.view.get_or_insert_with(|| view(window, cx));
+                view.clone().into_any_element()
+            }
+        };
+        let end = self.end.clone();
+        let page = div()
+            .w_full()
+            .p(tokens::SPACE_24)
+            .child(drawn)
+            .on_prepaint(move |b, _, _| end.set(b.bottom()));
+        kit::root(&Theme::of(cx).c).items_start().child(page)
+    }
+}
+
+/// The pictures of the pages in `docs/components`, or of the ones named.
+pub fn write_docs(only: &[String]) {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/components/images");
+    std::fs::create_dir_all(&dir).unwrap();
+    let pages = components::Page::all();
+    let asked = pages
+        .iter()
+        .filter(|p| only.is_empty() || only.iter().any(|o| o == p.slug));
+    for page in asked {
+        for sample in page.samples {
+            for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
+                let file = format!("{}-{}-{name}.png", page.slug, sample.name);
+                picture(sample, mode).save(dir.join(file)).unwrap();
+            }
+        }
+    }
+}
+
+fn picture(sample: &Sample, mode: Mode) -> RgbaImage {
+    let stage = |h: Pixels| {
+        let draw = sample.draw;
+        let end = Rc::new(Cell::default());
+        let seen = end.clone();
+        let shot = Shot::open(size(px(SAMPLE_W), h), mode, move |_, _| Stage { draw, view: None, end });
+        (shot, seen.get())
+    };
+    let (_, end) = stage(px(TALL));
+    let (mut shot, _) = stage(end.max(px(sample.room)));
+    let corner = tokens::SPACE_24;
+    for act in sample.acts {
+        let (x, y, button) = match *act {
+            components::Act::Click(x, y) => (x, y, Some(MouseButton::Left)),
+            components::Act::RightClick(x, y) => (x, y, Some(MouseButton::Right)),
+            components::Act::Hover(x, y) => (x, y, None),
+        };
+        let at = point(corner + px(x), corner + px(y));
+        shot.act(move |window, cx| {
+            window.pointer_move(at, None, cx);
+            if let Some(button) = button {
+                window.pointer_down(at, button, cx);
+                window.pointer_up(at, button, cx);
+            }
+        });
+    }
+    shot.picture()
 }
