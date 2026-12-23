@@ -135,7 +135,7 @@ Tab enters it, the arrow keys move and Enter opens.
 | `SideItem` | A row of a `Sidebar`, which can also be used alone in its foot. |
 | `SideItem::new(id, label)` | A row with this text. Its id is its own in the whole window. |
 | `.icon(name)` | A codicon before the text. Give all rows of a group one, or none. |
-| `.count(n)` | How many things wait there. 0 shows nothing. |
+| `.count(n)` | How many things wait there. 0 shows nothing. A screen reader says it after the text. |
 | `.on(on)` | Whether this is the page that shows. |
 | `.on_click(click)` | What a press does: open the page. |
 <!-- end -->

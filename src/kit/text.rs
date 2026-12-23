@@ -15,6 +15,11 @@ use crate::{icons, tokens};
 /// The column of a time or a number at the end of a row.
 pub const END_W: Pixels = px(112.);
 
+// What a screen reader calls something that shows a count beside its name.
+pub(crate) fn counted(name: &SharedString, count: Option<usize>) -> SharedString {
+    count.map_or_else(|| name.clone(), |n| format!("{name}, {n}").into())
+}
+
 /// A tooltip, which [`Hooks::tooltip_mark`](crate::Hooks::tooltip_mark) can mark for tests. Give every icon button one.
 ///
 /// ```

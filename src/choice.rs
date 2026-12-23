@@ -285,7 +285,7 @@ impl Choice {
         self
     }
 
-    /// How many things a tab holds.
+    /// How many things a tab holds. A screen reader says it after the text.
     pub fn count(mut self, n: usize) -> Self {
         self.count = Some(n);
         self
@@ -537,7 +537,7 @@ impl RenderOnce for Choices {
                 };
                 let off = disabled || item.disabled;
                 let part = part
-                    .aria_label(item.label.clone())
+                    .aria_label(kit::counted(&item.label, item.count))
                     .aria_position_in_set(i + 1)
                     .aria_size_of_set(n)
                     .when(off, |d| d.cursor_default())

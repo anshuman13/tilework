@@ -62,7 +62,7 @@ impl SideItem {
         self
     }
 
-    /// How many things wait there. 0 shows nothing.
+    /// How many things wait there. 0 shows nothing. A screen reader says it after the text.
     pub fn count(mut self, n: usize) -> Self {
         self.count = Some(n).filter(|n| *n > 0);
         self
@@ -90,7 +90,7 @@ impl SideItem {
         let row = div()
             .id(self.id)
             .role(Role::ListItem)
-            .aria_label(self.label.clone())
+            .aria_label(kit::counted(&self.label, self.count))
             .aria_selected(on)
             .relative()
             .flex()

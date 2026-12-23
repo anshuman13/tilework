@@ -14,8 +14,8 @@ use gpui_kit::{
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Button, Checkbox, Choice, Choices, Field, IconButton, Modal, Pagination, Toast, Toasts, Tone, dark, kit,
-    select_state, tokens,
+    Button, Checkbox, Choice, Choices, Field, IconButton, Modal, Pagination, SideItem, Sidebar, Toast, Toasts, Tone,
+    dark, kit, select_state, tokens,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -639,6 +639,34 @@ fn named(cx: &mut VisualTestContext) -> Vec<(String, String)> {
     nodes
         .filter_map(|n| Some((text(&n["aria"]["role"])?, text(&n["aria"]["label"])?)))
         .collect()
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_the_counts_of_tabs_and_of_a_sidebar(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let parts = [Choice::new("Plan"), Choice::new("Bookings").count(3)];
+            let pages = [
+                SideItem::new("trips", "Trips").count(0),
+                SideItem::new("bills", "Bills").count(120),
+            ];
+            div()
+                .child(Choices::tabs("parts", "Parts", parts, 0))
+                .child(Sidebar::new("pages", "Pages").group("", pages))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let names = named(cx);
+    for (role, name) in [
+        ("Tab", "Plan"),
+        ("Tab", "Bookings, 3"),
+        ("ListItem", "Trips"),
+        ("ListItem", "Bills, 120"),
+    ] {
+        assert!(names.contains(&(role.into(), name.into())), "no {name}: {names:?}");
+    }
 }
 
 #[gpui_kit::test]

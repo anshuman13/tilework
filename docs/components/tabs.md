@@ -101,7 +101,7 @@ Choices::tabs("states", "Parts of the trip", parts, 0)
 
 ## Accessibility
 
-Tab reaches the row and the arrow keys choose. The count is not read out, so put it in the page too.
+Tab reaches the row and the arrow keys choose. The count is read out after the name.
 
 ## API
 
@@ -117,7 +117,7 @@ Tab reaches the row and the arrow keys choose. The count is not read out, so put
 | `Choice` | One of `Choices`. A plain text is one too. |
 | `Choice::new(label)` | A choice with this text. |
 | `.help(text)` | A muted line under the text of a radio button. |
-| `.count(n)` | How many things a tab holds. |
+| `.count(n)` | How many things a tab holds. A screen reader says it after the text. |
 | `.disabled(disabled)` | Cannot be chosen now. The arrow keys step over it. |
 <!-- end -->
 

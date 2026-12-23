@@ -111,7 +111,7 @@ The label of `radio` is only read out, so show one with `Field::new`.
 | `Choice` | One of `Choices`. A plain text is one too. |
 | `Choice::new(label)` | A choice with this text. |
 | `.help(text)` | A muted line under the text of a radio button. |
-| `.count(n)` | How many things a tab holds. |
+| `.count(n)` | How many things a tab holds. A screen reader says it after the text. |
 | `.disabled(disabled)` | Cannot be chosen now. The arrow keys step over it. |
 <!-- end -->
 
