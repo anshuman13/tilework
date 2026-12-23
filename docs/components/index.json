@@ -32,6 +32,7 @@
   "confirm-dialog",
   "text-dialog",
   "sheet",
+  "page-sheet",
   "form-sheet",
   "menu",
   "popover",

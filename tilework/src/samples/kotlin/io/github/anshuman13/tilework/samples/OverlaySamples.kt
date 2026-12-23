@@ -2,6 +2,7 @@ package io.github.anshuman13.tilework.samples
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,6 +20,7 @@ import io.github.anshuman13.tilework.DateDialog
 import io.github.anshuman13.tilework.DateRangeDialog
 import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.FormSheet
+import io.github.anshuman13.tilework.Heading
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.Menu
 import io.github.anshuman13.tilework.MenuEntries
@@ -27,8 +29,10 @@ import io.github.anshuman13.tilework.MenuItem
 import io.github.anshuman13.tilework.MenuLabel
 import io.github.anshuman13.tilework.MenuSeparator
 import io.github.anshuman13.tilework.MoreButton
+import io.github.anshuman13.tilework.PageSheet
 import io.github.anshuman13.tilework.Popover
 import io.github.anshuman13.tilework.SNACK_MS
+import io.github.anshuman13.tilework.SettingsRow
 import io.github.anshuman13.tilework.Sheet
 import io.github.anshuman13.tilework.SnackHost
 import io.github.anshuman13.tilework.SnackResult
@@ -39,6 +43,7 @@ import io.github.anshuman13.tilework.TextField
 import io.github.anshuman13.tilework.TimeDialog
 import io.github.anshuman13.tilework.Toast
 import io.github.anshuman13.tilework.ToastCard
+import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.Tooltip
 import io.github.anshuman13.tilework.rememberShowSnack
 import java.time.LocalDate
@@ -334,3 +339,23 @@ internal fun MenuEntriesSample() {
 @PreviewLightDark
 @Composable
 private fun MenuEntriesPreview() = Framed { MenuEntriesSample() }
+
+@Composable
+internal fun PageSheetSample() {
+    var open by remember { mutableStateOf(true) }
+    Button("Open the note", onClick = { open = true })
+    if (open) {
+        PageSheet(
+            onDismiss = { open = false },
+            menu = { dismiss -> MenuItem("Delete", "trash", onClick = dismiss, danger = true) },
+            buttons = { Button("Share", onClick = {}, Modifier.weight(1f)) }
+        ) {
+            Heading("Garden plan", Modifier.padding(horizontal = Tokens.listPad))
+            SettingsRow("Shared with", value = "Noor", onClick = {})
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PageSheetPreview() = Framed { PageSheetSample() }

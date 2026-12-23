@@ -1,5 +1,6 @@
 package io.github.anshuman13.tilework.gallery
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -14,6 +15,7 @@ import io.github.anshuman13.tilework.DateRangeDialog
 import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.DialogTone
 import io.github.anshuman13.tilework.FormSheet
+import io.github.anshuman13.tilework.Heading
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.Menu
@@ -23,8 +25,10 @@ import io.github.anshuman13.tilework.MenuItem
 import io.github.anshuman13.tilework.MenuLabel
 import io.github.anshuman13.tilework.MenuSeparator
 import io.github.anshuman13.tilework.MoreButton
+import io.github.anshuman13.tilework.PageSheet
 import io.github.anshuman13.tilework.Popover
 import io.github.anshuman13.tilework.SNACK_MS
+import io.github.anshuman13.tilework.SettingsRow
 import io.github.anshuman13.tilework.Sheet
 import io.github.anshuman13.tilework.SnackHost
 import io.github.anshuman13.tilework.SnackState
@@ -34,6 +38,7 @@ import io.github.anshuman13.tilework.TextField
 import io.github.anshuman13.tilework.TextRole
 import io.github.anshuman13.tilework.TimeDialog
 import io.github.anshuman13.tilework.Toast
+import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.Tooltip
 import io.github.anshuman13.tilework.label
 import io.github.anshuman13.tilework.rememberShowSnack
@@ -49,6 +54,22 @@ val overPages = listOf(
         Opener("Sheet with a back arrow and an action") { close ->
             Sheet(close, "Colour", onBack = close, action = { Button("Done", close) }) {
                 Text("A detail of the sheet before it.")
+            }
+        }
+    },
+    Page("PageSheet") {
+        Opener("Page of one thing") { close ->
+            PageSheet(
+                close,
+                menu = { dismiss -> MenuItem("Delete", "trash", dismiss, danger = true) },
+                buttons = {
+                    Button("Share", {}, Modifier.weight(1f))
+                    Button("Done", close, Modifier.weight(1f), variant = ButtonVariant.Filled)
+                }
+            ) {
+                Heading("Garden plan", Modifier.padding(horizontal = Tokens.listPad))
+                SettingsRow("Shared with", value = "Noor", onClick = {})
+                SettingsRow("Changed", value = "Today")
             }
         }
     },

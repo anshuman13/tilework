@@ -17,6 +17,7 @@ since: 0.1.0
 - For a form with a button that saves, use a [`FormSheet`](form-sheet.md).
 - For a short question, use a [`Dialog`](dialog.md).
 - For up to about eight actions, use a [`Menu`](menu.md).
+- For the page of one thing with its own buttons, use a [`PageSheet`](page-sheet.md).
 - For something people stay in for a while, open a page.
 
 ## Example

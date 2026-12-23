@@ -87,11 +87,11 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import io.github.anshuman13.tilework.colors.TileworkColors
+import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /**
  * A sheet that rises over the screen, for picks and details that keep the screen behind them. With [onBack] it shows a
@@ -306,6 +306,58 @@ public fun FormSheet(
         val s = LocalStrings.current
         ConfirmDialog(s.discardTitle, s.discardDetail, s.discard, onDismiss) {
             asking = false
+        }
+    }
+}
+
+/**
+ * The page of one thing over the list it came from, as high as the screen: a cross and a menu at the top, content that
+ * scrolls, and buttons that stay at the bottom. It has no title, because the first thing in it is its heading.
+ *
+ * @param onDismiss Runs when it is closed; take it off the page here.
+ * @param menu The items of the menu behind the three dots; call `dismiss` in each.
+ * @param buttons One to three buttons at the bottom, each with `Modifier.weight(1f)`.
+ * @param content What scrolls. It goes from side to side, as rows do.
+ * @sample io.github.anshuman13.tilework.samples.PageSheetSample
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+public fun PageSheet(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    menu: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
+    buttons: (@Composable RowScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        modifier = modifier,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = palette.containerLow,
+        contentColor = palette.fg,
+        scrimColor = palette.scrim,
+        shape = RoundedCornerShape(topStart = Tokens.radiusSheet, topEnd = Tokens.radiusSheet),
+        tonalElevation = 0.dp,
+        dragHandle = null,
+        contentWindowInsets = { WindowInsets.safeDrawing },
+    ) {
+        DisableSelection {
+            Column(Modifier.fillMaxHeight()) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = Tokens.rowOne).padding(horizontal = Tokens.sp2),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    IconBtn("close", LocalStrings.current.close, onDismiss, tint = palette.fg)
+                    if (menu != null) MoreButton(content = menu)
+                }
+                Column(
+                    Modifier.weight(1f).nestedScroll(remember { DragOnlyToSheet() })
+                        .verticalScroll(rememberScrollState()).padding(bottom = Tokens.sp8),
+                    content = content
+                )
+                if (buttons != null) ButtonRow(Modifier.padding(vertical = Tokens.sp6), buttons)
+            }
         }
     }
 }
