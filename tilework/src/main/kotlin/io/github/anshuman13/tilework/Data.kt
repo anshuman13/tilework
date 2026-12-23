@@ -436,9 +436,9 @@ public fun Meter(
         },
         verticalArrangement = Arrangement.spacedBy(Tokens.sp2)
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
-            Text(label, Modifier.weight(1f), style = Type.body, color = c.fg)
-            Text(shown, Modifier.atMost(VALUE_SHARE), style = Type.body.asValue(), color = c.fgMuted)
+        NameAndValue(Modifier.fillMaxWidth()) {
+            Text(label, style = Type.body, color = c.fg)
+            Text(shown, style = Type.body.asValue(), color = c.fgMuted)
         }
         Box(
             Modifier.fillMaxWidth().height(if (mark == null) Tokens.sp4 else Tokens.sp6),

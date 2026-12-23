@@ -549,7 +549,7 @@ private fun AxisLabels(labels: List<Pair<Float, String>>, style: TextStyle) = La
 private fun EndLabels(ends: List<Pair<CurveLine, Float>>) {
     val line = with(LocalDensity.current) { Type.caption.lineHeight.toDp() }
     val labelY = spreadLabels(ends.map { it.second }, maxOf(0.14f, line / Tokens.spark), 1f)
-    Box(Modifier.atMost(NAMES_SHARE).height(Tokens.spark)) {
+    Box(Modifier.besideName().height(Tokens.spark)) {
         ends.forEachIndexed { i, (end, _) ->
             Row(
                 Modifier.offset(y = Tokens.spark * labelY[i] - line / 2),

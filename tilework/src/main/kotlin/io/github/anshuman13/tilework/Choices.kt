@@ -4,10 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -244,9 +242,9 @@ private fun SliderFrame(
 ) = FieldColumn(null, hint, null, modifier, enabled) {
     Column {
         // The slider itself says both.
-        Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
-            FieldLabel(label, Modifier.weight(1f))
-            Text(value, Modifier.atMost(VALUE_SHARE), style = Type.label.asValue(), color = palette.fg)
+        NameAndValue(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
+            FieldLabel(label)
+            Text(value, style = Type.label.asValue(), color = palette.fg)
         }
         slider()
     }

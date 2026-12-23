@@ -6,7 +6,13 @@ import android.provider.Settings
 import android.view.View
 import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertTrue
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.shadows.ShadowLooper
@@ -64,3 +70,15 @@ private fun changed(old: BufferedImage, new: BufferedImage) = (0 until new.heigh
 
 private fun differs(a: Int, b: Int) =
     listOf(16, 8, 0).any { abs((a shr it and 0xFF) - (b shr it and 0xFF)) > CHANNEL_STEP }
+
+private val PHONE_HEIGHT = 760.dp
+
+// An empty state looks at the height of the window, which is much taller in a test than a phone.
+@Composable
+internal fun phoneWindow(): WindowInfo {
+    val window = LocalWindowInfo.current
+    val height = with(LocalDensity.current) { PHONE_HEIGHT.roundToPx() }
+    return object : WindowInfo by window {
+        override val containerSize = IntSize(window.containerSize.width, height)
+    }
+}

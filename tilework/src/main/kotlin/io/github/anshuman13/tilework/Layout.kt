@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import io.github.anshuman13.tilework.colors.TileworkColors
 import androidx.compose.material3.Text as M3Text
 
@@ -54,14 +56,40 @@ internal fun headingStyle(role: HeadingRole): TextStyle = when (role) {
     HeadingRole.Section -> Type.footnote
 }
 
-internal const val VALUE_SHARE = 0.5f
+// From this text size on a name and a value need the room more evenly.
+private const val LARGE_TEXT = 1.3f
+private const val HALF = 0.5f
+private const val TWO_THIRDS = 2f / 3
 
-// A value beside a name takes at most this [share] of the room, and wraps, so the name can be read.
-internal fun Modifier.atMost(share: Float) = layout { value, room ->
-    val most = if (room.hasBoundedWidth) (room.maxWidth * share).toInt().coerceAtLeast(room.minWidth) else room.maxWidth
-    val shown = value.measure(room.copy(maxWidth = most))
+// The most of the room that a value beside a name takes, so the name can be read. Its longest word stays whole.
+internal fun Modifier.besideName(): Modifier = layout { value, room ->
+    val share = if (fontScale > LARGE_TEXT) HALF else TWO_THIRDS
+    val shown = if (room.hasBoundedWidth) {
+        val word = value.minIntrinsicWidth(Constraints.Infinity)
+        val most = maxOf((room.maxWidth * share).toInt(), word, room.minWidth).coerceAtMost(room.maxWidth)
+        value.measure(room.copy(maxWidth = most))
+    } else {
+        value.measure(room)
+    }
     layout(shown.width, shown.height) { shown.place(0, 0) }
 }
+
+// A name at the start and its value at the end. When both do not fit on a line, each gets half or what the other leaves.
+@Composable
+internal fun NameAndValue(modifier: Modifier = Modifier, content: @Composable () -> Unit) =
+    Layout(content, modifier) { (name, value), room ->
+        val (start, end) = listOf(name, value).map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val gap = Tokens.sp4.roundToPx()
+        val all = if (room.hasBoundedWidth) room.maxWidth else start + gap + end
+        val wide = (all - gap).coerceAtLeast(0)
+        val shown = value.measure(Constraints(maxWidth = minOf(end, maxOf(wide - start, wide / 2))))
+        val named = name.measure(Constraints(maxWidth = wide - shown.width))
+        val height = maxOf(shown.height, named.height)
+        layout(all, height) {
+            named.placeRelative(0, (height - named.height) / 2)
+            shown.placeRelative(all - shown.width, (height - shown.height) / 2)
+        }
+    }
 
 // A number keeps its sign in front and its unit behind it, also between words that read from right to left.
 internal fun TextStyle.asValue(): TextStyle = copy(textDirection = TextDirection.ContentOrLtr)

@@ -537,9 +537,13 @@ private fun MenuItemText(text: String, icon: String, value: String, bare: Boolea
         if (!bare) {
             if (icon.isEmpty()) Spacer(Modifier.size(Tokens.iconMd)) else TileworkIcon(icon, null, Tokens.iconMd)
         }
-        Text(text, Modifier.weight(1f), style = Type.body)
-        if (value.isNotEmpty()) {
-            Text(value, Modifier.atMost(VALUE_SHARE), style = Type.subheadline, color = palette.fgMuted)
+        if (value.isEmpty()) {
+            Text(text, Modifier.weight(1f), style = Type.body)
+        } else {
+            NameAndValue(Modifier.weight(1f)) {
+                Text(text, style = Type.body)
+                Text(value, style = Type.subheadline, color = palette.fgMuted)
+            }
         }
     }
 }

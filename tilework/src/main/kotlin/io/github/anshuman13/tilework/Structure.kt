@@ -135,7 +135,7 @@ public fun BadgedIcon(
     val corner = Tokens.sp3.roundToPx()
     layout(under.width, under.height) {
         under.placeRelative(0, 0)
-        over.placeRelative(under.width - corner, (corner - over.height).coerceAtLeast(-Tokens.sp6.roundToPx()))
+        over.placeRelative(under.width - corner, (corner - over.height).coerceAtLeast(-corner))
     }
 }
 
@@ -414,4 +414,4 @@ public fun SettingsRow(
 
 @Composable
 private fun SettingValue(text: String) =
-    Text(text, Modifier.atMost(VALUE_SHARE), style = Type.body.asValue(), color = palette.fgMuted)
+    Text(text, Modifier.besideName(), style = Type.body.asValue(), color = palette.fgMuted)

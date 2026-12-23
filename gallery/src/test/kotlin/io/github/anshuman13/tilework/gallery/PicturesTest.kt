@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -15,9 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasTestTag
@@ -27,8 +24,6 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.test.espresso.IdlingPolicies
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -55,7 +50,6 @@ import javax.imageio.ImageIO
 private const val PAGE = "page"
 private const val GAP = 24
 private const val COLUMNS = 4
-private val PHONE_HEIGHT = 760.dp
 private const val LARGE_TEXT = 1.3f
 
 /** The group whose picture shows what the pages open over themselves. */
@@ -125,16 +119,6 @@ class PicturesTest(private val look: String, private val index: Int) {
             if (group == OPENED) opened(next) else rule.onNodeWithTag(PAGE).captureRoboImage(shot(next.title))
         }
         join()
-    }
-
-    // An empty state looks at the height of the window, which is much taller here than a phone.
-    @Composable
-    private fun phoneWindow(): WindowInfo {
-        val window = LocalWindowInfo.current
-        val height = with(LocalDensity.current) { PHONE_HEIGHT.roundToPx() }
-        return object : WindowInfo by window {
-            override val containerSize = IntSize(window.containerSize.width, height)
-        }
     }
 
     private fun settle() = rule.settle()
