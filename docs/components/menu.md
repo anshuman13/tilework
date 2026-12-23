@@ -2,7 +2,7 @@
 title: Menu
 group: Over the page
 summary: A short list of actions or choices at the element it opens from.
-names: [Menu, MenuItem, MenuLabel, MenuSeparator, MoreButton]
+names: [Menu, MenuItem, MenuLabel, MenuSeparator, MenuEntries, MenuEntry, MoreButton]
 related: [sheet, select, popover]
 since: 0.1.0
 ---
@@ -39,6 +39,13 @@ Box {
 ## Variants
 
 ![A menu with a heading, a checked item, a value, a line and a red Delete](images/menu-menu-light.png)
+
+![A menu of six lines, with More above the line and Delete below it](images/menu-from-a-list-light.png)
+
+`MenuEntries` makes the items from a list. It shows six at most and puts the rest behind More.
+
+<!-- code: MenuEntriesSample -->
+<!-- end -->
 
 ![A row with the three dots at its end](images/menu-in-a-row-light.png)
 

@@ -17,6 +17,8 @@ import io.github.anshuman13.tilework.FormSheet
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.Menu
+import io.github.anshuman13.tilework.MenuEntries
+import io.github.anshuman13.tilework.MenuEntry
 import io.github.anshuman13.tilework.MenuItem
 import io.github.anshuman13.tilework.MenuLabel
 import io.github.anshuman13.tilework.MenuSeparator
@@ -104,7 +106,13 @@ val overPages = listOf(
             TextDialog("Rename note", "Garden plan", "Save", { close() }, close, detail = "Others see it too.")
         }
     },
-    Page("Menu", "MenuItem", "MenuLabel", "MenuSeparator") {
+    Page("Menu", "MenuItem", "MenuLabel", "MenuSeparator", "MenuEntries") {
+        Opener("From a list", modal = false) { close ->
+            val names = listOf("Rename", "Share", "Copy", "Move", "Print", "Archive", "Export")
+            Menu(true, close) {
+                MenuEntries(names.map { MenuEntry(it) {} } + MenuEntry("Delete", danger = true) {}, close)
+            }
+        }
         Opener("Menu", modal = false) { close ->
             Menu(true, close) {
                 MenuLabel("Sort by")

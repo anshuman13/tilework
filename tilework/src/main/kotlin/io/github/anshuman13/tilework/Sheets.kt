@@ -394,6 +394,65 @@ public fun MenuItem(
     )
 }
 
+/** One line of [MenuEntries]. */
+public class MenuEntry(
+    /** The action or the choice. */
+    public val text: String,
+    /** The name of an icon before the text; empty for none. */
+    public val icon: String = "",
+    /** An action that deletes: red, and last after a line. */
+    public val danger: Boolean = false,
+    /** Off when false. */
+    public val enabled: Boolean = true,
+    /** A muted word at the end, such as the current setting. */
+    public val value: String = "",
+    /** Leaves the menu open, for an entry that shows others in its place. */
+    public val stays: Boolean = false,
+    /** Runs after a tap. */
+    public val onClick: () -> Unit
+)
+
+private const val MENU_MAX = 6
+
+/**
+ * The items of a [Menu] from a list, the most used first. At most six show: the rest is behind More, and what deletes
+ * is last after a line.
+ *
+ * @param entries The items.
+ * @param dismiss Closes the menu.
+ * @sample io.github.anshuman13.tilework.samples.MenuEntriesSample
+ */
+@Composable
+public fun MenuEntries(entries: List<MenuEntry>, dismiss: () -> Unit) {
+    var more by remember { mutableStateOf(false) }
+    val (danger, plain) = entries.partition { it.danger }
+    val room = (MENU_MAX - danger.size).coerceAtLeast(1)
+    val first = if (plain.size > room) plain.take(room - 1) else plain
+    Column {
+        if (more) {
+            plain.drop(first.size).forEach { Entry(it, dismiss) }
+        } else {
+            first.forEach { Entry(it, dismiss) }
+            if (first.size < plain.size) MenuItem(LocalStrings.current.more, "ellipsis", { more = true })
+            if (danger.isNotEmpty() && plain.isNotEmpty()) MenuSeparator()
+            danger.forEach { Entry(it, dismiss) }
+        }
+    }
+}
+
+@Composable
+private fun Entry(e: MenuEntry, dismiss: () -> Unit) = MenuItem(
+    e.text,
+    e.icon,
+    {
+        if (!e.stays) dismiss()
+        e.onClick()
+    },
+    danger = e.danger,
+    enabled = e.enabled,
+    value = e.value
+)
+
 @Composable
 private fun MenuItemText(text: String, icon: String, value: String) {
     Row(
@@ -439,6 +498,7 @@ public fun MenuSeparator(modifier: Modifier = Modifier): Unit = HorizontalDivide
  *
  * @param label What TalkBack reads for the button.
  * @param expanded Whether the menu is open, for opening it from somewhere else too.
+ * @param icon The name of the icon, when three dots do not fit.
  * @param content The items of the menu; call `dismiss` in each.
  * @sample io.github.anshuman13.tilework.samples.MoreButtonSample
  */
@@ -449,11 +509,12 @@ public fun MoreButton(
     expanded: MutableState<Boolean> = remember {
         mutableStateOf(false)
     },
+    icon: String = "kebab-vertical",
     content: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit
 ) {
     var open by expanded
     Box(modifier.then(rowEndShift())) {
-        CompositionLocalProvider(LocalRowEnd provides false) { IconBtn("kebab-vertical", label, { open = true }) }
+        CompositionLocalProvider(LocalRowEnd provides false) { IconBtn(icon, label, { open = true }) }
         Box(
             Modifier.matchParentSize().padding(end = Tokens.sp4)
         ) { Menu(open, { open = false }) { content { open = false } } }

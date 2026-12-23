@@ -21,6 +21,8 @@ import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.FormSheet
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.Menu
+import io.github.anshuman13.tilework.MenuEntries
+import io.github.anshuman13.tilework.MenuEntry
 import io.github.anshuman13.tilework.MenuItem
 import io.github.anshuman13.tilework.MenuLabel
 import io.github.anshuman13.tilework.MenuSeparator
@@ -39,9 +41,9 @@ import io.github.anshuman13.tilework.Toast
 import io.github.anshuman13.tilework.ToastCard
 import io.github.anshuman13.tilework.Tooltip
 import io.github.anshuman13.tilework.rememberShowSnack
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun SheetSample() {
@@ -314,3 +316,21 @@ internal fun ToastCardSample() {
 @PreviewLightDark
 @Composable
 private fun ToastCardPreview() = Framed { ToastCardSample() }
+
+@Composable
+internal fun MenuEntriesSample() {
+    MoreButton { dismiss ->
+        MenuEntries(
+            listOf(
+                MenuEntry("Rename", "edit", onClick = {}),
+                MenuEntry("Share", "share", onClick = {}),
+                MenuEntry("Delete", "trash", danger = true, onClick = {})
+            ),
+            dismiss
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun MenuEntriesPreview() = Framed { MenuEntriesSample() }
