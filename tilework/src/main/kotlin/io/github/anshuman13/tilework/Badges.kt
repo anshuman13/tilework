@@ -101,7 +101,12 @@ public enum class BadgeTone { Default, Quiet, Waiting, Done, Failed, New, Runnin
 @Composable
 public fun Chevron(modifier: Modifier = Modifier, count: String? = null) {
     if (count != null) Text(count, style = Type.body, color = palette.fgMuted)
-    Box(modifier.then(rowEndShift()).width(Tokens.touch), contentAlignment = Alignment.Center) {
+    val place = if (count == null) {
+        Modifier.width(Tokens.touch)
+    } else {
+        Modifier.padding(end = (Tokens.touch - Tokens.iconSm) / 2)
+    }
+    Box(modifier.then(rowEndShift()).then(place), contentAlignment = Alignment.Center) {
         TileworkIcon("chevron-right", null, Tokens.iconSm, tint = palette.fgMuted)
     }
 }
