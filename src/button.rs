@@ -4,11 +4,14 @@ use std::rc::Rc;
 
 use gpui_kit::base::A11yDisabledExt;
 use gpui_kit::component::Selectable;
+use gpui_kit::component::menu::DropdownMenu;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::hooks::hooks;
 use crate::kit::{Tip, icon};
 use crate::mark::Spinner;
+use crate::menu::{self, Entry};
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -46,6 +49,7 @@ pub struct Button {
     loading: bool,
     open: bool,
     click: Option<Click>,
+    others: Vec<Entry>,
 }
 
 impl fmt::Debug for Button {
@@ -71,6 +75,7 @@ impl Button {
             loading: false,
             open: false,
             click: None,
+            others: vec![],
         }
     }
 
@@ -121,6 +126,12 @@ impl Button {
         self.click = Some(Rc::new(click));
         self
     }
+
+    /// Splits the button: a part with an arrow at its end opens other ways to do the same.
+    pub fn others(mut self, entries: Vec<Entry>) -> Self {
+        self.others = entries;
+        self
+    }
 }
 
 impl Selectable for Button {
@@ -151,8 +162,9 @@ impl RenderOnce for Button {
             self.icon
                 .map(|name| icon(&name, tokens::ICON, icon_color).into_any_element())
         };
-        div()
-            .id(self.id)
+        let split = !self.others.is_empty();
+        let main = div()
+            .id(self.id.clone())
             .role(Role::Button)
             .aria_label(self.label.clone())
             .flex()
@@ -164,6 +176,7 @@ impl RenderOnce for Button {
             .max_w_full()
             .px(tokens::SPACE_12)
             .rounded(tokens::R_CONTROL)
+            .when(split, |d| d.rounded_r_none())
             .border_1()
             .border_color(line)
             .bg(if self.open { hover } else { fill })
@@ -183,7 +196,102 @@ impl RenderOnce for Button {
                     .focus_visible(move |d| d.border_color(c.focus))
                     .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
             })
-            .a11y_disabled(still)
+            .a11y_disabled(still);
+        if !split {
+            return main.into_any_element();
+        }
+        let arrow = Arrow {
+            base: div()
+                .id("others")
+                .role(Role::Button)
+                .aria_label(hooks().strings.more)
+                .flex()
+                .flex_none()
+                .items_center()
+                .justify_center()
+                .size(tokens::H_CONTROL)
+                .rounded(tokens::R_CONTROL)
+                .rounded_l_none()
+                .border_1()
+                .border_color(line)
+                .bg(fill)
+                .child(icon("chevron-down", tokens::ICON_SMALL, icon_color))
+                .when(self.disabled, |d| d.opacity(tokens::OFF))
+                .when(!still, |d| {
+                    d.tab_index(0)
+                        .cursor_pointer()
+                        .hover(move |d| d.bg(hover))
+                        .focus_visible(move |d| d.border_color(c.focus))
+                }),
+            hover,
+            still,
+            open: false,
+        };
+        let entries = self.others;
+        let arrow = if still {
+            arrow.into_any_element()
+        } else {
+            arrow
+                .dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| menu::fill(m, &entries))
+                .into_any_element()
+        };
+        // The page shows between two filled parts. Two borders lie on each other.
+        let filled = matches!(self.kind, Kind::Primary | Kind::Danger);
+        div()
+            .id(ElementId::from((self.id, "split")))
+            .flex()
+            .flex_none()
+            .max_w_full()
+            .child(main)
+            .child(
+                div()
+                    .flex_none()
+                    .ml(if filled { tokens::LINE } else { -tokens::LINE })
+                    .child(arrow),
+            )
+            .into_any_element()
+    }
+}
+
+// The part of a split button that opens its menu.
+#[derive(IntoElement)]
+struct Arrow {
+    base: Stateful<Div>,
+    hover: Hsla,
+    still: bool,
+    open: bool,
+}
+
+impl Styled for Arrow {
+    fn style(&mut self) -> &mut StyleRefinement {
+        self.base.style()
+    }
+}
+
+impl InteractiveElement for Arrow {
+    fn interactivity(&mut self) -> &mut Interactivity {
+        self.base.interactivity()
+    }
+}
+
+impl Selectable for Arrow {
+    fn selected(mut self, selected: bool) -> Self {
+        self.open = selected;
+        self
+    }
+
+    fn is_selected(&self) -> bool {
+        self.open
+    }
+}
+
+impl DropdownMenu for Arrow {}
+
+impl RenderOnce for Arrow {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        self.base
+            .when(self.open, |d| d.bg(self.hover))
+            .a11y_disabled(self.still)
     }
 }
 

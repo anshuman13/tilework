@@ -84,7 +84,7 @@ fn icon(name: &str) -> Icon {
     Icon::empty().path(icons::path(name))
 }
 
-fn fill(menu: PopupMenu, entries: &[Entry]) -> PopupMenu {
+pub(crate) fn fill(menu: PopupMenu, entries: &[Entry]) -> PopupMenu {
     entries.iter().enumerate().fold(menu, |m, (i, e)| {
         let m = if e.danger && i > 0 && !entries[i - 1].danger {
             m.separator()

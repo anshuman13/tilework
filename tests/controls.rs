@@ -7,6 +7,7 @@ use gpui_kit::{
     AnyElement, App, Context, Entity, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Render, TestAppContext,
     VisualTestContext, Window, div, point, px,
 };
+use tilework_gpui::menu::Entry;
 use tilework_gpui::{Button, Checkbox, Choice, Choices, Field, Modal, Pagination, Toast, Toasts, Tone, select_state};
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -363,4 +364,26 @@ fn a_list_in_a_dialog_opens_over_it_and_leaves_it_open(cx: &mut TestAppContext) 
     let chosen = city.read_with(cx, |s, _| s.selected_value().cloned());
     assert_eq!(chosen.as_deref(), Some("Bergen"));
     form.read_with(cx, |f, _| assert!(!f.closed));
+}
+
+#[gpui_kit::test]
+fn a_split_button_works_with_the_keys_alone(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let (now, later) = (page.clone(), page.clone());
+            let others = vec![
+                Entry::new("Hold", "", |_, _| ()),
+                Entry::new("Later", "", move |_, cx| say(&later, "later", cx)),
+            ];
+            Button::new("book", "Book now")
+                .others(others)
+                .on_click(move |_, _, cx| say(&now, "now", cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "enter", "tab", "enter", "down", "down", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["now", "later"]);
 }
