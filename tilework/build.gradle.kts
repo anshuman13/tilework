@@ -11,7 +11,7 @@ plugins {
     signing
 }
 
-group = "io.github.anshuman13.tilework"
+group = "io.github.anshuman13"
 
 // The licences of the fonts and icons travel inside the library.
 abstract class Notices : DefaultTask() {
@@ -89,6 +89,7 @@ val javadocJar = tasks.register<Jar>("javadocJar") {
 publishing {
     repositories { maven(rootProject.layout.buildDirectory.dir("maven")) { name = "folder" } }
     publications.register<MavenPublication>("release") {
+        artifactId = "tilework-compose"
         afterEvaluate { from(components["release"]) }
         artifact(javadocJar)
         pom {
@@ -133,7 +134,7 @@ val apiFile = layout.projectDirectory.file("api/tilework.api")
 val apiBuild = tasks.register<KotlinApiBuildTask>("apiBuild") {
     inputClassesDirs.from(tasks.named("compileReleaseKotlin").map { (it as KotlinJvmCompile).destinationDirectory })
     // Holders of lambdas that Compose makes for each file; no app can use them.
-    ignoredClasses = fileTree("src/main/kotlin").map { "${project.group}.ComposableSingletons\$${it.nameWithoutExtension}Kt" }.toSet()
+    ignoredClasses = fileTree("src/main/kotlin").map { "${android.namespace}.ComposableSingletons\$${it.nameWithoutExtension}Kt" }.toSet()
     outputApiFile = layout.buildDirectory.file("api/tilework.api")
     runtimeClasspath.from(validator)
 }

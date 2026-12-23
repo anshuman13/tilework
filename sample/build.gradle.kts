@@ -37,7 +37,7 @@ android {
 
 // The library comes from build/maven, as in any other app: run `./gradlew :tilework:publish` first, on its own.
 dependencies {
-    implementation("io.github.anshuman13.tilework:tilework:$version")
+    implementation("io.github.anshuman13:tilework-compose:$version")
     implementation("androidx.activity:activity-compose:1.12.4")
 
     testImplementation("junit:junit:4.13.2")

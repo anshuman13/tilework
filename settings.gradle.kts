@@ -10,7 +10,7 @@ dependencyResolutionManagement {
         // For :sample, which uses the published library: run `./gradlew :tilework:publish` first.
         exclusiveContent {
             forRepository { maven("build/maven") }
-            filter { includeGroup("io.github.anshuman13.tilework") }
+            filter { includeModule("io.github.anshuman13", "tilework-compose") }
         }
         google()
         mavenCentral()

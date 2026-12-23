@@ -22,7 +22,7 @@ maven("path/to/tilework-compose/build/maven")
 ```
 
 ```kotlin
-implementation("io.github.anshuman13.tilework:tilework:0.1.0")
+implementation("io.github.anshuman13:tilework-compose:0.1.0")
 ```
 
 Wrap the app in the theme once:
@@ -62,7 +62,13 @@ and this at the end of its `settings.gradle.kts`. Gradle then builds the library
 ```kotlin
 val local = java.util.Properties()
 file("local.properties").takeIf { it.exists() }?.inputStream()?.use { local.load(it) }
-local.getProperty("tilework")?.let { includeBuild(it) }
+local.getProperty("tilework")?.let {
+    includeBuild(it) {
+        dependencySubstitution {
+            substitute(module("io.github.anshuman13:tilework-compose")).using(project(":tilework"))
+        }
+    }
+}
 ```
 
 Both builds need the same version of the Android Gradle plugin, now 9.5.1.
