@@ -1,123 +1,152 @@
 # Coverage
 
-Every component of gpui-kit 1.1 (with gpui-component 1.1) and of shadcn/ui, read from their sources and component list in
-December 2026.
+Every component of gpui-kit 1.1 (with gpui-component 1.1), shadcn/ui, Elastic UI and Material 3, read in December 2026. The
+lists of gpui-kit and shadcn/ui come from their sources. That of Elastic UI is the component list of its documentation. The
+Material 3 site could not be read by a script, so its list comes from the Compose component pages and the documentation of
+Material Components for Android.
 
 - **have**: it was here, or gpui-kit's part is used directly and takes our colours through `Theme::sync_components`.
 - **added**: built or wrapped for this list.
 - **left out**: with the reason.
 
-In the "From" column, K is gpui-kit and S is shadcn/ui.
+In the "From" column, K is gpui-kit, S is shadcn/ui, E is Elastic UI and M is Material 3.
 
 ## Controls
 
 | Component | From | Status | Here |
 | --- | --- | --- | --- |
-| Button | K S | added | `Button`; the page's action is also `kit::primary`, in rows `kit::button` |
-| Icon button | K | added | `IconButton`; in rows `kit::icon_button` and `kit::hover_button` |
-| Button group | K S | left out, because buttons stand 8px apart in a flex row, and a joined choice is `Choices::segments` | |
+| Button | K S E M | added | `Button`; the page's action is also `kit::primary`, in rows `kit::button` |
+| Icon button | K E M | added | `IconButton`; in rows `kit::icon_button` and `kit::hover_button` |
+| Button group | K S E M | left out, because buttons stand 8px apart in a flex row, and a joined choice is `Choices::segments` | |
 | Dropdown button | K | have | `menu::select`, `menu::more` |
-| Toggle | K S | added | `IconButton::on`; with text `kit::chip` |
-| Toggle group | K S | added | `Choices::segments`; several at once: `kit::chip` in a row |
-| Link | K | added | `Link`; to more rows `kit::more_link` |
-| Checkbox | K S | added | `Checkbox`; round, for a task `kit::check` |
-| Radio group | K S | added | `Choices::radio` |
-| Switch | K S | added | `Switch`; without its text `kit::toggle` |
-| Slider | K S | added | `Field::slider` |
+| Split button | E M | added | `Button` with `others` |
+| Toggle | K S E M | added | `IconButton::on`; with text `kit::chip` |
+| Toggle group | K S E M | added | `Choices::segments`; several at once: `kit::chip` in a row |
+| Link | K E | added | `Link`; to more rows `kit::more_link` |
+| Checkbox | K S E M | added | `Checkbox`; round, for a task `kit::check` |
+| Radio group | K S E M | added | `Choices::radio` |
+| Switch | K S E M | added | `Switch`; without its text `kit::toggle` |
+| Slider | K S E M | added | `Field::slider` |
 | Rating | K | left out, because no app here rates anything; gpui-kit's `rating` works | |
-| Clipboard button | K | left out, because `IconButton` with `cx.write_to_clipboard` is two lines | |
-| Toolbar | K | left out, because it is a flex row of `IconButton`s | |
+| Clipboard button | K E | left out, because `IconButton` with `cx.write_to_clipboard` is two lines | |
+| Toolbar | K M | left out, because it is a flex row of `IconButton`s | |
+| Floating action button, its menu | M | left out, because it is for a thumb; on a desktop the action is `kit::primary` in the title bar | |
+| Filter group, filter chip | E M | have | `kit::chip` in a row; as a menu `menu::filter` |
+| Key pad menu | E | left out, because it starts apps from large tiles; `kit::row` in a card takes less room | |
 
 ## Fields
 
 | Component | From | Status | Here |
 | --- | --- | --- | --- |
-| Field, form | K S | added | `Field`: label, help, error and required mark around any control |
-| Label | K S | added | the label of `Field`; for a group `kit::section` |
-| Text field (input) | K S | added | `Field::text`; bare `kit::field` |
-| Input group | K S | added | `Field::text` with `prefix` and `suffix` |
-| Text area | K S | added | `Field::area` |
-| Number field | K | added | `Field::number` |
-| Search field | K | have | `kit::search` |
+| Field, form | K S E | added | `Field`: label, help, error and required mark around any control |
+| Label | K S E | added | the label of `Field`; for a group `kit::section` |
+| Text field (input) | K S E M | added | `Field::text`; bare `kit::field` |
+| Input group | K S E M | added | `Field::text` with `prefix` and `suffix` |
+| Text area | K S E M | added | `Field::area` |
+| Number field | K E | added | `Field::number` |
+| Search field | K E M | have | `kit::search` |
 | One-time code | K S | added | `Field::code` |
-| Select, native select | K S | added | `Field::select`; as a menu `menu::select` |
-| Combobox | K S | added | `Field::combobox`, for one or several |
-| Date picker | K S | added | `Field::date`, for a day or a period |
-| Calendar | K S | have | gpui-kit's `component::calendar`; in a field `Field::date` |
-| Time field | K | have | gpui-kit's `component::time_field`; with a date `Field::date` |
-| Colour picker | K | left out, because colours come from the theme; gpui-kit's `color_picker` works | |
-| Code editor | K | left out, because it is an app part, not a control; gpui-kit's `Editor` takes the `syn_*` colours | |
+| Select, native select | K S E M | added | `Field::select`; as a menu `menu::select` |
+| Combobox | K S E | added | `Field::combobox`, for one or several |
+| Date picker | K S E M | added | `Field::date`, for a day or a period |
+| Calendar | K S E M | have | gpui-kit's `component::calendar`; in a field `Field::date` |
+| Time field, time picker | K E M | added | `Field::time` |
+| Colour picker | K E | left out, because colours come from the theme; gpui-kit's `color_picker` works | |
+| File picker | E | added | `FilePicker` |
+| Password field | E | have | `Field::text` with a `masked` state |
+| Selectable list | E | have | `Field::combobox`; on a page `kit::row` with `Checkbox` |
+| Date range with "last 7 days" | E | have | `Field::date` with a range, beside `menu::select` for the usual periods |
+| Query bar | E | left out, because the language of a search is the app's; `kit::search` holds the text | |
+| Inline edit | E | left out, because a field that looks like text is hard to find; use `Field::text` or a dialog | |
+| Code editor | K E | left out, because it is an app part, not a control; gpui-kit's `Editor` takes the `syn_*` colours | |
 
 ## Navigation
 
 | Component | From | Status | Here |
 | --- | --- | --- | --- |
-| Tabs | K S | added | `Choices::tabs` |
-| Segmented control | K | added | `Choices::segments`; its parts are `kit::segmented` and `kit::seg_item` |
-| Breadcrumb | K S | added | `Breadcrumbs` |
-| Pagination | K S | added | `Pagination` |
+| Tabs | K S E M | added | `Choices::tabs` |
+| Segmented control | K E M | added | `Choices::segments`; its parts are `kit::segmented` and `kit::seg_item` |
+| Breadcrumb | K S E | added | `Breadcrumbs` |
+| Pagination | K S E | added | `Pagination` |
 | Load more | | added | `nav::load_more`; in a card `kit::more_row` and `kit::show_all` |
-| Accordion | K S | added | `Accordion` |
-| Collapsible | K S | added | `Accordion` with one part |
-| Tree | K | added | `nav::tree` |
-| Sidebar | K S | left out, because its content is the app's; build it from `kit::row`, `nav::tree` and `keys::over` | |
-| Navigation menu, menubar | K S | left out, because the system's menu bar does this (`cx.set_menus`); elsewhere gpui-kit's `AppMenuBar` | |
-| Stepper | K | left out, because a dense app asks on one page; `Progress` shows how far it is | |
+| Accordion | K S E | added | `Accordion` |
+| Collapsible | K S E | added | `Accordion` with one part |
+| Tree | K E | added | `nav::tree` |
+| Sidebar | K S E M | left out, because its content is the app's; build it from `kit::row`, `nav::tree` and `keys::over` | |
+| Navigation menu, menubar | K S E | left out, because the system's menu bar does this (`cx.set_menus`); elsewhere gpui-kit's `AppMenuBar` | |
+| Header, top app bar | E M | have | `kit::title_bar`, `kit::heading` |
+| Navigation bar, navigation rail | M | left out, because they are for a phone or tablet; a desktop has room for a sidebar | |
+| Facet | E | have | `kit::row` with a `Badge` |
+| Skip link | E | left out, because it jumps over a web page's menu; Tab starts in an app's own page | |
+| Stepper, steps | K E | added | the steps of a job are a `Timeline`; a form stands on one page |
 | Settings pages | K | left out, because they are app pages; `kit::group`, `kit::row` and `Switch` make one | |
 
 ## Over the page
 
 | Component | From | Status | Here |
 | --- | --- | --- | --- |
-| Dialog | K S | added | `Modal` |
-| Confirm, alert dialog | K S | have | `kit::dialog` |
-| Sheet, side panel | K S | added | `Modal::side` |
-| Drawer | S | left out, because it is for touch; on a desktop it is `Modal::side` | |
-| Popover | K S | added | `popover` |
+| Dialog | K S E M | added | `Modal` |
+| Confirm, alert dialog | K S E M | have | `kit::dialog` |
+| Sheet, side panel | K S E M | added | `Modal::side` |
+| Drawer | S M | left out, because it is for touch; on a desktop it is `Modal::side` | |
+| Popover | K S E | added | `popover` |
 | Hover card | K S | added | `hover_card` |
-| Tooltip | K S | have | `kit::Tip` |
-| Menu, dropdown menu | K S | have | `menu` |
-| Context menu | K S | have | `menu::on_right_click` |
+| Tooltip | K S E M | have | `kit::Tip` |
+| Menu, dropdown menu | K S E M | have | `menu` |
+| Context menu | K S E | have | `menu::on_right_click` |
 | Native menu | K | left out, because it is the system's; gpui-kit's `native_menu` works | |
-| Command palette | K S | left out, because its commands and search are the app's; gpui-kit's `command` takes our colours | |
-| Toast, notification, sonner | K S | added | `Toasts`; one line of a page `kit::note` |
-| Banner, alert | K S | added | `Banner` |
+| Command palette | K S E | left out, because its commands and search are the app's; gpui-kit's `command` takes our colours | |
+| Toast, notification, sonner | K S E M | added | `Toasts`; one line of a page `kit::note` |
+| Banner, alert | K S E | added | `Banner` |
+| Bottom bar | E M | have | `kit::note`, for changes that are not saved |
+| Tour, beacon | E | left out, because they lie over the work; `kit::empty_state` tells a new user what to do | |
 
 ## Marks and content
 
 | Component | From | Status | Here |
 | --- | --- | --- | --- |
-| Badge | K S | added | `Badge`: a count or a dot |
-| Tag | K | added | `Tag`; without a remove button `kit::pill` |
-| Avatar, avatar group | K S | added | `Avatar`, `avatars` |
-| Icon | K | have | `kit::icon`, `kit::tile`, `file_icon` |
+| Badge | K S E M | added | `Badge`: a count or a dot |
+| Tag | K E M | added | `Tag`; without a remove button `kit::pill` |
+| Avatar, avatar group | K S E | added | `Avatar`, `avatars` |
+| Icon | K E M | have | `kit::icon`, `kit::tile`, `file_icon` |
 | Keyboard hint | K S | added | `kbd` |
-| Divider, separator | K S | added | `Divider` |
-| Progress bar | K S | added | `Progress` |
-| Progress circle | K | left out, because `Progress` and `Spinner` cover it | |
-| Spinner | K S | added | `Spinner` |
-| Skeleton, shimmer | K S | added | `Skeleton`; for a list `kit::loading` |
-| Empty state | K S | have | `kit::empty`, `kit::empty_state` |
+| Divider, separator | K S E M | added | `Divider` |
+| Progress bar | K S E M | added | `Progress` |
+| Progress circle | K E M | left out, because `Progress` and `Spinner` cover it | |
+| Spinner | K S E M | added | `Spinner` |
+| Skeleton, shimmer | K S E | added | `Skeleton`; for a list `kit::loading` |
+| Empty state | K S E | have | `kit::empty`, `kit::empty_state` |
 | Error state | | have | `kit::failed` |
-| Description list | K | added | `facts` |
-| Card, group box | K S | have | `kit::card` |
-| List, list row, item | K S | have | `kit::list`, `kit::row`, `in_view::LongList` |
+| Description list | K E | added | `facts` |
+| Stat | E | added | `stat` |
+| Timeline | E | added | `Timeline` |
+| Health | E | have | `Tag` with a tone, or `Badge::dot` before a text |
+| Comment list | E | left out, because this library holds no chat parts; a history is a `Timeline` | |
+| Image | E | left out, because gpui's `img` does it | |
+| Illustration | E | left out, because pictures give an app its own face; `kit::empty_state` takes an icon | |
+| Card, group box | K S E M | have | `kit::card` |
+| List, list row, item | K S E M | have | `kit::list`, `kit::row`, `in_view::LongList` |
 | Section | | have | `kit::section`, `kit::group` |
-| Table, data table | K S | have | `table` |
-| Charts, plot | K S | have | `chart` |
-| Typography | S | have | `tokens::TEXT_*`, `kit::title_bar`, `kit::heading`, `kit::lines` |
-| Markdown text, code block | K S | have | gpui-kit's `text`, with the `syn_*` colours |
+| Table, data table | K S E | have | `table` |
+| Data grid | E | left out, because it is a spreadsheet; `table` sorts, and `in_view` draws long ones | |
+| Charts, plot | K S E | have | `chart` |
+| Typography | S E M | have | `tokens::TEXT_*`, `kit::title_bar`, `kit::heading`, `kit::lines` |
+| Markdown text, code block | K S E | have | gpui-kit's `text`, with the `syn_*` colours |
+| Markdown editor | E | left out, because it is an app part, not a control; `Field::area` holds the text | |
 | Diff | K | left out, because it is a part of an editor; gpui-kit's `diff` works | |
-| Carousel | K S | left out, because a dense desktop page shows its rows at once | |
+| Carousel | K S M | left out, because a dense desktop page shows its rows at once | |
 
 ## Layout and system
 
 | Component | From | Status | Here |
 | --- | --- | --- | --- |
-| Aspect ratio | S | left out, because gpui has `aspect_ratio` on every element | |
-| Grid layout | K | left out, because gpui has grids on every element | |
-| Resizable panels | K S | have | gpui-kit's `component::resizable`, whose handle takes our border and focus colours |
-| Scroll area | K S | have | `kit::page`, `kit::sideways`; the bar is gpui-kit's `scroll` |
+| Aspect ratio | S E | left out, because gpui has `aspect_ratio` on every element | |
+| Grid layout | K E | left out, because gpui has grids on every element | |
+| Flex, spacer, panel | E | left out, because every gpui element does it with `tokens::SPACE_*`; a framed panel is `kit::card` | |
+| Page template, scaffold | E M | have | `kit::root`, `kit::page`, `kit::column` |
+| Drag and drop | E | left out, because gpui has `on_drag` and `on_drop` on every element | |
+| Resizable panels | K S E | have | gpui-kit's `component::resizable`, whose handle takes our border and focus colours |
+| Scroll area | K S E | have | `kit::page`, `kit::sideways`; the bar is gpui-kit's `scroll` |
 | Virtual list | K | have | `in_view::LongList` |
 | Direction | S | left out, because gpui-kit's `LayoutDirection` sets it for its own parts, and ours are left to right only | |
 | Status bar, title bar, window border | K | left out, because the window frame is the app's | |
