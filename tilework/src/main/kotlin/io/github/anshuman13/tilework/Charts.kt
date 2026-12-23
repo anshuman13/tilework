@@ -689,10 +689,14 @@ public fun PairBars(
     }
     val hi = rows.flatMap { it.values }.maxOf { maxOf(0.0, it ?: 0.0) }.takeIf { it > 0 } ?: 1.0
     var open by remember { mutableStateOf<String?>(null) }
-    Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         Legend(series.map { ChartSeries(it.label, it.label, it.color, emptyList()) })
         rows.forEach { r ->
-            Column(Modifier.fillMaxWidth().clickable { open = if (open == r.key) null else r.key }) {
+            Column(
+                Modifier.fillMaxWidth().clickable { open = if (open == r.key) null else r.key }
+                    .heightIn(min = Tokens.touch),
+                verticalArrangement = Arrangement.Center
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)

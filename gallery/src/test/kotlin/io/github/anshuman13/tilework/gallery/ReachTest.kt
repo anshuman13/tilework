@@ -55,6 +55,8 @@ import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
 import io.github.anshuman13.tilework.LineChart
 import io.github.anshuman13.tilework.PageHeader
+import io.github.anshuman13.tilework.PairBars
+import io.github.anshuman13.tilework.PairRow
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.StatChange
@@ -337,5 +339,11 @@ class ReachTest {
     @Test fun theLegendOfATreemapStandsApart() {
         show(LARGEST) { HeatLegend(Modifier.padding(16.dp)) }
         assertApart("-2%", "-1%", "0", "+1%", "+2%", least = 3)
+    }
+
+    @Test fun aRowOfBarsCanBeTapped() {
+        val rows = listOf("January", "March").map { PairRow(it, it, listOf(4.0)) }
+        show { PairBars(rows, listOf(CurveLine("Boxes", DarkColors.fg)), { "$it" }, "Boxes") }
+        rows.forEach { assertTrue(rule.onNodeWithText(it.label).place.height >= 48) }
     }
 }
