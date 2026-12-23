@@ -102,7 +102,7 @@ public fun Select(
     enabled: Boolean = true,
 ) {
     var open by remember { mutableStateOf(false) }
-    FieldColumn(label, hint, error, modifier, enabled) {
+    FieldColumn(label, hint, error, modifier, enabled, readLabel = false) {
         Box {
             val value = items.find { it.id == selected }?.label
             PickBox(label, value, placeholder, "chevron-down", enabled, error, Role.DropdownList) { open = true }
@@ -170,7 +170,7 @@ public fun Combobox(
     enabled: Boolean = true,
 ) {
     var open by remember { mutableStateOf(false) }
-    FieldColumn(label, hint, error, modifier, enabled) {
+    FieldColumn(label, hint, error, modifier, enabled, readLabel = false) {
         val value = items.find { it.id == selected }?.label
         PickBox(label, value, placeholder, "chevron-down", enabled, error, Role.DropdownList) { open = true }
     }
@@ -213,7 +213,7 @@ public fun MultiCombobox(
 ) {
     var open by remember { mutableStateOf(false) }
     val s = LocalStrings.current
-    FieldColumn(label, hint, error, modifier, enabled) {
+    FieldColumn(label, hint, error, modifier, enabled, readLabel = false) {
         val value = when (selected.size) {
             0 -> null
             1 -> items.find { it.id in selected }?.label
@@ -328,7 +328,7 @@ public fun CodeField(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val side = if (LocalLayoutDirection.current == LayoutDirection.Ltr) Alignment.Start else Alignment.End
-    FieldColumn(label, hint, error, modifier, enabled) {
+    FieldColumn(label, hint, error, modifier, enabled, readLabel = false) {
         BasicTextField(
             TextFieldValue(value, TextRange(value.length)),
             { typed ->
@@ -393,7 +393,7 @@ public fun DateField(
 ) {
     var open by remember { mutableStateOf(false) }
     val s = LocalStrings.current
-    FieldColumn(label, hint, error, modifier, enabled) {
+    FieldColumn(label, hint, error, modifier, enabled, readLabel = false) {
         PickBox(label, value?.let(format), placeholder, "calendar", enabled, error, Role.Button) { open = true }
     }
     if (open) {
@@ -438,7 +438,7 @@ public fun DateRangeField(
 ) {
     var open by remember { mutableStateOf(false) }
     val s = LocalStrings.current
-    FieldColumn(label, hint, error, modifier, enabled) {
+    FieldColumn(label, hint, error, modifier, enabled, readLabel = false) {
         val words = value?.let { "${format(it.start)} - ${format(it.endInclusive)}" }
         PickBox(label, words, placeholder, "calendar", enabled, error, Role.Button) { open = true }
     }
@@ -480,7 +480,7 @@ public fun TimeField(
 ) {
     var open by remember { mutableStateOf(false) }
     val s = LocalStrings.current
-    FieldColumn(label, hint, error, modifier, enabled) {
+    FieldColumn(label, hint, error, modifier, enabled, readLabel = false) {
         PickBox(label, value?.let(::shortTime), placeholder, "clock", enabled, error, Role.Button) { open = true }
     }
     if (open) {

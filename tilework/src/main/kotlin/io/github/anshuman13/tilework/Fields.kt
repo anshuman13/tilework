@@ -387,7 +387,7 @@ internal fun fieldBorder(focused: Boolean, invalid: Boolean, c: TileworkColors):
     else -> Color.Transparent
 }
 
-// Label above, the control, then the error in err or else one hint line, sp2 apart.
+// Label above, which is not read when the control says it itself, the control, then the error in err or else one hint line, sp2 apart.
 @Composable
 internal fun FieldColumn(
     label: String?,

@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -242,7 +243,8 @@ private fun SliderFrame(
     slider: @Composable () -> Unit
 ) = FieldColumn(null, hint, null, modifier, enabled) {
     Column {
-        Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+        // The slider itself says both.
+        Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
             FieldLabel(label, Modifier.weight(1f))
             Text(value, Modifier.atMost(VALUE_SHARE), style = Type.label.asValue(), color = palette.fg)
         }
@@ -378,7 +380,10 @@ public fun RangeSlider(
         M3RangeSlider(
             value,
             onValueChange,
-            Modifier.toTheMargins().semantics { contentDescription = label },
+            Modifier.toTheMargins().semantics {
+                contentDescription = label
+                stateDescription = words
+            },
             enabled = enabled,
             valueRange = range,
             onValueChangeFinished = onDone,

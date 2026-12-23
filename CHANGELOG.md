@@ -102,6 +102,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - People who use TalkBack can jump to the title of a `Sheet` and a `FormSheet`, and the one of a `PageHeader` is read as a heading.
 - TalkBack says that a `Chip` or `IconBtn` that is `on`, a `ListRow` or `TimelineRow` that is `selected` and a `MenuItem` that is `checked` is chosen, and that a `Chip` is a button.
 - TalkBack offers to expand or collapse the group of a `SectionHeader` that folds.
+- TalkBack reads the label of a `Select`, `Combobox`, `DateField`, `TimeField`, `CodeField` and `Slider` once, and both values of a `RangeSlider`.
 
 ## [0.1.0] - 2026-12-23
 

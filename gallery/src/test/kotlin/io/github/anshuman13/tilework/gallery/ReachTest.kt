@@ -72,10 +72,13 @@ import io.github.anshuman13.tilework.PairBars
 import io.github.anshuman13.tilework.PairRow
 import io.github.anshuman13.tilework.PercentRing
 import io.github.anshuman13.tilework.RailItem
+import io.github.anshuman13.tilework.RangeSlider
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SegmentedControl
+import io.github.anshuman13.tilework.Select
 import io.github.anshuman13.tilework.SettingsRow
 import io.github.anshuman13.tilework.Sheet
+import io.github.anshuman13.tilework.Slider
 import io.github.anshuman13.tilework.StatChange
 import io.github.anshuman13.tilework.StatTile
 import io.github.anshuman13.tilework.StatTone
@@ -476,5 +479,22 @@ class ReachTest {
         }
         rule.onNodeWithText("Finished").assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
         rule.onNodeWithText("Archived").assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand))
+    }
+
+    @Test fun aLabelIsReadOnce() {
+        show {
+            Column {
+                Select(listOf(Choice("a", "Blue")), "a", {}, "Colour")
+                CodeField("7", {}, "Code")
+                Slider(0.4f, {}, "Volume")
+                RangeSlider(0.2f..0.4f, {}, "Price")
+            }
+        }
+        for (label in listOf("Colour", "Code", "Volume", "Price")) {
+            rule.onNodeWithText(label).assertDoesNotExist()
+            rule.onNodeWithContentDescription(label).assertExists()
+        }
+        val state = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "20% - 40%")
+        rule.onNodeWithContentDescription("Price").assert(state)
     }
 }
