@@ -1,4 +1,5 @@
 // Yes or no, and one of a few: checkbox, switch, radio buttons, segments and tabs.
+use std::cell::Cell;
 use std::fmt;
 use std::rc::Rc;
 
@@ -488,6 +489,14 @@ fn tab(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<D
         )
 }
 
+#[derive(Clone)]
+struct Kept {
+    focus: FocusHandle,
+    scroll: ScrollHandle,
+    // The choice that was scrolled to, so that the user can scroll away from it.
+    seen: Rc<Cell<Option<usize>>>,
+}
+
 impl RenderOnce for Choices {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
@@ -500,8 +509,16 @@ impl RenderOnce for Choices {
             disabled,
             pick,
         } = self;
-        let focus = window.use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle());
-        let focus = focus.read(cx).clone().tab_index(0).tab_stop(!disabled);
+        let kept = window.use_keyed_state(id.clone(), cx, |_, cx| Kept {
+            focus: cx.focus_handle(),
+            scroll: ScrollHandle::new(),
+            seen: Rc::default(),
+        });
+        let Kept { focus, scroll, seen } = kept.read(cx).clone();
+        let focus = focus.tab_index(0).tab_stop(!disabled);
+        if let Some(at) = at.filter(|_| form == Form::Tabs && seen.replace(at) != at) {
+            scroll.scroll_to_item(at);
+        }
         let ringed = !disabled && focus.is_focused(window) && window.last_input_was_keyboard();
         // Without a choice the ring is on the first one.
         let ring_at = at.or_else(|| items.iter().position(|i| !i.disabled));
@@ -532,10 +549,18 @@ impl RenderOnce for Choices {
                 }
             })
             .collect();
-        let track = match form {
-            Form::Radio => div().flex().flex_col().gap(tokens::SPACE_4).children(parts),
-            Form::Segments => kit::segmented(parts, &c),
-            Form::Tabs => div().flex().min_w_full().gap(tokens::SPACE_4).children(parts),
+        let inside = match form {
+            Form::Radio => vec![
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(tokens::SPACE_4)
+                    .children(parts)
+                    .into_any_element(),
+            ],
+            Form::Segments => vec![kit::segmented(parts, &c).into_any_element()],
+            // The scroll handle knows the places of direct children only.
+            Form::Tabs => parts.into_iter().map(IntoElement::into_any_element).collect(),
         };
         let role = match form {
             Form::Tabs => Role::TabList,
@@ -554,6 +579,8 @@ impl RenderOnce for Choices {
             .when(form != Form::Radio, |d| d.flex())
             .when(form == Form::Tabs, |d| {
                 d.w_full()
+                    .gap(tokens::SPACE_4)
+                    .track_scroll(&scroll)
                     .overflow_x_scroll()
                     .restrict_scroll_to_axis()
                     .border_b_1()
@@ -571,7 +598,7 @@ impl RenderOnce for Choices {
                     }
                 })
             })
-            .child(track)
+            .children(inside)
             .a11y_disabled(disabled)
     }
 }

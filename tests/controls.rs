@@ -264,6 +264,29 @@ fn the_page_before_one_past_the_end_is_the_last(cx: &mut TestAppContext) {
     assert_eq!(said(&page, cx), ["8"]);
 }
 
+#[gpui_kit::test]
+fn the_chosen_tab_scrolls_into_view(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let at = state.said.last().map_or(0, |s| s.parse().unwrap());
+            let page = page.clone();
+            let names = ["Overview", "Bookings", "Travellers", "Documents", "Expenses", "History"];
+            let tabs =
+                Choices::tabs("parts", "Parts", names, at).on_pick(move |to, _, cx| say(&page, to.to_string(), cx));
+            div().w(px(200.)).child(tabs).into_any_element()
+        },
+        cx,
+    );
+    press("tab", cx);
+    // A click near an edge tells which tab stands there.
+    press("end", cx);
+    cx.simulate_click(point(px(180.), px(16.)), Default::default());
+    assert_eq!(said(&page, cx), ["5", "5"]);
+    press("home", cx);
+    cx.simulate_click(point(px(20.), px(16.)), Default::default());
+    assert_eq!(said(&page, cx), ["5", "5", "0", "0"]);
+}
+
 type Cities = Entity<
     gpui_kit::component::select::SelectState<gpui_kit::component::select::SearchableVec<gpui_kit::SharedString>>,
 >;
