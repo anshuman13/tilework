@@ -10,6 +10,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
@@ -20,6 +21,8 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.anshuman13.tilework.ThemeMode
 import io.github.anshuman13.tilework.TileworkTheme
+import io.github.anshuman13.tilework.colors.DarkColors
+import io.github.anshuman13.tilework.colors.LightColors
 import io.github.anshuman13.tilework.palette
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -59,6 +62,8 @@ class DocPicturesTest(private val look: String) {
     private var shown by mutableStateOf<Pair<Page, String>?>(null)
 
     @Before fun impatient() = IdlingPolicies.setMasterPolicyTimeout(10, TimeUnit.SECONDS)
+
+    @Before fun still() = holdStill()
 
     private fun shots() = DOCS.listFiles { file -> file.extension == "md" }.orEmpty().sorted().flatMap { file ->
         val page = file.nameWithoutExtension
@@ -128,22 +133,38 @@ class DocPicturesTest(private val look: String) {
         }
     }
 
-    /** With the same empty margin above and below what is drawn; null when nothing is. */
+    /** What is drawn, with the same margin above and below; null when nothing is. */
     private fun trimmed(image: BufferedImage): BufferedImage? {
-        val drawn = (0 until image.height).filter { y ->
-            (1 until image.width).any { image.getRGB(it, y) != image.getRGB(0, y) }
-        }
+        val rows = 0 until image.height
+        val drawn = rows.filter { y -> (1 until image.width).any { image.getRGB(it, y) != image.getRGB(0, y) } }
         if (drawn.isEmpty()) return null
-        val top = drawn.first()
-        val height = drawn.last() - top + 1
-        val part = BufferedImage(image.width, height + 2 * MARGIN, BufferedImage.TYPE_INT_RGB)
+        val top = edge(image, drawn.first(), -1) - MARGIN
+        val bottom = edge(image, drawn.last(), 1) + MARGIN
+        val part = BufferedImage(image.width, bottom - top + 1, BufferedImage.TYPE_INT_RGB)
         part.createGraphics().run {
-            color = Color(image.getRGB(0, (top - 1).coerceAtLeast(0)))
+            val page = image.getRGB(0, rows.last)
+            val bg = (if (look == "dark") DarkColors else LightColors).bg.toArgb()
+            color = Color(page)
             fillRect(0, 0, part.width, part.height)
-            drawImage(image.getSubimage(0, top, image.width, height), 0, MARGIN, null)
+            // Above a sheet is what lies behind it.
+            if (page != bg) {
+                color = Color(image.getRGB(0, 0))
+                fillRect(0, 0, part.width, MARGIN)
+            }
+            drawImage(image, 0, -top, null)
             dispose()
         }
         return part
+    }
+
+    // A row or bar of one colour goes on beyond its text. A colour that reaches the end of the picture is the page's.
+    private fun edge(image: BufferedImage, from: Int, step: Int): Int {
+        val rows = 0 until image.height
+        if (from + step !in rows) return from
+        val fill = image.getRGB(0, from + step)
+        var y = from + step
+        while (y in rows && image.getRGB(0, y) == fill) y += step
+        return if (y in rows) y - step else from
     }
 
     companion object {

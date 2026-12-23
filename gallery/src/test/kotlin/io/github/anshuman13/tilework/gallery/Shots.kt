@@ -2,11 +2,13 @@ package io.github.anshuman13.tilework.gallery
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.provider.Settings
 import android.view.View
 import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import org.junit.Assert.assertTrue
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.shadows.ShadowLooper
 import java.awt.image.BufferedImage
 import java.io.File
@@ -21,6 +23,12 @@ private const val CHANGED_SHARE = 0.0001
 private const val CHANGED_LEAST = 40.0
 
 internal typealias Rule = AndroidComposeTestRule<*, ComponentActivity>
+
+// A mark that turns once a second would look different in every run.
+internal fun holdStill() {
+    val resolver = RuntimeEnvironment.getApplication().contentResolver
+    Settings.Global.putFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+}
 
 // `waitForIdle` never returns while the field of a dialog has the focus.
 internal fun Rule.settle() {

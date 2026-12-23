@@ -64,6 +64,7 @@ class PicturesTest(private val look: String, private val index: Int) {
     val scale = object : ExternalResource() {
         override fun before() {
             IdlingPolicies.setMasterPolicyTimeout(10, TimeUnit.SECONDS)
+            holdStill()
             RuntimeEnvironment.setFontScale(if (look == "large") LARGE_TEXT else 1f)
             RuntimeEnvironment.setQualifiers(if (group.over) "w393dp-h700dp-hdpi" else "w393dp-h2600dp-hdpi")
         }
