@@ -118,7 +118,7 @@ pub use choice::{Checkbox, Choice, Choices, Switch};
 pub use colours::{Colors, dark, light};
 pub use field::{Field, select_state};
 pub use file_picker::FilePicker;
-pub use frame::{DocTab, DocTabs, Split, code_block, split, status_bar, status_item, window_bar};
+pub use frame::{DocTab, DocTabs, Split, StatusItem, code_block, split, status_bar, status_item, window_bar};
 /// The version of gpui-kit this crate is built on, for apps that want the same one.
 pub use gpui_kit;
 pub use hooks::{DateForm, Hooks};

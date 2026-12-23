@@ -2,7 +2,7 @@
 title: Status bar
 group: Layout
 summary: Shows short facts about the whole window along its foot.
-names: [status_bar, status_item]
+names: [status_bar, status_item, StatusItem]
 related: [window-bar, note, toast]
 since: 0.2.0
 ---
@@ -19,7 +19,7 @@ since: 0.2.0
 let bar = status_bar(&c)
     .child(status_item("saved", "Saved 14:02", "check", &c))
     .child(div().flex_1())
-    .child(status_item("zoom", "100%", "", &c));
+    .child(status_item("zoom", "100%", "", &c).on_click(|_, _, _| println!("zoom")));
 ```
 <!-- end -->
 
@@ -41,7 +41,8 @@ let bar = status_bar(&c)
 
 ## Accessibility
 
-Changes are not read out, so tell important ones in a toast too. Tab does not stop at an item. Offer its action elsewhere too.
+- Changes are not read out, so tell important ones in a toast too.
+- Tab stops at an item with an `on_click`, and Enter or Space presses it.
 
 ## API
 
@@ -52,7 +53,9 @@ Changes are not read out, so tell important ones in a toast too. Tab does not st
 | Name | What it does |
 | --- | --- |
 | `status_bar(c)` | The line at the foot of a window: what is true of the whole of it now, in a few words. Its children are `status_item`s. |
-| `status_item(id, label, icon_name, c)` | A word in the `status_bar`, after a codicon when `icon_name` is not empty. Add an `on_click` when it leads somewhere, and `cursor_pointer` with it. |
+| `status_item(id, label, icon_name, c)` | A word in the `status_bar`, after a codicon when `icon_name` is not empty. Add an `on_click` when it leads somewhere: then Tab reaches it, and Enter or Space presses it. |
+| `StatusItem` | A word in the `status_bar`, made with `status_item`. |
+| `.on_click(click)` | What a press does. |
 <!-- end -->
 
 </details>

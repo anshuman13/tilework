@@ -13,7 +13,7 @@ use crate::button::IconButton;
 use crate::choice::{Choice, step};
 use crate::colours::Colors;
 use crate::hooks::hooks;
-use crate::kit::icon;
+use crate::kit::{icon, tab_stop};
 use crate::said::said;
 use crate::theme::Theme;
 use crate::tokens;
@@ -79,14 +79,31 @@ pub fn status_bar(c: &Colors) -> Div {
         .text_color(c.fg_muted)
 }
 
-/// A word in the [`status_bar`], after a codicon when `icon_name` is not empty. Add an `on_click` when it leads somewhere,
-/// and `cursor_pointer` with it.
+/// A word in the [`status_bar`], made with [`status_item`].
+#[derive(IntoElement)]
+#[must_use]
+pub struct StatusItem {
+    label: SharedString,
+    item: Stateful<Div>,
+    pressed: bool,
+}
+
+impl fmt::Debug for StatusItem {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("StatusItem")
+            .field("label", &self.label)
+            .finish_non_exhaustive()
+    }
+}
+
+/// A word in the [`status_bar`], after a codicon when `icon_name` is not empty. Add an `on_click` when it leads somewhere:
+/// then Tab reaches it, and Enter or Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
 /// # use tilework_gpui::*;
 /// # fn example(c: &Colors) -> impl IntoElement {
-/// status_item("sync", "3 to send", "sync", c).cursor_pointer().on_click(|_, _, _| println!("show them"))
+/// status_item("sync", "3 to send", "sync", c).on_click(|_, _, _| println!("show them"))
 /// # }
 /// ```
 pub fn status_item(
@@ -94,22 +111,67 @@ pub fn status_item(
     label: impl Into<SharedString>,
     icon_name: &str,
     c: &Colors,
-) -> Stateful<Div> {
+) -> StatusItem {
     let label = label.into();
-    div()
+    let item = div()
         .id(id)
-        .aria_label(label.clone())
         .flex()
         .flex_none()
         .items_center()
         .gap(tokens::SPACE_4)
-        .px(tokens::SPACE_4)
+        // The border is for the ring of the focus.
+        .px(tokens::SPACE_4 - tokens::LINE)
+        .border_1()
+        .border_color(transparent_black())
         .rounded(tokens::R_ROW)
-        .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
         .when(!icon_name.is_empty(), |d| {
             d.child(icon(icon_name, tokens::ICON_SMALL, c.fg_muted))
-        })
-        .child(said(label))
+        });
+    StatusItem {
+        label,
+        item,
+        pressed: false,
+    }
+}
+
+impl StatusItem {
+    /// What a press does.
+    pub fn on_click(mut self, click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+        self.pressed = true;
+        self.item = self.item.on_click(click);
+        self
+    }
+}
+
+impl Styled for StatusItem {
+    fn style(&mut self) -> &mut StyleRefinement {
+        self.item.style()
+    }
+}
+
+impl InteractiveElement for StatusItem {
+    fn interactivity(&mut self) -> &mut Interactivity {
+        self.item.interactivity()
+    }
+}
+
+impl StatefulInteractiveElement for StatusItem {}
+
+impl RenderOnce for StatusItem {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let Self { label, item, pressed } = self;
+        if !pressed {
+            return item.child(said(label));
+        }
+        let item = item
+            .role(Role::Button)
+            .aria_label(label.clone())
+            .cursor_pointer()
+            .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
+            .child(label);
+        tab_stop(item, &c)
+    }
 }
 
 /// Two panes with a line between them that the user drags. Made with [`split`].

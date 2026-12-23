@@ -30,6 +30,7 @@ middle number and has a line that starts with "Breaking:".
 - Parts for the window of a desktop app: `Sidebar`, `DocTabs`, `CommandPalette`, `split`, `window_bar`, `toolbar` and `status_bar`.
 - `kit::setting`, a setting with its control at the right.
 - `Selection`, which rows are picked with a click, Shift and ⌘ or Ctrl, or with the arrow keys, Space and Shift.
+- Tab reaches the items of a `status_bar` that can be pressed.
 - `code_block`, code with a copy button.
 - The sizes `SPACE_32`, `SPACE_40`, `SPACE_48` and `TEXT_HEADING`.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.

@@ -15,7 +15,8 @@ use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, IconButton, Modal, Moment, Pagination,
-    Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, kit, select_state, stat, tokens, toolbar,
+    Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, kit, select_state, stat, status_bar,
+    status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -1215,4 +1216,32 @@ fn space_and_shift_with_an_arrow_pick_rows(cx: &mut TestAppContext) {
     cx.simulate_click(first, Default::default());
     press("shift-down", cx);
     assert_eq!(picked(cx), [0, 1]);
+}
+
+#[gpui_kit::test]
+fn tab_reaches_only_the_status_items_that_can_be_pressed(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let c = dark();
+            let item = |name: &'static str| {
+                let page = page.clone();
+                status_item(name, name, "", &c).on_click(move |_, _, cx| say(&page, name, cx))
+            };
+            status_bar(&c)
+                .child(status_item("saved", "Saved", "check", &c))
+                .child(item("sync"))
+                .child(status_item("place", "Line 4", "", &c))
+                .child(item("zoom"))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    for key in ["tab", "enter", "space", "tab", "space"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["sync", "sync", "zoom"]);
+    let names = named(cx);
+    let buttons: Vec<_> = names.iter().filter(|(role, _)| role == "Button").collect();
+    assert_eq!(buttons.len(), 2, "{names:?}");
 }
