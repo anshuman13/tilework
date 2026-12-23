@@ -36,6 +36,7 @@ What every screen shares, whichever components it uses.
 
 ## Theming
 
+- `Themes` has six ready themes: Rose, Blue, Violet, Teal, Orange and Graphite. Pass one to `TileworkTheme`, or make your own from two accents with `Themes.of`.
 - `withAccent` sets your own accent colour, and the soft surface that goes with it.
 - Give each theme its own accent: a light one on dark, a dark one on light.
 - `ThemeMode.System` follows the phone.

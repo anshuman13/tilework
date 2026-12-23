@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import io.github.anshuman13.tilework.AppScaffold
 import io.github.anshuman13.tilework.Chevron
+import io.github.anshuman13.tilework.Chip
+import io.github.anshuman13.tilework.ChipRow
 import io.github.anshuman13.tilework.Choice
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.PageHeader
@@ -50,7 +52,7 @@ fun Gallery() {
     val accent = ACCENTS.first { it.name == accentName }
     val page = GROUPS.flatMap { it.pages }.find { it.name == open }
     BackHandler(page != null) { open = null }
-    TileworkTheme(accent.dark, accent.light, mode) {
+    TileworkTheme(accent, mode) {
         AppScaffold { inset ->
             Column(Modifier.fillMaxSize().padding(inset)) {
                 if (page != null) {
@@ -90,5 +92,5 @@ private fun Look(mode: ThemeMode, onMode: (ThemeMode) -> Unit, accent: String, o
         { onMode(ThemeMode.valueOf(it)) },
         side
     )
-    SegmentedControl(ACCENTS.map { Choice(it.name, it.name) }, accent, onAccent, side)
+    ChipRow { ACCENTS.forEach { Chip(it.name, { onAccent(it.name) }, on = it.name == accent) } }
 }

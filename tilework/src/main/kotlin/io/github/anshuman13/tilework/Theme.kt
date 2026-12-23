@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.core.view.WindowCompat
 import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.colors.LightColors
+import io.github.anshuman13.tilework.colors.ThemeColors
 import io.github.anshuman13.tilework.colors.TileworkColors
 import kotlin.math.roundToInt
 
@@ -144,6 +145,27 @@ public fun TileworkTheme(
     ) {
         MaterialTheme(colorScheme = scheme, typography = typography, content = content)
     }
+}
+
+/**
+ * The same with one of the ready themes, such as `Themes.Blue`, or one you made with `Themes.of`.
+ *
+ * @param theme The colours in light and dark.
+ * @param mode Which of the two shows.
+ * @param strings The words that components show by themselves.
+ * @param text What people may set for long texts and code.
+ * @param content The whole app.
+ * @sample io.github.anshuman13.tilework.samples.ThemesSample
+ */
+@Composable
+public fun TileworkTheme(
+    theme: ThemeColors,
+    mode: ThemeMode = ThemeMode.System,
+    strings: Strings = Strings(),
+    text: TextOptions = TextOptions(),
+    content: @Composable () -> Unit
+) {
+    TileworkTheme(theme.dark, theme.light, mode, strings, text, content)
 }
 
 private tailrec fun Context.activity(): Activity? = when (this) {

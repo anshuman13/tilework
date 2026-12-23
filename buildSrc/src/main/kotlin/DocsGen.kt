@@ -93,7 +93,7 @@ class DocsGen(code: File, samples: File) {
         val body = rest.substringBefore("\n}\n")
         return MEMBER.findAll(body).map { m ->
             val (doc, suspended, word, name, more) = m.destructured
-            val type = if (word == "fun") "${suspended}fun(${balanced(more)})" else more.removePrefix(":").substringBefore(" get()").trim()
+            val type = if (word == "fun") "${suspended}fun(${balanced(more)})" else more.removePrefix(":").substringBefore(" get()").substringBefore(" = ").trim()
             Param(name, type, "", plain(doc))
         }.map { Param(it.name, it.type, "none", it.doc) }.toList()
     }

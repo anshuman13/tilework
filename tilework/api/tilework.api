@@ -876,6 +876,7 @@ public final class io/github/anshuman13/tilework/TextTone : java/lang/Enum {
 }
 
 public final class io/github/anshuman13/tilework/ThemeKt {
+	public static final fun TileworkTheme (Lio/github/anshuman13/tilework/colors/ThemeColors;Lio/github/anshuman13/tilework/ThemeMode;Lio/github/anshuman13/tilework/Strings;Lio/github/anshuman13/tilework/TextOptions;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun TileworkTheme (Lio/github/anshuman13/tilework/colors/TileworkColors;Lio/github/anshuman13/tilework/colors/TileworkColors;Lio/github/anshuman13/tilework/ThemeMode;Lio/github/anshuman13/tilework/Strings;Lio/github/anshuman13/tilework/TextOptions;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun getPalette (Landroidx/compose/runtime/Composer;I)Lio/github/anshuman13/tilework/colors/TileworkColors;
 	public static final fun readingDensity (Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/unit/Density;
@@ -1058,6 +1059,35 @@ public final class io/github/anshuman13/tilework/colors/AccentKt {
 public final class io/github/anshuman13/tilework/colors/ColorsKt {
 	public static final fun getDarkColors ()Lio/github/anshuman13/tilework/colors/TileworkColors;
 	public static final fun getLightColors ()Lio/github/anshuman13/tilework/colors/TileworkColors;
+}
+
+public final class io/github/anshuman13/tilework/colors/ThemeColors {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lio/github/anshuman13/tilework/colors/TileworkColors;Lio/github/anshuman13/tilework/colors/TileworkColors;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/anshuman13/tilework/colors/TileworkColors;
+	public final fun component3 ()Lio/github/anshuman13/tilework/colors/TileworkColors;
+	public final fun copy (Ljava/lang/String;Lio/github/anshuman13/tilework/colors/TileworkColors;Lio/github/anshuman13/tilework/colors/TileworkColors;)Lio/github/anshuman13/tilework/colors/ThemeColors;
+	public static synthetic fun copy$default (Lio/github/anshuman13/tilework/colors/ThemeColors;Ljava/lang/String;Lio/github/anshuman13/tilework/colors/TileworkColors;Lio/github/anshuman13/tilework/colors/TileworkColors;ILjava/lang/Object;)Lio/github/anshuman13/tilework/colors/ThemeColors;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDark ()Lio/github/anshuman13/tilework/colors/TileworkColors;
+	public final fun getLight ()Lio/github/anshuman13/tilework/colors/TileworkColors;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anshuman13/tilework/colors/Themes {
+	public static final field $stable I
+	public static final field INSTANCE Lio/github/anshuman13/tilework/colors/Themes;
+	public final fun getAll ()Ljava/util/List;
+	public final fun getBlue ()Lio/github/anshuman13/tilework/colors/ThemeColors;
+	public final fun getGraphite ()Lio/github/anshuman13/tilework/colors/ThemeColors;
+	public final fun getOrange ()Lio/github/anshuman13/tilework/colors/ThemeColors;
+	public final fun getRose ()Lio/github/anshuman13/tilework/colors/ThemeColors;
+	public final fun getTeal ()Lio/github/anshuman13/tilework/colors/ThemeColors;
+	public final fun getViolet ()Lio/github/anshuman13/tilework/colors/ThemeColors;
+	public final fun of-WkMS-hQ (Ljava/lang/String;JJ)Lio/github/anshuman13/tilework/colors/ThemeColors;
 }
 
 public final class io/github/anshuman13/tilework/colors/TileworkColors {

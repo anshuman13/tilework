@@ -25,6 +25,7 @@ import io.github.anshuman13.tilework.TextRole
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.colors.LightColors
+import io.github.anshuman13.tilework.colors.Themes
 import io.github.anshuman13.tilework.colors.withAccent
 import io.github.anshuman13.tilework.palette
 
@@ -45,6 +46,19 @@ internal fun TileworkThemeSample() {
 @PreviewLightDark
 @Composable
 private fun TileworkThemePreview() = Framed { TileworkThemeSample() }
+
+@Composable
+internal fun ThemesSample() {
+    TileworkTheme(Themes.Blue) {
+        AppScaffold { inset ->
+            Link("Open the garden plan", onClick = {}, Modifier.padding(inset))
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ThemesPreview() = Framed { ThemesSample() }
 
 @Composable
 internal fun TextSample() {

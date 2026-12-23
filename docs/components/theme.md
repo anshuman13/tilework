@@ -2,7 +2,7 @@
 title: Theme
 group: Theme and layout
 summary: The colours, words and text sizes that every component reads.
-names: [TileworkTheme, ThemeMode, Strings, TextOptions, palette, withAccent, Contrast, LowContrast, motionOff, pushTransition, plural]
+names: [TileworkTheme, ThemeColors, Themes, ThemeMode, Strings, TextOptions, palette, withAccent, Contrast, LowContrast, motionOff, pushTransition, plural]
 related: [app-scaffold, text]
 since: 0.1.0
 ---
@@ -12,6 +12,18 @@ since: 0.1.0
 - Once, around the whole app.
 
 ## Example
+
+<!-- code: ThemesSample -->
+```kotlin
+TileworkTheme(Themes.Blue) {
+    AppScaffold { inset ->
+        Link("Open the garden plan", onClick = {}, Modifier.padding(inset))
+    }
+}
+```
+<!-- end -->
+
+With your own accents:
 
 <!-- code: TileworkThemeSample -->
 ```kotlin
@@ -32,7 +44,9 @@ TileworkTheme(
 
 ![The colours of the theme as squares with their names](images/theme-its-colours-light.png)
 
-Start from `DarkColors` and `LightColors`. `withAccent` sets your own accent colour with everything that belongs to it.
+`Themes` has six ready themes: Rose, Blue, Violet, Teal, Orange and Graphite. An app that picks none gets Rose. `Themes.of` makes your own from two accents, a dark one for light and a light one for dark.
+
+To change more than the accent, start from `DarkColors` and `LightColors`. `withAccent` sets your own accent colour with everything that belongs to it.
 
 ![A part of a page in the dark theme and one in the light theme](images/theme-both-palettes-in-one-page-light.png)
 
@@ -48,7 +62,7 @@ The words that components show by themselves, such as Cancel, are fields of `Str
 
 ## Accessibility
 
-- `DarkColors` and `LightColors` pass every rule of `Contrast.check`: 4.5 to 1 for text, 3 to 1 for icons and outlines.
+- The six themes pass every rule of `Contrast.check`: 4.5 to 1 for text, 3 to 1 for icons and outlines.
 - Check `motionOff` before you move something yourself, and skip the motion when it is true.
 
 ## API
@@ -65,6 +79,41 @@ Wrap the whole app in this once; every component reads its colours and words fro
 | `strings` | `Strings` | `Strings()` | The words that components show by themselves. |
 | `text` | `TextOptions` | `TextOptions()` | What people may set for long texts and code. |
 | `content` | `@Composable () -> Unit` | required | The whole app. |
+
+The same with one of the ready themes, such as `Themes.Blue`, or one you made with `Themes.of`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `theme` | `ThemeColors` | required | The colours in light and dark. |
+| `mode` | `ThemeMode` | `ThemeMode.System` | Which of the two shows. |
+| `strings` | `Strings` | `Strings()` | The words that components show by themselves. |
+| `text` | `TextOptions` | `TextOptions()` | What people may set for long texts and code. |
+| `content` | `@Composable () -> Unit` | required | The whole app. |
+
+### ThemeColors
+
+The colours of an app in light and dark, for `TileworkTheme`. Take one of `Themes` or make your own.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `name` | `String` | required | The name people see where they pick a theme. |
+| `light` | `TileworkColors` | required | The colours of the light theme. |
+| `dark` | `TileworkColors` | required | The colours of the dark theme. |
+
+### Themes
+
+Six ready themes. They differ only in their accent, and all of them pass `Contrast.check`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `Rose` | `ThemeColors` | `none` | The theme of an app that picks none. |
+| `Blue` | `ThemeColors` | `none` | Blue links and marks. |
+| `Violet` | `ThemeColors` | `none` | Violet links and marks. |
+| `Teal` | `ThemeColors` | `none` | Teal links and marks. |
+| `Orange` | `ThemeColors` | `none` | Orange links and marks. |
+| `Graphite` | `ThemeColors` | `none` | Grey links and marks, for an app without a colour of its own. |
+| `all` | `List<ThemeColors>` | `none` | The six themes, `Rose` first. |
+| `of` | `fun(name: String, light: Color, dark: Color)` | `none` | Your own theme from two accents: a dark one for the `light` theme and a light one for the `dark` theme. |
 
 ### ThemeMode
 
