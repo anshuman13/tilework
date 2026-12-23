@@ -58,7 +58,7 @@ private const val LARGE_TEXT = 1.3f
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PicturesTest(private val look: String, private val index: Int) {
-    private val group = GROUPS[index]
+    private val group = PICTURE_GROUPS[index]
 
     @get:Rule(order = 0)
     val scale = object : ExternalResource() {
@@ -90,7 +90,7 @@ class PicturesTest(private val look: String, private val index: Int) {
                     ) {
                         key(page, round) {
                             PageHeader(page.name)
-                            PageBody(page)
+                            PageBody(listOf(page))
                         }
                     }
                 }
@@ -161,6 +161,10 @@ class PicturesTest(private val look: String, private val index: Int) {
     companion object {
         @JvmStatic
         @Parameters(name = "{0} {1}")
-        fun looks() = listOf("light", "dark", "large").flatMap { look -> GROUPS.indices.map { arrayOf<Any>(look, it) } }
+        fun looks() = listOf(
+            "light",
+            "dark",
+            "large"
+        ).flatMap { look -> PICTURE_GROUPS.indices.map { arrayOf<Any>(look, it) } }
     }
 }

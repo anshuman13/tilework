@@ -48,7 +48,8 @@ private fun slug(name: String) = name.lowercase().replace(Regex("[^a-z0-9]+"), "
 
 /**
  * The pictures of docs/components: `images/<page>-<sample>-light.png` in a page there is the sample of that name on a
- * page of the gallery that shows one of the page's `names`. Recording writes them, `-PcomparePictures` compares them.
+ * page of the gallery with its title, or that shows one of its `names`. Recording writes them, `-PcomparePictures`
+ * compares them.
  */
 @OptIn(ExperimentalRoborazziApi::class)
 @RunWith(ParameterizedRobolectricTestRunner::class)
@@ -65,16 +66,17 @@ class DocPicturesTest(private val look: String) {
 
     @Before fun still() = holdStill()
 
+    private val pages = PICTURE_GROUPS.flatMap { it.pages }
+    private val titled = GROUPS.flatMap { it.components.toList() }.associate { it.title to it.pages }
+
     private fun shots() = DOCS.listFiles { file -> file.extension == "md" }.orEmpty().sorted().flatMap { file ->
         val page = file.nameWithoutExtension
         val text = file.readText()
+        val title = text.substringAfter("\ntitle: ").substringBefore("\n")
         val names = text.substringAfter("\nnames: [").substringBefore("]").split(", ")
+        val from = (titled[title].orEmpty() + pages.filter { it.covers.any(names::contains) }).distinct()
         PICTURE.findAll(text).map { it.groupValues[1] }.distinct().map { name ->
-            Shot(
-                name,
-                GROUPS.flatMap { it.pages }.filter { it.covers.any(names::contains) },
-                name.removePrefix("$page-")
-            )
+            Shot(name, from, name.removePrefix("$page-"))
         }
     }
 
@@ -92,7 +94,7 @@ class DocPicturesTest(private val look: String) {
                 Box(Modifier.fillMaxSize().background(palette.bg)) {
                     shown?.let { (page, sample) ->
                         CompositionLocalProvider(LocalPictured provides sample) {
-                            key(page, sample) { PageBody(page) }
+                            key(page, sample) { PageBody(listOf(page)) }
                         }
                     }
                 }

@@ -27,25 +27,142 @@ import io.github.anshuman13.tilework.Tokens
 const val OPENER = "opener"
 const val HOLDER = "holder"
 
-/** One page of the gallery; [parts] are the other components it shows. */
+/** The samples of one component; [parts] are the other components they show. */
 class Page(val name: String, vararg val parts: String, val content: @Composable ColumnScope.() -> Unit) {
     val covers get() = listOf(name) + parts
 }
 
-/** [over] is for pages that open something over the page. */
-class PageGroup(val name: String, val pages: List<Page>, val over: Boolean = false)
+/** The pages in one picture of `pictures/`; [over] is for pages that open something over the page. */
+class PictureGroup(val name: String, val pages: List<Page>, val over: Boolean = false)
 
+val PICTURE_GROUPS = listOf(
+    PictureGroup("Controls", controlPages),
+    PictureGroup("Fields", fieldPages),
+    PictureGroup("Navigation", navigationPages),
+    PictureGroup("Lists", listPages),
+    PictureGroup("Marks", markPages),
+    PictureGroup("Notices", noticePages),
+    PictureGroup("Data", dataPages),
+    PictureGroup("Charts", chartPages),
+    PictureGroup("Text and theme", textPages),
+    PictureGroup("Over the page", overPages, over = true),
+)
+
+private val PAGES = PICTURE_GROUPS.flatMap { it.pages }.associateBy { it.name }
+
+/** One line of the home page, with the title of its page in `docs/components`; it opens [pages] under each other. */
+class Component(val title: String, vararg pages: String) {
+    val pages = pages.map { PAGES.getValue(it) }
+
+    fun matches(query: String) = (this.pages.flatMap { it.covers } + title).any { it.contains(query.trim(), true) }
+}
+
+class ComponentGroup(val name: String, vararg val components: Component)
+
+/** The groups of `docs/components`, in the order of its `index.json`. */
 val GROUPS = listOf(
-    PageGroup("Controls", controlPages),
-    PageGroup("Fields", fieldPages),
-    PageGroup("Navigation", navigationPages),
-    PageGroup("Lists", listPages),
-    PageGroup("Marks", markPages),
-    PageGroup("Notices", noticePages),
-    PageGroup("Data", dataPages),
-    PageGroup("Charts", chartPages),
-    PageGroup("Text and theme", textPages),
-    PageGroup("Over the page", overPages, over = true),
+    ComponentGroup(
+        "Actions",
+        Component("Button", "Button"),
+        Component("Icon button", "IconBtn"),
+        Component("Floating button", "Fab"),
+        Component("Link", "Link"),
+    ),
+    ComponentGroup(
+        "Input",
+        Component("Text field", "TextField"),
+        Component("Text area", "FieldLabel"),
+        Component("Inline field", "InlineField"),
+        Component("Number field", "NumberField"),
+        Component("Search field", "SearchField"),
+        Component("One-time code", "CodeField"),
+        Component("Checkbox", "Checkbox"),
+        Component("Radio group", "RadioGroup", "ChoiceRow"),
+        Component("Switch", "Switch"),
+        Component("Segmented control", "SegmentedControl"),
+        Component("Chip", "Chip"),
+        Component("Select", "Select"),
+        Component("Combobox", "Combobox"),
+        Component("Slider", "Slider", "RangeSlider"),
+        Component("Date field", "DateField", "DateRangeField", "DateDialog", "DateRangeDialog"),
+        Component("Time field", "TimeField", "TimeDialog"),
+    ),
+    ComponentGroup(
+        "Navigation",
+        Component("Page header", "PageHeader", "CloseHeader"),
+        Component("Navigation bar", "NavBar"),
+        Component("Navigation rail", "NavRail"),
+        Component("Side drawer", "SideDrawer"),
+        Component("Tabs", "Tabs"),
+        Component("Breadcrumbs", "Breadcrumbs"),
+    ),
+    ComponentGroup(
+        "Content",
+        Component("List row", "ListRow", "SettingsRow", "Chevron"),
+        Component("Swipe row", "SwipeRow"),
+        Component("Pull to refresh", "PullToRefresh"),
+        Component("Load more", "ShowAll"),
+        Component("Tree", "Tree"),
+        Component("Avatar", "Avatar"),
+        Component("Stat tile", "StatTile"),
+        Component("Key-value list", "KeyValueList"),
+        Component("Table", "Table"),
+        Component(
+            "Charts",
+            "LineChart",
+            "BarChart",
+            "PairBars",
+            "CurveChart",
+            "ShareBar",
+            "Sparkline",
+            "Treemap",
+            "LevelLine",
+            "ChartTooltip",
+            "ChartEmpty",
+        ),
+        Component("Meter", "Meter"),
+        Component("Timeline", "TimelineRow", "RailRow"),
+        Component("Text", "Text", "Heading", "OneLine", "ContentColor"),
+        Component("Markdown", "Markdown"),
+        Component("Code block", "CodeBlock"),
+        Component("Icon", "TileworkIcon"),
+        Component("Carousel", "Carousel"),
+    ),
+    ComponentGroup(
+        "Feedback",
+        Component("Toast", "Toast", "ToastCard"),
+        Component("Banner", "Banner"),
+        Component("Empty state", "EmptyState"),
+        Component("Error state", "ErrorState"),
+        Component("Spinner", "Spinner", "Loading"),
+        Component("Skeleton", "Skeleton"),
+        Component("Progress", "Progress", "PercentRing"),
+        Component("Steps", "Steps"),
+        Component("Badge", "Badge"),
+        Component("Tag", "Tag"),
+        Component("Status dot", "StatusDot", "StateIcon", "WorkArc"),
+    ),
+    ComponentGroup(
+        "Overlays",
+        Component("Dialog", "Dialog"),
+        Component("Confirm dialog", "ConfirmDialog"),
+        Component("Text dialog", "TextDialog"),
+        Component("Sheet", "Sheet"),
+        Component("Page sheet", "PageSheet"),
+        Component("Form sheet", "FormSheet"),
+        Component("Menu", "Menu", "MoreButton"),
+        Component("Popover", "Popover"),
+        Component("Tooltip", "Tooltip"),
+    ),
+    ComponentGroup(
+        "Layout",
+        Component("Theme", "TileworkTheme"),
+        Component("App scaffold", "AppScaffold"),
+        Component("Section", "SectionHeader"),
+        Component("Card", "Panel", "Group"),
+        Component("Divider", "Divider"),
+        Component("Accordion", "Accordion"),
+    ),
 )
 
 /** The name of the one sample to draw, for a picture in the docs; null draws the whole page. */
@@ -56,10 +173,10 @@ val LocalPictured = staticCompositionLocalOf<String?> { null }
 fun <T> held(value: T): MutableState<T> = remember { mutableStateOf(value) }
 
 @Composable
-fun PageBody(page: Page, modifier: Modifier = Modifier) = Column(
+fun PageBody(pages: List<Page>, modifier: Modifier = Modifier) = Column(
     modifier.fillMaxWidth().padding(vertical = Tokens.sp4),
     verticalArrangement = Arrangement.spacedBy(Tokens.sp12)
-) { page.content(this) }
+) { pages.forEach { it.content(this) } }
 
 /** States of a component under a name, [gap] apart; [wide] is for rows that bring their own side padding. */
 @Composable

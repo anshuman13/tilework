@@ -69,10 +69,8 @@ val markPages = listOf(
             ListRow("No state", leading = { StateIcon(null) })
         }
     },
-    Page("WorkArc", "Spinner") {
-        Sample("Long work") { WorkArc() }
-        Sample("Short load") { Spinner() }
-    },
+    Page("WorkArc") { Sample("Long work") { WorkArc() } },
+    Page("Spinner") { Sample("Short load") { Spinner() } },
     Page("PercentRing") {
         Sample("Empty to full") {
             Side {

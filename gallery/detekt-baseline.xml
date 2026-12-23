@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CognitiveComplexMethod:MainActivity.kt$@Composable fun Gallery()</ID>
     <ID>ForEachOnRange:ChartPages.kt$0..6</ID>
     <ID>MatchingDeclarationName:Accents.kt$Accent</ID>
     <ID>ModifierMissing:MainActivity.kt$Gallery</ID>

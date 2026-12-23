@@ -37,7 +37,7 @@ val fieldPages = listOf(
             InlineField("", {}, "Note", placeholder = "Write a note")
         }
     },
-    Page("TextField", "FieldLabel") {
+    Page("TextField") {
         Fields("Empty, filled, off") {
             var name by held("Garden plan")
             TextField("", {}, label = "Title", placeholder = "Give it a name", singleLine = true)
@@ -63,6 +63,8 @@ val fieldPages = listOf(
             FieldSize.entries.forEach { TextField(it.name, {}, singleLine = true, size = it) }
             TextField("", {}, placeholder = "Write a message", pill = true)
         }
+    },
+    Page("FieldLabel") {
         Sample("Several lines, with a label of its own") {
             FieldLabel("Notes")
             TextField("Water the tomatoes.\nAsk Noor about the fence.", {}, minLines = 3)
