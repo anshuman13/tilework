@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -23,6 +24,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.anshuman13.tilework.colors.TileworkColors
 import androidx.compose.material3.Text as M3Text
+
+private const val DISABLED_ALPHA = 0.38f
 
 /** What a text is for, which sets its size and colour. */
 public enum class TextRole { Body, Meta, Caption, Label, Reading }
@@ -196,7 +199,8 @@ public fun Link(
     text,
     modifier.defaultMinSize(
         minHeight = Tokens.touch
-    ).clickable(enabled, onClickLabel = text, onClick = onClick).wrapContentHeight(Alignment.CenterVertically),
+    ).alpha(if (enabled) 1f else DISABLED_ALPHA).clickable(enabled, onClickLabel = text, onClick = onClick)
+        .wrapContentHeight(Alignment.CenterVertically),
     style = textStyle(role),
     color = if (enabled) palette.link else palette.fgMuted,
 )

@@ -47,6 +47,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The chosen part of a `SegmentedControl` has a fill and heavier text in place of an outline, and the control is round like a button.
 - The thumb of a `Slider` reaches the margins, and the ends of its track have no dots.
 - A chosen `Chip` has the accent colour, and the dashed outline of a `quiet` one is softer.
+- A `Link` that is off is faded. It looked like any muted text.
 
 ### Fixed
 
