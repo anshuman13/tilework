@@ -80,6 +80,7 @@ val move: AnimationSpec<Float> =
 - The six themes pass. `Contrast.check` tests your own colours.
 - Colour never says something alone. Put a word or an icon beside it.
 - Text grows with the text size of the phone. Try each screen at the largest size.
+- From right to left everything turns around, but days and code still run from the left. Your app needs `android:supportsRtl="true"`.
 
 ### States
 

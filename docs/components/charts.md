@@ -198,6 +198,7 @@ A chart without values says so by itself. `ChartEmpty` and `ChartLoading` are fo
 
 - `label` is what TalkBack reads for a chart. Say what it shows, and give the most important value.
 - Every series has a name as well as a colour.
+- With a large text size an axis shows fewer labels, so they do not touch.
 - Put the exact numbers in a `Table` when people need them.
 
 ## API

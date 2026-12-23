@@ -55,7 +55,7 @@ BadgedIcon(badge = { Badge("3", BadgeTone.New) }) { TileworkIcon("bell", desc = 
 ## Accessibility
 
 - TalkBack reads each item as a tab and says which one is chosen.
-- The name stays under the icon at all times, so nobody has to guess.
+- The name stays under the icon at all times, so nobody has to guess. A large text shrinks to fit there.
 
 ## API
 
