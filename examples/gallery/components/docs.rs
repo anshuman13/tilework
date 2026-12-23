@@ -1,5 +1,5 @@
-//! The files of `docs/components` and `docs/patterns`: reading them, and filling in what comes from the code. A comment in a page says what
-//! stands between it and the next `<!-- end -->`:
+//! The files of `docs/foundations`, `docs/components` and `docs/patterns`: reading them, and filling in what comes from
+//! the code. A comment in a page says what stands between it and the next `<!-- end -->`:
 //!
 //! - `<!-- code: kinds -->`: the lines of the page's sample file between `// docs: kinds` and `// docs: end`.
 //! - `<!-- api -->`: what the component's names do, from their documentation.
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use super::{SAMPLES, Sample};
-use crate::patterns;
+use crate::{foundations, patterns};
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 const END: &str = "<!-- end -->";
@@ -19,9 +19,13 @@ const END: &str = "<!-- end -->";
 type Pages = &'static [(&'static str, &'static [Sample])];
 
 /// The folders under `docs` with their pages.
-const KINDS: [(&str, Pages); 2] = [("components", SAMPLES), ("patterns", patterns::SAMPLES)];
+const KINDS: [(&str, Pages); 3] = [
+    ("foundations", foundations::SAMPLES),
+    ("components", SAMPLES),
+    ("patterns", patterns::SAMPLES),
+];
 
-/// A file of `docs/components` or `docs/patterns`.
+/// A file in one of those folders.
 #[derive(Clone)]
 pub struct Page {
     /// The folder it is in.
@@ -138,8 +142,8 @@ impl Page {
         let head: BTreeMap<_, _> = head.lines().filter_map(|l| l.split_once(": ")).collect();
         let field = |name| *head.get(name).unwrap_or_else(|| panic!("{slug}.md has no {name}"));
         let list = |name| {
-            // A pattern has no names of its own.
-            let inside = if name == "names" && kind == "patterns" {
+            // Only a component has names of its own.
+            let inside = if name == "names" && kind != "components" {
                 "[]"
             } else {
                 field(name)
@@ -422,7 +426,8 @@ mod tests {
 
     use super::*;
 
-    const GROUPS: [&str; 7] = [
+    const GROUPS: [&str; 8] = [
+        "Foundations",
         "Controls",
         "Fields",
         "Navigation",
@@ -574,10 +579,12 @@ mod tests {
                     "{slug}: no page is called {other}"
                 );
             }
-            let known: &[&str] = if page.kind == "patterns" {
-                &PATTERN_HEADINGS
-            } else {
-                &HEADINGS
+            assert!(!page.text.contains('\u{2014}'), "{slug} has an em dash");
+            let known: &[&str] = match page.kind {
+                "components" => &HEADINGS,
+                "patterns" => &PATTERN_HEADINGS,
+                // Each foundation has headings of its own.
+                _ => continue,
             };
             let headings = page.text.lines().filter_map(|l| l.strip_prefix("## "));
             let places: Vec<_> = headings
@@ -592,7 +599,6 @@ mod tests {
                 places.is_sorted_by(|a, b| a < b),
                 "{slug}: the headings are out of order"
             );
-            assert!(!page.text.contains('\u{2014}'), "{slug} has an em dash");
         }
     }
 

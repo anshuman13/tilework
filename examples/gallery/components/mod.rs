@@ -1,5 +1,6 @@
 //! The components as `docs/components` tells of them: a page for each file there, with its samples. The code in the
-//! pages and the pictures come from the same samples. The patterns of `docs/patterns` work the same way.
+//! pages and the pictures come from the same samples. The foundations and the
+//! patterns work the same way.
 
 use gpui_kit::*;
 

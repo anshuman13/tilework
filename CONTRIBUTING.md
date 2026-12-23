@@ -22,6 +22,9 @@ Each component has a page in `docs/components`, and `index.json` holds their ord
 `<!-- code: name -->` and `<!-- end -->` of the page. The table under `<!-- api -->` comes from the documentation of the names in
 the page's front matter. Look at the pictures before you commit them.
 
+The pages in `docs/foundations` and `docs/patterns` work the same way, without an API. A new component follows the
+[design principles](docs/foundations/principles.md).
+
 ## Rules
 
 - The library knows no app: no network, storage or accounts.

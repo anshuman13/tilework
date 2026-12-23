@@ -1,6 +1,5 @@
-//! Every component on a page of its own: `cargo run --example gallery`.
-//! With `-- --docs` it writes the pictures, the code and the API of the pages in `docs/components` instead, and shows no
-//! window.
+//! The foundations, every component and the patterns, each on a page of its own: `cargo run --example gallery`.
+//! With `-- --docs` it writes the pictures, the code and the API of the pages in `docs` instead, and shows no window.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -14,6 +13,8 @@ use tilework_gpui::*;
 
 #[path = "gallery/components/mod.rs"]
 mod components;
+#[path = "gallery/foundations/mod.rs"]
+mod foundations;
 #[path = "shared/offscreen.rs"]
 mod offscreen;
 #[path = "gallery/patterns/mod.rs"]
@@ -22,11 +23,8 @@ mod patterns;
 mod reader;
 #[path = "gallery/shots.rs"]
 mod shots;
-#[path = "gallery/theme.rs"]
-mod theme;
 
 use components::{Draw, Part, Sample};
-use theme::EXTRAS;
 
 // The list of the page's headings, and the window that has room for it.
 const TOC_W: Pixels = px(200.);
@@ -55,7 +53,6 @@ fn palettes(accent: usize) -> Palettes {
 }
 
 struct Gallery {
-    // First the components of `docs`, then `EXTRAS`.
     at: usize,
     docs: Vec<components::Page>,
     // The samples that hold what the user did, by their page and name.
@@ -77,7 +74,7 @@ impl Gallery {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         cx.observe_window_appearance(window, |g, window, cx| g.dress(window, cx))
             .detach();
-        let words = cx.new(|cx| InputState::new(window, cx).placeholder("Find a component"));
+        let words = cx.new(|cx| InputState::new(window, cx).placeholder("Find a page"));
         cx.subscribe(&words, |_, _, event, cx| {
             if matches!(event, InputEvent::Change) {
                 cx.notify();
@@ -114,18 +111,13 @@ impl Gallery {
     fn side(&self, cx: &mut Context<Self>) -> Sidebar {
         let c = Theme::of(cx).c;
         let words = self.words.read(cx).value().trim().to_lowercase();
-        let docs = self
-            .docs
-            .iter()
-            .map(|p| (p.group.clone().into(), p.title.clone().into()));
-        let more = EXTRAS.iter().map(|p| (theme::GROUP.into(), p.name.into()));
-        let all: Vec<(SharedString, SharedString)> = docs.chain(more).collect();
         let mut groups: Vec<(SharedString, Vec<SideItem>)> = vec![];
-        for (i, (group, name)) in all.into_iter().enumerate() {
-            if !name.to_lowercase().contains(&words) {
+        for (i, page) in self.docs.iter().enumerate() {
+            if !page.title.to_lowercase().contains(&words) {
                 continue;
             }
-            let item = SideItem::new(("page", i), name)
+            let group = SharedString::from(page.group.clone());
+            let item = SideItem::new(("page", i), page.title.clone())
                 .on(i == self.at)
                 .on_click(cx.listener(move |g, _, _, cx| g.open(i, cx)));
             match groups.last_mut() {
@@ -223,15 +215,7 @@ impl Gallery {
     // The page that shows: its title, what it is about, its body and its headings.
     fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> (SharedString, String, Div, Vec<String>) {
         Theme::sync_menus(window, cx);
-        let Some(page) = self.docs.get(self.at).cloned() else {
-            let page = &EXTRAS[self.at - self.docs.len()];
-            return (
-                page.name.into(),
-                page.summary.into(),
-                div().child((page.draw)(cx)),
-                vec![],
-            );
-        };
+        let page = self.docs[self.at].clone();
         let mut body = div().flex().flex_col().gap(tokens::SPACE_16);
         let mut heads = vec![];
         for (i, part) in page.parts.iter().enumerate() {
@@ -382,7 +366,7 @@ impl Render for Gallery {
         let (title, summary, content, heads) = self.content(window, cx);
         let head = kit::title_bar(title, Some(summary), &c);
         let shown = kit::page("shown", kit::body().child(content)).track_scroll(&self.scroll);
-        let wide = window.viewport_size().width >= WIDE && !heads.is_empty();
+        let wide = window.viewport_size().width >= WIDE;
         kit::root(&c)
             .child(self.side(cx))
             .child(div().flex_1().min_w_0().h_full().child(kit::held(head, shown)))

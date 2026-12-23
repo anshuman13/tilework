@@ -24,6 +24,8 @@ middle number and has a line that starts with "Breaking:".
 - `kit::menu_row`, the inside of a menu item.
 - `Hooks::failure` decides what an error says and what goes behind Details.
 - The colours `surf_card`, `segment_on`, `accent_2`, `knob`, `err_fill` and `on_err_fill`.
+- 10 pages in `docs/foundations`: the design principles, colour, typography, layout, surfaces, motion, writing, the keyboard,
+  accessibility and your own colours.
 - 14 pages in `docs/patterns`, with examples of components that work together.
 - Parts for the window of a desktop app: `Sidebar`, `DocTabs`, `CommandPalette`, `split`, `window_bar`, `toolbar` and `status_bar`.
 - `kit::setting`, a setting with its control at the right.

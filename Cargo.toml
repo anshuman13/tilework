@@ -15,6 +15,8 @@ include = [
     "/assets",
     "/examples",
     "/build.rs",
+    "/docs/foundations/*.md",
+    "/docs/foundations/index.json",
     "/docs/components/*.md",
     "/docs/components/index.json",
     "/docs/patterns/*.md",

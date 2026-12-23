@@ -57,7 +57,7 @@ pub fn write_window(slug: &'static str) {
     shot.picture().save(file).unwrap();
 }
 
-/// The pictures of the pages in `docs/components` and `docs/patterns`, or of the ones named.
+/// The pictures of all pages, or of the ones named.
 pub fn write(only: &[String]) {
     let pages = components::Page::all();
     let asked = pages
