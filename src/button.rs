@@ -150,9 +150,9 @@ impl RenderOnce for Button {
         let c = Theme::of(cx).c;
         let still = self.disabled || self.loading;
         let (fill, line, text, hover) = match self.kind {
-            Kind::Secondary => (c.surf_bg, c.border_card, c.fg_strong, c.list_hover),
+            Kind::Secondary => (c.field, c.border_strong, c.fg_strong, c.list_hover),
             Kind::Primary => (c.primary, c.primary, c.on_primary, c.primary.opacity(0.9)),
-            Kind::Danger => (c.err, c.err, c.on_primary, c.err.opacity(0.9)),
+            Kind::Danger => (c.err_fill, c.err_fill, c.on_err_fill, c.err_fill.opacity(0.9)),
             Kind::Quiet => (transparent_black(), transparent_black(), c.fg, c.card_hover),
         };
         let icon_color = if self.kind == Kind::Quiet { c.fg_muted } else { text };

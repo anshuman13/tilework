@@ -295,7 +295,7 @@ pub fn card_row(mut row: AnyElement, first: bool, last: bool, inset: Option<Pixe
         .border_l_1()
         .border_r_1()
         .border_color(c.border_card)
-        .bg(c.surf_bg);
+        .bg(c.surf_card);
     if first {
         part = part.border_t_1().rounded_t(tokens::R_CARD);
     } else if let Some(inset) = inset {

@@ -23,7 +23,7 @@ use theme::EXTRAS;
 
 const NAV_W: Pixels = px(220.);
 const MODES: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
-const ACCENTS: [&str; 3] = ["Pink", "Blue", "Orange"];
+const ACCENTS: [&str; 3] = ["Blue", "Gold", "Violet"];
 
 actions!(gallery, [Quit]);
 
@@ -31,9 +31,8 @@ actions!(gallery, [Quit]);
 fn palettes(accent: usize) -> Palettes {
     let with = |c: Colors| {
         let accent = match accent {
-            // The blue alone is a little too light for small text on a card.
-            1 => c.hue_blue.blend(c.fg_strong.opacity(0.15)),
-            2 => c.hue_orange,
+            1 => c.accent_2,
+            2 => c.hue_violet,
             _ => return c,
         };
         Colors { accent, ..c }

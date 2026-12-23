@@ -283,8 +283,8 @@ impl Field {
                     Slider::new(&slider)
                         .accessibility_label(given.said)
                         .disabled(given.disabled)
-                        .bg(c.accent)
-                        .text_color(c.on_primary),
+                        .bg(c.primary)
+                        .text_color(c.knob),
                 )
                 .child(
                     div()
@@ -380,7 +380,7 @@ impl RenderOnce for Field {
                 .rounded(tokens::R_CONTROL)
                 .border_1()
                 .border_color(line)
-                .bg(c.surf_bg)
+                .bg(c.field)
                 .child(div().flex_1().min_w_0().child(control))
                 .into_any_element()
         } else {

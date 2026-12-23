@@ -23,12 +23,6 @@ Copyright (c) 2013-2015 Fizzed, Inc., Copyright (c) 2016-2025 John Gardner (http
 folder.svg and folder-open.svg are original drawings under the MIT License in LICENSE.
 The logos among them are trademarks of their owners.
 
-== Colours ==
-tokens/colours.json  the roles with a "werk" field copy a colour of n8n Werk
-tokens/LICENSE-APACHE.txt  its licence
-src/colours.rs  generated from tokens/colours.json
-Apache License 2.0. The values are copied into other names and another file format.
-
 == SF Mono ==
 Named in src/tokens.rs, not shipped. On macOS it is read from the system's own files; other systems use a font they have.
 

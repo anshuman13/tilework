@@ -99,8 +99,8 @@ impl Palettes {
 
 impl Global for Theme {}
 
-// Changing only the accent of `dark()` or `light()` is enough: the focus ring, the selection and the soft fill, while they
-// are still ours, are made from the new accent.
+// Changing only the accent of `dark()` or `light()` is enough: the main button, the chosen rows, the focus ring, the
+// selection and the soft fill, while they are still ours, are made from the new accent.
 pub(crate) fn follow_accent(c: &Colors) -> Colors {
     let shipped = [colours::dark(), colours::light()];
     let ours = |of: fn(&Colors) -> Hsla| shipped.iter().any(|s| of(s) == of(c));
@@ -109,6 +109,23 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
     }
     let mixed = |part| c.surf_bg.blend(c.accent.opacity(part));
     Colors {
+        primary: if ours(|c| c.primary) { c.accent } else { c.primary },
+        // A pale accent takes dark text.
+        on_primary: if ours(|c| c.primary) && ours(|c| c.on_primary) {
+            crate::contrast::clearer(c.accent, [c.on_primary, colours::dark().surf_bg], 4.5)
+        } else {
+            c.on_primary
+        },
+        knob: if ours(|c| c.knob) {
+            crate::contrast::clearer(c.accent, [c.knob, colours::dark().surf_bg], 3.)
+        } else {
+            c.knob
+        },
+        list_selected: if ours(|c| c.list_selected) {
+            mixed(0.1)
+        } else {
+            c.list_selected
+        },
         focus: if ours(|c| c.focus) { c.accent } else { c.focus },
         selection: if ours(|c| c.selection) {
             mixed(0.25)
@@ -166,7 +183,7 @@ impl Theme {
     }
 
     /// Uses the app's own colours, from now on and in both modes. Call it after [`init`](crate::init). With another
-    /// `accent` alone, the focus ring, the selection and `accent_soft` go with it.
+    /// `accent` alone, the main button, the chosen rows, the focus ring, the selection and `accent_soft` go with it.
     ///
     /// # Panics
     ///
@@ -207,18 +224,31 @@ impl Theme {
             t.border = c.border;
             t.input = c.border_strong;
             t.selection = c.selection;
+            // Its menus write "Delete" in this one; its buttons have their own below.
             t.danger = c.err;
             t.danger_hover = c.err.opacity(0.9);
             t.danger_active = c.err.opacity(0.8);
-            t.danger_foreground = c.on_primary;
-            t.button_danger = c.err;
-            t.button_danger_hover = c.err.opacity(0.9);
-            t.button_danger_active = c.err.opacity(0.8);
-            t.button_danger_foreground = c.on_primary;
+            t.danger_foreground = c.surf_bg;
+            t.secondary = c.field;
+            t.secondary_hover = c.card_hover;
+            t.secondary_active = c.list_focus_selected;
+            t.secondary_foreground = c.fg_strong;
+            t.button = c.field;
+            t.button_hover = c.card_hover;
+            t.button_active = c.list_focus_selected;
+            t.button_foreground = c.fg_strong;
+            t.button_secondary = c.field;
+            t.button_secondary_hover = c.card_hover;
+            t.button_secondary_active = c.list_focus_selected;
+            t.button_secondary_foreground = c.fg_strong;
+            t.button_danger = c.err_fill;
+            t.button_danger_hover = c.err_fill.opacity(0.9);
+            t.button_danger_active = c.err_fill.opacity(0.8);
+            t.button_danger_foreground = c.on_err_fill;
             t.success = c.ok;
-            t.success_foreground = c.on_primary;
+            t.success_foreground = c.surf_bg;
             t.warning = c.warn;
-            t.warning_foreground = c.on_primary;
+            t.warning_foreground = c.surf_bg;
             t.primary = c.primary;
             t.primary_hover = c.primary.opacity(0.9);
             t.primary_active = c.primary.opacity(0.8);
@@ -242,7 +272,7 @@ impl Theme {
             t.link_active = c.accent;
             t.ring = c.focus;
             t.switch = c.control;
-            t.switch_thumb = c.on_primary;
+            t.switch_thumb = c.knob;
         });
     }
 
@@ -328,7 +358,7 @@ mod tests {
         assert_eq!(c.focus, accent);
         assert_ne!(c.selection, dark().selection);
         assert_ne!(c.accent_soft, dark().accent_soft);
-        let own = dark().hue_blue;
+        let own = dark().hue_magenta;
         let focus = follow_accent(&Colors {
             accent,
             focus: own,

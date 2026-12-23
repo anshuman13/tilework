@@ -3,15 +3,13 @@ use std::fmt;
 
 use gpui_kit::{Hsla, Rgba};
 
-use crate::colours::{Colors, PAIRS, dark, light};
+use crate::colours::{Colors, PAIRS};
 use crate::theme::follow_accent;
 
 // One rule of tokens/colours.json: `text` on `base`, or on `percent` of `top` over `base`.
 pub(crate) struct Pair {
     pub min: f32,
     pub text: &'static str,
-    // The text's colour was taken over from another design system and may stay as it is there.
-    pub copied: bool,
     pub top: &'static str,
     pub percent: u8,
     pub base: &'static str,
@@ -38,8 +36,8 @@ impl fmt::Display for Low {
     }
 }
 
-/// The pairs of `c` below their minimum: empty when the colours are fine. Some pairs of [`light()`](crate::light) are
-/// too low themselves, such as muted text on a card; those are left out while both colours are unchanged.
+/// The pairs of `c` below their minimum: empty when the colours are fine, as [`dark()`](crate::dark) and
+/// [`light()`](crate::light) are.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -51,16 +49,12 @@ impl fmt::Display for Low {
 /// assert!(!contrast::check(&colors).is_empty());
 /// ```
 pub fn check(c: &Colors) -> Vec<Low> {
-    let shipped = [dark(), light()];
     // As `Theme::set` will show them.
     let c = &follow_accent(c);
     PAIRS
         .iter()
         .filter_map(|p| {
             let (text, on) = p.colours(c);
-            if p.copied && shipped.iter().any(|s| p.colours(s) == (text, on)) {
-                return None;
-            }
             let got = ratio(text, on);
             (got < f64::from(p.min)).then(|| Low {
                 text: p.text,
@@ -88,6 +82,16 @@ impl Pair {
             blend(c.named(self.top), f64::from(self.percent) / 100., base)
         };
         (blend(c.named(self.text), 1., on), on)
+    }
+}
+
+/// The one of `texts` that is easier to read on `fill`, the first when it reaches `min`.
+pub(crate) fn clearer(fill: Hsla, texts: [Hsla; 2], min: f64) -> Hsla {
+    let [first, second] = texts.map(|t| ratio(bytes(t), bytes(fill)));
+    if first >= min || first >= second {
+        texts[0]
+    } else {
+        texts[1]
     }
 }
 
@@ -123,6 +127,7 @@ mod tests {
     use gpui_kit::rgb;
 
     use super::*;
+    use crate::colours::{dark, light};
 
     #[test]
     fn both_palettes_pass() {
@@ -137,7 +142,11 @@ mod tests {
             let low = check(&c);
             assert!(low.iter().any(|l| l.text == "accent" && l.on == "surf_bg"), "{low:?}");
             // The focus ring goes with the accent.
-            let of_accent = |l: &Low| l.text == "accent" || l.on.contains("accent") || l.on.contains("focus");
+            let of_accent = |l: &Low| {
+                ["accent", "primary", "on_primary"].contains(&l.text)
+                    || l.on.contains("accent")
+                    || l.on.contains("focus")
+            };
             assert!(low.iter().all(of_accent), "{low:?}");
         }
     }

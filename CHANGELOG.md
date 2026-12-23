@@ -23,10 +23,13 @@ middle number and has a line that starts with "Breaking:".
 - `in_view::blocks_in_view`, `list_height` and `card_part` for long lists that are drawn in parts.
 - `kit::menu_row`, the inside of a menu item.
 - `Hooks::failure` decides what an error says and what goes behind Details.
+- The colours `surf_card`, `segment_on`, `accent_2`, `knob`, `err_fill` and `on_err_fill`.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 
 ### Changed
 
+- Breaking: new colours, a complementary pair of blue and gold over navy or cream. The main button, a switch and a chosen
+  row are in the accent, and go with your own. All pairs of text and background pass `contrast::check`.
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
 - jiff 1, the version gpui-kit has.
 - The focused row has a line at its left, and stands out more in dark.

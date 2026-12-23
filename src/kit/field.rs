@@ -28,7 +28,7 @@ pub fn field(c: &Colors) -> Div {
         .rounded(R_FIELD)
         .border_1()
         .border_color(c.border_strong)
-        .bg(c.surf_bg)
+        .bg(c.field)
 }
 
 // The outline of a `field` while its input has the keys.

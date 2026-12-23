@@ -452,7 +452,7 @@ fn radio(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful
 
 fn tab(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<Div> {
     let strong = c.fg_strong;
-    let line = if on { c.fg_strong } else { transparent_black() };
+    let line = if on { c.accent_2 } else { transparent_black() };
     div()
         .id(id)
         .role(Role::Tab)

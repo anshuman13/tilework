@@ -38,7 +38,7 @@ pub fn card(c: &Colors) -> Div {
         .rounded(tokens::R_CARD)
         .border_1()
         .border_color(c.border_card)
-        .bg(c.surf_bg)
+        .bg(c.surf_card)
         .overflow_hidden()
 }
 

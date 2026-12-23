@@ -144,7 +144,11 @@ impl RenderOnce for Dialog {
         let (yes, no) = (then(self.yes), then(self.no));
         let deletes = self.deletes;
         let focus = c.focus;
-        let fill = if deletes { c.err } else { c.primary };
+        let (fill, ink) = if deletes {
+            (c.err_fill, c.on_err_fill)
+        } else {
+            (c.primary, c.on_primary)
+        };
         let buttons = div()
             .flex()
             .justify_end()
@@ -176,7 +180,7 @@ impl RenderOnce for Dialog {
                     .bg(fill)
                     .text_size(tokens::TEXT_SMALL)
                     .font_weight(FontWeight::MEDIUM)
-                    .text_color(c.on_primary)
+                    .text_color(ink)
                     .whitespace_nowrap()
                     .cursor_pointer()
                     .hover(|d| d.opacity(0.9))
