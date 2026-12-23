@@ -44,7 +44,7 @@ if (shown) {
 
 ![Six banners, one for each status](images/banner-statuses-light.png)
 
-Each one has its own colour, and an icon that fits.
+The colour and the icon say how serious it is.
 
 ## Do and don't
 
