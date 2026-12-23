@@ -5,7 +5,7 @@ use gpui_kit::*;
 
 use super::Cursor;
 use super::axis::{Scale, between, dates, log_range, log_steps, range, steps};
-use super::series::{GAP, Series, one_side, pointed, runs};
+use super::series::{GAP, Series, Stroke, one_side, pointed, runs};
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::tokens;
@@ -18,6 +18,10 @@ const GUTTER: Pixels = px(8.);
 // How close to a trade's triangle the mouse points at it.
 const TRADE: Pixels = px(6.);
 const AREA: f32 = 0.18;
+const LINE: f32 = 2.;
+// The piece of a line in the legend.
+const KEY_W: Pixels = px(28.);
+const KEY_H: Pixels = px(8.);
 
 /// The small line of a table row: green or red by the direction, muted when it is unknown. It leaves out what is not a
 /// finite number.
@@ -82,6 +86,98 @@ fn line(points: &[Point<Pixels>], width: f32, color: Hsla, window: &mut Window) 
     }
 }
 
+// A line in its stroke.
+fn stroked(points: &[Point<Pixels>], stroke: Stroke, color: Hsla, window: &mut Window) {
+    let pattern = stroke.pattern();
+    if pattern.is_empty() {
+        return line(points, LINE, color, window);
+    }
+    let seen = window.content_mask().bounds;
+    let mut path = PathBuilder::stroke(px(LINE)).with_style(PathStyle::Stroke(StrokeOptions {
+        line_width: LINE,
+        line_join: LineJoin::Round,
+        ..Default::default()
+    }));
+    for dash in dashes(points, pattern, seen.top(), seen.bottom()) {
+        path.move_to(dash[0]);
+        for p in &dash[1..] {
+            path.line_to(*p);
+        }
+    }
+    if let Ok(path) = path.build() {
+        window.paint_path(path, color);
+    }
+}
+
+// The dashes along a line, measured on the line itself: they go on over its points, however close these are. Between
+// `top` and `bottom` only, since a value far outside the chart would have dashes without end.
+fn dashes(points: &[Point<Pixels>], pattern: &[f32], top: Pixels, bottom: Pixels) -> Vec<Vec<Point<Pixels>>> {
+    let whole: f32 = pattern.iter().sum();
+    let (mut part, mut left) = (0, pattern[0]);
+    let mut out: Vec<Vec<Point<Pixels>>> = vec![];
+    // Whether the last dash goes on.
+    let mut open = false;
+    for pair in points.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        let (dx, dy) = (f32::from(b.x - a.x), f32::from(b.y - a.y));
+        let long = dx.hypot(dy);
+        if !long.is_finite() {
+            open = false;
+            continue;
+        }
+        let (from, to) = if dy == 0. {
+            (0., 1.)
+        } else {
+            let (s, t) = ((top - a.y) / px(dy), (bottom - a.y) / px(dy));
+            (s.min(t).clamp(0., 1.), s.max(t).clamp(0., 1.))
+        };
+        // First what lies before the part in view, then that part, then the rest.
+        let shown = ((to - from) * long).min(dx.abs() + f32::from(bottom - top).abs());
+        for (start, length, draws) in [
+            (0., from * long % whole, false),
+            (from * long, shown, true),
+            (0., (1. - to) * long % whole, false),
+        ] {
+            let at = |d: f32| point(a.x + px(dx * (d / long)), a.y + px(dy * (d / long)));
+            let mut done = 0.;
+            while done < length {
+                let step = left.min(length - done);
+                if draws && part % 2 == 0 {
+                    if !open {
+                        out.push(vec![at(start + done)]);
+                    }
+                    if let Some(dash) = out.last_mut() {
+                        dash.push(at(start + done + step));
+                    }
+                }
+                open = draws && part % 2 == 0 && step < left;
+                done += step;
+                if step < left {
+                    left -= step;
+                } else {
+                    part = (part + 1) % pattern.len();
+                    left = pattern[part];
+                }
+            }
+        }
+    }
+    out
+}
+
+// The piece of a line that stands before its name in the legend.
+pub(super) fn key(stroke: Stroke, color: Hsla) -> impl IntoElement {
+    canvas(
+        |_, _, _| {},
+        move |b, (), window, _| {
+            let y = b.center().y;
+            stroked(&[point(b.left(), y), point(b.right(), y)], stroke, color, window);
+        },
+    )
+    .flex_none()
+    .w(KEY_W)
+    .h(KEY_H)
+}
+
 fn dot(at: Point<Pixels>, r: Pixels, color: Hsla, window: &mut Window) {
     let bounds = Bounds::new(point(at.x - r, at.y - r), size(r * 2., r * 2.));
     window.paint_quad(fill(bounds, color).corner_radii(r));
@@ -110,6 +206,7 @@ fn shape(text: String, font_size: Pixels, color: Hsla, window: &Window) -> Shape
 pub(super) struct Plot {
     pub cursor: Entity<Cursor>,
     pub series: Vec<Series>,
+    pub strokes: Vec<Stroke>,
     pub days: Rc<[i64]>,
     pub day: Option<i64>,
     pub format: fn(f64) -> String,
@@ -154,7 +251,7 @@ impl Plot {
         }
     }
 
-    fn series(&self, s: &Series, scale: &Scale, window: &mut Window) {
+    fn series(&self, s: &Series, stroke: Stroke, scale: &Scale, window: &mut Window) {
         let at = |p: &(i64, f64)| scale.at(p.0 as f64, p.1);
         for pair in s.points.windows(2).filter(|w| w[1].0 - w[0].0 > GAP) {
             let mut dash = PathBuilder::stroke(px(2.)).dash_array(&[px(4.), px(4.)]);
@@ -167,7 +264,7 @@ impl Plot {
         for run in runs(&s.points) {
             match run {
                 [one] => dot(at(one), px(if s.points.len() == 1 { 4. } else { 2. }), s.color, window),
-                _ => line(&run.iter().map(at).collect::<Vec<_>>(), 2., s.color, window),
+                _ => stroked(&run.iter().map(at).collect::<Vec<_>>(), stroke, s.color, window),
             }
         }
     }
@@ -311,8 +408,8 @@ impl Element for Plot {
                 self.area(s, &scale, scale.lo, true, window);
             }
         }
-        for s in &self.series {
-            self.series(s, &scale, window);
+        for (s, stroke) in self.series.iter().zip(&self.strokes) {
+            self.series(s, *stroke, &scale, window);
         }
         if let Some(day) = self.day {
             let x = scale.at(day as f64, 0.).x.round();
@@ -359,5 +456,49 @@ impl Element for Plot {
                 }
             });
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    // Over the test macro that gpui_kit exports.
+    use core::prelude::v1::test;
+
+    use super::*;
+
+    const PATTERN: [f32; 2] = [11., 6.];
+
+    fn long(dash: &[Point<Pixels>]) -> f32 {
+        let step = |w: &[Point<Pixels>]| f32::from(w[1].x - w[0].x).hypot(f32::from(w[1].y - w[0].y));
+        dash.windows(2).map(step).sum()
+    }
+
+    #[test]
+    fn dashes_keep_their_length_over_close_points_and_steep_parts() {
+        // Points less than a pixel apart, then a steep zigzag.
+        let flat = (0..400).map(|i| point(px(i as f32 * 0.3), px(50.)));
+        let steep = (0..40).map(|i| point(px(120. + i as f32), px(if i % 2 == 0 { 50. } else { 10. })));
+        let points: Vec<_> = flat.chain(steep).collect();
+        let found = dashes(&points, &PATTERN, px(0.), px(100.));
+        let (last, whole) = found.split_last().unwrap();
+        for dash in whole {
+            assert!((long(dash) - PATTERN[0]).abs() < 0.05, "{}", long(dash));
+        }
+        assert!(long(last) <= PATTERN[0] + 0.05);
+        let all = long(&points) / (PATTERN[0] + PATTERN[1]);
+        assert_eq!(found.len(), all.ceil() as usize);
+        // The gap between two on the flat part.
+        let gap = whole[1][0].x - whole[0].last().unwrap().x;
+        assert!((f32::from(gap) - PATTERN[1]).abs() < 0.05, "{gap}");
+    }
+
+    #[test]
+    fn a_value_far_outside_the_chart_has_few_dashes() {
+        for far in [1e6, 1e12, 1e30, f32::MAX, f32::INFINITY] {
+            let points = [(0., 50.), (10., -far), (20., 50.), (30., 50.)].map(|(x, y)| point(px(x), px(y)));
+            let found = dashes(&points, &PATTERN, px(0.), px(100.));
+            assert!((1..30).contains(&found.len()), "{far}: {}", found.len());
+            assert!(found.iter().flatten().all(|p| f32::from(p.y).is_finite()), "{far}");
+        }
     }
 }

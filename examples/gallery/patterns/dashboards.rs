@@ -57,7 +57,8 @@ impl Render for Costs {
                 .iter()
                 .map(|(day, _)| (day.clone(), 14_000.))
                 .collect::<Vec<_>>(),
-        );
+        )
+        .stroke(chart::Stroke::Dashed);
         let chart = chart::chart("spent", &self.pointed, vec![line, budget], |v| {
             chart::number_text(v.round())
         });

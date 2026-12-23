@@ -37,6 +37,7 @@ middle number and has a line that starts with "Breaking:".
 - `code_block`, code with a copy button.
 - The sizes `SPACE_32`, `SPACE_40`, `SPACE_48` and `TEXT_HEADING`.
 - `Entry::keys` shows the shortcut of a menu entry in the system's signs, and `Entry::group` names the part that starts there.
+- `Series::stroke` sets how a line of a chart is drawn, with the new `chart::Stroke`.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 
 ### Changed
@@ -53,6 +54,8 @@ middle number and has a line that starts with "Breaking:".
 - Breaking: the rows of a `keys::over` are one Tab stop, and so is a `Sidebar`. Tab enters at the row the user left, else at
   the chosen one, else at the first, goes on to the buttons inside that row and then leaves. The buttons of the other rows are
   reached from their own row, and no longer come before the list. Rows outside `keys::over` stay stops of their own.
+- The lines of a chart with two or more differ in their strokes as well as their colours, and its legend shows a piece of each
+  line.
 - The arrow keys stay in the list of their own `keys::over`, and move on from a button inside a row.
 - The rows of a `Sidebar` are larger and darker. A closed group looks like a row, the name of an open one is small and muted, and
   the arrow of a group that folds shows under the pointer. The line over the foot is gone.

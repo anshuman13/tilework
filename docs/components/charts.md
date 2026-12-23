@@ -2,7 +2,7 @@
 title: Charts
 group: Content
 summary: Shows how values change over days, as a line.
-names: [chart::chart, chart::Chart, chart::Series, chart::Reading, chart::cursor, chart::Cursor, chart::head, chart::head_of, chart::spark, chart::number_text, chart::percent_text, chart::day_text]
+names: [chart::chart, chart::Chart, chart::Series, chart::Stroke, chart::Reading, chart::cursor, chart::Cursor, chart::head, chart::head_of, chart::spark, chart::number_text, chart::percent_text, chart::day_text]
 also: [graph, plot, line chart, sparkline]
 related: [table, progress]
 since: 0.1.0
@@ -103,7 +103,7 @@ let chart = chart::chart("price", &self.pointed, vec![line], chart::number_text)
 
 ## When to use
 
-- For values over time, such as a price over a year
+- For values over time
 - `chart::spark`, for a small line in a row
 
 ## When not to use
@@ -122,7 +122,8 @@ The arrow keys go from day to day, and with Shift by a week.
 
 ## Accessibility
 
-A screen reader says the names, the first and last values, and the day the arrow keys point at.
+- Each line has its own dashes.
+- A screen reader says the names, the first and last values, and the day the arrow keys point at.
 
 ## API
 
@@ -141,7 +142,13 @@ A screen reader says the names, the first and last values, and the day the arrow
 | `.marks(trades)` | Trades on the first series, by YYYY-MM-DD day: true points up for a buy, false down for a sell. |
 | `chart::Series` | A line of a chart: its name for the legend of two or more, its colour, and its points by day. |
 | `chart::Series::new(name, color, points)` | `points` are YYYY-MM-DD days with their values, in any order. |
+| `.stroke(stroke)` | How the line is drawn. Without it a line alone is solid, and each of several has a stroke of its own. |
 | `.read(day)` | The value and change on the day of `Cursor::day`, or at the end without one. |
+| `chart::Stroke` | How a line of a chart is drawn, so that it is known without its colour. |
+| `chart::Stroke::Solid` | A line without gaps. |
+| `chart::Stroke::Dashed` | Long dashes, such as for a budget or a forecast. |
+| `chart::Stroke::Dotted` | Dots. |
+| `chart::Stroke::DashDotted` | A dash and a dot in turn. |
 | `chart::Reading` | What a series says at the pointed day, or at its end without one, for the number over a chart. |
 | `chart::cursor(cx)` | A cursor for the page that shows the chart, which draws again when the day changes. |
 | `chart::Cursor` | The day a chart points at. One per chart on screen: two at once would clear each other's. |

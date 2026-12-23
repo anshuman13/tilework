@@ -1,5 +1,6 @@
 //! Whether the focus shows, found in pictures drawn off screen: each part that has a fill, in light and dark and with each
-//! accent. Also whether an entry of a menu looks the same with keys as without.
+//! accent. Also whether an entry of a menu looks the same with keys as without, and whether the lines of a chart are drawn as
+//! its legend shows them.
 
 use core::prelude::v1::test;
 use std::cell::RefCell;
@@ -10,6 +11,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
 use image::RgbaImage;
+use tilework_gpui::chart::{self, Series, Stroke};
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::{Button, IconButton, Mode, Pagination, Palettes, Theme, contrast, kit, tokens};
 
@@ -281,6 +283,82 @@ fn an_entry_with_keys_looks_as_the_others_do() {
                         assert_eq!(differs, None, "{accent}, {mode:?}, icons: {icons}, {keys}, step {step}");
                     }
                 }
+            }
+        }
+    }
+}
+
+// Four flat lines, of which the last may have a stroke of its own.
+struct Lines {
+    pointed: Entity<chart::Cursor>,
+    own: Option<Stroke>,
+}
+
+impl Render for Lines {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let colors = [c.chart1, c.chart2, c.chart3, c.chart4];
+        let mut lines: Vec<_> = (1..)
+            .zip(colors)
+            .map(|(n, color)| {
+                let points = (1..=28).map(|day| (format!("2026-02-{day:02}"), f64::from(n)));
+                Series::new(format!("Line {n}"), color, points)
+            })
+            .collect();
+        if let Some(own) = self.own {
+            let last = lines.remove(3);
+            lines.push(last.stroke(own));
+        }
+        let chart = chart::chart("lines", &self.pointed, lines, chart::number_text);
+        kit::root(&c).child(div().w_full().p(tokens::SPACE_24).child(chart))
+    }
+}
+
+// How long the dashes and gaps are that a colour has in its first and its last row: the legend and the line.
+fn dashes(picture: &RgbaImage, color: Hsla) -> [Vec<u32>; 2] {
+    let color = Rgba::from(color);
+    let color = [color.r, color.g, color.b].map(|v| v * 255.);
+    let inked = |x: u32, y: u32| {
+        let p = picture.get_pixel(x, y);
+        (0..3).all(|i| (f32::from(p[i]) - color[i]).abs() < 12.)
+    };
+    let rows: Vec<Vec<bool>> = (0..picture.height())
+        .map(|y| (0..picture.width()).map(|x| inked(x, y)).collect())
+        .filter(|row: &Vec<bool>| row.contains(&true))
+        .collect();
+    [rows.first(), rows.last()].map(|row| {
+        let row = row.expect("the colour is not in the picture");
+        let runs: Vec<_> = row.chunk_by(|a, b| a == b).map(|run| run.len() as u32).collect();
+        runs[1..runs.len() - 1].to_vec()
+    })
+}
+
+#[test]
+fn the_lines_of_a_chart_differ_without_their_colours() {
+    for mode in [Mode::Light, Mode::Dark] {
+        let drawn = |own| {
+            let mut shot = Shot::open(size(px(640.), px(320.)), mode, move |_, cx| Lines {
+                pointed: chart::cursor(cx),
+                own,
+            });
+            let c = shot.cx.update(|cx| Theme::of(cx).c);
+            let picture = shot.picture();
+            [c.chart1, c.chart2, c.chart3, c.chart4].map(|color| {
+                let [key, line] = dashes(&picture, color);
+                assert!(line.len() >= key.len(), "{mode:?}: {key:?}, {line:?}");
+                // The legend may start between two pixels.
+                let same = key.iter().zip(&line).all(|(a, b)| a.abs_diff(*b) <= 1);
+                assert!(same || line.len() == 1, "{mode:?}: {key:?}, {line:?}");
+                line
+            })
+        };
+        let four = drawn(None);
+        assert_eq!(four[0].len(), 1, "the first is solid");
+        let own = drawn(Some(Stroke::Dashed));
+        assert_eq!(own[3], four[1], "{mode:?}: the last has the stroke it was given");
+        for (i, a) in four.iter().enumerate() {
+            for b in &four[i + 1..] {
+                assert_ne!(a, b, "{mode:?}");
             }
         }
     }

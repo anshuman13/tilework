@@ -14,8 +14,8 @@ use gpui_kit::*;
 
 use plot::Plot;
 pub use plot::spark;
-pub use series::{Reading, Series};
-use series::{date, days, nearest, number, walk};
+pub use series::{Reading, Series, Stroke};
+use series::{date, days, nearest, number, strokes, walk};
 
 use crate::colours::Colors;
 use crate::hooks::hooks;
@@ -224,7 +224,8 @@ impl RenderOnce for Chart {
             (k.focus.clone(), k.day, k.keys)
         };
         let day = day.and_then(|d| nearest(&days, d as f64)).map(|i| days[i]);
-        let legend = (self.series.len() > 1).then(|| legend(&self.series, day, self.format, &c));
+        let strokes = strokes(&self.series);
+        let legend = (self.series.len() > 1).then(|| legend(&self.series, &strokes, day, self.format, &c));
         let go = |by: i64| {
             let (cursor, days) = (self.cursor.clone(), days.clone());
             move |cx: &mut App| {
@@ -280,6 +281,7 @@ impl RenderOnce for Chart {
             .child(Plot {
                 cursor: self.cursor,
                 series: self.series,
+                strokes,
                 days,
                 day,
                 format: self.format,
@@ -332,9 +334,9 @@ fn ends(series: &[Series], format: fn(f64) -> String) -> String {
     }
 }
 
-// Each series' name and value, at the pointed day with its date, else at the end.
-fn legend(series: &[Series], day: Option<i64>, format: fn(f64) -> String, c: &Colors) -> Div {
-    let items = series.iter().map(|s| {
+// A piece of each line with its name and value, at the pointed day with its date, else at the end.
+fn legend(series: &[Series], strokes: &[Stroke], day: Option<i64>, format: fn(f64) -> String, c: &Colors) -> Div {
+    let items = series.iter().zip(strokes).map(|(s, stroke)| {
         let value = match day {
             Some(d) => s.at(d),
             None => s.points.last().copied(),
@@ -343,7 +345,7 @@ fn legend(series: &[Series], day: Option<i64>, format: fn(f64) -> String, c: &Co
             .flex()
             .items_center()
             .gap(tokens::SPACE_6)
-            .child(div().flex_none().size(px(8.)).rounded_full().bg(s.color))
+            .child(plot::key(*stroke, s.color))
             .child(s.name.clone())
             .child(
                 div()

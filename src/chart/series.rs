@@ -17,6 +17,47 @@ pub(super) fn date(day: i64) -> Date {
     span.and_then(|s| EPOCH.checked_add(s)).unwrap_or(EPOCH)
 }
 
+/// How a line of a chart is drawn, so that it is known without its colour.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Stroke {
+    /// A line without gaps.
+    Solid,
+    /// Long dashes, such as for a budget or a forecast.
+    Dashed,
+    /// Dots.
+    Dotted,
+    /// A dash and a dot in turn.
+    DashDotted,
+}
+
+impl Stroke {
+    const ALL: [Self; 4] = [Self::Solid, Self::Dashed, Self::Dotted, Self::DashDotted];
+
+    // How long each dash and the gap after it are. Each fills `KEY_W` from the start of a dash to the end of one. The
+    // line over a hole has dashes of 4, so these are longer or shorter.
+    pub(super) fn pattern(self) -> &'static [f32] {
+        match self {
+            Self::Solid => &[],
+            Self::Dashed => &[11., 6.],
+            Self::Dotted => &[2., 4.5],
+            Self::DashDotted => &[9., 4., 2., 4.],
+        }
+    }
+}
+
+// The stroke of each line: its own, else the first that the fewest others have.
+pub(super) fn strokes(series: &[Series]) -> Vec<Stroke> {
+    let mut used: Vec<Stroke> = series.iter().filter_map(|s| s.stroke).collect();
+    let mut free = || {
+        let times = |stroke: &Stroke| used.iter().filter(|u| *u == stroke).count();
+        let next = Stroke::ALL.into_iter().min_by_key(times).unwrap_or(Stroke::Solid);
+        used.push(next);
+        next
+    };
+    series.iter().map(|s| s.stroke.unwrap_or_else(&mut free)).collect()
+}
+
 /// A line of a chart: its name for the legend of two or more, its colour, and its points by day.
 ///
 /// ```
@@ -34,6 +75,7 @@ pub(super) fn date(day: i64) -> Date {
 pub struct Series {
     pub(super) name: SharedString,
     pub(super) color: Hsla,
+    pub(super) stroke: Option<Stroke>,
     pub(super) points: Vec<(i64, f64)>,
 }
 
@@ -64,8 +106,15 @@ impl Series {
         Self {
             name: name.into(),
             color,
+            stroke: None,
             points,
         }
+    }
+
+    /// How the line is drawn. Without it a line alone is solid, and each of several has a stroke of its own.
+    pub fn stroke(mut self, stroke: Stroke) -> Self {
+        self.stroke = Some(stroke);
+        self
     }
 
     /// The value and change on the day of [`Cursor::day`](crate::chart::Cursor::day), or at the end without one.
@@ -164,6 +213,25 @@ mod tests {
             hsla(0., 0., 0., 1.),
             points.iter().map(|(d, v)| (d.to_string(), *v)),
         )
+    }
+
+    #[test]
+    fn each_line_has_a_stroke_of_its_own() {
+        let lines = |own: &[Option<Stroke>]| {
+            let line = |stroke: &Option<Stroke>| Series {
+                stroke: *stroke,
+                ..series(&[])
+            };
+            strokes(&own.iter().map(line).collect::<Vec<_>>())
+        };
+        use Stroke::{DashDotted, Dashed, Dotted, Solid};
+        assert_eq!(lines(&[None]), [Solid]);
+        assert_eq!(lines(&[None; 4]), [Solid, Dashed, Dotted, DashDotted]);
+        assert_eq!(lines(&[None, Some(Dotted), None]), [Solid, Dotted, Dashed]);
+        assert_eq!(lines(&[Some(Dashed), None]), [Dashed, Solid]);
+        assert_eq!(lines(&[Some(Dashed), Some(Dashed)]), [Dashed, Dashed]);
+        assert_eq!(lines(&[None; 5])[4], Solid);
+        assert_eq!(series(&[]).stroke(Dashed).stroke, Some(Dashed));
     }
 
     #[test]
