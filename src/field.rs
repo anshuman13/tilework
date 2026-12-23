@@ -242,6 +242,7 @@ impl Field {
                 .small()
                 .accessibility_label(given.said)
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose.into()))
+                .search_placeholder(hooks().strings.search)
                 .disabled(given.disabled)
                 .when(given.disabled, |d| d.opacity(tokens::OFF))
                 .into_any_element()
@@ -261,6 +262,7 @@ impl Field {
                 .appearance(false)
                 .small()
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose.into()))
+                .search_placeholder(hooks().strings.search)
                 .disabled(given.disabled)
                 .when(given.disabled, |d| d.opacity(tokens::OFF));
             // The combobox cannot be named, so a group around it is.
