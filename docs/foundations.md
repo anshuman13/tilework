@@ -13,7 +13,7 @@ What every screen shares, whichever components it uses.
 
 ### Status
 
-- `ok` is green, `warn` is amber and `err` is red.
+- `ok` is green, `warn` is amber, `err` is red and `info` is blue.
 - They stand beside a word or an icon, so nobody has to tell them apart by colour alone.
 
 ### Themes

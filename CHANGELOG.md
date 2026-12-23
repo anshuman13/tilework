@@ -53,6 +53,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `Tabs` that do not fit fade at the edge.
 - `Breadcrumbs` start at the margin, and the title of a `CloseHeader` where the one of a `PageHeader` does.
 - The icon `clock` is a plain clock, also in a `TimeField`. It was the same as `history`.
+- What informs, is new or runs has a blue fill in a `Banner`, `Tag` and `Badge`: `infoContainer` and `onInfoContainer`. In the dark theme it looked like the neutral one.
 
 ### Fixed
 
