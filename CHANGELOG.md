@@ -29,6 +29,8 @@ middle number and has a line that starts with "Breaking:".
 - 14 pages in `docs/patterns`, with examples of components that work together.
 - Parts for the window of a desktop app: `Sidebar`, `DocTabs`, `CommandPalette`, `split`, `window_bar`, `toolbar` and `status_bar`.
 - The arrow keys, Home and End move the line of a `split`, and Tab reaches the items of a `status_bar` that can be pressed.
+- `menu::button` and `button_on` return a `RowMenu`. Its `of` gives the name of the row, so that a screen reader says "More for
+  Oslo".
 - `kit::setting`, a setting with its control at the right.
 - `Selection`, which rows are picked with a click, Shift and ⌘ or Ctrl, or with the arrow keys, Space and Shift.
 - `code_block`, code with a copy button.
@@ -41,8 +43,8 @@ middle number and has a line that starts with "Breaking:".
   the line of a chosen tab are in the accent, and go with your own. In dark the sidebar and the bars are lighter than the page,
   and errors are a clear red. `fg` is softer than `fg_strong`. All pairs of text and background pass `contrast::check`.
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
-- Breaking: `Strings` has `ahead`, `copy`, `find_command`, `no_command`, `page`, `resize`, `sorted_up`, `sorted_down` and
-  `unsaved`. Fill the rest with `..Strings::default()`.
+- Breaking: `Strings` has `ahead`, `copy`, `find_command`, `more_of`, `no_command`, `page`, `resize`, `sorted_up`,
+  `sorted_down` and `unsaved`. Fill the rest with `..Strings::default()`.
 - Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
   are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it, and in a list each row's
   buttons add stops. The ones that end in `_off` stay out. The arrow keys reach the rows after any number of buttons.

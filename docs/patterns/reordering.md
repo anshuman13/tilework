@@ -65,11 +65,7 @@ impl Render for Stops {
                 .on_drop(drop)
                 .child(kit::meta(format!("{}", i + 1), c.fg_muted))
                 .child(kit::lines(name, None, &c))
-                .child(menu::button_on(
-                    name,
-                    true,
-                    Rc::new(up.into_iter().chain(down).collect()),
-                ))
+                .child(menu::button_on(name, true, Rc::new(up.into_iter().chain(down).collect())).of(name))
                 .into_any_element()
         });
         kit::list(rows.collect(), kit::ROW_PAD, &c)

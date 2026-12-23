@@ -37,7 +37,7 @@ fn row(_: &mut Window, cx: &mut App) -> AnyElement {
     ]);
     let row = kit::row("oslo", &c)
         .child(kit::lines("Oslo", Some("Four days in May".into()), &c))
-        .child(menu::button("oslo", actions.clone()));
+        .child(menu::button("oslo", actions.clone()).of("Oslo"));
     let row = menu::on_right_click("oslo", kit::round_ends(row, true, true), actions);
     kit::list(vec![row], kit::ROW_PAD, &c)
         // docs: end

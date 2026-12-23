@@ -8,6 +8,8 @@ pub struct Strings {
     pub search: &'static str,
     /// The button that opens the menu of a row or page.
     pub more: &'static str,
+    /// The same for a row that gives its name, such as "Oslo".
+    pub more_of: fn(&str) -> String,
     /// The button that opens the filters of a page.
     pub filter: &'static str,
     /// Shows the raw reason of a failure.
@@ -68,6 +70,7 @@ pub(crate) const ENGLISH: Strings = Strings {
     cancel: "Cancel",
     search: "Search",
     more: "More",
+    more_of: |name| format!("More for {name}"),
     filter: "Filter",
     details: "Details",
     hide: "Hide",

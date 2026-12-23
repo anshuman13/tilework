@@ -113,8 +113,8 @@ pub(crate) fn fill(menu: PopupMenu, entries: &[Entry]) -> PopupMenu {
     })
 }
 
-/// The last child of a [`kit::row`]. It shows while the pointer is on the row, and while the button has the focus or its
-/// menu is open.
+/// The last child of a [`kit::row`], which gives its name with [`RowMenu::of`]. It shows while the pointer is on the row,
+/// and while the button has the focus or its menu is open.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -122,10 +122,10 @@ pub(crate) fn fill(menu: PopupMenu, entries: &[Entry]) -> PopupMenu {
 /// # use std::rc::Rc;
 /// use tilework_gpui::menu::{self, Entry};
 /// # fn example(entries: Rc<Vec<Entry>>, c: &Colors) -> impl IntoElement {
-/// kit::row("oslo", c).child("Oslo").child(menu::button("oslo", entries))
+/// kit::row("oslo", c).child("Oslo").child(menu::button("oslo", entries).of("Oslo"))
 /// # }
 /// ```
-pub fn button(key: &str, entries: Rc<Vec<Entry>>) -> impl IntoElement {
+pub fn button(key: &str, entries: Rc<Vec<Entry>>) -> RowMenu {
     button_on(key, false, entries)
 }
 
@@ -137,27 +137,52 @@ pub fn button(key: &str, entries: Rc<Vec<Entry>>) -> impl IntoElement {
 /// # use std::rc::Rc;
 /// use tilework_gpui::menu::{self, Entry};
 /// # fn example(is_cursor: bool, entries: Rc<Vec<Entry>>, c: &Colors) -> impl IntoElement {
-/// kit::row("oslo", c).child("Oslo").child(menu::button_on("oslo", is_cursor, entries))
+/// kit::row("oslo", c).child("Oslo").child(menu::button_on("oslo", is_cursor, entries).of("Oslo"))
 /// # }
 /// ```
-pub fn button_on(key: &str, on: bool, entries: Rc<Vec<Entry>>) -> impl IntoElement {
+pub fn button_on(key: &str, on: bool, entries: Rc<Vec<Entry>>) -> RowMenu {
     RowMenu {
         key: key.to_owned().into(),
+        name: None,
         on,
         entries,
     }
 }
 
+/// The menu button of a row, from [`button`] or [`button_on`].
 #[derive(IntoElement)]
-struct RowMenu {
+#[must_use]
+pub struct RowMenu {
     key: SharedString,
+    name: Option<SharedString>,
     on: bool,
     entries: Rc<Vec<Entry>>,
 }
 
+impl fmt::Debug for RowMenu {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RowMenu")
+            .field("key", &self.key)
+            .field("name", &self.name)
+            .field("on", &self.on)
+            .finish_non_exhaustive()
+    }
+}
+
+impl RowMenu {
+    /// The name of the row. The tooltip and a screen reader then say "More for Oslo", which tells the buttons of a list
+    /// apart.
+    pub fn of(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+}
+
 impl RenderOnce for RowMenu {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let Self { key, on, entries } = self;
+        let Self { key, name, on, entries } = self;
+        let strings = hooks().strings;
+        let name: SharedString = name.map_or_else(|| strings.more.into(), |name| (strings.more_of)(&name).into());
         let id = SharedString::from(format!("menu-of-{key}"));
         // Holds the focus of the button and of its open menu.
         let focus = window.use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle());
@@ -173,11 +198,7 @@ impl RenderOnce for RowMenu {
             .child(IconMenu {
                 small: true,
                 entries,
-                ..IconMenu::new(
-                    SharedString::from(format!("menu-{key}")),
-                    "ellipsis",
-                    hooks().strings.more,
-                )
+                ..IconMenu::new(SharedString::from(format!("menu-{key}")), "ellipsis", name)
             })
     }
 }

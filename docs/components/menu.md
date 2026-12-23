@@ -2,7 +2,7 @@
 title: Menu
 group: Over the page
 summary: Opens a list of actions, choices or filters at a button.
-names: [menu::more, menu::button, menu::button_on, menu::on_right_click, menu::select, menu::count, menu::filter, menu::filter_on, menu::Entry, kit::menu_item, kit::menu_row]
+names: [menu::more, menu::button, menu::button_on, menu::RowMenu, menu::on_right_click, menu::select, menu::count, menu::filter, menu::filter_on, menu::Entry, kit::menu_item, kit::menu_row]
 also: [dropdown, action menu, action list, context menu, right-click]
 related: [button, select, list-row, search-field]
 since: 0.1.0
@@ -46,7 +46,7 @@ let actions = Rc::new(vec![
 ]);
 let row = kit::row("oslo", &c)
     .child(kit::lines("Oslo", Some("Four days in May".into()), &c))
-    .child(menu::button("oslo", actions.clone()));
+    .child(menu::button("oslo", actions.clone()).of("Oslo"));
 let row = menu::on_right_click("oslo", kit::round_ends(row, true, true), actions);
 kit::list(vec![row], kit::ROW_PAD, &c)
 ```
@@ -104,7 +104,7 @@ kit::title_bar("Trips", None, &c)
 
 ## Accessibility
 
-Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your root is drawn, to mark the picked entry. Tab reaches the button of a row, which shows then.
+Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your root is drawn, to mark the picked entry. Tab shows the button of a row, which `of` names after it.
 
 ## API
 
@@ -115,8 +115,10 @@ Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your roo
 | Name | What it does |
 | --- | --- |
 | `menu::more(id, entries)` | The rest of a page's actions, in its header. |
-| `menu::button(key, entries)` | The last child of a `kit::row`. It shows while the pointer is on the row, and while the button has the focus or its menu is open. |
+| `menu::button(key, entries)` | The last child of a `kit::row`, which gives its name with `RowMenu::of`. It shows while the pointer is on the row, and while the button has the focus or its menu is open. |
 | `menu::button_on(key, on, entries)` | The same, which also shows while its row is `on`: the one the keys act on. |
+| `menu::RowMenu` | The menu button of a row, from `button` or `button_on`. |
+| `.of(name)` | The name of the row. The tooltip and a screen reader then say "More for Oslo", which tells the buttons of a list apart. |
 | `menu::on_right_click(key, row, entries)` | `row` with the menu on a right click. |
 | `menu::select(id, chosen, entries)` | A button that says what is chosen and opens the choices. The one called `chosen` has a tick. |
 | `menu::count(id, label, tip, entries, color)` | Muted text in a page's header that opens what it counts, such as the names behind "3 people". |

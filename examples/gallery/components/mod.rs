@@ -361,7 +361,7 @@ mod tests {
                 "reordering",
                 "example",
                 &["tab", "enter", "down", "enter", "enter", "down", "enter"],
-                "More",
+                "More for Oslo",
             ),
             ("saving", "form", &["tab", "a", "tab", "enter"], "Name"),
             ("saving", "form", &["tab", "a", "tab", "tab", "enter"], "Name"),

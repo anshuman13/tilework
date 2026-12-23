@@ -1393,7 +1393,7 @@ fn menus(_: &Page, page: &Entity<Page>) -> AnyElement {
     let row = |name: &'static str| {
         kit::still_row(name)
             .child(name)
-            .child(menu::button(name, Rc::new(entry("Rename"))))
+            .child(menu::button(name, Rc::new(entry("Rename"))).of(name))
     };
     div()
         .child(menu::more("more", entry("Export")))
@@ -1433,6 +1433,28 @@ fn a_click_on_a_menu_button_shows_no_tooltip(cx: &mut TestAppContext) {
     press("down", cx);
     press("enter", cx);
     assert_eq!(said(&page, cx), ["Export"]);
+}
+
+#[gpui_kit::test]
+fn the_menu_buttons_of_two_rows_have_their_own_names(cx: &mut TestAppContext) {
+    let (_, cx) = shown(menus, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    let wanted = ["More", "Filter", "More for Oslo", "More for Bergen"];
+    let check = |cx: &mut VisualTestContext| {
+        let names = named(cx);
+        for name in wanted {
+            let button = ("Button".to_owned(), name.to_owned());
+            assert_eq!(names.iter().filter(|n| **n == button).count(), 1, "{name}: {names:?}");
+        }
+    };
+    check(cx);
+    // The name stays while the tooltip shows.
+    for _ in wanted {
+        press("tab", cx);
+        assert_eq!(tooltips(cx), 1);
+        check(cx);
+    }
 }
 
 // The titles a screen reader can go to, with their levels, from the top down.
