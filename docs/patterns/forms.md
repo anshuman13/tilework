@@ -50,7 +50,7 @@ div()
 ## Do and don't
 
 - Do put the fields in one column.
-- Do divide more than five fields with `kit::heading`.
+- Do divide more than five fields with `kit::section`.
 - Do name the button after what it does.
 - Don't put a rule in a placeholder. It goes in `help`.
 
