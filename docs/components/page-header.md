@@ -34,7 +34,7 @@ PageHeader("Garden plan", onBack = {}) {
 
 ![A header with a back arrow, a line under the title and two actions](images/page-header-opened-page-light.png)
 
-![A header whose title takes two lines, and one in the serif font](images/page-header-long-title-serif-light.png)
+![A header whose title takes two lines](images/page-header-long-title-light.png)
 
 A long title shows two lines, and a tap shows the rest.
 

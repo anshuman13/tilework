@@ -98,12 +98,11 @@ val listPages = listOf(
             SectionHeader("This week", count = "8")
             SectionHeader("Shared", icon = "person", action = { IconBtn("add", "Add", {}) })
         }
-        Sample("Folding, capitals, serif", wide = true) {
+        Sample("Folding, capitals", wide = true) {
             var open by held(true)
             SectionHeader("Finished", count = "3", open = open, onToggle = { open = !open })
             SectionHeader("Archived", open = false, onToggle = {})
             SectionHeader("Capitals", caps = true)
-            SectionHeader("Serif", serif = true)
         }
     },
     Page("Group", "Hairline") {

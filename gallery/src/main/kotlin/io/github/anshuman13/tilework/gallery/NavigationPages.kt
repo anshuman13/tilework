@@ -83,9 +83,8 @@ val navigationPages = listOf(
                 IconBtn("trash", "Delete", {})
             }
         }
-        Sample("Long title, serif", wide = true) {
+        Sample("Long title", wide = true) {
             PageHeader("Everything we want to plant along the south wall before the summer starts", onBack = {})
-            PageHeader("A quiet morning", onBack = {}, serif = true)
         }
     },
     Page("AppScaffold") {

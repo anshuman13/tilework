@@ -2,7 +2,7 @@
 title: Theme
 group: Layout
 summary: The colours, words and text sizes that every component reads.
-names: [TileworkTheme, ThemeMode, Strings, TextOptions, palette, withAccent, Contrast, LowContrast, SerifTitle, SerifHeading, motionOff, pushTransition, plural]
+names: [TileworkTheme, ThemeMode, Strings, TextOptions, palette, withAccent, Contrast, LowContrast, motionOff, pushTransition, plural]
 related: [app-scaffold, text]
 since: 0.1.0
 ---

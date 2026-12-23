@@ -34,7 +34,7 @@ Column {
 
 ![A plain header, one with a count and one with an icon and an add button](images/section-plain-with-a-count-with-an-action-light.png)
 
-![An open and a closed group, and headers in capitals and in the serif font](images/section-folding-capitals-serif-light.png)
+![An open and a closed group, and a header in capitals](images/section-folding-capitals-light.png)
 
 ## Do and don't
 

@@ -84,10 +84,8 @@ public val Mono: TextStyle
  * @param title The name of the page.
  * @param onBack Shows a back arrow, and runs after a tap on it.
  * @param subtitle A muted line under the title.
- * @param serif Sets the title in the serif font, for a page that is read like an article.
  * @param onMenu Shows a menu button, and runs after a tap on it; [onBack] goes first.
  * @param trailing A muted word after the title.
- * @param icon The name of an icon before the title.
  * @param actions Icon buttons at the end, two at most.
  * @sample io.github.anshuman13.tilework.samples.PageHeaderSample
  */
@@ -97,10 +95,8 @@ public fun PageHeader(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     subtitle: (@Composable () -> Unit)? = null,
-    serif: Boolean = false,
     onMenu: (() -> Unit)? = null,
     trailing: String? = null,
-    icon: String? = null,
     actions: @Composable RowScope.() -> Unit = {
     }
 ) {
@@ -114,14 +110,6 @@ public fun PageHeader(
         if (onBack != null) {
             IconBtn("arrow-left", LocalStrings.current.back, onBack)
         } else if (onMenu != null) IconBtn("menu", LocalStrings.current.menu, onMenu)
-        if (icon != null) {
-            Box(
-                Modifier.size(Tokens.size2xl).clip(RoundedCornerShape(Tokens.radius)).background(palette.sunken),
-                contentAlignment = Alignment.Center
-            ) {
-                TileworkIcon(icon, null, Tokens.iconLg, tint = palette.fgMuted)
-            }
-        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -130,7 +118,7 @@ public fun PageHeader(
                 OneLine(
                     title,
                     Modifier.weight(1f, fill = false),
-                    style = if (serif) SerifTitle else Type.title,
+                    style = Type.title,
                     lines = TITLE_LINES
                 )
                 if (trailing != null) Text(trailing, style = Type.subheadline, color = palette.fgMuted)
@@ -165,7 +153,6 @@ private fun HeaderLead(open: Boolean?, icon: String?, color: Color) {
  * @param open Whether the group is open, when it folds.
  * @param onToggle Makes the header fold the group, and runs after a tap.
  * @param color The colour of the name.
- * @param serif Sets the name in the serif font.
  * @param caps Sets the name in capitals.
  * @param icon The name of an icon before the name.
  * @param action Buttons at the end.
@@ -179,7 +166,6 @@ public fun SectionHeader(
     open: Boolean? = null,
     onToggle: (() -> Unit)? = null,
     color: Color = palette.fgMuted,
-    serif: Boolean = false,
     caps: Boolean = false,
     icon: String? = null,
     action: (@Composable RowScope.() -> Unit)? = null
@@ -204,8 +190,8 @@ public fun SectionHeader(
             HeaderLead(if (onToggle != null) open == true else null, icon, color)
             Text(
                 if (caps) label.uppercase() else label,
-                style = if (serif) SerifHeading else if (caps) Type.label else Type.callout,
-                color = if (serif || icon != null) palette.fg else color,
+                style = if (caps) Type.label else Type.callout,
+                color = if (icon != null) palette.fg else color,
                 modifier = Modifier.weight(1f, fill = false)
             )
             if (count != null) Badge(count, BadgeTone.Quiet)
