@@ -16,7 +16,7 @@ since: 0.2.0
 
 <!-- code: example -->
 ```rust
-let rows = [("Hotel", "1 240 kr"), ("Train", "890 kr")].map(|(name, price)| {
+let rows = [("Hotel", "1,240 kr"), ("Train", "890 kr")].map(|(name, price)| {
     kit::still_row(name)
         .child(kit::lines(name, Some("Booked on 2 May".into()), &c))
         .child(kit::end(price, c.fg_muted))

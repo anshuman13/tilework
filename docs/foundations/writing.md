@@ -24,7 +24,7 @@ since: 0.2.0
 | This week | "Today 14:02", "Fri 08:25" |
 | This year | "8 May" |
 | Another year | "8 May 2025" |
-| Sizes and money | "40 MB", "1 240 kr" |
+| Sizes and money | "40 MB", "1,240 kr" |
 
 Follow the user's settings for the order of the date, the clock and the thousands.
 

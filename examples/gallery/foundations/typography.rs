@@ -14,7 +14,7 @@ pub const SAMPLES: &[Sample] = &[
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: example
-    let rows = [("Hotel", "1 240 kr"), ("Train", "890 kr")].map(|(name, price)| {
+    let rows = [("Hotel", "1,240 kr"), ("Train", "890 kr")].map(|(name, price)| {
         kit::still_row(name)
             .child(kit::lines(name, Some("Booked on 2 May".into()), &c))
             .child(kit::end(price, c.fg_muted))
