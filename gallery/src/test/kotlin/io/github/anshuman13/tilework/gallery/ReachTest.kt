@@ -59,6 +59,7 @@ import io.github.anshuman13.tilework.Markdown
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.PairBars
 import io.github.anshuman13.tilework.PairRow
+import io.github.anshuman13.tilework.PercentRing
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.StatChange
@@ -368,5 +369,11 @@ class ReachTest {
         val icon = rule.onNodeWithContentDescription("New", useUnmergedTree = true).place
         val badge = rule.onNodeWithText("3", useUnmergedTree = true).place
         assertTrue("$badge covers $icon", badge.left > icon.center.x)
+    }
+
+    @Test fun theNumberFitsInItsRing() {
+        show(LARGEST) { PercentRing(100, DarkColors.fg, Modifier.testTag("ring")) }
+        val number = rule.onNode(hasAnyAncestor(hasTestTag("ring")), useUnmergedTree = true).place
+        assertTrue("$number", number.width < rule.onNodeWithTag("ring").place.width - 4)
     }
 }

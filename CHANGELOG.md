@@ -95,6 +95,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A row of `PairBars` is at least 48dp high, so it can be tapped. It was 18dp.
 - The numbers of a list in `Markdown` stay on one line, also from 10 and with a large text size.
 - The badge of a `BadgedIcon` covers only the corner of the icon.
+- The number in a `PercentRing` keeps the size of the ring with a large text size.
 
 ## [0.1.0] - 2026-12-23
 

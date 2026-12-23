@@ -286,7 +286,7 @@ public fun PercentRing(pct: Int, color: Color, modifier: Modifier = Modifier) {
             drawArc(track, RING_TOP, FULL_TURN, false, at, box, style = Stroke(w))
             drawArc(color, RING_TOP, FULL_TURN * pct / FULL_PCT, false, at, box, style = Stroke(w))
         }
-        Text("$pct", Modifier.clearAndSetSemantics {}, style = Type.label, color = palette.fgMuted)
+        OneSize("$pct", palette.fgMuted, Modifier.clearAndSetSemantics {})
     }
 }
 

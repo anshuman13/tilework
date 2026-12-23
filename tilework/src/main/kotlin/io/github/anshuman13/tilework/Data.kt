@@ -719,9 +719,9 @@ private fun StepMark(state: StepState, number: Int, of: Int) {
     }
 }
 
-// A number in a circle of a fixed size does not grow with the text size of the phone.
+// A number in a circle or ring of a fixed size does not grow with the text size of the phone.
 @Composable
-private fun OneSize(text: String, color: Color) {
+internal fun OneSize(text: String, color: Color, modifier: Modifier = Modifier) {
     val size = with(LocalDensity.current) { Tokens.sp6.toSp() }
-    Text(text, style = Type.label.copy(fontSize = size, lineHeight = size), color = color)
+    Text(text, modifier, style = Type.label.copy(fontSize = size, lineHeight = size), color = color)
 }
