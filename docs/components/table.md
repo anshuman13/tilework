@@ -34,7 +34,7 @@ Table(
 
 `weight` shares the width between the columns.
 
-### Empty
+## States
 
 ![The headers with "Nothing planted" under them](images/table-empty-light.png)
 

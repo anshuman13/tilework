@@ -38,12 +38,6 @@ PageHeader("Garden plan", onBack = {}) {
 
 A menu button takes the place of the arrow.
 
-### Long title
-
-![A header whose title takes two lines](images/page-header-long-title-light.png)
-
-Two lines at most. A tap shows the rest.
-
 ### With a cross
 
 ![Two headers with a cross: one with "1 of 8" and a share button, one with a title](images/page-header-a-count-a-title-light.png)
@@ -57,6 +51,12 @@ A `CloseHeader` is closed again with its cross.
 CloseHeader("1 of 8", onClose = {}) { IconBtn("share", "Share", onClick = {}) }
 ```
 <!-- end -->
+
+## States
+
+![A header whose title takes two lines](images/page-header-long-title-light.png)
+
+Two lines at most. A tap shows the rest.
 
 ## Do and don't
 

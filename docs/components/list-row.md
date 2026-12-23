@@ -60,14 +60,6 @@ Group {
 
 Chosen, finished, dense and compact.
 
-### Long texts
-
-![A title that wraps, one cut after two lines and a file name on one line](images/list-row-long-texts-light.png)
-
-Texts wrap unless you cut them.
-
-Set `clamp` only where a tap shows the whole title, and `oneLine` only for names such as file paths.
-
 ### Switches and chips
 
 ![A row that is a switch, and one with a chip under its title](images/list-row-as-a-switch-and-with-chips-below-light.png)
@@ -81,6 +73,14 @@ The whole row is the switch.
 ListRow("Shopping", trailing = { Chevron(count = "4") }, onClick = {})
 ```
 <!-- end -->
+
+## States
+
+![A title that wraps, one cut after two lines and a file name on one line](images/list-row-long-texts-light.png)
+
+Texts wrap unless you cut them.
+
+Set `clamp` only where a tap shows the whole title, and `oneLine` only for names such as file paths.
 
 ## Do and don't
 
