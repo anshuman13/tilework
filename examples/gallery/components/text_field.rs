@@ -57,12 +57,7 @@ impl Render for Form {
 
 // A state that is kept while the sample shows.
 fn text(id: &'static str, value: &'static str, window: &mut Window, cx: &mut App) -> Entity<InputState> {
-    window
-        .use_keyed_state(id, cx, |window, cx| {
-            cx.new(|cx| InputState::new(window, cx).default_value(value))
-        })
-        .read(cx)
-        .clone()
+    window.use_keyed_state(id, cx, |window, cx| InputState::new(window, cx).default_value(value))
 }
 
 fn states(window: &mut Window, cx: &mut App) -> AnyElement {

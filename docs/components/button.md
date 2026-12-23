@@ -3,7 +3,7 @@ title: Button
 group: Controls
 summary: Starts an action, and says in one or two words which.
 names: [Button, kit::primary, kit::primary_off, kit::action, kit::button]
-related: [dialog, text-field]
+related: [icon-button, link, menu]
 since: 0.1.0
 ---
 

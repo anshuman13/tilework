@@ -5,17 +5,121 @@ use gpui_kit::*;
 
 mod docs;
 
+mod accordion;
+mod avatar;
+mod badge;
+mod banner;
+mod breadcrumbs;
 mod button;
+mod card;
+mod changed_elsewhere;
+mod charts;
+mod checkbox;
+mod chip;
+mod combobox;
+mod confirm_dialog;
+mod date_field;
+mod description_list;
 mod dialog;
+mod divider;
+mod empty_state;
+mod error_state;
+mod hover_card;
+mod icon;
+mod icon_button;
+mod keyboard_hint;
+mod link;
+mod list_row;
+mod load_more;
+mod long_list;
+mod menu;
+mod note;
+mod number_field;
+mod one_time_code;
+mod page;
+mod pagination;
+mod popover;
+mod progress;
+mod radio_group;
+mod search_field;
+mod section;
+mod segmented_control;
+mod select;
+mod sheet;
+mod skeleton;
+mod slider;
+mod spinner;
+mod swipe_back;
+mod switch;
+mod table;
+mod tabs;
+mod tag;
+mod text;
+mod text_area;
 mod text_field;
+mod toast;
+mod tooltip;
+mod tree;
 
 pub use docs::{Page, write};
 
 /// The pages and their samples. The order is that of `docs/components/index.json`.
 const SAMPLES: &[(&str, &[Sample])] = &[
     ("button", button::SAMPLES),
+    ("icon-button", icon_button::SAMPLES),
+    ("link", link::SAMPLES),
+    ("checkbox", checkbox::SAMPLES),
+    ("radio-group", radio_group::SAMPLES),
+    ("switch", switch::SAMPLES),
+    ("segmented-control", segmented_control::SAMPLES),
+    ("chip", chip::SAMPLES),
     ("text-field", text_field::SAMPLES),
+    ("text-area", text_area::SAMPLES),
+    ("number-field", number_field::SAMPLES),
+    ("search-field", search_field::SAMPLES),
+    ("one-time-code", one_time_code::SAMPLES),
+    ("select", select::SAMPLES),
+    ("combobox", combobox::SAMPLES),
+    ("date-field", date_field::SAMPLES),
+    ("slider", slider::SAMPLES),
+    ("tabs", tabs::SAMPLES),
+    ("breadcrumbs", breadcrumbs::SAMPLES),
+    ("pagination", pagination::SAMPLES),
+    ("load-more", load_more::SAMPLES),
+    ("accordion", accordion::SAMPLES),
+    ("tree", tree::SAMPLES),
+    ("swipe-back", swipe_back::SAMPLES),
     ("dialog", dialog::SAMPLES),
+    ("confirm-dialog", confirm_dialog::SAMPLES),
+    ("sheet", sheet::SAMPLES),
+    ("popover", popover::SAMPLES),
+    ("hover-card", hover_card::SAMPLES),
+    ("tooltip", tooltip::SAMPLES),
+    ("menu", menu::SAMPLES),
+    ("toast", toast::SAMPLES),
+    ("note", note::SAMPLES),
+    ("banner", banner::SAMPLES),
+    ("badge", badge::SAMPLES),
+    ("tag", tag::SAMPLES),
+    ("avatar", avatar::SAMPLES),
+    ("icon", icon::SAMPLES),
+    ("divider", divider::SAMPLES),
+    ("progress", progress::SAMPLES),
+    ("spinner", spinner::SAMPLES),
+    ("skeleton", skeleton::SAMPLES),
+    ("empty-state", empty_state::SAMPLES),
+    ("error-state", error_state::SAMPLES),
+    ("changed-elsewhere", changed_elsewhere::SAMPLES),
+    ("keyboard-hint", keyboard_hint::SAMPLES),
+    ("description-list", description_list::SAMPLES),
+    ("table", table::SAMPLES),
+    ("charts", charts::SAMPLES),
+    ("text", text::SAMPLES),
+    ("page", page::SAMPLES),
+    ("section", section::SAMPLES),
+    ("card", card::SAMPLES),
+    ("list-row", list_row::SAMPLES),
+    ("long-list", long_list::SAMPLES),
 ];
 
 /// How a sample is drawn: anew each time, or by a view that holds what the user did.
@@ -27,7 +131,6 @@ pub enum Draw {
 
 /// What is done to a sample before its picture, at a point from its corner.
 #[derive(Clone, Copy)]
-#[expect(dead_code, reason = "the pages of menus and tooltips will use the others")]
 pub enum Act {
     Click(f32, f32),
     RightClick(f32, f32),

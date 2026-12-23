@@ -2,8 +2,8 @@
 title: Text field
 group: Fields
 summary: Takes one line of text, with its label above and its help or error below.
-names: [Field, kit::field]
-related: [button, dialog]
+names: [Field::text, Field::new, kit::field]
+related: [text-area, search-field, number-field]
 since: 0.1.0
 ---
 
@@ -120,16 +120,8 @@ div()
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Field` | A form control with its label, help and error. Make the state with gpui-kit (`InputState`, `SelectState`, ...), keep it in your view, and listen to its events there. |
-| `Field::new(label, control)` | Any other control under a label, such as `Choices` or a row of `Checkbox`es. It shows by itself that it is disabled. |
 | `Field::text(label, state)` | A line of text. A state that is `masked` makes it a password field. |
-| `Field::area(label, state)` | Text over more lines. The state says how many it shows, with `rows` or `auto_grow`. |
-| `Field::number(label, state)` | A number with a button to make it smaller and one to make it larger. The state holds its step and its ends. |
-| `Field::code(label, state)` | A code of a few signs, each in its own box. |
-| `Field::select(label, state)` | One of a list that opens under the field. A state that is `searchable` has a search field in the list. |
-| `Field::combobox(label, state)` | One or several of a long list, found by typing. |
-| `Field::date(label, state)` | A day, or a period with `DatePickerState::range`, from a calendar that opens under the field. |
-| `Field::slider(label, state)` | A number between two ends, or two of them, by dragging or with the arrow keys. `number_text` writes it. |
+| `Field::new(label, control)` | Any other control under a label, such as `Choices` or a row of `Checkbox`es. It shows by itself that it is disabled. |
 | `.label_hidden()` | Leaves the label to the screen reader, where the page says already what the field is. |
 | `.help(text)` | A muted line under the field. An error takes its place. |
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. |

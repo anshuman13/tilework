@@ -16,6 +16,7 @@ fn now_ms() -> i64 {
 
 pub struct Shot<V> {
     pub cx: HeadlessAppContext,
+    #[allow(dead_code, reason = "only one of the examples reads it")]
     pub view: Entity<V>,
     window: AnyWindowHandle,
 }

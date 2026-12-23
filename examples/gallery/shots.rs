@@ -1,4 +1,4 @@
-//! The pictures of the gallery, drawn off screen: a light and a dark sheet of each group, and of the window itself.
+//! The pictures of `docs`, drawn off screen: one of each sample, and the one of the window that the README shows.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -13,108 +13,10 @@ use tilework_gpui::{Mode, Theme, kit, tokens};
 
 use super::components::{self, Draw, Sample};
 use super::offscreen::Shot;
-use super::pages::{Act, PAGES, Page, spot_bounds};
 use super::{Gallery, MODES};
 
-const PAGE_W: f32 = 760.;
-// Higher than any page, to find out how high each is.
+// Higher than any sample, to find out how high each is.
 const TALL: f32 = 4000.;
-// Room for a dialog or a menu over a short page.
-const OPEN_MIN: f32 = 460.;
-// The page in the picture of the window, which the README shows.
-const WINDOW_PAGE: &str = "Text";
-const WINDOW: Size<Pixels> = size(px(1100.), px(800.));
-
-pub fn write(dir: &Path) {
-    std::fs::create_dir_all(dir).unwrap();
-    for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
-        let mut groups: Vec<&str> = PAGES.iter().map(|p| p.group).collect();
-        groups.dedup();
-        for group in groups {
-            let shots: Vec<_> = PAGES
-                .iter()
-                .enumerate()
-                .filter(|(_, p)| p.group == group)
-                .flat_map(|(i, page)| shots_of(i, page, mode))
-                .collect();
-            let file = format!("{}-{name}.png", group.to_lowercase().replace(' ', "-"));
-            sheet(&shots).save(dir.join(file)).unwrap();
-        }
-        let page = PAGES.iter().position(|p| p.name == WINDOW_PAGE).unwrap();
-        let window = shoot(page, WINDOW, false, None, mode).0;
-        window.save(dir.join(format!("window-{name}.png"))).unwrap();
-    }
-}
-
-// The page as it is, and once more for each thing that opens on it.
-fn shots_of(i: usize, page: &Page, mode: Mode) -> Vec<RgbaImage> {
-    let (_, end) = shoot(i, size(px(PAGE_W), px(TALL)), true, None, mode);
-    let still = shoot(i, size(px(PAGE_W), end), true, None, mode).0;
-    let open = size(px(PAGE_W), end.max(px(OPEN_MIN)));
-    let opened = page.opens.iter().map(|act| shoot(i, open, true, Some(act), mode).0);
-    std::iter::once(still).chain(opened).collect()
-}
-
-fn shoot(i: usize, size: Size<Pixels>, bare: bool, act: Option<&Act>, mode: Mode) -> (RgbaImage, Pixels) {
-    let mut shot = Shot::open(size, mode, move |window, cx| Gallery {
-        bare,
-        mode: MODES.iter().position(|m| *m == mode).unwrap(),
-        ..Gallery::new(components::Page::all().len() + i, window, cx)
-    });
-    if let Some(act) = act {
-        shot.act(|window, cx| {
-            let (name, button) = match *act {
-                Act::Click(name) | Act::ClickEnd(name) => (name, Some(MouseButton::Left)),
-                Act::RightClick(name) => (name, Some(MouseButton::Right)),
-                Act::Hover(name) => (name, None),
-            };
-            let spot = spot_bounds(name);
-            let mut at = spot.center();
-            match act {
-                // A field has its label above it.
-                Act::Click(_) => at.y = spot.bottom() - tokens::H_CONTROL / 2.,
-                Act::ClickEnd(_) => at.x = spot.right() - tokens::H_CONTROL,
-                Act::RightClick(_) | Act::Hover(_) => {}
-            }
-            window.pointer_move(at, None, cx);
-            if let Some(button) = button {
-                window.pointer_down(at, button, cx);
-                window.pointer_up(at, button, cx);
-            }
-        });
-    }
-    let picture = shot.picture();
-    (picture, shot.end())
-}
-
-impl Shot<Gallery> {
-    fn end(&mut self) -> Pixels {
-        let view = self.view.clone();
-        self.cx.update(|cx| view.read(cx).end.get())
-    }
-}
-
-// Two columns, each picture under the shorter one.
-fn sheet(shots: &[RgbaImage]) -> RgbaImage {
-    let w = shots[0].width();
-    let mut ends = [0, 0];
-    let at: Vec<_> = shots
-        .iter()
-        .map(|shot| {
-            let col = usize::from(ends[1] < ends[0]);
-            let y = ends[col];
-            ends[col] += shot.height();
-            (col as u32 * w, y)
-        })
-        .collect();
-    let columns = if ends[1] == 0 { 1 } else { 2 };
-    let mut sheet = RgbaImage::from_pixel(w * columns, ends[0].max(ends[1]), *shots[0].get_pixel(0, 0));
-    for (shot, (x, y)) in shots.iter().zip(at) {
-        image::imageops::replace(&mut sheet, shot, x.into(), y.into());
-    }
-    sheet
-}
-
 const SAMPLE_W: f32 = 640.;
 
 /// One sample alone in a window.
@@ -143,8 +45,20 @@ impl Render for Stage {
     }
 }
 
+/// The gallery with the page `slug`, for the README.
+pub fn write_window(slug: &'static str) {
+    let mut shot = Shot::open(size(px(1100.), px(800.)), Mode::Light, move |window, cx| {
+        let mut gallery = Gallery::new(window, cx);
+        gallery.at = gallery.docs.iter().position(|p| p.slug == slug).unwrap();
+        gallery.mode = MODES.iter().position(|m| *m == Mode::Light).unwrap();
+        gallery
+    });
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/gallery.png");
+    shot.picture().save(file).unwrap();
+}
+
 /// The pictures of the pages in `docs/components`, or of the ones named.
-pub fn write_docs(only: &[String]) {
+pub fn write(only: &[String]) {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/components/images");
     std::fs::create_dir_all(&dir).unwrap();
     let pages = components::Page::all();

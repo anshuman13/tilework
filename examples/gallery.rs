@@ -1,36 +1,25 @@
 //! Every component on a page of its own: `cargo run --example gallery`.
-//! With `-- --shots <folder>` it writes a light and a dark picture of each group instead, and shows no window.
-//! With `-- --docs` it writes the pictures, the code and the API of the pages in `docs/components`.
+//! With `-- --docs` it writes the pictures, the code and the API of the pages in `docs/components` instead, and shows no
+//! window.
 
-use std::cell::Cell;
 use std::collections::HashMap;
-use std::rc::Rc;
-use std::sync::Arc;
 
-use gpui_kit::base::ElementExt;
-use gpui_kit::component::combobox::ComboboxState;
-use gpui_kit::component::date_picker::DatePickerState;
-use gpui_kit::component::input::{InputState, OtpState, TextareaState};
-use gpui_kit::component::select::{SearchableVec, SelectState};
-use gpui_kit::component::slider::SliderState;
-use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
-use tilework_gpui::in_view::{LongList, Reveal};
-use tilework_gpui::table::Sort;
+use tilework_gpui::in_view::Reveal;
 use tilework_gpui::*;
 
 #[path = "gallery/components/mod.rs"]
 mod components;
 #[path = "shared/offscreen.rs"]
 mod offscreen;
-#[path = "gallery/pages.rs"]
-mod pages;
 #[path = "gallery/shots.rs"]
 mod shots;
+#[path = "gallery/theme.rs"]
+mod theme;
 
 use components::{Draw, Sample};
-use pages::PAGES;
+use theme::EXTRAS;
 
 const NAV_W: Pixels = px(220.);
 const MODES: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
@@ -55,123 +44,36 @@ fn palettes(accent: usize) -> Palettes {
     }
 }
 
-type Cities = SearchableVec<SharedString>;
-
-/// What the text fields of the pages hold.
-struct Inputs {
-    name: Entity<InputState>,
-    email: Entity<InputState>,
-    fixed: Entity<InputState>,
-    nights: Entity<InputState>,
-    find: Entity<InputState>,
-    notes: Entity<TextareaState>,
-    code: Entity<OtpState>,
-    city: Entity<SelectState<Cities>>,
-    no_city: Entity<SelectState<Cities>>,
-    cities: Entity<ComboboxState<Cities>>,
-    from: Entity<DatePickerState>,
-    volume: Entity<SliderState>,
-}
-
-impl Inputs {
-    fn new(window: &mut Window, cx: &mut App) -> Self {
-        let names = ["Oslo", "Bergen", "Trondheim"];
-        let list = SearchableVec::new(names.map(SharedString::from).to_vec());
-        Self {
-            name: cx.new(|cx| InputState::new(window, cx).placeholder("Name of the trip")),
-            email: cx.new(|cx| InputState::new(window, cx).default_value("kim@")),
-            fixed: cx.new(|cx| InputState::new(window, cx).default_value("Fixed")),
-            nights: cx.new(|cx| InputState::new(window, cx).default_value("12")),
-            find: cx.new(|cx| InputState::new(window, cx).placeholder("Search trips")),
-            notes: cx.new(|cx| {
-                TextareaState::new(window, cx)
-                    .rows(3)
-                    .default_value("Two lines\nof notes")
-            }),
-            code: cx.new(|cx| OtpState::new(6, window, cx).default_value("123")),
-            city: select_state(names, Some(1), window, cx),
-            no_city: select_state(names, None, window, cx),
-            cities: cx.new(|cx| ComboboxState::new(list, vec![], window, cx)),
-            from: cx.new(|cx| DatePickerState::new(window, cx)),
-            volume: cx.new(|_| SliderState::new().min(0.).max(100.).default_value(40.)),
-        }
-    }
+/// "in-rows" as "In rows".
+fn title(name: &str) -> String {
+    let (first, rest) = name.split_at(1);
+    first.to_uppercase() + &rest.replace('-', " ")
 }
 
 struct Gallery {
-    // First the components of `docs`, then `PAGES`.
+    // First the components of `docs`, then `EXTRAS`.
     at: usize,
     docs: Vec<components::Page>,
     // The samples that hold what the user did, by their page and name.
     views: HashMap<(&'static str, &'static str), AnyView>,
     mode: usize,
     accent: usize,
-    // For a picture: the page alone, without the side list and without a scroll.
-    bare: bool,
-    // Where the page ends, for the height of its picture.
-    end: Rc<Cell<Pixels>>,
     nav: Reveal,
     scroll: ScrollHandle,
-    // The state of the pages.
-    pressed: Option<SharedString>,
-    on: bool,
-    chosen: usize,
-    // The dialog that is open.
-    asked: Option<&'static str>,
-    inputs: Inputs,
-    tree: Entity<TreeState>,
-    toasts: Entity<Toasts>,
-    charts: Vec<Entity<chart::Cursor>>,
-    sort: Sort,
-    long: LongList,
-    wide: ScrollHandle,
-    face: Arc<RenderImage>,
 }
 
 impl Gallery {
-    fn new(at: usize, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         cx.observe_window_appearance(window, |g, window, cx| g.dress(window, cx))
             .detach();
-        let oslo = TreeItem::new("oslo", "Oslo")
-            .expanded(true)
-            .child(TreeItem::new("list", "Packing list.md"))
-            .child(TreeItem::new(
-                "long",
-                "A very long file name that does not fit beside the others in the tree and is cut at the end.md",
-            ));
-        let trips = TreeItem::new("trips", "Trips")
-            .expanded(true)
-            .child(oslo)
-            .child(TreeItem::new("bergen", "Bergen").folder(true));
-        let old = TreeItem::new("old", "Old").folder(true).disabled(true);
-        let tree = cx.new(|cx| {
-            let mut tree = TreeState::new(cx).items(vec![trips, old]);
-            tree.set_selected_index(Some(1), cx);
-            tree
-        });
-        let face = image::RgbaImage::from_fn(64, 64, |x, y| image::Rgba([(x * 3) as u8, 120, (y * 3) as u8, 255]));
         Self {
-            at,
+            at: 0,
             docs: components::Page::all(),
             views: HashMap::new(),
             mode: 0,
             accent: 0,
-            bare: false,
-            end: Rc::default(),
             nav: Reveal::default(),
             scroll: ScrollHandle::new(),
-            pressed: None,
-            on: true,
-            chosen: 0,
-            asked: None,
-            inputs: Inputs::new(window, cx),
-            tree,
-            toasts: cx.new(|_| Toasts::default()),
-            charts: (0..pages::CHARTS).map(|_| chart::cursor(cx)).collect(),
-            sort: Sort::down("price"),
-            long: LongList::default(),
-            wide: ScrollHandle::new(),
-            face: Arc::new(RenderImage::new([image::Frame::new(face)])),
         }
     }
 
@@ -183,8 +85,6 @@ impl Gallery {
 
     fn open(&mut self, at: usize, cx: &mut Context<Self>) {
         self.at = at;
-        self.pressed = None;
-        self.asked = None;
         self.scroll.set_offset(Point::default());
         cx.notify();
     }
@@ -226,7 +126,7 @@ impl Gallery {
             .docs
             .iter()
             .map(|p| (p.group.clone().into(), p.title.clone().into()));
-        let more = PAGES.iter().map(|p| (p.group.into(), p.name.into()));
+        let more = EXTRAS.iter().map(|p| (theme::GROUP.into(), p.name.into()));
         let all: Vec<(SharedString, SharedString)> = docs.chain(more).collect();
         for (i, (group, name)) in all.into_iter().enumerate() {
             if group != last {
@@ -288,7 +188,7 @@ impl Gallery {
                 .iter()
                 .map(|sample| {
                     let drawn = self.sample(page.slug, sample, window, cx);
-                    let label = sample.name.replace('-', " ");
+                    let label = title(sample.name);
                     kit::group(kit::section(label, &c), div().id(sample.name).child(drawn))
                 })
                 .collect();
@@ -296,24 +196,16 @@ impl Gallery {
             let names = page.names.join(", ");
             (page.title.into(), page.summary.into(), body.into_any_element(), names)
         } else {
-            let page = &PAGES[self.at - self.docs.len()];
-            let body = (page.draw)(self, window, cx);
-            (page.name.into(), page.summary.into(), body, page.pieces.join(", "))
+            let page = &EXTRAS[self.at - self.docs.len()];
+            (page.name.into(), page.summary.into(), (page.draw)(cx), String::new())
         };
-        let pressed = self.pressed.clone().map(|p| kit::meta(p, c.fg_muted));
-        let content = div()
-            .flex()
-            .flex_col()
-            .gap(tokens::SPACE_24)
-            .child(body)
-            .children(pressed)
-            .child(
-                div()
-                    .font_family(tokens::FONT_CODE)
-                    .text_size(tokens::TEXT_META)
-                    .text_color(c.fg_muted)
-                    .child(names),
-            );
+        let content = div().flex().flex_col().gap(tokens::SPACE_24).child(body).child(
+            div()
+                .font_family(tokens::FONT_CODE)
+                .text_size(tokens::TEXT_META)
+                .text_color(c.fg_muted)
+                .child(names),
+        );
         (title, summary, content)
     }
 }
@@ -322,26 +214,12 @@ impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let (title, summary, content) = self.content(window, cx);
-        let root = kit::root(&c);
-        if self.bare {
-            let end = self.end.clone();
-            let page = div()
-                .flex()
-                .flex_col()
-                .w_full()
-                .gap(tokens::SPACE_16)
-                .p(tokens::SPACE_24)
-                .child(kit::heading(title, summary, &c))
-                .child(content)
-                .on_prepaint(move |b, _, _| end.set(b.bottom()));
-            return root.items_start().child(page).child(self.toasts.clone());
-        }
         let head = kit::title_bar(title, Some(summary.to_string()), &c);
         let shown = kit::page("shown", kit::body().child(content)).track_scroll(&self.scroll);
         let side = keys::over(self.side(cx), "Pages", Some(&self.nav.scroll));
-        root.child(side)
+        kit::root(&c)
+            .child(side)
             .child(div().flex_1().min_w_0().h_full().child(kit::held(head, shown)))
-            .child(self.toasts.clone())
     }
 }
 
@@ -349,18 +227,18 @@ fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         [] => run(),
-        ["--shots", dir] => shots::write(dir.as_ref()),
         ["--docs"] => {
             components::write();
-            shots::write_docs(&[]);
+            shots::write(&[]);
+            shots::write_window("text-field");
         }
         // Only the pictures of these pages.
         ["--docs", ..] => {
             components::write();
-            shots::write_docs(&args[1..]);
+            shots::write(&args[1..]);
         }
         _ => {
-            eprintln!("gallery [--shots <folder> | --docs [<page>...]]");
+            eprintln!("gallery [--docs [<page>...]]");
             std::process::exit(2);
         }
     }
@@ -380,9 +258,27 @@ fn run() {
         };
         open_window(options, cx, |window, cx| {
             Theme::sync_components(window, cx);
-            cx.new(|cx| Gallery::new(0, window, cx))
+            cx.new(|cx| Gallery::new(window, cx))
         })
         .detach_and_log_err(cx);
         cx.activate(true);
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use core::prelude::v1::test;
+
+    use super::*;
+
+    #[test]
+    fn every_accent_can_be_read() {
+        for i in 0..ACCENTS.len() {
+            let p = palettes(i);
+            for c in [p.dark, p.light] {
+                let low: Vec<_> = contrast::check(&c).iter().map(ToString::to_string).collect();
+                assert!(low.is_empty(), "accent {i}: {low:?}");
+            }
+        }
+    }
 }

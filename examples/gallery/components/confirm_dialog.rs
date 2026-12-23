@@ -1,0 +1,54 @@
+use gpui_kit::*;
+use tilework_gpui::prelude::*;
+
+use super::{Act, Sample};
+pub const SAMPLES: &[Sample] = &[
+    Sample::view("example", |_, cx| cx.new(|_| Trip { asks: false }).into()).after(&[Act::Click(30., 14.)], 280.),
+    Sample::still("safe", safe).after(&[], 240.),
+];
+
+// docs: example
+struct Trip {
+    asks: bool,
+}
+
+impl Render for Trip {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let ask = |asks: bool| {
+            cx.listener(move |trip, _: &ClickEvent, _, cx| {
+                trip.asks = asks;
+                cx.notify();
+            })
+        };
+        let question = self.asks.then(|| {
+            let text = "Its 12 days and 3 bookings go with it. This cannot be undone.";
+            kit::dialog(
+                "delete-trip",
+                "Delete the trip?",
+                text,
+                "Delete",
+                ask(false),
+                ask(false),
+            )
+            .deletes()
+        });
+        div()
+            .flex()
+            .child(Button::new("delete", "Delete trip").on_click(ask(true)))
+            .children(question)
+    }
+}
+// docs: end
+
+fn safe(_: &mut Window, _: &mut App) -> AnyElement {
+    let text = "Everyone on the trip gets a message.";
+    kit::dialog(
+        "move",
+        "Move the trip to May?",
+        text,
+        "Move",
+        |_, _, _| {},
+        |_, _, _| {},
+    )
+    .into_any_element()
+}

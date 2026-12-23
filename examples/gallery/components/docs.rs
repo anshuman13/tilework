@@ -207,11 +207,30 @@ fn call(lines: &[&str], i: usize) -> (String, bool) {
     (format!("{name}({})", names.join(", ")), has_self)
 }
 
+// The type in `Field::text`, which names one function of it.
+fn maker(name: &str) -> Option<&str> {
+    let (of, _) = name.rsplit_once("::")?;
+    let own = of.rsplit("::").next()?;
+    own.starts_with(char::is_uppercase).then_some(of)
+}
+
 fn api(names: &[String]) -> String {
     let sources = sources();
     let mut out = String::from("| Name | What it does |\n| --- | --- |\n");
-    for name in names {
-        let rows = rows(name, &sources);
+    for (i, name) in names.iter().enumerate() {
+        let rows = match maker(name) {
+            // One way to make a type that makes several things: that function, and once what all of them have.
+            Some(of) => {
+                let last = names.get(i + 1).and_then(|n| maker(n)) != Some(of);
+                let made = format!("{name}(");
+                let wanted = |what: &str| what.starts_with(&made) || (last && what.starts_with('.'));
+                rows(of, &sources)
+                    .into_iter()
+                    .filter(|(what, _)| wanted(what))
+                    .collect()
+            }
+            None => rows(name, &sources),
+        };
         assert!(!rows.is_empty(), "nothing public is called {name}");
         for (what, does) in rows {
             assert!(!does.is_empty(), "{what} has no documentation");
@@ -327,6 +346,96 @@ mod tests {
         "Accessibility",
         "API",
     ];
+
+    // Public, but with nothing of their own to look at.
+    const NOT_DRAWN: &[&str] = &[
+        "init",
+        "init_with",
+        "Assets",
+        "DateForm",
+        "Hooks",
+        "Mode",
+        "Palettes",
+        "Colors",
+        "dark",
+        "light",
+        "contrast::check",
+        "Strings",
+        "Theme",
+        "contrast::Low",
+        "file_icon::Kind",
+    ];
+
+    fn files(dir: &Path) -> Vec<PathBuf> {
+        fs::read_dir(dir)
+            .unwrap()
+            .map(|f| f.unwrap().path())
+            .flat_map(|p| if p.is_dir() { files(&p) } else { vec![p] })
+            .collect()
+    }
+
+    // The names a file gives away with `pub use`, such as `button::{Button, Link}`: what a private module shows.
+    fn given(text: &str, module: &str) -> Vec<String> {
+        text.split("pub use ")
+            .skip(1)
+            .filter_map(|s| s.split(';').next()?.trim_start_matches("crate::").strip_prefix(module))
+            .filter_map(|s| s.strip_prefix("::"))
+            .flat_map(|s| s.trim_matches(['{', '}']).split(','))
+            .map(|name| name.trim().to_owned())
+            .collect()
+    }
+
+    // Every public function and type, by the shortest path an app writes.
+    fn public() -> BTreeSet<String> {
+        let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let read = |file: &str| fs::read_to_string(src.join(file)).unwrap();
+        let (lib, kit, in_view) = (read("lib.rs"), read("kit/mod.rs"), read("in_view.rs"));
+        let mut found = BTreeSet::new();
+        for file in files(&src) {
+            let text = fs::read_to_string(&file).unwrap();
+            let path = file.strip_prefix(&src).unwrap().with_extension("");
+            let module = path.iter().next().unwrap().to_str().unwrap();
+            let own = text.lines().take_while(|l| *l != "#[cfg(test)]");
+            let names = own.filter_map(|l| {
+                let rest = ["fn ", "struct ", "enum ", "trait "]
+                    .iter()
+                    .find_map(|kind| l.strip_prefix("pub ")?.strip_prefix(kind))?;
+                rest.split(|c: char| !c.is_alphanumeric() && c != '_').next()
+            });
+            for name in names {
+                if module == "lib" {
+                    found.insert(name.to_owned());
+                } else if given(&lib, module).iter().any(|n| n == name) {
+                    found.insert(name.to_owned());
+                } else if given(&kit, module).iter().any(|n| n == name) {
+                    found.insert(format!("kit::{name}"));
+                } else if lib.contains(&format!("\npub mod {module};")) {
+                    found.insert(format!("{module}::{name}"));
+                } else if given(&in_view, module).iter().any(|n| n == name) {
+                    found.insert(format!("in_view::{name}"));
+                }
+            }
+        }
+        found
+    }
+
+    #[test]
+    fn every_public_component_has_a_page() {
+        let public = public();
+        assert!(public.len() > 100, "{public:?}");
+        let pages = Page::all();
+        let shown: BTreeSet<_> = pages
+            .iter()
+            .flat_map(|p| &p.names)
+            .map(|name| maker(name).unwrap_or(name))
+            .collect();
+        let known = |name: &str| shown.contains(name) || NOT_DRAWN.contains(&name);
+        let missing: Vec<_> = public.iter().filter(|name| !known(name)).collect();
+        assert!(missing.is_empty(), "on no page of docs/components: {missing:?}");
+        let named = shown.iter().chain(NOT_DRAWN);
+        let gone: Vec<_> = named.filter(|n| !public.contains(**n)).collect();
+        assert!(gone.is_empty(), "named here but not public: {gone:?}");
+    }
 
     #[test]
     fn the_index_lists_every_page_once() {

@@ -3,7 +3,7 @@ title: Dialog
 group: Over the page
 summary: Holds a short task over the page until the user finishes or closes it.
 names: [Modal]
-related: [button, text-field]
+related: [confirm-dialog, sheet, popover]
 since: 0.1.0
 ---
 
