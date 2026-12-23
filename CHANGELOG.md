@@ -57,6 +57,7 @@ middle number and has a line that starts with "Breaking:".
 - Tab reaches `Field::code`. A screen reader is told the names of `Field::code` and `Field::combobox`.
 - A `toolbar` is one Tab stop, and the arrow keys, Home and End move between its tools.
 - The menu button of a row shows while the focus is on it.
+- Tab reaches Retry and Details of `kit::failed`.
 - Delete closes the tab of `DocTabs` that shows, while the focus is on the tabs.
 - A screen reader finds `kit::title_bar` and `kit::heading` as headings of level 1, and `kit::section` as one of level 2.
 - A screen reader finds the text of rows, cards, settings, facts, numbers, marks and bars, which GPUI leaves out as plain strings.

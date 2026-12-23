@@ -69,7 +69,7 @@ A screen reader says it when it appears.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::failed(text, retry, c)` | What failed to load or save, in one line, with its Retry when there is one. A raw reason goes behind Details. |
+| `kit::failed(text, retry, c)` | What failed to load or save, in one line, with its Retry when there is one. A raw reason goes behind Details. Tab reaches both buttons. |
 <!-- end -->
 
 </details>

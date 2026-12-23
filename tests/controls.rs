@@ -1190,6 +1190,24 @@ fn banners_and_the_errors_of_fields_are_read_out(cx: &mut TestAppContext) {
     assert_eq!(news, all.map(|text| ("Status".to_owned(), text.to_owned())));
 }
 
+#[gpui_kit::test]
+fn tab_reaches_retry_and_details(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let page = page.clone();
+            let retry = kit::button("retry", "Retry", &dark()).on_click(move |_, _, cx| say(&page, "retry", cx));
+            kit::failed("Not loaded: HTTP 500", Some(retry), &dark()).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    for key in ["tab", "enter", "tab", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["retry"]);
+    assert!(texts(cx).contains(&"HTTP 500".to_owned()));
+}
+
 fn panes(page: &Entity<Page>, last: bool, down: bool) -> AnyElement {
     let page = page.clone();
     let panes = split("panes", "The pane", "The rest")

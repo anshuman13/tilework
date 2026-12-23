@@ -119,7 +119,8 @@ impl RenderOnce for Failed {
         let shown = *open.read(cx);
         let details = self.raw.is_some().then(|| {
             let label = if shown { words.hide } else { words.details };
-            button(id, label, &c).on_click(move |_, _, cx| {
+            let button = tab_stop(button(id, label, &c), &c);
+            button.on_click(move |_, _, cx| {
                 open.update(cx, |on, cx| {
                     *on = !*on;
                     cx.notify();
@@ -148,7 +149,7 @@ impl RenderOnce for Failed {
                             .child(news(self.line)),
                     )
                     .children(details)
-                    .children(self.retry),
+                    .children(self.retry.map(|retry| tab_stop(retry, &c))),
             )
             .children(self.raw.filter(|_| shown).map(|raw| {
                 div()
@@ -162,6 +163,7 @@ impl RenderOnce for Failed {
 }
 
 /// What failed to load or save, in one line, with its Retry when there is one. A raw reason goes behind Details.
+/// Tab reaches both buttons.
 ///
 /// ```
 /// # use gpui_kit::*;
