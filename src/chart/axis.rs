@@ -22,6 +22,12 @@ pub(super) fn range(values: impl IntoIterator<Item = f64>, percent: bool) -> Opt
     Some((lo - room - air, hi + room + air))
 }
 
+// The ends an app asked for, with room around equal ones. None when one is no number.
+pub(super) fn between((lo, hi): (f64, f64), percent: bool) -> Option<(f64, f64)> {
+    let ends = (lo.is_finite() && hi.is_finite()).then_some((lo, hi))?;
+    if lo < hi { Some(ends) } else { range([lo, hi], percent) }
+}
+
 // `range` for a log scale, with the same air in its height; none when a value is not above 0.
 pub(super) fn log_range(values: impl IntoIterator<Item = f64>) -> Option<(f64, f64)> {
     let (lo, hi) = ends(values).filter(|(lo, _)| *lo > 0.0)?;

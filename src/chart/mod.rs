@@ -191,7 +191,8 @@ impl Chart {
         self
     }
 
-    /// The lowest and highest value it shows, whatever the values are: a share of a limit is read against the whole.
+    /// The lowest and highest value it shows, whatever the values are: a share of a limit is read against the whole. Equal
+    /// ends get room around them.
     pub fn within(mut self, lo: f64, hi: f64) -> Self {
         self.within = Some((lo, hi));
         self
@@ -435,5 +436,33 @@ mod tests {
         assert_eq!(pointed(cx).as_deref(), Some("2026-03-02"));
         cx.simulate_mouse_move(point(px(2.), px(700.)), None, Modifiers::default());
         assert_eq!(pointed(cx), None);
+    }
+
+    // A place that is no number panics in the path of a debug build.
+    #[gpui_kit::test]
+    fn values_without_a_place_are_drawn_without_a_panic(cx: &mut TestAppContext) {
+        struct Odd(Entity<Cursor>);
+        impl Render for Odd {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                let c = Theme::of(cx).c;
+                let points = || [("2026-03-02", 1.), ("2026-03-03", 3.)].map(|(day, v)| (day.to_string(), v));
+                let within = |id: &'static str, lo, hi| {
+                    chart(id, &self.0, vec![Series::new("", c.chart1, points())], number_text).within(lo, hi)
+                };
+                div()
+                    .w(px(400.))
+                    .child(spark(&[1., f64::NAN, 2., f64::INFINITY, 3.], None, &c))
+                    .child(spark(&[f64::MIN, f64::MAX], None, &c))
+                    .child(within("equal", 5., 5.))
+                    .child(within("zero", 0., 0.))
+                    .child(within("nan", f64::NAN, 5.))
+            }
+        }
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::init(cx);
+        });
+        let (_, cx) = cx.add_window_view(|_, cx| Odd(cursor(cx)));
+        cx.run_until_parked();
     }
 }

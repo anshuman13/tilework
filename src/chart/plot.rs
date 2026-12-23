@@ -4,7 +4,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use super::Cursor;
-use super::axis::{Scale, dates, log_range, log_steps, range, steps};
+use super::axis::{Scale, between, dates, log_range, log_steps, range, steps};
 use super::series::{GAP, Series, one_side, pointed, runs};
 use crate::colours::Colors;
 use crate::hooks::hooks;
@@ -19,7 +19,8 @@ const GUTTER: Pixels = px(8.);
 const TRADE: Pixels = px(6.);
 const AREA: f32 = 0.18;
 
-/// The small line of a table row: green or red by the direction, muted when it is unknown.
+/// The small line of a table row: green or red by the direction, muted when it is unknown. It leaves out what is not a
+/// finite number.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -30,7 +31,7 @@ const AREA: f32 = 0.18;
 /// # }
 /// ```
 pub fn spark(closes: &[f64], up: Option<bool>, c: &Colors) -> AnyElement {
-    let closes = closes.to_vec();
+    let closes: Vec<f64> = closes.iter().copied().filter(|v| v.is_finite()).collect();
     let color = match up {
         Some(true) => c.gain,
         Some(false) => c.loss,
@@ -45,7 +46,8 @@ pub fn spark(closes: &[f64], up: Option<bool>, c: &Colors) -> AnyElement {
             let n = closes.len().saturating_sub(1).max(1);
             let at = |(i, v): (usize, &f64)| {
                 // A flat line runs through the middle.
-                let up = if hi > lo { (v - lo) / (hi - lo) } else { 0.5 };
+                let span = hi / 2. - lo / 2.;
+                let up = if span > 0. { (v / 2. - lo / 2.) / span } else { 0.5 };
                 point(
                     b.left() + b.size.width * (i as f32 / n as f32),
                     b.bottom() - px(2.) - room * up as f32,
@@ -230,7 +232,9 @@ impl Element for Plot {
         let shown: Vec<f64> = points.chain(self.baseline).collect();
         let on_log = self.log.then(|| log_range(shown.iter().copied())).flatten();
         let log = on_log.is_some();
-        let (lo, hi) = on_log.or(self.within).or_else(|| range(shown, self.percent))?;
+        let (lo, hi) = on_log
+            .or_else(|| self.within.and_then(|w| between(w, self.percent)))
+            .or_else(|| range(shown, self.percent))?;
         let lines = if log {
             log_steps(lo, hi)
         } else {
