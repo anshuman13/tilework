@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `raw` of `ErrorState`: the message of the system behind "Show details".
 - `plain` of `Tabs`: the chosen tab is only darker and heavier.
 - `PartBar`, the bar of `ShareBar` without its words.
+- `CloseHeader` for a page that covers everything.
 
 ### Changed
 

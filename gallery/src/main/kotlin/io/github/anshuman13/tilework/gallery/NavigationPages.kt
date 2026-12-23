@@ -22,6 +22,7 @@ import io.github.anshuman13.tilework.BadgedIcon
 import io.github.anshuman13.tilework.Breadcrumbs
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.Carousel
+import io.github.anshuman13.tilework.CloseHeader
 import io.github.anshuman13.tilework.Hairline
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
@@ -85,6 +86,12 @@ val navigationPages = listOf(
         }
         Sample("Long title", wide = true) {
             PageHeader("Everything we want to plant along the south wall before the summer starts", onBack = {})
+        }
+    },
+    Page("CloseHeader") {
+        Sample("A count, a title", wide = true) {
+            CloseHeader("1 of 8", {}) { IconBtn("share", "Share", {}) }
+            CloseHeader("Garden plan", {}, title = true)
         }
     },
     Page("AppScaffold") {

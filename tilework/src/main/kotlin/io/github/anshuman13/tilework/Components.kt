@@ -174,6 +174,43 @@ private fun Modifier.firstLineIn(band: Dp) = layout { measurable, constraints ->
     layout(text.width, text.height + top) { text.place(0, top) }
 }
 
+/**
+ * The top of a page that covers everything, such as a picture or a step: a cross, a short text in the middle and at
+ * most one action.
+ *
+ * @param text A short text such as "1 of 8", or the name of the page with [title].
+ * @param onClose Runs after a tap on the cross.
+ * @param title Shows the text as the title of the page, beside the cross.
+ * @param action One icon button.
+ * @sample io.github.anshuman13.tilework.samples.CloseHeaderSample
+ */
+@Composable
+public fun CloseHeader(
+    text: String,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: Boolean = false,
+    action: (@Composable () -> Unit)? = null
+): Unit = Row(
+    modifier.fillMaxWidth().heightIn(min = Tokens.tabbarH).padding(horizontal = Tokens.sp2),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    IconBtn("close", LocalStrings.current.close, onClose, tint = palette.fg)
+    if (title) {
+        Heading(text, Modifier.weight(1f))
+    } else {
+        Text(
+            text,
+            Modifier.weight(1f),
+            style = Type.subheadline,
+            color = palette.fgMuted,
+            textAlign = TextAlign.Center
+        )
+    }
+    // Empty without an action, so the text is in the middle.
+    Box(Modifier.size(Tokens.touch)) { action?.invoke() }
+}
+
 // True inside a padded Sheet, whose content already sits 16dp in: a SectionHeader there starts and ends at that edge,
 // with the field labels, instead of adding the list inset again.
 internal val LocalSheetPadded = staticCompositionLocalOf { false }

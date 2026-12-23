@@ -2,7 +2,7 @@
 title: Page header
 group: Navigation
 summary: The top of a page: its name, the way back and up to two actions.
-names: [PageHeader]
+names: [PageHeader, CloseHeader]
 related: [app-scaffold, icon-button, menu, side-drawer]
 since: 0.1.0
 ---
@@ -37,6 +37,13 @@ PageHeader("Garden plan", onBack = {}) {
 ![A header whose title takes two lines](images/page-header-long-title-light.png)
 
 A long title shows two lines, and a tap shows the rest.
+
+![Two headers with a cross: one with "1 of 8" and a share button, one with a title](images/page-header-a-count-a-title-light.png)
+
+A `CloseHeader` is for a page that covers everything and is closed again, such as a picture.
+
+<!-- code: CloseHeaderSample -->
+<!-- end -->
 
 ## Do and don't
 

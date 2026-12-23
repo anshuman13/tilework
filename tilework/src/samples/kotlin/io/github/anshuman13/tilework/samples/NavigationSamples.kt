@@ -15,6 +15,7 @@ import io.github.anshuman13.tilework.Accordion
 import io.github.anshuman13.tilework.AppScaffold
 import io.github.anshuman13.tilework.Breadcrumbs
 import io.github.anshuman13.tilework.Carousel
+import io.github.anshuman13.tilework.CloseHeader
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.NavBar
@@ -170,3 +171,12 @@ internal fun CarouselSample() {
 @PreviewLightDark
 @Composable
 private fun CarouselPreview() = Framed { CarouselSample() }
+
+@Composable
+internal fun CloseHeaderSample() {
+    CloseHeader("1 of 8", onClose = {}) { IconBtn("share", "Share", onClick = {}) }
+}
+
+@PreviewLightDark
+@Composable
+private fun CloseHeaderPreview() = Framed { CloseHeaderSample() }
