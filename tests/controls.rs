@@ -518,7 +518,7 @@ fn a_toast_waits_while_the_focus_is_on_its_buttons(cx: &mut TestAppContext) {
     cx.run_until_parked();
     cx.update(|window, cx| window.focus_next(cx));
     cx.run_until_parked();
-    cx.executor().advance_clock(Duration::from_secs(6));
+    cx.executor().advance_clock(Duration::from_secs(11));
     cx.run_until_parked();
     assert!(held(&toasts, cx).contains("Deleted"));
     // From Undo to the cross.
@@ -543,6 +543,193 @@ fn the_action_of_a_toast_can_push_another(cx: &mut TestAppContext) {
     press("enter", cx);
     let left = toasts.read_with(cx, |t, _| format!("{t:?}"));
     assert!(!left.contains("Deleted") && left.contains("Restored"), "{left}");
+}
+
+// A page with a place for the focus, which `hidden` takes away, a field and toasts.
+struct News {
+    page: FocusHandle,
+    field: FocusHandle,
+    hidden: bool,
+    asks: bool,
+    toasts: Entity<Toasts>,
+}
+
+impl Render for News {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let place = |id: &'static str, focus: &FocusHandle| div().id(id).track_focus(focus);
+        let close = cx.listener(|news, _: &ClickEvent, _, cx| {
+            news.asks = false;
+            cx.notify();
+        });
+        div()
+            .size_full()
+            .children((!self.hidden).then(|| place("page", &self.page)))
+            .child(place("field", &self.field))
+            .children(self.asks.then(|| Modal::new("ask", "Why", close)))
+            .child(self.toasts.clone())
+    }
+}
+
+fn news(cx: &mut TestAppContext) -> (Entity<News>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let page = cx.focus_handle();
+            page.focus(window, cx);
+            cx.new(|cx| News {
+                page,
+                field: cx.focus_handle(),
+                hidden: false,
+                asks: false,
+                toasts: cx.new(|_| Toasts::default()),
+            })
+        })
+    });
+    let (handle, news) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+    (news, cx)
+}
+
+fn tell(news: &Entity<News>, toast: Toast, cx: &mut VisualTestContext) {
+    let toasts = news.read_with(cx, |n, _| n.toasts.clone());
+    toasts.update(cx, |t, cx| t.push(toast, cx));
+    cx.run_until_parked();
+}
+
+fn has_focus(news: &Entity<News>, which: fn(&News) -> &FocusHandle, cx: &mut VisualTestContext) -> bool {
+    let focus = news.read_with(cx, |n, _| which(n).clone());
+    cx.update(|window, _| focus.is_focused(window))
+}
+
+#[gpui_kit::test]
+fn the_focus_goes_back_after_the_buttons_of_a_toast(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    // Undo, and then the cross after it.
+    for keys in [&["tab", "enter"][..], &["tab", "tab", "enter"]] {
+        tell(&news, Toast::new("Deleted").action("Undo", |_, _| ()), cx);
+        for key in keys {
+            press(key, cx);
+        }
+        assert_eq!(held(&news.read_with(cx, |n, _| n.toasts.clone()), cx), "[]");
+        assert!(has_focus(&news, |n| &n.page, cx), "{keys:?}");
+    }
+    // Also when the app takes it away.
+    tell(&news, Toast::new("Deleted").action("Undo", |_, _| ()), cx);
+    press("tab", cx);
+    assert!(!has_focus(&news, |n| &n.page, cx));
+    news.update(cx, |n, cx| n.toasts.update(cx, |t, cx| t.clear(cx)));
+    cx.run_until_parked();
+    assert!(has_focus(&news, |n| &n.page, cx));
+}
+
+#[gpui_kit::test]
+fn an_action_of_a_toast_that_moves_the_focus_keeps_it_there(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    let field = news.read_with(cx, |n, _| n.field.clone());
+    let edit = Toast::new("Not saved").action("Edit", move |window, cx| field.focus(window, cx));
+    tell(&news, edit, cx);
+    press("tab", cx);
+    press("enter", cx);
+    assert!(has_focus(&news, |n| &n.field, cx));
+}
+
+#[gpui_kit::test]
+fn a_dialog_from_a_toast_gives_the_focus_back_to_the_page(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    let asks = news.downgrade();
+    let why = Toast::new("Not saved").action("Why", move |_, cx| {
+        asks.update(cx, |n, cx| {
+            n.asks = true;
+            cx.notify();
+        })
+        .unwrap();
+    });
+    tell(&news, why, cx);
+    press("tab", cx);
+    press("enter", cx);
+    assert!(!has_focus(&news, |n| &n.page, cx), "the dialog has it");
+    press("escape", cx);
+    assert!(!news.read_with(cx, |n, _| n.asks));
+    assert!(has_focus(&news, |n| &n.page, cx));
+}
+
+#[gpui_kit::test]
+fn a_toast_that_goes_by_itself_leaves_the_focus(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    let field = news.read_with(cx, |n, _| n.field.clone());
+    tell(&news, Toast::new("Deleted").action("Undo", |_, _| ()), cx);
+    press("tab", cx);
+    cx.update(|window, cx| field.focus(window, cx));
+    cx.run_until_parked();
+    cx.executor().advance_clock(Duration::from_secs(11));
+    cx.run_until_parked();
+    assert_eq!(held(&news.read_with(cx, |n, _| n.toasts.clone()), cx), "[]");
+    assert!(has_focus(&news, |n| &n.field, cx));
+}
+
+#[gpui_kit::test]
+fn the_focus_goes_to_a_toast_that_is_left_when_its_place_is_gone(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    let hides = news.downgrade();
+    tell(&news, Toast::new("Not sent").tone(Tone::Err), cx);
+    let hide = Toast::new("Not saved").action("Hide", move |_, cx| {
+        hides
+            .update(cx, |n, cx| {
+                n.hidden = true;
+                cx.notify();
+            })
+            .unwrap();
+    });
+    tell(&news, hide, cx);
+    // Past the cross of the first.
+    for key in ["tab", "tab", "enter"] {
+        press(key, cx);
+    }
+    let toasts = news.read_with(cx, |n, _| n.toasts.clone());
+    let left = held(&toasts, cx);
+    assert!(left.contains("Not sent") && !left.contains("Not saved"), "{left}");
+    press("enter", cx);
+    assert_eq!(held(&toasts, cx), "[]");
+}
+
+#[gpui_kit::test]
+fn the_focus_goes_back_after_the_cross_of_a_banner(cx: &mut TestAppContext) {
+    for moves in [false, true] {
+        let (page, cx) = shown(
+            |state, page| {
+                let page = page.clone();
+                let banner = Banner::new("news", Tone::Info, "New version")
+                    .button(Button::new("read", "Read"))
+                    .on_close(move |_, window, cx| {
+                        page.update(cx, |p, cx| {
+                            if p.open {
+                                p.field.focus(window, cx);
+                            }
+                            p.said.push("closed".into());
+                            cx.notify();
+                        });
+                    });
+                div()
+                    .child(div().id("field").track_focus(&state.field))
+                    .children(state.said.is_empty().then_some(banner))
+                    .into_any_element()
+            },
+            cx,
+        );
+        page.update(cx, |p, _| p.open = moves);
+        // Past its own button, which goes with it.
+        for key in ["tab", "tab", "enter"] {
+            press(key, cx);
+        }
+        assert_eq!(said(&page, cx), ["closed"]);
+        let to = page.read_with(cx, |p, _| if moves { p.field.clone() } else { p.focus.clone() });
+        assert!(cx.update(|window, _| to.is_focused(window)), "moves: {moves}");
+    }
 }
 
 #[gpui_kit::test]

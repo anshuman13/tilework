@@ -41,7 +41,7 @@ enum Kind {
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct Button {
-    id: ElementId,
+    pub(crate) id: ElementId,
     label: SharedString,
     kind: Kind,
     icon: Option<SharedString>,

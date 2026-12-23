@@ -29,8 +29,12 @@ impl Trips {
         }
     }
 
-    fn archive(&mut self, at: usize, cx: &mut Context<Self>) {
+    fn archive(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) {
         let name = self.names.remove(at);
+        if at == self.names.len() {
+            // No row takes the place of the last one, so the focus goes to the row before it.
+            window.focus_prev(cx);
+        }
         let trips = cx.weak_entity();
         let undo = move |_: &mut Window, cx: &mut App| {
             // The page can be gone by now.
@@ -49,7 +53,7 @@ impl Render for Trips {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let rows = self.names.iter().enumerate().map(|(at, name)| {
-            let archive = cx.listener(move |trips, _, _, cx| trips.archive(at, cx));
+            let archive = cx.listener(move |trips, _, window, cx| trips.archive(at, window, cx));
             // Named by its place, so the focus goes on to the next row when this one goes.
             kit::still_row(at)
                 .child(kit::lines(*name, None, &c))
@@ -120,5 +124,6 @@ impl Render for Trip {
 
 ## Accessibility
 
-- Move the focus to the next row, with `keys::go` when it is a `kit::stop`.
+- Move the focus to the next row, or from the last to the one before it, with `keys::go` for a `kit::stop`.
+- After Undo, the toast gives the focus back.
 - Offer Undo with ⌘Z or Ctrl+Z as well.

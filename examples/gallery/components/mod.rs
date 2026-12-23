@@ -346,8 +346,16 @@ mod tests {
 
     #[gpui_kit::test]
     fn the_focus_has_a_place_when_what_had_it_goes(cx: &mut TestAppContext) {
-        let runs: [(_, _, &[&'static str], _); 4] = [
+        let runs: [(_, _, &[&'static str], _); 6] = [
             ("deleting", "undo", &["tab", "enter"], "Archive"),
+            // The last row, and then Undo.
+            ("deleting", "undo", &["tab", "tab", "tab", "enter"], "Archive"),
+            (
+                "deleting",
+                "undo",
+                &["tab", "tab", "tab", "enter", "tab", "enter"],
+                "Archive",
+            ),
             // The first row goes down, and then up again.
             (
                 "reordering",

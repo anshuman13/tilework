@@ -63,7 +63,7 @@ let banners = [
 
 ## Accessibility
 
-`Tone::Err` is read out at once, and the others when the screen reader is free.
+`Tone::Err` is read out at once, and the others when the screen reader is free. When a banner goes, the focus goes back to where it was.
 
 ## API
 
@@ -73,7 +73,7 @@ let banners = [
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Banner` | Something the user must know about this page, in the page itself and over its full width. |
+| `Banner` | Something the user must know about this page, in the page itself and over its full width. When it goes while the focus is on it, the focus goes back to where it was. |
 | `Banner::new(id, tone, title)` | A banner with one line of text. |
 | `.text(text)` | More under that line, such as what to do. |
 | `.button(button)` | A button at its end. |

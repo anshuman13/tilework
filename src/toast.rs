@@ -17,7 +17,91 @@ use crate::tone::Tone;
 type Act = Rc<dyn Fn(&mut Window, &mut App)>;
 type Close = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
-/// Something the user must know about this page, in the page itself and over its full width.
+// Where the focus was before it came to a banner or a toast.
+#[derive(Default)]
+struct Back {
+    // What has the focus in the banner or toast.
+    own: Option<WeakFocusHandle>,
+    to: Option<WeakFocusHandle>,
+}
+
+impl Back {
+    // Looks where the focus is, at each draw. True when it was in here and may have no place after this draw.
+    fn follow(&mut self, is_own: impl Fn(&FocusHandle) -> bool, window: &Window, cx: &App) -> bool {
+        let own = self.own.take();
+        let Some(now) = window.focused(cx) else { return false };
+        let here = Some(now.downgrade());
+        if is_own(&now) {
+            self.own = here;
+            return false;
+        }
+        let gone = own == here;
+        let given = own.is_some() && self.to == here;
+        if !gone {
+            self.to = here;
+        }
+        gone || given
+    }
+
+    fn has_focus(&self, window: &Window, cx: &App) -> bool {
+        self.own.is_some() && self.own == window.focused(cx).map(|now| now.downgrade())
+    }
+
+    // False when the old place is not drawn.
+    fn give(&self, window: &mut Window, cx: &mut App) -> bool {
+        let to = self.to.as_ref().and_then(WeakFocusHandle::upgrade);
+        let to = to.filter(|to| to.is_rendered(window));
+        if let Some(to) = &to {
+            to.focus(window, cx);
+        }
+        to.is_some()
+    }
+}
+
+struct BannerFocus {
+    back: Back,
+    cross: FocusHandle,
+    buttons: Vec<(ElementId, FocusHandle)>,
+}
+
+impl BannerFocus {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        cx.on_release_in(window, |this, window, cx| {
+            // Not when closing it put the focus somewhere else.
+            if this.back.has_focus(window, cx) {
+                this.back.give(window, cx);
+            }
+        })
+        .detach();
+        Self {
+            back: Back::default(),
+            cross: cx.focus_handle(),
+            buttons: vec![],
+        }
+    }
+
+    fn follow(&mut self, buttons: Vec<Button>, window: &Window, cx: &mut Context<Self>) -> Vec<Button> {
+        self.buttons.retain(|(id, _)| buttons.iter().any(|b| b.id == *id));
+        let buttons = buttons
+            .into_iter()
+            .map(|button| {
+                let known = self.buttons.iter().position(|(id, _)| *id == button.id);
+                let at = known.unwrap_or_else(|| {
+                    self.buttons.push((button.id.clone(), cx.focus_handle()));
+                    self.buttons.len() - 1
+                });
+                button.focus(&self.buttons[at].1)
+            })
+            .collect();
+        let (cross, own) = (&self.cross, &self.buttons);
+        self.back
+            .follow(|now| now == cross || own.iter().any(|(_, b)| b == now), window, cx);
+        buttons
+    }
+}
+
+/// Something the user must know about this page, in the page itself and over its full width. When it goes while the focus
+/// is on it, the focus goes back to where it was.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -82,8 +166,11 @@ impl Banner {
 }
 
 impl RenderOnce for Banner {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
+        let focus = ElementId::from((self.id.clone(), "focus"));
+        let focus = window.use_keyed_state(focus, cx, BannerFocus::new);
+        let (buttons, cross) = focus.update(cx, |f, cx| (f.follow(self.buttons, window, cx), f.cross.clone()));
         let color = self.tone.color(&c);
         // A role alone is not read out when it comes.
         let title = LiveRegion::new("title", self.title);
@@ -93,7 +180,9 @@ impl RenderOnce for Banner {
             title
         };
         let close = self.close.map(|close| {
-            IconButton::new("close", hooks().strings.close, "close").on_click(move |event, w, cx| close(event, w, cx))
+            IconButton::new("close", hooks().strings.close, "close")
+                .focus(&cross)
+                .on_click(move |event, w, cx| close(event, w, cx))
         });
         div()
             .id(self.id)
@@ -118,7 +207,7 @@ impl RenderOnce for Banner {
                     .child(title.text_color(c.fg_strong))
                     .children(self.text.map(|t| LiveRegion::new("text", t).text_color(c.fg))),
             )
-            .children(self.buttons)
+            .children(buttons)
             .children(close)
     }
 }
@@ -235,6 +324,7 @@ pub struct Toasts {
     hovered: bool,
     // The toast that has the focus.
     focused: Option<usize>,
+    back: Back,
 }
 
 impl fmt::Debug for Toasts {
@@ -244,8 +334,9 @@ impl fmt::Debug for Toasts {
 }
 
 impl Toasts {
-    /// Shows a toast for five seconds, or longer while the pointer or the focus is on one. When there are more than three,
-    /// the oldest that goes by itself makes room. One that stays goes only for another that stays.
+    /// Shows a toast for five seconds, or longer while the pointer or the focus is on one.
+    /// When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another
+    /// that stays. When one goes while the focus is on it, the focus goes back to where it was.
     pub fn push(&mut self, toast: Toast, cx: &mut Context<Self>) {
         let key = self.next;
         self.next += 1;
@@ -260,7 +351,7 @@ impl Toasts {
         let stays = held.stays();
         if self.held.len() >= MOST {
             let goes = self.held.iter().position(|h| !h.stays());
-            // Beside three that stay, a new one that goes by itself is one more for its five seconds.
+            // Beside three that stay, a new one that goes by itself is one more for its time.
             if let Some(ix) = goes.or(stays.then_some(0)) {
                 self.close(self.held[ix].key, cx);
             }
@@ -310,6 +401,17 @@ impl Toasts {
         self.let_go(cx);
     }
 
+    // After the draw without the toast that had the focus, unless the focus has a place by now.
+    fn give_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let placed = window.focused(cx).is_some_and(|now| now.is_rendered(window));
+        if !placed
+            && !self.back.give(window, cx)
+            && let Some(left) = self.held.last()
+        {
+            left.cross.focus(window, cx);
+        }
+    }
+
     // Those whose time is over go, unless the user is at one of them.
     fn let_go(&mut self, cx: &mut Context<Self>) {
         if !self.hovered && self.focused.is_none() {
@@ -330,17 +432,37 @@ impl Render for Toasts {
                 ]);
             }
         }
+        let held = &self.held;
+        if self.back.follow(
+            |now| held.iter().any(|h| h.action == *now || h.cross == *now),
+            window,
+            cx,
+        ) {
+            cx.defer_in(window, Self::give_back);
+        }
+        let toasts = cx.weak_entity();
+        // Not a listener: the action may push a toast, which needs the toasts free.
+        let close = |key: usize, act: Option<Act>| {
+            let toasts = toasts.clone();
+            move |_: &ClickEvent, window: &mut Window, cx: &mut App| {
+                let _ = toasts.update(cx, |this, cx| this.close(key, cx));
+                if let Some(act) = &act {
+                    act(window, cx);
+                }
+                // Before the next draw, so that a dialog the action opens gives the focus back to the same place.
+                let _ = toasts.update(cx, |this, cx| {
+                    if this.back.has_focus(window, cx) {
+                        this.back.give(window, cx);
+                    }
+                });
+            }
+        };
         let cards = self.held.iter().map(|held| {
             let (key, toast) = (held.key, &held.toast);
             let action = toast.action.clone().map(|(label, act)| {
-                let toasts = cx.weak_entity();
-                // Not a listener: the action may push a toast, which needs the toasts free.
                 Button::new("action", label)
                     .focus(&held.action)
-                    .on_click(move |_, window, cx| {
-                        let _ = toasts.update(cx, |this, cx| this.close(key, cx));
-                        act(window, cx);
-                    })
+                    .on_click(close(key, Some(act)))
             });
             kit::note_card(&c)
                 .id(("toast", key))
@@ -355,7 +477,7 @@ impl Render for Toasts {
                 .child(
                     IconButton::new("close", hooks().strings.close, "close")
                         .focus(&held.cross)
-                        .on_click(cx.listener(move |this, _, _, cx| this.close(key, cx))),
+                        .on_click(close(key, None)),
                 )
         });
         div()

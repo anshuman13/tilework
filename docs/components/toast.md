@@ -56,7 +56,7 @@ impl Render for Trip {
 
 ## Variants
 
-An error waits to be closed, and the others go after five seconds.
+An error stays, and the others go after five seconds.
 
 ![Two toasts: Link copied, and an error](images/toast-kinds-light.png)
 
@@ -89,7 +89,7 @@ toasts.push(Toast::new("Could not save the trip: Not connected").tone(Tone::Err)
 
 ## Accessibility
 
-It is read out without moving the focus, and waits while the pointer or the focus is on it. Five seconds are too short for some, so offer Undo elsewhere too.
+It is read out, waits while the pointer or focus is on it, and gives the focus back. Five seconds are too short for some, so offer Undo elsewhere too.
 
 ## API
 
@@ -100,7 +100,7 @@ It is read out without moving the focus, and waits while the pointer or the focu
 | Name | What it does |
 | --- | --- |
 | `Toasts` | The toasts of a window. Make one with `cx.new(\|_\| Toasts::default())`, draw it as the last child of the window's root, and `push` news to it from anywhere. |
-| `.push(toast, cx)` | Shows a toast for five seconds, or longer while the pointer or the focus is on one. When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another that stays. |
+| `.push(toast, cx)` | Shows a toast for five seconds, or longer while the pointer or the focus is on one. When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another that stays. When one goes while the focus is on it, the focus goes back to where it was. |
 | `.clear(cx)` | Takes all toasts away. |
 | `Toast` | One line of news for `Toasts`. |
 | `Toast::new(text)` | What happened, such as "Copied". |
