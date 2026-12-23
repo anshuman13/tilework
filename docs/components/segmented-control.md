@@ -50,7 +50,7 @@ All choices are equally wide. A long name wraps to two lines and is cut after th
 ## Accessibility
 
 - TalkBack reads each choice as a radio button in a group, and says which one is chosen.
-- The chosen one has an outline as well as a fill, so it does not depend on colour alone.
+- The chosen one has heavier text as well as a fill, so it does not depend on colour alone.
 
 ## API
 

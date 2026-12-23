@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -176,28 +177,27 @@ public fun SegmentedControl(
     enabled: Boolean = true,
 ) {
     val c = palette
+    val shape = RoundedCornerShape(Tokens.radiusPill)
     Row(
         modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA).heightIn(min = Tokens.touch)
-            .height(IntrinsicSize.Min).clip(RoundedCornerShape(Tokens.radius)).background(c.sunken).selectableGroup()
+            .height(IntrinsicSize.Min).clip(shape).background(c.sunken).selectableGroup()
     ) {
         for (item in items) {
             val on = item.id == selected
-            val shape = RoundedCornerShape(Tokens.radiusSm)
             Box(
                 Modifier.weight(1f).fillMaxHeight().selectable(
                     on,
                     enabled = enabled && item.enabled,
                     role = Role.RadioButton,
                     onClick = { onSelect(item.id) }
-                ).alpha(if (item.enabled || !enabled) 1f else DISABLED_ALPHA).padding(Tokens.gapXs).clip(shape)
-                    .background(if (on) c.selected else Color.Transparent)
-                    .border(Tokens.hairline, if (on) c.borderStrong else Color.Transparent, shape)
+                ).alpha(if (item.enabled || !enabled) 1f else DISABLED_ALPHA).padding(Tokens.sp2).clip(shape)
+                    .background(if (on) c.surface else Color.Transparent)
                     .padding(horizontal = Tokens.sp2, vertical = Tokens.sp2),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     item.label,
-                    style = Type.callout,
+                    style = if (on) Type.callout.copy(fontWeight = FontWeight.SemiBold) else Type.callout,
                     color = if (on) c.fg else c.fgMuted,
                     maxLines = SEGMENT_LINES,
                     overflow = TextOverflow.Ellipsis,
