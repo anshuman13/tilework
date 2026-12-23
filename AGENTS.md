@@ -1,6 +1,6 @@
 # tilework-gpui
 
-Calm, dense desktop components for GPUI (Rust). It started as the design system of the app AgentView and is meant for any app, so nothing here knows AgentView.
+Calm, dense desktop components for GPUI (Rust), for any app. Nothing here names or knows an app that uses it: no references, no docs about one.
 
 - Components, tokens and charts only. No network, storage, chat, session, account or server code.
 - Text a component shows by itself (Cancel, Close, Search) comes from one `Strings` value with English defaults.

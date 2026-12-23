@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fails on the name of the app this library came from, on home folder paths and on addresses of machines.
+# Fails on the name of an app that uses this library, on home folder paths and on addresses of machines.
 # The patterns are written so that they do not find themselves.
 set -eu
 cd "$(dirname "$0")/.."
@@ -17,8 +17,7 @@ search() {
     esac
 }
 
-search "the name of an app" '[a]gentview' \
-    ':!README.md' ':!AGENTS.md' ':!LICENSE' ':!NOTICES' ':!CHANGELOG.md' ':!docs/moving.md' ':!.gitignore'
+search "the name of an app" '[a]gentview'
 search "a home folder" '/[U]sers/|/[h]ome/|(^|[^[:alnum:]])[~]/'
 search "the address of a machine" \
     '(^|[^0-9.])([0-9]{1,3}[.]){3}[0-9]{1,3}([^0-9.]|$)|[l]ocalhost|[a-z0-9-][.](ts[.]net|local)([^[:alnum:]_.(]|$)' \
