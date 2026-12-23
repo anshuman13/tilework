@@ -39,4 +39,12 @@ class StatsTest {
             assertEquals("$value of $limit", o["fraction"]!!.jsonPrimitive.double, got.fraction.toDouble(), 1e-6)
         }
     }
+
+    @Test fun aMeterOverItsLimitSaysHowMuch() {
+        assertEquals(42, meterPercent(42.0, 100.0))
+        assertEquals(104, meterPercent(520.0, 500.0))
+        assertEquals(0, meterPercent(-5.0, 100.0))
+        assertEquals(0, meterPercent(5.0, 0.0))
+        assertEquals(0, meterPercent(Double.NaN, 100.0))
+    }
 }

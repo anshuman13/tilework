@@ -298,6 +298,10 @@ internal fun meterState(value: Double, limit: Double, near: Double = METER_NEAR)
     return MeterState(raw.coerceIn(0.0, 1.0).toFloat(), level)
 }
 
+// Over the limit it says so: 104% is not 100%.
+internal fun meterPercent(value: Double, limit: Double): Long =
+    if (limit > 0.0 && value.isFinite()) Math.round(value / limit * PERCENT).coerceAtLeast(0) else 0
+
 internal fun StatTone.color(c: TileworkColors) = when (this) {
     StatTone.Gain -> c.gain
     StatTone.Loss -> c.loss
@@ -369,7 +373,7 @@ public fun Meter(
         MeterLevel.Near -> c.warn
         MeterLevel.Over -> c.err
     }
-    val shown = amount ?: "${Math.round(s.fraction * PERCENT)}%"
+    val shown = amount ?: "${meterPercent(value, limit)}%"
     Column(
         modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label $shown" },
         verticalArrangement = Arrangement.spacedBy(Tokens.sp2)
@@ -378,14 +382,17 @@ public fun Meter(
             Text(label, style = Type.body, color = c.fg)
             Text(shown, style = Type.body, color = c.fgMuted)
         }
-        Box(Modifier.fillMaxWidth().height(Tokens.sp4), contentAlignment = Alignment.CenterStart) {
+        Box(
+            Modifier.fillMaxWidth().height(if (mark == null) Tokens.sp4 else Tokens.sp6),
+            contentAlignment = Alignment.CenterStart
+        ) {
             Box(Modifier.fillMaxWidth().height(Tokens.sp2).clip(CircleShape).background(c.hover)) {
                 Box(Modifier.fillMaxWidth(s.fraction).height(Tokens.sp2).clip(CircleShape).background(fill))
             }
             if (mark != null) {
                 Row(Modifier.fillMaxWidth()) {
                     Box(Modifier.fillMaxWidth(meterState(mark, limit).fraction))
-                    Box(Modifier.width(Tokens.hairline).height(Tokens.sp4).background(c.fgMuted))
+                    Box(Modifier.width(Tokens.strokeBold).height(Tokens.sp6).background(c.fg))
                 }
             }
         }

@@ -294,7 +294,7 @@ val contentPages = listOf(
     Page("Meter", "Meter") {
         Samples("Below, near and at the limit", gap = Tokens.sp8) {
             Part("Below the limit") { Meter("Storage", 42.0, meta = "4.2 of 10 GB") }
-            Part("Near the limit, with a mark") { Meter("Photos", 86.0, mark = 60.0) }
+            Part("Near the limit, with a mark") { Meter("Photos", 94.0, mark = 60.0) }
             Part("Over the limit") { Meter("Budget", 520.0, limit = 500.0, amount = "520 kr") }
         }
     },
