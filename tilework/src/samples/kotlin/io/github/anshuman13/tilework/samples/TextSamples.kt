@@ -106,7 +106,7 @@ private fun HeadingPreview() = Framed { HeadingSample() }
 
 @Composable
 internal fun LinkSample() {
-    Link("Read more", onClick = {})
+    Link("Read the guide", onClick = {})
 }
 
 @PreviewLightDark

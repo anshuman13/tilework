@@ -21,6 +21,10 @@ since: 0.1.0
 <!-- code: PullToRefreshSample -->
 ```kotlin
 var refreshing by remember { mutableStateOf(false) }
+LaunchedEffect(refreshing) {
+    delay(1_000) // Read the notes again here.
+    refreshing = false
+}
 PullToRefresh(refreshing, onRefresh = { refreshing = true }) {
     LazyColumn(Modifier.height(Tokens.scrollShort)) {
         items(20) { ListRow("Note ${it + 1}") }
@@ -33,11 +37,14 @@ PullToRefresh(refreshing, onRefresh = { refreshing = true }) {
 
 ![A list with the spinner over its first row](images/pull-to-refresh-refreshing-light.png)
 
+- The spinner stays until you set `refreshing` to false. Do that when reading fails too.
+
 ## Do and don't
 
 - Do keep the rows on screen while it reads.
 - Do refresh by itself too, when the page opens.
 - Do say it when it fails, in a `Toast` or a `Banner`.
+- Don't put it around something that does not scroll. The pull then does nothing.
 
 ## Accessibility
 

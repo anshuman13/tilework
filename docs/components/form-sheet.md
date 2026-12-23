@@ -23,18 +23,20 @@ since: 0.1.0
 ```kotlin
 var open by remember { mutableStateOf(true) }
 var title by remember { mutableStateOf("") }
+var tried by remember { mutableStateOf(false) }
 Button("New note", onClick = { open = true })
 if (open) {
     FormSheet(
         title = "New note",
         action = "Save",
-        ready = title.isNotBlank(),
+        ready = true,
         changed = title.isNotEmpty(),
-        onAction = { open = false },
+        onAction = { if (title.isBlank()) tried = true else open = false },
         onDismiss = { open = false },
         padded = true
     ) {
-        TextField(title, { title = it }, label = "Title", singleLine = true)
+        val error = "Give the note a title".takeIf { tried && title.isBlank() }
+        TextField(title, { title = it }, label = "Title", singleLine = true, error = error)
     }
 }
 ```
@@ -46,19 +48,20 @@ if (open) {
 
 ![A form with an error at its field and a button that is off](images/form-sheet-not-ready-yet-light.png)
 
-Closing asks first when `changed` is true: "Discard changes?".
+Closing asks first when `changed` is true: "Discard changes?"
 
 ## Do and don't
 
 - Do set `padded` for fields. Rows bring their own space.
 - Do keep `ready` true and show errors at the fields when the button is pressed.
-- Do turn `ready` off while it saves. The button is then only an outline.
+- Do turn `ready` off while it saves. The button is then a faded outline.
 - Don't close it before saving has worked.
 
 ## Accessibility
 
 - The button stays above the keyboard.
 - A drag does not close it, so nobody loses a form by scrolling.
+- The title is a heading for TalkBack.
 
 ## API
 

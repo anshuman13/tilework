@@ -46,10 +46,11 @@ private val WEEK = listOf(8.0, 9.5, 9.0, 11.0, 12.5).mapIndexed { i, value -> Ch
 
 @Composable
 internal fun LineChartSample() {
+    val week = listOf(8.0, 9.5, 9.0, 11.0, 12.5).mapIndexed { i, value -> ChartPoint("2026-05-0${i + 1}", value) }
     LineChart(
-        series = listOf(ChartSeries("oslo", "Oslo", chartColor(0), WEEK)),
+        series = listOf(ChartSeries("oslo", "Oslo", chartColor(0), week)),
         format = { "$it°" },
-        label = "Temperature in the first week of May",
+        label = "Temperature in the first days of May, up from 8° to 12.5°",
         area = true
     )
 }

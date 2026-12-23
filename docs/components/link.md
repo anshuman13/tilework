@@ -21,13 +21,18 @@ since: 0.1.0
 
 <!-- code: LinkSample -->
 ```kotlin
-Link("Read more", onClick = {})
+Link("Read the guide", onClick = {})
 ```
 <!-- end -->
 
 ## Variants
 
 ![Links in body size and caption size, and one that is off](images/link-roles-light.png)
+
+## States
+
+- One that is off is faded and takes no taps.
+- When it never works here, leave it out.
 
 ## Do and don't
 
@@ -38,6 +43,8 @@ Link("Read more", onClick = {})
 ## Accessibility
 
 - It can be tapped on at least 48dp of height, also with a small text.
+- TalkBack reads the words, and not that it is a link. They have to say what opens.
+- A long text wraps.
 
 ## API
 

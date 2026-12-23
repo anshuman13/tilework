@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.anshuman13.tilework.Card
 import io.github.anshuman13.tilework.Chevron
@@ -46,6 +48,7 @@ import io.github.anshuman13.tilework.VerticalDivider
 import io.github.anshuman13.tilework.lazyGroup
 import io.github.anshuman13.tilework.palette
 import io.github.anshuman13.tilework.rowFill
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun ListRowSample() {
@@ -189,11 +192,12 @@ private fun SwipeRowPreview() = Framed { SwipeRowSample() }
 @Composable
 internal fun DragSwipeRowSample() {
     var word by remember { mutableStateOf("Drag to the left") }
+    val far = with(LocalDensity.current) { -Tokens.swipeAt.toPx() * 2 }
     DragSwipeRow(
-        onRelease = { offset -> if (offset < LONG_DRAG) word = "Deleted" else if (offset < 0) word = "Archived" },
+        onRelease = { offset -> if (offset < far) word = "Deleted" else if (offset < 0) word = "Archived" },
         actions = listOf(SwipeAction("Archive") { word = "Archived" }, SwipeAction("Delete") { word = "Deleted" }),
         background = { _, offset ->
-            val text = if (offset < LONG_DRAG) "Delete" else "Archive"
+            val text = if (offset < far) "Delete" else "Archive"
             SwipeLabel(palette.sunken, icon = "archive", text = text, tint = palette.fg)
         }
     ) {
@@ -205,11 +209,13 @@ internal fun DragSwipeRowSample() {
 @Composable
 private fun DragSwipeRowPreview() = Framed { DragSwipeRowSample() }
 
-private const val LONG_DRAG = -400f
-
 @Composable
 internal fun PullToRefreshSample() {
     var refreshing by remember { mutableStateOf(false) }
+    LaunchedEffect(refreshing) {
+        delay(1_000) // Read the notes again here.
+        refreshing = false
+    }
     PullToRefresh(refreshing, onRefresh = { refreshing = true }) {
         LazyColumn(Modifier.height(Tokens.scrollShort)) {
             items(20) { ListRow("Note ${it + 1}") }

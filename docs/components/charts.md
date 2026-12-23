@@ -30,10 +30,11 @@ since: 0.1.0
 
 <!-- code: LineChartSample -->
 ```kotlin
+val week = listOf(8.0, 9.5, 9.0, 11.0, 12.5).mapIndexed { i, value -> ChartPoint("2026-05-0${i + 1}", value) }
 LineChart(
-    series = listOf(ChartSeries("oslo", "Oslo", chartColor(0), WEEK)),
+    series = listOf(ChartSeries("oslo", "Oslo", chartColor(0), week)),
     format = { "$it°" },
-    label = "Temperature in the first week of May",
+    label = "Temperature in the first days of May, up from 8° to 12.5°",
     area = true
 )
 ```
@@ -184,7 +185,9 @@ ChartTooltip("2 May", listOf(TooltipRow("oslo", "9.5°", "Oslo", chartColor(0)))
 
 ![The lines "Nothing to show" and "Loading"](images/charts-in-place-of-a-chart-light.png)
 
-A chart without values says so by itself. `ChartEmpty` and `ChartLoading` are for a chart of your own.
+- A line, bar or curve chart without values says so by itself.
+- `ShareBar`, `Sparkline` and `Treemap` then show nothing. Put a `ChartEmpty` there.
+- `ChartLoading` stands in place of any chart while its values load.
 
 ## Do and don't
 
@@ -197,9 +200,10 @@ A chart without values says so by itself. `ChartEmpty` and `ChartLoading` are fo
 ## Accessibility
 
 - `label` is what TalkBack reads for a chart. Say what it shows, and give the most important value.
-- Every series has a name as well as a colour.
+- Give every series a `label`, so nobody has to go by its colour.
+- A `Sparkline` is not read. Say in the row whether it goes up or down.
 - With a large text size an axis shows fewer labels, so they do not touch.
-- Put the exact numbers in a `Table` when people need them.
+- TalkBack cannot reach the values that a touch shows. Put them in a `Table` when people need them.
 
 ## API
 
@@ -216,7 +220,7 @@ Values over days, one line for each series; a touch shows the values of that day
 | `markers` | `List<ChartMarker>` | `emptyList()` | Triangles on the first line, for days when something happened. |
 | `baseline` | `Double?` | `null` | A dashed line at this value. |
 | `log` | `Boolean` | `false` | Uses a scale where equal distances are equal percentages. |
-| `area` | `Boolean` | `false` | Fills the space under the first line. |
+| `area` | `Boolean` | `false` | Fills the space under the line, when there is only one. |
 
 ### BarChart
 
@@ -363,7 +367,7 @@ One row of `PairBars`, with a value for each series.
 |---|---|---|---|
 | `key` | `String` | required | Tells this row from the others. |
 | `label` | `String` | required | The name of the row. |
-| `values` | `List<Double?>` | required | One value for each series, in the order of the series. |
+| `values` | `List<Double?>` | required | One value for each series, in the order of the series; one below zero has no bar. |
 
 ### CurvePoint
 

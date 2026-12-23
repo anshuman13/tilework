@@ -266,7 +266,7 @@ public fun PullToRefresh(
  * the finger let go, then the row springs back. [background] gets the side being dragged and that offset, live while
  * pressed. [actions] lists all that a drag can do, for TalkBack.
  *
- * @param onRelease Gets how far the row was dragged when the finger let go; below 0 to the left.
+ * @param onRelease Gets how far the row was dragged when the finger let go, in pixels; below 0 to the left.
  * @param actions Everything a drag can do, for TalkBack.
  * @param background Draws what shows behind the row, for the side and the distance.
  * @param start Whether it can be dragged to uncover its start.

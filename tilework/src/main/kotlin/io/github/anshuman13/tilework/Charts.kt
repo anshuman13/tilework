@@ -128,7 +128,7 @@ public data class PairRow(
     public val key: String,
     /** The name of the row. */
     public val label: String,
-    /** One value for each series, in the order of the series. */
+    /** One value for each series, in the order of the series; one below zero has no bar. */
     public val values: List<Double?>
 )
 
@@ -385,7 +385,7 @@ public fun ChartTooltip(
  * @param markers Triangles on the first line, for days when something happened.
  * @param baseline A dashed line at this value.
  * @param log Uses a scale where equal distances are equal percentages.
- * @param area Fills the space under the first line.
+ * @param area Fills the space under the line, when there is only one.
  * @sample io.github.anshuman13.tilework.samples.LineChartSample
  */
 @Composable

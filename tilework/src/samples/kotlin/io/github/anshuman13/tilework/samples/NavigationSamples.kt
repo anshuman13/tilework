@@ -1,5 +1,6 @@
 package io.github.anshuman13.tilework.samples
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -101,6 +102,7 @@ private fun NavRailPreview() = Framed { NavRailSample() }
 internal fun SideDrawerSample() {
     val drawer = rememberSideDrawer()
     val scope = rememberCoroutineScope()
+    BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     SideDrawer(drawer, sheet = { ListRow("Garden", onClick = { scope.launch { drawer.close() } }) }) {
         PageHeader("Notes", onMenu = { scope.launch { drawer.open() } })
     }

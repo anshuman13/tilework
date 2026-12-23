@@ -23,6 +23,7 @@ since: 0.1.0
 ```kotlin
 val drawer = rememberSideDrawer()
 val scope = rememberCoroutineScope()
+BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
 SideDrawer(drawer, sheet = { ListRow("Garden", onClick = { scope.launch { drawer.close() } }) }) {
     PageHeader("Notes", onMenu = { scope.launch { drawer.open() } })
 }
@@ -37,12 +38,14 @@ SideDrawer(drawer, sheet = { ListRow("Garden", onClick = { scope.launch { drawer
 
 - Do close it when a row is tapped.
 - Do mark the place that shows with `selected` on its `ListRow`.
+- Do close it with a `BackHandler`, as in the example. Without one, Back leaves the page.
 - Don't put settings for the page in it.
 
 ## Accessibility
 
 - It opens with a button, never with a swipe alone. A swipe or a tap beside it closes it.
 - When animations are off on the phone, it opens without sliding.
+- Long names wrap. The drawer is 300dp wide at most.
 
 ## API
 

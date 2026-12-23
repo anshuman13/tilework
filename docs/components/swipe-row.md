@@ -45,11 +45,12 @@ Draw what shows behind with a `SwipeLabel`, and give the row the fill of `rowFil
 <!-- code: DragSwipeRowSample -->
 ```kotlin
 var word by remember { mutableStateOf("Drag to the left") }
+val far = with(LocalDensity.current) { -Tokens.swipeAt.toPx() * 2 }
 DragSwipeRow(
-    onRelease = { offset -> if (offset < LONG_DRAG) word = "Deleted" else if (offset < 0) word = "Archived" },
+    onRelease = { offset -> if (offset < far) word = "Deleted" else if (offset < 0) word = "Archived" },
     actions = listOf(SwipeAction("Archive") { word = "Archived" }, SwipeAction("Delete") { word = "Deleted" }),
     background = { _, offset ->
-        val text = if (offset < LONG_DRAG) "Delete" else "Archive"
+        val text = if (offset < far) "Delete" else "Archive"
         SwipeLabel(palette.sunken, icon = "archive", text = text, tint = palette.fg)
     }
 ) {
@@ -57,6 +58,10 @@ DragSwipeRow(
 }
 ```
 <!-- end -->
+
+## States
+
+- The row springs back after every swipe. Take it out of the list yourself when it is gone.
 
 ## Do and don't
 
@@ -91,7 +96,7 @@ A row dragged sideways that acts on release, for more than one action on a side:
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
-| `onRelease` | `(Float) -> Unit` | required | Gets how far the row was dragged when the finger let go; below 0 to the left. |
+| `onRelease` | `(Float) -> Unit` | required | Gets how far the row was dragged when the finger let go, in pixels; below 0 to the left. |
 | `actions` | `List<SwipeAction>` | required | Everything a drag can do, for TalkBack. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `background` | `@Composable (SwipeSide, Float) -> Unit` | required | Draws what shows behind the row, for the side and the distance. |

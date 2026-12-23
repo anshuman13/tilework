@@ -69,18 +69,20 @@ private fun SheetPreview() = Framed { SheetSample() }
 internal fun FormSheetSample() {
     var open by remember { mutableStateOf(true) }
     var title by remember { mutableStateOf("") }
+    var tried by remember { mutableStateOf(false) }
     Button("New note", onClick = { open = true })
     if (open) {
         FormSheet(
             title = "New note",
             action = "Save",
-            ready = title.isNotBlank(),
+            ready = true,
             changed = title.isNotEmpty(),
-            onAction = { open = false },
+            onAction = { if (title.isBlank()) tried = true else open = false },
             onDismiss = { open = false },
             padded = true
         ) {
-            TextField(title, { title = it }, label = "Title", singleLine = true)
+            val error = "Give the note a title".takeIf { tried && title.isBlank() }
+            TextField(title, { title = it }, label = "Title", singleLine = true, error = error)
         }
     }
 }
