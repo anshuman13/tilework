@@ -32,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `SwipeRow` runs its action once, when the finger lets go after 96dp. A quick flick no longer runs it. `DragSwipeRow` takes `start` and `end` to turn off a side.
 - An `EmptyState` or `ErrorState` that fills a page starts a third down the screen in place of its middle.
 - A `Chip` is at least 48dp wide.
+- `WorkArc` turns smoothly, at a low frame rate.
 
 ### Fixed
 

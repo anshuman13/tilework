@@ -46,7 +46,7 @@ Column {
 
 ![An open ring that turns](images/status-dot-long-work-light.png)
 
-`WorkArc` moves once a second and not on every frame, so it can stay on screen for long. `rememberBeat` gives a mark of your own the same beat.
+`WorkArc` turns at a low frame rate, so it can stay on screen for long. For a mark of your own, `rememberBeat` changes once a second.
 
 <!-- code: WorkArcSample -->
 ```kotlin
