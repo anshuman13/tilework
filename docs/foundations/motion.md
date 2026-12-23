@@ -54,7 +54,7 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 
 ## Less motion
 
-Call `cx.set_reduce_motion(true)` when the system asks for less motion, because gpui does not read that setting.
+`gpui_kit::init` takes this from the system as the app starts, and `set_reduce_motion_preference` changes it.
 
 ## Do and don't
 

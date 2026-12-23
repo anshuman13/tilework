@@ -82,7 +82,7 @@ let bars = [
 
 ## Accessibility
 
-It doesn't move after `cx.set_reduce_motion(true)`.
+It doesn't move when the system asks for less motion.
 
 ## API
 

@@ -64,7 +64,7 @@ let spinners = [
 
 ## Accessibility
 
-It doesn't move after `cx.set_reduce_motion(true)`.
+It doesn't move when the system asks for less motion.
 
 ## API
 
@@ -74,7 +74,7 @@ It doesn't move after `cx.set_reduce_motion(true)`.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Spinner` | A turning ring for work that is short or whose length is unknown. It does not move after `cx.set_reduce_motion(true)`, which an app calls for people who want less motion. |
+| `Spinner` | A turning ring for work that is short or whose length is unknown. It does not move when the system asks for less motion. |
 | `Spinner::new()` | A muted ring of the size of a button's icon. |
 | `.color(color)` | Another colour of the theme. |
 | `.size(size)` | Another size of the tokens. |
