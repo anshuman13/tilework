@@ -509,7 +509,7 @@ public fun LineChart(
 
 // Time runs from left to right in every language, so the days stay under their points.
 @Composable
-private fun LeftToRight(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) =
+private fun LeftToRight(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
     Box(modifier, propagateMinConstraints = true) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2), content = content)
@@ -532,8 +532,9 @@ private fun AxisLabels(labels: List<Pair<Float, String>>, style: TextStyle) = La
     labels.forEach { (_, text) -> Text(text, style = style, color = palette.fgMuted, maxLines = 1) }
 }, Modifier.fillMaxWidth()) { parts, room ->
     val shown = parts.map { it.measure(Constraints()) }
-    val left = shown.mapIndexed { i, it ->
-        (labels[i].first * room.maxWidth - it.width / 2f).roundToInt().coerceIn(0, maxOf(0, room.maxWidth - it.width))
+    val left = shown.zip(labels) { label, (at, _) ->
+        val free = maxOf(0, room.maxWidth - label.width)
+        (at * room.maxWidth - label.width / 2f).roundToInt().coerceIn(0, free)
     }
     val last = shown.lastIndex
     val step = (1..last).filter { last % it == 0 }.firstOrNull { step ->
@@ -914,21 +915,26 @@ private const val GAP = 2.0
 private fun textWidth(t: String) = t.length * 7.0 + 8
 
 // Symbol and day % from 56x36 dp, the symbol alone from 32x20 dp, nothing below or when the text would not fit whole.
-internal fun tileLabel(w: Double, h: Double, symbol: String, pct: String): String = when {
-    w >= 56 && h >= 36 && w >= textWidth(symbol) && w >= textWidth(pct) -> "full"
-    w >= 32 && h >= 20 && w >= textWidth(symbol) -> "symbol"
-    else -> "none"
+// With a larger text all of it has to be larger by [scale].
+internal fun tileLabel(w: Double, h: Double, symbol: String, pct: String, scale: Double = 1.0): String {
+    fun fits(text: String) = w >= textWidth(text) * scale
+    val rows = h / scale
+    return when {
+        w >= 56 && rows >= 36 && fits(symbol) && fits(pct) -> "full"
+        w >= 32 && rows >= 20 && fits(symbol) -> "symbol"
+        else -> "none"
+    }
 }
 
 // Lays the tiles out one gap larger than the box and trims a gap off each tile's right and bottom, so tiles sit GAP
 // apart and flush with the box.
-internal fun heatLayout(tiles: List<HeatTile>, width: Double, height: Double): List<HeatRect> {
+internal fun heatLayout(tiles: List<HeatTile>, width: Double, height: Double, scale: Double = 1.0): List<HeatRect> {
     val by = tiles.associateBy { it.key }
     return treemap(tiles.map { Tile(it.key, it.value) }, width + GAP, height + GAP).map { r ->
         val tile = by.getValue(r.key)
         val w = maxOf(0.0, r.w - GAP)
         val h = maxOf(0.0, r.h - GAP)
-        HeatRect(r.key, r.x, r.y, w, h, tile, tileLabel(w, h, tile.symbol, tile.pct))
+        HeatRect(r.key, r.x, r.y, w, h, tile, tileLabel(w, h, tile.symbol, tile.pct, scale))
     }
 }
 
@@ -959,7 +965,8 @@ public fun Treemap(tiles: List<HeatTile>, label: String, onOpen: (String) -> Uni
         BoxWithConstraints(Modifier.fillMaxWidth().semantics { contentDescription = label }) {
             val width = maxWidth.value.toDouble()
             val height = (width * 0.55).coerceIn(260.0, 440.0)
-            val rects = remember(tiles, width) { heatLayout(tiles, width, height) }
+            val scale = with(LocalDensity.current) { Type.caption.fontSize.toPx() / Tokens.sp6.toPx() }.toDouble()
+            val rects = remember(tiles, width, scale) { heatLayout(tiles, width, height, scale) }
             Box(Modifier.fillMaxWidth().height(height.dp)) {
                 rects.forEach { r ->
                     Box(
@@ -998,8 +1005,8 @@ public fun Treemap(tiles: List<HeatTile>, label: String, onOpen: (String) -> Uni
     }
 }
 
-// Where each change stands in the seven colours.
-private val LEGEND = listOf(1f / 7 to "-2%", 2f / 7 to "-1%", 0.5f to "0", 5f / 7 to "+1%", 6f / 7 to "+2%")
+private const val HEAT_STEPS = 7
+private val LEGEND = listOf(1.0 to "-2%", 2.0 to "-1%", 3.5 to "0", 5.0 to "+1%", 6.0 to "+2%")
 
 /**
  * What the colours of a [Treemap] mean; place it under the map.
@@ -1016,7 +1023,7 @@ public fun HeatLegend(modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth().height(Tokens.sp4).clip(RoundedCornerShape(Tokens.radiusSm))) {
             (-3..3).forEach { s -> Box(Modifier.weight(1f).fillMaxHeight().background(heatColor(s))) }
         }
-        AxisLabels(LEGEND, Type.caption.merge(tnum))
+        AxisLabels(LEGEND.map { (at, text) -> (at / HEAT_STEPS).toFloat() to text }, Type.caption.merge(tnum))
     }
 }
 
@@ -1085,8 +1092,11 @@ internal fun treemap(tiles: List<Tile>, width: Double, height: Double): List<Rec
 // TalkBack reads a name and its values in one go.
 private fun Modifier.asOne() = semantics(mergeDescendants = true) {}
 
-private fun pickRow(onSelect: ((String) -> Unit)?, key: String): Modifier =
-    if (onSelect == null) Modifier.asOne() else Modifier.fillMaxWidth().heightIn(min = Tokens.touch).clickable { onSelect(key) }
+private fun pickRow(onSelect: ((String) -> Unit)?, key: String): Modifier = if (onSelect == null) {
+    Modifier.asOne()
+} else {
+    Modifier.fillMaxWidth().heightIn(min = Tokens.touch).clickable { onSelect(key) }
+}
 
 /**
  * A sound level from 0 to 1 over time, newest on the right. [levels] is read while drawing, so only the line is

@@ -75,4 +75,11 @@ class ChartsTest {
         assertEquals(3.0, a.w / b.w, 0.05)
         assertEquals("full", a.label)
     }
+
+    @Test fun aTileShowsNoTextThatWouldBeCut() {
+        assertEquals("full", tileLabel(60.0, 40.0, "Item", "+2%"))
+        assertEquals("none", tileLabel(60.0, 40.0, "Item", "+2%", scale = 2.0))
+        assertEquals("symbol", tileLabel(80.0, 40.0, "Item", "+2%", scale = 2.0))
+        assertEquals("full", tileLabel(80.0, 80.0, "Item", "+2%", scale = 2.0))
+    }
 }

@@ -106,6 +106,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - TalkBack reads the name of a `SearchField` that is filled and of the field in a `TextDialog`.
 - TalkBack reads a bar of a `BarChart` and a part of a `ShareBar` with its values in one go, and the `meta` of a `Meter` too.
 - An `EmptyState` or `ErrorState` that fills a page moves up when it does not fit, so its button is not cut off.
+- A tile of a `Treemap` leaves out text that a large text size would cut.
 
 ## [0.1.0] - 2026-12-23
 
