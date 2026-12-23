@@ -16,12 +16,14 @@ import io.github.anshuman13.tilework.Combobox
 import io.github.anshuman13.tilework.DateField
 import io.github.anshuman13.tilework.DateRangeField
 import io.github.anshuman13.tilework.FieldLabel
+import io.github.anshuman13.tilework.InlineField
 import io.github.anshuman13.tilework.MultiCombobox
 import io.github.anshuman13.tilework.NumberField
 import io.github.anshuman13.tilework.SearchField
 import io.github.anshuman13.tilework.Select
 import io.github.anshuman13.tilework.TextField
 import io.github.anshuman13.tilework.TimeField
+import io.github.anshuman13.tilework.Type
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -161,3 +163,13 @@ internal fun TimeFieldSample() {
 @PreviewLightDark
 @Composable
 private fun TimeFieldPreview() = Framed { TimeFieldSample() }
+
+@Composable
+internal fun InlineFieldSample() {
+    var title by remember { mutableStateOf("Garden plan") }
+    InlineField(title, onValueChange = { title = it }, label = "Title", style = Type.title, singleLine = true)
+}
+
+@PreviewLightDark
+@Composable
+private fun InlineFieldPreview() = Framed { InlineFieldSample() }

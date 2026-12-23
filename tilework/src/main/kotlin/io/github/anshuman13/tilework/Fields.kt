@@ -146,11 +146,7 @@ private fun TextField(
     var held by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     val shown = if (held.text == value) held else TextFieldValue(value, TextRange(value.length))
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    LaunchedEffect(shown.selection, layout, focused) {
-        val l = layout ?: return@LaunchedEffect
-        if (singleLine || !focused || l.layoutInput.text.length != shown.text.length) return@LaunchedEffect
-        bring.bringIntoView(l.getCursorRect(shown.selection.end).inflate(CARET_BAND))
-    }
+    CaretInView(bring, shown, layout, focused && !singleLine)
     BasicTextField(
         shown, {
             held = it
@@ -179,6 +175,74 @@ private fun TextField(
                 FieldNote(hint, error)
             }
         },
+    )
+}
+
+// Brings the line of the caret into view while typing in a field of more lines, above the keyboard.
+@Composable
+private fun CaretInView(
+    bring: BringIntoViewRequester,
+    value: TextFieldValue,
+    layout: TextLayoutResult?,
+    typing: Boolean
+) = LaunchedEffect(value.selection, layout, typing) {
+    val l = layout ?: return@LaunchedEffect
+    if (!typing || l.layoutInput.text.length != value.text.length) return@LaunchedEffect
+    bring.bringIntoView(l.getCursorRect(value.selection.end).inflate(CARET_BAND))
+}
+
+/**
+ * Text that is changed where it stands on a page, without a box around it: a title or a note.
+ *
+ * @param value The text.
+ * @param onValueChange Gets the text after every change.
+ * @param label What the text is. TalkBack reads it; it does not show.
+ * @param placeholder Shows while the field is empty.
+ * @param style The size and weight of the text.
+ * @param singleLine Keeps the text on one line.
+ * @param keyboardOptions Which keyboard opens, and its action key.
+ * @param keyboardActions What the action key does.
+ * @sample io.github.anshuman13.tilework.samples.InlineFieldSample
+ */
+@Composable
+public fun InlineField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    style: TextStyle = Type.body,
+    singleLine: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val bring = remember { BringIntoViewRequester() }
+    var held by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    val shown = if (held.text == value) held else TextFieldValue(value, TextRange(value.length))
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    CaretInView(bring, shown, layout, focused && !singleLine)
+    BasicTextField(
+        shown,
+        {
+            held = it
+            if (it.text != value) onValueChange(it.text)
+        },
+        modifier.fillMaxWidth().heightIn(min = Tokens.touch).bringIntoViewRequester(bring),
+        onTextLayout = { layout = it },
+        textStyle = style.copy(color = palette.fg),
+        cursorBrush = SolidColor(palette.accent),
+        singleLine = singleLine,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        interactionSource = interaction,
+        decorationBox = { inner ->
+            Box(Modifier.readAs(label).padding(vertical = Tokens.sp6), contentAlignment = Alignment.CenterStart) {
+                if (value.isEmpty()) Text(placeholder, style = style, color = palette.fgMuted)
+                inner()
+            }
+        }
     )
 }
 

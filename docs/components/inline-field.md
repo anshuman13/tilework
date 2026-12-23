@@ -1,0 +1,43 @@
+---
+title: Inline field
+group: Fields
+summary: Text that is changed where it stands, without a box.
+names: [InlineField]
+related: [text-field, text-area, text-dialog]
+since: 0.2.0
+---
+
+## When to use
+
+- For the title or the note of something, on the page that shows it.
+- For a new line at the end of a list, such as the next step.
+
+## When not to use
+
+- In a form with several fields, use a [`TextField`](text-field.md). Its box shows where to tap.
+- To rename something from a list, use a [`TextDialog`](text-dialog.md).
+
+## Example
+
+<!-- code: InlineFieldSample -->
+<!-- end -->
+
+## States
+
+![A title that can be changed, and an empty note with its placeholder](images/inline-field-a-title-and-a-note-light.png)
+
+It has no error of its own. Text that can be wrong belongs in a `TextField`.
+
+## Do and don't
+
+- Do save by itself, a moment after the last key or when the field is left.
+- Do give an empty one a placeholder, or nobody sees that it is there.
+- Don't use it for text that most people only read.
+
+## Accessibility
+
+- `label` does not show. TalkBack reads it with the text.
+- It is at least 48dp high, whatever the text size.
+- While someone types, the line with the caret stays in view above the keyboard.
+
+## API

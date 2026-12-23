@@ -12,6 +12,7 @@ import io.github.anshuman13.tilework.DateRangeField
 import io.github.anshuman13.tilework.FieldLabel
 import io.github.anshuman13.tilework.FieldSize
 import io.github.anshuman13.tilework.IconBtn
+import io.github.anshuman13.tilework.InlineField
 import io.github.anshuman13.tilework.MultiCombobox
 import io.github.anshuman13.tilework.NumberField
 import io.github.anshuman13.tilework.SearchField
@@ -19,6 +20,7 @@ import io.github.anshuman13.tilework.Select
 import io.github.anshuman13.tilework.TextField
 import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.TimeField
+import io.github.anshuman13.tilework.Type
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -26,6 +28,13 @@ val COLOURS = listOf("Red", "Orange", "Yellow", "Green", "Blue", "Violet", "Brow
 val DAY: LocalDate = LocalDate.of(2026, 3, 12)
 
 val fieldPages = listOf(
+    Page("InlineField") {
+        Sample("A title and a note") {
+            var title by held("Garden plan")
+            InlineField(title, { title = it }, "Title", style = Type.title, singleLine = true)
+            InlineField("", {}, "Note", placeholder = "Write a note")
+        }
+    },
     Page("TextField", "FieldLabel") {
         Fields("Empty, filled, off") {
             var name by held("Garden plan")
