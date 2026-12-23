@@ -255,7 +255,7 @@ val contentPages = listOf(
         }
     },
     Page("Stat tile", "StatTile") {
-        Samples("Changes", side = true, align = Alignment.Top) {
+        Samples("Changes", gap = Tokens.sp12, side = true, align = Alignment.Top) {
             Part("Up") { StatTile("Steps", "8 214", change = statChange(8214.0, 7600.0)) }
             Part("Down") { StatTile("Sleep", "6 h 10 min", change = statChange(370.0, 430.0)) }
             Part("With a note") { StatTile("Water", "1.5 l", note = "Goal 2 l") }

@@ -96,7 +96,7 @@ fun Samples(
     Column(
         Modifier.fillMaxWidth().padding(horizontal = if (wide || pictured == null) 0.dp else Tokens.listPad),
         verticalArrangement = Arrangement.spacedBy(if (pictured == null) Tokens.sp24 else gap)
-    ) { if (side && pictured != null) Side(align) { parts.content() } else parts.content() }
+    ) { if (side && pictured != null) Side(align, gap) { parts.content() } else parts.content() }
 }
 
 /** Fields, in a picture of the docs as far apart as in a form, so a hint does not touch the next label. */
@@ -139,8 +139,12 @@ fun words(text: String, named: String) = if (LocalPictured.current == null) text
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Side(align: Alignment.Vertical = Alignment.CenterVertically, content: @Composable () -> Unit) = FlowRow(
-    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+fun Side(
+    align: Alignment.Vertical = Alignment.CenterVertically,
+    gap: Dp = Tokens.sp4,
+    content: @Composable () -> Unit
+) = FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(gap),
     verticalArrangement = Arrangement.spacedBy(Tokens.sp4),
     itemVerticalAlignment = align
 ) { content() }
