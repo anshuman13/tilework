@@ -188,6 +188,7 @@ impl LongList {
             .into_iter()
             .map(|(key, field)| (if field.is_some() { format!("{key} field") } else { key }, field))
             .unzip();
+        let cursor = cursor.filter(|i| *i < keys.len());
         let old = self.keys.replace(keys);
         let keys = self.keys.borrow();
         // Whether the cursor's row was in view before the change; new rows have no height until they are drawn.
@@ -330,6 +331,20 @@ mod tests {
         list.top();
         list.set(vec![("page".into(), None), ("series".into(), None)], None);
         assert_eq!(list.at().row, 0);
+    }
+
+    #[test]
+    fn a_cursor_or_place_outside_the_rows_does_not_panic() {
+        let list = LongList::default();
+        for (rows, cursor) in [("abc", 7), ("ab", 2), ("", 0)] {
+            list.ask();
+            list.set(keys(rows).into_iter().map(|k| (k, None)).collect(), Some(cursor));
+            list.put(super::Top {
+                row: 9,
+                ..Default::default()
+            });
+            list.set(vec![], Some(cursor));
+        }
     }
 
     #[test]
