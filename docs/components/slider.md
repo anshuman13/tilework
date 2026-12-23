@@ -40,7 +40,9 @@ For a few whole numbers.
 
 ### With two handles
 
-`RangeSlider` has a lowest and a highest value.
+![A slider for a price from 200 to 650 kr](images/slider-a-range-light.png)
+
+A lowest and a highest value on one line.
 
 <!-- code: RangeSliderSample -->
 ```kotlin
@@ -63,6 +65,7 @@ RangeSlider(hours, { hours = it }, label = "Open", range = 0f..24f, steps = 23, 
 
 - TalkBack reads the label and the text from `format`, and the volume keys or a swipe change the value.
 - In a `RangeSlider` each of the two handles can be moved by itself.
+- A long label and its value share the line and wrap.
 
 ## API
 
