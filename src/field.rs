@@ -2,6 +2,7 @@
 // gpui-kit's; the look is ours.
 use std::fmt;
 
+use gpui_kit::base::{TimeField, TimeFieldState, TimeSegment};
 use gpui_kit::component::combobox::{Combobox, ComboboxState};
 use gpui_kit::component::date_picker::{DatePicker, DatePickerState};
 use gpui_kit::component::input::{Input, InputState, NumberInput, OtpInput, OtpState, Textarea, TextareaState};
@@ -222,6 +223,41 @@ impl Field {
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose_date.into()))
                 .disabled(given.disabled)
                 .when(given.disabled, |d| d.opacity(tokens::OFF))
+                .into_any_element()
+        })
+        .focused_by(state)
+    }
+
+    /// A time of the day. The digits go to the hour and then to the minute, and the arrow keys change them. The state says
+    /// whether it has seconds, or AM and PM.
+    pub fn time(label: impl Into<SharedString>, state: &Entity<TimeFieldState>) -> Self {
+        let time = state.clone();
+        Self::made(("field", state.entity_id()), label, true, move |given, _, cx| {
+            let c = Theme::of(cx).c;
+            div()
+                .id("time")
+                .role(Role::Group)
+                .aria_label(given.said)
+                .text_size(tokens::TEXT_BODY)
+                .text_color(c.fg_strong)
+                .when(given.disabled, |d| d.opacity(tokens::OFF))
+                .child(
+                    TimeField::new(("time-of", time.entity_id()), &time)
+                        .disabled(given.disabled)
+                        .flex()
+                        .items_center()
+                        .h(tokens::H_CONTROL - tokens::LINE * 2.)
+                        .px(tokens::SPACE_6)
+                        .render_segment(move |part, state, _, _| {
+                            // As wide as two zeros, so the parts stay in place while a digit changes.
+                            part.min_w(tokens::H_PILL)
+                                .text_center()
+                                .rounded(tokens::R_ROW)
+                                .when(state.segment() == TimeSegment::Period, |d| d.ml(tokens::SPACE_4))
+                                .when(state.is_selected(), |d| d.bg(c.selection))
+                                .into_any_element()
+                        }),
+                )
                 .into_any_element()
         })
         .focused_by(state)
