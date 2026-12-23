@@ -30,7 +30,7 @@ After Tab, a ring shows which control has the focus.
 
 ## Keys
 
-A list or a row of tabs is one stop for Tab, and the arrow keys move inside it.
+A list, a toolbar or a row of tabs is one Tab stop, and the arrow keys move inside.
 
 | Key | What it does |
 | --- | --- |

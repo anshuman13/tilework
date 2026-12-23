@@ -110,13 +110,14 @@ mod tip;
 mod toast;
 pub mod tokens;
 mod tone;
+mod toolbar;
 
 pub use button::{Button, IconButton, Link};
 pub use choice::{Checkbox, Choice, Choices, Switch};
 pub use colours::{Colors, dark, light};
 pub use field::{Field, select_state};
 pub use file_picker::FilePicker;
-pub use frame::{DocTab, DocTabs, Split, code_block, split, status_bar, status_item, toolbar, window_bar};
+pub use frame::{DocTab, DocTabs, Split, code_block, split, status_bar, status_item, window_bar};
 /// The version of gpui-kit this crate is built on, for apps that want the same one.
 pub use gpui_kit;
 pub use hooks::{DateForm, Hooks};
@@ -132,6 +133,7 @@ pub use theme::{Mode, Palettes, Theme};
 pub use timeline::{Moment, Timeline};
 pub use toast::{Banner, Toast, Toasts};
 pub use tone::Tone;
+pub use toolbar::{Toolbar, toolbar};
 
 /// Call once at the start of the app, after `gpui_kit::init`: it loads the fonts, binds the keys of dialogs, rows and
 /// charts, and sets the colours of the system's mode.
@@ -147,6 +149,7 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     overlay::init(cx);
     keys::init(cx);
     tip::init(cx);
+    toolbar::init(cx);
     #[cfg(feature = "charts")]
     chart::init(cx);
     Theme::follow(Mode::System, cx.window_appearance(), cx);

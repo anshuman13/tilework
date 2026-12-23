@@ -2,7 +2,7 @@
 title: Toolbar
 group: Controls
 summary: Shows a row of tools above the content they work on.
-names: [toolbar]
+names: [toolbar, Toolbar]
 related: [icon-button, divider, window-bar]
 since: 0.2.0
 ---
@@ -42,7 +42,7 @@ toolbar("tools", "Map tools", &c)
 
 ## Keyboard
 
-Tab goes from tool to tool.
+Tab enters and leaves the row, and the arrow keys move between the tools.
 
 ## API
 
@@ -52,7 +52,8 @@ Tab goes from tool to tool.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `toolbar(id, label, c)` | A row of tools over what they work on. Part them with `Divider::upright`, and push the last ones to the right with `div().flex_1()`. `label` is what a screen reader calls it. |
+| `toolbar(id, label, c)` | A row of tools over what they work on. Part them with `Divider::upright`, and push the last ones to the right with `div().flex_1()`. Tab goes in and out of it, and ←, →, Home and End move between its tools. `label` is what a screen reader calls it. |
+| `Toolbar` | Tools in a row, made with `toolbar`. |
 <!-- end -->
 
 </details>

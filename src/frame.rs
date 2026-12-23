@@ -1,4 +1,4 @@
-// The frame of a window: its bar, tools, open documents, panes and the line at its foot.
+// The frame of a window: its bar, open documents, panes and the line at its foot.
 use std::cell::Cell;
 use std::fmt;
 use std::rc::Rc;
@@ -48,36 +48,6 @@ pub fn window_bar(title: impl Into<SharedString>, c: &Colors) -> TitleBar {
                 .text_color(c.fg_strong)
                 .child(title.into()),
         )
-}
-
-/// A row of tools over what they work on. Part them with [`Divider::upright`](crate::Divider::upright), and push the
-/// last ones to the right with `div().flex_1()`. `label` is what a screen reader calls it.
-///
-/// ```
-/// # use gpui_kit::*;
-/// # use tilework_gpui::*;
-/// # fn example(c: &Colors) -> impl IntoElement {
-/// toolbar("tools", "Map tools", c)
-///     .child(IconButton::new("undo", "Undo", "discard"))
-///     .child(Divider::new().upright())
-///     .child(IconButton::new("pin", "Pin", "pinned").on(true))
-/// # }
-/// ```
-pub fn toolbar(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
-    div()
-        .id(id)
-        .role(Role::Toolbar)
-        .aria_label(label.into())
-        .flex()
-        .flex_none()
-        .items_center()
-        .gap(tokens::SPACE_4)
-        .h(tokens::H_HEADER + tokens::SPACE_6)
-        .px(tokens::SPACE_8)
-        .py(tokens::SPACE_6)
-        .bg(c.surf_bg)
-        .border_b_1()
-        .border_color(c.border)
 }
 
 /// The line at the foot of a window: what is true of the whole of it now, in a few words. Its children are

@@ -14,8 +14,8 @@ use gpui_kit::{
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Button, Checkbox, Choice, Choices, DocTab, DocTabs, Field, IconButton, Modal, Pagination, SideItem, Sidebar, Toast,
-    Toasts, Tone, dark, kit, select_state, tokens,
+    Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, IconButton, Modal, Pagination, SideItem,
+    Sidebar, Toast, Toasts, Tone, dark, kit, select_state, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -700,6 +700,81 @@ fn the_menu_of_a_row_works_with_the_keys_alone(cx: &mut TestAppContext) {
         press(key, cx);
     }
     assert_eq!(said(&page, cx), ["rename"]);
+}
+
+// A button on both sides of three tools, a menu and a choice between them.
+fn tools(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let button = |name: &'static str| {
+        let page = page.clone();
+        Button::new(name, name).on_click(move |_, _, cx| say(&page, name, cx))
+    };
+    let (rename, view) = (page.clone(), page.clone());
+    let more = vec![Entry::new("Rename", "", move |_, cx| say(&rename, "rename", cx))];
+    let bar = toolbar("tools", "Map tools", &dark())
+        .child(button("in"))
+        .child(button("off").disabled(true))
+        .child(Divider::new().upright())
+        .child(
+            Choices::segments("view", "View", ["Map", "List"], 0)
+                .on_pick(move |at, _, cx| say(&view, format!("view {at}"), cx)),
+        )
+        .child(menu::more("more", more))
+        .child(button("out"));
+    div()
+        .child(button("before"))
+        .child(bar)
+        .child(button("after"))
+        .into_any_element()
+}
+
+fn keys(keys: &[&'static str], cx: &mut TestAppContext) -> Vec<String> {
+    let (page, cx) = shown(tools, cx);
+    for key in keys {
+        press(key, cx);
+    }
+    said(&page, cx)
+}
+
+#[gpui_kit::test]
+fn a_toolbar_is_one_stop_of_tab(cx: &mut TestAppContext) {
+    // In, out at the other side, and the same way back.
+    let there = ["tab", "tab", "enter", "tab", "enter"];
+    assert_eq!(keys(&there, cx), ["in", "after"]);
+    let back = ["tab", "tab", "tab", "shift-tab", "enter", "shift-tab", "enter"];
+    assert_eq!(keys(&back, cx), ["out", "before"]);
+}
+
+#[gpui_kit::test]
+fn the_arrows_move_in_a_toolbar_and_stay_at_its_ends(cx: &mut TestAppContext) {
+    let ends = ["tab", "tab", "left", "enter", "end", "right", "enter", "home", "enter"];
+    assert_eq!(keys(&ends, cx), ["in", "out", "in"]);
+    // The choice takes the arrow it can use.
+    let choice = ["tab", "tab", "right", "right", "left", "enter"];
+    assert_eq!(keys(&choice, cx), ["view 1", "in"]);
+}
+
+#[gpui_kit::test]
+fn the_menu_of_a_tool_keeps_its_keys(cx: &mut TestAppContext) {
+    let menu = ["tab", "tab", "end", "left", "enter", "down", "right", "home", "enter"];
+    assert_eq!(keys(&menu, cx), ["rename"]);
+}
+
+#[gpui_kit::test]
+fn tab_comes_round_in_a_window_with_only_a_toolbar(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let tools = ["a", "b"].map(|name| {
+                let page = page.clone();
+                Button::new(name, name).on_click(move |_, _, cx| say(&page, name, cx))
+            });
+            toolbar("tools", "Tools", &dark()).children(tools).into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "enter", "tab", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx).len(), 2);
 }
 
 #[gpui_kit::test]
