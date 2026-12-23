@@ -108,7 +108,7 @@ div()
 
 ## Keyboard
 
-Tab reaches only `nav::load_more`. Put the others in `kit::stop` for the arrow keys.
+Tab reaches only `nav::load_more`. Put the others in `kit::stop` for the arrow keys. After Show all, `keys::go` moves the focus to the first new row.
 
 ## API
 
