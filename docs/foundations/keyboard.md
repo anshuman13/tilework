@@ -2,6 +2,7 @@
 title: Keyboard and mouse
 group: Foundations
 summary: An app has to work with the keys alone.
+also: [shortcuts, hotkeys, focus, tab order]
 related: [keyboard-hint, command-palette, menu, selection, accessibility]
 since: 0.2.0
 ---

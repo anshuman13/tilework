@@ -77,7 +77,7 @@ mod tooltip;
 mod tree;
 mod window_bar;
 
-pub use docs::{Page, Part, Tab, write};
+pub use docs::{Page, Part, Tab, find, write};
 
 /// The pages and their samples. The order is that of `docs/components/index.json`.
 const SAMPLES: &[(&str, &[Sample])] = &[

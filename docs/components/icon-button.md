@@ -3,6 +3,7 @@ title: Icon button
 group: Controls
 summary: Starts an action with an icon people know, and names it in a tooltip.
 names: [IconButton, kit::icon_button, kit::icon_button_off, kit::hover_button]
+also: [toggle button, action button]
 related: [button, tooltip, menu]
 since: 0.1.0
 ---

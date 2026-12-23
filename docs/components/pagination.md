@@ -3,6 +3,7 @@ title: Pagination
 group: Navigation
 summary: Goes through the pages of a long list.
 names: [Pagination]
+also: [pager, page numbers]
 related: [load-more, table, long-list]
 since: 0.1.0
 ---

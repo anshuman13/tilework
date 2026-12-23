@@ -3,6 +3,7 @@ title: Avatar
 group: Content
 summary: Shows a person by picture or by the first letters of the name.
 names: [Avatar, avatars]
+also: [avatar stack, avatar group, profile picture, user]
 related: [hover-card, icon, list-row]
 since: 0.1.0
 ---

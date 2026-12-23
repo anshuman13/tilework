@@ -3,6 +3,7 @@ title: Split
 group: Layout
 summary: Shows two panes with a line between them that the user can move.
 names: [split, Split]
+also: [splitter, resizable, split view, panes]
 related: [sidebar, sheet, page]
 since: 0.2.0
 ---

@@ -3,6 +3,7 @@ title: Icon
 group: Content
 summary: Draws a small, familiar picture beside a word.
 names: [kit::icon, kit::tile, file_icon::icon, file_icon::kind_of, file_icon::folder_color]
+also: [glyph, symbol, octicon, file type]
 related: [icon-button, avatar]
 since: 0.1.0
 ---

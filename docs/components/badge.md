@@ -3,6 +3,7 @@ title: Badge
 group: Content
 summary: Shows how many there are, or that there is something new.
 names: [Badge]
+also: [counter label, notification badge, dot, count]
 related: [tag, tabs, list-row]
 since: 0.1.0
 ---

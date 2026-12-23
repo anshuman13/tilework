@@ -3,6 +3,7 @@ title: Tabs
 group: Navigation
 summary: Switches between the parts of one page.
 names: [Choices::tabs, Choice]
+also: [underline nav, underline panels, tab nav, tab bar]
 related: [segmented-control, accordion, breadcrumbs]
 since: 0.1.0
 ---

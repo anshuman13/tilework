@@ -2,6 +2,7 @@
 title: Forms
 group: Patterns
 summary: Asks for several things at once and saves them together.
+also: [form layout, input, submit]
 related: [text-field, checkbox, dialog, page]
 since: 0.2.0
 ---

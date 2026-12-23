@@ -3,6 +3,7 @@ title: Empty state
 group: Content
 summary: Says that a page or group is empty, and what will be there.
 names: [kit::empty, kit::empty_state]
+also: [blankslate, empty prompt, no results, zero state]
 related: [error-state, skeleton]
 since: 0.1.0
 ---

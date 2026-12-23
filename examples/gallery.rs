@@ -79,11 +79,17 @@ impl Gallery {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         cx.observe_window_appearance(window, |g, window, cx| g.dress(window, cx))
             .detach();
-        let words = cx.new(|cx| InputState::new(window, cx).placeholder("Find a page"));
-        cx.subscribe(&words, |_, _, event, cx| {
-            if matches!(event, InputEvent::Change) {
-                cx.notify();
+        let words = cx.new(|cx| InputState::new(window, cx).placeholder("Find a page").clean_on_escape());
+        cx.subscribe(&words, |g, words, event, cx| match event {
+            InputEvent::Change => cx.notify(),
+            InputEvent::PressEnter { .. } => {
+                let words = words.read(cx).value();
+                let found = components::find(&g.docs, &words);
+                if let Some(first) = found.first().filter(|_| !words.trim().is_empty()) {
+                    g.open(*first, cx);
+                }
             }
+            _ => {}
         })
         .detach();
         Self {
@@ -115,13 +121,17 @@ impl Gallery {
 
     fn side(&self, cx: &mut Context<Self>) -> Sidebar {
         let c = Theme::of(cx).c;
-        let words = self.words.read(cx).value().trim().to_lowercase();
+        let words = self.words.read(cx).value();
+        let words = words.trim();
         let mut groups: Vec<(SharedString, Vec<SideItem>)> = vec![];
-        for (i, page) in self.docs.iter().enumerate() {
-            if !page.title.to_lowercase().contains(&words) {
-                continue;
-            }
-            let group = SharedString::from(page.group.clone());
+        for i in components::find(&self.docs, words) {
+            let page = &self.docs[i];
+            // What is found stands in the order of how well it fits, without groups.
+            let group = if words.is_empty() {
+                SharedString::from(page.group.clone())
+            } else {
+                SharedString::default()
+            };
             let item = SideItem::new(("page", i), page.title.clone())
                 .on(i == self.at)
                 .on_click(cx.listener(move |g, _, _, cx| g.open(i, cx)));
@@ -137,7 +147,6 @@ impl Gallery {
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(c.fg_strong)
             .child("Tilework");
-        // What is found shows at once, so its groups do not fold.
         let side = if words.is_empty() {
             Sidebar::new("pages", "Pages").folds()
         } else {
@@ -467,6 +476,45 @@ mod tests {
     use core::prelude::v1::test;
 
     use super::*;
+
+    fn open(cx: &mut TestAppContext) -> (Entity<Gallery>, &mut VisualTestContext) {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            tilework_gpui::init(cx);
+        });
+        let window = cx.update(|cx| {
+            open_window(Default::default(), cx, |window, cx| {
+                cx.new(|cx| Gallery::new(window, cx))
+            })
+        });
+        let (handle, gallery) = cx.foreground_executor().block_test(window).unwrap();
+        let cx = VisualTestContext::from_window(handle, cx).into_mut();
+        cx.run_until_parked();
+        (gallery, cx)
+    }
+
+    fn shown(gallery: &Entity<Gallery>, cx: &mut VisualTestContext) -> &'static str {
+        gallery.read_with(cx, |g, _| g.docs[g.at].slug)
+    }
+
+    #[gpui_kit::test]
+    fn enter_opens_the_first_page_found_and_escape_clears(cx: &mut TestAppContext) {
+        let (gallery, cx) = open(cx);
+        let words = gallery.read_with(cx, |g, _| g.words.clone());
+        cx.update(|window, cx| {
+            window.activate_window();
+            words.update(cx, |words, cx| words.focus(window, cx));
+        });
+        let first = shown(&gallery, cx);
+        cx.simulate_keystrokes("enter");
+        assert_eq!(shown(&gallery, cx), first);
+        cx.simulate_input("modal");
+        cx.simulate_keystrokes("enter");
+        assert_eq!(shown(&gallery, cx), "dialog");
+        cx.simulate_keystrokes("escape");
+        assert_eq!(words.read_with(cx, |words, _| words.value()), "");
+        assert_eq!(shown(&gallery, cx), "dialog");
+    }
 
     #[test]
     fn every_accent_can_be_read() {

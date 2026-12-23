@@ -2,6 +2,7 @@
 title: Status
 group: Patterns
 summary: Five levels of status, used the same way everywhere.
+also: [health, severity, state label, traffic light]
 related: [tag, badge, banner, toast]
 since: 0.2.0
 ---

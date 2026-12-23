@@ -2,6 +2,7 @@
 title: Motion
 group: Foundations
 summary: Only work in progress moves.
+also: [animation, transition, reduced motion]
 related: [spinner, progress, skeleton, toast]
 since: 0.2.0
 ---

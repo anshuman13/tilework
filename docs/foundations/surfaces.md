@@ -2,6 +2,7 @@
 title: Surfaces and corners
 group: Foundations
 summary: Colour and lines separate the layers. Only what opens over the page has a shadow.
+also: [elevation, shadow, radius, border]
 related: [colour, card, dialog, layout]
 since: 0.2.0
 ---

@@ -3,6 +3,7 @@ title: Setting row
 group: Layout
 summary: Shows a setting with its name at the left and its control at the right.
 names: [kit::setting]
+also: [preferences, settings, options]
 related: [card, switch, segmented-control]
 since: 0.2.0
 ---

@@ -3,6 +3,7 @@ title: Table
 group: Content
 summary: Shows many things in columns, to compare and sort.
 names: [table::table, table::Table, table::Column, table::Row, table::Sort, table::number]
+also: [data table, data grid, columns, sorting]
 related: [list-row, long-list, charts, pagination]
 since: 0.1.0
 ---

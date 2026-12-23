@@ -3,6 +3,7 @@ title: Swipe back
 group: Navigation
 summary: Goes back or forward with two fingers on the trackpad.
 names: [swipe::Swipe, swipe::watch_editor, kit::swipe_arrow, kit::sideways]
+also: [gesture, back button]
 related: [breadcrumbs, page]
 since: 0.1.0
 ---

@@ -2,6 +2,7 @@
 title: Error messages
 group: Patterns
 summary: What to say when something fails, and where to show it.
+also: [alert, failure, retry]
 related: [error-state, banner, toast, empty-state]
 since: 0.2.0
 ---

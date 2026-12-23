@@ -3,6 +3,7 @@ title: Code block
 group: Content
 summary: Shows code to read and copy, with syntax colours.
 names: [code_block]
+also: [snippet, syntax highlighting, pre]
 related: [text, keyboard-hint]
 since: 0.2.0
 ---

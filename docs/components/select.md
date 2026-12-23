@@ -3,6 +3,7 @@ title: Select
 group: Fields
 summary: Takes one value from a list that opens under the field.
 names: [Field::select, select_state]
+also: [dropdown list, picker, super select, native select]
 related: [combobox, radio-group, menu]
 since: 0.1.0
 ---

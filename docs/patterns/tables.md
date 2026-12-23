@@ -2,6 +2,7 @@
 title: Tables
 group: Patterns
 summary: How to size columns, align values and handle narrow windows.
+also: [data table, columns, data grid]
 related: [table, tag, stat]
 since: 0.2.0
 ---

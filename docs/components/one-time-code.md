@@ -3,6 +3,7 @@ title: One-time code
 group: Fields
 summary: Takes a short code, with a box for each character.
 names: [Field::code]
+also: [otp, input otp, pin input, verification code]
 related: [text-field, number-field]
 since: 0.1.0
 ---

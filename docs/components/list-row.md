@@ -3,6 +3,7 @@ title: List row
 group: Layout
 summary: Shows one thing in a list: a title, a muted line and one value at the end.
 names: [kit::row, kit::still_row, kit::lines, kit::Title, kit::meta, kit::end, kit::stop, kit::at, kit::picked, keys::over, keys::over_own, keys::leave, keys::again, keys::go]
+also: [list item, item, cell]
 related: [card, long-list, table, menu]
 since: 0.1.0
 ---

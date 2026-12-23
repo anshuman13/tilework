@@ -38,6 +38,8 @@ pub struct Page {
     pub group: String,
     pub summary: String,
     pub names: Vec<String>,
+    /// What other design systems call it.
+    pub also: Vec<String>,
     #[cfg(test)]
     related: Vec<String>,
     text: String,
@@ -230,10 +232,28 @@ impl Page {
             group: field("group").to_owned(),
             summary: field("summary").to_owned(),
             names: list("names"),
+            also: list("also"),
             #[cfg(test)]
             related: list("related"),
             tabs: tabs(kind, parts(slug, &text)).into(),
             text: text.clone(),
+        }
+    }
+
+    // How well the page fits `words`, which are in lower case. Less is better.
+    fn fit(&self, words: &str) -> Option<u8> {
+        let title = self.title.to_lowercase();
+        let names = || self.names.iter().chain(&self.also).map(|n| n.to_lowercase());
+        // `pill` is the whole name of `kit::pill` too.
+        let whole = |n: String| n == words || n.rsplit("::").next() == Some(words);
+        if title == words {
+            Some(0)
+        } else if title.contains(words) {
+            Some(1)
+        } else if names().any(whole) {
+            Some(2)
+        } else {
+            names().any(|n| n.contains(words)).then_some(3)
         }
     }
 
@@ -476,6 +496,18 @@ fn rows(path: &str, sources: &[String]) -> Vec<(String, String)> {
     rows
 }
 
+/// The places of the pages that fit `words`: first those whose title does, then those with another such name.
+pub fn find(pages: &[Page], words: &str) -> Vec<usize> {
+    let words = words.trim().to_lowercase();
+    let mut found: Vec<_> = pages
+        .iter()
+        .enumerate()
+        .filter_map(|(i, p)| Some((p.fit(&words)?, i)))
+        .collect();
+    found.sort_unstable();
+    found.into_iter().map(|(_, i)| i).collect()
+}
+
 /// Writes the code and the API into the pages.
 pub fn write() {
     for page in Page::all() {
@@ -618,6 +650,35 @@ mod tests {
     }
 
     #[test]
+    fn a_page_is_found_by_what_people_call_it() {
+        let pages = Page::all();
+        let found = |words: &str| -> Vec<_> { find(&pages, words).into_iter().map(|i| pages[i].slug).collect() };
+        for (words, slug) in [
+            ("modal", "dialog"),
+            ("Dropdown ", "menu"),
+            ("toggle", "switch"),
+            ("kit::pill", "tag"),
+            ("pill", "tag"),
+            ("snackbar", "toast"),
+            ("text", "text"),
+        ] {
+            assert_eq!(found(words).first(), Some(&slug), "{words}: {:?}", found(words));
+        }
+        for words in ["table", "status", "label", "menu", "text"] {
+            let fits = |slug: &&str| {
+                let page = pages.iter().find(|p| p.slug == *slug).unwrap();
+                page.title.to_lowercase().contains(words)
+            };
+            assert!(
+                found(words).iter().skip_while(|s| fits(s)).all(|s| !fits(s)),
+                "{words}: {:?}",
+                found(words)
+            );
+        }
+        assert!(found("no such thing").is_empty());
+    }
+
+    #[test]
     fn the_index_lists_every_page_once() {
         for (kind, pages) in KINDS {
             let index = fs::read_to_string(format!("{ROOT}/docs/{kind}/index.json")).unwrap();
@@ -647,6 +708,11 @@ mod tests {
                     pages.iter().any(|p| p.slug == other),
                     "{slug}: no page is called {other}"
                 );
+            }
+            for name in &page.also {
+                assert_eq!(*name, name.to_lowercase(), "{slug}");
+                let title = page.title.to_lowercase();
+                assert!(!title.contains(name.as_str()), "{slug}: the title has {name} already");
             }
             assert!(!page.text.contains('\u{2014}'), "{slug} has an em dash");
             let known = known(page.kind);

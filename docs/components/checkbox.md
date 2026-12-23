@@ -3,6 +3,7 @@ title: Checkbox
 group: Controls
 summary: Turns one thing on or off, or picks several from a list.
 names: [Checkbox, kit::check]
+also: [check box, tick box, checkbox group]
 related: [switch, radio-group, chip]
 since: 0.1.0
 ---

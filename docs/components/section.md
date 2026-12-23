@@ -3,6 +3,7 @@ title: Section
 group: Layout
 summary: Groups related rows under a small label.
 names: [kit::section, kit::group]
+also: [group label, fieldset, subheading]
 related: [card, page, accordion]
 since: 0.1.0
 ---

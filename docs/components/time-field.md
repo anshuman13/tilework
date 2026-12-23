@@ -3,6 +3,7 @@ title: Time field
 group: Fields
 summary: Takes a time of the day, part by part.
 names: [Field::time]
+also: [time picker, clock]
 related: [date-field, text-field, select]
 since: 0.2.0
 ---

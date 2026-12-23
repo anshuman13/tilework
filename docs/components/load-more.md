@@ -3,6 +3,7 @@ title: Load more
 group: Navigation
 summary: Shows the rest of a list when the user asks for it.
 names: [kit::show_all, kit::more_row, kit::more_link, nav::load_more]
+also: [show more, infinite scroll]
 related: [pagination, long-list, card]
 since: 0.1.0
 ---

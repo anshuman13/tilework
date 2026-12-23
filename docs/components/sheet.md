@@ -3,6 +3,7 @@ title: Sheet
 group: Over the page
 summary: Shows a panel at the right of the window, over the page.
 names: [Modal]
+also: [drawer, flyout, side panel, side sheet]
 related: [dialog, popover, page]
 since: 0.1.0
 ---

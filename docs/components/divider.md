@@ -3,6 +3,7 @@ title: Divider
 group: Content
 summary: Draws a line between two things.
 names: [Divider]
+also: [separator, horizontal rule, line]
 related: [section, card]
 since: 0.1.0
 ---

@@ -2,6 +2,7 @@
 title: Accessibility
 group: Foundations
 summary: Make an app work without a mouse, without colour and with a screen reader.
+also: [a11y, screen reader, wcag, aria]
 related: [keyboard, colour, status, writing]
 since: 0.2.0
 ---

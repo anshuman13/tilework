@@ -3,6 +3,7 @@ title: Hover card
 group: Over the page
 summary: Shows more about a person or thing while the pointer rests on it.
 names: [hover_card]
+also: [preview card, popup]
 related: [tooltip, popover, avatar]
 since: 0.1.0
 ---

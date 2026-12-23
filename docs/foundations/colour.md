@@ -2,6 +2,7 @@
 title: Colour
 group: Foundations
 summary: Mostly grey. Violet for what you can press, and three colours for status.
+also: [color, palette, tokens, contrast]
 related: [theming, status, charts, surfaces]
 since: 0.2.0
 ---

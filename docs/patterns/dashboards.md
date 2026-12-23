@@ -2,6 +2,7 @@
 title: Dashboards
 group: Patterns
 summary: A page of numbers and charts that answers one question.
+also: [metrics, overview page, kpi]
 related: [stat, charts, table, segmented-control]
 since: 0.2.0
 ---

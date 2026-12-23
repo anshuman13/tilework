@@ -3,6 +3,7 @@ title: Progress
 group: Content
 summary: Shows how much of a long task is done.
 names: [Progress]
+also: [loading bar, linear progress, meter]
 related: [spinner, skeleton]
 since: 0.1.0
 ---

@@ -3,6 +3,7 @@ title: Search field
 group: Fields
 summary: Finds rows of a page while the user types.
 names: [kit::search, menu::filter, keys::find]
+also: [search bar, search box, search input, filter]
 related: [text-field, menu, long-list]
 since: 0.1.0
 ---

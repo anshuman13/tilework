@@ -3,6 +3,7 @@ title: Tag
 group: Content
 summary: Marks something with a word that the user can remove.
 names: [Tag, kit::pill]
+also: [label, token, pill, input chip, health, state label]
 related: [chip, badge]
 since: 0.1.0
 ---

@@ -3,6 +3,7 @@ title: Combobox
 group: Fields
 summary: Finds one or several values in a long list by typing.
 names: [Field::combobox]
+also: [combo box, autocomplete, multi-select, select panel, selectable, typeahead]
 related: [select, search-field, tag]
 since: 0.1.0
 ---

@@ -3,6 +3,7 @@ title: Date field
 group: Fields
 summary: Takes a day, or a first and a last day, from a calendar.
 names: [Field::date]
+also: [date picker, calendar, date range]
 related: [select, text-field]
 since: 0.1.0
 ---

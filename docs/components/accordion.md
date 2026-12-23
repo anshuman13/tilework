@@ -3,6 +3,7 @@ title: Accordion
 group: Navigation
 summary: Opens and closes the parts of a page under their titles.
 names: [Accordion]
+also: [collapsible, details, disclosure, expander]
 related: [tabs, section, tree]
 since: 0.1.0
 ---

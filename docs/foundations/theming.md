@@ -2,6 +2,7 @@
 title: Your own colours
 group: Foundations
 summary: Give an app its own colours and check that they are readable.
+also: [theme, dark mode, custom colors, brand]
 related: [colour, button, accessibility]
 since: 0.2.0
 ---

@@ -3,6 +3,7 @@ title: Card
 group: Layout
 summary: Holds rows or other content in one frame.
 names: [kit::card, kit::list, kit::round_ends]
+also: [panel, group box, tile, surface]
 related: [section, list-row, long-list]
 since: 0.1.0
 ---

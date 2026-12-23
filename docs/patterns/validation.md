@@ -2,6 +2,7 @@
 title: Validation
 group: Patterns
 summary: How a form shows mistakes and keeps what was typed.
+also: [form errors, required field, inline error]
 related: [text-field, banner, checkbox]
 since: 0.2.0
 ---

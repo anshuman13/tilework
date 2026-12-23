@@ -3,6 +3,7 @@ title: Keyboard hint
 group: Content
 summary: Shows the keys of a shortcut the way the system writes them.
 names: [kbd]
+also: [kbd, keybinding, key cap, shortcut]
 related: [tooltip, menu]
 since: 0.1.0
 ---

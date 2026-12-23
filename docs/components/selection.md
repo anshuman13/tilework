@@ -3,6 +3,7 @@ title: Selection
 group: Layout
 summary: Keeps track of which rows are picked, with the usual clicks and keys.
 names: [Selection]
+also: [multi-select, bulk select, shift click]
 related: [list-row, checkbox, table]
 since: 0.2.0
 ---

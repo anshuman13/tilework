@@ -3,6 +3,7 @@ title: Link
 group: Controls
 summary: Goes to another page of the app or to a website.
 names: [Link]
+also: [anchor, hyperlink, text button]
 related: [button, breadcrumbs, load-more]
 since: 0.1.0
 ---

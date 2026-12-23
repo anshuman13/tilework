@@ -2,6 +2,7 @@
 title: Help
 group: Patterns
 summary: How to explain something on the page where people need it.
+also: [onboarding, hint, tour, documentation]
 related: [tooltip, popover, sheet, text-field]
 since: 0.2.0
 ---

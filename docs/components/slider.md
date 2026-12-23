@@ -3,6 +3,7 @@ title: Slider
 group: Fields
 summary: Sets an amount between two ends by dragging.
 names: [Field::slider]
+also: [range]
 related: [number-field, progress]
 since: 0.1.0
 ---

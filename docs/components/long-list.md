@@ -3,6 +3,7 @@ title: Long list
 group: Layout
 summary: Draws only the rows in view, for lists of hundreds or more.
 names: [in_view::list_in_view, in_view::card_rows, in_view::card_part, in_view::rows_in_view, in_view::blocks_in_view, in_view::list_height, in_view::RowsInView, in_view::LongList, in_view::card_row, in_view::in_column, in_view::Top, in_view::Reveal, in_view::into_view]
+also: [virtual list, virtualized, windowing, scroll area]
 related: [list-row, card, table, load-more]
 since: 0.1.0
 ---

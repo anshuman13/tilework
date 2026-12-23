@@ -2,6 +2,7 @@
 title: Selecting
 group: Patterns
 summary: How people do the same thing to several rows at once.
+also: [bulk actions, multi-select, batch]
 related: [checkbox, list-row, table, menu]
 since: 0.2.0
 ---

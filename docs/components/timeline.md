@@ -3,6 +3,7 @@ title: Timeline
 group: Content
 summary: Shows what happened to something, or which step a job is at.
 names: [Timeline, Moment]
+also: [steps, stepper, history, activity log]
 related: [progress, list-row, table]
 since: 0.2.0
 ---

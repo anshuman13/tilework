@@ -3,6 +3,7 @@ title: Switch
 group: Controls
 summary: Turns a setting on or off at once.
 names: [Switch, kit::toggle]
+also: [toggle]
 related: [checkbox, segmented-control, list-row]
 since: 0.1.0
 ---

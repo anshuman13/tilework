@@ -3,6 +3,7 @@ title: Segmented control
 group: Controls
 summary: Switches between a few short choices, side by side.
 names: [Choices::segments, kit::segmented, kit::seg_item]
+also: [segmented button, toggle group, button group]
 related: [tabs, radio-group, switch]
 since: 0.1.0
 ---

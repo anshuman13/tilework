@@ -2,6 +2,7 @@
 title: Writing
 group: Foundations
 summary: Short, plain words that say what happens.
+also: [content, copy, tone of voice, labels]
 related: [error-messages, empty-and-loading, confirm-dialog, help]
 since: 0.2.0
 ---

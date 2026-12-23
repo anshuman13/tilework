@@ -2,6 +2,7 @@
 title: Reordering
 group: Patterns
 summary: How people put rows in their own order, with or without the mouse.
+also: [drag and drop, sortable, sort order]
 related: [list-row, menu]
 since: 0.2.0
 ---

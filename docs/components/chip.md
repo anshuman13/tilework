@@ -3,6 +3,7 @@ title: Chip
 group: Controls
 summary: Turns a filter on or off with one click.
 names: [kit::chip]
+also: [toggle, filter chip, filter group, filter button]
 related: [checkbox, tag, segmented-control]
 since: 0.1.0
 ---

@@ -3,6 +3,7 @@ title: Skeleton
 group: Content
 summary: Shows grey shapes where something is still loading.
 names: [kit::loading, Skeleton]
+also: [placeholder, shimmer, loading]
 related: [spinner, empty-state, error-state]
 since: 0.1.0
 ---

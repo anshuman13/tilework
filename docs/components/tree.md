@@ -3,6 +3,7 @@ title: Tree
 group: Navigation
 summary: Shows folders and what is in them.
 names: [nav::tree]
+also: [tree view, file tree, outline]
 related: [accordion, list-row, icon]
 since: 0.1.0
 ---

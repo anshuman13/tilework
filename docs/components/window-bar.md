@@ -3,6 +3,7 @@ title: Window bar
 group: Layout
 summary: Draws the bar at the top of a window in place of the system's.
 names: [window_bar]
+also: [titlebar, title bar, window controls]
 related: [toolbar, status-bar, document-tabs]
 since: 0.2.0
 ---

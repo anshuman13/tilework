@@ -3,6 +3,7 @@ title: Changed elsewhere
 group: Content
 summary: Lets the user choose a version when a text was changed in two places.
 names: [kit::changed]
+also: [conflict, merge, sync]
 related: [text-area, banner]
 since: 0.1.0
 ---

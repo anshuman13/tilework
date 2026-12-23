@@ -3,6 +3,7 @@ title: Text area
 group: Fields
 summary: Takes text over several lines.
 names: [Field::area]
+also: [textarea, multiline input]
 related: [text-field, dialog]
 since: 0.1.0
 ---

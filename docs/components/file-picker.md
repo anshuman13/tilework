@@ -3,6 +3,7 @@ title: File picker
 group: Fields
 summary: Takes files from a drop or from the system's dialog.
 names: [FilePicker]
+also: [file upload, dropzone, file input, attachment]
 related: [text-field, tag, progress]
 since: 0.2.0
 ---

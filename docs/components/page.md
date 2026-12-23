@@ -3,6 +3,7 @@ title: Page
 group: Layout
 summary: Arranges a window with a side list, a fixed title and a column that scrolls.
 names: [kit::root, kit::side, kit::held, kit::page, kit::body, kit::column, kit::title_bar, kit::heading]
+also: [page layout, page header, page template, scaffold, top app bar]
 related: [section, card, breadcrumbs, swipe-back]
 since: 0.1.0
 ---

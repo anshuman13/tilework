@@ -2,6 +2,7 @@
 title: Design principles
 group: Foundations
 summary: Show what matters and leave out the rest.
+also: [guidelines, philosophy, values]
 related: [colour, layout, writing, accessibility]
 since: 0.2.0
 ---

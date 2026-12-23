@@ -2,6 +2,7 @@
 title: Choosing a field
 group: Patterns
 summary: Which control to use, based on how many values there are.
+also: [input, form control, which control]
 related: [radio-group, segmented-control, select, combobox, checkbox, switch]
 since: 0.2.0
 ---

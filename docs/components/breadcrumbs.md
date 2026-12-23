@@ -3,6 +3,7 @@ title: Breadcrumbs
 group: Navigation
 summary: Shows where this page is and links to the pages above it.
 names: [Breadcrumbs]
+also: [path, trail]
 related: [link, tabs, page]
 since: 0.1.0
 ---

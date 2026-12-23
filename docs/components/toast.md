@@ -3,6 +3,7 @@ title: Toast
 group: Over the page
 summary: Says for a few seconds what was done, and lets the user undo it.
 names: [Toasts, Toast]
+also: [snackbar, sonner, notification, undo]
 related: [banner, note, confirm-dialog]
 since: 0.1.0
 ---

@@ -3,6 +3,7 @@ title: Text field
 group: Fields
 summary: Takes one line of text, with a label above and help or an error below.
 names: [Field::text, Field::new, kit::field]
+also: [text input, input group, form control, form row, label, password field]
 related: [text-area, search-field, number-field]
 since: 0.1.0
 ---

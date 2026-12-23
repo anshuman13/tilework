@@ -3,6 +3,7 @@ title: Radio group
 group: Controls
 summary: Shows a few choices under each other, to pick one.
 names: [Choices::radio, Choice]
+also: [radio button, option group, radio cards]
 related: [select, segmented-control, checkbox]
 since: 0.1.0
 ---

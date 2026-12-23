@@ -2,6 +2,7 @@
 title: Finding
 group: Patterns
 summary: How search and filters work together on one list.
+also: [search, filter, sort, query, facet]
 related: [search-field, chip, menu, pagination, load-more, long-list]
 since: 0.2.0
 ---

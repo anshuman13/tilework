@@ -2,6 +2,7 @@
 title: Deleting
 group: Patterns
 summary: When to offer Undo and when to ask first.
+also: [destructive action, remove, undo, archive]
 related: [toast, confirm-dialog, menu]
 since: 0.2.0
 ---

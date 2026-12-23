@@ -3,6 +3,7 @@ title: Tooltip
 group: Over the page
 summary: Names something the pointer or the keyboard is on.
 names: [kit::Tip]
+also: [hint, plain tooltip, title text]
 related: [icon-button, hover-card, keyboard-hint]
 since: 0.1.0
 ---

@@ -2,6 +2,7 @@
 title: Saving
 group: Patterns
 summary: When a change is saved at once and when it waits for Save.
+also: [autosave, unsaved changes, submit]
 related: [button, switch, dialog, note, changed-elsewhere]
 since: 0.2.0
 ---

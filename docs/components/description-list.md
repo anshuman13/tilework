@@ -3,6 +3,7 @@ title: Description list
 group: Content
 summary: Lists facts about one thing, with their names at the left.
 names: [facts]
+also: [data list, definition list, key value, metadata]
 related: [table, list-row]
 since: 0.1.0
 ---

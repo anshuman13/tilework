@@ -3,6 +3,7 @@ title: Document tabs
 group: Navigation
 summary: Shows the open documents in tabs that can be closed.
 names: [DocTabs, DocTab]
+also: [editor tabs, closable tabs]
 related: [tabs, sidebar, window-bar]
 since: 0.2.0
 ---

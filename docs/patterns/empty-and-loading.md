@@ -2,6 +2,7 @@
 title: Empty and loading
 group: Patterns
 summary: What a page shows when it is empty or loading.
+also: [blankslate, skeleton, no results, first use]
 related: [empty-state, skeleton, spinner, progress]
 since: 0.2.0
 ---

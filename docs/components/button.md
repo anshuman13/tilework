@@ -3,6 +3,7 @@ title: Button
 group: Controls
 summary: Starts an action, named in one or two words.
 names: [Button, kit::primary, kit::primary_off, kit::action, kit::button]
+also: [split button, button group, submit, call to action, cta]
 related: [icon-button, link, menu]
 since: 0.1.0
 ---

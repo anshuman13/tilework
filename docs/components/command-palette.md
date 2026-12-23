@@ -3,6 +3,7 @@ title: Command palette
 group: Over the page
 summary: Finds and runs any command of the app by typing a part of its name.
 names: [CommandPalette, Command]
+also: [command menu, spotlight, quick open, launcher]
 related: [menu, combobox, keyboard-hint]
 since: 0.2.0
 ---

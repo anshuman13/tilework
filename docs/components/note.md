@@ -3,6 +3,7 @@ title: Note
 group: Over the page
 summary: Shows the result of an action at the foot of its page.
 names: [kit::note, kit::noted]
+also: [snackbar, bottom bar, inline message, unsaved changes]
 related: [toast, banner]
 since: 0.1.0
 ---

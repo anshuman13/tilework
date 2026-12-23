@@ -3,6 +3,7 @@ title: Number field
 group: Fields
 summary: Takes an amount, by typing or with buttons for less and more.
 names: [Field::number]
+also: [number input, stepper, spin button]
 related: [text-field, slider]
 since: 0.1.0
 ---

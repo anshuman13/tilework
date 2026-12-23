@@ -3,6 +3,7 @@ title: Sidebar
 group: Navigation
 summary: Lists the pages of an app at the left of its window.
 names: [Sidebar, SideItem]
+also: [side nav, nav list, navigation drawer, navigation rail, navigation menu]
 related: [document-tabs, tree, split, page]
 since: 0.2.0
 ---

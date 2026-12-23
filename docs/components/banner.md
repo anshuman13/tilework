@@ -3,6 +3,7 @@ title: Banner
 group: Content
 summary: Shows a message about the whole page until it no longer applies.
 names: [Banner, Tone]
+also: [alert, callout, notice]
 related: [toast, error-state]
 since: 0.1.0
 ---

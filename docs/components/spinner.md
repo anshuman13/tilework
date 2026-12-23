@@ -3,6 +3,7 @@ title: Spinner
 group: Content
 summary: Shows that something short is in progress.
 names: [Spinner]
+also: [loader, loading, circular progress, activity indicator]
 related: [progress, skeleton, button]
 since: 0.1.0
 ---

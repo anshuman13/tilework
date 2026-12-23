@@ -3,6 +3,7 @@ title: Text
 group: Content
 summary: Uses five sizes and two greys to show what matters.
 names: [kit::cut]
+also: [typography, heading, paragraph, truncate]
 related: [list-row, section, page]
 since: 0.1.0
 ---

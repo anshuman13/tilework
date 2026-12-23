@@ -2,6 +2,7 @@
 title: Layout and spacing
 group: Foundations
 summary: The parts of a window, and the space between them.
+also: [grid, padding, gap, margin]
 related: [page, sidebar, split, window-bar, status-bar, surfaces]
 since: 0.2.0
 ---

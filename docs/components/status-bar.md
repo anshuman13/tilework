@@ -3,6 +3,7 @@ title: Status bar
 group: Layout
 summary: Shows short facts about the whole window along its foot.
 names: [status_bar, status_item, StatusItem]
+also: [footer, bottom bar]
 related: [window-bar, note, toast]
 since: 0.2.0
 ---

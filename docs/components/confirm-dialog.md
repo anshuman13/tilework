@@ -3,6 +3,7 @@ title: Confirm dialog
 group: Over the page
 summary: Asks before an action that cannot be undone.
 names: [kit::dialog, dialog::Dialog]
+also: [alert dialog, confirmation dialog, confirm modal]
 related: [dialog, toast, button]
 since: 0.1.0
 ---

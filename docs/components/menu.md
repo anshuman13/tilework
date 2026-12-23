@@ -3,6 +3,7 @@ title: Menu
 group: Over the page
 summary: Opens a list of actions, choices or filters at a button.
 names: [menu::more, menu::button, menu::button_on, menu::on_right_click, menu::select, menu::count, menu::filter, menu::filter_on, menu::Entry, kit::menu_item, kit::menu_row]
+also: [dropdown, action menu, action list, context menu, right-click]
 related: [button, select, list-row, search-field]
 since: 0.1.0
 ---

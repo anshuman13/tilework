@@ -3,6 +3,7 @@ title: Charts
 group: Content
 summary: Shows how values change over days, as a line.
 names: [chart::chart, chart::Chart, chart::Series, chart::Reading, chart::cursor, chart::Cursor, chart::head, chart::head_of, chart::spark, chart::number_text, chart::percent_text, chart::day_text]
+also: [graph, plot, line chart, sparkline]
 related: [table, progress]
 since: 0.1.0
 ---

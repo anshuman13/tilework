@@ -3,6 +3,7 @@ title: Stat
 group: Content
 summary: Shows one important number, with its name and how it changed.
 names: [stat]
+also: [metric, kpi, number]
 related: [charts, description-list, badge]
 since: 0.2.0
 ---

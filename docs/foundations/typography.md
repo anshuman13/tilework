@@ -2,6 +2,7 @@
 title: Typography
 group: Foundations
 summary: Size, weight and a muted colour show what matters most.
+also: [font, type scale, text size, heading]
 related: [text, section, writing, layout]
 since: 0.2.0
 ---

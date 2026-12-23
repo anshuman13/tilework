@@ -3,6 +3,7 @@ title: Error state
 group: Content
 summary: Says that something could not be loaded, and offers Retry.
 names: [kit::failed]
+also: [error page, retry, failed]
 related: [empty-state, banner, toast]
 since: 0.1.0
 ---
