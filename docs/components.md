@@ -29,12 +29,14 @@ Most pages have one of these shapes:
 - Show the first 5 to 7 rows, then `kit::show_all`. For hundreds of rows take `in_view::LongList`, which builds only those in
   view.
 - `keys::over` moves over the rows with the arrow keys.
+- `Timeline` tells what happened to one thing, or which step a job is at.
 - `table` is for rows whose columns are compared or sorted.
 
 ## Buttons
 
 - `Button::primary` once on a page. The other buttons are plain or quiet.
 - A label is a short verb: "Save", "Copy link".
+- `Button::others` when one of several ways to do the same is used most, such as "Book now" and "Hold for a day".
 - `IconButton` for a common action with an icon people know. One icon means one action in the whole app. Show at most three in
   a row and put the rest in a menu.
 - Hide an action that can never apply here. Disable one that can apply after a change.
@@ -50,6 +52,8 @@ Most pages have one of these shapes:
 | One of 2 to 6 short values | `Choices::segments` |
 | One of a few longer values | `Choices::radio` |
 | One of many | `Field::select`, or `Field::combobox` to search in them |
+| A day or a time | `Field::date`, `Field::time` |
+| Files | `FilePicker` |
 | Which part of the page to show | `Choices::tabs` |
 
 - A switch and a choice save at once. A form has one Save, which stays enabled; pressing it shows what is wrong.

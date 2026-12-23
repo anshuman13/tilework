@@ -20,6 +20,7 @@ since: 0.1.0
 - For an action with an icon everyone knows, such as Search, use an icon button.
 - For a setting that is on or off, use a switch.
 - For more than three actions side by side, keep the most used one and put the others in a menu.
+- For actions that have nothing to do with each other, don't split a button. Use a menu.
 
 ## Example
 
@@ -67,6 +68,23 @@ div()
     .child(Button::new("share", "Copy link").icon("copy"))
     .child(Button::new("edit", "Edit").quiet().icon("edit"))
     .child(Button::new("delete", "Delete").danger())
+```
+<!-- end -->
+
+With `others` the button is split. The arrow opens other ways to do the same, and the button itself does the usual one.
+
+![A bordered Copy link button with an arrow, a faded one, and a filled Book now button whose arrow has a menu open](images/button-split-light.png)
+
+<!-- code: split -->
+```rust
+let others = vec![
+    Entry::new("Book and pay later", "", |_, _| println!("later")),
+    Entry::new("Hold for a day", "", |_, _| println!("hold")),
+];
+let book = Button::new("book", "Book now")
+    .primary()
+    .others(others)
+    .on_click(|_, _, _| println!("booked"));
 ```
 <!-- end -->
 
@@ -122,6 +140,7 @@ kit::group(head, kit::list(vec![row.into_any_element()], kit::ROW_PAD, &c))
 | `.disabled(disabled)` | Cannot be pressed now. |
 | `.loading(loading)` | Works on what was asked: it shows a turning ring and cannot be pressed again. |
 | `.on_click(click)` | What a press does. |
+| `.others(entries)` | Splits the button: a part with an arrow at its end opens other ways to do the same. |
 | `kit::primary(id, label, icon_name, c)` | The page's one primary action: a filled capsule. |
 | `kit::primary_off(id, label, icon_name, c)` | The primary button while it cannot be used. |
 | `kit::action(id, label, icon_name, c)` | A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a Back button, is cut. |

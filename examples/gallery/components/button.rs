@@ -1,11 +1,13 @@
 use gpui_kit::*;
+use tilework_gpui::menu::Entry;
 use tilework_gpui::prelude::*;
 
-use super::Sample;
+use super::{Act, Sample};
 
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Trip { saves: false }).into()),
     Sample::still("kinds", kinds),
+    Sample::still("split", split).after(&[Act::Click(340., 14.)], 130.),
     Sample::still("states", states),
     Sample::still("in-rows", in_rows),
 ];
@@ -45,6 +47,25 @@ fn kinds(_: &mut Window, _: &mut App) -> AnyElement {
         .child(Button::new("edit", "Edit").quiet().icon("edit"))
         .child(Button::new("delete", "Delete").danger())
         // docs: end
+        .into_any_element()
+}
+
+fn split(_: &mut Window, _: &mut App) -> AnyElement {
+    let line = div().flex().gap(tokens::SPACE_8);
+    // docs: split
+    let others = vec![
+        Entry::new("Book and pay later", "", |_, _| println!("later")),
+        Entry::new("Hold for a day", "", |_, _| println!("hold")),
+    ];
+    let book = Button::new("book", "Book now")
+        .primary()
+        .others(others)
+        .on_click(|_, _, _| println!("booked"));
+    // docs: end
+    let others = vec![Entry::new("Copy as text", "", |_, _| println!("text"))];
+    line.child(Button::new("copy", "Copy link").others(others.clone()))
+        .child(Button::new("off", "Copy link").others(others).disabled(true))
+        .child(book)
         .into_any_element()
 }
 

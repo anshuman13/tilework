@@ -8,6 +8,12 @@ middle number and has a line that starts with "Breaking:".
 ### Added
 
 - `Modal::focus` puts the focus in a field as the dialog opens.
+- `Field::time`, a time of the day.
+- `FilePicker` takes files from a drop or from the system's dialog.
+- `Button::others` splits a button: its arrow opens other ways to do the same.
+- `Timeline` with its `Moment`s, for a history or the steps of a job.
+- `stat`, a number that a page is about.
+- A comparison with Elastic UI and Material 3 in `docs/coverage.md`.
 - A page for each component in `docs/components`, whose code, tables and pictures come from the source.
 - `kit::TILE_INSET`, where the line between rows with a tile starts.
 - `Theme::sync_menus` marks the picked row of a menu while the keys are in use.

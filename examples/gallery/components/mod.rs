@@ -24,6 +24,7 @@ mod dialog;
 mod divider;
 mod empty_state;
 mod error_state;
+mod file_picker;
 mod hover_card;
 mod icon;
 mod icon_button;
@@ -49,6 +50,7 @@ mod sheet;
 mod skeleton;
 mod slider;
 mod spinner;
+mod stat;
 mod swipe_back;
 mod switch;
 mod table;
@@ -57,6 +59,8 @@ mod tag;
 mod text;
 mod text_area;
 mod text_field;
+mod time_field;
+mod timeline;
 mod toast;
 mod tooltip;
 mod tree;
@@ -81,7 +85,9 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("select", select::SAMPLES),
     ("combobox", combobox::SAMPLES),
     ("date-field", date_field::SAMPLES),
+    ("time-field", time_field::SAMPLES),
     ("slider", slider::SAMPLES),
+    ("file-picker", file_picker::SAMPLES),
     ("tabs", tabs::SAMPLES),
     ("breadcrumbs", breadcrumbs::SAMPLES),
     ("pagination", pagination::SAMPLES),
@@ -112,6 +118,8 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("changed-elsewhere", changed_elsewhere::SAMPLES),
     ("keyboard-hint", keyboard_hint::SAMPLES),
     ("description-list", description_list::SAMPLES),
+    ("stat", stat::SAMPLES),
+    ("timeline", timeline::SAMPLES),
     ("table", table::SAMPLES),
     ("charts", charts::SAMPLES),
     ("text", text::SAMPLES),
