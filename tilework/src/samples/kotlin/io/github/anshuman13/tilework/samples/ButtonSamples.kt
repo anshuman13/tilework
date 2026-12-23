@@ -7,8 +7,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.anshuman13.tilework.Button
+import io.github.anshuman13.tilework.ButtonRow
 import io.github.anshuman13.tilework.ButtonVariant
 import io.github.anshuman13.tilework.Chip
 import io.github.anshuman13.tilework.ChipRow
@@ -82,3 +84,15 @@ internal fun ExtendedFabSample() {
 @PreviewLightDark
 @Composable
 private fun ExtendedFabPreview() = Framed { ExtendedFabSample() }
+
+@Composable
+internal fun ButtonRowSample() {
+    ButtonRow {
+        Button("Not now", onClick = {}, Modifier.weight(1f))
+        Button("Save", onClick = {}, Modifier.weight(1f), variant = ButtonVariant.Filled)
+    }
+}
+
+@Preview
+@Composable
+private fun ButtonRowPreview() = Framed { ButtonRowSample() }

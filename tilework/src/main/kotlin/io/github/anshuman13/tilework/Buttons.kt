@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 private const val DISABLED_ALPHA = 0.38f
 private const val OUTLINE_ALPHA = 0.2f
@@ -192,6 +193,20 @@ private fun LineIcon(d: String, fill: Boolean, desc: String?, size: Dp, modifier
         }
     }
 }
+
+/**
+ * Two or three buttons side by side over the width of the page; give each `Modifier.weight(1f)`.
+ *
+ * @param content The buttons, the main one last.
+ * @sample io.github.anshuman13.tilework.samples.ButtonRowSample
+ */
+@Composable
+public fun ButtonRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit): Unit = Row(
+    modifier.fillMaxWidth().padding(horizontal = if (LocalSheetPadded.current) 0.dp else Tokens.listPad),
+    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+    verticalAlignment = Alignment.CenterVertically,
+    content = content
+)
 
 /**
  * An action shown as an icon; [label] is what TalkBack reads.

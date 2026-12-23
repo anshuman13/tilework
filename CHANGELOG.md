@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Added
 
 - A page for every component in `docs/components`: when to use it, its variants, states and parameters.
+- `ButtonRow` for two or three buttons that share the width.
 
 ### Changed
 

@@ -215,22 +215,6 @@ A pair of colours that is hard to read: the ratio it `got` and the `min` it need
 | `got` | `Double,` | `none` | The contrast ratio of the two. |
 | `min` | `Double` | `none` | The ratio they need. |
 
-### SerifTitle
-
-The title of a page that is read like an article.
-
-```kotlin
-val SerifTitle: TextStyle
-```
-
-### SerifHeading
-
-The heading of a part of such a page.
-
-```kotlin
-val SerifHeading: TextStyle
-```
-
 ### motionOff
 
 Whether the phone's animator setting is off; skip your own motion when it is.

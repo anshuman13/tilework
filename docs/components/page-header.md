@@ -62,8 +62,6 @@ The top of a page: `onBack` on a page that was opened, `onMenu` on one that has 
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `onBack` | `(() -> Unit)?` | `null` | Shows a back arrow, and runs after a tap on it. |
 | `subtitle` | `(@Composable () -> Unit)?` | `null` | A muted line under the title. |
-| `serif` | `Boolean` | `false` | Sets the title in the serif font, for a page that is read like an article. |
 | `onMenu` | `(() -> Unit)?` | `null` | Shows a menu button, and runs after a tap on it; `onBack` goes first. |
 | `trailing` | `String?` | `null` | A muted word after the title. |
-| `icon` | `String?` | `null` | The name of an icon before the title. |
 | `actions` | `@Composable RowScope.() -> Unit` | `{ }` | Icon buttons at the end, two at most. |

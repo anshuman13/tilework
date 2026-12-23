@@ -2,7 +2,7 @@
 title: Button
 group: Controls
 summary: An action with its name on it.
-names: [Button, ButtonVariant, ButtonSize]
+names: [Button, ButtonRow, ButtonVariant, ButtonSize]
 related: [icon-button, fab, link, dialog]
 since: 0.1.0
 ---
@@ -51,6 +51,13 @@ Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
 
 ![A large button over the full width](images/button-full-width-light.png)
 
+![Two buttons that share the width](images/button-side-by-side-light.png)
+
+A `ButtonRow` puts two or three buttons over the width of a page.
+
+<!-- code: ButtonRowSample -->
+<!-- end -->
+
 ## States
 
 ![The four variants turned off](images/button-off-light.png)
@@ -82,7 +89,7 @@ An action with its name on it; use `IconBtn` when only an icon fits.
 | `text` | `String` | required | The verb, such as "Save". It stays on one line. |
 | `onClick` | `() -> Unit` | required | Runs after a tap. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
-| `variant` | `ButtonVariant` | `ButtonVariant.Gray` | How strong it looks. |
+| `variant` | `ButtonVariant` | `ButtonVariant.Outlined` | How strong it looks. |
 | `size` | `ButtonSize` | `ButtonSize.Md` | How large it is; every size can be tapped on 48dp. |
 | `icon` | `String?` | `null` | The name of an icon before the text. |
 | `enabled` | `Boolean` | `true` | Off when false: faded, and it takes no taps. |
@@ -90,9 +97,9 @@ An action with its name on it; use `IconBtn` when only an icon fits.
 
 ### ButtonVariant
 
-How strong a button looks; one `Filled` on a screen, `Danger` for an action that deletes.
+How strong a button looks; one `Filled` on a screen, `Danger` for an action that deletes, `Plain` for only its text.
 
-Values: `Filled`, `Tinted`, `Gray`, `Plain`, `Danger`.
+Values: `Filled`, `Outlined`, `Danger`, `Plain`.
 
 ### ButtonSize
 

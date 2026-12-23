@@ -61,7 +61,6 @@ The label over a group of rows, with a count and actions; with `onToggle` it fol
 | `open` | `Boolean?` | `null` | Whether the group is open, when it folds. |
 | `onToggle` | `(() -> Unit)?` | `null` | Makes the header fold the group, and runs after a tap. |
 | `color` | `Color` | `palette.fgMuted` | The colour of the name. |
-| `serif` | `Boolean` | `false` | Sets the name in the serif font. |
 | `caps` | `Boolean` | `false` | Sets the name in capitals. |
 | `icon` | `String?` | `null` | The name of an icon before the name. |
 | `action` | `(@Composable RowScope.() -> Unit)?` | `null` | Buttons at the end. |

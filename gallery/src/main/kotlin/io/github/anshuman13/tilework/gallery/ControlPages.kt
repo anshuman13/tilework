@@ -2,7 +2,9 @@ package io.github.anshuman13.tilework.gallery
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import io.github.anshuman13.tilework.Button
+import io.github.anshuman13.tilework.ButtonRow
 import io.github.anshuman13.tilework.ButtonSize
 import io.github.anshuman13.tilework.ButtonVariant
 import io.github.anshuman13.tilework.Checkbox
@@ -27,7 +29,7 @@ import io.github.anshuman13.tilework.TriStateCheckbox
 private val SIZES = listOf(Choice("s", "Small"), Choice("m", "Medium"), Choice("l", "Large"))
 
 val controlPages = listOf(
-    Page("Button") {
+    Page("Button", "ButtonRow") {
         Sample("Variants") { Side { ButtonVariant.entries.forEach { Button(it.name, {}, variant = it) } } }
         Sample("Sizes") {
             Side { ButtonSize.entries.forEach { Button(it.name, {}, size = it) } }
@@ -43,6 +45,12 @@ val controlPages = listOf(
         }
         Sample("Full width") {
             Button("Save", {}, variant = ButtonVariant.Filled, size = ButtonSize.Lg, fill = true)
+        }
+        Sample("Side by side", wide = true) {
+            ButtonRow {
+                Button("Not now", {}, Modifier.weight(1f))
+                Button("Save", {}, Modifier.weight(1f), variant = ButtonVariant.Filled)
+            }
         }
     },
     Page("IconBtn") {
