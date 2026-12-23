@@ -77,6 +77,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- The gallery and the sample app turn around in a language that reads from right to left.
 - TalkBack says that `Button`, `IconBtn` and `Fab` are buttons.
 - People who use TalkBack can jump to the title of a `PageHeader` and to every `SectionHeader`.
 
