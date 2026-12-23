@@ -20,6 +20,10 @@ since: 0.2.0
 ## Example
 
 <!-- code: InlineFieldSample -->
+```kotlin
+var title by remember { mutableStateOf("Garden plan") }
+InlineField(title, onValueChange = { title = it }, label = "Title", style = Type.title, singleLine = true)
+```
 <!-- end -->
 
 ## States
@@ -41,3 +45,19 @@ It has no error of its own. Text that can be wrong belongs in a `TextField`.
 - While someone types, the line with the caret stays in view above the keyboard.
 
 ## API
+
+### InlineField
+
+Text that is changed where it stands on a page, without a box around it: a title or a note.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `value` | `String` | required | The text. |
+| `onValueChange` | `(String) -> Unit` | required | Gets the text after every change. |
+| `label` | `String` | required | What the text is. TalkBack reads it; it does not show. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `placeholder` | `String` | `""` | Shows while the field is empty. |
+| `style` | `TextStyle` | `Type.body` | The size and weight of the text. |
+| `singleLine` | `Boolean` | `false` | Keeps the text on one line. |
+| `keyboardOptions` | `KeyboardOptions` | `KeyboardOptions.Default` | Which keyboard opens, and its action key. |
+| `keyboardActions` | `KeyboardActions` | `KeyboardActions.Default` | What the action key does. |

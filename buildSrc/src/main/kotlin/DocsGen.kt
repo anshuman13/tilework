@@ -62,7 +62,7 @@ class DocsGen(code: File, samples: File) {
         val inside = if (rest.startsWith("(")) balanced(rest) else ""
         val rows = when (kind) {
             "enum" -> entries(rest)
-            "class" -> split(inside).mapNotNull(::property) + members(rest)
+            "class" -> split(inside).mapNotNull(::property) + members(rest.drop(if (rest.startsWith("(")) inside.length + 2 else 0))
             "fun" -> split(inside).map { param(it, told) }
             else -> emptyList()
         }
@@ -89,6 +89,7 @@ class DocsGen(code: File, samples: File) {
 
     // What can be read or called on an object, such as SnackState.dismiss.
     private fun members(rest: String): List<Param> {
+        if (!rest.substringBefore('\n').endsWith("{")) return emptyList()
         val body = rest.substringBefore("\n}\n")
         return MEMBER.findAll(body).map { m ->
             val (doc, suspended, word, name, more) = m.destructured

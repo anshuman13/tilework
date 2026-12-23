@@ -69,9 +69,6 @@ The header, share of the width and alignment of one `Table` column.
 | `header` | `String` | required | The name above the column. |
 | `weight` | `Float` | `1f` | The share of the width, compared with the other columns. |
 | `align` | `ColumnAlign` | `ColumnAlign.Start` | Where the text sits in the column. |
-| `header` | `String,` | `none` | The name above the column. |
-| `weight` | `Float = 1f,` | `none` | The share of the width, compared with the other columns. |
-| `align` | `ColumnAlign = ColumnAlign.Start` | `none` | Where the text sits in the column. |
 
 ### ColumnAlign
 

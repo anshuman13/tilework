@@ -65,6 +65,7 @@ Switches between views of one page; the row scrolls when the tabs do not fit.
 | `selected` | `String?` | required | The `id` of the view that shows. |
 | `onSelect` | `(String) -> Unit` | required | Gets the `id` of the tab that was tapped. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `plain` | `Boolean` | `false` | Marks the chosen tab with heavier text only, without lines. |
 
 ### TabItem
 
@@ -74,5 +75,3 @@ One tab of `Tabs`.
 |---|---|---|---|
 | `id` | `String` | required | What the callback gets when this is tapped. |
 | `label` | `String` | required | The name that shows. |
-| `id` | `String,` | `none` | What the callback gets when this is tapped. |
-| `label` | `String` | `none` | The name that shows. |

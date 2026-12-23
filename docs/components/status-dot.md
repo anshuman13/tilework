@@ -116,7 +116,7 @@ fun RowState.label(): String
 
 ### WorkArc
 
-Work that goes on for an unknown time: an open ring that makes a quarter turn each second.
+Work that goes on for an unknown time: an open ring that turns. Only its layer moves, at a low frame rate where the screen has one.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|

@@ -32,6 +32,13 @@ SearchField(query, { query = it }, placeholder = "Search notes")
 `highlight` marks the words that were found, in a row or a text.
 
 <!-- code: HighlightSample -->
+```kotlin
+var query by remember { mutableStateOf("plan") }
+Column {
+    SearchField(query, onValueChange = { query = it }, placeholder = "Search notes")
+    ListRow(highlight("Garden plan", query))
+}
+```
 <!-- end -->
 
 ## States
@@ -62,3 +69,11 @@ The search box above a list, with a clear button once there is text.
 | `onValueChange` | `(String) -> Unit` | required | Gets the text after every change. |
 | `placeholder` | `String` | required | What is searched, such as "Search notes". |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+
+### highlight
+
+`text` with every word of `query` marked, for the rows of a search. Upper and lower case count as the same.
+
+```kotlin
+fun highlight(text: String, query: String): AnnotatedString
+```

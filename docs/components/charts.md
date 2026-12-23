@@ -111,6 +111,9 @@ ShareBar(
 A `PartBar` is only the bar, for a page whose rows name the parts. TalkBack skips it.
 
 <!-- code: PartBarSample -->
+```kotlin
+PartBar(listOf(BarPart(chartColor(0), 0.6f), BarPart(chartColor(1), 0.3f), BarPart(chartColor(2), 0.1f)))
+```
 <!-- end -->
 
 ![Three small lines: up, down and grey](images/charts-up-down-neither-light.png)
@@ -245,6 +248,24 @@ Shares of a whole as one split bar, with label, value and percent under it; hidd
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `min` | `Int` | `2` | The fewest parts it shows for. |
 
+### PartBar
+
+The parts of a whole side by side in one thin bar, without words. TalkBack skips it, so name the parts in the rows under it; `ShareBar` brings its own names.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `parts` | `List<BarPart>` | required | The parts, the largest first. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+
+### BarPart
+
+One part of a `PartBar`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `color` | `Color` | required | The colour of the part. |
+| `share` | `Float` | required | Its size, compared with the other parts. |
+
 ### Sparkline
 
 A small line without axes for a list row; `up` picks the gain or loss colour, null is grey.
@@ -285,23 +306,6 @@ One line of a `LineChart`; a `label` puts its name beside the line or in the leg
 | `label` | `String` | `""` | The name in the legend; empty for none. |
 | `color` | `Color` | required | The colour of the line, usually from `chartColor`. |
 | `points` | `List<ChartPoint>` | required | The values, in the order of their days. |
-| `key` | `String,` | `none` | Tells this series from the others. |
-| `label` | `String = "",` | `none` | The name in the legend; empty for none. |
-| `color` | `Color,` | `none` | The colour of the line, usually from `chartColor`. |
-| `points` | `List<ChartPoint>` | `none` | The values, in the order of their days. |
-| `day` | `String,` | `none` | The day of the mark, an ISO date. |
-| `kind` | `String,` | `none` | "buy" points up, any other points down. |
-| `label` | `String = ""` | `none` | What the tooltip says about the mark. |
-| `key` | `String,` | `none` | What `onSelect` gets when this bar is tapped. |
-| `label` | `String,` | `none` | The name beside the bar. |
-| `value` | `Double` | `none` | The length of the bar; it can be below zero. |
-| `label` | `String,` | `none` | The name of the step under the chart. |
-| `values` | `List<Double?>` | `none` | One value for each line, in the order of the lines. |
-| `label` | `String,` | `none` | The name in the legend. |
-| `color` | `Color` | `none` | The colour, usually from `chartColor`. |
-| `key` | `String,` | `none` | Tells this row from the others. |
-| `label` | `String,` | `none` | The name of the row. |
-| `values` | `List<Double?>` | `none` | One value for each series, in the order of the series. |
 
 ### ChartPoint
 
@@ -311,25 +315,6 @@ One value on one day; `day` is an ISO date such as 2026-01-31.
 |---|---|---|---|
 | `day` | `String` | required | An ISO date, such as 2026-01-31. |
 | `value` | `Double` | required | The value on that day. |
-| `day` | `String,` | `none` | An ISO date, such as 2026-01-31. |
-| `value` | `Double` | `none` | The value on that day. |
-| `key` | `String,` | `none` | Tells this series from the others. |
-| `label` | `String = "",` | `none` | The name in the legend; empty for none. |
-| `color` | `Color,` | `none` | The colour of the line, usually from `chartColor`. |
-| `points` | `List<ChartPoint>` | `none` | The values, in the order of their days. |
-| `day` | `String,` | `none` | The day of the mark, an ISO date. |
-| `kind` | `String,` | `none` | "buy" points up, any other points down. |
-| `label` | `String = ""` | `none` | What the tooltip says about the mark. |
-| `key` | `String,` | `none` | What `onSelect` gets when this bar is tapped. |
-| `label` | `String,` | `none` | The name beside the bar. |
-| `value` | `Double` | `none` | The length of the bar; it can be below zero. |
-| `label` | `String,` | `none` | The name of the step under the chart. |
-| `values` | `List<Double?>` | `none` | One value for each line, in the order of the lines. |
-| `label` | `String,` | `none` | The name in the legend. |
-| `color` | `Color` | `none` | The colour, usually from `chartColor`. |
-| `key` | `String,` | `none` | Tells this row from the others. |
-| `label` | `String,` | `none` | The name of the row. |
-| `values` | `List<Double?>` | `none` | One value for each series, in the order of the series. |
 
 ### ChartMarker
 
@@ -340,19 +325,6 @@ A triangle on the first line of a `LineChart`: up for the `kind` "buy", down for
 | `day` | `String` | required | The day of the mark, an ISO date. |
 | `kind` | `String` | required | "buy" points up, any other points down. |
 | `label` | `String` | `""` | What the tooltip says about the mark. |
-| `day` | `String,` | `none` | The day of the mark, an ISO date. |
-| `kind` | `String,` | `none` | "buy" points up, any other points down. |
-| `label` | `String = ""` | `none` | What the tooltip says about the mark. |
-| `key` | `String,` | `none` | What `onSelect` gets when this bar is tapped. |
-| `label` | `String,` | `none` | The name beside the bar. |
-| `value` | `Double` | `none` | The length of the bar; it can be below zero. |
-| `label` | `String,` | `none` | The name of the step under the chart. |
-| `values` | `List<Double?>` | `none` | One value for each line, in the order of the lines. |
-| `label` | `String,` | `none` | The name in the legend. |
-| `color` | `Color` | `none` | The colour, usually from `chartColor`. |
-| `key` | `String,` | `none` | Tells this row from the others. |
-| `label` | `String,` | `none` | The name of the row. |
-| `values` | `List<Double?>` | `none` | One value for each series, in the order of the series. |
 
 ### BarRow
 
@@ -363,16 +335,6 @@ One bar of a `BarChart`.
 | `key` | `String` | required | What `onSelect` gets when this bar is tapped. |
 | `label` | `String` | required | The name beside the bar. |
 | `value` | `Double` | required | The length of the bar; it can be below zero. |
-| `key` | `String,` | `none` | What `onSelect` gets when this bar is tapped. |
-| `label` | `String,` | `none` | The name beside the bar. |
-| `value` | `Double` | `none` | The length of the bar; it can be below zero. |
-| `label` | `String,` | `none` | The name of the step under the chart. |
-| `values` | `List<Double?>` | `none` | One value for each line, in the order of the lines. |
-| `label` | `String,` | `none` | The name in the legend. |
-| `color` | `Color` | `none` | The colour, usually from `chartColor`. |
-| `key` | `String,` | `none` | Tells this row from the others. |
-| `label` | `String,` | `none` | The name of the row. |
-| `values` | `List<Double?>` | `none` | One value for each series, in the order of the series. |
 
 ### PairRow
 
@@ -383,9 +345,6 @@ One row of `PairBars`, with a value for each series.
 | `key` | `String` | required | Tells this row from the others. |
 | `label` | `String` | required | The name of the row. |
 | `values` | `List<Double?>` | required | One value for each series, in the order of the series. |
-| `key` | `String,` | `none` | Tells this row from the others. |
-| `label` | `String,` | `none` | The name of the row. |
-| `values` | `List<Double?>` | `none` | One value for each series, in the order of the series. |
 
 ### CurvePoint
 
@@ -395,13 +354,6 @@ One step of a `CurveChart`, with a value for each line; null leaves the line out
 |---|---|---|---|
 | `label` | `String` | required | The name of the step under the chart. |
 | `values` | `List<Double?>` | required | One value for each line, in the order of the lines. |
-| `label` | `String,` | `none` | The name of the step under the chart. |
-| `values` | `List<Double?>` | `none` | One value for each line, in the order of the lines. |
-| `label` | `String,` | `none` | The name in the legend. |
-| `color` | `Color` | `none` | The colour, usually from `chartColor`. |
-| `key` | `String,` | `none` | Tells this row from the others. |
-| `label` | `String,` | `none` | The name of the row. |
-| `values` | `List<Double?>` | `none` | One value for each series, in the order of the series. |
 
 ### CurveLine
 
@@ -411,11 +363,6 @@ The name and colour of one line of a `CurveChart` or one bar of `PairBars`.
 |---|---|---|---|
 | `label` | `String` | required | The name in the legend. |
 | `color` | `Color` | required | The colour, usually from `chartColor`. |
-| `label` | `String,` | `none` | The name in the legend. |
-| `color` | `Color` | `none` | The colour, usually from `chartColor`. |
-| `key` | `String,` | `none` | Tells this row from the others. |
-| `label` | `String,` | `none` | The name of the row. |
-| `values` | `List<Double?>` | `none` | One value for each series, in the order of the series. |
 
 ### ShareSlice
 
@@ -427,10 +374,6 @@ One part of a `ShareBar`; `share` is 0 to 1.
 | `label` | `String` | required | The name of the part. |
 | `value` | `Double` | required | The value itself, shown as text. |
 | `share` | `Double` | required | The part of the whole, from 0 to 1. |
-| `key` | `String,` | `none` | Tells this part from the others. |
-| `label` | `String,` | `none` | The name of the part. |
-| `value` | `Double,` | `none` | The value itself, shown as text. |
-| `share` | `Double` | `none` | The part of the whole, from 0 to 1. |
 
 ### HeatTile
 
@@ -444,12 +387,6 @@ One tile of a `Treemap`; `step` is -3 to 3, from the largest loss to the largest
 | `pct` | `String` | required | The change, as text on the tile. |
 | `step` | `Int` | required | The colour, from -3 for the largest loss to 3 for the largest gain. |
 | `title` | `String` | required | The full name, shown by a long press. |
-| `key` | `String,` | `none` | What `onOpen` gets when the tile is tapped. |
-| `value` | `Double,` | `none` | How large the tile is, compared with the others. |
-| `symbol` | `String,` | `none` | The short name on the tile. |
-| `pct` | `String,` | `none` | The change, as text on the tile. |
-| `step` | `Int,` | `none` | The colour, from -3 for the largest loss to 3 for the largest gain. |
-| `title` | `String` | `none` | The full name, shown by a long press. |
 
 ### chartColor
 
@@ -517,10 +454,6 @@ One value in a `ChartTooltip`.
 | `value` | `String` | required | The value as text. |
 | `label` | `String` | `""` | The name of the value; empty for none. |
 | `color` | `Color?` | `null` | The colour square before the row; null for none. |
-| `key` | `String,` | `none` | Tells this row from the others. |
-| `value` | `String,` | `none` | The value as text. |
-| `label` | `String = "",` | `none` | The name of the value; empty for none. |
-| `color` | `Color? = null` | `none` | The colour square before the row; null for none. |
 
 ### ChartEmpty
 

@@ -108,7 +108,3 @@ One pick in a `RadioGroup`, `SegmentedControl`, `Select` or `Combobox`.
 | `label` | `String` | required | The name that shows. |
 | `hint` | `String?` | `null` | A second line; only where the choices are a list. |
 | `enabled` | `Boolean` | `true` | Whether it can be picked. |
-| `id` | `String,` | `none` | What `onSelect` gets when this is picked. |
-| `label` | `String,` | `none` | The name that shows. |
-| `hint` | `String? = null,` | `none` | A second line; only where the choices are a list. |
-| `enabled` | `Boolean = true` | `none` | Whether it can be picked. |

@@ -36,6 +36,14 @@ Column {
 `MoreRow` is the same line with words of your own.
 
 <!-- code: MoreRowSample -->
+```kotlin
+var open by remember { mutableStateOf(false) }
+val steps = listOf("Dig", "Plant", "Water", "Wait")
+Column {
+    steps.take(if (open) steps.size else 2).forEach { ListRow(it) }
+    if (!open) MoreRow("Show 2 more", onClick = { open = true })
+}
+```
 <!-- end -->
 
 <!-- code: ShowAllSample -->
@@ -79,10 +87,23 @@ The end of a list that has more rows: a button, a spinner while `loading`, or th
 
 ### ShowAll
 
-The button under a shortened list that shows all `n` rows.
+The line under a shortened list that shows all `n` rows.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
 | `n` | `Int` | required | How many rows there are. |
 | `onClick` | `() -> Unit` | required | Runs after a tap. |
-| `modifier` | `Modifier` | `Modifier.padding(start = Tokens.listPad - Tokens.sp6)` | Size, place and semantics from the outside. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `start` | `Dp` | `Tokens.listPad` | Where its text begins, to stay in line with the rows. |
+
+### MoreRow
+
+A muted line that shows more of what is above it, in words of your own; `ShowAll` has its words ready.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `text` | `String` | required | What a tap shows, such as "Show 5 more". |
+| `onClick` | `() -> Unit` | required | Runs after a tap. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `start` | `Dp` | `Tokens.listPad` | Where its text begins, to stay in line with the rows. |
+| `wide` | `Boolean` | `true` | Takes the full width; false is only as wide as the text. |

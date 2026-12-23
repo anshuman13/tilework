@@ -43,6 +43,9 @@ A long title shows two lines, and a tap shows the rest.
 A `CloseHeader` is for a page that covers everything and is closed again, such as a picture.
 
 <!-- code: CloseHeaderSample -->
+```kotlin
+CloseHeader("1 of 8", onClose = {}) { IconBtn("share", "Share", onClick = {}) }
+```
 <!-- end -->
 
 ## Do and don't
@@ -72,3 +75,15 @@ The top of a page: `onBack` on a page that was opened, `onMenu` on one that has 
 | `onMenu` | `(() -> Unit)?` | `null` | Shows a menu button, and runs after a tap on it; `onBack` goes first. |
 | `trailing` | `String?` | `null` | A muted word after the title. |
 | `actions` | `@Composable RowScope.() -> Unit` | `{ }` | Icon buttons at the end, two at most. |
+
+### CloseHeader
+
+The top of a page that covers everything, such as a picture or a step: a cross, a short text in the middle and at most one action.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `text` | `String` | required | A short text such as "1 of 8", or the name of the page with `title`. |
+| `onClose` | `() -> Unit` | required | Runs after a tap on the cross. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `title` | `Boolean` | `false` | Shows the text as the title of the page, beside the cross. |
+| `action` | `(@Composable () -> Unit)?` | `null` | One icon button. |

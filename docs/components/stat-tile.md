@@ -65,8 +65,6 @@ A change as text with its sign, made by `statChange`.
 |---|---|---|---|
 | `text` | `String` | required | The change with its sign, such as "+3.2%". |
 | `tone` | `StatTone` | required | How the change reads, which sets its colour. |
-| `text` | `String,` | `none` | The change with its sign, such as "+3.2%". |
-| `tone` | `StatTone` | `none` | How the change reads, which sets its colour. |
 
 ### StatTone
 

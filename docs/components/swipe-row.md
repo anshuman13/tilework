@@ -73,7 +73,7 @@ DragSwipeRow(
 
 ### SwipeRow
 
-A row with a swipe action on each side; the row springs back after the action runs. `background` draws behind the row for the side being swiped, usually a `SwipeLabel`; give the content the fill of `rowFill`.
+A row with a swipe action on each side; letting go past 96dp runs it, and the row springs back. `background` draws behind the row for the side being swiped, usually a `SwipeLabel`; give the content the fill of `rowFill`.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
@@ -93,6 +93,8 @@ A row dragged sideways that acts on release, for more than one action on a side:
 | `actions` | `List<SwipeAction>` | required | Everything a drag can do, for TalkBack. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `background` | `@Composable (SwipeSide, Float) -> Unit` | required | Draws what shows behind the row, for the side and the distance. |
+| `start` | `Boolean` | `true` | Whether it can be dragged to uncover its start. |
+| `end` | `Boolean` | `true` | Whether it can be dragged to uncover its end. |
 | `content` | `@Composable () -> Unit` | required | The row, filled with `rowFill`. |
 
 ### SwipeLabel
@@ -116,8 +118,6 @@ What a swipe does; `label` names it in the actions menu of TalkBack.
 |---|---|---|---|
 | `label` | `String` | required | The name TalkBack reads. |
 | `onSwipe` | `() -> Unit` | required | Runs after the swipe, or from the actions menu. |
-| `label` | `String,` | `none` | The name TalkBack reads. |
-| `onSwipe` | `() -> Unit` | `none` | Runs after the swipe, or from the actions menu. |
 
 ### SwipeSide
 

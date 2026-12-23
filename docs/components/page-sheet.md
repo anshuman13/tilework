@@ -20,6 +20,20 @@ since: 0.2.0
 ## Example
 
 <!-- code: PageSheetSample -->
+```kotlin
+var open by remember { mutableStateOf(true) }
+Button("Open the note", onClick = { open = true })
+if (open) {
+    PageSheet(
+        onDismiss = { open = false },
+        menu = { dismiss -> MenuItem("Delete", "trash", onClick = dismiss, danger = true) },
+        buttons = { Button("Share", onClick = {}, Modifier.weight(1f)) }
+    ) {
+        Heading("Garden plan", Modifier.padding(horizontal = Tokens.listPad))
+        SettingsRow("Shared with", value = "Noor", onClick = {})
+    }
+}
+```
 <!-- end -->
 
 ## Variants
@@ -42,3 +56,15 @@ Leave out `menu` or `buttons` when there is nothing to put in them.
 - The buttons stay in view while the content scrolls.
 
 ## API
+
+### PageSheet
+
+The page of one thing over the list it came from, as high as the screen: a cross and a menu at the top, content that scrolls, and buttons that stay at the bottom. It has no title, because the first thing in it is its heading.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `onDismiss` | `() -> Unit` | required | Runs when it is closed; take it off the page here. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `menu` | `(@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?` | `null` | The items of the menu behind the three dots; call `dismiss` in each. |
+| `buttons` | `(@Composable RowScope.() -> Unit)?` | `null` | One to three buttons at the bottom, each with `Modifier.weight(1f)`. |
+| `content` | `@Composable ColumnScope.() -> Unit` | required | What scrolls. It goes from side to side, as rows do. |

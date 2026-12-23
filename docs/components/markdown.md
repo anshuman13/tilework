@@ -59,6 +59,7 @@ Shows Markdown text: headings, lists, quotes, tables, code and links. `streaming
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `streaming` | `Boolean` | `false` | Whether the text still grows. |
 | `reading` | `Boolean` | `false` | Uses the larger style for long texts. |
+| `muted` | `Boolean` | `false` | Shows it in the muted colour, for a text that matters less. |
 | `onLink` | `((String) -> Unit)?` | `null` | Gets every tapped link; without it, web links open in the browser. |
 | `codeIsLink` | `(String) -> Boolean` | `{ false }` | Picks the inline code that is a link too. |
 | `codeBlock` | `(@Composable (text: String, lang: String, closed: Boolean) -> Unit)?` | `null` | Draws a code block in place of `CodeBlock`. |

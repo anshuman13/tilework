@@ -67,6 +67,3 @@ Makes a `ListRow` or `SettingsRow` a switch: the whole row toggles and TalkBack 
 | `checked` | `Boolean` | required | Whether the switch is on. |
 | `enabled` | `Boolean` | `true` | Whether it can be changed. |
 | `onChange` | `(Boolean) -> Unit` | required | Gets the new value after a tap. |
-| `checked` | `Boolean,` | `none` | Whether the switch is on. |
-| `enabled` | `Boolean = true,` | `none` | Whether it can be changed. |
-| `onChange` | `(Boolean) -> Unit` | `none` | Gets the new value after a tap. |

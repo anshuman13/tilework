@@ -74,7 +74,3 @@ One entry of a `Tree`; an entry with `children` opens and closes.
 | `label` | `String` | required | The name that shows. |
 | `children` | `List<TreeNode>` | `emptyList()` | The entries inside; empty for a leaf. |
 | `icon` | `String?` | `null` | The icon before the name; null for none. |
-| `id` | `String,` | `none` | What `onOpen` gets, and what the set of open entries holds. |
-| `label` | `String,` | `none` | The name that shows. |
-| `children` | `List<TreeNode> = emptyList(),` | `none` | The entries inside; empty for a leaf. |
-| `icon` | `String? = null` | `none` | The icon before the name; null for none. |

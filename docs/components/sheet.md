@@ -70,7 +70,7 @@ A sheet that rises over the screen, for picks and details that keep the screen b
 | `padded` | `Boolean` | `true` | Puts space at the sides of the content; false for rows, which bring their own. |
 | `full` | `Boolean` | `true` | Opens at the full height it needs; false stops halfway first. |
 | `count` | `String?` | `null` | A number after the title. |
-| `action` | `(@Composable () -> Unit)?` | `null` | A button at the end of the title line. |
+| `action` | `(@Composable () -> Unit)?` | `null` | An icon button or a plain button at the end of the title line. |
 | `onBack` | `(() -> Unit)?` | `null` | Shows a back arrow, and runs for it and for Back. |
 | `scroll` | `ScrollState` | `rememberScrollState()` | The scroll position of the content. |
 | `motion` | `Boolean` | `false` | Opens and closes it at the speed of the tokens. |

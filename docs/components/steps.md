@@ -21,6 +21,15 @@ since: 0.2.0
 ## Example
 
 <!-- code: StepsSample -->
+```kotlin
+Steps(
+    listOf(
+        Step("Pick a bed", StepState.Done),
+        Step("Order the seeds", StepState.Current, meta = "Two shops have them") { Button("Order", onClick = {}) },
+        Step("Plant them")
+    )
+)
+```
 <!-- end -->
 
 ## States
@@ -41,3 +50,29 @@ since: 0.2.0
 - The numbers keep their size when the text of the phone grows. The titles grow.
 
 ## API
+
+### Steps
+
+The steps of a task under each other, numbered, with the one people are at.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `steps` | `List<Step>` | required | The steps, in their order. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+
+### Step
+
+One step of `Steps`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `title` | `String` | required | What is done in this step. |
+| `state` | `StepState` | `StepState.Todo` | How far it is. |
+| `meta` | `String?` | `null` | A muted line under the title. |
+| `content` | `(@Composable ColumnScope.() -> Unit)?` | `null` | What belongs to the step, such as a button; usually only for the current one. |
+
+### StepState
+
+How far a step of `Steps` is.
+
+Values: `Todo`, `Current`, `Done`, `Failed`.

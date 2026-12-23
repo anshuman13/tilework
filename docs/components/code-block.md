@@ -67,9 +67,9 @@ val Mono: TextStyle
 
 Puts text on the clipboard and says so through `LocalNotice`, with an optional hint after it.
 
-| Name | Type | Default | What it does |
-|---|---|---|---|
-| `invoke` | `operator fun(text: String, what: String, hint: String = "")` | `none` | Copies `text`; `what` is its name in the message and `hint` a second part of it. |
+```kotlin
+class CopyText
+```
 
 ### rememberCopyText
 
@@ -77,6 +77,14 @@ The way to copy text from a button of your own.
 
 ```kotlin
 fun rememberCopyText(): CopyText
+```
+
+### rememberPasteText
+
+The way to read the text on the clipboard; null when there is none. Call it only after a tap, because Android tells people each time.
+
+```kotlin
+fun rememberPasteText(): () -> String?
 ```
 
 ### LocalNotice

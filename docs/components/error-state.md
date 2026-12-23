@@ -59,4 +59,5 @@ What a list or page shows when it could not load; `detail` says why, and `onRetr
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `detail` | `String?` | `null` | Why, when it helps. |
 | `small` | `Boolean` | `true` | Fits it in a list; false fills a page. |
+| `raw` | `String?` | `null` | The message of the system, which shows after a tap on "Show details" and can be selected. |
 | `onRetry` | `(() -> Unit)?` | `null` | Adds a button to try again. |

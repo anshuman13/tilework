@@ -108,6 +108,8 @@ The words the components show or read out by themselves; pass your own to `Tilew
 | `pending` | `String` | `"Pending"` | Read out for a dot of something that waits. |
 | `running` | `String` | `"Running"` | The word for work that goes on. |
 | `done` | `String` | `"Done"` | The word for work that is finished. |
+| `current` | `String` | `"Current"` | Read out for the step of `Steps` that people are at. |
+| `stepOf` | `String` | `"Step %1 of %2"` | Read out for the number of a step; `%1` is the step and `%2` how many there are. |
 | `failed` | `String` | `"Failed"` | The word for work that failed. |
 | `unread` | `String` | `"Unread"` | Read out for a dot on something new. |
 | `ok` | `String` | `"OK"` | The button that takes over what was picked. |
@@ -119,49 +121,9 @@ The words the components show or read out by themselves; pass your own to `Tilew
 | `decrease` | `String` | `"Decrease"` | Read out for the button that lowers a number. |
 | `tryAgain` | `String` | `"Try again"` | The button after something failed to load. |
 | `loadMore` | `String` | `"Load more"` | The button at the end of a list with more rows. |
+| `showDetails` | `String` | `"Show details"` | Shows the message of the system in an `ErrorState`. |
+| `hideDetails` | `String` | `"Hide details"` | Hides that message again. |
 | `pageOf` | `String` | `"%1 of %2"` | `%1` is the page that shows and `%2` how many there are. |
-| `cancel` | `String = "Cancel",` | `none` | The button that leaves a dialog without a change. |
-| `close` | `String = "Close",` | `none` | Read out for the button that closes a sheet. |
-| `back` | `String = "Back",` | `none` | Read out for the back arrow. |
-| `more` | `String = "More",` | `none` | Read out for `MoreButton`. |
-| `clear` | `String = "Clear",` | `none` | Empties a field; read out in `SearchField`, shown in the dialog of a `DateField`. |
-| `dismiss` | `String = "Dismiss",` | `none` | Read out for the button that takes a message away. |
-| `dragHandle` | `String = "Drag handle",` | `none` | Read out for the handle of a sheet. |
-| `discardTitle` | `String = "Discard changes?",` | `none` | The question when a changed form is closed. |
-| `discardDetail` | `String = "What you changed here is not saved.",` | `none` | The line under `discardTitle`. |
-| `discard` | `String = "Discard",` | `none` | The button that closes the form without saving. |
-| `loading` | `String = "Loading",` | `none` | Stands in place of something that is loading. |
-| `showAll` | `String = "Show all",` | `none` | Read out for a cut text that opens on tap. |
-| `fold` | `String = "Fold",` | `none` | Read out for an open text that folds on tap. |
-| `code` | `String = "Code",` | `none` | The name of copied code in the message `copied`. |
-| `copyCode` | `String = "Copy code",` | `none` | Read out for the copy button of a code block. |
-| `copied` | `String = "%s copied",` | `none` | `%s` is the name of what was copied. |
-| `nothingToShow` | `String = "Nothing to show",` | `none` | Stands in place of an empty chart. |
-| `noValuesInRange` | `String = "No values in this range",` | `none` | Stands in place of a chart without values in its range. |
-| `noValuesYet` | `String = "No values yet",` | `none` | Stands in place of a chart that has no values yet. |
-| `heatLegend` | `String = "Day change colours: -2% to +2%",` | `none` | Read out for `HeatLegend`. |
-| `listening` | `String = "Listening",` | `none` | Read out for `LevelLine`. |
-| `menu` | `String = "Menu",` | `none` | Read out for the button that opens the side list. |
-| `selected` | `String = "Selected",` | `none` | Read out for the check mark of a chosen row. |
-| `showAllCount` | `String = "Show all %s",` | `none` | `%s` is how many there are. |
-| `needsYou` | `String = "Needs you",` | `none` | The word for `RowState.Needs`. |
-| `needsAttention` | `String = "Needs attention",` | `none` | Read out for a dot that warns. |
-| `notStarted` | `String = "Not started",` | `none` | Read out for a dot of something that has not started. |
-| `pending` | `String = "Pending",` | `none` | Read out for a dot of something that waits. |
-| `running` | `String = "Running",` | `none` | The word for work that goes on. |
-| `done` | `String = "Done",` | `none` | The word for work that is finished. |
-| `failed` | `String = "Failed",` | `none` | The word for work that failed. |
-| `unread` | `String = "Unread",` | `none` | Read out for a dot on something new. |
-| `ok` | `String = "OK",` | `none` | The button that takes over what was picked. |
-| `choose` | `String = "Choose",` | `none` | Stands in a field where nothing is picked yet. |
-| `search` | `String = "Search",` | `none` | Stands in the search field of a long list. |
-| `noMatches` | `String = "Nothing found",` | `none` | Stands in a list when a search finds nothing. |
-| `chosenCount` | `String = "%s chosen",` | `none` | `%s` is how many are chosen. |
-| `increase` | `String = "Increase",` | `none` | Read out for the button that raises a number. |
-| `decrease` | `String = "Decrease",` | `none` | Read out for the button that lowers a number. |
-| `tryAgain` | `String = "Try again",` | `none` | The button after something failed to load. |
-| `loadMore` | `String = "Load more",` | `none` | The button at the end of a list with more rows. |
-| `pageOf` | `String = "%1 of %2",` | `none` | `%1` is the page that shows and `%2` how many there are. |
 
 ### TextOptions
 
@@ -172,9 +134,6 @@ What a user may set for long texts and code: `readingScale` makes the text under
 | `readingScale` | `Float` | `1f` | The size of long texts, as a factor. |
 | `codeSize` | `TextUnit` | `Tokens.fsMd` | The text size of code. |
 | `codeWrap` | `Boolean` | `false` | Whether long lines of code wrap. |
-| `readingScale` | `Float = 1f,` | `none` | The size of long texts, as a factor. |
-| `codeSize` | `TextUnit = Tokens.fsMd,` | `none` | The text size of code. |
-| `codeWrap` | `Boolean = false` | `none` | Whether long lines of code wrap. |
 
 ### palette
 
@@ -210,10 +169,6 @@ A pair of colours that is hard to read: the ratio it `got` and the `min` it need
 | `on` | `String` | required | The name of the colour behind it, or a wash. |
 | `got` | `Double` | required | The contrast ratio of the two. |
 | `min` | `Double` | required | The ratio they need. |
-| `text` | `String,` | `none` | The name of the text colour. |
-| `on` | `String,` | `none` | The name of the colour behind it, or a wash. |
-| `got` | `Double,` | `none` | The contrast ratio of the two. |
-| `min` | `Double` | `none` | The ratio they need. |
 
 ### motionOff
 

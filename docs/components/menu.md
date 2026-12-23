@@ -45,6 +45,18 @@ Box {
 `MenuEntries` makes the items from a list. It shows six at most and puts the rest behind More.
 
 <!-- code: MenuEntriesSample -->
+```kotlin
+MoreButton { dismiss ->
+    MenuEntries(
+        listOf(
+            MenuEntry("Rename", "edit", onClick = {}),
+            MenuEntry("Share", "share", onClick = {}),
+            MenuEntry("Delete", "trash", danger = true, onClick = {})
+        ),
+        dismiss
+    )
+}
+```
 <!-- end -->
 
 ![A row with the three dots at its end](images/menu-in-a-row-light.png)
@@ -119,6 +131,30 @@ The line between two groups in a `Menu`.
 |---|---|---|---|
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 
+### MenuEntries
+
+The items of a `Menu` from a list, the most used first. At most six show: the rest is behind More, and what deletes is last after a line.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `entries` | `List<MenuEntry>` | required | The items. |
+| `dismiss` | `() -> Unit` | required | Closes the menu. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+
+### MenuEntry
+
+One line of `MenuEntries`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `text` | `String` | required | The action or the choice. |
+| `icon` | `String` | `""` | The name of an icon before the text; empty for none. |
+| `danger` | `Boolean` | `false` | An action that deletes: red, and last after a line. |
+| `enabled` | `Boolean` | `true` | Off when false. |
+| `value` | `String` | `""` | A muted word at the end, such as the current setting. |
+| `stays` | `Boolean` | `false` | Leaves the menu open, for an entry that shows others in its place. |
+| `onClick` | `() -> Unit` | required | Runs after a tap. |
+
 ### MoreButton
 
 The three dots that open a `Menu` with the actions of a row or a page.
@@ -128,4 +164,5 @@ The three dots that open a `Menu` with the actions of a row or a page.
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `label` | `String` | `LocalStrings.current.more` | What TalkBack reads for the button. |
 | `expanded` | `MutableState<Boolean>` | `remember { mutableStateOf(false) }` | Whether the menu is open, for opening it from somewhere else too. |
+| `icon` | `String` | `"kebab-vertical"` | The name of the icon, when three dots do not fit. |
 | `content` | `@Composable ColumnScope.(dismiss: () -> Unit) -> Unit` | required | The items of the menu; call `dismiss` in each. |

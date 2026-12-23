@@ -76,10 +76,6 @@ One page in a `NavRail`.
 | `selected` | `Boolean` | required | Whether this is the page that shows. |
 | `onClick` | `() -> Unit` | required | Runs when the item is tapped. |
 | `icon` | `@Composable () -> Unit` | required | Draws the icon, usually an `TileworkIcon`. |
-| `label` | `String,` | `none` | The name under the icon. |
-| `selected` | `Boolean,` | `none` | Whether this is the page that shows. |
-| `onClick` | `() -> Unit,` | `none` | Runs when the item is tapped. |
-| `icon` | `@Composable () -> Unit` | `none` | Draws the icon, usually an `TileworkIcon`. |
 
 ### BadgedIcon
 

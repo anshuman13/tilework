@@ -60,9 +60,6 @@ One row of a `KeyValueList`.
 | `label` | `String` | required | The name of the fact, at the start of the row. |
 | `value` | `String` | required | The fact, at the end of the row. |
 | `tone` | `KeyValueTone?` | `null` | The colour of the value; null for the usual one. |
-| `label` | `String,` | `none` | The name of the fact, at the start of the row. |
-| `value` | `String,` | `none` | The fact, at the end of the row. |
-| `tone` | `KeyValueTone? = null` | `none` | The colour of the value; null for the usual one. |
 
 ### KeyValueTone
 

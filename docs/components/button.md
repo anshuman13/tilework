@@ -56,6 +56,12 @@ Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
 A `ButtonRow` puts two or three buttons over the width of a page.
 
 <!-- code: ButtonRowSample -->
+```kotlin
+ButtonRow {
+    Button("Not now", onClick = {}, Modifier.weight(1f))
+    Button("Save", onClick = {}, Modifier.weight(1f), variant = ButtonVariant.Filled)
+}
+```
 <!-- end -->
 
 ## States
@@ -94,6 +100,15 @@ An action with its name on it; use `IconBtn` when only an icon fits.
 | `icon` | `String?` | `null` | The name of an icon before the text. |
 | `enabled` | `Boolean` | `true` | Off when false: faded, and it takes no taps. |
 | `fill` | `Boolean` | `false` | Takes the full width. |
+
+### ButtonRow
+
+Two or three buttons side by side over the width of the page; give each `Modifier.weight(1f)`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `content` | `@Composable RowScope.() -> Unit` | required | The buttons, the main one last. |
 
 ### ButtonVariant
 
