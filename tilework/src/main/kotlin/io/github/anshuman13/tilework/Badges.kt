@@ -216,10 +216,8 @@ public fun StateIcon(state: RowState?, modifier: Modifier = Modifier) {
         when (state) {
             RowState.Running -> WorkArc()
             RowState.Needs -> TileworkIcon("question", null, Tokens.stateIcon, tint = palette.accent)
-            RowState.Done, RowState.Failed -> Box(
-                Modifier.size(Tokens.dot).clip(CircleShape)
-                    .background(if (state == RowState.Done) palette.ok else palette.err)
-            )
+            RowState.Done -> TileworkIcon("check", null, Tokens.stateIcon, tint = palette.ok)
+            RowState.Failed -> TileworkIcon("error", null, Tokens.stateIcon, tint = palette.err)
             null -> Unit
         }
     }

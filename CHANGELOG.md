@@ -55,6 +55,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The icon `clock` is a plain clock, also in a `TimeField`. It was the same as `history`.
 - What informs, is new or runs has a blue fill in a `Banner`, `Tag` and `Badge`: `infoContainer` and `onInfoContainer`. In the dark theme it looked like the neutral one.
 - A `Tag` has 2dp above and below its word.
+- `StateIcon` shows a check mark for done and a cross for failed. They were two dots that differed only in colour.
 
 ### Fixed
 
