@@ -504,7 +504,7 @@ private fun EndLabels(ends: List<Pair<CurveLine, Float>>) {
         ends.forEachIndexed { i, (line, _) ->
             Row(
                 Modifier.offset(y = Tokens.spark * labelY[i] - Tokens.sp4),
-                horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs),
+                horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Swatch(line.color)
@@ -634,7 +634,7 @@ public fun PairBars(
     }
     val hi = rows.flatMap { it.values }.maxOf { maxOf(0.0, it ?: 0.0) }.takeIf { it > 0 } ?: 1.0
     var open by remember { mutableStateOf<String?>(null) }
-    Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+    Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
         Legend(series.map { ChartSeries(it.label, it.label, it.color, emptyList()) })
         rows.forEach { r ->
             Column(Modifier.fillMaxWidth().clickable { open = if (open == r.key) null else r.key }) {
@@ -715,7 +715,7 @@ public fun ShareBar(
             Modifier.padding(top = Tokens.sp4)
         )
         FlowRow(
-            Modifier.fillMaxWidth().padding(top = Tokens.sp2),
+            Modifier.fillMaxWidth().padding(top = Tokens.sp4),
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp6),
             verticalArrangement = Arrangement.spacedBy(Tokens.sp2),
             itemVerticalAlignment = Alignment.CenterVertically

@@ -69,6 +69,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The dot of the page that shows in a `Carousel` is wider than the others.
 - `ChartTooltip` has a thin edge and more room, so it does not blend into the page.
 - The `baseline` of a `LineChart` is dashed, as its docs say, and strong enough to see.
+- The rows of `PairBars` stand apart, and the names beside a line and under a `ShareBar` have more room.
 
 ### Fixed
 
