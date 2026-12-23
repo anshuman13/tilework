@@ -462,23 +462,29 @@ public fun LineChart(
                 }
             }
             if (!legend && named.isNotEmpty()) {
-                val labelY = spreadLabels(named.map { plot.y(it.points.last().value) }, 0.14f, 1f)
-                Box(Modifier.fillMaxHeight()) {
-                    named.forEachIndexed { i, s ->
-                        Row(
-                            Modifier.offset(y = Tokens.spark * labelY[i] - Tokens.sp4),
-                            horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Swatch(s.color)
-                            Text(s.label, style = Type.caption, color = palette.fg)
-                        }
-                    }
-                }
+                EndLabels(named.map { CurveLine(it.label, it.color) to plot.y(it.points.last().value) })
             }
         }
         Text(format(plot.lo), style = Type.caption.merge(tnum), color = palette.fgMuted)
         Axis(chartDay(plot.days.first()), chartDay(plot.days.last()))
+    }
+}
+
+// The names of lines at the height where each line ends, moved apart when they would touch.
+@Composable
+private fun EndLabels(ends: List<Pair<CurveLine, Float>>) {
+    val labelY = spreadLabels(ends.map { it.second }, 0.14f, 1f)
+    Box(Modifier.height(Tokens.spark)) {
+        ends.forEachIndexed { i, (line, _) ->
+            Row(
+                Modifier.offset(y = Tokens.spark * labelY[i] - Tokens.sp4),
+                horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Swatch(line.color)
+                Text(line.label, style = Type.caption, color = palette.fg)
+            }
+        }
     }
 }
 
@@ -747,51 +753,37 @@ public fun CurveChart(
     fun y(v: Double) = (0.95 - (v - lo) / span * 0.9).toFloat()
     val base = palette.chartGrid
     val ring = palette.bg
+    val ends = lines.mapIndexedNotNull { col, l ->
+        points.mapNotNull { it.values.getOrNull(col) }.lastOrNull()?.let { l to y(it) }
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         Text(format(hi), style = Type.caption.merge(tnum), color = palette.fgMuted)
-        BoxWithConstraints(Modifier.fillMaxWidth().height(Tokens.spark)) {
-            val h = maxHeight
-            Canvas(Modifier.fillMaxWidth().height(Tokens.spark).semantics { contentDescription = label }) {
-                val floor = 0.95f * size.height
-                drawLine(base, Offset(0f, floor), Offset(size.width, floor), Tokens.hairline.toPx())
-                lines.forEachIndexed { col, l ->
-                    linePath(
-                        points.mapIndexedNotNull { i, p -> p.values.getOrNull(col)?.let { x(i) to y(it) } },
-                        l.color,
-                        LINE.toPx(),
-                        dashed = col > 0
-                    )
+        Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+                Canvas(Modifier.fillMaxWidth().height(Tokens.spark).semantics { contentDescription = label }) {
+                    val floor = 0.95f * size.height
+                    drawLine(base, Offset(0f, floor), Offset(size.width, floor), Tokens.hairline.toPx())
+                    lines.forEachIndexed { col, l ->
+                        linePath(
+                            points.mapIndexedNotNull { i, p -> p.values.getOrNull(col)?.let { x(i) to y(it) } },
+                            l.color,
+                            LINE.toPx(),
+                            dashed = col > 0
+                        )
+                    }
+                    points.forEachIndexed { i, p ->
+                        val v = p.values.firstOrNull() ?: return@forEachIndexed
+                        val c = Offset(x(i) * size.width, y(v) * size.height)
+                        drawCircle(ring, MARKER.toPx() / 2 + RING.toPx(), c)
+                        drawCircle(lines[0].color, MARKER.toPx() / 2, c)
+                    }
                 }
-                points.forEachIndexed { i, p ->
-                    val v = p.values.firstOrNull() ?: return@forEachIndexed
-                    val c = Offset(x(i) * size.width, y(v) * size.height)
-                    drawCircle(ring, MARKER.toPx() / 2 + RING.toPx(), c)
-                    drawCircle(lines[0].color, MARKER.toPx() / 2, c)
-                }
-            }
-            lines.forEachIndexed { col, l ->
-                val at = if (col == 0) points.size - 1 else 0
-                val v = points.getOrNull(at)?.values?.getOrNull(col) ?: return@forEachIndexed
-                Row(
-                    Modifier.align(
-                        if (col == 0) Alignment.TopEnd else Alignment.TopStart
-                    ).offset(
-                        y = h * y(v) + if (y(v) < 0.3f) Tokens.sp4 else -Tokens.sp8
-                    ).background(
-                        ring.copy(alpha = 0.85f),
-                        RoundedCornerShape(Tokens.radiusSm)
-                    ).padding(horizontal = Tokens.gapXs),
-                    horizontalArrangement = Arrangement.spacedBy(Tokens.gapXs),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Swatch(l.color)
-                    Text(l.label, style = Type.caption, color = palette.fg)
+                Text(format(lo), style = Type.caption.merge(tnum), color = palette.fgMuted)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    points.forEach { Text(it.label, style = Type.caption, color = palette.fgMuted) }
                 }
             }
-        }
-        Text(format(lo), style = Type.caption.merge(tnum), color = palette.fgMuted)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            points.forEach { Text(it.label, style = Type.caption, color = palette.fgMuted) }
+            EndLabels(ends)
         }
     }
 }
