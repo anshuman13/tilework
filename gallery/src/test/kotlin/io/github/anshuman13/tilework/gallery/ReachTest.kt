@@ -83,6 +83,8 @@ import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.Select
 import io.github.anshuman13.tilework.SettingsRow
+import io.github.anshuman13.tilework.ShareBar
+import io.github.anshuman13.tilework.ShareSlice
 import io.github.anshuman13.tilework.Sheet
 import io.github.anshuman13.tilework.Slider
 import io.github.anshuman13.tilework.StatChange
@@ -520,5 +522,19 @@ class ReachTest {
         rule.settle()
         rule.onNode(hasSetTextAction() and hasText("tomato")).assert(hasContentDescription("Search notes"))
         rule.onNode(hasSetTextAction() and hasText("Garden plan")).assert(hasText("Rename note"))
+    }
+
+    @Test fun aValueIsReadWithItsName() {
+        val parts = listOf(ShareSlice("a", "Rest", 1.0, 0.1), ShareSlice("b", "Work", 9.0, 0.9))
+        show {
+            Column {
+                BarChart(listOf(BarRow("a", "Food", 4.0)), { "4 h" }, "Work")
+                ShareBar("Time", parts, { "$it h" })
+                Meter("Storage", 42.0, meta = "4.2 of 10 GB")
+            }
+        }
+        rule.onNodeWithText("Food").assert(hasText("+4 h"))
+        rule.onNodeWithText("Rest").assert(hasText("1.0 h") and hasText("10%"))
+        rule.onNodeWithContentDescription("Storage 42%, 4.2 of 10 GB").assertExists()
     }
 }

@@ -431,7 +431,9 @@ public fun Meter(
     }
     val shown = amount ?: "${meterPercent(value, limit)}%"
     Column(
-        modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "$label $shown" },
+        modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            contentDescription = listOfNotNull("$label $shown", meta).joinToString()
+        },
         verticalArrangement = Arrangement.spacedBy(Tokens.sp2)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {

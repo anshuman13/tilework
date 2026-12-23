@@ -784,6 +784,7 @@ public fun ShareBar(
             Text(label, style = Type.label, color = palette.fgMuted)
             rows.forEachIndexed { i, r ->
                 Row(
+                    Modifier.asOne(),
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1009,7 +1010,7 @@ private val LEGEND = listOf(1f / 7 to "-2%", 2f / 7 to "-1%", 0.5f to "0", 5f / 
 public fun HeatLegend(modifier: Modifier = Modifier) {
     val label = LocalStrings.current.heatLegend
     Column(
-        modifier.fillMaxWidth().semantics { contentDescription = label },
+        modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = label },
         verticalArrangement = Arrangement.spacedBy(Tokens.gapXs)
     ) {
         Row(Modifier.fillMaxWidth().height(Tokens.sp4).clip(RoundedCornerShape(Tokens.radiusSm))) {
@@ -1081,8 +1082,11 @@ internal fun treemap(tiles: List<Tile>, width: Double, height: Double): List<Rec
     return out
 }
 
+// TalkBack reads a name and its values in one go.
+private fun Modifier.asOne() = semantics(mergeDescendants = true) {}
+
 private fun pickRow(onSelect: ((String) -> Unit)?, key: String): Modifier =
-    if (onSelect == null) Modifier else Modifier.fillMaxWidth().heightIn(min = Tokens.touch).clickable { onSelect(key) }
+    if (onSelect == null) Modifier.asOne() else Modifier.fillMaxWidth().heightIn(min = Tokens.touch).clickable { onSelect(key) }
 
 /**
  * A sound level from 0 to 1 over time, newest on the right. [levels] is read while drawing, so only the line is

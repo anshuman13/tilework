@@ -104,6 +104,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - TalkBack offers to expand or collapse the group of a `SectionHeader` that folds.
 - TalkBack reads the label of a `Select`, `Combobox`, `DateField`, `TimeField`, `CodeField` and `Slider` once, and both values of a `RangeSlider`.
 - TalkBack reads the name of a `SearchField` that is filled and of the field in a `TextDialog`.
+- TalkBack reads a bar of a `BarChart` and a part of a `ShareBar` with its values in one go, and the `meta` of a `Meter` too.
 
 ## [0.1.0] - 2026-12-23
 
