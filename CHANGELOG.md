@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `InlineField` for text that is changed where it stands.
 - `MenuEntries` makes a menu from a list, with at most six lines at first, and `MoreButton` takes an `icon`.
 - `PageSheet`, the page of one thing over the list it came from.
+- `muted` of `Markdown`.
 
 ### Changed
 

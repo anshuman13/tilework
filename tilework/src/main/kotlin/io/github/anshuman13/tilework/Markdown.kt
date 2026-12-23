@@ -130,6 +130,7 @@ internal fun annotate(
  * @param text The Markdown.
  * @param streaming Whether the text still grows.
  * @param reading Uses the larger style for long texts.
+ * @param muted Shows it in the muted colour, for a text that matters less.
  * @param onLink Gets every tapped link; without it, web links open in the browser.
  * @param codeIsLink Picks the inline code that is a link too.
  * @param codeBlock Draws a code block in place of [CodeBlock].
@@ -141,6 +142,7 @@ public fun Markdown(
     modifier: Modifier = Modifier,
     streaming: Boolean = false,
     reading: Boolean = false,
+    muted: Boolean = false,
     onLink: ((String) -> Unit)? = null,
     codeIsLink: (String) -> Boolean = { false },
     codeBlock: (@Composable (text: String, lang: String, closed: Boolean) -> Unit)? = null
@@ -159,7 +161,7 @@ public fun Markdown(
     }
     val hooks = remember(onLink, codeIsLink, codeBlock) { MdHooks(onLink, codeIsLink, codeBlock) }
     blocks?.let {
-        CompositionLocalProvider(LocalMdHooks provides hooks) { MdBlocks(it, modifier, reading) }
+        CompositionLocalProvider(LocalMdHooks provides hooks) { MdBlocks(it, modifier, reading, muted) }
     }
 }
 

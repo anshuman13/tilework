@@ -30,6 +30,8 @@ Markdown("## Packing\n\n- **Rain jacket**\n- Charger\n\nSee the [weather](https:
 
 ![A sentence in the larger style for long texts](images/markdown-reading-style-light.png)
 
+Set `muted` for a text that matters less than the rest of the page.
+
 Set `streaming` while the text still grows. It is then read at most ten times a second.
 
 `onLink` gets every tapped link, `codeIsLink` picks inline code that is a link, and `codeBlock` draws code your own way.
