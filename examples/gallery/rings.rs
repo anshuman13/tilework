@@ -1,0 +1,214 @@
+//! Whether the focus shows, found in pictures drawn off screen: each part that has a fill, in light and dark and with each
+//! accent.
+
+use core::prelude::v1::test;
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use gpui_kit::base::ElementExt;
+use gpui_kit::prelude::*;
+use gpui_kit::test::TestEventExt;
+use gpui_kit::*;
+use image::RgbaImage;
+use tilework_gpui::menu::Entry;
+use tilework_gpui::{Button, IconButton, Mode, Pagination, Palettes, Theme, contrast, kit, tokens};
+
+use super::offscreen::Shot;
+use super::{ACCENTS, palettes};
+
+// How many device pixels a line of 1px has.
+const LINE: u32 = 2;
+
+type Places = Rc<RefCell<Vec<Bounds<Pixels>>>>;
+
+struct Parts {
+    places: Places,
+    asks: Option<bool>,
+}
+
+impl Render for Parts {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        self.places.borrow_mut().clear();
+        if let Some(deletes) = self.asks {
+            let ask = kit::dialog(
+                "ask",
+                "Archive it?",
+                "It stays in the list.",
+                "Archive",
+                |_, _, _| (),
+                |_, _, _| (),
+            );
+            return kit::root(&c).child(if deletes { ask.deletes() } else { ask });
+        }
+        let other = || vec![Entry::new("Save a copy", "", |_, _| ())];
+        let parts = [
+            Button::new("primary", "Save").primary().into_any_element(),
+            Button::new("danger", "Delete").danger().into_any_element(),
+            kit::primary("kit", "New", "add", &c).into_any_element(),
+            kit::chip("chip", "Direct", true, &c).into_any_element(),
+            kit::toggle("on", "Sync", true, &c).into_any_element(),
+            kit::toggle("off", "Sync", false, &c).into_any_element(),
+            kit::seg_item("day", "Day", true, &c).into_any_element(),
+            IconButton::new("wrap", "Wrap", "word-wrap").on(true).into_any_element(),
+            Pagination::new("pages", 0, 1).into_any_element(),
+            Button::new("split", "Save")
+                .primary()
+                .others(other())
+                .into_any_element(),
+            Button::new("drop", "Delete")
+                .danger()
+                .others(other())
+                .into_any_element(),
+        ];
+        let parts = parts.into_iter().map(|part| {
+            let places = self.places.clone();
+            div()
+                .flex()
+                .flex_none()
+                .child(part)
+                .on_prepaint(move |b, _, _| places.borrow_mut().push(b))
+        });
+        let column = div()
+            .flex()
+            .flex_col()
+            .items_start()
+            .gap(tokens::SPACE_8)
+            .p(tokens::SPACE_24)
+            .children(parts);
+        kit::root(&c).child(column)
+    }
+}
+
+fn open(palettes: Palettes, mode: Mode, asks: Option<bool>) -> (Shot<Parts>, Places) {
+    let places = Places::default();
+    let kept = places.clone();
+    let shot = Shot::open(size(px(480.), px(480.)), mode, move |window, cx| {
+        Theme::set(palettes, cx);
+        Theme::sync_components(window, cx);
+        Parts { places, asks }
+    });
+    (shot, kept)
+}
+
+fn tab(shot: &mut Shot<Parts>) {
+    shot.act(|window, cx| {
+        window.dispatch_keystroke(Keystroke::parse("tab").unwrap(), cx);
+    });
+}
+
+// The left, top, right and bottom pixel of what differs.
+fn changed(a: &RgbaImage, b: &RgbaImage) -> Option<[u32; 4]> {
+    let differ = a.enumerate_pixels().filter(|(x, y, p)| *p != b.get_pixel(*x, *y));
+    differ.fold(None, |all, (x, y, _)| {
+        let [l, t, r, b] = all.unwrap_or([x, y, x, y]);
+        Some([l.min(x), t.min(y), r.max(x), b.max(y)])
+    })
+}
+
+fn ratio(a: &image::Rgba<u8>, b: &image::Rgba<u8>) -> f64 {
+    let light = |p: &image::Rgba<u8>| {
+        let [r, g, b] = [p[0], p[1], p[2]].map(|v| {
+            let v = f64::from(v) / 255.;
+            if v <= 0.04045 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        });
+        0.2126 * r + 0.7152 * g + 0.0722 * b
+    };
+    let (a, b) = (light(a), light(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+// The ring is what came with the focus. Its lines at the top and the foot stand out from the fill between them, seen at
+// some `tenths` of its width.
+fn stands_out(before: &RgbaImage, after: &RgbaImage, tenths: u32, what: &str) -> [u32; 4] {
+    let ring = changed(before, after).unwrap_or_else(|| panic!("{what}: no ring"));
+    let [left, top, right, bottom] = ring;
+    let x = left + (right - left) * tenths / 10;
+    let line: Vec<_> = (top..=bottom)
+        .filter(|y| before.get_pixel(x, *y) != after.get_pixel(x, *y))
+        .collect();
+    assert_eq!(line.len() as u32, 2 * LINE, "{what}: the lines are at {line:?}");
+    let fill = before.get_pixel(x, line[0] + 2 * LINE);
+    for y in line {
+        let got = ratio(after.get_pixel(x, y), fill);
+        assert!(got >= 3., "{what}: {got:.2} at {x}, {y} of {ring:?}");
+    }
+    ring
+}
+
+fn all() -> Vec<(String, Palettes)> {
+    let own = Palettes::accents(rgb(0x8ec5ff).into(), rgb(0x1447e6).into());
+    assert!([own.dark, own.light].iter().all(|c| contrast::check(c).is_empty()));
+    let gallery = ACCENTS
+        .iter()
+        .enumerate()
+        .map(|(i, name)| (name.to_string(), palettes(i)));
+    gallery.chain([("own".to_owned(), own)]).collect()
+}
+
+#[test]
+fn the_focus_shows_on_what_is_filled() {
+    for (accent, palettes) in all() {
+        for mode in [Mode::Light, Mode::Dark] {
+            let (mut shot, places) = open(palettes, mode, None);
+            let before = shot.picture();
+            let room = places.borrow().clone();
+            // The page before and after are off, and a split button has two stops.
+            let stops = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 10, 10];
+            for (stop, part) in stops.into_iter().enumerate() {
+                tab(&mut shot);
+                let what = format!("{accent}, {mode:?}, stop {stop}");
+                // Clear of round corners and of the knob of a switch, which is at the left when it is off.
+                let tenths = if part == 5 { 7 } else { 3 };
+                let ring = stands_out(&before, &shot.picture(), tenths, &what);
+                assert_eq!(*places.borrow(), room, "{what}: a part changed its size");
+                let b = room[part];
+                let [l, t, r, b] = [b.left(), b.top(), b.right(), b.bottom()].map(|v| f32::from(v) as u32 * LINE);
+                assert!(
+                    ring[0] >= l && ring[1] >= t && ring[2] < r && ring[3] < b,
+                    "{what}: {ring:?} is not in {:?}",
+                    [l, t, r, b]
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn the_focus_shows_on_the_filled_button_of_a_dialog() {
+    for (accent, palettes) in all() {
+        for mode in [Mode::Light, Mode::Dark] {
+            for deletes in [false, true] {
+                let (mut shot, _) = open(palettes, mode, Some(deletes));
+                let before = shot.picture();
+                // Cancel is the first.
+                tab(&mut shot);
+                tab(&mut shot);
+                let what = format!("{accent}, {mode:?}, deletes: {deletes}");
+                let [_, top, _, bottom] = stands_out(&before, &shot.picture(), 3, &what);
+                let high = f32::from(tokens::H_CONTROL) as u32 * LINE;
+                assert_eq!(bottom + 1 - top, high, "{what}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_click_shows_no_ring() {
+    let (mut shot, places) = open(Palettes::default(), Mode::Light, None);
+    let before = shot.picture();
+    let parts = places.borrow()[..8].to_vec();
+    for (i, part) in parts.into_iter().enumerate() {
+        shot.act(move |window, cx| {
+            window.pointer_move(part.center(), None, cx);
+            window.pointer_down(part.center(), MouseButton::Left, cx);
+            window.pointer_up(part.center(), MouseButton::Left, cx);
+            window.pointer_move(point(px(470.), px(470.)), None, cx);
+        });
+        assert_eq!(changed(&before, &shot.picture()), None, "part {i}");
+    }
+}

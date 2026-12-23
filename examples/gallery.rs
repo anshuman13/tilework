@@ -21,6 +21,9 @@ mod offscreen;
 mod patterns;
 #[path = "gallery/reader.rs"]
 mod reader;
+#[cfg(test)]
+#[path = "gallery/rings.rs"]
+mod rings;
 #[path = "gallery/shots.rs"]
 mod shots;
 

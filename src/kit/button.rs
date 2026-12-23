@@ -43,7 +43,11 @@ pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c
                 .hover(|d| d.bg(c.list_hover))
         })
         .child(text);
-    tab_stop(chip, c)
+    if on {
+        filled_stop(chip, c.primary, c.on_primary)
+    } else {
+        tab_stop(chip, c)
+    }
 }
 
 // For a control with a border: Tab reaches it, and Enter and Space press it also in a page that binds them. In
@@ -54,6 +58,26 @@ pub(crate) fn tab_stop(control: Stateful<Div>, c: &Colors) -> Stateful<Div> {
         .tab_index(0)
         .key_context(keys::CONTROL)
         .focus_visible(move |d| d.border_color(focus))
+}
+
+// The same for a control filled with `fill`, whose text is in `ink`.
+fn filled_stop(control: Stateful<Div>, fill: Hsla, ink: Hsla) -> Stateful<Div> {
+    control
+        .tab_index(0)
+        .key_context(keys::CONTROL)
+        .focus_visible(ring_inside(fill, ink))
+}
+
+// The ring of a filled part with a border: a line in `ink` just inside its edge, because the colour of the focus hardly
+// shows on a fill in the accent. A shadow takes no room, so the part keeps its size.
+pub(crate) fn ring_inside(fill: Hsla, ink: Hsla) -> impl Fn(StyleRefinement) -> StyleRefinement {
+    move |d| {
+        let line = BoxShadow::new(px(0.), px(0.), ink)
+            .spread_radius(tokens::LINE * 2.)
+            .inset();
+        // The border covers the outer half of it.
+        d.border_color(fill).shadow(vec![line])
+    }
 }
 
 /// The page's one primary action: a filled capsule. Tab reaches it, and Enter or Space presses it.
@@ -69,7 +93,7 @@ pub fn primary(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_na
     let button = primary_still(id, label, icon_name, c)
         .cursor_pointer()
         .hover(|d| d.opacity(0.9));
-    tab_stop(button, c)
+    filled_stop(button, c.primary, c.on_primary)
 }
 
 /// The primary button while it cannot be used. Tab passes it.
@@ -263,7 +287,11 @@ pub fn toggle(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool
         .p(tokens::SPACE_2 - tokens::LINE)
         .border_1()
         .border_color(transparent_black());
-    tab_stop(switch, c)
+    if on {
+        filled_stop(switch, c.primary, c.knob)
+    } else {
+        tab_stop(switch, c)
+    }
 }
 
 pub(crate) fn toggle_mark(on: bool, c: &Colors) -> Div {

@@ -184,7 +184,7 @@ impl RenderOnce for Dialog {
                     .whitespace_nowrap()
                     .cursor_pointer()
                     .hover(|d| d.opacity(0.9))
-                    .focus_visible(move |d| d.border_color(focus))
+                    .focus_visible(kit::ring_inside(fill, ink))
                     .child(self.act)
                     .on_click({
                         let yes = yes.clone();

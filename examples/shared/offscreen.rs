@@ -27,7 +27,11 @@ impl<V: Render> Shot<V> {
         mode: Mode,
         view: impl FnOnce(&mut Window, &mut Context<V>) -> V + 'static,
     ) -> Self {
+        // The text system of the Mac is only for the main thread, where no test runs. In a test the text is not drawn.
+        #[cfg(not(test))]
         let text = platform::current_platform(true).text_system();
+        #[cfg(test)]
+        let text = Arc::new(NoopTextSystem::new());
         let mut cx = HeadlessAppContext::with_platform(text, Arc::new(Assets), platform::current_headless_renderer);
         let opening = cx.update(|cx| {
             gpui_kit::init(cx);

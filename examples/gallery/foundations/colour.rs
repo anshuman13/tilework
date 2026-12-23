@@ -165,7 +165,11 @@ fn text(_: &mut Window, cx: &mut App) -> AnyElement {
             "What can be skipped: descriptions, times, icons",
         ),
         ("accent", c.accent, "Links and where the user is"),
-        ("on_primary", c.on_primary, "Text on the main button"),
+        (
+            "on_primary",
+            c.on_primary,
+            "Text on the main button, and its focus ring",
+        ),
         ("on_err_fill", c.on_err_fill, "Text on the button that deletes"),
     ];
     told(rows, cx)

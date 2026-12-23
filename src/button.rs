@@ -9,7 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::hooks::hooks;
-use crate::kit::icon;
+use crate::kit::{icon, ring_inside};
 use crate::mark::Spinner;
 use crate::menu::{self, Entry};
 use crate::theme::Theme;
@@ -166,6 +166,14 @@ impl RenderOnce for Button {
             Kind::Danger => (c.err_fill, c.err_fill, c.on_err_fill, c.err_fill.opacity(0.9)),
             Kind::Quiet => (transparent_black(), transparent_black(), c.fg, c.list_hover),
         };
+        let filled = matches!(self.kind, Kind::Primary | Kind::Danger);
+        let ring = move |d: StyleRefinement| {
+            if filled {
+                ring_inside(fill, text)(d)
+            } else {
+                d.border_color(c.focus)
+            }
+        };
         let icon_color = if self.kind == Kind::Quiet { c.fg_muted } else { text };
         let lead = if self.loading {
             Some(Spinner::new().color(icon_color).into_any_element())
@@ -193,15 +201,13 @@ impl RenderOnce for Button {
             .bg(if self.open { hover } else { fill })
             .text_size(tokens::TEXT_SMALL)
             .text_color(text)
-            .when(matches!(self.kind, Kind::Primary | Kind::Danger), |d| {
-                d.font_weight(FontWeight::MEDIUM)
-            })
+            .when(filled, |d| d.font_weight(FontWeight::MEDIUM))
             .children(lead)
             .child(div().min_w_0().truncate().child(self.label))
             .when_some(self.tip.clone(), |d, tip| d.aria_description(tip))
             .when(self.disabled, |d| d.opacity(tokens::OFF))
             // A loading one keeps the focus, so that the keys go on from it.
-            .when(!self.disabled, |d| d.focus_visible(move |d| d.border_color(c.focus)))
+            .when(!self.disabled, |d| d.focus_visible(ring))
             .when(!still, |d| {
                 d.cursor_pointer()
                     .hover(move |d| d.bg(hover))
@@ -232,7 +238,7 @@ impl RenderOnce for Button {
                     d.tab_index(0)
                         .cursor_pointer()
                         .hover(move |d| d.bg(hover))
-                        .focus_visible(move |d| d.border_color(c.focus))
+                        .focus_visible(ring)
                 }),
             hover,
             still,
@@ -247,7 +253,6 @@ impl RenderOnce for Button {
                 .into_any_element()
         };
         // The page shows between two filled parts. Two borders lie on each other.
-        let filled = matches!(self.kind, Kind::Primary | Kind::Danger);
         div()
             .id(ElementId::from((self.id, "split")))
             .flex()

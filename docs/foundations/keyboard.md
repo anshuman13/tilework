@@ -9,7 +9,7 @@ since: 0.2.0
 
 ## Example
 
-![Three buttons. The second has a violet line around it](images/keyboard-focus-light.png)
+![Three buttons. The filled one, Save, has a white line just inside its edge](images/keyboard-focus-light.png)
 
 <details>
 <summary>Code</summary>
@@ -27,7 +27,7 @@ div()
 
 </details>
 
-Press Tab, and a ring shows which control has the focus.
+Press Tab, and a ring shows which control has the focus, inside the edge of a filled one.
 
 ## Keys
 

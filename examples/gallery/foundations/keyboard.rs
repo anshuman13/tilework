@@ -5,9 +5,7 @@ use tilework_gpui::prelude::*;
 use super::{Act, Sample};
 
 pub const SAMPLES: &[Sample] = &[
-    Sample::still("focus", focus)
-        .after(&[Act::Key("tab"), Act::Key("tab")], 0.)
-        .centred(),
+    Sample::still("focus", focus).after(&[Act::Key("tab")], 0.).centred(),
     Sample::still("keys", keys),
 ];
 
