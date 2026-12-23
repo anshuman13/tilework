@@ -17,6 +17,8 @@ include = [
     "/build.rs",
     "/docs/components/*.md",
     "/docs/components/index.json",
+    "/docs/patterns/*.md",
+    "/docs/patterns/index.json",
     "/tokens/colours.json",
     "/CHANGELOG.md",
     "/LICENSE",

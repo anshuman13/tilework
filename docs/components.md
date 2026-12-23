@@ -1,7 +1,8 @@
 # Using the components
 
 Which component to take, and how to use it so that a page stays calm. `cargo run --example gallery` shows each one, and
-`cargo doc --open` has its code. The names below are those in the code.
+`cargo doc --open` has its code. The names below are those in the code. [Patterns](patterns) has a page with examples for
+forms, saving, deleting, errors, empty pages, help, status, finding, selecting, reordering, tables and dashboards.
 
 ## The page
 

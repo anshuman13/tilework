@@ -24,6 +24,7 @@ middle number and has a line that starts with "Breaking:".
 - `kit::menu_row`, the inside of a menu item.
 - `Hooks::failure` decides what an error says and what goes behind Details.
 - The colours `surf_card`, `segment_on`, `accent_2`, `knob`, `err_fill` and `on_err_fill`.
+- 14 pages in `docs/patterns`, with examples of components that work together.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 
 ### Changed

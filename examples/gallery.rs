@@ -14,6 +14,8 @@ use tilework_gpui::*;
 mod components;
 #[path = "shared/offscreen.rs"]
 mod offscreen;
+#[path = "gallery/patterns/mod.rs"]
+mod patterns;
 #[path = "gallery/shots.rs"]
 mod shots;
 #[path = "gallery/theme.rs"]

@@ -1,5 +1,5 @@
 //! The components as `docs/components` tells of them: a page for each file there, with its samples. The code in the
-//! pages and the pictures come from the same samples.
+//! pages and the pictures come from the same samples. The patterns of `docs/patterns` work the same way.
 
 use gpui_kit::*;
 
@@ -157,7 +157,7 @@ pub struct Sample {
 }
 
 impl Sample {
-    const fn new(name: &'static str, draw: Draw) -> Self {
+    pub const fn new(name: &'static str, draw: Draw) -> Self {
         Self {
             name,
             draw,
@@ -166,15 +166,15 @@ impl Sample {
         }
     }
 
-    const fn still(name: &'static str, draw: fn(&mut Window, &mut App) -> AnyElement) -> Self {
+    pub const fn still(name: &'static str, draw: fn(&mut Window, &mut App) -> AnyElement) -> Self {
         Self::new(name, Draw::Still(draw))
     }
 
-    const fn view(name: &'static str, draw: fn(&mut Window, &mut App) -> AnyView) -> Self {
+    pub const fn view(name: &'static str, draw: fn(&mut Window, &mut App) -> AnyView) -> Self {
         Self::new(name, Draw::View(draw))
     }
 
-    const fn after(mut self, acts: &'static [Act], room: f32) -> Self {
+    pub const fn after(mut self, acts: &'static [Act], room: f32) -> Self {
         self.acts = acts;
         self.room = room;
         self

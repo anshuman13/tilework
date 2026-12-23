@@ -57,15 +57,15 @@ pub fn write_window(slug: &'static str) {
     shot.picture().save(file).unwrap();
 }
 
-/// The pictures of the pages in `docs/components`, or of the ones named.
+/// The pictures of the pages in `docs/components` and `docs/patterns`, or of the ones named.
 pub fn write(only: &[String]) {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/components/images");
-    std::fs::create_dir_all(&dir).unwrap();
     let pages = components::Page::all();
     let asked = pages
         .iter()
         .filter(|p| only.is_empty() || only.iter().any(|o| o == p.slug));
     for page in asked {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("docs/{}/images", page.kind));
+        std::fs::create_dir_all(&dir).unwrap();
         for sample in page.samples {
             for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
                 let file = format!("{}-{}-{name}.png", page.slug, sample.name);

@@ -1,7 +1,7 @@
-//! The files of `docs/components`: reading them, and filling in what comes from the code. A comment in a page says what
+//! The files of `docs/components` and `docs/patterns`: reading them, and filling in what comes from the code. A comment in a page says what
 //! stands between it and the next `<!-- end -->`:
 //!
-//! - `<!-- code: kinds -->`: the lines of the component's sample file between `// docs: kinds` and `// docs: end`.
+//! - `<!-- code: kinds -->`: the lines of the page's sample file between `// docs: kinds` and `// docs: end`.
 //! - `<!-- api -->`: what the component's names do, from their documentation.
 
 use std::collections::BTreeMap;
@@ -10,13 +10,19 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::{SAMPLES, Sample};
+use crate::patterns;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 const END: &str = "<!-- end -->";
 
-/// A file of `docs/components`.
+/// The folders under `docs` with their pages.
+const KINDS: [(&str, &[(&str, &[Sample])]); 2] = [("components", SAMPLES), ("patterns", patterns::SAMPLES)];
+
+/// A file of `docs/components` or `docs/patterns`.
 #[derive(Clone)]
 pub struct Page {
+    /// The folder it is in.
+    pub kind: &'static str,
     pub slug: &'static str,
     pub samples: &'static [Sample],
     pub title: String,
@@ -28,21 +34,21 @@ pub struct Page {
     text: String,
 }
 
-fn file(slug: &str) -> PathBuf {
-    Path::new(ROOT).join(format!("docs/components/{slug}.md"))
+fn file(kind: &str, slug: &str) -> PathBuf {
+    Path::new(ROOT).join(format!("docs/{kind}/{slug}.md"))
 }
 
 impl Page {
     /// All pages, in their order.
     pub fn all() -> Vec<Self> {
-        SAMPLES
-            .iter()
-            .map(|(slug, samples)| Self::read(slug, samples))
-            .collect()
+        let of = |(kind, pages): (&'static str, &'static [(&'static str, &'static [Sample])])| {
+            pages.iter().map(move |(slug, samples)| Self::read(kind, slug, samples))
+        };
+        KINDS.into_iter().flat_map(of).collect()
     }
 
-    fn read(slug: &'static str, samples: &'static [Sample]) -> Self {
-        let text = fs::read_to_string(file(slug)).unwrap_or_else(|e| panic!("{slug}.md: {e}"));
+    fn read(kind: &'static str, slug: &'static str, samples: &'static [Sample]) -> Self {
+        let text = fs::read_to_string(file(kind, slug)).unwrap_or_else(|e| panic!("{slug}.md: {e}"));
         let head = text
             .strip_prefix("---\n")
             .and_then(|t| t.split_once("\n---\n"))
@@ -51,8 +57,14 @@ impl Page {
         let head: BTreeMap<_, _> = head.lines().filter_map(|l| l.split_once(": ")).collect();
         let field = |name| *head.get(name).unwrap_or_else(|| panic!("{slug}.md has no {name}"));
         let list = |name| {
-            let inside = field(name).trim_matches(['[', ']']);
+            // A pattern has no names of its own.
+            let inside = if name == "names" && kind == "patterns" {
+                "[]"
+            } else {
+                field(name)
+            };
             inside
+                .trim_matches(['[', ']'])
                 .split(", ")
                 .filter(|s| !s.is_empty())
                 .map(str::to_owned)
@@ -60,6 +72,7 @@ impl Page {
         };
         assert!(!field("since").is_empty(), "{slug}.md");
         Self {
+            kind,
             slug,
             samples,
             title: field("title").to_owned(),
@@ -80,7 +93,7 @@ impl Page {
             let (marker, after) = from.split_once('\n').expect("a line after a marker");
             let name = marker.trim_start_matches("<!-- ").trim_end_matches(" -->");
             let block = match name.split_once(": ") {
-                Some(("code", name)) => format!("```rust\n{}```", code(self.slug, name)),
+                Some(("code", name)) => format!("```rust\n{}```", code(self.kind, self.slug, name)),
                 None if name == "api" => api(&self.names),
                 _ => panic!("{}.md: no block is called {name}", self.slug),
             };
@@ -95,8 +108,8 @@ impl Page {
 }
 
 // The part `name` of a sample file, without the spaces before all its lines.
-fn code(slug: &str, name: &str) -> String {
-    let path = format!("{ROOT}/examples/gallery/components/{}.rs", slug.replace('-', "_"));
+fn code(kind: &str, slug: &str, name: &str) -> String {
+    let path = format!("{ROOT}/examples/gallery/{kind}/{}.rs", slug.replace('-', "_"));
     let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
     let start = format!("// docs: {name}");
     let lines: Vec<_> = text
@@ -315,7 +328,7 @@ pub fn write() {
     for page in Page::all() {
         let text = page.filled();
         if text != page.text {
-            fs::write(file(page.slug), text).unwrap();
+            fs::write(file(page.kind, page.slug), text).unwrap();
         }
     }
 }
@@ -327,13 +340,22 @@ mod tests {
 
     use super::*;
 
-    const GROUPS: [&str; 6] = [
+    const GROUPS: [&str; 7] = [
         "Controls",
         "Fields",
         "Navigation",
         "Over the page",
         "Marks and content",
         "Layout",
+        "Patterns",
+    ];
+
+    const PATTERN_HEADINGS: [&str; 5] = [
+        "When to use",
+        "When not to use",
+        "How it works",
+        "Do and don't",
+        "Accessibility",
     ];
 
     const HEADINGS: [&str; 8] = [
@@ -441,15 +463,17 @@ mod tests {
 
     #[test]
     fn the_index_lists_every_page_once() {
-        let index = fs::read_to_string(format!("{ROOT}/docs/components/index.json")).unwrap();
-        let index: Vec<String> = serde_json::from_str(&index).unwrap();
-        let slugs: Vec<_> = SAMPLES.iter().map(|(slug, _)| *slug).collect();
-        assert_eq!(index, slugs);
-        let files: BTreeSet<_> = fs::read_dir(format!("{ROOT}/docs/components"))
-            .unwrap()
-            .filter_map(|f| f.unwrap().file_name().to_str()?.strip_suffix(".md").map(str::to_owned))
-            .collect();
-        assert_eq!(files, slugs.into_iter().map(str::to_owned).collect());
+        for (kind, pages) in KINDS {
+            let index = fs::read_to_string(format!("{ROOT}/docs/{kind}/index.json")).unwrap();
+            let index: Vec<String> = serde_json::from_str(&index).unwrap();
+            let slugs: Vec<_> = pages.iter().map(|(slug, _)| *slug).collect();
+            assert_eq!(index, slugs);
+            let files: BTreeSet<_> = fs::read_dir(format!("{ROOT}/docs/{kind}"))
+                .unwrap()
+                .filter_map(|f| f.unwrap().file_name().to_str()?.strip_suffix(".md").map(str::to_owned))
+                .collect();
+            assert_eq!(files, slugs.into_iter().map(str::to_owned).collect());
+        }
     }
 
     #[test]
@@ -468,10 +492,15 @@ mod tests {
                     "{slug}: no page is called {other}"
                 );
             }
+            let known: &[&str] = if page.kind == "patterns" {
+                &PATTERN_HEADINGS
+            } else {
+                &HEADINGS
+            };
             let headings = page.text.lines().filter_map(|l| l.strip_prefix("## "));
             let places: Vec<_> = headings
                 .map(|h| {
-                    HEADINGS
+                    known
                         .iter()
                         .position(|x| *x == h)
                         .unwrap_or_else(|| panic!("{slug}: {h}"))
@@ -498,9 +527,15 @@ mod tests {
 
     #[test]
     fn every_sample_has_its_pictures_and_a_place_in_its_page() {
-        let dir = format!("{ROOT}/docs/components/images");
+        for (kind, _) in KINDS {
+            every_picture_of(kind);
+        }
+    }
+
+    fn every_picture_of(kind: &str) {
+        let dir = format!("{ROOT}/docs/{kind}/images");
         let mut expected = BTreeSet::new();
-        for page in Page::all() {
+        for page in Page::all().into_iter().filter(|p| p.kind == kind) {
             for sample in page.samples {
                 let name = format!("{}-{}", page.slug, sample.name);
                 let link = format!("](images/{name}-light.png)");
@@ -518,8 +553,9 @@ mod tests {
     // A wrong name draws nothing, which is easy to miss in a picture.
     #[test]
     fn the_icons_in_the_code_exist() {
-        for (slug, _) in SAMPLES {
-            let file = format!("{ROOT}/examples/gallery/components/{}.rs", slug.replace('-', "_"));
+        for page in Page::all() {
+            let (kind, slug) = (page.kind, page.slug);
+            let file = format!("{ROOT}/examples/gallery/{kind}/{}.rs", slug.replace('-', "_"));
             let text = fs::read_to_string(file).unwrap();
             for call in [".icon(\"", "kit::icon(\"", "kit::tile(\""] {
                 for part in text.split(call).skip(1) {
