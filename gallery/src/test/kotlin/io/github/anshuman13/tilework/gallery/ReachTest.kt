@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -61,6 +62,7 @@ import io.github.anshuman13.tilework.CurveChart
 import io.github.anshuman13.tilework.CurveLine
 import io.github.anshuman13.tilework.CurvePoint
 import io.github.anshuman13.tilework.Dialog
+import io.github.anshuman13.tilework.EmptyState
 import io.github.anshuman13.tilework.FormSheet
 import io.github.anshuman13.tilework.HeatLegend
 import io.github.anshuman13.tilework.IconBtn
@@ -536,5 +538,15 @@ class ReachTest {
         rule.onNodeWithText("Food").assert(hasText("+4 h"))
         rule.onNodeWithText("Rest").assert(hasText("1.0 h") and hasText("10%"))
         rule.onNodeWithContentDescription("Storage 42%, 4.2 of 10 GB").assertExists()
+    }
+
+    @Test fun anEmptyPageFitsOnALowScreen() {
+        val hint = "What you write down shows here, newest first."
+        show(LARGEST) {
+            EmptyState("No notes yet", Modifier.height(340.dp).testTag("page"), hint, "note", small = false) {
+                Button("Add note", {})
+            }
+        }
+        assertTrue(rule.onNodeWithText("Add note").place.bottom <= rule.onNodeWithTag("page").place.bottom)
     }
 }

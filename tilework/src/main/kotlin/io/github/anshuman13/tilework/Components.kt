@@ -798,7 +798,7 @@ public fun EmptyState(
         if (small) {
             modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp12)
         } else {
-            modifier.fillMaxSize().padding(horizontal = Tokens.listPad).padding(top = third, bottom = Tokens.sp12)
+            modifier.fillMaxSize().padding(horizontal = Tokens.listPad).padding(bottom = Tokens.sp12).downBy(third)
         },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Tokens.sp2),
@@ -833,6 +833,14 @@ public fun EmptyState(
             action()
         }
     }
+}
+
+// Moves the content down, but less when it then would not fit.
+private fun Modifier.downBy(most: Dp) = layout { content, room ->
+    val shown = content.measure(room.copy(minHeight = 0))
+    val free = if (room.hasBoundedHeight) maxOf(0, room.maxHeight - shown.height) else Int.MAX_VALUE
+    val top = minOf(most.roundToPx(), free)
+    layout(shown.width, maxOf(shown.height + top, room.minHeight)) { shown.place(0, top) }
 }
 
 /**
