@@ -2,7 +2,7 @@
 title: Load more
 group: Navigation
 summary: The end of a list that has more rows.
-names: [LoadMore, ShowAll]
+names: [LoadMore, ShowAll, MoreRow]
 related: [list-row, spinner, error-state]
 since: 0.1.0
 ---
@@ -31,7 +31,12 @@ Column {
 
 ## Variants
 
-![The button "Show all 24"](images/load-more-a-shortened-list-light.png)
+![The lines "Show all 24" and "Show 5 more"](images/load-more-a-shortened-list-light.png)
+
+`MoreRow` is the same line with words of your own.
+
+<!-- code: MoreRowSample -->
+<!-- end -->
 
 <!-- code: ShowAllSample -->
 ```kotlin

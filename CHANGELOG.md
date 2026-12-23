@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - A page for every component in `docs/components`: when to use it, its variants, states and parameters.
 - `ButtonRow` for two or three buttons that share the width.
+- `MoreRow`, the same line with words of your own.
 
 ### Changed
 
@@ -16,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - What is chosen or on takes the text colour in place of the accent: `Switch`, `Tabs`, `NavBar`, `NavRail`, `IconBtn`, `ChoiceRow` and the outline of a field in use.
 - Breaking: `SerifTitle`, `SerifHeading`, the `serif` of `PageHeader` and `SectionHeader`, and the `icon` of `PageHeader` are gone. All titles look the same.
 - The buttons of a `PageHeader` stand beside the first line of its title. Titles are 20sp and semibold.
+- `ShowAll` is a muted line over the full width, with `start` to line it up with the rows.
 
 ### Fixed
 

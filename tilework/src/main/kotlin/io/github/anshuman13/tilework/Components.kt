@@ -314,23 +314,37 @@ public fun <T> LazyListScope.lazyGroup(
 }
 
 /**
- * The button under a shortened list that shows all [n] rows.
+ * The line under a shortened list that shows all [n] rows.
  *
  * @param n How many rows there are.
+ * @param start Where its text begins, to stay in line with the rows.
  * @sample io.github.anshuman13.tilework.samples.ShowAllSample
  */
 @Composable
-public fun ShowAll(
-    n: Int,
+public fun ShowAll(n: Int, onClick: () -> Unit, modifier: Modifier = Modifier, start: Dp = Tokens.listPad): Unit =
+    MoreRow(LocalStrings.current.showAllCount.replace("%s", "$n"), onClick, modifier, start)
+
+/**
+ * A muted line that shows more of what is above it, in words of your own; [ShowAll] has its words ready.
+ *
+ * @param text What a tap shows, such as "Show 5 more".
+ * @param start Where its text begins, to stay in line with the rows.
+ * @param wide Takes the full width; false is only as wide as the text.
+ * @sample io.github.anshuman13.tilework.samples.MoreRowSample
+ */
+@Composable
+public fun MoreRow(
+    text: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier.padding(start = Tokens.listPad - Tokens.sp6)
-): Unit = Button(
-    LocalStrings.current.showAllCount.replace("%s", "$n"),
-    onClick,
-    modifier,
-    variant = ButtonVariant.Plain,
-    size = ButtonSize.Sm
-)
+    modifier: Modifier = Modifier,
+    start: Dp = Tokens.listPad,
+    wide: Boolean = true
+): Unit = Box(
+    (if (wide) modifier.fillMaxWidth() else modifier).heightIn(min = Tokens.touch)
+        .clickable(role = Role.Button, onClick = onClick)
+        .padding(start = start, end = if (wide) Tokens.listPad else 0.dp),
+    contentAlignment = Alignment.CenterStart
+) { Text(text, style = Type.subheadline, color = palette.fgMuted) }
 
 /**
  * The line between two rows; [lead] starts it after the leading icon.

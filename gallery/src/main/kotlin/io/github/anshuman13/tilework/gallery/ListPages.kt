@@ -29,6 +29,7 @@ import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.LoadMore
 import io.github.anshuman13.tilework.LocalFlatGroups
 import io.github.anshuman13.tilework.MenuItem
+import io.github.anshuman13.tilework.MoreRow
 import io.github.anshuman13.tilework.Panel
 import io.github.anshuman13.tilework.ROW_TITLE_LINES
 import io.github.anshuman13.tilework.RowLabel
@@ -128,8 +129,11 @@ val listPages = listOf(
             }
         }
     },
-    Page("ShowAll", "LoadMore") {
-        Sample("A shortened list", wide = true) { ShowAll(24, {}) }
+    Page("ShowAll", "MoreRow", "LoadMore") {
+        Sample("A shortened list", wide = true) {
+            ShowAll(24, {})
+            MoreRow("Show 5 more", {})
+        }
         Sample("The end of a list", wide = true) {
             LoadMore({})
             LoadMore({}, loading = true)

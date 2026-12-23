@@ -27,6 +27,7 @@ import io.github.anshuman13.tilework.HeadingRole
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.LoadMore
 import io.github.anshuman13.tilework.MenuItem
+import io.github.anshuman13.tilework.MoreRow
 import io.github.anshuman13.tilework.Panel
 import io.github.anshuman13.tilework.PullToRefresh
 import io.github.anshuman13.tilework.RowLabel
@@ -270,3 +271,17 @@ internal fun VerticalDividerSample() {
 @PreviewLightDark
 @Composable
 private fun VerticalDividerPreview() = Framed { VerticalDividerSample() }
+
+@Composable
+internal fun MoreRowSample() {
+    var open by remember { mutableStateOf(false) }
+    val steps = listOf("Dig", "Plant", "Water", "Wait")
+    Column {
+        steps.take(if (open) steps.size else 2).forEach { ListRow(it) }
+        if (!open) MoreRow("Show 2 more", onClick = { open = true })
+    }
+}
+
+@Preview
+@Composable
+private fun MoreRowPreview() = Framed { MoreRowSample() }
