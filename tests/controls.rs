@@ -319,6 +319,62 @@ fn toasts(cx: &mut TestAppContext) -> (Entity<Toasts>, &mut VisualTestContext) {
     cx.add_window_view(|_, _| Toasts::default())
 }
 
+fn held(toasts: &Entity<Toasts>, cx: &VisualTestContext) -> String {
+    toasts.read_with(cx, |t, _| format!("{t:?}"))
+}
+
+#[gpui_kit::test]
+fn an_error_outlives_newer_toasts(cx: &mut TestAppContext) {
+    let (toasts, cx) = toasts(cx);
+    let push = |toast: Toast, cx: &mut VisualTestContext| toasts.update(cx, |t, cx| t.push(toast, cx));
+    push(Toast::new("Not saved").tone(Tone::Err), cx);
+    for text in ["One", "Two", "Three"] {
+        push(Toast::new(text), cx);
+    }
+    let left = held(&toasts, cx);
+    assert!(
+        left.contains("Not saved") && !left.contains("One") && left.contains("Three"),
+        "{left}"
+    );
+    // Beside three that stay, news still shows.
+    push(Toast::new("Update ready").stays(), cx);
+    push(Toast::new("Not sent").tone(Tone::Err), cx);
+    push(Toast::new("Copied"), cx);
+    let left = held(&toasts, cx);
+    for text in ["Not saved", "Update ready", "Not sent", "Copied"] {
+        assert!(left.contains(text), "no {text}: {left}");
+    }
+    // A fourth that stays takes the place of the oldest.
+    push(Toast::new("Not found").tone(Tone::Err), cx);
+    push(Toast::new("Not moved").tone(Tone::Err), cx);
+    let left = held(&toasts, cx);
+    assert!(
+        !left.contains("Copied") && !left.contains("Not saved") && left.contains("Not moved"),
+        "{left}"
+    );
+}
+
+#[gpui_kit::test]
+fn a_toast_waits_while_the_focus_is_on_its_buttons(cx: &mut TestAppContext) {
+    let (toasts, cx) = toasts(cx);
+    cx.update(|window, _| window.activate_window());
+    let deleted = Toast::new("Deleted").action("Undo", |_, _| ());
+    toasts.update(cx, |t, cx| t.push(deleted, cx));
+    cx.run_until_parked();
+    cx.update(|window, cx| window.focus_next(cx));
+    cx.run_until_parked();
+    cx.executor().advance_clock(Duration::from_secs(6));
+    cx.run_until_parked();
+    assert!(held(&toasts, cx).contains("Deleted"));
+    // From Undo to the cross.
+    cx.update(|window, cx| window.focus_next(cx));
+    cx.run_until_parked();
+    assert!(held(&toasts, cx).contains("Deleted"));
+    cx.update(|window, cx| window.blur(cx));
+    cx.run_until_parked();
+    assert_eq!(held(&toasts, cx), "[]");
+}
+
 #[gpui_kit::test]
 fn the_action_of_a_toast_can_push_another(cx: &mut TestAppContext) {
     let (toasts, cx) = toasts(cx);

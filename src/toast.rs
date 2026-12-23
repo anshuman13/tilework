@@ -191,8 +191,22 @@ const MOST: usize = 3;
 struct Held {
     key: usize,
     toast: Toast,
-    // Its time is over, and it goes when the pointer leaves.
+    // Its time is over, and it goes when the pointer and the focus have left.
     due: bool,
+    // The focus of its action and of its cross.
+    action: FocusHandle,
+    cross: FocusHandle,
+    watch: Vec<Subscription>,
+}
+
+impl Held {
+    fn stays(&self) -> bool {
+        self.toast.stays || self.toast.tone == Tone::Err
+    }
+
+    fn is_focused(&self, window: &Window) -> bool {
+        self.action.is_focused(window) || self.cross.is_focused(window)
+    }
 }
 
 /// The toasts of a window. Make one with `cx.new(|_| Toasts::default())`, draw it as the last child of the window's
@@ -220,6 +234,8 @@ pub struct Toasts {
     held: Vec<Held>,
     next: usize,
     hovered: bool,
+    // The toast that has the focus.
+    focused: Option<usize>,
 }
 
 impl fmt::Debug for Toasts {
@@ -229,15 +245,28 @@ impl fmt::Debug for Toasts {
 }
 
 impl Toasts {
-    /// Shows a toast for five seconds, or longer while the pointer is on it. The oldest goes when there are too many.
+    /// Shows a toast for five seconds, or longer while the pointer or the focus is on one. When there are more than three,
+    /// the oldest that goes by itself makes room. One that stays goes only for another that stays.
     pub fn push(&mut self, toast: Toast, cx: &mut Context<Self>) {
         let key = self.next;
         self.next += 1;
-        let stays = toast.stays || toast.tone == Tone::Err;
-        self.held.push(Held { key, toast, due: false });
-        if self.held.len() > MOST {
-            self.held.remove(0);
+        let held = Held {
+            key,
+            toast,
+            due: false,
+            action: cx.focus_handle(),
+            cross: cx.focus_handle(),
+            watch: vec![],
+        };
+        let stays = held.stays();
+        if self.held.len() >= MOST {
+            let goes = self.held.iter().position(|h| !h.stays());
+            // Beside three that stay, a new one that goes by itself is one more for its five seconds.
+            if let Some(ix) = goes.or(stays.then_some(0)) {
+                self.close(self.held[ix].key, cx);
+            }
         }
+        self.held.push(held);
         if !stays {
             cx.spawn(async move |this, cx| {
                 cx.background_executor().timer(STAY).await;
@@ -253,16 +282,14 @@ impl Toasts {
     pub fn clear(&mut self, cx: &mut Context<Self>) {
         self.held.clear();
         self.hovered = false;
+        self.focused = None;
         cx.notify();
     }
 
     fn over(&mut self, key: usize, cx: &mut Context<Self>) {
-        if self.hovered {
-            if let Some(held) = self.held.iter_mut().find(|h| h.key == key) {
-                held.due = true;
-            }
-        } else {
-            self.close(key, cx);
+        if let Some(held) = self.held.iter_mut().find(|h| h.key == key) {
+            held.due = true;
+            self.let_go(cx);
         }
     }
 
@@ -270,12 +297,23 @@ impl Toasts {
         self.held.retain(|h| h.key != key);
         // Nothing tells that the pointer left when the last one goes from under it.
         self.hovered &= !self.held.is_empty();
-        cx.notify();
+        self.focused = self.focused.filter(|focused| *focused != key);
+        self.let_go(cx);
     }
 
     fn hover(&mut self, on: bool, cx: &mut Context<Self>) {
         self.hovered = on;
-        if !on {
+        self.let_go(cx);
+    }
+
+    fn follow_focus(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.focused = self.held.iter().find(|h| h.is_focused(window)).map(|h| h.key);
+        self.let_go(cx);
+    }
+
+    // Those whose time is over go, unless the user is at one of them.
+    fn let_go(&mut self, cx: &mut Context<Self>) {
+        if !self.hovered && self.focused.is_none() {
             self.held.retain(|h| !h.due);
         }
         cx.notify();
@@ -283,17 +321,27 @@ impl Toasts {
 }
 
 impl Render for Toasts {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
+        for held in self.held.iter_mut().filter(|h| h.watch.is_empty()) {
+            for handle in [&held.action, &held.cross] {
+                held.watch.extend([
+                    cx.on_focus_in(handle, window, |this, window, cx| this.follow_focus(window, cx)),
+                    cx.on_focus_out(handle, window, |this, _, window, cx| this.follow_focus(window, cx)),
+                ]);
+            }
+        }
         let cards = self.held.iter().map(|held| {
             let (key, toast) = (held.key, &held.toast);
             let action = toast.action.clone().map(|(label, act)| {
                 let toasts = cx.weak_entity();
                 // Not a listener: the action may push a toast, which needs the toasts free.
-                Button::new("action", label).on_click(move |_, window, cx| {
-                    let _ = toasts.update(cx, |this, cx| this.close(key, cx));
-                    act(window, cx);
-                })
+                Button::new("action", label)
+                    .focus(&held.action)
+                    .on_click(move |_, window, cx| {
+                        let _ = toasts.update(cx, |this, cx| this.close(key, cx));
+                        act(window, cx);
+                    })
             });
             kit::note_card(&c)
                 .id(("toast", key))
@@ -307,6 +355,7 @@ impl Render for Toasts {
                 .children(action)
                 .child(
                     IconButton::new("close", hooks().strings.close, "close")
+                        .focus(&held.cross)
                         .on_click(cx.listener(move |this, _, _, cx| this.close(key, cx))),
                 )
         });

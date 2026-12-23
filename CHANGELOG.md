@@ -52,6 +52,7 @@ middle number and has a line that starts with "Breaking:".
   A screen reader says which heading sorts, and in which direction.
 - A `Button` keeps its place in the Tab order while it loads, and a screen reader is told its `tip`.
 - The tooltip of a `Button` or `IconButton` shows on the focus from the keyboard too. Escape, a press or leaving hides it.
+- `Toasts` drops an error or a toast that `stays` only for another that stays, and a toast waits while the focus is on its buttons.
 - Tab reaches `Field::code`. A screen reader is told the names of `Field::code` and `Field::combobox`.
 - `kit::search` has a cross that clears it once it has text.
 - The search field in the list of a select or combobox takes its text from `Strings::search`.
