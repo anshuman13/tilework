@@ -126,6 +126,11 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
         } else {
             c.list_selected
         },
+        list_focus_selected: if ours(|c| c.list_focus_selected) {
+            mixed(0.1)
+        } else {
+            c.list_focus_selected
+        },
         focus: if ours(|c| c.focus) { c.accent } else { c.focus },
         selection: if ours(|c| c.selection) {
             mixed(0.25)
