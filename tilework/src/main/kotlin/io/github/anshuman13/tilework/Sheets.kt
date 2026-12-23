@@ -844,7 +844,7 @@ public fun ToastCard(text: String, modifier: Modifier = Modifier, action: String
         containerColor = palette.inverseSurface,
         contentColor = palette.inverseOnSurface,
         actionContentColor = palette.inversePrimary,
-    ) { Text(text, style = Type.body) }
+    ) { Text(text, style = Type.subheadline) }
 }
 
 /**
