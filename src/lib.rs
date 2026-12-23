@@ -92,6 +92,7 @@ mod icons;
 pub mod in_view;
 pub mod keys;
 pub mod kit;
+mod layer;
 mod letters;
 mod long;
 mod mark;
@@ -151,6 +152,7 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     hooks::set(hooks);
     fonts::load(cx);
     days::init(cx);
+    layer::init(cx);
     dialog::init(cx);
     overlay::init(cx);
     palette::init(cx);

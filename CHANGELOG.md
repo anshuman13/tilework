@@ -152,6 +152,12 @@ middle number and has a line that starts with "Breaking:".
 - A `LongList` at its start stays there when its rows load.
 - Tab and Shift Tab close an open menu and go on from its button. The menu stayed open over the page.
 - The focus goes back to where it was when a toast or a `Banner` that has it goes.
+- A `Button`, an `IconButton` or a number of `Pagination` that is disabled while it has the focus keeps it until Tab goes on from
+  there. After Next page reached the last page, no key moved the focus.
+- A `kit::dialog` or `Modal` opened from a `popover` that closes keeps the focus, so Escape closes it and Tab stays in it.
+- When a `Modal`, `kit::dialog`, `CommandPalette` or `popover` closes and the part that opened it is gone, the focus goes to what
+  had it before that part.
+- When a `Tag` goes, the focus goes from its cross to the next tag, or to the one before when it was the last.
 - The pane of a `split` keeps its size when the window changes, also after a drag or a key.
 - The first column of a `Table` keeps at least 96px. A table too narrow for its columns scrolls sideways, also to the heading that
   Tab reaches.

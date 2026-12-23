@@ -10,11 +10,13 @@ use gpui_kit::*;
 
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::keys::same_row;
 use crate::kit::{self, icon};
 use crate::press::pressed;
 use crate::reveal::placed;
 use crate::said::{Said, apart, said, say_plain};
 use crate::theme::Theme;
+use crate::tip::tip_stop;
 use crate::tokens;
 use crate::tone::Tone;
 
@@ -291,7 +293,68 @@ impl RenderOnce for Badge {
 
 type Take = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
-/// A word put on something, which can be taken away again when it has `on_remove`.
+// The crosses of the tags that are drawn.
+#[derive(Default)]
+struct Crosses(Vec<WeakFocusHandle>);
+
+impl Global for Crosses {}
+
+struct Cross {
+    focus: FocusHandle,
+    // The crosses after and before it as it was pressed.
+    beside: Vec<FocusHandle>,
+}
+
+impl Cross {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let focus = cx.focus_handle();
+        let crosses = &mut cx.default_global::<Crosses>().0;
+        crosses.retain(|cross| cross.upgrade().is_some());
+        crosses.push(focus.downgrade());
+        cx.on_release_in(window, |this, window, cx| {
+            // Not when the app moved the focus.
+            if this.focus.is_focused(window)
+                && let Some(next) = this.beside.iter().find(|cross| cross.is_rendered(window))
+            {
+                next.focus(window, cx);
+            }
+        })
+        .detach();
+        Self { focus, beside: vec![] }
+    }
+
+    // Looks for them in the order of Tab, with no other control between.
+    fn look(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let had = window.focused(cx);
+        let mut step = |from: Option<&FocusHandle>, go: fn(&mut Window, &mut App)| {
+            match from {
+                Some(from) => from.focus(window, cx),
+                None => window.blur(cx),
+            }
+            go(window, cx);
+            window.focused(cx)
+        };
+        let own = &self.focus;
+        let (first, next) = (step(None, Window::focus_next), step(Some(own), Window::focus_next));
+        let (last, before) = (step(None, Window::focus_prev), step(Some(own), Window::focus_prev));
+        // Tab goes round at the ends.
+        let found = [(next, first), (before, last)].map(|(part, end)| part.filter(|part| Some(part) != end.as_ref()));
+        self.beside.clear();
+        for part in found.into_iter().flatten() {
+            let is_cross = cx.global::<Crosses>().0.contains(&part.downgrade());
+            if is_cross && same_row(&part, &self.focus, window, cx) {
+                self.beside.push(part);
+            }
+        }
+        match had {
+            Some(had) => had.focus(window, cx),
+            None => window.blur(cx),
+        }
+    }
+}
+
+/// A word put on something, which can be taken away again when it has `on_remove`. When it goes with the focus on its cross,
+/// the focus goes to the tag after it, or to the one before when it was the last.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -351,13 +414,16 @@ impl Tag {
 }
 
 impl RenderOnce for Tag {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let color = self.tone.color(&c);
         let label = (hooks().strings.remove)(&self.text);
+        let key = ElementId::from((self.id.clone(), "cross"));
         let off = self.disabled;
         let button = self.remove.map(|take| {
-            placed(div(), None)
+            let cross = window.use_keyed_state(key.clone(), cx, Cross::new);
+            let focus = cross.read(cx).focus.clone();
+            let button = placed(div(), None)
                 .id("remove")
                 .role(Role::Button)
                 .aria_label(label)
@@ -366,14 +432,17 @@ impl RenderOnce for Tag {
                 .border_1()
                 .border_color(transparent_black())
                 .child(icon("close", tokens::ICON_SMALL, color))
+                .focus_visible(move |d| d.border_color(c.focus))
                 .when(!off, |d| {
-                    d.tab_index(0)
-                        .cursor_pointer()
+                    d.cursor_pointer()
                         .hover(move |d| d.bg(color.opacity(tokens::TINT)))
                         .active(pressed(color.opacity(tokens::TINT), &c))
-                        .focus_visible(move |d| d.border_color(c.focus))
-                        .on_click(move |e, w, cx| take(e, w, cx))
-                })
+                        .on_click(move |e, w, cx| {
+                            cross.update(cx, |cross, cx| cross.look(w, cx));
+                            take(e, w, cx);
+                        })
+                });
+            tip_stop(button, &key, None, Some(focus), off, window, cx)
         });
         div()
             .id(self.id)

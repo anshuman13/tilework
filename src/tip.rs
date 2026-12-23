@@ -160,8 +160,8 @@ pub(crate) fn follow(state: Entity<Tipped>, control: Option<FocusHandle>, text: 
     .size_full()
 }
 
-// Makes a button a Tab stop unless it is `off`, and gives it its tooltip. `focus` is a handle of the caller that follows
-// the focus.
+// Makes a button a Tab stop unless it is `off`, and gives it its tooltip. One that goes off keeps the focus until the user
+// moves it, so that Tab goes on from there. `focus` is a handle of the caller that follows the focus.
 pub(crate) fn tip_stop(
     button: Stateful<Div>,
     id: &ElementId,
@@ -173,7 +173,9 @@ pub(crate) fn tip_stop(
 ) -> Stateful<Div> {
     let own = window.use_keyed_state(ElementId::from((id.clone(), "focus")), cx, |_, cx| cx.focus_handle());
     let handle = focus.unwrap_or_else(|| own.read(cx).clone());
-    let button = button.when(!off, |d| d.track_focus(&handle.tab_index(0).tab_stop(true)));
+    let button = button.when(!off || handle.is_focused(window), |d| {
+        d.track_focus(&handle.tab_index(0).tab_stop(!off))
+    });
     match text {
         Some(text) => tip(button, text),
         None => button,

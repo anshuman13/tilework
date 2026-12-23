@@ -49,7 +49,7 @@ Tab stops once at a list, tree, toolbar or tabs, where arrows move, and passes a
 ## Do and don't
 
 - Do put the focus in the first field when a form opens.
-- Do focus the next row when one goes.
+- Do focus the next row when one goes. A dialog, a tag and a disabled button see to it themselves.
 - Don't take the focus away while someone types.
 - Don't hide the only way to an action behind a right click or a drag.
 

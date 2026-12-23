@@ -10,6 +10,7 @@ use gpui_kit::*;
 
 use crate::hooks::hooks;
 use crate::kit::icon;
+use crate::layer::Layer;
 use crate::mark::kbd;
 use crate::said::{said, tell};
 use crate::theme::Theme;
@@ -191,20 +192,13 @@ impl RenderOnce for CommandPalette {
         let c = Theme::of(cx).c;
         let strings = hooks().strings;
         let open = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
-            let back = window.focused(cx);
+            let focus = cx.focus_handle();
+            let layer = cx.new(|cx| Layer::opened(focus.clone(), window, cx));
             let state = cx.new(|cx| base::CommandState::new(window, cx));
             state.update(cx, |state, cx| state.focus(window, cx));
-            cx.on_release_in(window, move |_, window, cx| {
-                // Not when a command put the focus somewhere else.
-                let elsewhere = window.focused(cx).is_some_and(|now| now.is_rendered(window));
-                if let Some(back) = back.filter(|_| !elsewhere) {
-                    back.focus(window, cx);
-                }
-            })
-            .detach();
-            (state, cx.focus_handle())
+            (state, focus, layer)
         });
-        let (state, focus) = open.read(cx).clone();
+        let (state, focus, _) = open.read(cx).clone();
         let groups = grouped(self.commands);
         let mut list = base::Command::new(&state)
             .bordered(false)

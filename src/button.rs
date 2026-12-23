@@ -122,7 +122,7 @@ impl Button {
         self
     }
 
-    /// Cannot be pressed now. Tab passes it, unless it has a `tip`.
+    /// Cannot be pressed now. Tab passes it, unless it has a `tip`. If it has the focus by then, it keeps it.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -272,13 +272,12 @@ impl Button {
                 .border_color(line)
                 .bg(fill)
                 .child(icon("chevron-down", tokens::ICON_SMALL, icon_color))
-                .when(!still, |d| {
-                    d.track_focus(&focus.clone().tab_index(0).tab_stop(true))
-                        .cursor_pointer()
-                        .hover(move |d| d.bg(hover))
-                        .active(press)
-                        .focus_visible(ring)
-                }),
+                .focus_visible(ring)
+                // As `tip_stop` does.
+                .when(!still || focus.is_focused(window), |d| {
+                    d.track_focus(&focus.clone().tab_index(0).tab_stop(!still))
+                })
+                .when(!still, |d| d.cursor_pointer().hover(move |d| d.bg(hover)).active(press)),
             hover,
             still,
             open: false,
@@ -427,7 +426,7 @@ impl IconButton {
         self
     }
 
-    /// Cannot be pressed now. Tab passes it, unless it has a `tip`.
+    /// Cannot be pressed now. Tab passes it, unless it has a `tip`. If it has the focus by then, it keeps it.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self

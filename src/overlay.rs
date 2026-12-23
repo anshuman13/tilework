@@ -13,6 +13,7 @@ use gpui_kit::*;
 use crate::button::{Button, IconButton};
 use crate::dialog::Dismiss;
 use crate::hooks::hooks;
+use crate::layer::Layer;
 use crate::reveal::follow_focus;
 use crate::theme::Theme;
 use crate::tokens;
@@ -136,8 +137,7 @@ impl RenderOnce for Modal {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let first = self.first;
-        let focus = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
-            let back = window.focused(cx);
+        let layer = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
             let focus = cx.focus_handle();
             let own = focus.clone();
             // After the first frame, which tells whether the app put the focus in a field of the dialog.
@@ -146,17 +146,9 @@ impl RenderOnce for Modal {
                     first.unwrap_or(own).focus(window, cx);
                 }
             });
-            cx.on_release_in(window, move |_, window, cx| {
-                // Not when closing it put the focus somewhere else.
-                let elsewhere = window.focused(cx).is_some_and(|now| now.is_rendered(window));
-                if let Some(back) = back.filter(|_| !elsewhere) {
-                    back.focus(window, cx);
-                }
-            })
-            .detach();
-            focus
+            Layer::opened(focus, window, cx)
         });
-        let focus = focus.read(cx).clone();
+        let focus = layer.read(cx).focus.clone();
         let scroll = window.use_keyed_state(
             ElementId::from((ElementId::from(self.id.clone()), "scroll")),
             cx,
@@ -369,19 +361,49 @@ impl Styled for Popover {
 impl RenderOnce for Popover {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = window.use_keyed_state(self.id.clone(), cx, |_, cx| PopoverState::new(false, cx));
-        state.update(cx, |state, cx| {
-            state.set_on_open_change(self.change);
-            if let Some(open) = self.open {
-                state.sync_open(open, window, cx);
-            }
+        let layer = window.use_keyed_state(ElementId::from((self.id.clone(), "layer")), cx, |window, cx| {
+            Layer::new(state.read(cx).focus_handle(cx), window, cx)
         });
-        let open = state.read(cx).is_open();
+        let was = state.read(cx).is_open();
+        let open = self.open.unwrap_or(was);
+        if open && !was {
+            layer.update(cx, |layer, cx| layer.open(window, cx));
+            state.update(cx, |state, cx| state.sync_open(true, window, cx));
+        } else if was && !open {
+            state.update(cx, |state, cx| state.set_open(false, cx));
+            // Something that opens in this frame may take the focus.
+            let layer = layer.clone();
+            window.defer(cx, move |window, cx| {
+                layer.update(cx, |layer, cx| layer.closed(window, cx))
+            });
+        }
         let view = window.current_view();
         let toggle = {
-            let state = state.clone();
+            let (state, change) = (state.clone(), self.change);
             move |window: &mut Window, cx: &mut App| {
-                state.update(cx, |state, cx| state.toggle_open(window, cx));
+                let open = !state.read(cx).is_open();
+                if open {
+                    layer.update(cx, |layer, cx| layer.open(window, cx));
+                    state.update(cx, |state, cx| state.show(window, cx));
+                } else {
+                    state.update(cx, |state, cx| state.set_open(false, cx));
+                    if layer.read(cx).focus.contains_focused(window, cx) {
+                        layer.update(cx, |layer, cx| layer.give_back(window, cx));
+                    }
+                }
+                if let Some(change) = &change {
+                    change(&open, window, cx);
+                }
                 cx.notify(view);
+            }
+        };
+        // Not when it is closed by then.
+        let dismiss = {
+            let (state, toggle) = (state.clone(), toggle.clone());
+            move |window: &mut Window, cx: &mut App| {
+                if state.read(cx).is_open() {
+                    toggle(window, cx);
+                }
             }
         };
         let popup = Popup::new(self.id, (self.trigger)(open))
@@ -420,15 +442,15 @@ impl RenderOnce for Popover {
                     window.prevent_default();
                 }
             })
-            .on_action(window.listener_for(&state, |state, _: &Cancel, window, cx| state.dismiss(window, cx)))
+            .on_action({
+                let dismiss = dismiss.clone();
+                move |_: &Cancel, window, cx| dismiss(window, cx)
+            })
             .popover_style(cx)
             .rounded(tokens::R_MENU)
             .p(tokens::SPACE_12)
             .text_size(tokens::TEXT_SMALL)
-            .child(beside(move |window, cx| {
-                state.update(cx, |state, cx| state.dismiss(window, cx));
-                cx.notify(view);
-            }))
+            .child(beside(dismiss))
             .child(content)
             .refine_style(&self.style)
             .focus_trap("content", &focus);

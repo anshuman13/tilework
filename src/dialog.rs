@@ -9,6 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::hooks::hooks;
+use crate::layer::Layer;
 use crate::press::pressed_filled;
 use crate::theme::Theme;
 use crate::{kit, tokens};
@@ -109,36 +110,32 @@ pub fn dialog(
 }
 
 struct Held {
-    dialog: FocusHandle,
+    layer: Entity<Layer>,
     cancel: FocusHandle,
     act: FocusHandle,
-    // What had the focus when the question came.
-    back: Option<FocusHandle>,
 }
 
 impl RenderOnce for Dialog {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let held = window.use_keyed_state(self.id.clone(), cx, |window, cx| {
-            let back = window.focused(cx);
             let dialog = cx.focus_handle();
+            let layer = cx.new(|cx| Layer::opened(dialog.clone(), window, cx));
             dialog.focus(window, cx);
             Held {
-                dialog,
+                layer,
                 cancel: cx.focus_handle(),
                 act: cx.focus_handle(),
-                back,
             }
         });
         let held = held.read(cx);
-        let (dialog, cancel, act) = (held.dialog.clone(), held.cancel.clone(), held.act.clone());
+        let (layer, cancel, act) = (held.layer.clone(), held.cancel.clone(), held.act.clone());
+        let dialog = layer.read(cx).focus.clone();
         // The focus goes back first, so an answer may move it on.
         let then = |act: Act| -> Then {
-            let back = held.back.clone();
+            let layer = layer.clone();
             Rc::new(move |window: &mut Window, cx: &mut App| {
-                if let Some(back) = &back {
-                    back.focus(window, cx);
-                }
+                layer.update(cx, |layer, cx| layer.give_back(window, cx));
                 act(&ClickEvent::default(), window, cx);
             })
         };

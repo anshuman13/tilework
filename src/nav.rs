@@ -20,6 +20,7 @@ use crate::letters::{Letters, find};
 use crate::press::pressed;
 use crate::reveal::placed;
 use crate::theme::Theme;
+use crate::tip::tip_stop;
 use crate::tokens;
 
 type Go = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -196,7 +197,7 @@ impl Pagination {
 }
 
 impl RenderOnce for Pagination {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let words = hooks().strings;
         let (at, last) = (self.at, self.pages.saturating_sub(1));
@@ -218,7 +219,7 @@ impl RenderOnce for Pagination {
                     .into_any_element();
             };
             let (on, off) = (page == at, self.disabled);
-            div()
+            let number = div()
                 .id(("place", i))
                 .role(Role::Button)
                 .aria_label((words.page)(page + 1))
@@ -234,21 +235,22 @@ impl RenderOnce for Pagination {
                 .border_color(if on { c.border_strong } else { transparent_black() })
                 .text_color(if on { c.fg_strong } else { c.fg_muted })
                 .when(on, |d| d.bg(c.list_selected).font_weight(FontWeight::MEDIUM))
+                .focus_visible(move |d| d.border_color(c.focus))
                 .when(!off, |d| {
-                    d.tab_index(0)
-                        .cursor_pointer()
+                    d.cursor_pointer()
                         .hover(move |d| d.bg(c.list_hover))
                         .active(pressed(c.list_hover, &c))
-                        .focus_visible(move |d| d.border_color(c.focus))
                         .on_click(go(page))
                 })
-                .child(format!("{}", page + 1))
+                .child(format!("{}", page + 1));
+            let key = ElementId::from((self.id.clone(), format!("place {i}")));
+            tip_stop(number, &key, None, None, off, window, cx)
                 .a11y_disabled(off)
                 .into_any_element()
         });
         let off = self.disabled;
         div()
-            .id(self.id)
+            .id(self.id.clone())
             .role(Role::Navigation)
             .aria_label(words.pages)
             .flex()

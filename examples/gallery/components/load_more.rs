@@ -1,10 +1,10 @@
 use gpui_kit::*;
-use tilework_gpui::nav;
 use tilework_gpui::prelude::*;
+use tilework_gpui::{keys, nav};
 
 use super::Sample;
 pub const SAMPLES: &[Sample] = &[
-    Sample::view("example", |_, cx| cx.new(|_| Trips { all: false }).into()),
+    Sample::view("example", |_, cx| cx.new(|_| Trips::default()).into()),
     Sample::still("link", link),
     Sample::still("button", button).centred(),
 ];
@@ -12,8 +12,10 @@ pub const SAMPLES: &[Sample] = &[
 const CITIES: [&str; 5] = ["Oslo", "Bergen", "Trondheim", "Tromsø", "Bodø"];
 
 // docs: example
+#[derive(Default)]
 struct Trips {
     all: bool,
+    scroll: ScrollHandle,
 }
 
 impl Render for Trips {
@@ -23,20 +25,28 @@ impl Render for Trips {
         let mut rows: Vec<_> = CITIES[..n]
             .iter()
             .map(|city| {
-                kit::row(*city, &c)
+                let row = kit::row(*city, &c)
+                    .aria_label(*city)
                     .child(kit::icon("home", px(18.), c.fg_muted))
                     .child(*city)
-                    .into_any_element()
+                    .on_click(move |_, _, _| println!("{city}"));
+                kit::stop(row, &c, cx).into_any_element()
             })
             .collect();
         if !self.all {
-            let show = cx.listener(|trips, _, _, cx| {
+            let show = cx.listener(move |trips, _, window, cx| {
                 trips.all = true;
+                keys::go(CITIES[n], &trips.scroll, window, cx);
                 cx.notify();
             });
             rows.push(kit::show_all("all", CITIES.len(), &c).on_click(show).into_any_element());
         }
-        kit::list(rows, kit::LEAD_INSET, &c)
+        let page = div().id("trips").overflow_y_scroll().track_scroll(&self.scroll);
+        keys::over(
+            page.child(kit::list(rows, kit::LEAD_INSET, &c)),
+            "Trips",
+            Some(&self.scroll),
+        )
     }
 }
 // docs: end

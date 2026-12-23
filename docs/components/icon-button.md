@@ -97,7 +97,7 @@ Tab reaches it, and Enter or Space presses it. Tab also shows its tooltip, and p
 | `IconButton::new(id, label, icon)` | A button that shows the codicon `icon`. |
 | `.on(on)` | Makes it a toggle, filled while it is on. |
 | `.tip(text)` | Text in the tooltip in place of the label. Tab reaches a disabled button that has one, so say there why it is disabled. |
-| `.disabled(disabled)` | Cannot be pressed now. Tab passes it, unless it has a `tip`. |
+| `.disabled(disabled)` | Cannot be pressed now. Tab passes it, unless it has a `tip`. If it has the focus by then, it keeps it. |
 | `.on_click(click)` | What a press does. |
 | `kit::icon_button(id, label, icon_name, c)` | An icon button. `label` is what a screen reader says; show it with `tip` too. Tab reaches it, and Enter or Space presses it. |
 | `kit::icon_button_off(id, label, icon_name, c)` | The icon button while it cannot be used. Tab passes it, also with a `tip`; an `IconButton` can say its reason to the keys. |

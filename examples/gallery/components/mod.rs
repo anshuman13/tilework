@@ -379,7 +379,7 @@ mod tests {
 
     #[gpui_kit::test]
     fn the_focus_has_a_place_when_what_had_it_goes(cx: &mut TestAppContext) {
-        let runs: [(_, _, &[&'static str], _); 6] = [
+        let runs: [(_, _, &[&'static str], _); 9] = [
             ("deleting", "undo", &["tab", "enter"], "Archive"),
             // The last row, and then Undo.
             ("deleting", "undo", &["tab", "tab", "tab", "enter"], "Archive"),
@@ -398,6 +398,9 @@ mod tests {
             ),
             ("saving", "form", &["tab", "a", "tab", "enter"], "Name"),
             ("saving", "form", &["tab", "a", "tab", "tab", "enter"], "Name"),
+            ("load-more", "example", &["tab", "enter"], "Tromsø"),
+            ("tag", "example", &["tab", "enter"], "Remove Winter"),
+            ("tag", "example", &["tab", "tab", "enter"], "Remove Family"),
         ];
         for (slug, name, keys, to) in runs {
             let page = Page::all().into_iter().find(|p| p.slug == slug).unwrap();

@@ -17,8 +17,10 @@ since: 0.1.0
 
 <!-- code: example -->
 ```rust
+#[derive(Default)]
 struct Trips {
     all: bool,
+    scroll: ScrollHandle,
 }
 
 impl Render for Trips {
@@ -28,20 +30,28 @@ impl Render for Trips {
         let mut rows: Vec<_> = CITIES[..n]
             .iter()
             .map(|city| {
-                kit::row(*city, &c)
+                let row = kit::row(*city, &c)
+                    .aria_label(*city)
                     .child(kit::icon("home", px(18.), c.fg_muted))
                     .child(*city)
-                    .into_any_element()
+                    .on_click(move |_, _, _| println!("{city}"));
+                kit::stop(row, &c, cx).into_any_element()
             })
             .collect();
         if !self.all {
-            let show = cx.listener(|trips, _, _, cx| {
+            let show = cx.listener(move |trips, _, window, cx| {
                 trips.all = true;
+                keys::go(CITIES[n], &trips.scroll, window, cx);
                 cx.notify();
             });
             rows.push(kit::show_all("all", CITIES.len(), &c).on_click(show).into_any_element());
         }
-        kit::list(rows, kit::LEAD_INSET, &c)
+        let page = div().id("trips").overflow_y_scroll().track_scroll(&self.scroll);
+        keys::over(
+            page.child(kit::list(rows, kit::LEAD_INSET, &c)),
+            "Trips",
+            Some(&self.scroll),
+        )
     }
 }
 ```
@@ -109,7 +119,7 @@ div()
 
 ## Keyboard
 
-Tab reaches it. In `kit::stop` the arrow keys do. After Show all, `keys::go` moves the focus to the first new row.
+Tab reaches it. In `kit::stop` the arrow keys do. The button goes when pressed, so focus the first new row with `keys::go`.
 
 ## API
 

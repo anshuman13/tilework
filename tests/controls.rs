@@ -24,8 +24,9 @@ use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Banner, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab, DocTabs, Field, FilePicker,
-    IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark,
-    facts, in_view, kbd, keys, kit, nav, popover, select_state, split, stat, status_bar, status_item, tokens, toolbar,
+    IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Tag, Timeline, Toast, Toasts, Tone,
+    dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split, stat, status_bar, status_item, tokens,
+    toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -5052,4 +5053,374 @@ fn the_keys_scroll_a_long_menu(cx: &mut TestAppContext) {
     }
     press("enter", cx);
     assert_eq!(said(&page, cx), ["Zoe 30"]);
+}
+
+#[gpui_kit::test]
+fn a_button_that_is_disabled_keeps_the_focus_until_tab(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let at = state.said.last().map_or(1, |s| s.parse().unwrap_or(1));
+            let (pick, off) = (page.clone(), page.clone());
+            let toggle = move |_: &_, _: &mut _, cx: &mut App| {
+                off.update(cx, |p, cx| {
+                    p.open = true;
+                    cx.notify();
+                });
+            };
+            div()
+                .child(Button::new("before", "Before"))
+                .child(Pagination::new("pages", at, 3).on_pick(move |to, _, cx| say(&pick, to.to_string(), cx)))
+                .child(
+                    Button::new("send", "Send")
+                        .disabled(state.open)
+                        .on_click(toggle.clone()),
+                )
+                .child(
+                    IconButton::new("bin", "Delete", "trash")
+                        .disabled(state.open)
+                        .on_click(toggle),
+                )
+                .child(Button::new("after", "After"))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let to = |name: &str, cx: &mut VisualTestContext| {
+        for _ in 0..12 {
+            if focused_name(cx) == name {
+                return;
+            }
+            press("tab", cx);
+        }
+        panic!("Tab does not reach {name}");
+    };
+    for (name, next, before) in [("Next page", "Send", "Page 3"), ("Previous page", "Page 1", "Before")] {
+        to(name, cx);
+        for _ in 0..3 {
+            press("enter", cx);
+        }
+        assert_eq!(focused_name(cx), name);
+        press("tab", cx);
+        assert_eq!(focused_name(cx), next);
+        // Now it is passed.
+        press("shift-tab", cx);
+        assert_eq!(focused_name(cx), before);
+    }
+    assert_eq!(said(&page, cx), ["2", "1", "0"]);
+    for (name, key, next) in [("Send", "tab", "After"), ("Delete", "shift-tab", "Page 3")] {
+        page.update(cx, |p, cx| {
+            p.open = false;
+            p.said = vec!["2".into()];
+            cx.notify();
+        });
+        cx.run_until_parked();
+        to(name, cx);
+        press("enter", cx);
+        page.read_with(cx, |p, _| assert!(p.open));
+        assert_eq!(focused_name(cx), name);
+        press(key, cx);
+        assert_eq!(focused_name(cx), next);
+    }
+}
+
+#[gpui_kit::test]
+fn numbers_and_a_split_button_keep_the_focus_as_they_are_disabled(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let (pick, send) = (page.clone(), page.clone());
+            let busy = !state.said.is_empty();
+            div()
+                .child(
+                    Pagination::new("pages", 0, 3)
+                        .disabled(busy)
+                        .on_pick(move |to, _, cx| say(&pick, to.to_string(), cx)),
+                )
+                .child(Button::new("send", "Send").disabled(busy).others(vec![Entry::new(
+                    "Later",
+                    "",
+                    move |_, cx| say(&send, "later", cx),
+                )]))
+                .child(Button::new("after", "After"))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let number: &[&'static str] = &["tab", "tab", "enter"];
+    let arrow: &[&'static str] = &["tab", "tab", "tab", "tab", "tab", "tab", "enter", "down", "enter"];
+    for (keys, word, name) in [(number, "1", "Page 2"), (arrow, "later", "More")] {
+        page.update(cx, |p, cx| {
+            p.said.clear();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let focus = page.read_with(cx, |p, _| p.focus.clone());
+        cx.update(|window, cx| focus.focus(window, cx));
+        cx.run_until_parked();
+        for key in keys {
+            press(key, cx);
+        }
+        assert_eq!(said(&page, cx), [word]);
+        assert_eq!(focused_name(cx), name);
+        press("tab", cx);
+        assert_eq!(focused_name(cx), "After");
+    }
+}
+
+// What is open over a page, one after the other.
+struct Steps {
+    page: FocusHandle,
+    at: &'static str,
+    said: Vec<&'static str>,
+}
+
+impl Render for Steps {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let this = cx.entity();
+        let to = |at: &'static str| {
+            let this = this.clone();
+            move |cx: &mut App| {
+                this.update(cx, |s, cx| {
+                    s.at = at;
+                    s.said.push(at);
+                    cx.notify();
+                })
+            }
+        };
+        let button = |id: &'static str, at: &'static str| {
+            let go = to(at);
+            Button::new(id, id).on_click(move |_, _, cx| go(cx))
+        };
+        let inside = [button("Ask", "ask"), button("Edit", "form")];
+        let changed = this.clone();
+        let more = popover("options", Button::new("Options", "Options"), move |_, _| {
+            div().children(inside.clone())
+        })
+        .open(self.at == "popover")
+        .on_open_change(move |open, _, cx| {
+            changed.update(cx, |s, cx| {
+                s.at = if *open { "popover" } else { "" };
+                cx.notify();
+            })
+        });
+        let (menu, palette) = (to("form"), to("form"));
+        let close = || {
+            let close = to("");
+            move |_: &ClickEvent, _: &mut Window, cx: &mut App| close(cx)
+        };
+        let leave = to("");
+        let over = match self.at {
+            "ask" => Some(kit::dialog("ask", "Drop it?", "It is gone.", "Drop", close(), close()).into_any_element()),
+            "form" => Some(
+                Modal::new("form", "Trip", close())
+                    .child(button("Next", "second"))
+                    .child(button("Drop", "ask"))
+                    .into_any_element(),
+            ),
+            "second" => Some(
+                Modal::new("second", "Trip again", close())
+                    .child(button("Ask again", "ask"))
+                    .into_any_element(),
+            ),
+            "find" => Some(
+                CommandPalette::new("find", move |_, cx| leave(cx))
+                    .command(Command::new("Edit", "", move |_, cx| palette(cx)))
+                    .into_any_element(),
+            ),
+            _ => None,
+        };
+        div()
+            .size_full()
+            .child(div().id("page").track_focus(&self.page))
+            .child(more)
+            .child(button("Find", "find"))
+            .child(menu::more("menu", vec![Entry::new("Edit", "", move |_, cx| menu(cx))]))
+            .child(button("Behind", "behind"))
+            .children(over)
+    }
+}
+
+fn steps(cx: &mut TestAppContext) -> (Entity<Steps>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let page = cx.focus_handle();
+            page.focus(window, cx);
+            cx.new(|_| Steps {
+                page,
+                at: "",
+                said: vec![],
+            })
+        })
+    });
+    let (handle, steps) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    (steps, cx)
+}
+
+#[gpui_kit::test]
+fn the_focus_goes_back_past_a_part_that_is_gone(cx: &mut TestAppContext) {
+    // The keys from the page on, what is open by then, and where the focus is after Escape and one more Tab.
+    let runs: [(&[&'static str], _, _, _); 7] = [
+        (&["tab", "enter", "tab", "enter"], "ask", "Options", "Find"),
+        (&["tab", "enter", "tab", "tab", "enter"], "form", "Options", "Find"),
+        // One dialog takes the place of the other, and then the question.
+        (
+            &["tab", "enter", "tab", "tab", "enter", "tab", "tab", "enter"],
+            "second",
+            "Options",
+            "Find",
+        ),
+        (
+            &["tab", "enter", "tab", "tab", "enter", "tab", "tab", "tab", "enter"],
+            "ask",
+            "Options",
+            "Find",
+        ),
+        (
+            &[
+                "tab", "enter", "tab", "tab", "enter", "tab", "tab", "enter", "tab", "tab", "enter",
+            ],
+            "ask",
+            "Options",
+            "Find",
+        ),
+        (&["tab", "tab", "enter", "enter"], "form", "Find", "More"),
+        (
+            &["tab", "tab", "tab", "enter", "down", "enter"],
+            "form",
+            "More",
+            "Behind",
+        ),
+    ];
+    for (keys, at, back, next) in runs {
+        let (page, cx) = steps(cx);
+        for key in keys {
+            press(key, cx);
+        }
+        page.read_with(cx, |s, _| assert_eq!(s.at, at, "{keys:?}"));
+        press("escape", cx);
+        page.read_with(cx, |s, _| assert_eq!(s.at, "", "{keys:?}"));
+        assert_eq!(focused_name(cx), back, "{keys:?}");
+        press("tab", cx);
+        assert_eq!(focused_name(cx), next, "{keys:?}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_question_from_a_popover_keeps_tab_and_takes_an_answer(cx: &mut TestAppContext) {
+    let (page, cx) = steps(cx);
+    for key in ["tab", "enter", "tab", "enter", "tab", "tab", "enter"] {
+        press(key, cx);
+    }
+    page.read_with(cx, |s, _| assert_eq!((s.at, &s.said[..]), ("", &["ask", ""][..])));
+    assert_eq!(focused_name(cx), "Options");
+}
+
+// Tags in two groups with a button between, and in two rows.
+fn tags(state: &Page, page: &Entity<Page>, cx: &App) -> AnyElement {
+    let tag = |name: &'static str| {
+        let (this, field) = (page.clone(), state.field.clone());
+        let moves = state.open;
+        (!state.said.iter().any(|s| s == name)).then(|| {
+            Tag::new(name, name).on_remove(move |_, window, cx| {
+                if moves {
+                    field.focus(window, cx);
+                }
+                say(&this, name, cx);
+            })
+        })
+    };
+    let c = dark();
+    let row = |id: &'static str, names: [&'static str; 2]| {
+        kit::stop(
+            kit::row(id, &c)
+                .aria_label(id)
+                .children(names.map(tag).into_iter().flatten()),
+            &c,
+            cx,
+        )
+    };
+    let rows = div()
+        .id("rows")
+        .child(row("Oslo", ["e", "f"]))
+        .child(row("Bergen", ["g", "h"]));
+    div()
+        .child(div().id("field").track_focus(&state.field))
+        .children(["a", "b", "c"].map(tag).into_iter().flatten())
+        .child(Button::new("between", "Between"))
+        .children(tag("d"))
+        .child(keys::over(rows, "Rows of tags", None))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn the_focus_goes_to_the_tag_beside_one_that_goes(cx: &mut TestAppContext) {
+    let (page, cx) = listed(tags, cx);
+    cx.simulate_accessibility_activation();
+    for (key, name) in [
+        ("tab", "Remove a"),
+        ("tab", "Remove b"),
+        ("enter", "Remove c"),
+        // The last of its group.
+        ("enter", "Remove a"),
+        ("tab", "Between"),
+        ("shift-tab", "Remove a"),
+        // Down to the last tag of a row.
+        ("tab", "Between"),
+        ("tab", "Remove d"),
+        ("tab", "Oslo"),
+        ("tab", "Remove e"),
+        ("tab", "Remove f"),
+        ("enter", "Remove e"),
+        ("tab", "Remove a"),
+    ] {
+        press(key, cx);
+        assert_eq!(focused_name(cx), name, "after {key}");
+    }
+    assert_eq!(said(&page, cx), ["b", "c", "f"]);
+    // The last one of all leaves the focus nowhere, and Tab starts at the top.
+    press("enter", cx);
+    press("tab", cx);
+    assert_eq!(focused_name(cx), "Between");
+}
+
+#[gpui_kit::test]
+fn an_app_that_moves_the_focus_as_a_tag_goes_keeps_it_there(cx: &mut TestAppContext) {
+    let (page, cx) = listed(tags, cx);
+    page.update(cx, |p, _| p.open = true);
+    press("tab", cx);
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["a"]);
+    let field = page.read_with(cx, |p, _| p.field.clone());
+    assert!(cx.update(|window, _| field.is_focused(window)));
+}
+
+#[gpui_kit::test]
+fn tab_starts_again_when_what_had_the_focus_is_gone(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, _| {
+            div()
+                .child(Button::new("first", "First"))
+                .children((!state.open).then(|| div().id("field").track_focus(&state.field)))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let field = page.read_with(cx, |p, _| p.field.clone());
+    cx.update(|window, cx| field.focus(window, cx));
+    page.update(cx, |p, cx| {
+        p.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    press("tab", cx);
+    assert_eq!(focused_name(cx), "First");
 }

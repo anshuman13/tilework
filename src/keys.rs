@@ -156,6 +156,11 @@ fn around(part: &FocusHandle, window: &mut Window, cx: &mut App) -> Found {
     cx.global::<Rows>().found.take()
 }
 
+// Both are in the same row, or in none.
+pub(crate) fn same_row(a: &FocusHandle, b: &FocusHandle, window: &mut Window, cx: &mut App) -> bool {
+    around(a, window, cx).row == around(b, window, cx).row
+}
+
 // Puts the rows of the last frame in their lists, and leaves each list one stop of Tab: the row that had the focus last,
 // else the chosen one, else the first.
 fn settle(window: &mut Window, cx: &mut App) {
@@ -241,7 +246,7 @@ fn before_tab(event: &KeystrokeEvent, window: &mut Window, cx: &mut App) {
     }
     settle(window, cx);
     let Some(part) = window.focused(cx) else { return };
-    if !part.is_rendered(window) && cx.global::<Rows>().is_row(&part) {
+    if !part.is_rendered(window) {
         // Without a place in the window its key would reach nothing.
         match instead(&part, window, cx) {
             Some(row) => {

@@ -92,7 +92,8 @@ let tags = [
 
 ## Accessibility
 
-Tab reaches the cross, which is called "Remove Family".
+Tab reaches the cross, which is called "Remove Family". When a tag goes, the focus goes to the next one, else to the one
+before. After the only one, focus the field that adds them.
 
 ## API
 
@@ -102,7 +103,7 @@ Tab reaches the cross, which is called "Remove Family".
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Tag` | A word put on something, which can be taken away again when it has `on_remove`. |
+| `Tag` | A word put on something, which can be taken away again when it has `on_remove`. When it goes with the focus on its cross, the focus goes to the tag after it, or to the one before when it was the last. |
 | `Tag::new(id, text)` | A tag with this text. |
 | `.tone(tone)` | What it is about, which gives its colour. |
 | `.disabled(disabled)` | Cannot be taken away now. |
