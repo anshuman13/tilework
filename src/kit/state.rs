@@ -1,6 +1,7 @@
 // What a page shows while it is empty, loading, failed or done with something.
 use std::time::Duration;
 
+use gpui_kit::component::live_region::LiveRegion;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -272,7 +273,8 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
 }
 
 /// What an action did ("Copied", "Not saved: ..."), over the foot of the page, so nothing under the pointer moves. The
-/// last child of the page's root, outside its scroll; `end` holds Undo and the close button.
+/// last child of the page's root, outside its scroll; `end` holds Undo and the close button. A screen reader says it when
+/// it comes and when its text changes.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -293,7 +295,7 @@ pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, 
         .child(
             note_card(c)
                 .text_color(tone)
-                .child(div().min_w_0().child(text.into()))
+                .child(div().min_w_0().child(LiveRegion::new("note", text)))
                 .children(end),
         )
 }

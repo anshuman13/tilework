@@ -350,6 +350,27 @@ fn a_dialog_keeps_tab_and_gives_the_focus_back(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn a_note_is_read_out(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, _| {
+            let c = dark();
+            let note = state.open.then(|| kit::note("Trip archived", c.fg, vec![], &c));
+            kit::noted(div(), note).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let said = ("Status".to_owned(), "Trip archived".to_owned());
+    assert!(!named(cx).contains(&said));
+    page.update(cx, |p, cx| {
+        p.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert!(named(cx).contains(&said), "{:?}", named(cx));
+}
+
+#[gpui_kit::test]
 fn a_toast_goes_by_itself_and_an_error_stays(cx: &mut TestAppContext) {
     cx.update(|cx| {
         gpui_kit::init(cx);
