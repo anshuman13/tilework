@@ -171,7 +171,8 @@ private fun MdBlocks(
     blocks: List<MdBlock>,
     modifier: Modifier = Modifier,
     reading: Boolean = false,
-    muted: Boolean = false
+    muted: Boolean = false,
+    inItem: Boolean = false
 ) {
     Column(modifier) {
         blocks.forEachIndexed { i, b ->
@@ -179,6 +180,7 @@ private fun MdBlocks(
             val top = when { i == 0 -> 0.dp
                 b is MdBlock.Heading -> Tokens.mdHeadGap
                 blocks[i - 1] is MdBlock.Heading -> Tokens.sp4
+                inItem && b is MdBlock.Items -> Tokens.mdItemGap
                 else -> Tokens.mdGap }
             Box(Modifier.padding(top = top)) { MdBlockView(b, reading, muted) }
         }
@@ -228,7 +230,7 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
                         color = palette.fgMuted,
                         modifier = Modifier.width(Tokens.leadWidth).padding(start = Tokens.sp2)
                     )
-                    MdBlocks(item, Modifier.weight(1f), reading, muted)
+                    MdBlocks(item, Modifier.weight(1f), reading, muted, inItem = true)
                 }
             }
         }
@@ -334,11 +336,13 @@ private fun TableView(t: MdBlock.Table) {
                     )
                 }
             }
-            HorizontalDivider(
-                Modifier.width(Tokens.tableCell * cols),
-                color = if (r == 0 && t.header.isNotEmpty()) palette.borderStrong else palette.border,
-                thickness = Tokens.hairline
-            )
+            if (r < rows.lastIndex) {
+                HorizontalDivider(
+                    Modifier.width(Tokens.tableCell * cols),
+                    color = palette.border,
+                    thickness = Tokens.hairline
+                )
+            }
         }
     }
 }
