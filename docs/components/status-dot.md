@@ -69,7 +69,9 @@ ListRow("Upload photos", state = { WorkArc() })
 
 ## Accessibility
 
-- Each mark has a word for TalkBack, such as "Running". The words are fields of `Strings`.
+- A `StatusDot` and a `StateIcon` have a word for TalkBack, such as "Running". The words are fields of `Strings`.
+- `DotState.Idle` and a `WorkArc` have none. Say it in the row.
+- The dots differ only in colour. Use a `Badge` where people have to know the state.
 - Set `desc` to null when the row says the same in text.
 - Nothing moves when animations are off on the phone.
 

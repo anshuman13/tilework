@@ -39,6 +39,7 @@ A long way starts scrolled to its end, so this page is always in view.
 
 - Each level but the last is read as a button. The last one is this page and opens nothing.
 - Every level can be tapped on 48dp of height.
+- A long name is not cut. The whole way scrolls sideways.
 
 ## API
 

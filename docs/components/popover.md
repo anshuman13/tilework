@@ -47,6 +47,7 @@ Box {
 
 - It opens with a tap, so it works for everyone.
 - Back and a tap outside close it.
+- A long text wraps. The card scrolls when it is higher than the screen.
 
 ## API
 

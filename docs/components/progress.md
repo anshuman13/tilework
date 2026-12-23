@@ -49,7 +49,7 @@ PercentRing(35, palette.ok, Modifier.semantics { contentDescription = "Storage: 
 
 ## Accessibility
 
-- TalkBack reads the bar as a percentage.
+- TalkBack reads the bar as a percentage, without a name. Put a text beside it that says what it is.
 - A `PercentRing` is not read by itself. Give it a content description that says what it measures.
 
 ## API

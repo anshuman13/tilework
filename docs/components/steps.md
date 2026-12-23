@@ -48,6 +48,7 @@ Steps(
 - TalkBack reads each mark as its place and its state: "Step 2 of 4, Current". The words are fields of `Strings`.
 - The state shows with an icon or a heavier line as well as a colour.
 - The numbers keep their size when the text of the phone grows. The titles grow.
+- A long title wraps.
 
 ## API
 

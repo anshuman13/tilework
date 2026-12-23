@@ -55,11 +55,13 @@ Column {
 - Do show results while someone types, when the list is on the phone.
 - Do let the field scroll away with the list.
 - Do show an `EmptyState` when nothing is found.
+- Don't clear the search when someone opens a result and comes back.
 
 ## Accessibility
 
 - The cross is read as "Clear". It shows only when there is text.
-- The placeholder is what tells people the purpose, since the field has no label.
+- The field has no label. TalkBack reads the placeholder as its name, also when there is text.
+- TalkBack does not say which words `highlight` marks.
 
 ## API
 

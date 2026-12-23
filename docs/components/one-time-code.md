@@ -30,6 +30,8 @@ CodeField(code, { code = it }, label = "Code from the message", onDone = { })
 
 ![A code that is half typed, a full one with an error, and a short one that is off](images/one-time-code-states-light.png)
 
+- `onDone` runs each time the last digit is in, so also after a correction.
+
 ## Do and don't
 
 - Do check the code in `onDone`, so nobody has to press a button.

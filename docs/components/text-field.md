@@ -29,6 +29,8 @@ TextField(name, { name = it }, label = "Name", placeholder = "Garden plan", sing
 ```
 <!-- end -->
 
+Set `singleLine`, or Enter adds a line.
+
 ## Variants
 
 ### Something at the ends
@@ -65,9 +67,10 @@ The error takes the place of the hint, and the field keeps the focus when it com
 
 ## Accessibility
 
-- TalkBack reads the label together with the text in the field, and the error when there is one.
+- TalkBack reads the label together with the text in the field, and then the hint or the error.
 - `FieldLabel` is only a text. Use it above a control that has no `label` of its own.
 - Give an `IconBtn` in `trailing` a label that says what it does: "Show password".
+- With `singleLine` a long text moves sideways. Without it the field grows.
 
 ## API
 

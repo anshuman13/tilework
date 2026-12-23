@@ -48,6 +48,8 @@ An entry with children opens and closes. One without calls `onOpen`.
 
 - TalkBack offers to expand or collapse an entry with children, and says which entry is chosen.
 - Every row is at least 48dp high.
+- It does not say how deep an entry is, so give each one a name that is clear by itself.
+- Long names wrap.
 
 ## API
 

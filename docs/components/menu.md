@@ -83,7 +83,7 @@ A `ListRow` takes its actions in `menu`. It then shows the three dots and opens 
 ## Do and don't
 
 - Do put the most used action first and the ones that delete last, after a `MenuSeparator`.
-- Do close the menu in every item.
+- Do close the menu in every `MenuItem`. `MenuEntries` does it for you.
 - Do give every item an icon, or none of them.
 - Don't show an item that never works here. Turn off only what works at another time.
 
@@ -92,6 +92,8 @@ A `ListRow` takes its actions in `menu`. It then shows the three dots and opens 
 - The dots are read as "More". Pass a `label` when a page has several: "More for Garden plan".
 - Items are at least 48dp high.
 - Red alone does not say that something is deleted. The word does.
+- An item that is `checked` is read as chosen.
+- A long item wraps.
 
 ## API
 

@@ -39,6 +39,7 @@ Tooltip("Pin to the top") {
 ## Accessibility
 
 - TalkBack reads the `label` of the button, so nothing is lost when the tooltip is never seen.
+- It goes away by itself, so keep it to words people read at a glance.
 
 ## API
 

@@ -66,12 +66,14 @@ Group {
 
 - Do choose the most common one from the start, unless the choice has to be made on purpose.
 - Do put them in an order people expect, such as small to large.
+- Do add a choice such as "No reminder" when people may want none. A pick cannot be taken back.
 - Don't let a tap save and close a page at once, when people may want to compare.
 
 ## Accessibility
 
 - TalkBack reads each choice as a radio button and says which one is chosen.
 - A `ChoiceRow` says "Selected" at the chosen one. The word is `selected` in `Strings`.
+- A long choice wraps, and the circle stays beside its first line.
 
 ## API
 

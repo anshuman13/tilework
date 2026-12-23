@@ -39,6 +39,7 @@ A long value wraps and leaves a third of the row to its name, or more when a wor
 ## Accessibility
 
 - Each row is read as one: name, value.
+- The colour of a gain or a loss is not read. Keep the sign in the value: "-120 kr".
 
 ## API
 

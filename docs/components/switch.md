@@ -30,6 +30,8 @@ Switch(on, { on = it }, label = "Quiet hours", hint = "From 22:00 to 7:00")
 
 ![Switches that are on, off with a hint, small, and turned off in both positions](images/switch-states-light.png)
 
+- Say in the `hint` why one cannot be changed.
+
 ## Do and don't
 
 - Do name the thing that is on: "Notifications".
@@ -41,6 +43,7 @@ Switch(on, { on = it }, label = "Quiet hours", hint = "From 22:00 to 7:00")
 
 - The whole row toggles, and TalkBack reads the label and the state as one switch.
 - When a row with a `Toggle` also opens a page, only the switch at its end toggles.
+- A long label wraps, and the switch stays beside its first line.
 
 ## API
 

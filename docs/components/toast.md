@@ -55,6 +55,10 @@ ToastCard("A new version is ready", action = "Restart", onAction = {})
 ```
 <!-- end -->
 
+## States
+
+- A new toast takes the place of the one that shows.
+
 ## Do and don't
 
 - Do keep it to one line: what happened, in the past tense.
@@ -68,6 +72,7 @@ ToastCard("A new version is ready", action = "Restart", onAction = {})
 - It stays for at least 5 seconds, and longer when the phone is set to give more time.
 - TalkBack reads it when it shows.
 - A swipe sideways or a tap takes it away.
+- A `ToastCard` is not read when it shows, only when people get to it.
 
 ## API
 

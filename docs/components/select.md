@@ -36,16 +36,20 @@ Select(
 
 ![Selects with a value and a hint, without a value, with an error, and turned off](images/select-states-light.png)
 
+- Without a value it says "Choose", or your own `placeholder`.
+
 ## Do and don't
 
 - Do put the choices in an order people expect: by size, by date or by name.
 - Do add a choice for "None" when it may stay empty.
 - Don't use it for two choices. Two taps are more than one.
+- Don't count on the `hint` of a `Choice`. The menu does not show it.
 
 ## Accessibility
 
 - TalkBack reads the label, the chosen value and that it opens a list.
 - The chosen item has a check mark in the menu, and is read as selected.
+- A long value or choice wraps.
 
 ## API
 

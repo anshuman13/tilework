@@ -39,6 +39,8 @@ Column {
 
 They scroll sideways.
 
+The `Tabs` do not scroll to the chosen one by themselves.
+
 ### Plain
 
 ![Two tabs without lines, the chosen one in heavier text](images/tabs-plain-light.png)
@@ -52,12 +54,14 @@ Set `plain` to leave out the lines.
 - Do keep each name to one or two words.
 - Do put the most used view first.
 - Do keep the scroll position of each view.
+- Do keep the tab of a view that is empty, and show an `EmptyState` in it.
 - Don't place tabs in tabs.
 
 ## Accessibility
 
 - TalkBack reads each one as a tab and says which one is chosen.
 - The chosen tab has a line under it, or heavier text with `plain`, as well as a stronger colour.
+- A name stays on one line at every text size, and the row scrolls.
 
 ## API
 

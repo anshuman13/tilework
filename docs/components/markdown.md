@@ -36,6 +36,8 @@ Larger text for an article.
 
 Set `muted` for a text that matters less than the rest of the page.
 
+A picture shows as a link, because loading it would tell its server that the text is read.
+
 Set `streaming` while the text still grows. It is then read at most ten times a second.
 
 `onLink` gets every tapped link, `codeIsLink` picks inline code that is a link, and `codeBlock` draws code your own way.

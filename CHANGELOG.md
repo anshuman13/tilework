@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Six ready themes in `Themes`: Rose (the default), Blue, Violet, Teal, Orange and Graphite. `TileworkTheme` takes one, and `Themes.of` makes your own from two accents.
 - A website of the docs in `site`, with an overview in seven groups and a search.
 - A page for every component in `docs/components`: when to use it, its variants, states and parameters.
+- The pages say how each component behaves with TalkBack and long text, and every example compiles as it stands.
 - `ButtonRow` for two or three buttons that share the width.
 - `MoreRow`, the same line with words of your own.
 - `raw` of `ErrorState`: the message of the system behind "Show details".

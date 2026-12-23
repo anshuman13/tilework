@@ -28,7 +28,8 @@ Meter("Storage", value = 82.0, amount = "8.2 of 10 GB")
 
 ![A meter at 42%, one near its limit and one over it](images/meter-below-near-and-at-the-limit-light.png)
 
-The bar takes the warning colour at 90% of the `limit` and the error colour at the limit. `near` moves the first of the two.
+- The bar takes the warning colour at 90% of the `limit`. `near` moves that point.
+- At the limit it takes the error colour.
 
 ## Do and don't
 
@@ -38,7 +39,9 @@ The bar takes the warning colour at 90% of the `limit` and the error colour at t
 
 ## Accessibility
 
-- TalkBack reads the label and the amount as one. The colour is not read, so say in `meta` what to do at the limit.
+- TalkBack reads the label, the amount and `meta` as one.
+- The colour is not read, so say in `meta` what to do at the limit.
+- The `mark` is not read. Say in `meta` where the value should be by now.
 
 ## API
 

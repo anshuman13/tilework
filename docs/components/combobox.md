@@ -35,6 +35,8 @@ Combobox(cities, chosen, { chosen = it }, label = "City", placeholder = "Choose 
 
 The field says how many are chosen.
 
+With one pick the field shows its name.
+
 With `MultiCombobox` every tap applies at once, and Done closes the sheet.
 
 <!-- code: MultiComboboxSample -->
@@ -59,6 +61,8 @@ MultiCombobox(tags, chosen, { chosen = it }, label = "Tags")
 
 - The list opens in a `Sheet`, with rows of at least 48dp.
 - When nothing matches it says "Nothing found". The words are fields of `Strings`.
+- TalkBack reads the label, what is chosen and that it opens a list.
+- A long value or choice wraps.
 
 ## API
 

@@ -14,6 +14,7 @@ since: 0.1.0
 ## When not to use
 
 - For a name, an address or another short text, use a [`TextField`](text-field.md) with `singleLine`.
+- For a note that is changed on the page that shows it, use an [`InlineField`](inline-field.md).
 - For text that is only read, use [`Text`](text.md) or [`Markdown`](markdown.md).
 
 ## Example
@@ -38,6 +39,10 @@ Column {
 ![A box with two lines of text and room for a third, under the label Notes](images/text-area-several-lines-with-a-label-of-its-own-light.png)
 
 `minLines` sets the height at first. The box grows with the text until `maxLines`, and scrolls after that.
+
+## States
+
+- The hint, the error and off look as in a [`TextField`](text-field.md).
 
 ## Do and don't
 

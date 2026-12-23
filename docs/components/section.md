@@ -50,6 +50,8 @@ A tap folds the group away.
 
 - The whole header folds the group, not only the arrow, and is at least 48dp high.
 - People who use TalkBack can jump from one to the next, as with a `Heading`.
+- TalkBack offers to expand or collapse a group that folds.
+- A long name wraps.
 
 ## API
 

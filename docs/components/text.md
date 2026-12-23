@@ -110,6 +110,7 @@ ContentColor(palette.accent) {
 
 - People who use TalkBack can jump from `Heading` to `Heading`.
 - Text grows with the text size of the phone. Leave it room to wrap.
+- TalkBack reads all of a `OneLine`, also when it is cut.
 
 ## API
 

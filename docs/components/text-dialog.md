@@ -15,6 +15,7 @@ since: 0.1.0
 
 - For more than one field, use a [`FormSheet`](form-sheet.md).
 - For text in a page, use a [`TextField`](text-field.md).
+- For a text that can be wrong, use a [`FormSheet`](form-sheet.md). This one shows no error.
 
 ## Example
 
@@ -45,12 +46,14 @@ if (open) {
 
 - Do start with the old name when something is renamed.
 - Do name the button with the verb: "Rename".
+- Do say in `detail` how long the text may be when you set `maxLength`. It takes no more letters after that.
 - Don't count on the text being filled in. Save is on for an empty text too, so check it in `onSave`.
 
 ## Accessibility
 
 - The box has the focus when the dialog opens, with the caret at the end of the text.
 - The dialog moves up when the keyboard opens.
+- TalkBack reads the title as the name of the box.
 
 ## API
 

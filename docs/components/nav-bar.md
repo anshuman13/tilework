@@ -49,6 +49,7 @@ BadgedIcon(badge = { Badge("3", BadgeTone.New) }) { TileworkIcon("bell", desc = 
 
 - Do give every item an icon and one short word.
 - Do keep the bar in place on all main pages, with the items in the same order.
+- Do go to the top of the page when the chosen item is tapped again.
 - Don't put an action in it. Use a `Fab`.
 - Don't put a badge on every item. It is for what needs a look.
 
@@ -56,6 +57,7 @@ BadgedIcon(badge = { Badge("3", BadgeTone.New) }) { TileworkIcon("bell", desc = 
 
 - TalkBack reads each item as a tab and says which one is chosen.
 - The name stays under the icon at all times, so nobody has to guess. A large text shrinks to fit there.
+- Say in the `desc` of an icon what its badge counts: "3 new messages".
 
 ## API
 

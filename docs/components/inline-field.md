@@ -30,7 +30,8 @@ InlineField(title, onValueChange = { title = it }, label = "Title", style = Type
 
 ![A title that can be changed, and an empty note with its placeholder](images/inline-field-a-title-and-a-note-light.png)
 
-It has no error of its own. Text that can be wrong belongs in a `TextField`.
+- It has no error of its own. Text that can be wrong belongs in a `TextField`.
+- It cannot be turned off. Show a `Text` when it may not be changed.
 
 ## Do and don't
 

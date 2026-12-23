@@ -16,6 +16,7 @@ since: 0.1.0
 
 - When the order does not matter, use a [`ListRow`](list-row.md).
 - For how far one task is, use [`Progress`](progress.md).
+- For the numbered steps of a task, use [`Steps`](steps.md).
 
 ## Example
 
@@ -53,6 +54,7 @@ Column {
 
 - Do set `last` on the last event, so the line ends.
 - Do write times the same way in all rows.
+- Do keep the time as short as "09:30". A longer one is cut.
 - Don't mix old to new and new to old in one app.
 
 ## Accessibility

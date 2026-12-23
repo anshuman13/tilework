@@ -52,13 +52,14 @@ Pass `onBack` for the arrow.
 
 - Do give it a title that says what to pick.
 - Do set `full` to false when the page behind should stay in view.
-- Do add `keepScrollInside` to a list that scrolls by itself, so a drag in it does not move the sheet.
+- Do give a `LazyColumn` in it a height, such as `Tokens.scrollMax`, and `keepScrollInside`. The sheet scrolls by itself.
 - Don't open a sheet from a sheet. Show the next step in the same one, with `onBack`.
 
 ## Accessibility
 
-- Back, a tap outside and a drag down close it.
+- Back, a tap outside and a drag down close it. With `onBack`, Back goes one step back.
 - The handle has a name for TalkBack, `dragHandle` in `Strings`.
+- The title is a heading for TalkBack, and wraps when it is long.
 
 ## API
 

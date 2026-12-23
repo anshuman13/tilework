@@ -52,6 +52,7 @@ Spinner()
 ## Accessibility
 
 - A `Spinner` alone says nothing useful. Put a word beside it, or give it a content description.
+- `Loading` is read by its text. Name what loads: "Loading notes".
 
 ## API
 

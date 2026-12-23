@@ -31,16 +31,22 @@ StatTile("Steps", "8,420", change = statChange(value = 8420.0, base = 7600.0), n
 
 `statChange` works out the change in percent and its tone. `tone` colours the number itself, for a balance that is a gain or a loss.
 
+## States
+
+- Without an earlier number `statChange` is empty, and the tile shows no change.
+
 ## Do and don't
 
 - Do say what the change is compared with, in `note` or near the tiles.
 - Do write the unit with the number: "6 h 10 min".
+- Do make the `StatChange` yourself when less is better, such as a bill.
 - Don't colour a change that is neither good nor bad.
 
 ## Accessibility
 
 - A tile is read as one: name, number, change.
 - A change has its sign, so it does not depend on the colour.
+- A long number, change or note wraps.
 
 ## API
 

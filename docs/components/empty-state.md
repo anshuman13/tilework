@@ -49,6 +49,7 @@ One line is enough.
 ## Accessibility
 
 - The icon is not read, so the title has to say it.
+- When it does not fit on a low screen it moves up, so the button stays in view.
 
 ## API
 

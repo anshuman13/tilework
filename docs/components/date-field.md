@@ -51,7 +51,7 @@ DateRangeField(trip, { trip = it }, label = "Trip")
 ```
 <!-- end -->
 
-In the dialogs you name both buttons yourself, so the second one can also say "No date". With `clearable` it is Clear in place of Cancel.
+In the dialogs you name both buttons yourself, so the second one can also say "No date".
 
 ## States
 
@@ -59,12 +59,14 @@ In the dialogs you name both buttons yourself, so the second one can also say "N
 
 ![Period fields with two days, empty with a hint, and turned off](images/date-field-periods-light.png)
 
-With `clearable` the second button of the dialog is Clear in place of Cancel.
+- With `clearable` the second button of the dialog is Clear in place of Cancel.
+- The main button for a period stays off until both days are picked.
 
 ## Do and don't
 
-- Do open it on a day that is likely, not always on today.
+- Do pass `DateDialog` a day that is likely. A `DateField` without a value opens on today.
 - Do set `format` when the weekday matters.
+- Do check the day in your app and show the `error`. People can pick any day in the calendar.
 - Don't ask for two separate days when they belong together.
 
 ## Accessibility

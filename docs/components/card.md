@@ -103,6 +103,7 @@ Provide `LocalFlatGroups` with true on a page where groups should lie flat.
 ## Accessibility
 
 - A `Card` is read as one button, and TalkBack says whether it is selected.
+- A `Group` and a `Panel` are not read as one. Each row or text in them is.
 
 ## API
 

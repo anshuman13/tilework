@@ -95,6 +95,7 @@ Set `clamp` only where a tap shows the whole title, and `oneLine` only for names
 - With a `toggle` and no `onClick` the row is read as one switch.
 - `menu` shows three dots that TalkBack can reach. The long press is a shortcut.
 - In a swipe row the swipes are offered as actions, through `swipeActions`.
+- `selected` is read. `strike` and `muted` are not, so say it in `meta` too: "Done".
 
 ## API
 

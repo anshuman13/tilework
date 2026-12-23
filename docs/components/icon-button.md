@@ -32,7 +32,9 @@ IconBtn("pin", label = "Pin", onClick = { pinned = !pinned }, on = pinned)
 
 ![Three icon buttons: a plain one, a chosen one and one that is off](images/icon-button-plain-chosen-off-light.png)
 
-`on` gives the icon the colour of the text. Change the icon as well when there is a filled form of it, such as `star-empty` and `star-full`.
+- `on` gives the icon the colour of the text.
+- Change the icon as well when there is a filled form of it, such as `star-empty` and `star-full`.
+- One that is off is faded and takes no taps.
 
 ## Do and don't
 
@@ -44,7 +46,7 @@ IconBtn("pin", label = "Pin", onClick = { pinned = !pinned }, on = pinned)
 
 - `label` is what TalkBack reads, so it says what the button does: "Delete", not "Trash can".
 - The touch area is 48 by 48dp, whatever `iconSize` is.
-- TalkBack says that a button that is `on` is chosen. Change the label too: "Add to favourites", "Remove from favourites".
+- TalkBack says that a button that is `on` is chosen. Keep the same `label` for both: "Favourite".
 
 ## API
 

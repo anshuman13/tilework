@@ -30,7 +30,9 @@ NumberField(guests, { guests = it }, label = "Guests", range = 1..12)
 
 ![Number fields with a value and a hint, empty, with an error, and turned off](images/number-field-states-light.png)
 
-A button turns off at the end of the `range`. A typed number outside it counts as the nearest end, so your app never gets a number it has to refuse.
+- A button turns off at the end of the `range`.
+- A typed number outside it counts as the nearest end, so your app never gets a number it has to refuse.
+- An empty one gives null. A tap on either button then starts at 0, or at the end of the `range` nearest to it.
 
 ## Do and don't
 
@@ -41,7 +43,8 @@ A button turns off at the end of the `range`. A typed number outside it counts a
 ## Accessibility
 
 - The buttons are read as "Decrease" and "Increase". The words are fields of `Strings`.
-- The keyboard shows digits only.
+- TalkBack reads the label together with the number.
+- It takes digits only, and a minus when the `range` starts below 0.
 
 ## API
 

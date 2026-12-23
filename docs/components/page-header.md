@@ -67,8 +67,9 @@ Two lines at most. A tap shows the rest.
 ## Accessibility
 
 - The buttons are read as "Back" and "Menu". The words are fields of `Strings`.
-- The title is a heading for TalkBack.
-- The header grows with the text size of the phone, so nothing is cut.
+- The title is a heading for TalkBack. In a `CloseHeader` it is one only with `title`.
+- The header grows with the text size of the phone.
+- TalkBack reads all of a title that is cut, and says that a tap shows it.
 
 ## API
 

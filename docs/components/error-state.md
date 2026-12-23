@@ -54,6 +54,7 @@ Pass that message as `raw`, for someone who has to report it.
 
 - TalkBack reads it when it shows.
 - The button is read as "Try again". The words are fields of `Strings`.
+- The text behind "Show details" can be selected and copied.
 
 ## API
 

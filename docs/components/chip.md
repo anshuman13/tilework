@@ -54,6 +54,11 @@ A dot tells two kinds apart, a cross takes one away.
 
 `tone` sets the colour of the dot. `trailingIcon` stands after the text; a tap on it is a tap on the chip.
 
+## States
+
+- A chosen one has the accent colour in its text, fill and outline.
+- It cannot be turned off. Leave out a filter that finds nothing.
+
 ## Do and don't
 
 - Do let the chips scroll away with the list.
@@ -63,9 +68,10 @@ A dot tells two kinds apart, a cross takes one away.
 ## Accessibility
 
 - The colour of `late` and `warn` is not read. The text has to say it: "Yesterday".
-- TalkBack says that it is a button, and that a chip that is `on` is chosen.
+- TalkBack says that a chip with a tap is a button, and that one that is `on` is chosen.
 - Give `trailingIcon` a `trailingLabel`, such as "Remove Alex".
 - A chip is drawn 32dp high, more with a larger text, and can be tapped on 48dp.
+- The text stays on one line, and is cut when it is wider than the place it stands in.
 
 ## API
 

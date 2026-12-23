@@ -38,11 +38,13 @@ NavRail(
 ## Do and don't
 
 - Do use the same items in the same order as in the `NavBar`, from one list of `RailItem`.
+- Do put the rail and the page in a `Row`. An `AppScaffold` only has a place for a bar at the bottom.
 - Don't show a rail and a bar at the same time.
 
 ## Accessibility
 
 - TalkBack reads each item as a tab and says which one is chosen.
+- The name stays under the icon at all times. Keep it to one word.
 
 ## API
 

@@ -56,8 +56,9 @@ The colour and the icon say how serious it is.
 ## Accessibility
 
 - TalkBack reads it when it shows, without moving away from where people are.
-- Every status has an icon as well as a colour.
+- `Ok`, `Warn` and `Err` have an icon of their own. The others share one, so say in words what it is.
 - The action and the cross can each be tapped on 48dp.
+- A long text wraps, and the icon stays beside its first line.
 
 ## API
 

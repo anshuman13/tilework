@@ -56,6 +56,7 @@ Set `danger` to false.
 
 - The button says what it does, so it is clear when it is read by itself.
 - Back and a tap outside are the same as Cancel.
+- The detail does not scroll, so keep it short.
 
 ## API
 

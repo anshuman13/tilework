@@ -62,6 +62,7 @@ Column {
 ## Do and don't
 
 - Do write the label as something that is true when it is ticked: "Remind me".
+- Do let a tap on the dash tick all of them.
 - Don't write a label with a "not" in it.
 - Don't tick a box that agrees to something for people.
 
@@ -69,6 +70,8 @@ Column {
 
 - The whole row toggles and is read as one checkbox with its label.
 - A row is at least 48dp high, also with `ChoiceSize.Sm`.
+- A long label wraps, and the box stays beside its first line.
+- TalkBack reads the hint or the error with the label.
 
 ## API
 

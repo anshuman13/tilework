@@ -48,6 +48,7 @@ In a row, or on the corner of an icon.
 
 - TalkBack reads only the text. Say in the row what is counted.
 - The tone is not read, so the word has to carry the meaning.
+- The text stays on one line, so keep it to a count or one word.
 
 ## API
 

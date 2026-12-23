@@ -37,11 +37,13 @@ Accordion("Can I share a list?", open, onToggle = { open = !open }) {
 - Do write a title that tells people whether to open it.
 - Do put a `Hairline` between several.
 - Don't hide an error or a required field in a closed one.
+- Don't close one when another opens. People may want to read both.
 
 ## Accessibility
 
 - TalkBack offers to expand or collapse it.
 - When animations are off on the phone, it opens at once.
+- A long title wraps.
 
 ## API
 

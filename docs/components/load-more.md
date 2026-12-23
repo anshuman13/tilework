@@ -75,6 +75,7 @@ Column {
 
 - The spinner is read as "Loading".
 - `LoadMore` waits for a tap. People who use TalkBack can reach what comes after the list.
+- A long error wraps above the button.
 
 ## API
 

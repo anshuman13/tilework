@@ -16,6 +16,7 @@ since: 0.1.0
 
 - For a thing or a place, use an icon.
 - When the person does not matter for the task, leave it out.
+- For something to tap, use a [`ListRow`](list-row.md) with the avatar before the name.
 
 ## Example
 
@@ -55,7 +56,8 @@ Without a picture it shows the initials.
 ## Accessibility
 
 - TalkBack reads the name. In a group it reads all of them, also those that are not shown.
-- Put an avatar beside a name in a row that is read as one, or the name is read twice.
+- Beside the name in a row it is read twice. Give the avatar `Modifier.clearAndSetSemantics {}` there.
+- The initials keep their size when the text of the phone grows.
 
 ## API
 

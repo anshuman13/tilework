@@ -41,16 +41,19 @@ All choices are equally wide. A long name wraps, and when a word does not fit th
 
 ![A control that is off](images/segmented-control-off-light.png)
 
+- One choice can be off by itself, with `enabled` of its `Choice`.
+
 ## Do and don't
 
 - Do keep each name to one word.
 - Do always have one chosen.
-- Don't put icons and words in the same control.
+- Don't use it for actions. Put buttons in a [`ButtonRow`](button.md).
 
 ## Accessibility
 
 - TalkBack reads each choice as a radio button in a group, and says which one is chosen.
 - The chosen one has heavier text as well as a fill, so it does not depend on colour alone.
+- With a large text size the choices go under each other, so no word is cut.
 
 ## API
 

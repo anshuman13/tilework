@@ -43,6 +43,7 @@ For an icon or a text of your own in the same colours, take `Status.color()`, an
 ## Accessibility
 
 - TalkBack reads the word and not the colour.
+- The text does not wrap, so keep it short.
 
 ## API
 

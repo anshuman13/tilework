@@ -41,9 +41,14 @@ ExtendedFab("New note", onClick = {}, icon = "add")
 ```
 <!-- end -->
 
+## States
+
+- It cannot be turned off. Leave it out when nothing can be added.
+
 ## Do and don't
 
 - Do leave `Tokens.fabClear` of space under the list, so the last row can scroll out from under it.
+- Do mark it with `aboveSnacks`, so a toast does not cover it.
 - Don't show two on one page.
 - Don't use it for an action that deletes.
 
@@ -51,6 +56,7 @@ ExtendedFab("New note", onClick = {}, icon = "add")
 
 - `label` is what TalkBack reads for a `Fab`. An `ExtendedFab` is read by its text.
 - It is 56dp high, more than the 48dp a finger needs.
+- With a large text size the words of an `ExtendedFab` wrap and the button grows.
 
 ## API
 

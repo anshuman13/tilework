@@ -61,6 +61,7 @@ The words that components show by themselves, such as Cancel, are fields of `Str
 - Do run `Contrast.check` on your colours in a test. It lists the pairs that are hard to read.
 - Do read colours from `palette` and sizes from `Tokens` in what you draw yourself.
 - Don't type a colour or a size in a component.
+- Don't put a second theme with another mode inside a page. It changes the icons of the status bar too.
 
 ## Accessibility
 

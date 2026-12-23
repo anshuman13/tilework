@@ -16,6 +16,7 @@ since: 0.1.0
 
 - For a day, use a [`DateField`](date-field.md).
 - For how long something takes, use a [`NumberField`](number-field.md) with minutes.
+- For many times after each other, a [`TextField`](text-field.md) is faster. The time is picked on the clock and cannot be typed.
 
 ## Example
 
@@ -59,6 +60,8 @@ if (open) {
 ## States
 
 ![Time fields with a time, with an error, and turned off](images/time-field-states-light.png)
+
+- A time cannot be taken away again. For that, use a `TimeDialog` with "No time" as its second button.
 
 ## Do and don't
 

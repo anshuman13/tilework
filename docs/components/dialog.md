@@ -64,6 +64,8 @@ When an answer can lose something.
 - Back and a tap outside call `onDismiss`. Treat both as the answer that changes nothing.
 - TalkBack stays inside the dialog until it closes.
 - The icon is not read, so the title has to say it all.
+- With a large text size buttons that do not fit go under each other.
+- The text does not scroll. Keep it to a sentence or two.
 
 ## API
 
