@@ -99,7 +99,7 @@ div()
 
 ## Keyboard
 
-Enter opens the calendar, the arrow keys move and Escape closes.
+Enter opens the calendar and chooses the filled day. Arrows move a day or week, Page Up and Down a month. Escape closes.
 
 ## API
 
@@ -109,7 +109,7 @@ Enter opens the calendar, the arrow keys move and Escape closes.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Field::date(label, state)` | A day, or a period with `DatePickerState::range`, from a calendar that opens under the field. |
+| `Field::date(label, state)` | A day, or a period with `DatePickerState::range`, from a calendar that opens under the field. Make the state after `init`, or the keys do not reach its days. |
 | `.label_hidden()` | Leaves the label to the screen reader, where the page says already what the field is. |
 | `.help(text)` | A muted line under the field. An error takes its place. |
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. |

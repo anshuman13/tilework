@@ -13,6 +13,7 @@ use gpui_kit::component::{Disableable, Icon, IconName, Sizable};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::days::{Days, with_keys};
 use crate::hooks::hooks;
 use crate::kit::icon;
 use crate::said::{plain, said};
@@ -33,6 +34,7 @@ struct Given {
 }
 
 type FindFocus = Box<dyn FnOnce(&App) -> FocusHandle>;
+type FindKeys = Box<dyn FnOnce(&mut Window, &mut App) -> bool>;
 type Draw = Box<dyn FnOnce(Given, &mut Window, &mut App) -> AnyElement>;
 
 /// A form control with its label, help and error. Make the state with gpui-kit (`InputState`, `SelectState`, ...), keep
@@ -65,6 +67,8 @@ pub struct Field {
     framed: bool,
     // Read while drawing, since a field is made without a `cx`.
     find_focus: Option<FindFocus>,
+    // Whether the keys are in what opened from the field, where the focus of the state does not reach.
+    find_keys: Option<FindKeys>,
     draw: Draw,
 }
 
@@ -99,6 +103,7 @@ impl Field {
             unit: None,
             framed,
             find_focus: None,
+            find_keys: None,
             draw: Box::new(draw),
         }
     }
@@ -281,21 +286,27 @@ impl Field {
         .focused_by(state)
     }
 
-    /// A day, or a period with `DatePickerState::range`, from a calendar that opens under the field.
+    /// A day, or a period with `DatePickerState::range`, from a calendar that opens under the field. Make the state after
+    /// [`init`](crate::init), or the keys do not reach its days.
     pub fn date(label: impl Into<SharedString>, state: &Entity<DatePickerState>) -> Self {
-        let date = state.clone();
-        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
-            DatePicker::new(&date)
+        let (date, open) = (state.clone(), state.clone());
+        let mut field = Self::made(("field", state.entity_id()), label, true, move |given, window, cx| {
+            let name = given.said.clone();
+            let picker = DatePicker::new(&date)
                 .appearance(false)
                 .small()
                 .cleanable(true)
                 .accessibility_label(given.said)
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose_date.into()))
                 .disabled(given.disabled)
-                .when(given.disabled, |d| d.opacity(tokens::OFF))
-                .into_any_element()
+                .when(given.disabled, |d| d.opacity(tokens::OFF));
+            with_keys(picker, &date, name, window, cx)
         })
-        .focused_by(state)
+        .focused_by(state);
+        field.find_keys = Some(Box::new(move |window, cx| {
+            Days::of(&open, window, cx).read(cx).has_keys(window)
+        }));
+        field
     }
 
     /// A time of the day. The digits go to the hour and then to the minute, and the arrow keys change them. The state says
@@ -422,7 +433,8 @@ impl RenderOnce for Field {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let focus = self.find_focus.map(|find| find(cx));
-        let focused = focus.as_ref().is_some_and(|f| f.contains_focused(window, cx));
+        let inside = self.find_keys.is_some_and(|find| find(window, cx));
+        let focused = inside || focus.as_ref().is_some_and(|f| f.contains_focused(window, cx));
         let required = self.required.then(|| hooks().strings.required.into());
         let name: Vec<SharedString> = [Some(self.label.clone()), self.unit, required]
             .into_iter()

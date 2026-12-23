@@ -1,3 +1,5 @@
+use jiff::civil::Date;
+
 /// The words components show or read out by themselves. Pass your own in [`Hooks::strings`](crate::Hooks::strings) for
 /// another language, and end with `..Strings::default()`, since words are added in minor versions.
 #[derive(Clone, Copy, Debug)]
@@ -46,6 +48,12 @@ pub struct Strings {
     pub choose: &'static str,
     /// A date field without a date.
     pub choose_date: &'static str,
+    /// What a screen reader calls the day the keys are on in a calendar.
+    pub day: fn(Date) -> String,
+    /// What a screen reader calls the button to the month before.
+    pub month_before: &'static str,
+    /// What a screen reader calls the button to the month after.
+    pub month_after: &'static str,
     /// The button that copies a block of code.
     pub copy: &'static str,
     /// The field of the command palette before anything is typed.
@@ -97,6 +105,9 @@ pub(crate) const ENGLISH: Strings = Strings {
     path: "Path",
     choose: "Choose",
     choose_date: "Choose a date",
+    day: |day| day.strftime("%A %-d %B %Y").to_string(),
+    month_before: "Previous month",
+    month_after: "Next month",
     copy: "Copy",
     find_command: "Find a command",
     no_command: "No command has that name",

@@ -4,17 +4,21 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use gpui_kit::component::ElementExt;
+use gpui_kit::component::calendar::Date;
 use gpui_kit::component::combobox::ComboboxState;
+use gpui_kit::component::date_picker::{DatePickerEvent, DatePickerState};
 use gpui_kit::component::input::{InputState, OtpState};
 use gpui_kit::component::select::SearchableVec;
+use gpui_kit::component::time_field::TimePrecision;
 use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::prelude::*;
 use gpui_kit::test::{TestEventExt, TestQueryExt, TestWindowExt};
 use gpui_kit::{
-    AnyElement, App, Bounds, ClickEvent, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent,
-    Keystroke, MouseButton, Pixels, Render, Role, ScrollDelta, ScrollEvent, ScrollHandle, SharedString, TestAppContext,
-    VisualTestContext, Window, div, point, px, size,
+    AnyElement, App, Bounds, ClickEvent, Context, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent,
+    KeyUpEvent, Keystroke, MouseButton, Pixels, Render, Role, ScrollDelta, ScrollEvent, ScrollHandle, SharedString,
+    TestAppContext, VisualTestContext, Window, div, point, px, size,
 };
+use jiff::civil::{Weekday, date};
 use tilework_gpui::kit::Tip;
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
@@ -4228,5 +4232,277 @@ fn a_screen_reader_is_told_how_many_rows_a_long_list_has(cx: &mut TestAppContext
             let own = name.strip_prefix("Day ").map(|i| i.parse::<u64>().unwrap() + 1);
             assert_eq!(place, (own, own.map(|_| 200)), "{name}");
         }
+    }
+}
+
+struct Trip {
+    leaves: Entity<DatePickerState>,
+    note: Entity<InputState>,
+    changes: Rc<RefCell<Vec<Date>>>,
+}
+
+impl Render for Trip {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .size_full()
+            .child(Field::date("Leaves", &self.leaves))
+            .child(Field::text("Note", &self.note))
+    }
+}
+
+type Leaves = fn(&mut Window, &mut Context<DatePickerState>) -> DatePickerState;
+
+// A page with a date field that has the focus, and what it told the app.
+fn trip(leaves: Leaves, cx: &mut TestAppContext) -> (Entity<Trip>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let leaves = cx.new(|cx| leaves(window, cx));
+            let note = cx.new(|cx| InputState::new(window, cx));
+            let changes = Rc::new(RefCell::new(vec![]));
+            let told = changes.clone();
+            cx.subscribe(&leaves, move |_, DatePickerEvent::Change(to), _| {
+                told.borrow_mut().push(to.date());
+            })
+            .detach();
+            cx.new(|_| Trip { leaves, note, changes })
+        })
+    });
+    let (handle, page) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| window.focus_next(cx));
+    (page, cx)
+}
+
+fn friday(window: &mut Window, cx: &mut Context<DatePickerState>) -> DatePickerState {
+    let mut state = DatePickerState::new(window, cx);
+    state.set_date(date(2027, 5, 14), window, cx);
+    state
+}
+
+// The day the keys are on, and whether it is chosen. `None` while the calendar is closed.
+fn day(cx: &mut VisualTestContext) -> Option<(String, bool)> {
+    cx.run_until_parked();
+    let nodes = nodes(cx);
+    let day = nodes.iter().find(|n| n["aria"]["role"] == "GridCell")?;
+    let name = day["aria"]["label"].as_str().unwrap().to_owned();
+    Some((name, day["aria"]["selected"] == true))
+}
+
+fn on(name: &str, chosen: bool) -> Option<(String, bool)> {
+    Some((name.to_owned(), chosen))
+}
+
+fn in_field(page: &Entity<Trip>, cx: &mut VisualTestContext) -> bool {
+    cx.run_until_parked();
+    cx.update(|window, cx| page.read(cx).leaves.focus_handle(cx).is_focused(window))
+}
+
+fn leaves(page: &Entity<Trip>, cx: &VisualTestContext) -> Date {
+    page.read_with(cx, |p, cx| p.leaves.read(cx).date())
+}
+
+#[gpui_kit::test]
+fn the_keys_choose_a_day(cx: &mut TestAppContext) {
+    let (page, cx) = trip(friday, cx);
+    assert_eq!(day(cx), None);
+    press("enter", cx);
+    assert_eq!(day(cx), on("Friday 14 May 2027", true));
+    for (key, name) in [
+        ("right", "Saturday 15 May 2027"),
+        ("down", "Saturday 22 May 2027"),
+        ("left", "Friday 21 May 2027"),
+        ("pagedown", "Monday 21 June 2027"),
+        ("up", "Monday 14 June 2027"),
+        ("pageup", "Friday 14 May 2027"),
+        ("pageup", "Wednesday 14 April 2027"),
+    ] {
+        press(key, cx);
+        assert_eq!(day(cx), on(name, name == "Friday 14 May 2027"), "{key}");
+    }
+    assert_eq!(leaves(&page, cx), Date::Single(Some(date(2027, 5, 14))));
+    assert!(page.read_with(cx, |p, _| p.changes.borrow().is_empty()));
+    press("enter", cx);
+    assert_eq!(day(cx), None);
+    assert!(in_field(&page, cx));
+    let april = Date::Single(Some(date(2027, 4, 14)));
+    assert_eq!(leaves(&page, cx), april);
+    assert_eq!(page.read_with(cx, |p, _| p.changes.borrow().clone()), [april]);
+    // Again, and with Space.
+    for key in ["enter", "right", "space"] {
+        press(key, cx);
+        cx.run_until_parked();
+    }
+    assert_eq!(leaves(&page, cx), Date::Single(Some(date(2027, 4, 15))));
+}
+
+#[gpui_kit::test]
+fn escape_leaves_the_day_and_gives_the_focus_back(cx: &mut TestAppContext) {
+    let (page, cx) = trip(friday, cx);
+    for key in ["enter", "right", "pagedown", "escape"] {
+        press(key, cx);
+        cx.run_until_parked();
+    }
+    assert_eq!(day(cx), None);
+    assert!(in_field(&page, cx));
+    assert_eq!(leaves(&page, cx), Date::Single(Some(date(2027, 5, 14))));
+    press("enter", cx);
+    assert_eq!(day(cx), on("Friday 14 May 2027", true));
+    press("delete", cx);
+    assert_eq!(day(cx), None);
+    assert!(in_field(&page, cx));
+    assert_eq!(leaves(&page, cx), Date::Single(None));
+}
+
+#[gpui_kit::test]
+fn a_calendar_without_a_day_opens_on_today(cx: &mut TestAppContext) {
+    let (_, cx) = trip(DatePickerState::new, cx);
+    let today = || jiff::ZonedDateTime::now().date().strftime("%A %-d %B %Y").to_string();
+    let before = today();
+    press("enter", cx);
+    let (name, chosen) = day(cx).unwrap();
+    assert!([before, today()].contains(&name), "{name}");
+    assert!(!chosen);
+}
+
+#[gpui_kit::test]
+fn the_keys_choose_a_period(cx: &mut TestAppContext) {
+    let (page, cx) = trip(
+        |window, cx| {
+            let mut state = DatePickerState::range(window, cx).number_of_months(2);
+            state.set_date((date(2027, 5, 14), date(2027, 5, 16)), window, cx);
+            state
+        },
+        cx,
+    );
+    for key in ["enter", "right", "enter"] {
+        press(key, cx);
+        cx.run_until_parked();
+    }
+    // The first day, and then on to the last one.
+    assert_eq!(day(cx), on("Saturday 15 May 2027", true));
+    for key in ["pagedown", "pagedown", "down"] {
+        press(key, cx);
+    }
+    assert_eq!(day(cx), on("Thursday 22 July 2027", false));
+    press("enter", cx);
+    assert!(in_field(&page, cx));
+    let stay = Date::Range(Some(date(2027, 5, 15)), Some(date(2027, 7, 22)));
+    assert_eq!(leaves(&page, cx), stay);
+    assert_eq!(page.read_with(cx, |p, _| p.changes.borrow().clone()), [stay]);
+    // A period that is not finished is dropped.
+    for key in ["enter", "right", "enter", "escape"] {
+        press(key, cx);
+        cx.run_until_parked();
+    }
+    assert_eq!(leaves(&page, cx), stay);
+    press("enter", cx);
+    assert_eq!(day(cx), on("Saturday 15 May 2027", true));
+}
+
+#[gpui_kit::test]
+fn the_keys_pass_by_a_disabled_day(cx: &mut TestAppContext) {
+    let (page, cx) = trip(
+        |window, cx| {
+            let weekend = |day: &jiff::civil::Date| matches!(day.weekday(), Weekday::Saturday | Weekday::Sunday);
+            let mut state = DatePickerState::new(window, cx).disabled_matcher(weekend);
+            state.set_date(date(2027, 5, 14), window, cx);
+            state
+        },
+        cx,
+    );
+    press("enter", cx);
+    press("right", cx);
+    assert_eq!(day(cx), on("Monday 17 May 2027", false));
+    press("enter", cx);
+    assert_eq!(leaves(&page, cx), Date::Single(Some(date(2027, 5, 17))));
+}
+
+#[gpui_kit::test]
+fn a_calendar_with_a_time_stays_open_and_tab_reaches_the_time(cx: &mut TestAppContext) {
+    let (page, cx) = trip(
+        |window, cx| {
+            let mut state = DatePickerState::new(window, cx).time_precision(TimePrecision::Minute);
+            state.set_date(date(2027, 5, 14), window, cx);
+            state
+        },
+        cx,
+    );
+    for key in ["enter", "right", "enter"] {
+        press(key, cx);
+        cx.run_until_parked();
+    }
+    assert_eq!(day(cx), on("Saturday 15 May 2027", true));
+    for key in ["tab", "1", "8"] {
+        press(key, cx);
+        cx.run_until_parked();
+    }
+    assert!(day(cx).is_some());
+    press("enter", cx);
+    assert_eq!(day(cx), None);
+    assert!(in_field(&page, cx));
+    let at = page.read_with(cx, |p, cx| p.leaves.read(cx).date_time().start());
+    assert_eq!(at, Some(date(2027, 5, 15).at(18, 0, 0, 0)));
+}
+
+#[gpui_kit::test]
+fn tab_closes_the_calendar_and_goes_on(cx: &mut TestAppContext) {
+    let (page, cx) = trip(friday, cx);
+    press("enter", cx);
+    press("tab", cx);
+    assert_eq!(day(cx), None);
+    assert!(cx.update(|window, cx| page.read(cx).note.focus_handle(cx).is_focused(window)));
+    press("shift-tab", cx);
+    press("enter", cx);
+    press("shift-tab", cx);
+    assert_eq!(day(cx), None);
+    assert!(in_field(&page, cx));
+}
+
+#[gpui_kit::test]
+fn the_pointer_and_the_keys_work_on_the_same_calendar(cx: &mut TestAppContext) {
+    let (page, cx) = trip(DatePickerState::range, cx);
+    let at = |id: &'static str, cx: &mut VisualTestContext| {
+        cx.update(|window, cx| window.click(id, cx));
+        cx.run_until_parked();
+    };
+    page.update_in(cx, |p, window, cx| {
+        p.leaves.update(cx, |s, cx| {
+            s.set_date((date(2027, 5, 14), date(2027, 5, 16)), window, cx)
+        });
+    });
+    press("enter", cx);
+    press("enter", cx);
+    press("right", cx);
+    press("right", cx);
+    at("calendar-2027-05-20-0-3", cx);
+    let stay = Date::Range(Some(date(2027, 5, 14)), Some(date(2027, 5, 20)));
+    assert_eq!(leaves(&page, cx), stay);
+    // The first day with the pointer, and the last with the keys.
+    press("enter", cx);
+    at("calendar-2027-05-04-0-1", cx);
+    assert_eq!(day(cx), on("Tuesday 4 May 2027", true));
+    press("down", cx);
+    press("enter", cx);
+    let stay = Date::Range(Some(date(2027, 5, 4)), Some(date(2027, 5, 11)));
+    assert_eq!(leaves(&page, cx), stay);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_finds_the_buttons_for_the_months(cx: &mut TestAppContext) {
+    let (_, cx) = trip(friday, cx);
+    press("enter", cx);
+    let names = named(cx);
+    for (role, name) in [
+        ("Grid", "Leaves"),
+        ("Button", "Previous month"),
+        ("Button", "Next month"),
+    ] {
+        assert!(names.contains(&(role.into(), name.into())), "no {name}: {names:?}");
     }
 }

@@ -78,6 +78,7 @@ pub mod chart;
 mod choice;
 mod colours;
 pub mod contrast;
+mod days;
 pub mod dialog;
 mod field;
 #[cfg(feature = "file-icons")]
@@ -147,6 +148,7 @@ pub fn init(cx: &mut gpui_kit::App) {
 pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     hooks::set(hooks);
     fonts::load(cx);
+    days::init(cx);
     dialog::init(cx);
     overlay::init(cx);
     reveal::init(cx);
