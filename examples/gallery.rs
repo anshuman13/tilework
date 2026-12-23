@@ -2,12 +2,14 @@
 //! With `-- --docs` it writes the pictures, the code and the API of the pages in `docs/components` instead, and shows no
 //! window.
 
-use std::collections::HashMap;
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
+use gpui_kit::base::ElementExt;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
-use tilework_gpui::in_view::Reveal;
 use tilework_gpui::*;
 
 #[path = "gallery/components/mod.rs"]
@@ -16,15 +18,19 @@ mod components;
 mod offscreen;
 #[path = "gallery/patterns/mod.rs"]
 mod patterns;
+#[path = "gallery/reader.rs"]
+mod reader;
 #[path = "gallery/shots.rs"]
 mod shots;
 #[path = "gallery/theme.rs"]
 mod theme;
 
-use components::{Draw, Sample};
+use components::{Draw, Part, Sample};
 use theme::EXTRAS;
 
-const NAV_W: Pixels = px(240.);
+// The list of the page's headings, and the window that has room for it.
+const TOC_W: Pixels = px(200.);
+const WIDE: Pixels = px(1160.);
 // The room of the window buttons, which stand over the list on a Mac.
 const BAR_H: Pixels = px(36.);
 const MODES: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
@@ -48,12 +54,6 @@ fn palettes(accent: usize) -> Palettes {
     }
 }
 
-/// "in-rows" as "In rows".
-fn title(name: &str) -> String {
-    let (first, rest) = name.split_at(1);
-    first.to_uppercase() + &rest.replace('-', " ")
-}
-
 struct Gallery {
     // First the components of `docs`, then `EXTRAS`.
     at: usize,
@@ -66,8 +66,11 @@ struct Gallery {
     words: Entity<InputState>,
     // Whether the window buttons stand over the list.
     bar: bool,
-    nav: Reveal,
     scroll: ScrollHandle,
+    // The samples whose code shows.
+    codes: HashSet<(&'static str, &'static str)>,
+    // Where each heading of the page was drawn.
+    tops: Rc<RefCell<HashMap<String, Pixels>>>,
 }
 
 impl Gallery {
@@ -89,8 +92,9 @@ impl Gallery {
             accent: 0,
             words,
             bar: false,
-            nav: Reveal::default(),
             scroll: ScrollHandle::new(),
+            codes: HashSet::new(),
+            tops: Rc::default(),
         }
     }
 
@@ -102,111 +106,70 @@ impl Gallery {
 
     fn open(&mut self, at: usize, cx: &mut Context<Self>) {
         self.at = at;
+        self.tops.borrow_mut().clear();
         self.scroll.set_offset(Point::default());
         cx.notify();
     }
 
-    fn nav_row(&self, i: usize, name: SharedString, cx: &mut Context<Self>) -> Stateful<Div> {
+    fn side(&self, cx: &mut Context<Self>) -> Sidebar {
         let c = Theme::of(cx).c;
-        let on = i == self.at;
-        let row = div()
-            .id(("page", i))
-            .role(Role::Button)
-            .aria_label(name.clone())
-            .flex()
-            .flex_none()
-            .items_center()
-            .h(tokens::H_NAV)
-            .px(tokens::SPACE_8)
-            .rounded(tokens::R_CONTROL)
-            .cursor_pointer()
-            .text_size(tokens::TEXT_SMALL)
-            .when(on, |d| {
-                d.bg(c.list_selected)
-                    .text_color(c.accent)
-                    .font_weight(FontWeight::MEDIUM)
-            })
-            .when(!on, |d| {
-                d.text_color(c.fg_muted)
-                    .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
-            })
-            .child(name)
-            .on_click(cx.listener(move |g, _, _, cx| g.open(i, cx)));
-        kit::stop(row, &c, cx)
-    }
-
-    fn side(&self, cx: &mut Context<Self>) -> Div {
-        let c = Theme::of(cx).c;
-        let mut rows = div()
-            .id("pages")
-            .flex()
-            .flex_col()
-            .flex_1()
-            .min_h_0()
-            .overflow_y_scroll()
-            .track_scroll(&self.nav.scroll)
-            .px(tokens::SPACE_12)
-            .pb(tokens::SPACE_12);
         let words = self.words.read(cx).value().trim().to_lowercase();
-        let mut last = SharedString::default();
         let docs = self
             .docs
             .iter()
             .map(|p| (p.group.clone().into(), p.title.clone().into()));
         let more = EXTRAS.iter().map(|p| (theme::GROUP.into(), p.name.into()));
         let all: Vec<(SharedString, SharedString)> = docs.chain(more).collect();
-        let found = all
-            .into_iter()
-            .enumerate()
-            .filter(|(_, (_, name))| name.to_lowercase().contains(&words));
-        for (i, (group, name)) in found {
-            if group != last {
-                rows = rows.child(
-                    kit::section(group.clone(), &c)
-                        .text_size(tokens::TEXT_META)
-                        .text_color(c.fg_strong)
-                        .flex_none()
-                        .px(tokens::SPACE_8)
-                        .when(!last.is_empty(), |d| d.mt(tokens::SPACE_16)),
-                );
-                last = group;
+        let mut groups: Vec<(SharedString, Vec<SideItem>)> = vec![];
+        for (i, (group, name)) in all.into_iter().enumerate() {
+            if !name.to_lowercase().contains(&words) {
+                continue;
             }
-            rows = rows.child(self.nav_row(i, name, cx));
+            let item = SideItem::new(("page", i), name)
+                .on(i == self.at)
+                .on_click(cx.listener(move |g, _, _, cx| g.open(i, cx)));
+            match groups.last_mut() {
+                Some((last, items)) if *last == group => items.push(item),
+                _ => groups.push((group, vec![item])),
+            }
         }
-        if last.is_empty() {
-            rows = rows.child(kit::meta("Nothing has that name", c.fg_muted).px(tokens::SPACE_8));
-        }
-        let head = div()
-            .flex()
-            .flex_col()
-            .flex_none()
-            .gap(tokens::SPACE_12)
-            .p(tokens::SPACE_12)
-            .when(self.bar, |d| d.pt(BAR_H))
-            .child(
-                div()
-                    .px(tokens::SPACE_8)
-                    .text_size(tokens::TEXT_TITLE)
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(c.fg_strong)
-                    .child("Tilework"),
-            )
-            .child(kit::search(&self.words, &c).h(tokens::H_CONTROL + tokens::SPACE_4));
+        let name = div()
+            .px(tokens::SPACE_8)
+            .when(self.bar, |d| d.pt(BAR_H - tokens::SPACE_12))
+            .text_size(tokens::TEXT_TITLE)
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_color(c.fg_strong)
+            .child("Tilework");
         let mode = cx.listener(|g, i: &usize, window, cx| {
             g.mode = *i;
             g.dress(window, cx);
         });
-        let switches = div()
-            .flex()
-            .flex_col()
-            .items_center()
-            .gap(tokens::SPACE_12)
-            .p(tokens::SPACE_12)
-            .border_t_1()
-            .border_color(c.border)
-            .child(Choices::segments("mode", "Colours", ["System", "Light", "Dark"], self.mode).on_pick(mode))
-            .child(self.accents(cx));
-        kit::side(NAV_W, &c).child(head).child(rows).child(switches)
+        let modes = Choices::segments("mode", "Colours", ["System", "Light", "Dark"], self.mode).on_pick(mode);
+        // What is found shows at once, so its groups do not fold.
+        let side = if words.is_empty() {
+            Sidebar::new("pages", "Pages").folds()
+        } else {
+            Sidebar::new("found", "Found pages")
+        };
+        let side = side
+            .head(name)
+            .head(kit::search(&self.words, &c).h(tokens::H_CONTROL + tokens::SPACE_4));
+        let side = if groups.is_empty() {
+            side.group("Nothing has that name", [])
+        } else {
+            groups
+                .into_iter()
+                .fold(side, |side, (title, items)| side.group(title, items))
+        };
+        side.foot(
+            div()
+                .flex()
+                .flex_col()
+                .items_center()
+                .gap(tokens::SPACE_12)
+                .child(modes)
+                .child(self.accents(cx)),
+        )
     }
 
     // The accents, each as a dot in its colour.
@@ -257,50 +220,173 @@ impl Gallery {
         }
     }
 
-    // The title of the page that shows, what it is about, its body and the names it stands for.
-    fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> (SharedString, SharedString, Div) {
+    // The page that shows: its title, what it is about, its body and its headings.
+    fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> (SharedString, String, Div, Vec<String>) {
         Theme::sync_menus(window, cx);
-        let c = Theme::of(cx).c;
-        let (title, summary, body, names) = if let Some(page) = self.docs.get(self.at).cloned() {
-            let parts: Vec<_> = page
-                .samples
-                .iter()
-                .map(|sample| {
-                    let drawn = self.sample(page.slug, sample, window, cx);
-                    let label = title(sample.name);
-                    kit::group(kit::section(label, &c), div().id(sample.name).child(drawn))
-                })
-                .collect();
-            let body = div().flex().flex_col().gap(tokens::SPACE_24).children(parts);
-            let names = page.names.join(", ");
-            (page.title.into(), page.summary.into(), body.into_any_element(), names)
-        } else {
+        let Some(page) = self.docs.get(self.at).cloned() else {
             let page = &EXTRAS[self.at - self.docs.len()];
-            (page.name.into(), page.summary.into(), (page.draw)(cx), String::new())
+            return (
+                page.name.into(),
+                page.summary.into(),
+                div().child((page.draw)(cx)),
+                vec![],
+            );
         };
-        let code = (!names.is_empty()).then(|| {
-            let names = div()
-                .font_family(tokens::FONT_CODE)
-                .text_size(tokens::TEXT_META)
-                .text_color(c.fg_muted)
-                .child(names);
-            kit::group(kit::section("In code", &c), names)
+        let mut body = div().flex().flex_col().gap(tokens::SPACE_16);
+        let mut heads = vec![];
+        for (i, part) in page.parts.iter().enumerate() {
+            body = body.child(match part {
+                Part::Heading(title) => {
+                    heads.push(title.clone());
+                    self.heading(title, i == 0, cx)
+                }
+                Part::Text(text) => reader::text(&page, i, text),
+                Part::Advice(lines) => reader::advice(&page, i, lines, cx),
+                Part::Code(code) => reader::code(&page, i, code, cx),
+                Part::Api(rows) => reader::api(&page, rows, cx),
+                Part::Sample(name, code) => {
+                    let sample = page.samples.iter().find(|s| s.name == name);
+                    let sample = sample.unwrap_or_else(|| panic!("{} has no sample {name}", page.slug));
+                    let drawn = self.sample(page.slug, sample, window, cx);
+                    self.framed((page.slug, sample.name), drawn, code.as_deref(), cx)
+                }
+            });
+        }
+        let also = page.related.iter().filter_map(|slug| {
+            let at = self.docs.iter().position(|p| p.slug == slug)?;
+            let name = self.docs[at].title.clone();
+            Some(Link::new(("related", at), name).on_click(cx.listener(move |g, _, _, cx| g.open(at, cx))))
         });
-        let content = div().flex().flex_col().gap(tokens::SPACE_24).child(body).children(code);
-        (title, summary, content)
+        let also = div().flex().flex_wrap().gap(tokens::SPACE_16).children(also);
+        let body = body.child(self.heading("See also", false, cx)).child(also);
+        heads.push("See also".into());
+        (page.title.clone().into(), page.summary.clone(), body, heads)
+    }
+
+    // A heading that tells where it is, for the list at the right.
+    fn heading(&self, title: &str, first: bool, cx: &App) -> AnyElement {
+        let (tops, name) = (self.tops.clone(), title.to_owned());
+        reader::heading(title, first, &Theme::of(cx).c)
+            .on_prepaint(move |b, _, _| {
+                tops.borrow_mut().insert(name.clone(), b.top());
+            })
+            .into_any_element()
+    }
+
+    // A sample that works, over its code.
+    fn framed(
+        &self,
+        of: (&'static str, &'static str),
+        drawn: AnyElement,
+        code: Option<&str>,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let c = Theme::of(cx).c;
+        let shown = self.codes.contains(&of);
+        let foot = code.map(|code| {
+            let label = if shown { "Hide code" } else { "Show code" };
+            let show = Link::new("show-code", label).on_click(cx.listener(move |g, _, _, cx| {
+                if !g.codes.remove(&of) {
+                    g.codes.insert(of);
+                }
+                cx.notify();
+            }));
+            let id = format!("{}-{}-code", of.0, of.1);
+            div()
+                .border_t_1()
+                .border_color(c.border)
+                .child(
+                    div()
+                        .flex()
+                        .px(tokens::SPACE_16)
+                        .py(tokens::SPACE_8)
+                        .text_size(tokens::TEXT_SMALL)
+                        .child(show),
+                )
+                .when(shown, |d| {
+                    d.child(div().px(tokens::SPACE_12).pb(tokens::SPACE_12).child(code_block(
+                        id,
+                        code.to_owned(),
+                        "rust",
+                        &c,
+                    )))
+                })
+        });
+        div()
+            .id(of.1)
+            .rounded(tokens::R_CARD)
+            .border_1()
+            .border_color(c.border_card)
+            .child(div().p(tokens::SPACE_24).child(drawn))
+            .children(foot)
+            .into_any_element()
+    }
+
+    // The headings of the page, of which the one that is read stands out.
+    fn on_this_page(&self, heads: Vec<String>, cx: &mut Context<Self>) -> Div {
+        let c = Theme::of(cx).c;
+        let top = self.scroll.bounds().top();
+        let tops = self.tops.borrow();
+        let end = self.scroll.offset().y <= -self.scroll.max_offset().y + px(1.) && self.scroll.offset().y < px(0.);
+        let read = if end {
+            heads.len().saturating_sub(1)
+        } else {
+            let seen = |head: &String| tops.get(head).is_some_and(|y| *y <= top + tokens::SPACE_48);
+            heads.iter().rposition(seen).unwrap_or(0)
+        };
+        let rows = heads.into_iter().enumerate().map(|(i, head)| {
+            let on = i == read;
+            let to = head.clone();
+            div()
+                .id(("head", i))
+                .pl(tokens::SPACE_12)
+                .py(tokens::SPACE_4)
+                .border_l_2()
+                .border_color(if on { c.accent } else { c.border })
+                .cursor_pointer()
+                .text_color(if on { c.accent } else { c.fg_muted })
+                .hover(|d| d.text_color(c.fg_strong))
+                .child(head)
+                .on_click(cx.listener(move |g, _, _, cx| {
+                    if let Some(y) = g.tops.borrow().get(&to) {
+                        let mut offset = g.scroll.offset();
+                        offset.y += g.scroll.bounds().top() - *y;
+                        offset.y = offset.y.max(-g.scroll.max_offset().y).min(px(0.));
+                        g.scroll.set_offset(offset);
+                    }
+                    cx.notify();
+                }))
+        });
+        div()
+            .flex()
+            .flex_col()
+            .flex_none()
+            .w(TOC_W)
+            .pt(tokens::SPACE_32)
+            .pr(tokens::SPACE_24)
+            .text_size(tokens::TEXT_SMALL)
+            .child(
+                div()
+                    .pb(tokens::SPACE_8)
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(c.fg_strong)
+                    .child("On this page"),
+            )
+            .children(rows)
     }
 }
 
 impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let (title, summary, content) = self.content(window, cx);
-        let head = kit::title_bar(title, Some(summary.to_string()), &c);
+        let (title, summary, content, heads) = self.content(window, cx);
+        let head = kit::title_bar(title, Some(summary), &c);
         let shown = kit::page("shown", kit::body().child(content)).track_scroll(&self.scroll);
-        let side = keys::over(self.side(cx), "Pages", Some(&self.nav.scroll));
+        let wide = window.viewport_size().width >= WIDE && !heads.is_empty();
         kit::root(&c)
-            .child(side)
+            .child(self.side(cx))
             .child(div().flex_1().min_w_0().h_full().child(kit::held(head, shown)))
+            .when(wide, |d| d.child(self.on_this_page(heads, cx)))
     }
 }
 
@@ -333,7 +419,7 @@ fn run() {
         cx.bind_keys(KeyBinding::load("secondary-q", Box::new(Quit), None, false, None, cx));
         cx.on_action(|_: &Quit, cx| cx.quit());
         cx.on_window_closed(|cx, _| cx.quit()).detach();
-        let bounds = Bounds::centered(None, size(px(1100.), px(800.)), cx);
+        let bounds = Bounds::centered(None, size(px(1280.), px(860.)), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             titlebar: Some(TitlebarOptions {

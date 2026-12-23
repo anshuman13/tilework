@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use super::{SAMPLES, Sample};
 use crate::patterns;
@@ -15,8 +16,10 @@ use crate::patterns;
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 const END: &str = "<!-- end -->";
 
+type Pages = &'static [(&'static str, &'static [Sample])];
+
 /// The folders under `docs` with their pages.
-const KINDS: [(&str, &[(&str, &[Sample])]); 2] = [("components", SAMPLES), ("patterns", patterns::SAMPLES)];
+const KINDS: [(&str, Pages); 2] = [("components", SAMPLES), ("patterns", patterns::SAMPLES)];
 
 /// A file of `docs/components` or `docs/patterns`.
 #[derive(Clone)]
@@ -29,9 +32,87 @@ pub struct Page {
     pub group: String,
     pub summary: String,
     pub names: Vec<String>,
-    #[cfg_attr(not(test), expect(dead_code))]
     pub related: Vec<String>,
     text: String,
+    /// What the page says, to draw it in the gallery.
+    pub parts: Rc<[Part]>,
+}
+
+/// A part of a page.
+pub enum Part {
+    Heading(String),
+    Text(String),
+    /// Lines that say what to do or not to do.
+    Advice(Vec<(bool, String)>),
+    /// The sample of this name, and its code.
+    Sample(String, Option<String>),
+    /// Code without a picture.
+    Code(String),
+    /// Names, and what they do.
+    Api(Vec<(String, String)>),
+}
+
+// The parts of the text under the front matter.
+fn parts(slug: &str, text: &str) -> Vec<Part> {
+    let body = text.splitn(3, "---\n").nth(2).unwrap_or_default();
+    let mut out: Vec<Part> = vec![];
+    let mut lines = body.lines().peekable();
+    let picture = |line: &str| {
+        let name = line.strip_prefix("![")?.rsplit_once("](images/")?.1;
+        let name = name.strip_prefix(slug)?.strip_prefix('-')?;
+        Some(name.strip_suffix("-light.png)")?.to_owned())
+    };
+    while let Some(line) = lines.next() {
+        if line.trim().is_empty() {
+        } else if let Some(title) = line.strip_prefix("## ") {
+            out.push(Part::Heading(title.to_owned()));
+        } else if let Some(name) = picture(line) {
+            out.push(Part::Sample(name, None));
+        } else if line.starts_with("<!-- ") {
+            let inside = lines.by_ref().take_while(|l| *l != END);
+            if line.contains("code: ") {
+                let code: Vec<_> = inside.filter(|l| !l.starts_with("```")).collect();
+                let code = code.join("\n");
+                // A line may stand between a picture and its code.
+                let own = out.iter_mut().rev().find(|p| !matches!(p, Part::Text(_)));
+                match own {
+                    Some(Part::Sample(_, own @ None)) => *own = Some(code),
+                    _ => out.push(Part::Code(code)),
+                }
+            } else {
+                let row = |l: &str| {
+                    let (name, does) = l.strip_prefix("| `")?.split_once("` | ")?;
+                    Some((name.to_owned(), does.trim_end_matches(" |").replace("\\|", "|")))
+                };
+                out.push(Part::Api(inside.filter_map(row).collect()));
+            }
+        } else {
+            // The lines up to the next empty one.
+            let mut text = line.to_owned();
+            while let Some(more) = lines.next_if(|l| !l.trim().is_empty()) {
+                text = text + "\n" + more;
+            }
+            let bullets: Option<Vec<_>> = format!("\n{text}")
+                .split("\n- ")
+                .skip(1)
+                .map(|l| {
+                    let good = l.starts_with("Do ");
+                    (good || l.starts_with("Don't ")).then(|| (good, l.replace("\n  ", " ")))
+                })
+                .collect();
+            out.push(match bullets {
+                Some(lines) if !lines.is_empty() => Part::Advice(lines),
+                _ => Part::Text(text),
+            });
+        }
+    }
+    // In the gallery the example comes first.
+    let head = |p: &Part| matches!(p, Part::Heading(_));
+    if let Some(at) = out.iter().position(|p| matches!(p, Part::Heading(h) if h == "Example")) {
+        let end = out[at + 1..].iter().position(head).map_or(out.len(), |n| at + 1 + n);
+        out[..end].rotate_right(end - at);
+    }
+    out
 }
 
 fn file(kind: &str, slug: &str) -> PathBuf {
@@ -41,7 +122,7 @@ fn file(kind: &str, slug: &str) -> PathBuf {
 impl Page {
     /// All pages, in their order.
     pub fn all() -> Vec<Self> {
-        let of = |(kind, pages): (&'static str, &'static [(&'static str, &'static [Sample])])| {
+        let of = |(kind, pages): (&'static str, Pages)| {
             pages.iter().map(move |(slug, samples)| Self::read(kind, slug, samples))
         };
         KINDS.into_iter().flat_map(of).collect()
@@ -80,6 +161,7 @@ impl Page {
             summary: field("summary").to_owned(),
             names: list("names"),
             related: list("related"),
+            parts: parts(slug, &text).into(),
             text: text.clone(),
         }
     }
