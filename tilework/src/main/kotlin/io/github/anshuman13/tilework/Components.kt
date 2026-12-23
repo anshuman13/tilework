@@ -800,7 +800,7 @@ public fun EmptyState(
             title,
             Modifier.widthIn(max = Tokens.emptyHint),
             style = Type.body,
-            color = palette.fgMuted,
+            color = palette.fg,
             textAlign = TextAlign.Center
         )
         if (hint != null) {
