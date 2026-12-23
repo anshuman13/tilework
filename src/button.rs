@@ -115,7 +115,8 @@ impl Button {
         self
     }
 
-    /// Works on what was asked: it shows a turning ring and cannot be pressed again.
+    /// Works on what was asked: it shows a turning ring, cannot be pressed again and keeps the
+    /// focus.
     pub fn loading(mut self, loading: bool) -> Self {
         self.loading = loading;
         self
@@ -187,13 +188,15 @@ impl RenderOnce for Button {
             })
             .children(lead)
             .child(div().min_w_0().truncate().child(self.label))
-            .when_some(self.tip, |d, tip| d.tip(tip))
+            .when_some(self.tip, |d, tip| d.aria_description(tip.clone()).tip(tip))
             .when(self.disabled, |d| d.opacity(tokens::OFF))
+            // A loading one keeps the focus, so that the keys go on from it.
+            .when(!self.disabled, |d| {
+                d.tab_index(0).focus_visible(move |d| d.border_color(c.focus))
+            })
             .when(!still, |d| {
-                d.tab_index(0)
-                    .cursor_pointer()
+                d.cursor_pointer()
                     .hover(move |d| d.bg(hover))
-                    .focus_visible(move |d| d.border_color(c.focus))
                     .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
             })
             .a11y_disabled(still);

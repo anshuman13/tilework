@@ -92,7 +92,7 @@ div()
 
 ## Keyboard
 
-Tab reaches it. Enter and Space press it. Tab skips the ones made with `kit`.
+Tab reaches it, also while it loads. Enter and Space press it. Tab skips the ones made with `kit`.
 
 ## API
 
@@ -110,7 +110,7 @@ Tab reaches it. Enter and Space press it. Tab skips the ones made with `kit`.
 | `.icon(name)` | A codicon before the text, by its name. |
 | `.tip(text)` | Text in a tooltip, such as why the button is disabled. |
 | `.disabled(disabled)` | Cannot be pressed now. |
-| `.loading(loading)` | Works on what was asked: it shows a turning ring and cannot be pressed again. |
+| `.loading(loading)` | Works on what was asked: it shows a turning ring, cannot be pressed again and keeps the focus. |
 | `.on_click(click)` | What a press does. |
 | `.others(entries)` | Splits the button: a part with an arrow at its end opens other ways to do the same. |
 | `kit::primary(id, label, icon_name, c)` | The page's one primary action: a filled capsule. |

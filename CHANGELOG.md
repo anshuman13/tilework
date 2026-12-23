@@ -50,6 +50,7 @@ middle number and has a line that starts with "Breaking:".
 - Tab reaches each part of a `kit::segmented` control.
 - Tab reaches the headings that sort a table, `kit::chip` and the two buttons of `kit::changed`, and Enter or Space presses them.
   A screen reader says which heading sorts, and in which direction.
+- A `Button` keeps its place in the Tab order while it loads, and a screen reader is told its `tip`.
 - `kit::section` starts where its card does, and its label is as dark as a title.
 - In light the page is white, and only the sidebar, the bars and panels are grey.
 - The parts of a `kit::column` stand 32px apart.

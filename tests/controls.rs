@@ -78,7 +78,7 @@ fn said(page: &Entity<Page>, cx: &VisualTestContext) -> Vec<String> {
 }
 
 #[gpui_kit::test]
-fn tab_passes_what_cannot_be_used(cx: &mut TestAppContext) {
+fn tab_passes_what_is_disabled_and_stops_at_what_loads(cx: &mut TestAppContext) {
     let (page, cx) = shown(
         |_, page| {
             let on = |word: &'static str| {
@@ -95,10 +95,38 @@ fn tab_passes_what_cannot_be_used(cx: &mut TestAppContext) {
         },
         cx,
     );
-    for key in ["tab", "enter", "space", "tab", "space"] {
+    // Enter and Space do nothing on the one that loads.
+    for key in ["tab", "enter", "space", "tab", "enter", "space", "tab", "space"] {
         press(key, cx);
     }
     assert_eq!(said(&page, cx), ["save", "save", "true"]);
+}
+
+#[gpui_kit::test]
+fn tab_goes_on_from_a_button_that_loads(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let buttons = ["Back", "Save", "Next"].map(|name| {
+                let page = page.clone();
+                Button::new(name, name)
+                    .loading(name == "Save" && state.open)
+                    .on_click(move |_, _, cx| say(&page, name, cx))
+            });
+            div().children(buttons).into_any_element()
+        },
+        cx,
+    );
+    press("tab", cx);
+    press("tab", cx);
+    page.update(cx, |p, cx| {
+        p.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    for key in ["enter", "tab", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["Next"]);
 }
 
 #[gpui_kit::test]
