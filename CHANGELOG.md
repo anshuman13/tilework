@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- The library as `io.github.anshuman13:tilework-compose`.
 - Components for controls, fields, lists, navigation, sheets, dialogs, notices, charts and Markdown.
 - A light and a dark theme, `withAccent` for your own accent colour, and `Contrast.check` to test it.
 - `Strings` for the words that components show by themselves.
