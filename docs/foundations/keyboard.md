@@ -27,15 +27,15 @@ div()
 
 </details>
 
-After Tab, a ring shows which control has the focus.
+Press Tab, and a ring shows which control has the focus.
 
 ## Keys
 
-A list, a toolbar or a row of tabs is one Tab stop, and the arrow keys move inside.
+Tab stops at each row of a list, and once at a toolbar or tabs, where the arrows move.
 
 | Key | What it does |
 | --- | --- |
-| Tab, Shift Tab | the next control, the one before |
+| Tab, Shift Tab | the next control or row, the one before |
 | ↑ ↓ | the next row, the one before |
 | Enter | opens the row, or presses the button |
 | Shift ↑ ↓ | picks the next row too, where rows can be picked |

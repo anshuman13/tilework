@@ -92,7 +92,7 @@ keys::over(div().id("trips"), "Trips", None)
 
 ## Keyboard
 
-The arrow keys move over the rows with `kit::stop` and `keys::over`.
+The arrow keys move over the rows with `kit::stop` and `keys::over`. Tab goes through them after all other controls.
 
 ## Accessibility
 

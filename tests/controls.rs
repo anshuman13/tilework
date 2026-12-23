@@ -1208,6 +1208,61 @@ fn tab_reaches_retry_and_details(cx: &mut TestAppContext) {
     assert!(texts(cx).contains(&"HTTP 500".to_owned()));
 }
 
+struct Trips(FocusHandle, Vec<String>);
+
+impl Render for Trips {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = dark();
+        let rows = ["Oslo", "Bergen", "Tromsø"].map(|name| {
+            let open = cx.listener(move |trips, _, _, _| trips.1.push(name.into()));
+            kit::stop(kit::row(name, &c).child(name).on_click(open), &c, cx).into_any_element()
+        });
+        let press =
+            |name: &'static str| cx.listener(move |trips: &mut Self, _: &ClickEvent, _, _| trips.1.push(name.into()));
+        // The second button stands under the list.
+        keys::over(div().id("page").track_focus(&self.0), "Trips", None)
+            .child(Button::new("new", "New").on_click(press("new")))
+            .child(kit::list(rows.into(), kit::ROW_PAD, &c))
+            .child(Button::new("more", "More").on_click(press("more")))
+    }
+}
+
+#[gpui_kit::test]
+fn tab_goes_from_row_to_row_after_the_other_controls(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let focus = cx.focus_handle();
+            focus.focus(window, cx);
+            cx.new(|_| Trips(focus, vec![]))
+        })
+    });
+    let (handle, trips) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    for (keys, last) in [
+        ("tab", "new"),
+        ("tab", "more"),
+        ("tab", "Oslo"),
+        ("tab", "Bergen"),
+        ("down", "Tromsø"),
+        ("shift-tab", "Bergen"),
+        ("up", "Oslo"),
+        ("shift-tab", "more"),
+        // The arrow goes over the controls to the first row.
+        ("down", "Oslo"),
+    ] {
+        press(keys, cx);
+        press("enter", cx);
+        let opened = trips.read_with(cx, |t, _| t.1.last().cloned());
+        assert_eq!(opened.as_deref(), Some(last), "{keys}");
+    }
+}
+
+// A split of 600 by 400 whose pane starts at 200 and stays within 150 and 250.
 fn panes(page: &Entity<Page>, last: bool, down: bool) -> AnyElement {
     let page = page.clone();
     let panes = split("panes", "The pane", "The rest")
