@@ -41,15 +41,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
@@ -223,21 +226,26 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
             Box(Modifier.width(Tokens.bar).fillMaxHeight().background(palette.borderStrong))
             MdBlocks(b.blocks, Modifier.padding(start = Tokens.sp6), reading, muted = true)
         }
-        is MdBlock.Items -> Column(verticalArrangement = Arrangement.spacedBy(Tokens.mdItemGap)) {
-            b.items.forEachIndexed { n, item ->
-                Row {
-                    Text(
-                        if (b.ordered) "${b.start + n}." else "•",
-                        style = body,
-                        color = palette.fgMuted,
-                        modifier = Modifier.width(Tokens.leadWidth).padding(start = Tokens.sp2)
-                    )
-                    MdBlocks(item, Modifier.weight(1f), reading, muted, inItem = true)
-                }
-            }
-        }
+        is MdBlock.Items -> MdItems(b, body, reading, muted)
         MdBlock.Rule -> HorizontalDivider(color = palette.border, thickness = Tokens.hairline)
         is MdBlock.Table -> TableView(b)
+    }
+}
+
+@Composable
+private fun MdItems(b: MdBlock.Items, body: TextStyle, reading: Boolean, muted: Boolean) {
+    fun mark(n: Int) = if (b.ordered) "${b.start + n}." else "•"
+    // The last number is the widest, and all texts start after it.
+    val measurer = rememberTextMeasurer()
+    val widest = measurer.measure(mark(b.items.lastIndex), body).size.width
+    val wide = with(LocalDensity.current) { maxOf(Tokens.leadWidth, widest.toDp() + Tokens.sp2 + Tokens.sp1) }
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.mdItemGap)) {
+        b.items.forEachIndexed { n, item ->
+            Row {
+                Text(mark(n), Modifier.width(wide).padding(start = Tokens.sp2), style = body, color = palette.fgMuted)
+                MdBlocks(item, Modifier.weight(1f), reading, muted, inItem = true)
+            }
+        }
     }
 }
 

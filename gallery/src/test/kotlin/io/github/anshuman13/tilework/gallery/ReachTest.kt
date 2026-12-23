@@ -54,6 +54,7 @@ import io.github.anshuman13.tilework.HeatLegend
 import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
 import io.github.anshuman13.tilework.LineChart
+import io.github.anshuman13.tilework.Markdown
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.PairBars
 import io.github.anshuman13.tilework.PairRow
@@ -243,12 +244,16 @@ class ReachTest {
         assertTrue(rule.onNode(hasText("7") and !hasSetTextAction(), useUnmergedTree = true).place.left > 100)
     }
 
-    /** No line of [words] is cut, and no word is broken in two. */
-    private fun assertWhole(words: String) {
+    private fun laidOut(words: String): TextLayoutResult {
         val node = rule.onNodeWithText(words, useUnmergedTree = true).fetchSemanticsNode()
         val out = mutableListOf<TextLayoutResult>()
         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(out)
-        val text = out.single()
+        return out.single()
+    }
+
+    /** No line of [words] is cut, and no word is broken in two. */
+    private fun assertWhole(words: String) {
+        val text = laidOut(words)
         assertFalse("$words is cut", text.isLineEllipsized(text.lineCount - 1) || text.multiParagraph.didExceedMaxLines)
         val inside = text.layoutInput.text.text
         val broken = (0 until text.lineCount - 1).map { text.getLineEnd(it) }.filter {
@@ -345,5 +350,12 @@ class ReachTest {
         val rows = listOf("January", "March").map { PairRow(it, it, listOf(4.0)) }
         show { PairBars(rows, listOf(CurveLine("Boxes", DarkColors.fg)), { "$it" }, "Boxes") }
         rows.forEach { assertTrue(rule.onNodeWithText(it.label).place.height >= 48) }
+    }
+
+    @Test fun aNumberInAListKeepsItsDot() {
+        show(LARGEST) { Markdown("9. Fill the pots\n10. Water them") }
+        rule.waitUntil { rule.onAllNodesWithText("10.").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(1, laidOut("10.").lineCount)
+        assertEquals(rule.onNodeWithText("Fill the pots").place.left, rule.onNodeWithText("Water them").place.left, 0f)
     }
 }
