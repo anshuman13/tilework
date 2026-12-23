@@ -8,6 +8,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,6 +57,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -80,7 +83,7 @@ public enum class ButtonSize { Sm, Md, Lg }
 /**
  * An action with its name on it; use [IconBtn] when only an icon fits.
  *
- * @param text The verb, such as "Save". It stays on one line.
+ * @param text The verb, such as "Save". It wraps when it does not fit.
  * @param variant How strong it looks.
  * @param size How large it is; every size can be tapped on 48dp.
  * @param icon The name of an icon before the text.
@@ -118,12 +121,13 @@ public fun Button(
             if (fill) Modifier.fillMaxWidth() else Modifier
         ).heightIn(min = h).alpha(if (enabled) 1f else DISABLED_ALPHA).clip(shape).background(bg)
             .then(outline(variant, shape))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = pad),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = pad, vertical = Tokens.sp2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
     ) {
         if (icon != null) TileworkIcon(icon, null, Tokens.iconSm, tint = fg)
-        Text(text, style = style, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = style, color = fg, textAlign = TextAlign.Center)
     }
 }
 
@@ -206,18 +210,19 @@ private fun LineIcon(d: String, fill: Boolean, desc: String?, size: Dp, modifier
 }
 
 /**
- * Two or three buttons side by side over the width of the page; give each `Modifier.weight(1f)`.
+ * Two or three buttons side by side over the width of the page; give each `Modifier.weight(1f)`. With a large text size
+ * those that do not fit go below.
  *
  * @param content The buttons, the main one last.
  * @sample io.github.anshuman13.tilework.samples.ButtonRowSample
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-public fun ButtonRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit): Unit = Row(
+public fun ButtonRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit): Unit = FlowRow(
     modifier.fillMaxWidth().padding(horizontal = if (LocalSheetPadded.current) 0.dp else Tokens.listPad),
     horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
-    verticalAlignment = Alignment.CenterVertically,
-    content = content
-)
+    itemVerticalAlignment = Alignment.CenterVertically
+) { content() }
 
 /**
  * An action shown as an icon; [label] is what TalkBack reads.

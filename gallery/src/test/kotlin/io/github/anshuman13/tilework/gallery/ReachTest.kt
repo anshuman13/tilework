@@ -34,6 +34,7 @@ import io.github.anshuman13.tilework.Badge
 import io.github.anshuman13.tilework.BarChart
 import io.github.anshuman13.tilework.BarRow
 import io.github.anshuman13.tilework.Button
+import io.github.anshuman13.tilework.ButtonRow
 import io.github.anshuman13.tilework.ChartPoint
 import io.github.anshuman13.tilework.ChartSeries
 import io.github.anshuman13.tilework.Chevron
@@ -247,5 +248,20 @@ class ReachTest {
         val chip = rule.onNodeWithText("Shared").place
         val text = rule.onNodeWithText("Shared", useUnmergedTree = true).place
         assertTrue("The chip is not higher than its text", chip.height >= text.height + 4)
+    }
+
+    @Test fun aLongButtonWraps() {
+        show(LARGEST) { Button("Send the invitations again", {}) }
+        assertWhole("Send the invitations again")
+    }
+
+    @Test fun buttonsGoBelowWhenTheyDoNotFit() {
+        show(LARGEST) {
+            ButtonRow { listOf("Cancel", "Archive", "Share").forEach { Button(it, {}, Modifier.weight(1f)) } }
+        }
+        listOf("Cancel", "Archive", "Share").forEach(::assertWhole)
+        val (first, second, last) = listOf("Cancel", "Archive", "Share").map { rule.onNodeWithText(it).place }
+        assertEquals(first.width, second.width, 1f)
+        assertTrue(last.top >= first.bottom)
     }
 }

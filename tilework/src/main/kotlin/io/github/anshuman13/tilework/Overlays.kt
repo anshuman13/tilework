@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * A few words that a long press on [content] shows, such as the name of an [IconBtn].
@@ -86,12 +85,12 @@ public fun ExtendedFab(text: String, onClick: () -> Unit, modifier: Modifier = M
         shadowElevation = Tokens.shadowMd
     ) {
         Row(
-            Modifier.heightIn(min = Tokens.fab).padding(horizontal = Tokens.sp10),
+            Modifier.heightIn(min = Tokens.fab).padding(horizontal = Tokens.sp10, vertical = Tokens.sp4),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
         ) {
             if (icon != null) TileworkIcon(icon, null, Tokens.iconMd)
-            Text(text, style = Type.callout, color = palette.onPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text, style = Type.callout, color = palette.onPrimary)
         }
     }
 }

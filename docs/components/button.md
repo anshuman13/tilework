@@ -84,7 +84,7 @@ A button that is off is faded and takes no taps. While its action runs, turn it 
 
 - TalkBack reads the text and says that it is a button. The icon is not read.
 - Every size can be tapped on an area at least 48dp high.
-- The text grows with the text size of the phone, and is cut off at the end of its one line. Keep it short.
+- The text grows with the text size of the phone, and wraps when it does not fit. Keep it short.
 
 ## API
 
@@ -94,7 +94,7 @@ An action with its name on it; use `IconBtn` when only an icon fits.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
-| `text` | `String` | required | The verb, such as "Save". It stays on one line. |
+| `text` | `String` | required | The verb, such as "Save". It wraps when it does not fit. |
 | `onClick` | `() -> Unit` | required | Runs after a tap. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `variant` | `ButtonVariant` | `ButtonVariant.Outlined` | How strong it looks. |
@@ -105,7 +105,7 @@ An action with its name on it; use `IconBtn` when only an icon fits.
 
 ### ButtonRow
 
-Two or three buttons side by side over the width of the page; give each `Modifier.weight(1f)`.
+Two or three buttons side by side over the width of the page; give each `Modifier.weight(1f)`. With a large text size those that do not fit go below.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
