@@ -684,6 +684,25 @@ fn a_split_button_works_with_the_keys_alone(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn the_menu_of_a_row_works_with_the_keys_alone(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let (open, rename) = (page.clone(), page.clone());
+            let entries = vec![Entry::new("Rename", "", move |_, cx| say(&rename, "rename", cx))];
+            kit::row("oslo", &dark())
+                .child(menu::button("oslo", Rc::new(entries)))
+                .on_click(move |_, _, cx| say(&open, "open", cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "enter", "down", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["rename"]);
+}
+
+#[gpui_kit::test]
 fn a_select_menu_ticks_only_the_current_choice(cx: &mut TestAppContext) {
     let (_, cx) = shown(
         |_, _| {

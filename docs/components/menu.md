@@ -103,7 +103,7 @@ kit::title_bar("Trips", None, &c)
 
 ## Accessibility
 
-Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your root is drawn, to mark the picked entry. The button of a row needs the pointer, so give another way too.
+Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your root is drawn, to mark the picked entry. Tab reaches the button of a row, which shows then.
 
 ## API
 
@@ -114,7 +114,7 @@ Enter opens it and Escape closes it. Call `Theme::sync_menus` each time your roo
 | Name | What it does |
 | --- | --- |
 | `menu::more(id, entries)` | The rest of a page's actions, in its header. |
-| `menu::button(key, entries)` | The last child of a `kit::row`. |
+| `menu::button(key, entries)` | The last child of a `kit::row`. It shows while the pointer is on the row, and while the button has the focus or its menu is open. |
 | `menu::button_on(key, on, entries)` | The same, which also shows while its row is `on`: the one the keys act on. |
 | `menu::on_right_click(key, row, entries)` | `row` with the menu on a right click. |
 | `menu::select(id, chosen, entries)` | A button that says what is chosen and opens the choices. The one called `chosen` has a tick. |

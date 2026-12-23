@@ -1,4 +1,4 @@
-//! The menu of a row: a button at its end that shows while the row is hovered, and the same items on a right click.
+//! The menu of a row: a button at its end that shows while the row is hovered or Tab is on it, and the same items on a right click.
 //! Also the filter button beside a search field, whose items have a tick while they are on.
 
 use std::fmt;
@@ -112,7 +112,8 @@ pub(crate) fn fill(menu: PopupMenu, entries: &[Entry]) -> PopupMenu {
     })
 }
 
-/// The last child of a [`kit::row`].
+/// The last child of a [`kit::row`]. It shows while the pointer is on the row, and while the button has the focus or its
+/// menu is open.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -139,20 +140,44 @@ pub fn button(key: &str, entries: Rc<Vec<Entry>>) -> impl IntoElement {
 /// # }
 /// ```
 pub fn button_on(key: &str, on: bool, entries: Rc<Vec<Entry>>) -> impl IntoElement {
-    div()
-        .id(SharedString::from(format!("menu-of-{key}")))
-        .flex_none()
-        .when(!on, |d| d.opacity(0.).group_hover(kit::ROW_GROUP, |s| s.opacity(1.)))
-        // A click on the button does not open the row.
-        .on_click(|_, _, cx| cx.stop_propagation())
-        .child(
-            Button::new(SharedString::from(format!("menu-{key}")))
-                .icon(icon("ellipsis"))
-                .ghost()
-                .xsmall()
-                .tooltip(hooks().strings.more)
-                .dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| fill(m, &entries)),
-        )
+    RowMenu {
+        key: key.to_owned().into(),
+        on,
+        entries,
+    }
+}
+
+#[derive(IntoElement)]
+struct RowMenu {
+    key: SharedString,
+    on: bool,
+    entries: Rc<Vec<Entry>>,
+}
+
+impl RenderOnce for RowMenu {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let Self { key, on, entries } = self;
+        let id = SharedString::from(format!("menu-of-{key}"));
+        // Holds the focus of the button and of its open menu.
+        let focus = window.use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle());
+        let focus = focus.read(cx).clone();
+        let shown = on || focus.contains_focused(window, cx);
+        div()
+            .id(id)
+            .track_focus(&focus)
+            .flex_none()
+            .when(!shown, |d| d.opacity(0.).group_hover(kit::ROW_GROUP, |s| s.opacity(1.)))
+            // A click on the button does not open the row.
+            .on_click(|_, _, cx| cx.stop_propagation())
+            .child(
+                Button::new(SharedString::from(format!("menu-{key}")))
+                    .icon(icon("ellipsis"))
+                    .ghost()
+                    .xsmall()
+                    .tooltip(hooks().strings.more)
+                    .dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| fill(m, &entries)),
+            )
+    }
 }
 
 /// A button that says what is chosen and opens the choices. The one called `chosen` has a tick.
