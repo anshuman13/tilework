@@ -38,8 +38,6 @@ Table(
 
 ![The headers with "Nothing planted" under them](images/table-empty-light.png)
 
-The headers stay, with a line under them.
-
 ## Do and don't
 
 - Do align numbers at the end, with `ColumnAlign.End`.
