@@ -94,7 +94,7 @@ Buttons, links, switches, choices, rows and dialogs tell a screen reader their r
 without a label. These parts fall short:
 
 - A line chart has no name, and its values are not read out.
-- `kit::check`, `kit::segmented`, `kit::note` and titles have no role.
+- `kit::check`, `kit::segmented` and titles have no role.
 - Tab skips most buttons of `kit`. `Button` and `IconButton` are Tab stops.
 - A `kit::row` has a role but no name: add `aria_label`.
 
