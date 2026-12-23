@@ -3,19 +3,23 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Android 8.0 or later](https://img.shields.io/badge/minSdk-26-green)
 
-Phone components for Jetpack Compose: controls, fields, lists, sheets, charts and Markdown, in a light and a dark theme that take your own accent colour.
+Phone components for Jetpack Compose: controls, fields, lists, sheets, charts and Markdown, in a light and a dark theme with six ready accents or your own.
 
 ![Controls in the light theme](gallery/pictures/controls-light.png)
 
 ## Use it
 
-The library is not on Maven Central yet. With JDK 17 and the Android SDK (`JAVA_HOME` and `ANDROID_HOME` set), build it into a local folder:
+### 1. Build the library
+
+It is not on Maven Central yet. With JDK 17 and the Android SDK (`JAVA_HOME` and `ANDROID_HOME` set), build it into a local folder:
 
 ```sh
 ./gradlew :tilework:publish
 ```
 
-Then add that folder, `build/maven`, to the repositories in the `settings.gradle.kts` of your app, and the library to its dependencies:
+### 2. Add it to your app
+
+Put that folder in the repositories of your `settings.gradle.kts`, and the library in your dependencies:
 
 ```kotlin
 maven("path/to/tilework-compose/build/maven")
@@ -25,17 +29,11 @@ maven("path/to/tilework-compose/build/maven")
 implementation("io.github.anshuman13:tilework-compose:0.1.0")
 ```
 
-Wrap the app in the theme once:
+### 3. Wrap the app in a theme
 
 ```kotlin
-val mint = Color(0xFF7FD6B4)
-val pine = Color(0xFF00664B)
-
 setContent {
-    TileworkTheme(
-        dark = DarkColors.withAccent(mint, inverse = pine),
-        light = LightColors.withAccent(pine, inverse = mint)
-    ) {
+    TileworkTheme(Themes.Blue) {
         AppScaffold { inset ->
             Button("Save", onClick = {}, Modifier.padding(inset))
         }
@@ -43,7 +41,7 @@ setContent {
 }
 ```
 
-`Contrast.check(colors)` in a test of your app tells you which of your colours are hard to read.
+There are [six themes](docs/foundations.md#themes), and you can make your own.
 
 ## Icons
 

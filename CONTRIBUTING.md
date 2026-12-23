@@ -42,6 +42,8 @@ The Overview tab of a component comes from its page in `docs/components`:
 - Each `###` under Variants that starts with a picture is a card, with the first sentence without code under it. Everything else there goes to the Code tab.
 - "Use something else" has the first four lines of "When not to use" that link to another component.
 
+The Foundations pages take their Guidelines tab from `docs/foundations.md` and their colours and sizes from `tokens`. What stands under "In code" there goes to the Code tab. Their Overview tabs are in `site/foundations.ts`. Start is "Use it" in `README.md`, and the table in `docs/components.md` is what the search shows before you type.
+
 A new component needs a small drawing in `site/thumbs.ts`. The build fails without it.
 
 ## Commits

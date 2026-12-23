@@ -61,3 +61,19 @@ export const page = ({ title, top, side = [], current = "", body }: Page) => {
 </html>
 `;
 };
+
+export const TABS = { Overview: "", Guidelines: "guidelines/", Code: "code/" };
+export type Tab = keyof typeof TABS;
+type Tabbed = { title: string; lead: string; top: Page["top"]; side: Link[]; href: string; tab: Tab; body: string };
+
+/** One of the three tabs of a page. */
+export const tabbed = ({ title, lead, top, side, href, tab, body }: Tabbed) => {
+  const tabs = links(Object.entries(TABS).map(([name, path]) => ({ href: href + path, title: name })), href + TABS[tab]);
+  return page({
+    title: tab === "Overview" ? title : `${title} ${tab.toLowerCase()}`,
+    top,
+    side,
+    current: href,
+    body: `<article><h1>${esc(title)}</h1><p class="lead">${esc(lead)}</p><nav class="tabs2" aria-label="${esc(title)}">${tabs}</nav>${body}</article>`,
+  });
+};

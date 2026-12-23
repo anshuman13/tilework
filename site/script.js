@@ -24,7 +24,7 @@ const search = () => {
     const title = page.title.toLowerCase();
     return title === text ? 0 : title.startsWith(text) ? 1 : title.includes(text) ? 2 : 3;
   };
-  const hits = !text || !pages ? [] : pages
+  const hits = !pages ? [] : !text ? pages.filter(page => page.help) : pages
     .filter(page => `${page.title} ${page.words}`.toLowerCase().includes(text))
     .sort((a, b) => rank(a) - rank(b));
   found.replaceChildren(...hits.map(page => {
@@ -89,6 +89,18 @@ all(".icons button").forEach(button => {
 });
 $(".filter")?.addEventListener("input", event => {
   const text = event.target.value.trim().toLowerCase();
-  all(".icons button").forEach(button => { button.hidden = !button.dataset.name.includes(text); });
+  const shown = all(".icons button").filter(button => !(button.hidden = !button.dataset.name.includes(text)));
+  $(".none").hidden = shown.length > 0;
+});
+const themes = all(".pick button");
+themes.forEach(button => {
+  button.onclick = () => {
+    themes.forEach(other => other.setAttribute("aria-pressed", other === button));
+    ["light", "dark"].forEach(mode => {
+      const { style } = $(`.${mode}-colours`);
+      style.setProperty("--accent", button.dataset[mode]);
+      style.setProperty("--soft", button.dataset[`${mode}Soft`]);
+    });
+  };
 });
 $("#play")?.addEventListener("click", () => $(".motion").classList.toggle("go"));

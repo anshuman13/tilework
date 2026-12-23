@@ -3,7 +3,7 @@ import { componentCode, componentGuidelines, componentOverview } from "./compone
 import { FOUNDATIONS } from "./foundations";
 import { esc, rich } from "./markdown";
 import { type Component, components, FONTS, GROUPS, IMAGES, type Mode, read, role, sections } from "./repo";
-import { foundationHref, foundationLinks, GROUP_LINKS, groupHref, page } from "./shell";
+import { foundationHref, foundationLinks, GROUP_LINKS, groupHref, page, type Tab, TABS, tabbed } from "./shell";
 import { thumb } from "./thumbs";
 
 const VARIABLES: Record<string, string> = {
@@ -19,7 +19,7 @@ const variables = (mode: Mode) => [
   `--side:${mode === "dark" ? role("card", mode) : role("side", mode)}`,
   ...Object.entries(VARIABLES).map(([name, from]) => `--${name}:${role(from, mode)}`),
 ].join(";");
-const style = () => `:root{${variables("light")}}\n:root[data-theme=dark]{${variables("dark")}}\n${read("site/style.css")}${read("site/thumbs.css")}`;
+const style = () => `:root,.light-colours{${variables("light")}}\n:root[data-theme=dark],.dark-colours{${variables("dark")}}\n${read("site/style.css")}${read("site/thumbs.css")}`;
 
 const cards = (all: Component[]) => `<div class="cards">${all.map(c =>
   `<a href="/${c.id}/">${thumb(c.id)}<strong>${esc(c.title)}</strong></a>`).join("")}</div>`;
@@ -47,43 +47,51 @@ const linked = (html: string, all: Component[]) => html.replace(/<code>(\w+)<\/c
   return found ? `<a href="/${found.id}/">${code}</a>` : code;
 });
 
-const foundation = (title: string, all: Component[]) => {
-  const { lead, parts } = FOUNDATIONS[title];
-  return page({
+const foundation = (title: string, tab: Tab, all: Component[]) => {
+  const { lead, [tab.toLowerCase() as Lowercase<Tab>]: parts } = FOUNDATIONS[title];
+  return tabbed({
     title,
+    lead,
     top: "Foundations",
     side: foundationLinks(),
-    current: foundationHref(title),
-    body: `<article><h1>${title}</h1><p class="lead">${lead}</p>${Object.entries(parts()).map(([name, html]) =>
-      `<h2>${name}</h2>${linked(html, all)}`).join("")}</article>`,
+    href: foundationHref(title),
+    tab,
+    body: Object.entries(parts()).map(([name, html]) => `${name && `<h2>${name}</h2>`}${linked(html, all)}`).join(""),
   });
 };
 
-const start = (all: Component[]) => {
-  const readme = sections(read("README.md")), choosing = sections(read("docs/components.md"))["Choosing a control"];
-  return page({
-    title: "Start",
-    top: "Start",
-    body: `<article><h1>Start</h1><p class="lead">Add the library to an app and wrap the app in its theme.</p>
-<h2>Add it to your app</h2>${rich(readme["Use it"])}
-<h2>Icons</h2>${rich(readme.Icons)}
-<h2>Choosing a control</h2>${linked(rich(choosing), all)}</article>`,
+const start = () => page({
+  title: "Start",
+  top: "Start",
+  body: `<article class="start"><h1>Start</h1><p class="lead">Three steps to the first screen.</p>${rich(sections(read("README.md"))["Use it"]).replace("docs/foundations.md#themes", foundationHref("Colour"))}</article>`,
+});
+
+/** What people need, from the table in docs/components.md, with each component that does it. */
+const needs = (all: Component[]) => {
+  const rows = sections(read("docs/components.md"))["Choosing a control"].split("\n").slice(2).map(row => row.split("|").map(cell => cell.trim()));
+  return rows.flatMap(([, need, use]) => {
+    const found = [...use.matchAll(/`(\w+)`/g)].map(([, name]) => all.find(c => c.names.includes(name)));
+    if (!found.length || found.includes(undefined)) throw new Error(`docs/components.md names an unknown component for "${need}"`);
+    return [...new Set(found)].map((c, i) => ({ title: need, href: `/${c!.id}/`, kind: c!.title, words: "", ...(i ? {} : { help: true }) }));
   });
 };
 
 const searchIndex = (all: Component[]) => JSON.stringify([
   ...all.map(c => ({ title: c.title, href: `/${c.id}/`, kind: c.group, words: c.names.join(" ") })),
-  ...foundationLinks().map(link => ({ ...link, kind: "Foundations", words: "" })),
+  ...foundationLinks().map(link => ({ ...link, kind: "Foundations", words: FOUNDATIONS[link.title].words })),
   { title: "Start", href: "/start/", kind: "", words: "install set up" },
+  ...needs(all),
 ]);
 
 /** Every address of the site with what makes its content. A page is only made when it is asked for. */
 export const routes = (): Map<string, () => string | Bun.BunFile> => {
   const all = components(), out = new Map<string, () => string | Bun.BunFile>();
   out.set("/", () => overview(all));
-  out.set("/start/", () => start(all));
+  out.set("/start/", start);
   for (const title of Object.keys(GROUPS)) out.set(groupHref(title), () => group(title, all));
-  for (const title of Object.keys(FOUNDATIONS)) out.set(foundationHref(title), () => foundation(title, all));
+  for (const title of Object.keys(FOUNDATIONS)) {
+    for (const tab of Object.keys(TABS) as Tab[]) out.set(foundationHref(title) + TABS[tab], () => foundation(title, tab, all));
+  }
   for (const c of all) {
     out.set(`/${c.id}/`, () => componentOverview(c, all));
     out.set(`/${c.id}/guidelines/`, () => componentGuidelines(c, all));

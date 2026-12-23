@@ -1,21 +1,17 @@
 import { COVERS, PARTS } from "./covers";
 import { bullets, esc, list, PICTURE, picture, rich } from "./markdown";
 import { type Component, sections } from "./repo";
-import { componentLinks, page } from "./shell";
+import { componentLinks, type Tab, tabbed } from "./shell";
 
-const TABS = { Overview: "", Guidelines: "guidelines/", Code: "code/" };
-
-const frame = (c: Component, all: Component[], tab: keyof typeof TABS, body: string) => {
-  const tabs = Object.entries(TABS).map(([title, path]) =>
-    `<a href="/${c.id}/${path}"${title === tab ? ' aria-current="page"' : ""}>${title}</a>`).join("");
-  return page({
-    title: tab === "Overview" ? c.title : `${c.title} ${tab.toLowerCase()}`,
-    top: "Components",
-    side: componentLinks(all.filter(x => x.group === c.group)),
-    current: `/${c.id}/`,
-    body: `<article><h1>${esc(c.title)}</h1><p class="lead">${esc(c.summary)}</p><nav class="tabs2" aria-label="${esc(c.title)}">${tabs}</nav>${body}</article>`,
-  });
-};
+const frame = (c: Component, all: Component[], tab: Tab, body: string) => tabbed({
+  title: c.title,
+  lead: c.summary,
+  top: "Components",
+  side: componentLinks(all.filter(x => x.group === c.group)),
+  href: `/${c.id}/`,
+  tab,
+  body,
+});
 
 const part = (title: string, html: string) => html && `<h2>${title}</h2>${html}`;
 

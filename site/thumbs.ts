@@ -88,7 +88,8 @@ const THUMBS: Record<string, string> = {
   "divider": d("col", d("t", "Seeds") + "<hr>" + d("t", "Tools"), "width:180px;gap:11px"),
   "accordion": d("col", d("r", d("t grow", "Watering", "font-weight:600") + icon("chevron-up", 15)) + d("m", "Every third day") + "<hr>" + d("r", d("t grow", "Seeds", "font-weight:600") + icon("chevron-down", 15)), "width:190px;gap:9px"),
 };
-export const thumb = (id: string) => {
+export const drawing = (id: string) => {
   if (!THUMBS[id]) throw new Error(`No drawing for ${id} in site/thumbs.ts`);
-  return `<div class="th" aria-hidden="true"><div class="in">${THUMBS[id]}</div></div>`;
+  return THUMBS[id];
 };
+export const thumb = (id: string) => `<div class="th" aria-hidden="true"><div class="in">${drawing(id)}</div></div>`;
