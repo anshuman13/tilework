@@ -104,7 +104,7 @@ fn day_text(text: &str, now: i64) -> String {
         return text.to_owned();
     };
     let now = Timestamp::from_millisecond(now).unwrap_or(Timestamp::UNIX_EPOCH);
-    let this_year = now.to_zoned(TimeZone::system()).year();
+    let this_year = now.to_zoned_datetime(TimeZone::system()).year();
     let form = if day.year() == this_year { "%-d %b" } else { "%-d %b %Y" };
     day.strftime(form).to_string()
 }

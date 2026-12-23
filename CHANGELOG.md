@@ -10,6 +10,10 @@ middle number and has a line that starts with "Breaking:".
 - `Modal::focus` puts the focus in a field as the dialog opens.
 - A page for each component in `docs/components`, whose code, tables and pictures come from the source.
 
+### Changed
+
+- jiff 1, the version gpui-kit has.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
