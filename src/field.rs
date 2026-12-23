@@ -2,13 +2,13 @@
 // gpui-kit's; the look is ours.
 use std::fmt;
 
-use gpui_kit::base::{TimeField, TimeFieldState, TimeSegment};
+use gpui_kit::base::{OtpInput, OtpState, TimeField, TimeFieldState, TimeSegment};
 use gpui_kit::component::combobox::{Combobox, ComboboxState};
 use gpui_kit::component::date_picker::{DatePicker, DatePickerState};
-use gpui_kit::component::input::{Input, InputState, NumberInput, OtpInput, OtpState, Textarea, TextareaState};
+use gpui_kit::component::input::{Input, InputState, NumberInput, Textarea, TextareaState};
 use gpui_kit::component::select::{SearchableVec, Select, SelectDelegate, SelectItem, SelectState};
 use gpui_kit::component::slider::{Slider, SliderState, SliderValue};
-use gpui_kit::component::{Disableable, Sizable};
+use gpui_kit::component::{Disableable, Icon, IconName, Sizable};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -25,6 +25,9 @@ struct Given {
     before: Option<AnyElement>,
     after: Option<AnyElement>,
     disabled: bool,
+    wrong: bool,
+    // The colour of the frame.
+    line: Hsla,
 }
 
 type FindFocus = Box<dyn FnOnce(&App) -> FocusHandle>;
@@ -157,15 +160,58 @@ impl Field {
     /// A code of a few signs, each in its own box.
     pub fn code(label: impl Into<SharedString>, state: &Entity<OtpState>) -> Self {
         let input = state.clone();
-        Self::made(("field", state.entity_id()), label, false, move |given, _, _| {
-            div()
+        Self::made(("field", state.entity_id()), label, false, move |given, window, cx| {
+            let c = Theme::of(cx).c;
+            let state = input.read(cx);
+            let focus = state.focus_handle(cx);
+            let typing = !given.disabled && focus.is_focused(window);
+            let typed: Vec<char> = state.value().chars().collect();
+            let next = typed.len().min(state.len().saturating_sub(1));
+            let boxes = (0..state.len()).map(|at| {
+                let here = typing && at == next;
+                let line = if here || given.wrong || given.disabled {
+                    given.line
+                } else {
+                    c.border_strong
+                };
+                let sign = typed.get(at).map(|sign| {
+                    if state.is_masked() {
+                        Icon::new(IconName::Asterisk).into_any_element()
+                    } else {
+                        sign.to_string().into_any_element()
+                    }
+                });
+                let caret = here && sign.is_none() && state.cursor_visible(cx);
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .size(tokens::H_CONTROL)
+                    .rounded(tokens::R_CONTROL)
+                    .border_1()
+                    .border_color(line)
+                    .bg(c.field)
+                    .text_size(tokens::TEXT_BODY)
+                    .text_color(if given.disabled {
+                        c.fg.opacity(tokens::OFF)
+                    } else {
+                        c.fg
+                    })
+                    .when(!given.disabled, |d| {
+                        let focus = focus.clone();
+                        d.on_mouse_down(MouseButton::Left, move |_, window, cx| focus.focus(window, cx))
+                    })
+                    .children(sign)
+                    .when(caret, |d| {
+                        let color = gpui_kit::component::Theme::global(cx).caret;
+                        d.child(div().w(tokens::SPACE_2).h(tokens::TEXT_TITLE).bg(color))
+                    })
+            });
+            OtpInput::new(&input)
+                .disabled(given.disabled)
                 .flex()
-                .child(
-                    OtpInput::new(&input)
-                        .groups(1)
-                        .with_size(tokens::H_CONTROL)
-                        .disabled(given.disabled),
-                )
+                .gap(tokens::SPACE_4)
+                .children(boxes)
                 .into_any_element()
         })
         .focused_by(state)
@@ -357,20 +403,22 @@ impl RenderOnce for Field {
             self.label.clone()
         };
         let disabled = self.disabled;
-        let given = Given {
-            said,
-            placeholder: self.placeholder,
-            before: self.before,
-            after: self.after,
-            disabled,
-        };
-        let control = (self.draw)(given, window, cx);
         let line = match (&self.error, focused && !disabled) {
             (Some(_), _) => c.err,
             (_, true) => c.focus,
             _ => c.border_strong,
         };
         let line = if disabled { line.opacity(tokens::OFF) } else { line };
+        let given = Given {
+            said,
+            placeholder: self.placeholder,
+            before: self.before,
+            after: self.after,
+            disabled,
+            wrong: self.error.is_some(),
+            line,
+        };
+        let control = (self.draw)(given, window, cx);
         let control = if self.framed {
             div()
                 .flex()

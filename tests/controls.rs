@@ -2,6 +2,7 @@
 use std::rc::Rc;
 use std::time::Duration;
 
+use gpui_kit::component::input::OtpState;
 use gpui_kit::prelude::*;
 use gpui_kit::test::{TestQueryExt, TestWindowExt};
 use gpui_kit::{
@@ -410,4 +411,42 @@ fn a_select_menu_ticks_only_the_current_choice(cx: &mut TestAppContext) {
         })
     });
     assert_eq!(ticked, [false, true, false]);
+}
+
+#[gpui_kit::test]
+fn a_code_takes_digits_after_a_click_unless_it_is_disabled(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let codes = [false, true].map(|off| (cx.new(|cx| OtpState::new(4, window, cx)), off));
+            cx.new(|_| Codes(codes))
+        })
+    });
+    let (handle, page) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    let codes = page.read_with(cx, |p, _| p.0.clone());
+    // Each in the first box of its field, under the label.
+    for ((code, off), x) in codes.into_iter().zip([10., 210.]) {
+        cx.simulate_click(point(px(x), px(36.)), Default::default());
+        cx.simulate_keystrokes("4 x 2");
+        cx.run_until_parked();
+        let typed = code.read_with(cx, |s, _| s.value().clone());
+        assert_eq!(typed, if off { "" } else { "42" });
+    }
+}
+
+struct Codes([(Entity<OtpState>, bool); 2]);
+
+impl Render for Codes {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let fields = self
+            .0
+            .iter()
+            .map(|(code, off)| Field::code("Code", code).disabled(*off));
+        div().size_full().children(fields)
+    }
 }

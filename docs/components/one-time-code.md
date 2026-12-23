@@ -40,7 +40,7 @@ impl Render for SignIn {
 
 ## States
 
-![Six boxes with an error under them, and six faded boxes](images/one-time-code-states-light.png)
+![Six red boxes with an error under them, and six faded boxes](images/one-time-code-states-light.png)
 
 <details>
 <summary>Code</summary>
