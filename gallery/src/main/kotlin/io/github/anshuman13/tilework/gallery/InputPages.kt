@@ -85,7 +85,7 @@ val inputPages = listOf(
     },
     Page("Text area", "FieldLabel") {
         Sample("Several lines, with a label of its own") {
-            Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
                 FieldLabel("Notes")
                 TextField("Water the tomatoes.\nAsk Noor about the fence.", {}, minLines = 3)
             }

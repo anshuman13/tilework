@@ -25,9 +25,9 @@ import io.github.anshuman13.tilework.NavRail
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.RailItem
 import io.github.anshuman13.tilework.SideDrawer
+import io.github.anshuman13.tilework.SlotText
 import io.github.anshuman13.tilework.TabItem
 import io.github.anshuman13.tilework.Tabs
-import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.rememberSideDrawer
 import kotlinx.coroutines.launch
@@ -52,7 +52,7 @@ val navigationPages = listOf(
     Page("Page header", "PageHeader", "CloseHeader") {
         Sample("Top page", wide = true) { PageHeader("Notes", onMenu = {}) { IconBtn("search", "Search", {}) } }
         Sample("Opened page", wide = true) {
-            PageHeader("Garden plan", onBack = {}, subtitle = { Text("Changed today") }) {
+            PageHeader("Garden plan", onBack = {}, subtitle = { SlotText("Changed today") }) {
                 IconBtn("edit", "Edit", {})
                 IconBtn("trash", "Delete", {})
             }
