@@ -47,7 +47,7 @@ fn typed_in(input: &Entity<InputState>, color: Hsla) -> impl IntoElement {
     .inset(-tokens::LINE)
 }
 
-/// A page's search field, outlined while it has the keys. Its filter button, if any, stands at the right of it in a flex row.
+/// A page's search field, outlined while it has the keys. Its filter button, if any, goes at the right of it in a flex row.
 ///
 /// ```
 /// # use gpui_kit::*;

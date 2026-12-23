@@ -1,7 +1,7 @@
 ---
 title: Reordering
 group: Patterns
-summary: Lets people put rows in their own order, with the mouse or without.
+summary: How people put rows in their own order, with or without the mouse.
 related: [list-row, menu]
 since: 0.2.0
 ---
@@ -25,7 +25,7 @@ struct Stops {
     names: Vec<&'static str>,
 }
 
-// The row that is dragged, and what stands under the pointer meanwhile.
+// The row that is dragged, and what shows under the pointer meanwhile.
 #[derive(Clone)]
 struct Dragged {
     from: usize,

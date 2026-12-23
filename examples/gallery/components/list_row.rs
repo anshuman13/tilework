@@ -39,7 +39,7 @@ fn long(_: &mut Window, cx: &mut App) -> AnyElement {
         kit::row("long", &c)
             .child(kit::lines(
                 "A title that is longer than its row has room for is cut, and a tooltip shows all of it",
-                Some("The muted line is cut too, but it has no tooltip, so nothing you need stands only there".into()),
+                Some("The muted line is cut too, but it has no tooltip, so put nothing important only there".into()),
                 &c,
             ))
             .child(kit::meta("3 nights", c.fg_muted))

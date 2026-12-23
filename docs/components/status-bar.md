@@ -1,7 +1,7 @@
 ---
 title: Status bar
 group: Layout
-summary: A line at the foot of a window with what is true of all of it now.
+summary: Shows short facts about the whole window along its foot.
 names: [status_bar, status_item]
 related: [window-bar, note, toast]
 since: 0.2.0

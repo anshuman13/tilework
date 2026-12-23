@@ -1,7 +1,7 @@
 ---
 title: Accessibility
 group: Foundations
-summary: Makes an app work for people who see, hear or move in another way.
+summary: How to build an app that works without a mouse, without colour and with a screen reader.
 related: [keyboard, colour, status, writing]
 since: 0.2.0
 ---
@@ -28,7 +28,7 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-A colour never stands alone. Each tag has its word, and the row says the same to a screen reader.
+Each colour comes with a word, and the row tells a screen reader the same.
 
 ## What the library does
 
@@ -47,7 +47,7 @@ A colour never stands alone. Each tag has its word, and the row says the same to
 | Keep the order of Tab the order of reading | add children in that order |
 | Say what a picture or chart shows | a sentence or a table beside it |
 | Follow the wish for less motion | `cx.set_reduce_motion(true)` |
-| Tell what is wrong with a field | `Field::error`, which stands under the field |
+| Tell what is wrong with a field | `Field::error`, which shows under the field |
 
 ## How to check a page
 
@@ -57,6 +57,6 @@ A colour never stands alone. Each tag has its word, and the row says the same to
 
 ## Do and don't
 
-- Do name what a control does: "Remove Bergen", not "Cross".
+- Do name what a control does, such as "Remove Bergen".
 - Don't point by colour or place alone, such as "the red one".
 - Don't let a message that needs an answer go away by itself.

@@ -15,7 +15,7 @@ use crate::colours::Colors;
 use crate::highlight::highlight_theme;
 use crate::strings::{ENGLISH, Strings};
 
-/// How much of a date stands under a chart, by the length of its period.
+/// How much of a date shows under a chart, by the length of its period.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum DateForm {
@@ -23,7 +23,7 @@ pub enum DateForm {
     Day,
     /// "Dec", up to two years.
     Month,
-    /// "Dec 2025", where the same month would stand there twice.
+    /// "Dec 2025", where the same month would show twice.
     MonthYear,
     /// "2025", for longer periods.
     Year,

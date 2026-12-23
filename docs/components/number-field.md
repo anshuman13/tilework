@@ -20,7 +20,7 @@ since: 0.1.0
 
 ![A field called Nights with 3 between a minus and a plus](images/number-field-example-light.png)
 
-The state holds the step and the ends.
+The state holds the step and the limits.
 
 <!-- code: example -->
 ```rust

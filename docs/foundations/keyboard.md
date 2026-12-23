@@ -1,7 +1,7 @@
 ---
 title: Keyboard and mouse
 group: Foundations
-summary: Lets people do everything with the keys, and faster things with the mouse.
+summary: How people use an app with the keyboard, and what the mouse adds.
 related: [keyboard-hint, command-palette, menu, selection, accessibility]
 since: 0.2.0
 ---

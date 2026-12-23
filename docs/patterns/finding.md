@@ -1,7 +1,7 @@
 ---
 title: Finding
 group: Patterns
-summary: Search, filters and pages that work together over one list.
+summary: How search, filters and page numbers work together on one list.
 related: [search-field, chip, menu, pagination, load-more, long-list]
 since: 0.2.0
 ---
@@ -141,12 +141,12 @@ the last key and keep the old rows until then.
 | How many | Component |
 | --- | --- |
 | up to 5 that are used often | `kit::chip` in a row |
-| more, or used less | `menu::filter` beside the search field, lit while one is on |
+| more, or used less | `menu::filter` beside the search field, highlighted while one is on |
 | many with values, such as a price | a panel with `Modal::side` |
 
 Filters of one kind widen the list, and different kinds narrow it.
 
-### Nothing fits
+### Nothing matches
 
 ![The search holds a z. A card says No hotel fits, with a button that clears the search and filters](images/finding-none-light.png)
 

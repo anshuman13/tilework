@@ -64,7 +64,7 @@ impl fmt::Debug for Checkbox {
 }
 
 impl Checkbox {
-    /// `on` is a `bool`, or `None` when some of what it stands for is on and some is not.
+    /// `on` is a `bool`, or `None` when some of the boxes below it are on and some is not.
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>, on: impl Into<Option<bool>>) -> Self {
         Self {
             id: id.into(),

@@ -1,7 +1,7 @@
 ---
 title: Skeleton
 group: Marks and content
-summary: Holds the place of something that is still loading.
+summary: Shows grey shapes where something is still loading.
 names: [kit::loading, Skeleton]
 related: [spinner, empty-state, error-state]
 since: 0.1.0
@@ -66,7 +66,7 @@ div()
 | Name | What it does |
 | --- | --- |
 | `kit::loading(id, rows)` | A page or card on its way: nothing at first, then its rows as muted bars. |
-| `Skeleton` | A muted shape that stands where something is still loading. For whole rows use `kit::loading`. |
+| `Skeleton` | A muted shape in place of something that is still loading. For whole rows use `kit::loading`. |
 | `Skeleton::line(w)` | A line of text of this width, such as `relative(0.4)`. |
 | `Skeleton::block(w, h)` | A picture or card of this size. |
 | `Skeleton::avatar()` | An avatar. |

@@ -48,7 +48,7 @@ pub struct Colors {
     pub selection: Hsla,
     /// Text.
     pub fg: Hsla,
-    /// Titles and what stands out.
+    /// Titles and other strong text.
     pub fg_strong: Hsla,
     /// Secondary text and quiet icons.
     pub fg_muted: Hsla,

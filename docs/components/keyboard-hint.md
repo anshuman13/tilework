@@ -19,7 +19,7 @@ since: 0.1.0
 
 ![A list with New trip, Search and Go to today, each with its keys at the right](images/keyboard-hint-example-light.png)
 
-`secondary` is ⌘ on a Mac and Ctrl elsewhere. A space parts two strokes.
+`secondary` is ⌘ on a Mac and Ctrl elsewhere. A space separates two strokes.
 
 <!-- code: example -->
 ```rust
@@ -51,5 +51,5 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kbd(keys, c)` | The keys of a shortcut as the system writes them: "cmd-shift-k" is ⇧⌘K on a Mac, and "secondary-k" is ⌘K there and Ctrl+K elsewhere. Two strokes stand apart by a space. A text that names no keys is shown as it is. |
+| `kbd(keys, c)` | The keys of a shortcut as the system writes them: "cmd-shift-k" is ⇧⌘K on a Mac, and "secondary-k" is ⌘K there and Ctrl+K elsewhere. A space separates two strokes. A text that names no keys is shown as it is. |
 <!-- end -->

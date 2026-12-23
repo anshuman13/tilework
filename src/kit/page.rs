@@ -11,7 +11,7 @@ use crate::tokens;
 /// The widest a page's column gets.
 pub const COLUMN_W: Pixels = px(780.);
 
-/// The root of a window, with the colours and the font of everything in it. Its children stand side by side.
+/// The root of a window, with the colours and the font of everything in it. Its children are side by side.
 ///
 /// ```
 /// # use gpui_kit::*;

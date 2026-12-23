@@ -8,7 +8,7 @@ pub const SAMPLES: &[Sample] = &[Sample::still("calm", calm), Sample::still("bus
 fn calm(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: calm
-    // One filled button, one coloured mark, and the row that needs someone stands first.
+    // One filled button, one coloured mark, and the row that needs someone first.
     let trips = [
         ("Bergen", "Fri 8 May, 3 nights", Some("Not paid")),
         ("Oslo", "Mon 18 May, 4 nights", None),

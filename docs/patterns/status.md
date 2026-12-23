@@ -1,7 +1,7 @@
 ---
 title: Status
 group: Patterns
-summary: Shows how something is going, with the same five levels everywhere.
+summary: Five levels of status, used the same way everywhere.
 related: [tag, badge, banner, toast]
 since: 0.2.0
 ---
@@ -46,7 +46,7 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 | `Tone::Warn` | look at it soon | Slow | High | Late |
 | `Tone::Err` | someone is needed now | Down | Urgent | Failed |
 
-Take your own words and keep the five levels.
+Use your own words and keep the five levels.
 
 ### In a list
 
@@ -86,9 +86,9 @@ Leave out the tag of whatever is as it should be, and put the worst first.
 ## Do and don't
 
 - Do use one word for a state everywhere.
-- Do say how much: "12 min late", not "Late".
-- Don't let the colour stand alone.
-- Don't use `Tone::Err` for something only unusual.
+- Do say how much, such as "12 min late".
+- Don't rely on colour alone.
+- Don't use `Tone::Err` unless something failed or needs action now.
 
 ## Accessibility
 

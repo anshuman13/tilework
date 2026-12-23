@@ -1,7 +1,7 @@
 ---
 title: Sidebar
 group: Navigation
-summary: The pages of an app in a list at the left of its window.
+summary: Lists the pages of an app at the left of its window.
 names: [Sidebar, SideItem]
 related: [document-tabs, tree, split, page]
 since: 0.2.0
@@ -14,7 +14,7 @@ since: 0.2.0
 ## When not to use
 
 - For the parts of one page, use tabs.
-- For folders, use a tree, which can stand in the sidebar.
+- For folders, use a tree. It can go in the sidebar.
 
 ## Example
 
@@ -119,14 +119,14 @@ let side = Sidebar::new("slim", "Pages")
 | --- | --- |
 | `Sidebar` | The pages of an app in a list at the left of its window, in groups. The arrow keys move over the rows and Enter opens one. |
 | `Sidebar::new(id, label)` | An empty list. `label` is what a screen reader calls it. |
-| `.group(title, items)` | Rows under a heading. Rows with an empty heading stand without one. |
+| `.group(title, items)` | Rows under a heading. An empty title leaves the heading out. |
 | `.head(el)` | What stays over the rows, such as the app's name and a search field. |
 | `.foot(el)` | What stays under the rows, such as the account and Settings. |
 | `.folds()` | The groups open and close at their heading, and start closed but for the one with the page that shows. For more than about 20 rows. |
 | `.narrow(narrow)` | Only the icons, with the text in a tooltip. Head and foot are left out. |
 | `.width(width)` | Wider or narrower than 240px. In a `split` it is `relative(1.)`. |
 | `.track_scroll(scroll)` | The scroll of its rows, for an app that moves it. |
-| `SideItem` | A row of a `Sidebar`, which also stands alone in its foot. |
+| `SideItem` | A row of a `Sidebar`, which can also be used alone in its foot. |
 | `SideItem::new(id, label)` | A row with this text. Its id is its own in the whole window. |
 | `.icon(name)` | A codicon before the text. Give all rows of a group one, or none. |
 | `.count(n)` | How many things wait there. 0 shows nothing. |

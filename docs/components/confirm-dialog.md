@@ -1,7 +1,7 @@
 ---
 title: Confirm dialog
 group: Over the page
-summary: Asks before something is done that cannot be undone.
+summary: Asks before an action that cannot be undone.
 names: [kit::dialog, dialog::Dialog]
 related: [dialog, toast, button]
 since: 0.1.0
@@ -68,7 +68,7 @@ Without `deletes`, the button is not red and Enter presses it.
 
 - Do name the thing: "Delete the trip?".
 - Do say what goes with it, such as the bookings.
-- Do repeat the verb on the button, not "OK".
+- Do repeat the verb on the button: "Delete".
 - Don't ask about things people do all day.
 
 ## Accessibility

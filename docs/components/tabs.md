@@ -1,7 +1,7 @@
 ---
 title: Tabs
 group: Navigation
-summary: Goes between the parts of one page.
+summary: Switches between the parts of one page.
 names: [Choices::tabs, Choice]
 related: [segmented-control, accordion, breadcrumbs]
 since: 0.1.0

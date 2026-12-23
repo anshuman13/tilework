@@ -22,7 +22,7 @@ type Resized = Rc<dyn Fn(&Pixels, &mut Window, &mut App)>;
 
 /// The bar at the top of a window that draws its own: it moves the window, keeps room for the system's window buttons
 /// and draws them where the system does not. Open the window with gpui-kit's `TitleBar::window_options()`. Children
-/// stand after the title.
+/// go after the title.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -203,13 +203,13 @@ impl Split {
         self
     }
 
-    /// The pane stands at the right, or at the foot with `down`: for details of what the rest shows.
+    /// The pane is at the right, or at the foot with `down`: for details of what the rest shows.
     pub fn at_end(mut self) -> Self {
         self.last = true;
         self
     }
 
-    /// The panes stand over each other.
+    /// One pane is above the other.
     pub fn down(mut self) -> Self {
         self.down = true;
         self
@@ -278,7 +278,7 @@ impl DocTab {
         self
     }
 
-    /// Whether it has changes that are not saved: a dot stands where its close button is until the pointer comes.
+    /// Whether it has changes that are not saved: a dot takes the place of its close button until the pointer is over it.
     pub fn unsaved(mut self, unsaved: bool) -> Self {
         self.unsaved = unsaved;
         self

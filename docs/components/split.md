@@ -1,7 +1,7 @@
 ---
 title: Split
 group: Layout
-summary: Two panes with a line between them that the user drags.
+summary: Shows two panes with a line between them that the user can drag.
 names: [split, Split]
 related: [sidebar, sheet, page]
 since: 0.2.0
@@ -62,7 +62,7 @@ let panes = split("log", pane("What happened"), pane("The trip"))
 
 ## Accessibility
 
-- The line needs a pointer, so nothing may be out of reach at the first size.
+- The line needs a pointer, so make everything reachable at the starting size.
 
 ## API
 
@@ -73,7 +73,7 @@ let panes = split("log", pane("What happened"), pane("The trip"))
 | `Split` | Two panes with a line between them that the user drags. Made with `split`. |
 | `.size(size)` | How big the pane is at first: 240px without it. |
 | `.within(least, most)` | The smallest and largest the user can make the pane. |
-| `.at_end()` | The pane stands at the right, or at the foot with `down`: for details of what the rest shows. |
-| `.down()` | The panes stand over each other. |
+| `.at_end()` | The pane is at the right, or at the foot with `down`: for details of what the rest shows. |
+| `.down()` | One pane is above the other. |
 | `.on_resize(done)` | Runs after a drag with the new size of the pane, to keep it for the next start. |
 <!-- end -->

@@ -109,7 +109,7 @@ pub fn row(id: impl Into<ElementId>, c: &Colors) -> Stateful<Div> {
 }
 
 /// A setting: its name, one muted line when the name does not say enough, and its control at the right. For a
-/// [`list`]; a [`Switch`](crate::Switch) has its own text and stands in the list without it.
+/// [`list`]; a [`Switch`](crate::Switch) has its own text and goes in the list without it.
 ///
 /// ```
 /// # use gpui_kit::*;

@@ -1,7 +1,7 @@
 ---
 title: Empty state
 group: Marks and content
-summary: Says that there is nothing here, and what will be.
+summary: Says that a page or group is empty, and what will be there.
 names: [kit::empty, kit::empty_state]
 related: [error-state, skeleton]
 since: 0.1.0
@@ -19,11 +19,11 @@ since: 0.1.0
 
 ## Example
 
-![A dashed frame with a calendar, the title No trips yet and a line about what will stand here](images/empty-state-example-light.png)
+![A dashed frame with a calendar, the title No trips yet and a line about what will be here](images/empty-state-example-light.png)
 
 <!-- code: example -->
 ```rust
-let text = "Trips you plan stand here, the next one first.";
+let text = "Trips you plan show up here, the next one first.";
 kit::empty_state("calendar", "No trips yet", text, &c)
 ```
 <!-- end -->
@@ -42,7 +42,7 @@ kit::group(kit::section("This week", &c), kit::empty("No trips this week", &c))
 
 - Do say how the page gets filled.
 - Do say when a filter hides everything: "No trip has that name".
-- Don't joke.
+- Don't make jokes.
 
 ## API
 

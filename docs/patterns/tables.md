@@ -1,14 +1,14 @@
 ---
 title: Tables
 group: Patterns
-summary: How wide a column is, where its values stand, and what gives way when room is short.
+summary: How to size columns, align values and handle narrow windows.
 related: [table, tag, stat]
 since: 0.2.0
 ---
 
 ## When to use
 
-- When rows are compared by the same few values.
+- To compare rows by the same few values.
 
 ## When not to use
 
@@ -60,7 +60,7 @@ table::table(
 - The first column names the row and takes the room that is left.
 - Every other column is as wide as its longest value or heading.
 - The most read columns come first.
-- A heading is one or two words, never cut, and holds the unit: "Price, kr".
+- A heading is one or two words, shown in full, with the unit: "Price, kr".
 
 ### Values
 
@@ -69,7 +69,7 @@ table::table(
 | Numbers | at the right with `table::number`, all of a column with the same decimals |
 | Text | as short as it can be |
 | State | a `Tag` with a word |
-| Not known | "-", never an empty cell or 0 |
+| Not known | "-", because an empty cell or 0 looks like a value |
 | Times | "3 May", or "2 h ago" where only the age counts |
 
 ### Narrow windows
@@ -89,7 +89,7 @@ Start with what people look for most. `Sort` puts unknown values last both ways.
 - Do put a total in `foot` when people would add it up.
 - Do keep a row to one or two lines.
 - Don't draw lines between columns.
-- Don't colour whole rows, only the value that needs a look.
+- Do colour only the value that needs attention.
 
 ## Accessibility
 

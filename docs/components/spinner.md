@@ -1,7 +1,7 @@
 ---
 title: Spinner
 group: Marks and content
-summary: Says that short work is going on.
+summary: Shows that something short is in progress.
 names: [Spinner]
 related: [progress, skeleton, button]
 since: 0.1.0
@@ -43,14 +43,14 @@ div()
 
 ## Accessibility
 
-- It stands still after `cx.set_reduce_motion(true)`.
+- It doesn't move after `cx.set_reduce_motion(true)`.
 
 ## API
 
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Spinner` | A turning ring for work that is short or whose length is unknown. It stands still after `cx.set_reduce_motion(true)`, which an app calls for people who want less motion. |
+| `Spinner` | A turning ring for work that is short or whose length is unknown. It does not move after `cx.set_reduce_motion(true)`, which an app calls for people who want less motion. |
 | `Spinner::new()` | A muted ring of the size of a button's icon. |
 | `.color(color)` | Another colour of the theme. |
 | `.size(size)` | Another size of the tokens. |

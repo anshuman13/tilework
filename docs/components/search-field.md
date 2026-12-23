@@ -65,9 +65,9 @@ impl Render for Trips {
 
 ## Variants
 
-Filters go in a menu at the right. Its button stays lit while one is on.
+Filters go in a menu at the right. Its button stays highlighted while one is on.
 
-![A search field with the text Oslo, and a lit filter button beside it](images/search-field-with-filter-light.png)
+![A search field with the text Oslo, and a highlighted filter button beside it](images/search-field-with-filter-light.png)
 
 <!-- code: with-filter -->
 ```rust
@@ -101,7 +101,7 @@ div()
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::search(input, c)` | A page's search field, outlined while it has the keys. Its filter button, if any, stands at the right of it in a flex row. |
-| `menu::filter(id, entries)` | The filters of a page, at the right of its search field. It stays lit while one is on. |
+| `kit::search(input, c)` | A page's search field, outlined while it has the keys. Its filter button, if any, goes at the right of it in a flex row. |
+| `menu::filter(id, entries)` | The filters of a page, at the right of its search field. It stays highlighted while one is on. |
 | `keys::find(input, window, cx)` | Puts the focus in a page's search field, when the page shows it. |
 <!-- end -->

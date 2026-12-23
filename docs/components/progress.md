@@ -1,7 +1,7 @@
 ---
 title: Progress
 group: Marks and content
-summary: Shows how far a long task is.
+summary: Shows how much of a long task is done.
 names: [Progress]
 related: [spinner, skeleton]
 since: 0.1.0
@@ -52,7 +52,7 @@ Without `done` a short bar moves.
 
 ## Accessibility
 
-- It stands still after `cx.set_reduce_motion(true)`.
+- It doesn't move after `cx.set_reduce_motion(true)`.
 
 ## API
 

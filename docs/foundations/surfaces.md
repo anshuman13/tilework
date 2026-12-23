@@ -1,7 +1,7 @@
 ---
 title: Surfaces and corners
 group: Foundations
-summary: Shows what lies on what with colour and lines, and keeps shadows for what floats.
+summary: Colour and lines separate the layers of a window. Only menus, dialogs and toasts have a shadow.
 related: [colour, card, dialog, layout]
 since: 0.2.0
 ---
@@ -52,7 +52,7 @@ div()
 | Page | text, cards and lists | `surf_bg`, and `surf_card` with `border_card` |
 | Over the page | menus, dialogs, toasts | `surf_overlay` with a line and a shadow |
 
-In dark, what lies higher is lighter.
+In dark, higher layers are lighter.
 
 ## Corners
 
@@ -62,6 +62,6 @@ Larger things have rounder corners. `kit::round_ends` rounds the first and last 
 
 ## Do and don't
 
-- Do use space before a line, and a line before a box.
+- Do try space first, then a line, then a box.
 - Don't put a card in a card.
 - Don't open a dialog from a dialog.

@@ -159,7 +159,7 @@ impl RenderOnce for Failed {
     }
 }
 
-/// What failed to load or save, in one line, with its Retry when there is one. A raw reason stands behind Details.
+/// What failed to load or save, in one line, with its Retry when there is one. A raw reason goes behind Details.
 ///
 /// ```
 /// # use gpui_kit::*;

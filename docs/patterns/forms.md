@@ -8,7 +8,7 @@ since: 0.2.0
 
 ## When to use
 
-- When the values make sense only together, such as a new trip.
+- When the values only make sense together, such as a new trip.
 
 ## When not to use
 
@@ -42,7 +42,7 @@ impl NewTrip {
 impl Render for NewTrip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        // Fields of one part stand closer together than the parts.
+        // Fields of one part are closer together than the parts.
         let part = |title: &'static str| {
             let head = kit::heading(title, None, &c);
             move |fields: Vec<AnyElement>| {
@@ -100,10 +100,10 @@ Past about five fields, divide the form with `kit::heading`. Ask for the most im
 
 - The label is one to three words.
 - `help` is one sentence: what to type, or why you ask.
-- A placeholder is an example, never a rule.
+- A placeholder is an example. Rules go in `help`.
 - Mark the smaller group: "(optional)" or `required`.
 
-### The end
+### The main button
 
 The main button is last, at the right, and says what happens: "Save trip".
 

@@ -9,7 +9,7 @@ since: 0.1.0
 
 ## When to use
 
-- For a number that asks for attention, such as unread messages.
+- For a number that needs attention, such as unread messages.
 - `Badge::dot` when the number does not matter.
 
 ## When not to use

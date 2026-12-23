@@ -1,7 +1,7 @@
 ---
 title: Section
 group: Layout
-summary: Groups what belongs together under a small label.
+summary: Groups related rows under a small label.
 names: [kit::section, kit::group]
 related: [card, page, accordion]
 since: 0.1.0

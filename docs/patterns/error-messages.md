@@ -1,7 +1,7 @@
 ---
 title: Error messages
 group: Patterns
-summary: Tells what went wrong and what to do, as loudly as it matters.
+summary: What to say when something fails, and where to show it.
 related: [error-state, banner, toast, empty-state]
 since: 0.2.0
 ---
@@ -18,14 +18,14 @@ since: 0.2.0
 
 ## How it works
 
-The more still works, the smaller the message.
+Choose the place by how much of the page still works.
 
 | What happened | Where |
 | --- | --- |
 | The page cannot be shown | in place of the page: `kit::empty_state` |
 | The page is there, but what the user did failed | over it: `Banner` |
 | One part of the page is missing | in that part: `kit::failed` |
-| Something else has trouble, and the user can go on | at the side: a toast |
+| Something else failed, and the user can go on | at the side: a toast |
 
 ### In place of the page
 
@@ -45,7 +45,7 @@ kit::empty_state("lock", "You cannot open this trip", text, &c)
 
 ### Over the page
 
-![A red banner says Could not save the trip and has Try again. The list stands under it](images/error-messages-banner-light.png)
+![A red banner says Could not save the trip and has Try again. The list is under it](images/error-messages-banner-light.png)
 
 <!-- code: banner -->
 ```rust

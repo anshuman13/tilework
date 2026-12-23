@@ -1,7 +1,7 @@
 ---
 title: Saving
 group: Patterns
-summary: Decides whether a change works at once or waits for Save.
+summary: When a change is saved at once and when it waits for Save.
 related: [button, switch, dialog, note, changed-elsewhere]
 since: 0.2.0
 ---
@@ -10,7 +10,7 @@ since: 0.2.0
 
 | The change | How it is saved |
 | --- | --- |
-| Stands on its own and is easy to turn back | at once |
+| Is independent and easy to undo | at once |
 | Is one of several that belong together | with Save |
 | Costs money, or other people see it | with Save, or a button that says what happens |
 | Is a long text | by itself as the user types, with a line that says when |
@@ -114,7 +114,7 @@ impl Render for Reminders {
 ```
 <!-- end -->
 
-Show the new state and save behind it. If that fails, set it back and offer Retry in a toast.
+Show the new state and save in the background. If that fails, set it back and offer Retry in a toast.
 
 ### The word on the button
 
@@ -128,13 +128,13 @@ Keep a draft if you can. If not, ask: "Leave without saving?", with "Discard cha
 
 ### Changed somewhere else
 
-Show `kit::changed` under the field. Never let the last one win in silence.
+Show `kit::changed` under the field. Don't overwrite either version without asking.
 
 ## Do and don't
 
 - Do make Save the one `primary` button of the page.
 - Do save with ⌘S or Ctrl+S too.
-- Don't make Save green. Green says it already went well.
+- Don't make Save green. Green means done.
 - Don't say "Saved" in a dialog.
 
 ## Accessibility

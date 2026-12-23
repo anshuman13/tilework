@@ -98,7 +98,7 @@ impl Modal {
         self
     }
 
-    /// Wider or narrower than a question. It never gets wider than the window.
+    /// Wider or narrower than a question. It is at most as wide as the window.
     pub fn width(mut self, width: Pixels) -> Self {
         self.width = width;
         self

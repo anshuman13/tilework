@@ -1,7 +1,7 @@
 ---
 title: Tag
 group: Marks and content
-summary: Marks something with a word, which the user can take away.
+summary: Marks something with a word that the user can remove.
 names: [Tag, kit::pill]
 related: [chip, badge]
 since: 0.1.0

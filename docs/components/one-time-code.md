@@ -1,7 +1,7 @@
 ---
 title: One-time code
 group: Fields
-summary: Takes a short code, with a box for each sign.
+summary: Takes a short code, with a box for each character.
 names: [Field::code]
 related: [text-field, number-field]
 since: 0.1.0
@@ -19,7 +19,7 @@ since: 0.1.0
 
 ![A field called Code with six boxes. Three have a digit](images/one-time-code-example-light.png)
 
-The state says how many signs there are.
+The state says how many characters there are.
 
 <!-- code: example -->
 ```rust
@@ -47,11 +47,11 @@ impl Render for SignIn {
 
 ![Six boxes with an error under them, and six faded boxes](images/one-time-code-states-light.png)
 
-The error stands under the boxes.
+The error shows under the boxes.
 
 ## Do and don't
 
-- Do go on when the last sign is in.
+- Do continue when the last character is typed.
 - Do offer a new code beside the field.
 
 ## Accessibility

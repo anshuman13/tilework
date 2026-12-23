@@ -1,7 +1,7 @@
 ---
 title: Document tabs
 group: Navigation
-summary: The documents that are open, in tabs that can be closed.
+summary: Shows the open documents in tabs that can be closed.
 names: [DocTabs, DocTab]
 related: [tabs, sidebar, window-bar]
 since: 0.2.0
@@ -99,5 +99,5 @@ impl Render for Open {
 | `DocTab` | A document that is open, in `DocTabs`. |
 | `DocTab::new(label)` | A tab with the name of its document. |
 | `.icon(name)` | A codicon before the name. |
-| `.unsaved(unsaved)` | Whether it has changes that are not saved: a dot stands where its close button is until the pointer comes. |
+| `.unsaved(unsaved)` | Whether it has changes that are not saved: a dot takes the place of its close button until the pointer is over it. |
 <!-- end -->

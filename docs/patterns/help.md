@@ -1,7 +1,7 @@
 ---
 title: Help
 group: Patterns
-summary: Explains a word, a field or an idea where the question comes up.
+summary: How to explain something on the page where people need it.
 related: [tooltip, popover, sheet, text-field]
 since: 0.2.0
 ---
@@ -17,7 +17,7 @@ since: 0.2.0
 
 ## How it works
 
-Take the smallest one that holds the answer.
+Use the smallest one that fits the answer.
 
 | What is explained | Where | Length |
 | --- | --- | --- |
@@ -75,9 +75,9 @@ Open a panel at the side, so the field stays in sight. Examples come first.
 - Do give the answer first, then why.
 - Don't put a rule, a link or a button in a tooltip.
 - Don't put a question mark beside every field.
-- Don't lay a tour over the page.
+- Don't add a guided tour.
 
 ## Accessibility
 
-- A tooltip needs a pointer, so what matters stands somewhere else too.
+- A tooltip needs a pointer, so show important information somewhere else too.
 - Escape closes a popover or panel, and the focus goes back.

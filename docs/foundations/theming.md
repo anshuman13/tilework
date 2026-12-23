@@ -1,7 +1,7 @@
 ---
 title: Your own colours
 group: Foundations
-summary: Gives an app its own accent, or its own colours, and checks that they can be read.
+summary: How to give an app its own colours and check that they are readable.
 related: [colour, button, accessibility]
 since: 0.2.0
 ---
@@ -49,6 +49,6 @@ Leave the colours for done, soon and failed as they are.
 ## Do and don't
 
 - Do take all steps from one palette tool.
-- Do choose an accent that does not look like a state: no red, amber or green.
+- Don't choose red, amber or green as the accent. They show status.
 - Don't make the accent the colour of large areas.
 - Don't write a colour in a page. Put it in the theme.

@@ -13,7 +13,7 @@ In the "From" column, K is gpui-kit, S is shadcn/ui, E is Elastic UI and M is Ma
 
 ## What a desktop needs
 
-Elastic UI documents 108 components in nine groups. Many are web page parts, phone parts, or helpers for things that every gpui
+Elastic UI documents 108 components in nine groups. Many are parts for web pages or phones, or helpers for things that every gpui
 element does by itself. A desktop app also needs parts that a web library has little of, so these were added:
 
 - the frame of a window: `window_bar`, `toolbar`, `status_bar` and `split`
@@ -21,7 +21,7 @@ element does by itself. A desktop app also needs parts that a web library has li
 - work with many rows: `Selection`, with the click and the keys of the system's own lists
 - settings that are saved at once: `kit::setting`
 
-Three things were taken over in the look: the page is white and only what stands around it is tinted, a heading is the darkest text
+Three things in the look come from there: the page is white and only the areas around it are tinted, a heading is the darkest text
 of its part, and the spaces go on from 24 to 32, 40 and 48 for the parts of a page. Text and controls stay smaller than on a web
 page, because people work in a window all day and want to see much at once.
 
@@ -74,7 +74,7 @@ page, because people work in a window all day and want to see much at once.
 | Date range with "last 7 days" | E | have | `Field::date` with a range, beside `menu::select` for the usual periods |
 | Query bar | E | left out, because the language of a search is the app's; `kit::search` holds the text | |
 | Inline edit | E | left out, because a field that looks like text is hard to find; use `Field::text` or a dialog | |
-| Code editor | K E | left out, because it is an app part, not a control; gpui-kit's `Editor` takes the `syn_*` colours | |
+| Code editor | K E | left out, because it is a part of an app; gpui-kit's `Editor` takes the `syn_*` colours | |
 
 ## Navigation
 
@@ -95,7 +95,7 @@ page, because people work in a window all day and want to see much at once.
 | Navigation bar, navigation rail | M | have | a narrow `Sidebar` |
 | Facet | E | have | `kit::row` with a `Badge` |
 | Skip link | E | left out, because it jumps over a web page's menu; Tab starts in an app's own page | |
-| Stepper, steps | K E | added | the steps of a job are a `Timeline`; a form stands on one page |
+| Stepper, steps | K E | added | the steps of a job are a `Timeline`; a form is on one page |
 | Settings pages | K | added | `kit::setting` in a `kit::list` under a `kit::section` |
 
 ## Over the page
@@ -149,7 +149,7 @@ page, because people work in a window all day and want to see much at once.
 | Charts, plot | K S E | have | `chart` |
 | Typography | S E M | have | `tokens::TEXT_*`, `kit::title_bar`, `kit::heading`, `kit::lines` |
 | Markdown text, code block | K S E | added | `code_block`; other text with gpui-kit's `text`, in the `syn_*` colours |
-| Markdown editor | E | left out, because it is an app part, not a control; `Field::area` holds the text | |
+| Markdown editor | E | left out, because it is a part of an app; `Field::area` holds the text | |
 | Diff | K | left out, because it is a part of an editor; gpui-kit's `diff` works | |
 | Carousel | K S M | left out, because a dense desktop page shows its rows at once | |
 
@@ -169,7 +169,7 @@ page, because people work in a window all day and want to see much at once.
 | Title bar of a window | K | added | `window_bar` |
 | Status bar | K | added | `status_bar` with `status_item`s |
 | Window border | K | left out, because gpui-kit's `open_window` draws it where the system does not | |
-| Dock | K | left out, because it is an app's workspace, not a component | |
+| Dock | K | left out, because it is the workspace of an app | |
 | Live region | K | have | gpui-kit's `component::live_region`; `Toasts` and `Banner` are read out by their role |
 | History, inspector | K | left out, because they are tools without a look | |
 | Attachment, bubble, marker, message, message scroller, questionnaire, trace, speech | K S | left out, because this library holds no chat parts | |

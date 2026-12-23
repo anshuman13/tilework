@@ -1,7 +1,7 @@
 ---
 title: Layout and spacing
 group: Foundations
-summary: Gives a window its parts and puts more space between things that belong less together.
+summary: The parts of a window, and how much space goes between them.
 related: [page, sidebar, split, window-bar, status-bar, surfaces]
 since: 0.2.0
 ---
@@ -54,7 +54,7 @@ let window = div()
 | Tools | what works on the open document | `toolbar` |
 | Page | the work, with its title and one main action | `kit::held`, `kit::page` |
 | Panel beside it | details of the chosen row | `split` |
-| Status bar | small facts that are always true, such as "Saved 14:02" | `status_bar` |
+| Status bar | short facts about the whole window, such as "Saved 14:02" | `status_bar` |
 
 Leave out what your app does not need.
 
@@ -62,9 +62,9 @@ Leave out what your app does not need.
 
 ![Ten spaces from 2 to 48 px, each with its name and where it is used](images/layout-spaces-light.png)
 
-Things that belong together stand close. The next group gets at least twice the space, and needs no line.
+Keep related things close. Leave at least twice that space before the next group, without a line.
 
-![Two sections, There and Back. Each label is close to its value, and the sections stand far apart](images/layout-together-light.png)
+![Two sections, There and Back. Each label is close to its value, and the sections are far apart](images/layout-together-light.png)
 
 <!-- code: together -->
 ```rust
@@ -103,13 +103,13 @@ div()
 
 ![Six heights from 20 to 44 px: a tag, a tree row, a control, a side row, a header and a list row](images/layout-heights-light.png)
 
-Controls are 28 px high, so they line up in a row. These heights are for a mouse, not a finger.
+Controls are 28 px high, so they line up in a row. These heights are too small for touch.
 
 ## Small windows
 
 | The window is | What changes |
 | --- | --- |
-| wide | the side list, the page and a panel stand beside each other |
+| wide | the side list, the page and a panel are side by side |
 | about half a screen | the panel becomes `Modal::side`, over the page |
 | a third of a screen | `Sidebar::narrow` leaves only the icons, and controls go under their labels |
 

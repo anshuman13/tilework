@@ -1,14 +1,14 @@
 ---
 title: Colour
 group: Foundations
-summary: Uses neutral surfaces, one accent, and three colours that say how something is.
+summary: Neutral surfaces, one accent colour, and green, amber and red for status.
 related: [theming, status, charts, surfaces]
 since: 0.2.0
 ---
 
 ## How it is used
 
-Most of a page is neutral. Violet marks what can be pressed and where the user is. Green, amber and red say how something is.
+Most of a page is neutral. Violet marks what can be pressed and where the user is. Green, amber and red show status.
 
 ![A card with the title Bergen in dark, 3 nights in May in grey, and Pay before Friday in amber](images/colour-example-light.png)
 
@@ -32,7 +32,7 @@ Take a colour from `Theme::of(cx).c` by what it is for, and it is right in light
 ## Where the colours come from
 
 They come from one palette tool: a violet, a gold beside it, and greys. `tokens/colours.json` names the step of each. Take
-another step there to change one; do not mix one by eye.
+another step there to change one.
 
 ## Surfaces
 
@@ -70,5 +70,5 @@ Take `chart1` to `chart6` in this order. `gain` and `loss` are for numbers that 
 
 - Do keep the accent for links, focus, the main button and what is chosen.
 - Don't use a colour for decoration.
-- Don't use red for something that is only unusual.
+- Don't use red unless something failed or needs action.
 - Don't use more than six colours in a chart. Join the rest as "Other".

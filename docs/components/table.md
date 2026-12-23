@@ -1,7 +1,7 @@
 ---
 title: Table
 group: Marks and content
-summary: Compares many things by the same few values.
+summary: Shows many things in columns, to compare and sort.
 names: [table::table, table::Table, table::Column, table::Row, table::Sort, table::number]
 related: [list-row, long-list, charts, pagination]
 since: 0.1.0
@@ -18,7 +18,7 @@ since: 0.1.0
 
 ## Example
 
-![A table with Trip, Nights and Price. The highest price stands first, and an arrow marks the heading Price](images/table-example-light.png)
+![A table with Trip, Nights and Price. The highest price is first, and an arrow marks the heading Price](images/table-example-light.png)
 
 The page sorts its own rows and keeps the `Sort`. A click on a heading gives the new order.
 

@@ -1,7 +1,7 @@
 ---
 title: Banner
 group: Marks and content
-summary: Tells something about the whole page that stays true for a while.
+summary: Shows a message about the whole page until it no longer applies.
 names: [Banner, Tone]
 related: [toast, error-state]
 since: 0.1.0

@@ -9,7 +9,7 @@ since: 0.1.0
 
 ## When to use
 
-- After something that leaves no trace, such as copying a link.
+- After something the page doesn't show, such as copying a link.
 - After deleting or archiving, with Undo.
 - When something failed in the background.
 

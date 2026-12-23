@@ -1,7 +1,7 @@
 ---
 title: Note
 group: Over the page
-summary: Says at the foot of one page what an action on it did.
+summary: Shows the result of an action at the foot of its page.
 names: [kit::note, kit::noted]
 related: [toast, banner]
 since: 0.1.0
@@ -51,7 +51,7 @@ let page = kit::noted(page, Some(note));
 
 ## Accessibility
 
-- It is not read out. Use a toast for what must not be missed.
+- It is not read out. Use a toast for anything important.
 
 ## API
 

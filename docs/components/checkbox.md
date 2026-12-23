@@ -120,7 +120,7 @@ kit::list(rows.into(), kit::LEAD_INSET, &c)
 | Name | What it does |
 | --- | --- |
 | `Checkbox` | A box that is on or off by itself, with its text. Use a `Switch` for what works at once. |
-| `Checkbox::new(id, label, on)` | `on` is a `bool`, or `None` when some of what it stands for is on and some is not. |
+| `Checkbox::new(id, label, on)` | `on` is a `bool`, or `None` when some of the boxes below it are on and some is not. |
 | `.help(text)` | A muted line under the text. |
 | `.disabled(disabled)` | Cannot be changed now. |
 | `.invalid(invalid)` | Marks it as wrong, such as terms that are not accepted. |

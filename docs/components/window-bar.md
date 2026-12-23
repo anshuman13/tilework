@@ -1,7 +1,7 @@
 ---
 title: Window bar
 group: Layout
-summary: The bar at the top of a window that draws its own.
+summary: Draws the bar at the top of a window in place of the system's.
 names: [window_bar]
 related: [toolbar, status-bar, document-tabs]
 since: 0.2.0
@@ -9,7 +9,7 @@ since: 0.2.0
 
 ## When to use
 
-- When a search field, tabs or buttons stand in the bar.
+- To put a search field, tabs or buttons in the bar.
 
 ## When not to use
 
@@ -42,5 +42,5 @@ let bar = window_bar("Trips", &c)
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `window_bar(title, c)` | The bar at the top of a window that draws its own: it moves the window, keeps room for the system's window buttons and draws them where the system does not. Open the window with gpui-kit's `TitleBar::window_options()`. Children stand after the title. |
+| `window_bar(title, c)` | The bar at the top of a window that draws its own: it moves the window, keeps room for the system's window buttons and draws them where the system does not. Open the window with gpui-kit's `TitleBar::window_options()`. Children go after the title. |
 <!-- end -->

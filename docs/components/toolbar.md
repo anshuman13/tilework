@@ -1,7 +1,7 @@
 ---
 title: Toolbar
 group: Controls
-summary: A row of tools over what they work on.
+summary: Shows a row of tools above the content they work on.
 names: [toolbar]
 related: [icon-button, divider, window-bar]
 since: 0.2.0
@@ -53,7 +53,7 @@ impl Render for Map {
 
 ## Do and don't
 
-- Do part the groups with an upright `Divider`.
+- Do separate the groups with an upright `Divider`.
 - Do keep every tool in its place. Turn it off, don't remove it.
 - Don't fill the row. The rest go in `menu::more`.
 

@@ -30,7 +30,7 @@ impl NewTrip {
 impl Render for NewTrip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        // Fields of one part stand closer together than the parts.
+        // Fields of one part are closer together than the parts.
         let part = |title: &'static str| {
             let head = kit::heading(title, None, &c);
             move |fields: Vec<AnyElement>| {

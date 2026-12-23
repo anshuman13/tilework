@@ -10,7 +10,7 @@ pub const TEXT_SMALL: Pixels = px(13.);
 pub const TEXT_BODY: Pixels = px(14.);
 /// Title of a section or dialog.
 pub const TEXT_TITLE: Pixels = px(16.);
-/// Longer text that is read, not scanned.
+/// Longer running text.
 pub const TEXT_READING: Pixels = px(14.);
 /// Headline over longer text.
 pub const TEXT_HEADLINE: Pixels = px(16.);

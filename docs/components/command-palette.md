@@ -95,7 +95,7 @@ impl Render for Trips {
 | `.commands(commands)` | Several more commands. |
 | `Command` | Something to do or to go to, in a `CommandPalette`. |
 | `Command::new(label, icon, act)` | A command with a codicon, or none when `icon` is empty. `act` runs after the palette is closed. |
-| `.group(group)` | The heading it stands under. Commands of one group stand together, where the first of them is. |
+| `.group(group)` | The heading above it. Commands of one group are listed together, where the first of them is. |
 | `.keys(keys)` | The keys that do the same, such as "secondary-n", as `kbd` takes them. Bind them in the app. |
 | `.words(words)` | Other words people look for it with. |
 <!-- end -->

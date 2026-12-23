@@ -9,7 +9,7 @@ since: 0.1.0
 
 ## When to use
 
-- For filters or details too many for a popover.
+- For more filters or details than fit in a popover.
 - For a form too high for a dialog.
 
 ## When not to use
@@ -76,7 +76,7 @@ impl Render for Trips {
 | `Modal::new(id, title, close)` | A dialog with this title. `close` runs when the user closes it: stop drawing it then. Escape and a click beside it come as an empty `ClickEvent`. |
 | `.text(text)` | A line under the title that says what this is for. |
 | `.side()` | A panel over the full height at the right of the window. |
-| `.width(width)` | Wider or narrower than a question. It never gets wider than the window. |
+| `.width(width)` | Wider or narrower than a question. It is at most as wide as the window. |
 | `.held()` | A click beside it does not close it, for a form that would lose what was typed. |
 | `.focus(field)` | Puts the focus here when it opens, such as in its first field: `.focus(&name.focus_handle(cx))`. The focus goes back all the same when it closes, which it does not when the app moves it itself. |
 | `.button(button)` | A button at its foot. The main one comes last. |

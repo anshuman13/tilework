@@ -14,7 +14,7 @@ since: 0.1.0
 
 ## When not to use
 
-- If the icon needs thought, use a button with a text.
+- If people may not know the icon, use a button with text.
 - For more than three in a row, use a menu.
 
 ## Example
@@ -76,7 +76,7 @@ Rest the pointer on it and the label shows:
 ## Do and don't
 
 - Do use one icon for one action.
-- Do name the action: "Copy link", not "Link".
+- Do name the action, such as "Copy link".
 - Don't let `hover_button` be the only way. Put the action in the row's menu too.
 
 ## Accessibility
@@ -90,7 +90,7 @@ Rest the pointer on it and the label shows:
 | --- | --- |
 | `IconButton` | A button with only an icon. Its label is the tooltip and what a screen reader says. |
 | `IconButton::new(id, label, icon)` | A button that shows the codicon `icon`. |
-| `.on(on)` | Makes it a toggle, lit while it is on. |
+| `.on(on)` | Makes it a toggle, filled while it is on. |
 | `.disabled(disabled)` | Cannot be pressed now. |
 | `.on_click(click)` | What a press does. |
 | `kit::icon_button(id, label, icon_name, c)` | An icon button. `label` is what a screen reader says; show it with `tip` too. |

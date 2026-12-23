@@ -1,7 +1,7 @@
 ---
 title: Setting row
 group: Layout
-summary: A setting with its name at the left and its control at the right.
+summary: Shows a setting with its name at the left and its control at the right.
 names: [kit::setting]
 related: [card, switch, segmented-control]
 since: 0.2.0
@@ -69,5 +69,5 @@ impl Render for Settings {
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::setting(name, help, control, c)` | A setting: its name, one muted line when the name does not say enough, and its control at the right. For a `list`; a `Switch` has its own text and stands in the list without it. |
+| `kit::setting(name, help, control, c)` | A setting: its name, one muted line when the name does not say enough, and its control at the right. For a `list`; a `Switch` has its own text and goes in the list without it. |
 <!-- end -->

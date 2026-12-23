@@ -13,7 +13,7 @@ pub const SAMPLES: &[Sample] = &[
 fn first(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: first
-    let text = "Trips you plan stand here, the next one first.";
+    let text = "Trips you plan show up here, the next one first.";
     kit::empty_state("calendar", "No trips yet", text, &c)
         .child(
             div()
@@ -42,7 +42,7 @@ fn none_found(_: &mut Window, cx: &mut App) -> AnyElement {
 fn loading(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: loading
-    // The headers are known, so they stand there from the start.
+    // The headers are known, so they show from the start.
     kit::group(kit::section("This week", &c), kit::loading("trips-loading", 3))
         // docs: end
         .into_any_element()

@@ -78,7 +78,7 @@ A row is grey under the pointer. The one with the keys gets a line at its left.
 | `kit::row(id, c)` | A row of a `list` that opens something: add its `on_click`, and an `aria_label` for screen readers. |
 | `kit::still_row(id)` | A row that is not clickable itself, for rows with only a button in them. |
 | `kit::lines(title, meta, c)` | A title over a muted line, filling the row. |
-| `kit::Title` | What stands first in a row: plain text, which shows in full in a tooltip where it is cut, or an element. |
+| `kit::Title` | The first thing in a row: plain text, which shows in full in a tooltip where it is cut, or an element. |
 | `kit::Title::Text` | Plain text. |
 | `kit::Title::Drawn` | An element that draws itself. |
 | `kit::meta(text, color)` | Trailing muted text in a row, which leaves the title most of the width. |

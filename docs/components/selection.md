@@ -1,7 +1,7 @@
 ---
 title: Selection
 group: Layout
-summary: Which rows of a list are picked, with the click and the keys people know.
+summary: Keeps track of which rows are picked, with the usual clicks and keys.
 names: [Selection]
 related: [list-row, checkbox, table]
 since: 0.2.0

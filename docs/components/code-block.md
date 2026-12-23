@@ -1,7 +1,7 @@
 ---
 title: Code block
 group: Marks and content
-summary: Code to read and copy, with the colours of its language.
+summary: Shows code to read and copy, with syntax colours.
 names: [code_block]
 related: [text, keyboard-hint]
 since: 0.2.0

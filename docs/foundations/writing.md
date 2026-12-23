@@ -1,7 +1,7 @@
 ---
 title: Writing
 group: Foundations
-summary: Uses the words people use, and says what happens.
+summary: How to write labels, messages and dates.
 related: [error-messages, empty-and-loading, confirm-dialog, help]
 since: 0.2.0
 ---
@@ -18,7 +18,7 @@ since: 0.2.0
 | Title of a page | what is on it | "Trips" |
 | Title of a question | what will happen, as a question | "Delete the trip to Bergen?" |
 | Label of a field | a noun, without a colon | "Date of birth" |
-| Switch | what is so when it is on | "Mail before a trip" |
+| Switch | what you get when it is on | "Mail before a trip" |
 | Error | what is wrong, then what to do | "Could not save the trip. Check your connection." |
 | Empty page | what will be here, and how | "No trips yet. Plan one with New trip." |
 | Work | what is done now, with three dots | "Saving…" |
@@ -41,7 +41,7 @@ since: 0.2.0
 | This year | "8 May" |
 | Another year | "8 May 2025" |
 | Just now | "2 min ago", with the full time in a tooltip |
-| Large numbers | parted in threes as the user's country does, "12 400" |
+| Large numbers | grouped in thousands the way the user's country does, "12 400" |
 | Sizes and money | with their unit, "40 MB", "1 240 kr" |
 
 Follow the user's settings for the order of day and month, and for 24 or 12 hours.
@@ -49,7 +49,7 @@ Follow the user's settings for the order of day and month, and for 24 or 12 hour
 ## Other languages
 
 - Leave room for words a third longer.
-- Don't build a sentence out of pieces.
+- Don't join translated fragments into a sentence.
 - The words of the components are in `Strings`. Pass your own in `Hooks::strings`.
 
 ## Do and don't

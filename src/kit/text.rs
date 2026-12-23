@@ -52,7 +52,7 @@ pub fn icon(name: &str, size: Pixels, color: Hsla) -> Svg {
     svg().path(icons::path(name)).size(size).flex_none().text_color(color)
 }
 
-/// What stands first in a row: plain text, which shows in full in a tooltip where it is cut, or an element.
+/// The first thing in a row: plain text, which shows in full in a tooltip where it is cut, or an element.
 ///
 /// ```
 /// # use gpui_kit::*;

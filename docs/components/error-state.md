@@ -1,7 +1,7 @@
 ---
 title: Error state
 group: Marks and content
-summary: Says that something could not be loaded, with a way to try again.
+summary: Says that something could not be loaded, and offers Retry.
 names: [kit::failed]
 related: [empty-state, banner, toast]
 since: 0.1.0
@@ -56,5 +56,5 @@ kit::failed(why, None, &c)
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::failed(text, retry, c)` | What failed to load or save, in one line, with its Retry when there is one. A raw reason stands behind Details. |
+| `kit::failed(text, retry, c)` | What failed to load or save, in one line, with its Retry when there is one. A raw reason goes behind Details. |
 <!-- end -->

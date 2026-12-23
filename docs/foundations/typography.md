@@ -1,7 +1,7 @@
 ---
 title: Typography
 group: Foundations
-summary: Shows order with six sizes, three weights and a muted colour.
+summary: Six sizes, three weights and a muted colour show what matters most.
 related: [text, section, writing, layout]
 since: 0.2.0
 ---
@@ -52,7 +52,7 @@ The interface is in Inter, which comes with the library. Code is in the system's
 ## Reading
 
 - A page is at most 780 px wide.
-- Numbers stand at the right, with the same number of decimals.
+- Numbers are right-aligned, with the same number of decimals.
 - `kit::cut` shortens a long name and shows it whole in a tooltip. A sentence wraps.
 
 ## Do and don't

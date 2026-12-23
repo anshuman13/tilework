@@ -1,7 +1,7 @@
 ---
 title: Stat
 group: Marks and content
-summary: Shows a number that a page is about, with its name and how it changed.
+summary: Shows one important number, with its name and how it changed.
 names: [stat]
 related: [charts, description-list, badge]
 since: 0.2.0

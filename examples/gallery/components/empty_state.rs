@@ -7,7 +7,7 @@ pub const SAMPLES: &[Sample] = &[Sample::still("example", example), Sample::stil
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: example
-    let text = "Trips you plan stand here, the next one first.";
+    let text = "Trips you plan show up here, the next one first.";
     kit::empty_state("calendar", "No trips yet", text, &c)
         // docs: end
         .into_any_element()

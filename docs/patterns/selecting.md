@@ -1,7 +1,7 @@
 ---
 title: Selecting
 group: Patterns
-summary: Does one thing to several rows at once.
+summary: How people do the same thing to several rows at once.
 related: [checkbox, list-row, table, menu]
 since: 0.2.0
 ---

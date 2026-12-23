@@ -19,7 +19,7 @@ const WIDTH: Pixels = px(240.);
 // A row with only its icon, and the space at both sides of it.
 const NARROW: Pixels = px(52.);
 
-/// A row of a [`Sidebar`], which also stands alone in its foot.
+/// A row of a [`Sidebar`], which can also be used alone in its foot.
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct SideItem {
@@ -198,7 +198,7 @@ impl Sidebar {
         }
     }
 
-    /// Rows under a heading. Rows with an empty heading stand without one.
+    /// Rows under a heading. An empty title leaves the heading out.
     pub fn group(mut self, title: impl Into<SharedString>, items: impl IntoIterator<Item = SideItem>) -> Self {
         self.groups.push((title.into(), items.into_iter().collect()));
         self

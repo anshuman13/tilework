@@ -357,7 +357,7 @@ pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colo
         .child(label)
 }
 
-/// A menu entry with its key at the right. The menu's rows stand 28px apart.
+/// A menu entry with its key at the right. The menu's rows are spaced 28px apart.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -375,7 +375,7 @@ pub fn menu_item(label: &'static str, key: &'static str, danger: bool) -> PopupM
     .accessibility_label(label)
 }
 
-/// What stands in a [`menu_item`](crate::kit::menu_item), for an item that adds something of its own.
+/// The content of a [`menu_item`](crate::kit::menu_item), for an item that adds something of its own.
 ///
 /// ```
 /// # use gpui_kit::*;

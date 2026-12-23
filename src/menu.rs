@@ -217,7 +217,7 @@ pub fn more(id: &'static str, entries: Vec<Entry>) -> impl IntoElement {
         .dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| fill(m, &entries))
 }
 
-/// The filters of a page, at the right of its search field. It stays lit while one is on.
+/// The filters of a page, at the right of its search field. It stays highlighted while one is on.
 ///
 /// ```
 /// # use gpui_kit::*;

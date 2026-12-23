@@ -1,7 +1,7 @@
 ---
 title: Breadcrumbs
 group: Navigation
-summary: Shows the way to this page and goes back up it.
+summary: Shows where this page is and links to the pages above it.
 names: [Breadcrumbs]
 related: [link, tabs, page]
 since: 0.1.0

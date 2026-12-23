@@ -340,7 +340,7 @@ impl IconButton {
         }
     }
 
-    /// Makes it a toggle, lit while it is on.
+    /// Makes it a toggle, filled while it is on.
     pub fn on(mut self, on: bool) -> Self {
         self.on = Some(on);
         self

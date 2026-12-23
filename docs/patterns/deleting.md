@@ -1,7 +1,7 @@
 ---
 title: Deleting
 group: Patterns
-summary: Takes something away, with a way back or a question first.
+summary: When to offer Undo and when to ask first.
 related: [toast, confirm-dialog, menu]
 since: 0.2.0
 ---
@@ -12,9 +12,9 @@ since: 0.2.0
 | --- | --- |
 | Can be brought back | do it at once and offer Undo |
 | Is gone for good | ask first |
-| Is gone for good and much hangs on it, such as a whole account | ask, and let the user type its name |
+| Is gone for good and is important, such as a whole account | ask, and let the user type its name |
 
-Build Undo when you can. People stop reading a question that comes every time.
+Build Undo when you can. People stop reading a question they see every time.
 
 ## How it works
 
@@ -96,10 +96,10 @@ kit::dialog(
 
 - The title asks about the thing: "Delete this trip?"
 - The text says what else goes, and that it cannot be undone.
-- The button repeats the verb, not "OK".
+- The button repeats the verb: "Delete trip".
 - `deletes` makes the button red, and Enter alone does not press it.
 
-### Where the action stands
+### Where the action goes
 
 Last in a menu, under a line, with `Entry::danger`.
 

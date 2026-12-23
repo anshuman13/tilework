@@ -1,7 +1,7 @@
 ---
 title: Validation
 group: Patterns
-summary: Shows what is wrong in a form, and where, without losing what was typed.
+summary: How a form shows mistakes and keeps what was typed.
 related: [text-field, banner, checkbox]
 since: 0.2.0
 ---
@@ -99,7 +99,7 @@ impl Render for Booking {
 4. With two or more mistakes, a `Banner` over the form says how many.
 5. The error goes as soon as the value is right.
 
-What only the server can judge, such as a name that is taken, gets its error at the same field.
+Errors from the server, such as a name that is taken, show at the field too.
 
 ### What it says
 

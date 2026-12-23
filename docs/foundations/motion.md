@@ -1,7 +1,7 @@
 ---
 title: Motion
 group: Foundations
-summary: Moves only what is still working.
+summary: Only work in progress moves.
 related: [spinner, progress, skeleton, toast]
 since: 0.2.0
 ---
@@ -46,7 +46,7 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-These three move because something is still working. Everything else changes at once.
+These three show work in progress. Everything else changes at once.
 
 ## Times
 
@@ -61,10 +61,10 @@ For longer work, show how far it is and offer Cancel.
 
 ## Less motion
 
-After `cx.set_reduce_motion(true)` all of it stands still. gpui does not read the system's setting, so your app has to.
+After `cx.set_reduce_motion(true)` nothing moves. gpui does not read the system's setting, so your app has to.
 
 ## Do and don't
 
 - Do put words beside everything that moves.
 - Do keep the size of a button while it works.
-- Don't push away what someone is reading. Say "3 new" and let them ask.
+- Don't move what someone is reading. Show "3 new" and add the rows when they click it.

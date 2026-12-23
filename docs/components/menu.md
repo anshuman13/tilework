@@ -92,7 +92,7 @@ kit::title_bar("Trips", None, &c)
 ```
 <!-- end -->
 
-`apart` starts a new part. `filter_on` says whether the button is lit.
+`apart` starts a new part. `filter_on` says whether the button is highlighted.
 
 ![An open menu: By name with a tick, By date, and Show past trips under a line](images/menu-parts-light.png)
 
@@ -146,13 +146,13 @@ let trip = Plain::new("trip").label("Trip").dropdown_menu(|menu, _, _| {
 | `menu::on_right_click(key, row, entries)` | `row` with the menu on a right click. |
 | `menu::select(id, chosen, entries)` | A button that says what is chosen and opens the choices. |
 | `menu::count(id, label, tip, entries, color)` | Muted text in a page's header that opens what it counts, such as the names behind "3 people". |
-| `menu::filter(id, entries)` | The filters of a page, at the right of its search field. It stays lit while one is on. |
+| `menu::filter(id, entries)` | The filters of a page, at the right of its search field. It stays highlighted while one is on. |
 | `menu::filter_on(id, on, entries)` | The same for choices of which one always has the tick: `on` says whether they narrow or change what shows. |
 | `menu::Entry` | One item of a menu and what it does. |
 | `menu::Entry::new(label, icon, act)` | An item with a codicon before it, or none when `icon` is empty. |
 | `menu::Entry::toggle(label, on, act)` | An item of a filter menu. |
 | `.danger()` | Marks an item that deletes or drops something: it is red, under a line. |
 | `.apart()` | Starts a new part of the menu, with a line above the item. |
-| `kit::menu_item(label, key, danger)` | A menu entry with its key at the right. The menu's rows stand 28px apart. |
-| `kit::menu_row(label, key, cx)` | What stands in a `menu_item`, for an item that adds something of its own. |
+| `kit::menu_item(label, key, danger)` | A menu entry with its key at the right. The menu's rows are spaced 28px apart. |
+| `kit::menu_row(label, key, cx)` | The content of a `menu_item`, for an item that adds something of its own. |
 <!-- end -->

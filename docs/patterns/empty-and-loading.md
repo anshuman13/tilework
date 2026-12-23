@@ -1,7 +1,7 @@
 ---
 title: Empty and loading
 group: Patterns
-summary: What a page shows before it has anything, and while it gets it.
+summary: What a page shows when it is empty or loading.
 related: [empty-state, skeleton, spinner, progress]
 since: 0.2.0
 ---
@@ -14,11 +14,11 @@ since: 0.2.0
 
 ### Nothing yet
 
-![A calendar icon, the words No trips yet, a line about what will stand here, and a button Plan a trip](images/empty-and-loading-first-light.png)
+![A calendar icon, the words No trips yet, a line about what will be here, and a button Plan a trip](images/empty-and-loading-first-light.png)
 
 <!-- code: first -->
 ```rust
-let text = "Trips you plan stand here, the next one first.";
+let text = "Trips you plan show up here, the next one first.";
 kit::empty_state("calendar", "No trips yet", text, &c)
     .child(
         div()
@@ -28,7 +28,7 @@ kit::empty_state("calendar", "No trips yet", text, &c)
 ```
 <!-- end -->
 
-Say what will stand here and give the one action that starts it. Leave out the search and filters.
+Say what will be here and give the one action that starts it. Leave out the search and filters.
 
 ### Nothing found
 
@@ -59,7 +59,7 @@ Leave the group out, or write one line with `kit::empty`: "No trips this week".
 
 <!-- code: loading -->
 ```rust
-// The headers are known, so they stand there from the start.
+// The headers are known, so they show from the start.
 kit::group(kit::section("This week", &c), kit::loading("trips-loading", 3))
 ```
 <!-- end -->
@@ -95,7 +95,7 @@ Keep the old rows.
 
 ## Do and don't
 
-- Do name what is missing: "No bookings yet", not "No data".
+- Do name what is missing, such as "No bookings yet".
 - Don't show an empty state before the answer is there.
 
 ## Accessibility

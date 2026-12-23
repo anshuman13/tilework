@@ -51,7 +51,7 @@ const words: Record<string, string> = {
   scroll_thumb: 'The handle of a scroll bar.',
   selection: 'Behind selected text.',
   fg: 'Text.',
-  fg_strong: 'Titles and what stands out.',
+  fg_strong: 'Titles and other strong text.',
   fg_muted: 'Secondary text and quiet icons.',
   accent: 'Links and what is on.',
   accent_2: 'The complement of the accent, for the one thing that should stand out beside it.',

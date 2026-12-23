@@ -18,7 +18,7 @@ struct Stops {
     names: Vec<&'static str>,
 }
 
-// The row that is dragged, and what stands under the pointer meanwhile.
+// The row that is dragged, and what shows under the pointer meanwhile.
 #[derive(Clone)]
 struct Dragged {
     from: usize,

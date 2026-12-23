@@ -1,7 +1,7 @@
 ---
 title: Page
 group: Layout
-summary: Arranges a window: a list at the side, a title that stays, and a column that scrolls.
+summary: Arranges a window with a side list, a fixed title and a column that scrolls.
 names: [kit::root, kit::side, kit::held, kit::page, kit::body, kit::column, kit::title_bar, kit::heading]
 related: [section, card, breadcrumbs, swipe-back]
 since: 0.1.0
@@ -73,7 +73,7 @@ let head = kit::heading("Reminders", Some("When the app tells you about a trip".
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::root(c)` | The root of a window, with the colours and the font of everything in it. Its children stand side by side. |
+| `kit::root(c)` | The root of a window, with the colours and the font of everything in it. Its children are side by side. |
 | `kit::side(width, c)` | The list at the left of a window, from top to bottom, in the first place of a `root`. |
 | `kit::held(head, body)` | A page whose header stays while the rest scrolls: `head` in the page's column over `body`, a `page` or a long list. |
 | `kit::page(id, column)` | The scrolling page and its centred column. |

@@ -1,13 +1,13 @@
 # Using the components
 
-Which component to take, and how to use it so that a page stays calm. `cargo run --example gallery` shows each one, and
+Which component to use, and how. `cargo run --example gallery` shows each one, and
 `cargo doc --open` has its code. The names below are those in the code. [Foundations](foundations) says why, from
 the design principles to colour, layout and writing. [Patterns](patterns) has a page with examples for
 forms, saving, deleting, errors, empty pages, help, status, finding, selecting, reordering, tables and dashboards.
 
 ## The page
 
-- One job per page and one primary action. `kit::root` holds the window, `kit::side` a list at its side, and
+- Give a page one job and one primary action. `kit::root` holds the window, `kit::side` a list at its side, and
   `kit::held(head, kit::page(id, kit::body()))` a title that stays while the rest scrolls.
 - A page has one scroll area. Put its header outside it, and no scroll area inside it.
 - A group is a `kit::section` label over one `kit::card` or `kit::list`. Do not put a card in a card, or a card around each row.
@@ -42,7 +42,7 @@ Most pages have one of these shapes:
 - `IconButton` for a common action with an icon people know. One icon means one action in the whole app. Show at most three in
   a row and put the rest in a menu.
 - Hide an action that can never apply here. Disable one that can apply after a change.
-- Hover and right-click are never the only way to an action.
+- Offer every action without hover or right-click too.
 - In a menu, all items have an icon or none has.
 
 ## Choices and fields
@@ -66,9 +66,9 @@ Most pages have one of these shapes:
 
 - The accent marks what can be pressed and where the user is: focus, links, switches that are on. Do not use it for headings
   or for icons that do nothing.
-- `ok` is for done, `warn` for a risk, `err` for failed, late or deleting. A word or an icon always stands beside the colour.
-- Muted text (`fg_muted`) is for descriptions and times, never for the only label of a control.
-- The `hue_*` colours tell things apart in charts, tags and tiles. They have no meaning of their own.
+- `ok` is for done, `warn` for a risk, `err` for failed, late or deleting. Always put a word or an icon beside the colour.
+- Muted text (`fg_muted`) is for descriptions and times. Don't use it for the only label of a control.
+- The `hue_*` colours tell things apart in charts, tags and tiles, and have no other meaning.
 
 ## Text
 
@@ -89,7 +89,7 @@ Most pages have one of these shapes:
 ## Questions and messages
 
 - Ask only before something that cannot be undone. `kit::dialog` states what will happen, and its button repeats the verb:
-  "Delete", not "OK".
+  "Delete".
 - Do everything else at once and offer Undo, in `Toasts` or in a `kit::note` at the foot of the page.
 - `Banner` is for something about the whole page that stays true for a while, such as being offline.
 - `Modal` is for a short task over the page, `Modal::side` for one that needs the list beside it. `popover` shows a little more
@@ -100,4 +100,4 @@ Most pages have one of these shapes:
 - Escape closes what is on top first. Closing a dialog gives the focus back to the page.
 - When a dialog opens with a field in it, put the focus in that field.
 - Hover and selection change at once. Lists and pages do not slide.
-- Movement is never the only sign: put a word beside a `Spinner`.
+- Put a word beside a `Spinner`.

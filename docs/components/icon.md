@@ -1,7 +1,7 @@
 ---
 title: Icon
 group: Marks and content
-summary: Draws a small picture that people know, next to a word.
+summary: Draws a small, familiar picture beside a word.
 names: [kit::icon, kit::tile, file_icon::icon, file_icon::kind_of, file_icon::folder_color]
 related: [icon-button, avatar]
 since: 0.1.0
@@ -83,11 +83,11 @@ let files = files.map(|(name, folder, open)| {
 ## Do and don't
 
 - Do take the size from the tokens: `ICON` or `ICON_SMALL`.
-- Do use one icon for one meaning.
+- Do use the same icon for the same thing everywhere.
 
 ## Accessibility
 
-- Icons are not read out. The word beside it has to say it.
+- Icons are not read out, so the word beside one must say the same.
 
 ## API
 

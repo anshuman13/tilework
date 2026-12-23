@@ -1,7 +1,7 @@
 ---
 title: Popover
 group: Over the page
-summary: Shows a little more at a click, beside the button.
+summary: Shows more details beside a button when it is clicked.
 names: [popover]
 related: [tooltip, hover-card, menu, sheet]
 since: 0.1.0

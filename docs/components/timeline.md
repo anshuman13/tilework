@@ -1,7 +1,7 @@
 ---
 title: Timeline
 group: Marks and content
-summary: Shows what happened to something, or how far a job has come.
+summary: Shows what happened to something, or which step a job is at.
 names: [Timeline, Moment]
 related: [progress, list-row, table]
 since: 0.2.0

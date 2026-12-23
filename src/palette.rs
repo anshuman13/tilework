@@ -56,7 +56,7 @@ impl Command {
         }
     }
 
-    /// The heading it stands under. Commands of one group stand together, where the first of them is.
+    /// The heading above it. Commands of one group are listed together, where the first of them is.
     pub fn group(mut self, group: impl Into<SharedString>) -> Self {
         self.group = group.into();
         self

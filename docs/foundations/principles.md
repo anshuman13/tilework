@@ -8,22 +8,22 @@ since: 0.2.0
 
 ## Six rules
 
-1. **The user's things come first.** Leave out what nobody would miss.
-2. **One action leads.** A page has one filled button.
-3. **What matters stands first.** What needs someone is at the top.
-4. **One look for one meaning.** The same word, icon and colour everywhere.
-5. **The app answers at once.** It offers Undo before it asks.
-6. **Everyone can use it.** Without a mouse, without colour, in any window.
+1. **Show the user's things first.** Leave out what nobody would miss.
+2. **Have one main action.** A page has one filled button.
+3. **Put urgent things at the top.**
+4. **Be consistent.** Use the same word, icon and colour for the same thing.
+5. **Respond at once.** Do it and offer Undo instead of asking first.
+6. **Make it work for everyone.** Test it without a mouse and without colour.
 
-When two disagree, put reading first, then safety, then calm.
+When two rules conflict, readability comes first, then safety, then calm.
 
 ## The same page twice
 
-![A list of three trips. Bergen stands first with an amber tag Not paid, and New trip is the only filled button](images/principles-calm-light.png)
+![A list of three trips. Bergen is first, with an amber tag Not paid, and New trip is the only filled button](images/principles-calm-light.png)
 
 <!-- code: calm -->
 ```rust
-// One filled button, one coloured mark, and the row that needs someone stands first.
+// One filled button, one coloured mark, and the row that needs someone first.
 let trips = [
     ("Bergen", "Fri 8 May, 3 nights", Some("Not paid")),
     ("Oslo", "Mon 18 May, 4 nights", None),

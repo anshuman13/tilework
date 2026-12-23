@@ -54,7 +54,7 @@ kit::still_row("oslo")
 | --- | --- |
 | `Avatar` | A person or a thing as a circle: its picture, or the first letters of its name. |
 | `Avatar::new(name)` | The letters of this name, which is also the tooltip. |
-| `.picture(picture)` | A picture, such as a path or an `Arc<Image>`. The letters stand there until it is loaded, and when it is not. |
+| `.picture(picture)` | A picture, such as a path or an `Arc<Image>`. The letters show until it loads, and if it fails to. |
 | `.small()` | As small as a pill, for a row of text. |
 | `avatars(people, most, c)` | Avatars over each other, `most` of them and then how many more there are. |
 <!-- end -->

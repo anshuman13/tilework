@@ -1,7 +1,7 @@
 ---
 title: Radio group
 group: Controls
-summary: Shows a few choices under each other, of which one is taken.
+summary: Shows a few choices under each other, to pick one.
 names: [Choices::radio, Choice]
 related: [select, segmented-control, checkbox]
 since: 0.1.0

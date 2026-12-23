@@ -1,7 +1,7 @@
 ---
 title: Dashboards
 group: Patterns
-summary: A page of numbers and charts that answers one question at a glance.
+summary: A page of numbers and charts that answers one question.
 related: [stat, charts, table, segmented-control]
 since: 0.2.0
 ---
@@ -83,10 +83,10 @@ impl Render for Costs {
 <!-- end -->
 
 1. **The answer.** Two to four numbers with `stat`, each compared with something.
-2. **How it came about.** One or two charts of the same numbers.
+2. **How it got there.** One or two charts of the same numbers.
 3. **What to do.** A short list of what needs someone.
 
-Leave out every number that does not help to answer the question.
+Leave out numbers that don't help answer the question.
 
 ### Which picture
 
@@ -111,7 +111,7 @@ Show when it was read: "Updated 08:40". Keep the old numbers while new ones come
 ## Do and don't
 
 - Do give a series the same colour in every chart.
-- Do round: "15,378", not "15,378.02".
+- Do round to what people need, such as "15,378".
 - Don't use two scales in one chart.
 
 ## Accessibility

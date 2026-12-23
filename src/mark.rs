@@ -20,7 +20,7 @@ const TURN: Duration = Duration::from_millis(1000);
 // The part of the track the bar fills while nobody knows how far it is.
 const UNKNOWN: f32 = 0.3;
 
-/// A turning ring for work that is short or whose length is unknown. It stands still after
+/// A turning ring for work that is short or whose length is unknown. It does not move after
 /// `cx.set_reduce_motion(true)`, which an app calls for people who want less motion.
 ///
 /// ```
@@ -152,7 +152,7 @@ impl RenderOnce for Progress {
     }
 }
 
-/// A muted shape that stands where something is still loading. For whole rows use
+/// A muted shape in place of something that is still loading. For whole rows use
 /// [`kit::loading`](crate::kit::loading).
 ///
 /// ```
@@ -436,7 +436,7 @@ impl Avatar {
         }
     }
 
-    /// A picture, such as a path or an `Arc<Image>`. The letters stand there until it is loaded, and when it is not.
+    /// A picture, such as a path or an `Arc<Image>`. The letters show until it loads, and if it fails to.
     pub fn picture(mut self, picture: impl Into<ImageSource>) -> Self {
         self.picture = Some(picture.into());
         self
@@ -599,7 +599,7 @@ const OS: OperatingSystem = OperatingSystem::Windows;
 const OS: OperatingSystem = OperatingSystem::Linux;
 
 /// The keys of a shortcut as the system writes them: "cmd-shift-k" is ⇧⌘K on a Mac, and "secondary-k" is ⌘K there and
-/// Ctrl+K elsewhere. Two strokes stand apart by a space. A text that names no keys is shown as it is.
+/// Ctrl+K elsewhere. A space separates two strokes. A text that names no keys is shown as it is.
 ///
 /// ```
 /// # use gpui_kit::*;

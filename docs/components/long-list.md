@@ -71,7 +71,7 @@ impl Render for Diary {
 ```
 <!-- end -->
 
-`in_view::blocks_in_view` is for groups of known heights, and `in_view::card_part` for what stands between rows.
+`in_view::blocks_in_view` is for groups of known heights, and `in_view::card_part` for what goes between rows.
 
 `Top` keeps the place of a page. `Reveal` scrolls a row into view.
 

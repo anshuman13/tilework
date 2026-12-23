@@ -1,7 +1,7 @@
 ---
 title: Text field
 group: Fields
-summary: Takes one line of text, with its label above and its help or error below.
+summary: Takes one line of text, with a label above and help or an error below.
 names: [Field::text, Field::new, kit::field]
 related: [text-area, search-field, number-field]
 since: 0.1.0
@@ -103,8 +103,8 @@ div()
 ## Do and don't
 
 - Do give every field a label.
-- Do check when the user saves, not before.
-- Do say how to put it right: "Give the trip a name".
+- Do wait until the user saves before you check it.
+- Do say how to fix it: "Give the trip a name".
 
 ## Accessibility
 
