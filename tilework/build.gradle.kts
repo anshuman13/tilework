@@ -95,7 +95,7 @@ publishing {
         artifact(javadocJar)
         pom {
             name = "Tilework"
-            description = "Calm phone components for Jetpack Compose"
+            description = "Phone components for Jetpack Compose"
             url = "https://github.com/anshuman13/tilework-compose"
             licenses {
                 license {

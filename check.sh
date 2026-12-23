@@ -11,9 +11,9 @@ if [ -z "$ANDROID_HOME" ] && [ -d "$android" ]; then export ANDROID_HOME="$andro
 : "${ANDROID_HOME:?is not set, point it to the Android SDK}"
 cd "$(dirname "$0")"
 
-# Nothing of the app this came from, no home folders and no net addresses.
+# No other project by name, no home folders and no net addresses.
 leaks() { ! git grep --untracked -nIiE "$@"; }
-leaks 'agent[v]iew' -- . ':!README.md' ':!AGENTS.md' ':!LICENSE' ':!NOTICES' ':!CHANGELOG.md' ':!docs/moving.md' ':!.gitignore'
+leaks 'agent[v]iew|tilework-gp[u]i|n8[n]' -- . ':!NOTICES'
 leaks '/(Users|home)/[a-z]|(^|[^0-9.])([0-9]{1,3}\.){3}[0-9]{1,3}([^0-9.]|$)|\.ts\.net'
 
 ./gradlew detekt :tilework:apiCheck :tilework:lintDebug :gallery:lintDebug \
