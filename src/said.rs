@@ -60,7 +60,7 @@ struct Drawn(HashMap<SharedString, u64>);
 impl Global for Drawn {}
 
 /// An id for a part that has none of its own, which no other part in the frame has.
-fn apart(name: impl Into<SharedString>, cx: &mut App) -> ElementId {
+pub(crate) fn apart(name: impl Into<SharedString>, cx: &mut App) -> ElementId {
     let name = name.into();
     if cx.default_global::<Drawn>().0.is_empty() {
         // Runs when the frame is done.

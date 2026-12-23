@@ -237,3 +237,51 @@ impl Sample {
         self
     }
 }
+
+#[cfg(test)]
+mod tests {
+    // Over the test macro that gpui_kit exports.
+    use core::prelude::v1::test;
+
+    use gpui_kit::test::TestWindowExt;
+
+    use super::*;
+
+    struct One(Sample, Option<AnyView>);
+
+    impl Render for One {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            div().size_full().child(match self.0.draw {
+                Draw::Still(draw) => draw(window, cx),
+                Draw::View(view) => {
+                    let view = self.1.get_or_insert_with(|| view(window, cx));
+                    view.clone().into_any_element()
+                }
+            })
+        }
+    }
+
+    // gpui panics when two parts have the same id in the accessibility tree.
+    #[gpui_kit::test]
+    fn a_screen_reader_can_go_through_every_sample(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            tilework_gpui::init(cx);
+        });
+        for (page, samples) in SAMPLES {
+            for sample in *samples {
+                // The last one is where it stopped.
+                println!("{page} {}", sample.name);
+                let window = cx
+                    .update(|cx| gpui_kit::open_window(Default::default(), cx, |_, cx| cx.new(|_| One(*sample, None))));
+                let (handle, _) = cx.foreground_executor().block_test(window).unwrap();
+                let cx = VisualTestContext::from_window(handle, cx).into_mut();
+                cx.run_until_parked();
+                cx.simulate_accessibility_activation();
+                for _ in 0..2 {
+                    cx.update(|window, cx| window.render_frame(cx));
+                }
+            }
+        }
+    }
+}

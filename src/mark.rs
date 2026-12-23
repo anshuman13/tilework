@@ -11,7 +11,7 @@ use gpui_kit::*;
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::kit::{self, icon};
-use crate::said::{said, say_plain};
+use crate::said::{apart, said, say_plain};
 use crate::theme::Theme;
 use crate::tokens;
 use crate::tone::Tone;
@@ -70,7 +70,7 @@ impl RenderOnce for Spinner {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let color = self.color.unwrap_or(Theme::of(cx).c.fg_muted);
         div()
-            .id("spinner")
+            .id(apart("spinner", cx))
             .role(Role::ProgressIndicator)
             .aria_label(hooks().strings.loading)
             .flex_none()
@@ -275,7 +275,7 @@ impl RenderOnce for Badge {
                 .justify_center()
                 .into_any_element(),
             None => div()
-                .id("dot")
+                .id(apart("dot", cx))
                 .role(Role::Image)
                 .when_some(self.label, |d, label| d.aria_label(label))
                 .flex_none()
@@ -473,7 +473,7 @@ impl RenderOnce for Avatar {
         };
         let name = self.name.clone();
         div()
-            .id(ElementId::Name(self.name.clone()))
+            .id(apart(self.name.clone(), cx))
             .role(Role::Image)
             .aria_label(self.name)
             .flex_none()

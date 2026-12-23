@@ -79,6 +79,7 @@ middle number and has a line that starts with "Breaking:".
 - The boxes of `Field::code` are red with an error, and faded as the other fields when disabled.
 - A disabled text field was faded twice and could hardly be read, and a disabled slider was not faded.
 - The letters of an avatar stood on nothing in a dark popover.
+- Two `Spinner`s, dots of `Badge` or avatars of one name in the same parent panicked in a debug build while a screen reader ran.
 - A `LongList` at its start stays there when its rows load.
 
 ## [0.1.0] - 2026-12-23
