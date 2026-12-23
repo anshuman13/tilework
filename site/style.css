@@ -35,7 +35,7 @@ aside a{display:block;padding:9px 0}
 main{padding:44px 0 110px;min-width:0}
 article{max-width:920px}
 h1{font-size:56px;line-height:1.05;letter-spacing:-.035em;font-weight:680;margin:0}
-.lead{font-size:21px;line-height:1.45;color:var(--muted);margin:14px 0 0;max-width:40ch}
+.lead{font-size:21px;line-height:1.45;color:var(--muted);margin:14px 0 0;max-width:40ch;text-wrap:balance}
 h2{font-size:24px;letter-spacing:-.02em;font-weight:650;margin:64px 0 24px}
 h3{font-size:17px;font-weight:600;margin:0 0 6px}
 
