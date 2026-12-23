@@ -205,11 +205,9 @@ val contentPages = listOf(
                 background = { side, _ -> SwipeBack(side == SwipeSide.Start) }
             ) { ListRow(last, modifier = Modifier.background(rowFill()), onClick = {}) }
         }
-        Samples("What shows behind", wide = true) {
-            Part("Behind a swipe from the start") {
+        DocsOnly {
+            Sample("What shows behind", wide = true) {
                 Box(Modifier.fillMaxWidth().height(Tokens.touch)) { SwipeBack(true) }
-            }
-            Part("Behind a swipe from the end") {
                 Box(Modifier.fillMaxWidth().height(Tokens.touch)) { SwipeBack(false) }
             }
         }

@@ -265,9 +265,6 @@ val inputPages = listOf(
             var value by held(200f..650f)
             RangeSlider(value, { value = it }, "Price", range = 0f..1000f, format = { "${it.toInt()} kr" })
         }
-        Sample("A range with stops") {
-            RangeSlider(2f..5f, {}, "Rooms", range = 1f..6f, steps = 4, format = { "${it.toInt()}" })
-        }
     },
     Page("Date field", "DateField", "DateRangeField", "DateDialog", "DateRangeDialog") {
         Fields("States") {

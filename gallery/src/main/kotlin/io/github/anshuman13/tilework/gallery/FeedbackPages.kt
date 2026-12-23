@@ -61,10 +61,10 @@ val feedbackPages = listOf(
             Toast(state)
         }
         Samples("With and without an action") {
-            Part("Without an action") { ToastCard("Note saved") }
-            Part("With an action") { ToastCard("Note deleted", action = "Undo") }
+            Part("Stays in the page") { ToastCard("Note saved") }
+            DocsOnly { ToastCard("Note deleted", action = "Undo") }
         }
-        Sample("Under the button, without an action") {
+        Sample("Without an action") {
             val state = remember { SnackState() }
             ToastButton("Save", "Note saved", null, state)
             SnackHost(state)
@@ -73,8 +73,13 @@ val feedbackPages = listOf(
     Page("Banner", "Banner") {
         Samples("Statuses") {
             Status.entries.forEach {
-                val banner = @Composable { Banner("This is how ${it.name} looks.", status = it) }
-                if (it == Status.Run) DocsOnly(banner) else Part(it.name) { banner() }
+                val named = "This is how ${it.name} looks."
+                val text = BANNERS[it]
+                if (text == null) {
+                    DocsOnly { Banner(named, status = it) }
+                } else {
+                    Part(it.name) { Banner(words(text, named), status = it) }
+                }
             }
         }
         Samples("With a title, an action and a way to close") {
@@ -135,13 +140,15 @@ val feedbackPages = listOf(
             Part("Done") { Progress(1f, tone = ProgressTone.Ok) }
             Part("Neutral") { Progress(3f, max = 8f, tone = ProgressTone.Neutral) }
             Part("Small") { Progress(0.6f, small = true) }
-            Part("Not started") { Progress(0f) }
+            DocsOnly { Progress(0f) }
         }
         Samples("Empty to full", side = true) {
             DocsOnly { PercentRing(0, palette.ok) }
             Part("Ring") { PercentRing(35, palette.ok) }
-            Part("Ring, nearly full") { PercentRing(80, palette.warn) }
-            Part("Ring, full") { PercentRing(100, palette.err) }
+            DocsOnly {
+                PercentRing(80, palette.warn)
+                PercentRing(100, palette.err)
+            }
         }
     },
     Page("Steps", "Steps") {
@@ -206,6 +213,14 @@ private val BADGES = listOf(
     BadgeTone.Done to "Paid",
     BadgeTone.Failed to "Not sent",
     BadgeTone.New to "2 new",
+)
+
+private val BANNERS = mapOf(
+    Status.Neutral to "The garden is closed in winter.",
+    Status.Ok to "All notes are saved.",
+    Status.Warn to "The storage is nearly full.",
+    Status.Err to "The backup failed.",
+    Status.Info to "A new version is ready.",
 )
 
 private val TAGS = listOf(
