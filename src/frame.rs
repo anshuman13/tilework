@@ -358,7 +358,7 @@ impl RenderOnce for Split {
                     ring.h_full().w(tokens::SPACE_2).into_any_element()
                 })
             }));
-        let pane = resizable_panel().size(self.size).size_range(least..most).flex_none();
+        let pane = resizable_panel().size(self.size).size_range(least..most).fixed();
         let group = if last {
             group
                 .child(resizable_panel().child(self.rest))

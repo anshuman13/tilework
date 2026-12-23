@@ -72,6 +72,7 @@ let panes = split("log", pane("What happened"), pane("The trip"))
 
 - Do set the limits with `within`.
 - Do keep the size with `on_resize`.
+- Do set the window's smallest size, or panes are cut.
 
 ## Accessibility
 

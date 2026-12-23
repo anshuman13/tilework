@@ -9,7 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::test::{TestQueryExt, TestWindowExt};
 use gpui_kit::{
     AnyElement, App, ClickEvent, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke,
-    Render, SharedString, TestAppContext, VisualTestContext, Window, div, point, px,
+    MouseButton, Render, SharedString, TestAppContext, VisualTestContext, Window, div, point, px, size,
 };
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
@@ -1274,6 +1274,19 @@ fn panes(page: &Entity<Page>, last: bool, down: bool) -> AnyElement {
     div().w(px(600.)).h(px(400.)).child(panes).into_any_element()
 }
 
+// The same split as large as the window, whose pane goes up to 400.
+fn wide_panes(page: &Entity<Page>, last: bool, down: bool) -> AnyElement {
+    let page = page.clone();
+    let part = |name: &'static str| div().size_full().debug_selector(move || name.into());
+    let panes = split("panes", part("pane"), part("rest"))
+        .size(px(200.))
+        .within(px(150.), px(400.))
+        .on_resize(move |size, _, cx| say(&page, f32::from(*size).to_string(), cx));
+    let panes = if last { panes.at_end() } else { panes };
+    let panes = if down { panes.down() } else { panes };
+    div().size_full().child(panes).into_any_element()
+}
+
 // The line of a split, as a screen reader finds it: its name and the size of the pane.
 fn line(cx: &mut VisualTestContext) -> (String, f64) {
     let nodes = nodes(cx);
@@ -1324,6 +1337,116 @@ fn the_arrows_move_the_line_of_a_split_that_goes_down(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn the_arrows_move_the_line_over_a_pane_at_the_foot(cx: &mut TestAppContext) {
     moves_a_split(|_, page| panes(page, true, true), "up", "down", "left", cx);
+}
+
+// Makes the window larger and smaller, and finds the pane at `kept` each time with the rest beside it.
+fn keeps_its_pane(kept: f32, last: bool, down: bool, cx: &mut VisualTestContext) {
+    for long in [600., 1000., 1400., 700., 550., 600.] {
+        let window = if down {
+            size(px(500.), px(long))
+        } else {
+            size(px(long), px(500.))
+        };
+        cx.simulate_resize(window);
+        cx.run_until_parked();
+        assert_eq!(line(cx).1, f64::from(kept), "the line at {long}");
+        let part = |name, cx: &mut VisualTestContext| {
+            let part = cx.debug_bounds(name).unwrap();
+            let (from, long) = if down {
+                (part.top(), part.size.height)
+            } else {
+                (part.left(), part.size.width)
+            };
+            (f32::from(from), f32::from(long))
+        };
+        let (pane, rest) = if last {
+            ((long - kept, kept), (0., long - kept))
+        } else {
+            ((0., kept), (kept, long - kept))
+        };
+        assert_eq!(part("pane", cx), pane, "the pane at {long}");
+        assert_eq!(part("rest", cx), rest, "the rest at {long}");
+    }
+}
+
+fn keeps_a_split(draw: Draw, more: &'static str, last: bool, down: bool, cx: &mut TestAppContext) {
+    let (page, cx) = shown(draw, cx);
+    cx.simulate_accessibility_activation();
+    keeps_its_pane(200., last, down, cx);
+    assert!(said(&page, cx).is_empty());
+    for key in ["tab", more, more] {
+        press(key, cx);
+    }
+    keeps_its_pane(232., last, down, cx);
+    assert_eq!(said(&page, cx), ["216", "232"]);
+    // From 232 to 300 with the pointer.
+    let at = |pane: f32| {
+        let along = px(if last { 600. - pane } else { pane });
+        if down {
+            point(px(250.), along)
+        } else {
+            point(along, px(250.))
+        }
+    };
+    cx.simulate_mouse_down(at(232.), MouseButton::Left, Default::default());
+    for pane in [240., 270., 300.] {
+        cx.simulate_mouse_move(at(pane), MouseButton::Left, Default::default());
+    }
+    cx.simulate_mouse_up(at(300.), MouseButton::Left, Default::default());
+    cx.run_until_parked();
+    assert_eq!(said(&page, cx), ["216", "232", "300"]);
+    keeps_its_pane(300., last, down, cx);
+    assert_eq!(said(&page, cx).len(), 3);
+}
+
+#[gpui_kit::test]
+fn the_pane_of_a_split_keeps_its_size(cx: &mut TestAppContext) {
+    keeps_a_split(|_, page| wide_panes(page, false, false), "right", false, false, cx);
+}
+
+#[gpui_kit::test]
+fn the_pane_at_the_end_of_a_split_keeps_its_size(cx: &mut TestAppContext) {
+    keeps_a_split(|_, page| wide_panes(page, true, false), "left", true, false, cx);
+}
+
+#[gpui_kit::test]
+fn the_pane_at_the_top_of_a_split_keeps_its_size(cx: &mut TestAppContext) {
+    keeps_a_split(|_, page| wide_panes(page, false, true), "down", false, true, cx);
+}
+
+#[gpui_kit::test]
+fn the_pane_at_the_foot_of_a_split_keeps_its_size(cx: &mut TestAppContext) {
+    keeps_a_split(|_, page| wide_panes(page, true, true), "up", true, true, cx);
+}
+
+fn too_small(draw: Draw, last: bool, cx: &mut TestAppContext) {
+    let (page, cx) = shown(draw, cx);
+    cx.simulate_accessibility_activation();
+    keeps_its_pane(200., last, false, cx);
+    for long in [250., 120.] {
+        cx.simulate_resize(size(px(long), px(500.)));
+        cx.run_until_parked();
+        // The rest stops at 100, and what is past the edge of the window is cut off.
+        for (name, kept) in [("pane", 200.), ("rest", 100.)] {
+            assert_eq!(
+                cx.debug_bounds(name).unwrap().size.width,
+                px(kept),
+                "the {name} at {long}"
+            );
+        }
+    }
+    keeps_its_pane(200., last, false, cx);
+    assert!(said(&page, cx).is_empty());
+}
+
+#[gpui_kit::test]
+fn a_pane_keeps_its_size_in_a_window_too_small_for_it(cx: &mut TestAppContext) {
+    too_small(|_, page| wide_panes(page, false, false), false, cx);
+}
+
+#[gpui_kit::test]
+fn a_pane_at_the_end_keeps_its_size_in_a_window_too_small_for_it(cx: &mut TestAppContext) {
+    too_small(|_, page| wide_panes(page, true, false), true, cx);
 }
 
 #[gpui_kit::test]
