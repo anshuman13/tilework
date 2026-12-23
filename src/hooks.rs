@@ -59,6 +59,10 @@ pub struct Hooks {
     pub now_ms: fn() -> i64,
     /// An extra child for an element with this tooltip, so a test can find the element by it. The default adds none.
     pub tooltip_mark: fn(&SharedString) -> Option<AnyElement>,
+    /// What [`kit::failed`](crate::kit::failed) says of a failure: the line, and the reason that goes behind Details when
+    /// it means nothing to the user. The default hides the words of decoders, status codes and the system. An app that
+    /// knows its own reasons can hide all others.
+    pub failure: fn(&str) -> (String, Option<String>),
     /// The words components show by themselves. The default is English.
     pub strings: Strings,
 }
@@ -78,6 +82,7 @@ const DEFAULT: Hooks = Hooks {
     number_text,
     now_ms,
     tooltip_mark: |_| None,
+    failure: crate::kit::plain,
     strings: ENGLISH,
 };
 

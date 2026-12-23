@@ -88,8 +88,8 @@ const RAW: [&str; 11] = [
     "HTTP ",
 ];
 
-// The line to show for "Could not load trips: <why>", and the reason alone when it is raw.
-fn plain(text: &str) -> (String, Option<String>) {
+// The default of `Hooks::failure`.
+pub(crate) fn plain(text: &str) -> (String, Option<String>) {
     let raw = |s: &str| RAW.iter().any(|r| s.contains(r));
     if !raw(text) {
         return (text.to_owned(), None);
@@ -170,7 +170,7 @@ impl RenderOnce for Failed {
 /// # }
 /// ```
 pub fn failed(text: impl Into<SharedString>, retry: Option<Stateful<Div>>, c: &Colors) -> Div {
-    let (line, raw) = plain(&text.into());
+    let (line, raw) = (hooks().failure)(&text.into());
     card(c).child(Failed { line, raw, retry })
 }
 
