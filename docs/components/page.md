@@ -19,7 +19,7 @@ The column is at most 780 px wide.
 
 <!-- code: example -->
 ```rust
-let side = kit::side(px(150.), &c).p(tokens::SPACE_12).child("Trips");
+let side = kit::side(px(100.), &c).p(tokens::SPACE_12).child("Trips");
 let head = kit::title_bar("Trips", None, &c);
 let body = kit::body().child(kit::empty("No trips yet", &c));
 let page = kit::held(head, kit::page("trips", body));

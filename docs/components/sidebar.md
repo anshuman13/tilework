@@ -34,6 +34,7 @@ impl Render for Pages {
                 }))
         };
         let side = Sidebar::new("pages", "Pages")
+            .width(px(160.))
             .group("", [item("Trips", "calendar"), item("Map", "globe")])
             .group("Money", [item("Bills", "credit-card"), item("Budget", "graph")])
             .foot(

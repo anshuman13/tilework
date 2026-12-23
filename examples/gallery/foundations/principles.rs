@@ -40,8 +40,9 @@ fn busy(_: &mut Window, cx: &mut App) -> AnyElement {
     ];
     let cards = trips.map(|(name, when, state, tone, hue)| {
         let row = kit::still_row(name)
+            .flex_wrap()
             .child(kit::tile("globe", hue))
-            .child(kit::lines(name, Some(when.into()), &c))
+            .child(kit::lines(name, Some(when.into()), &c).min_w(px(150.)))
             .child(Tag::new((name, 0usize), "Trip").tone(Tone::Info))
             .child(Tag::new((name, 1usize), state).tone(tone))
             .child(Button::new((name, 2usize), "Open").primary())

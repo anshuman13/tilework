@@ -14,7 +14,7 @@ pub const SAMPLES: &[Sample] = &[
 fn window(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: window
-    let side = Sidebar::new("pages", "Pages").group(
+    let side = Sidebar::new("pages", "Pages").narrow(true).group(
         "",
         [
             SideItem::new("trips", "Trips").icon("calendar").on(true),

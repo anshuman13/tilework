@@ -14,7 +14,7 @@ fn check(_: &mut Window, cx: &mut App) -> AnyElement {
     let rows = contrast::check(&grey.light).into_iter().take(4).map(|low| {
         kit::still_row(SharedString::from(low.to_string()))
             .child(kit::icon("warning", tokens::ICON, c.warn))
-            .child(low.to_string())
+            .child(div().flex_1().min_w_0().child(low.to_string()))
             .into_any_element()
     });
     kit::list(rows.collect(), kit::ROW_PAD, &c)

@@ -12,13 +12,13 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     // Each column is as wide as its longest value or its heading.
     const COLUMNS: &[Column] = &[
         Column::first("Booking", "name"),
-        Column::new("State", "state", px(110.)),
-        Column::new("Price", "price", px(110.)),
+        Column::new("Price", "price", px(80.)),
+        Column::new("State", "state", px(80.)),
     ];
     let bookings = [
-        ("Harbour House", "Paid", Tone::Ok, "4,200.00"),
-        ("Old Mill", "Not paid", Tone::Warn, "11,850.50"),
-        ("Cabin by the lake", "Asked for", Tone::Neutral, "-"),
+        ("Harbour House", "4,200.00", "Paid", Tone::Ok),
+        ("Old Mill", "11,850.50", "Not paid", Tone::Warn),
+        ("Cabin by the lake", "-", "Asked for", Tone::Neutral),
     ];
     table::table(
         "bookings",
@@ -27,13 +27,13 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
         |_, _, _| println!("sort"),
         bookings.len(),
         move |i, _, _| {
-            let (name, state, tone, price) = bookings[i];
+            let (name, price, state, tone) = bookings[i];
             Row {
                 frame: kit::row(i, &c).aria_label(name),
                 cells: vec![
                     kit::cut(name).into_any_element(),
-                    Tag::new(i, state).tone(tone).into_any_element(),
                     table::number(price, c.fg_strong, None, &c),
+                    Tag::new(i, state).tone(tone).into_any_element(),
                 ],
             }
         },

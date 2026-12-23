@@ -30,6 +30,8 @@ fn kinds(_: &mut Window, _: &mut App) -> AnyElement {
     // docs: kinds
     div()
         .flex()
+        .flex_wrap()
+        .justify_center()
         .gap(tokens::SPACE_8)
         .child(Button::new("save", "Save").primary())
         .child(Button::new("share", "Copy link"))

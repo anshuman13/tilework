@@ -45,14 +45,21 @@ fn sizes(_: &mut Window, cx: &mut App) -> AnyElement {
     // docs: end
     let rows = sizes.map(|(name, size)| {
         kit::still_row(name)
+            .flex_wrap()
+            .gap_y_0()
             .child(
                 div()
-                    .flex_1()
+                    .flex_grow_1()
                     .text_size(size)
                     .text_color(c.fg_strong)
                     .child("Four days in Oslo"),
             )
-            .child(kit::meta(format!("{name}, {} px", f32::from(size)), c.fg_muted))
+            .child(
+                div()
+                    .text_size(tokens::TEXT_SMALL)
+                    .text_color(c.fg_muted)
+                    .child(format!("{name}, {} px", f32::from(size))),
+            )
             .into_any_element()
     });
     kit::list(rows.into(), kit::ROW_PAD, &c).into_any_element()

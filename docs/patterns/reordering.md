@@ -63,7 +63,8 @@ impl Render for Stops {
                 })
                 .drag_over::<Dragged>(move |row, _, _, _| row.bg(c.list_hover))
                 .on_drop(drop)
-                .child(kit::meta(format!("{}", i + 1), c.fg_muted))
+                // As wide for each number, so that the names line up.
+                .child(kit::meta(format!("{}", i + 1), c.fg_muted).w(tokens::SPACE_16))
                 .child(kit::lines(name, None, &c))
                 .child(menu::button_on(name, true, Rc::new(up.into_iter().chain(down).collect())).of(name))
                 .into_any_element()

@@ -54,6 +54,7 @@ impl Render for Photos {
         });
         let head = div()
             .flex()
+            .flex_wrap()
             .items_center()
             .justify_between()
             .min_h(tokens::H_CONTROL)
@@ -72,7 +73,7 @@ impl Render for Photos {
             kit::still_row(*name)
                 .child(Checkbox::new(*name, *name, self.picked.contains(&i)).on_change(pick))
                 .child(div().flex_1())
-                .child(kit::end(*day, c.fg_muted))
+                .child(kit::meta(*day, c.fg_muted))
                 .into_any_element()
         });
         kit::group(head, kit::list(rows.collect(), kit::ROW_PAD, &c))

@@ -32,6 +32,16 @@ impl<V: Render> Shot<V> {
         let text = platform::current_platform(true).text_system();
         #[cfg(test)]
         let text = Arc::new(NoopTextSystem::new());
+        Self::open_with(text, size, mode, view)
+    }
+
+    /// The same with other letters.
+    pub fn open_with(
+        text: Arc<dyn PlatformTextSystem>,
+        size: Size<Pixels>,
+        mode: Mode,
+        view: impl FnOnce(&mut Window, &mut Context<V>) -> V + 'static,
+    ) -> Self {
         let mut cx = HeadlessAppContext::with_platform(text, Arc::new(Assets), platform::current_headless_renderer);
         let opening = cx.update(|cx| {
             gpui_kit::init(cx);

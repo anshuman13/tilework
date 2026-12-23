@@ -10,7 +10,7 @@ since: 0.2.0
 
 ## Example
 
-![A list of 200px beside the trip](images/split-example-light.png)
+![A list of 140px beside the trip](images/split-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -18,8 +18,8 @@ since: 0.2.0
 <!-- code: example -->
 ```rust
 let panes = split("panes", pane("The list"), pane("The trip"))
-    .size(px(200.))
-    .within(px(140.), px(320.));
+    .size(px(140.))
+    .within(px(100.), px(320.));
 ```
 <!-- end -->
 
@@ -35,7 +35,8 @@ let panes = split("panes", pane("The list"), pane("The trip"))
 <!-- code: end-pane -->
 ```rust
 let panes = split("details", pane("Details"), pane("The map"))
-    .size(px(180.))
+    .size(px(140.))
+    .within(px(120.), px(320.))
     .at_end();
 ```
 <!-- end -->

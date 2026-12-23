@@ -9,7 +9,7 @@ since: 0.2.0
 
 ## How it works
 
-![Bookings with their state as a tag, and prices with two decimals. An unknown price is a dash](images/tables-example-light.png)
+![Bookings with prices of two decimals and their state as a tag. An unknown price is a dash](images/tables-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -19,13 +19,13 @@ since: 0.2.0
 // Each column is as wide as its longest value or its heading.
 const COLUMNS: &[Column] = &[
     Column::first("Booking", "name"),
-    Column::new("State", "state", px(110.)),
-    Column::new("Price", "price", px(110.)),
+    Column::new("Price", "price", px(80.)),
+    Column::new("State", "state", px(80.)),
 ];
 let bookings = [
-    ("Harbour House", "Paid", Tone::Ok, "4,200.00"),
-    ("Old Mill", "Not paid", Tone::Warn, "11,850.50"),
-    ("Cabin by the lake", "Asked for", Tone::Neutral, "-"),
+    ("Harbour House", "4,200.00", "Paid", Tone::Ok),
+    ("Old Mill", "11,850.50", "Not paid", Tone::Warn),
+    ("Cabin by the lake", "-", "Asked for", Tone::Neutral),
 ];
 table::table(
     "bookings",
@@ -34,13 +34,13 @@ table::table(
     |_, _, _| println!("sort"),
     bookings.len(),
     move |i, _, _| {
-        let (name, state, tone, price) = bookings[i];
+        let (name, price, state, tone) = bookings[i];
         Row {
             frame: kit::row(i, &c).aria_label(name),
             cells: vec![
                 kit::cut(name).into_any_element(),
-                Tag::new(i, state).tone(tone).into_any_element(),
                 table::number(price, c.fg_strong, None, &c),
+                Tag::new(i, state).tone(tone).into_any_element(),
             ],
         }
     },
@@ -67,7 +67,7 @@ table::table(
 ## Do and don't
 
 - Do put the unit in the heading, such as "Price, kr".
-- Do mark columns that can go with `wide_only`. They leave under 700px.
+- Do mark columns that can go with `wide_only`. They leave under 700px, and a table that is still too wide scrolls sideways.
 - Do colour only the value that needs attention.
 - Don't draw lines between columns.
 

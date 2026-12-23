@@ -112,6 +112,7 @@ middle number and has a line that starts with "Breaking:".
 - A filled button, a chosen `kit::chip` and a `kit::toggle` that is on show the focus with a line in the colour of their text or
   knob, just inside the edge. The ring on the edge hardly showed on the accent.
 - The gallery shows the advice of each page, the code of each sample and a list of what is on the page.
+- The window of the gallery is at least 620 by 480, and every page fits in it.
 
 ### Fixed
 

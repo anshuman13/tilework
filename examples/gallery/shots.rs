@@ -13,11 +13,13 @@ use tilework_gpui::{Mode, Theme, kit, tokens};
 
 use super::components::{self, Draw, Sample};
 use super::offscreen::Shot;
-use super::{Gallery, MODES};
+use super::{Gallery, MODES, SMALLEST, WINDOW};
 
 // Higher than any sample, to find out how high each is.
 const TALL: f32 = 4000.;
 const SAMPLE_W: f32 = 640.;
+// The highest window that can be drawn.
+const MOST_H: Pixels = px(8000.);
 
 /// One sample alone in a window.
 struct Stage {
@@ -46,9 +48,9 @@ impl Render for Stage {
     }
 }
 
-// The gallery at a tab of the page `at`.
-fn open(at: usize, tab: usize, mode: Mode) -> Shot<Gallery> {
-    Shot::open(size(px(1280.), px(860.)), mode, move |window, cx| {
+// The gallery at a tab of the page `at`, in a window of this size.
+fn open(at: usize, tab: usize, room: Size<Pixels>, mode: Mode) -> Shot<Gallery> {
+    Shot::open(room, mode, move |window, cx| {
         let mut gallery = Gallery::new(window, cx);
         (gallery.at, gallery.tab) = (at, tab);
         gallery.mode = MODES.iter().position(|m| *m == mode).unwrap();
@@ -65,7 +67,7 @@ fn place(slug: &str) -> usize {
 /// The gallery with the page `slug`, for the README.
 pub fn write_window(slug: &str) {
     let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/gallery.png");
-    open(place(slug), 0, Mode::Light).picture().save(file).unwrap();
+    open(place(slug), 0, WINDOW, Mode::Light).picture().save(file).unwrap();
 }
 
 /// The gallery with each tab of the page `slug`, in light and dark, to look at.
@@ -76,7 +78,7 @@ pub fn write_tabs(slug: &str, dir: &str) {
         let tab = tab.name.to_lowercase().replace(' ', "-");
         for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
             let file = Path::new(dir).join(format!("{slug}-{tab}-{name}.png"));
-            let mut shot = open(at, i, mode);
+            let mut shot = open(at, i, WINDOW, mode);
             shot.picture().save(file).unwrap();
             // Its foot, when it is longer than the window.
             let scroll = shot.cx.read_entity(&shot.view, |g, _| g.scroll.clone());
@@ -87,6 +89,25 @@ pub fn write_tabs(slug: &str, dir: &str) {
                 let file = Path::new(dir).join(format!("{slug}-{tab}-end-{name}.png"));
                 shot.picture().save(file).unwrap();
             }
+        }
+    }
+}
+
+/// Each tab of the page `slug` from its top to its foot, as wide as in the smallest window, in light and dark.
+pub fn write_narrow(slug: &str, dir: &str) {
+    let at = place(slug);
+    std::fs::create_dir_all(dir).unwrap();
+    for (i, tab) in components::Page::all()[at].tabs.iter().enumerate() {
+        let tab = tab.name.to_lowercase().replace(' ', "-");
+        for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
+            let mut shot = open(at, i, SMALLEST, mode);
+            let below = shot.cx.read_entity(&shot.view, |g, _| g.scroll.max_offset().y);
+            if below > px(0.) {
+                let tall = (SMALLEST.height + below).min(MOST_H);
+                shot = open(at, i, size(SMALLEST.width, tall), mode);
+            }
+            let file = Path::new(dir).join(format!("{slug}-{tab}-narrow-{name}.png"));
+            shot.picture().save(file).unwrap();
         }
     }
 }

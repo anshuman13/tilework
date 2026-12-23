@@ -34,6 +34,8 @@ fn states(_: &mut Window, _: &mut App) -> AnyElement {
     ];
     div()
         .flex()
+        .flex_wrap()
+        .justify_center()
         .gap(tokens::SPACE_16)
         .child(Choices::segments("part", "Range", part, 0))
         .child(Choices::segments("whole", "Range", ["Day", "Week", "Month"], 0).disabled(true))

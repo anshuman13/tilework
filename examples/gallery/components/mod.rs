@@ -227,6 +227,7 @@ impl Sample {
     /// The sample at its width.
     pub fn sized(&self, drawn: AnyElement) -> Div {
         div()
+            .min_w_0()
             .when(self.narrow, |d| d.w(NARROW_W))
             .when(!self.narrow && !self.centred, |d| d.w_full())
             .child(drawn)

@@ -36,11 +36,14 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
 fn shown(name: &'static str, text: Div, what: String, cx: &App) -> AnyElement {
     let c = Theme::of(cx).c;
     kit::still_row(name)
-        .child(div().flex_1().min_w_0().child(text.text_color(c.fg_strong)))
+        // What it is for goes below when there is no room beside the text.
+        .flex_wrap()
+        .gap_y_0()
+        .child(div().flex_grow_1().child(text.text_color(c.fg_strong)))
         .child(
             div()
-                .flex_none()
                 .w(px(300.))
+                .max_w_full()
                 .text_size(tokens::TEXT_SMALL)
                 .text_color(c.fg_muted)
                 .child(what),

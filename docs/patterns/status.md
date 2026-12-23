@@ -60,8 +60,14 @@ let levels = [
 ];
 let rows = levels.map(|(name, tone, means)| {
     kit::still_row(name)
-        .child(div().w(px(120.)).flex().child(Tag::new(name, name).tone(tone)))
-        .child(div().text_color(c.fg_muted).child(means))
+        .child(
+            div()
+                .flex_none()
+                .w(px(96.))
+                .flex()
+                .child(Tag::new(name, name).tone(tone)),
+        )
+        .child(div().flex_1().min_w_0().text_color(c.fg_muted).child(means))
         .into_any_element()
 });
 kit::list(rows.into(), kit::ROW_PAD, &c)

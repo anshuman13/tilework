@@ -26,8 +26,8 @@ fn pane(text: &'static str) -> Div {
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     // docs: example
     let panes = split("panes", pane("The list"), pane("The trip"))
-        .size(px(200.))
-        .within(px(140.), px(320.));
+        .size(px(140.))
+        .within(px(100.), px(320.));
     // docs: end
     frame(panes, cx)
 }
@@ -35,7 +35,8 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
 fn end(_: &mut Window, cx: &mut App) -> AnyElement {
     // docs: end-pane
     let panes = split("details", pane("Details"), pane("The map"))
-        .size(px(180.))
+        .size(px(140.))
+        .within(px(120.), px(320.))
         .at_end();
     // docs: end
     frame(panes, cx)

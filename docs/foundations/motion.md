@@ -42,8 +42,8 @@ let rows = [
 let rows = rows.map(|(when, shown)| {
     kit::still_row(when)
         .py(tokens::SPACE_12)
-        .child(div().flex_none().w(px(180.)).text_color(c.fg_muted).child(when))
-        .child(shown.flex_1())
+        .child(div().flex_1().min_w_0().text_color(c.fg_muted).child(when))
+        .child(shown.flex_1().min_w_0())
         .into_any_element()
 });
 kit::list(rows.into(), kit::ROW_PAD, &c)

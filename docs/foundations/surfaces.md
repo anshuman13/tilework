@@ -9,7 +9,7 @@ since: 0.2.0
 
 ## Example
 
-![A grey side list, a page with a card in a thin line, and a box with a shadow over both](images/surfaces-layers-light.png)
+![A grey side list, a page with a card in a thin line, and a box with a shadow over the card](images/surfaces-layers-light.png)
 
 <details>
 <summary>Code</summary>
@@ -26,19 +26,20 @@ let over = div()
     .border_color(c.border)
     .bg(c.surf_overlay)
     .shadow_lg()
-    .child("3. Over the page, with a shadow");
+    .child("3. Over the page");
 let card = kit::card(&c)
     .p(tokens::SPACE_16)
     .pb(px(88.))
-    .child("2. A card on the page, with a line");
-let page = div().flex_1().p(tokens::SPACE_24).bg(c.surf_bg).child(card);
+    .child("2. A card on the page");
+let page = div().flex_1().min_w_0().p(tokens::SPACE_16).bg(c.surf_bg).child(card);
 let side = div()
-    .w(px(150.))
+    .flex_none()
+    .w(px(110.))
     .p(tokens::SPACE_16)
     .border_r_1()
     .border_color(c.border)
     .bg(c.surf_sidebar)
-    .child("1. The window around the page");
+    .child("1. The window");
 div()
     .relative()
     .flex()

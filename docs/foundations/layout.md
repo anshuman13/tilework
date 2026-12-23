@@ -9,14 +9,14 @@ since: 0.2.0
 
 ## Example
 
-![A window with a bar at the top, a list of pages at the left, the page Trips with its button and two rows, and a status bar at the bottom](images/layout-window-light.png)
+![A window with a bar at the top, the icons of two pages at the left, the page Trips with its button and two rows, and a status bar at the bottom](images/layout-window-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: window -->
 ```rust
-let side = Sidebar::new("pages", "Pages").group(
+let side = Sidebar::new("pages", "Pages").narrow(true).group(
     "",
     [
         SideItem::new("trips", "Trips").icon("calendar").on(true),

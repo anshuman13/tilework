@@ -1,6 +1,7 @@
 //! The foundations, every component and the patterns, each on a page of its own: `cargo run --example gallery`.
 //! With `-- --docs` it writes the pictures, the code and the API of the pages in `docs` instead, and shows no window.
-//! With `-- --window button shots` it draws each tab of that page into a folder.
+//! With `-- --window button shots` it draws each tab of that page into a folder, and with `--narrow` as wide as in the
+//! smallest window.
 
 use std::collections::{HashMap, HashSet};
 
@@ -15,6 +16,9 @@ use tilework_gpui::*;
 mod components;
 #[path = "gallery/foundations/mod.rs"]
 mod foundations;
+#[cfg(test)]
+#[path = "gallery/narrow.rs"]
+mod narrow;
 #[path = "shared/offscreen.rs"]
 mod offscreen;
 #[path = "gallery/patterns/mod.rs"]
@@ -29,6 +33,9 @@ mod shots;
 
 use components::{Draw, Part, Sample, Tab};
 
+const WINDOW: Size<Pixels> = size(px(1280.), px(860.));
+// Every page holds up in it.
+const SMALLEST: Size<Pixels> = size(px(620.), px(480.));
 // The column of a page, with its sides.
 const COLUMN_W: Pixels = px(704.);
 const TOP: Pixels = px(64.);
@@ -36,6 +43,7 @@ const TOP: Pixels = px(64.);
 const FIRST_H: Pixels = px(200.);
 const LATER_H: Pixels = px(136.);
 const PAIR_H: Pixels = px(120.);
+const HALF_W: Pixels = px(240.);
 // The room of the window buttons, which stand over the list on a Mac.
 const BAR_H: Pixels = px(36.);
 const MODES: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
@@ -336,16 +344,18 @@ impl Gallery {
             ] = rest
             {
                 let halves = [(good, does), (bad, donts)].map(|(name, lines)| {
+                    // Under each other when there is no room for both.
                     div()
                         .flex()
                         .flex_col()
-                        .flex_1()
+                        .flex_grow_1()
+                        .flex_basis(HALF_W)
                         .min_w_0()
                         .gap(tokens::SPACE_8)
                         .child(self.stage(page, name, None, PAIR_H, window, cx))
                         .child(reader::advice(page, name, lines, cx))
                 });
-                out = out.child(div().flex().gap(tokens::SPACE_16).children(halves));
+                out = out.child(div().flex().flex_wrap().gap(tokens::SPACE_16).children(halves));
                 rest = after;
                 continue;
             }
@@ -465,13 +475,14 @@ fn main() {
             shots::write_window("button");
         }
         ["--window", page, dir] => shots::write_tabs(page, dir),
+        ["--narrow", page, dir] => shots::write_narrow(page, dir),
         // Only the pictures of these pages.
         ["--docs", ..] => {
             components::write();
             shots::write(&args[1..]);
         }
         _ => {
-            eprintln!("gallery [--docs [<page>...] | --window <page> <folder>]");
+            eprintln!("gallery [--docs [<page>...] | --window <page> <folder> | --narrow <page> <folder>]");
             std::process::exit(2);
         }
     }
@@ -485,9 +496,10 @@ fn run() {
         cx.bind_keys(KeyBinding::load("secondary-q", Box::new(Quit), None, false, None, cx));
         cx.on_action(|_: &Quit, cx| cx.quit());
         cx.on_window_closed(|cx, _| cx.quit()).detach();
-        let bounds = Bounds::centered(None, size(px(1280.), px(860.)), cx);
+        let bounds = Bounds::centered(None, WINDOW, cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            window_min_size: Some(SMALLEST),
             titlebar: Some(TitlebarOptions {
                 title: Some("Tilework".into()),
                 appears_transparent: cfg!(target_os = "macos"),

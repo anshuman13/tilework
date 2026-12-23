@@ -51,5 +51,5 @@ fn kinds(window: &mut Window, cx: &mut App) -> AnyElement {
         // docs: end
         toasts
     });
-    div().h(px(100.)).child(toasts).into_any_element()
+    div().relative().h(px(100.)).child(toasts).into_any_element()
 }

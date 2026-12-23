@@ -1,0 +1,293 @@
+//! Whether every sample stands inside its place in the smallest window, found in the boxes and letters that are drawn.
+
+use core::prelude::v1::test;
+use std::borrow::Cow;
+use std::sync::Arc;
+
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+use tilework_gpui::{Mode, Theme, kit, tokens};
+use ttf_parser::Face;
+
+use super::components::{Draw, Page, Sample};
+use super::offscreen::Shot;
+use super::{Gallery, SMALLEST};
+
+// The list of pages and its line, and the sides of the page and of the ground of a sample.
+const LIST_W: Pixels = px(240.);
+const PAGE_PAD: Pixels = tokens::SPACE_32;
+const GROUND_PAD: Pixels = tokens::SPACE_24;
+// Room beside a sample in its test, for what would stand out.
+const BESIDE: Pixels = px(200.);
+
+// What is wider than its place on purpose, and scrolls sideways: all tabs, a line of code, all columns.
+const SCROLLS: [(&str, &str); 4] = [
+    ("tabs", "many"),
+    ("code-block", "example"),
+    ("code-block", "wide"),
+    ("tables", "example"),
+];
+// A page with code between its texts.
+const WITH_CODE: &str = "theming";
+
+/// A sample as wide as in the smallest window. A line under every text shows where it runs.
+struct Alone {
+    sample: Sample,
+    view: Option<AnyView>,
+    wide: Pixels,
+}
+
+impl Render for Alone {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let drawn = match self.sample.draw {
+            Draw::Still(draw) => draw(window, cx),
+            Draw::View(view) => {
+                let view = self.view.get_or_insert_with(|| view(window, cx));
+                view.clone().into_any_element()
+            }
+        };
+        let place = div().relative().flex().flex_none().justify_center().w(self.wide);
+        let place = place.child(self.sample.sized(drawn));
+        kit::root(&Theme::of(cx).c)
+            .items_start()
+            .justify_center()
+            .underline()
+            .child(place)
+    }
+}
+
+/// The gallery with a line under every text.
+struct Lined(Entity<Gallery>);
+
+impl Render for Lined {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().underline().child(self.0.clone())
+    }
+}
+
+// The boxes and texts that show left of `from` or right of `to`, and those that are cut at a side.
+fn outside(window: &Window, from: Pixels, to: Pixels, scrolls: bool) -> Vec<String> {
+    let scale = window.scale_factor();
+    let sides = |b: Bounds<ScaledPixels>| (b.left().as_f32() / scale, b.right().as_f32() / scale);
+    // GPUI draws a round box in pieces, each with a clip of its own. Together they are what shows of the box.
+    let mut boxes: Vec<(Bounds<ScaledPixels>, Bounds<ScaledPixels>)> = vec![];
+    for quad in window.painted_quads() {
+        if quad.border_color.a == 0. && quad.background.is_transparent() {
+            continue;
+        }
+        let clip = quad.content_mask.bounds;
+        match boxes.iter_mut().find(|(b, _)| *b == quad.bounds) {
+            Some((_, seen)) => *seen = seen.union(&clip),
+            None => boxes.push((quad.bounds, clip)),
+        }
+    }
+    let lines = window.painted_underlines().into_iter();
+    let texts = lines.map(|line| ("text", (line.bounds, line.content_mask.bounds)));
+    let boxes = boxes.into_iter().map(|b| ("box", b));
+    let (from, to) = (from.as_f32() - 1., to.as_f32() + 1.);
+    let all = window.viewport_size().width.as_f32();
+    boxes
+        .chain(texts)
+        .filter_map(|(kind, (part, clip))| {
+            let ((left, right), (clip_left, clip_right)) = (sides(part), sides(clip));
+            // The ground of the window, and the line at one side of a box, which is a piece of it.
+            if left <= 0. && right >= all || clip_right - clip_left <= 2. {
+                return None;
+            }
+            let out = left.max(clip_left) < from || right.min(clip_right) > to;
+            let cut = !scrolls && (left < clip_left - 1. || right > clip_right + 1.);
+            let top = part.top().as_f32() / scale;
+            (out || cut).then(|| format!("a {kind} at {left}..{right}, {top} down, seen in {clip_left}..{clip_right}"))
+        })
+        .collect()
+}
+
+// The sample alone, with the width of its place.
+fn alone(sample: &Sample) -> (Shot<Alone>, Pixels) {
+    let sample = *sample;
+    let column = SMALLEST.width - LIST_W - PAGE_PAD * 2.;
+    let wide = if sample.bare { column } else { column - GROUND_PAD * 2. };
+    let room = size(wide + BESIDE * 2., px(2000.));
+    let shot = Shot::open_with(Arc::new(Letters::new()), room, Mode::Light, move |_, _| Alone {
+        sample,
+        view: None,
+        wide,
+    });
+    (shot, wide)
+}
+
+#[test]
+fn every_sample_stands_in_its_place_in_the_smallest_window() {
+    let mut wrong = vec![];
+    for page in Page::all() {
+        for sample in page.samples {
+            let (mut shot, wide) = alone(sample);
+            let scrolls = SCROLLS.contains(&(page.slug, sample.name));
+            shot.act(|window, _| {
+                for part in outside(window, BESIDE, BESIDE + wide, scrolls) {
+                    wrong.push(format!("{} {}: {part}", page.slug, sample.name));
+                }
+            });
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn the_names_of_a_table_can_be_read_in_the_smallest_window() {
+    let page = Page::all().into_iter().find(|page| page.slug == "tables").unwrap();
+    let (mut shot, _) = alone(&page.samples[0]);
+    let mut names = vec![];
+    shot.act(|window, _| {
+        let scale = window.scale_factor();
+        let first = f32::from(BESIDE + kit::ROW_PAD + tokens::LINE);
+        for text in window.painted_underlines() {
+            let (left, wide) = (
+                text.bounds.left().as_f32() / scale,
+                text.bounds.size.width.as_f32() / scale,
+            );
+            if (left - first).abs() < 1. {
+                names.push(wide);
+            }
+        }
+    });
+    // The heading, two long names and "Old Mill".
+    assert_eq!(names.len(), 4, "{names:?}");
+    assert_eq!(names.iter().filter(|wide| **wide > 80.).count(), 2, "{names:?}");
+    assert!(names.iter().all(|wide| *wide > 45.), "{names:?}");
+}
+
+#[test]
+fn every_page_stands_in_the_smallest_window() {
+    let room = size(SMALLEST.width, px(7000.));
+    let mut shot = Shot::open_with(Arc::new(Letters::new()), room, Mode::Light, |window, cx| {
+        Lined(cx.new(|cx| Gallery::new(window, cx)))
+    });
+    let gallery = shot.cx.read_entity(&shot.view, |lined, _| lined.0.clone());
+    let mut wrong = vec![];
+    for (at, page) in Page::all().iter().enumerate() {
+        for (tab, name) in page.tabs.iter().map(|t| &t.name).enumerate() {
+            let shown = gallery.clone();
+            shot.act(move |_, cx| {
+                shown.update(cx, |gallery, cx| {
+                    (gallery.at, gallery.tab) = (at, tab);
+                    cx.notify();
+                });
+            });
+            let scrolls = page.slug == WITH_CODE || SCROLLS.iter().any(|(slug, _)| *slug == page.slug);
+            shot.act(|window, _| {
+                // The list of pages is the first column.
+                for part in outside(window, px(0.), SMALLEST.width - PAGE_PAD, scrolls) {
+                    wrong.push(format!("{} {name}: {part}", page.slug));
+                }
+            });
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Letters as wide as those of the fonts, without a picture. The text system of tests has one width for all of them.
+struct Letters(Vec<Face<'static>>);
+
+// After those of Inter.
+const CODE: FontId = FontId(3);
+
+impl Letters {
+    fn new() -> Self {
+        let files: [&'static [u8]; 3] = [
+            include_bytes!("../../assets/fonts/Inter-Regular.ttf"),
+            include_bytes!("../../assets/fonts/Inter-Medium.ttf"),
+            include_bytes!("../../assets/fonts/Inter-SemiBold.ttf"),
+        ];
+        Self(files.map(|file| Face::parse(file, 0).unwrap()).into())
+    }
+
+    // In parts of the size of the text.
+    fn width(&self, font: FontId, glyph: GlyphId) -> f32 {
+        let face = self.0.get(font.0);
+        let known = face.and_then(|face| {
+            let wide = face.glyph_hor_advance(ttf_parser::GlyphId(glyph.0 as u16))?;
+            Some(f32::from(wide) / f32::from(face.units_per_em()))
+        });
+        known.unwrap_or(0.6)
+    }
+}
+
+impl PlatformTextSystem for Letters {
+    fn add_fonts(&self, _: Vec<Cow<'static, [u8]>>) -> Result<()> {
+        Ok(())
+    }
+
+    fn all_font_names(&self) -> Vec<String> {
+        vec![]
+    }
+
+    fn font_id(&self, font: &Font) -> Result<FontId> {
+        Ok(match font.weight.0 {
+            _ if font.family == tokens::FONT_CODE => CODE,
+            ..450. => FontId(0),
+            ..550. => FontId(1),
+            _ => FontId(2),
+        })
+    }
+
+    fn font_metrics(&self, font: FontId) -> FontMetrics {
+        NoopTextSystem::new().font_metrics(font)
+    }
+
+    fn typographic_bounds(&self, font: FontId, glyph: GlyphId) -> Result<Bounds<f32>> {
+        NoopTextSystem::new().typographic_bounds(font, glyph)
+    }
+
+    fn advance(&self, font: FontId, glyph: GlyphId) -> Result<Size<f32>> {
+        Ok(size(self.width(font, glyph) * 1000., 0.))
+    }
+
+    fn glyph_for_char(&self, font: FontId, letter: char) -> Option<GlyphId> {
+        let face = self.0.get(font.0);
+        let glyph = face.map_or(Some(0), |face| face.glyph_index(letter).map(|g| u32::from(g.0)));
+        Some(GlyphId(glyph.unwrap_or(0)))
+    }
+
+    fn glyph_raster_bounds(&self, glyph: &RenderGlyphParams) -> Result<Bounds<DevicePixels>> {
+        NoopTextSystem::new().glyph_raster_bounds(glyph)
+    }
+
+    fn rasterize_glyph(
+        &self,
+        glyph: &RenderGlyphParams,
+        bounds: Bounds<DevicePixels>,
+    ) -> Result<(Size<DevicePixels>, Vec<u8>)> {
+        NoopTextSystem::new().rasterize_glyph(glyph, bounds)
+    }
+
+    fn recommended_rendering_mode(&self, font: FontId, size: Pixels) -> TextRenderingMode {
+        NoopTextSystem::new().recommended_rendering_mode(font, size)
+    }
+
+    fn layout_line(&self, text: &str, font_size: Pixels, runs: &[FontRun]) -> LineLayout {
+        let mut line = NoopTextSystem::new().layout_line(text, font_size, runs);
+        line.width = px(0.);
+        line.runs.clear();
+        let mut from = 0;
+        for run in runs {
+            let mut glyphs = ShapedGlyphs::default();
+            for (i, letter) in text[from..from + run.len].char_indices() {
+                let id = self.glyph_for_char(run.font_id, letter).unwrap();
+                glyphs.push(ShapedGlyph {
+                    id,
+                    position: point(line.width, px(0.)),
+                    index: from + i,
+                    is_emoji: false,
+                });
+                line.width += font_size * self.width(run.font_id, id);
+            }
+            from += run.len;
+            line.runs.push(ShapedRun {
+                font_id: run.font_id,
+                glyphs,
+            });
+        }
+        line
+    }
+}
