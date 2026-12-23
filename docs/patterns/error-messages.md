@@ -67,5 +67,5 @@ kit::group(
 
 ## Accessibility
 
-- `Banner` and `Toasts` are read out. `kit::failed` is not.
-- An error toast stays until it is closed.
+- `Banner`, `Toasts` and `kit::failed` are read out when they appear.
+- An error toast stays until it is closed or three newer errors come.

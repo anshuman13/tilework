@@ -73,4 +73,4 @@ table::table(
 
 ## Accessibility
 
-- Give each row an `aria_label`.
+- Name the table with `label` and each row with `aria_label`.

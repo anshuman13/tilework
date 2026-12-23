@@ -48,6 +48,9 @@ Past six, use a `Field::combobox` with `multiple`.
 <!-- code: several -->
 ```rust
 let extras = div()
+    .id("extras")
+    .role(Role::Group)
+    .aria_label("Extras")
     .flex()
     .flex_col()
     .gap(tokens::SPACE_8)
@@ -74,4 +77,4 @@ Field::new("Extras", extras)
 
 ## Accessibility
 
-- Give the group a label.
+- `Field::new` only shows its label. Give a group of checkboxes an `aria_label`.

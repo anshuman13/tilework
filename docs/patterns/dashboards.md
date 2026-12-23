@@ -90,5 +90,5 @@ impl Render for Costs {
 
 ## Accessibility
 
-- A chart is not read out yet. Give its numbers in text or a table too.
+- A screen reader says the first and last values of a chart. Say in a sentence what it shows.
 - Name the lines in the legend.

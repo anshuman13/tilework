@@ -56,5 +56,5 @@ div()
 
 ## Accessibility
 
-- `Field` names its control for a screen reader. A label drawn by hand does not.
+- `Field::text` and the others name their control for a screen reader. `Field::new` does not.
 - In a dialog, focus the first field with `Modal::focus`.

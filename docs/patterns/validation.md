@@ -105,5 +105,5 @@ impl Render for Booking {
 
 ## Accessibility
 
-- Moving the focus to the wrong field lets a screen reader say what is wrong.
+- Errors are read out as they appear. Moving the focus says which field to correct.
 - In a long form, a `Banner` over it says how many fields are wrong, and is read out.

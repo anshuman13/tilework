@@ -74,4 +74,5 @@ let help = popover("help", what, |_, cx| {
 ## Accessibility
 
 - Only buttons show a tooltip to the keyboard, so say what matters somewhere else too.
+- A screen reader does not say help with its field.
 - Escape closes a popover or panel, and the focus goes back.

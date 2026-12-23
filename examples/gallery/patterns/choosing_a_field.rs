@@ -33,6 +33,9 @@ fn one(window: &mut Window, cx: &mut App) -> AnyElement {
 fn several(_: &mut Window, _: &mut App) -> AnyElement {
     // docs: several
     let extras = div()
+        .id("extras")
+        .role(Role::Group)
+        .aria_label("Extras")
         .flex()
         .flex_col()
         .gap(tokens::SPACE_8)

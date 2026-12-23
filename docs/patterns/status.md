@@ -23,8 +23,9 @@ let trains = [
     ("Stavanger", "Leaves at 08:40", None),
 ];
 let rows = trains.map(|(to, when, state)| {
+    let said = state.map_or("on time", |(name, _)| name);
     kit::row(to, &c)
-        .aria_label(to)
+        .aria_label(format!("{to}, {said}"))
         .child(kit::lines(to, Some(when.into()), &c))
         .children(state.map(|(name, tone)| Tag::new(name, name).tone(tone)))
         .into_any_element()
