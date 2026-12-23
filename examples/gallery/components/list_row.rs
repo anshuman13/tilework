@@ -2,8 +2,12 @@ use gpui_kit::*;
 use tilework_gpui::keys;
 use tilework_gpui::prelude::*;
 
-use super::Sample;
-pub const SAMPLES: &[Sample] = &[Sample::still("example", example), Sample::still("long", long)];
+use super::{Act, Sample};
+pub const SAMPLES: &[Sample] = &[
+    Sample::still("example", example),
+    Sample::still("long", long),
+    Sample::still("focused", example).after(&[Act::Key("tab"), Act::Key("down")], 0.),
+];
 
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;

@@ -85,6 +85,10 @@ div()
 ```
 <!-- end -->
 
+## States
+
+It has the outline of the focus colour while it has the keys.
+
 ## Do and don't
 
 - Do say what is searched: "Search trips".
@@ -102,7 +106,7 @@ div()
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::search(input, c)` | A page's search field. Its filter button, if any, stands at the right of it in a flex row. |
+| `kit::search(input, c)` | A page's search field, outlined while it has the keys. Its filter button, if any, stands at the right of it in a flex row. |
 | `menu::filter(id, entries)` | The filters of a page, at the right of its search field. It stays lit while one is on. |
 | `keys::find(input, window, cx)` | Puts the focus in a page's search field, when the page shows it. |
 <!-- end -->

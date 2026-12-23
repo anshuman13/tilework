@@ -10,14 +10,27 @@ middle number and has a line that starts with "Breaking:".
 - `Modal::focus` puts the focus in a field as the dialog opens.
 - A page for each component in `docs/components`, whose code, tables and pictures come from the source.
 - `kit::TILE_INSET`, where the line between rows with a tile starts.
+- `Theme::sync_menus` marks the picked row of a menu while the keys are in use.
+- `keys::over_own` for two lists that show together, `keys::leave`, `again` and `go` for the row to come back to, and
+  `keys::CONTROL` for a control that takes Enter and Space.
+- `kit::at` and `kit::picked` mark the row a list's own cursor is on.
+- `in_view::blocks_in_view`, `list_height` and `card_part` for long lists that are drawn in parts.
+- `kit::menu_row`, the inside of a menu item.
+- `Hooks::failure` decides what an error says and what goes behind Details.
 
 ### Changed
 
+- Breaking: `kit::heading` takes its second line as `Option<String>`.
 - jiff 1, the version gpui-kit has.
+- The focused row has a line at its left, and stands out more in dark.
+- Fields have a stronger outline, and the search field shows when it has the keys.
+- Tab reaches each part of a `kit::segmented` control.
+- `kit::section` starts where its card does.
 
 ### Fixed
 
 - A disabled text field was faded twice and could hardly be read, and a disabled slider was not faded.
+- The letters of an avatar stood on nothing in a dark popover.
 
 ## [0.1.0] - 2026-12-23
 

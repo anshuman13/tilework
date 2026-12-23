@@ -181,6 +181,7 @@ impl Gallery {
 
     // The title of the page that shows, what it is about, its body and the names it stands for.
     fn content(&mut self, window: &mut Window, cx: &mut Context<Self>) -> (SharedString, SharedString, Div) {
+        Theme::sync_menus(window, cx);
         let c = Theme::of(cx).c;
         let (title, summary, body, names) = if let Some(page) = self.docs.get(self.at).cloned() {
             let parts: Vec<_> = page

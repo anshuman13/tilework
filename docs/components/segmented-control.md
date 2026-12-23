@@ -41,7 +41,8 @@ impl Render for Plan {
 ```
 <!-- end -->
 
-`kit::segmented` and `kit::seg_item` are the frame and the parts of it, for when a part needs something of its own.
+`kit::segmented` and `kit::seg_item` are the frame and the parts of it, for when a part needs something of its own. Tab then
+goes from part to part.
 
 ## States
 
@@ -67,5 +68,5 @@ impl Render for Plan {
 | `.disabled(disabled)` | Nothing can be chosen now. |
 | `.on_pick(pick)` | What a choice does, with its place in the list. |
 | `kit::segmented(items, c)` | A segmented control: a recessed track holding `seg_item`s. |
-| `kit::seg_item(id, label, on, c)` | One choice of a `segmented` control; the caller handles the click. |
+| `kit::seg_item(id, label, on, c)` | One choice of a `segmented` control; the caller handles the click. Tab reaches it, and Enter or Space picks it. |
 <!-- end -->

@@ -2,7 +2,7 @@
 title: Long list
 group: Layout
 summary: Draws only the rows in view, for lists of hundreds or more.
-names: [in_view::list_in_view, in_view::card_rows, in_view::rows_in_view, in_view::RowsInView, in_view::LongList, in_view::card_row, in_view::in_column, in_view::Top, in_view::Reveal, in_view::into_view]
+names: [in_view::list_in_view, in_view::card_rows, in_view::card_part, in_view::rows_in_view, in_view::blocks_in_view, in_view::list_height, in_view::RowsInView, in_view::LongList, in_view::card_row, in_view::in_column, in_view::Top, in_view::Reveal, in_view::into_view]
 related: [list-row, card, table, load-more]
 since: 0.1.0
 ---
@@ -71,6 +71,9 @@ impl Render for Diary {
 ```
 <!-- end -->
 
+Take `in_view::blocks_in_view` for a page of groups whose heights you know, and `in_view::card_part` when something stands
+between the rows, such as the text of an open one.
+
 `Top` keeps the place of a page for when the user comes back. `Reveal` scrolls a row into view after the keys moved to it.
 
 ## Do and don't
@@ -91,7 +94,10 @@ impl Render for Diary {
 | --- | --- |
 | `in_view::list_in_view(n, row_h, inset, keep, c, draw)` | `kit::list` for many rows of the height `row_h`: the card, and the separators from `inset`. |
 | `in_view::card_rows(n, row_h, inset, first, c, draw)` | The rows of `list_in_view` for a card that also has other children; `first` when no child is above them. |
+| `in_view::card_part(part, n, row_h, inset, first, c, draw)` | The rows `part` of the `n` in a card that has something between them, such as the text of an open one. |
 | `in_view::rows_in_view(n, pitch, draw)` | Many rows of one height that draw their own card or have none: only the ones in view are built. `pitch` is the height of a row. `draw` runs while the page is painted, so it gets its data from the closure or through `cx.processor`. |
+| `in_view::blocks_in_view(heights, gap, draw)` | `rows_in_view` for blocks of unlike `heights`, such as the groups of a page, `gap` apart. |
+| `in_view::list_height(n, row_h)` | The height of a `list_in_view`: its rows with their separators, and the card's border. |
 | `in_view::RowsInView` | The rows of `rows_in_view` or `card_rows`, to draw as a child. |
 | `in_view::LongList` | A long page of rows of any height. Keep one in the state of the page, call `set` on each frame, then draw `view`. |
 | `.ask()` | Scrolls the cursor's row into view at the next `set`. |

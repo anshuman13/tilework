@@ -36,7 +36,7 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
 fn heading(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: heading
-    let head = kit::heading("Reminders", "When the app tells you about a trip", &c)
+    let head = kit::heading("Reminders", Some("When the app tells you about a trip".into()), &c)
         .child(kit::action("reset", "Reset", "discard", &c));
     // docs: end
     head.into_any_element()

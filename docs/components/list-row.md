@@ -2,7 +2,7 @@
 title: List row
 group: Layout
 summary: Shows one thing in a list: a title, a muted line and one value at the end.
-names: [kit::row, kit::still_row, kit::lines, kit::Title, kit::meta, kit::end, kit::stop, keys::over]
+names: [kit::row, kit::still_row, kit::lines, kit::Title, kit::meta, kit::end, kit::stop, kit::at, kit::picked, keys::over, keys::over_own, keys::leave, keys::again, keys::go]
 related: [card, long-list, table, menu]
 since: 0.1.0
 ---
@@ -51,6 +51,16 @@ keys::over(div().id("trips"), "Trips", None)
 
 `kit::end` puts times and numbers in a column of one width, so they line up. `kit::meta` takes only the room it needs.
 
+## States
+
+A row is grey under the pointer. The row that has the keys also gets a line at its left, until the mouse moves.
+
+![Bergen is grey with a line at its left, Oslo is plain](images/list-row-focused-light.png)
+
+- A list with a cursor of its own marks that row with `kit::at`, and the open one with `kit::picked`.
+- `keys::leave` and `keys::again` bring the focus back to the row it was on when the user comes back to the page.
+- With two lists side by side, take `keys::over_own`, so that the arrows stay in one.
+
 ## Do and don't
 
 - Do put what people look for first in the title.
@@ -77,5 +87,11 @@ keys::over(div().id("trips"), "Trips", None)
 | `kit::meta(text, color)` | Trailing muted text in a row, which leaves the title most of the width. |
 | `kit::end(text, color)` | The time or number at the end of a row, in a column of one width so that the rows line up. |
 | `kit::stop(row, c, cx)` | Makes `row` one the arrows stop at. Also as `kit::stop`. |
+| `kit::at(row, focus, c)` | Marks the row that a list's own cursor is on: grey, with a line at its left while the keys are in use. `focus` is what holds the keys of the list; without one the list has them as long as it shows, as a menu does. Also as `kit::at`. |
+| `kit::picked(row, keys, c)` | Marks the open row of a list that the arrows move through: as `at` while the list has the `keys`, else plain grey. Also as `kit::picked`. |
 | `keys::over(page, context, scroll)` | The page's root: its key context and the arrows. `scroll` is what its rows scroll in; without one they are in a `LongList`. |
+| `keys::over_own(page, context, scroll, own)` | `over` for one of two lists that show together: the arrows stay in this one, which has the focus `own`. |
+| `keys::leave(context, window, cx)` | Remembers the focused row of the page `context`. Call it as the page opens an item, and `again` when the user comes back. |
+| `keys::again(context, window, cx)` | Gives the focus back to the row the user left on the page `context`: the one `leave` saw, or the last one the arrows stood on. |
+| `keys::go(id, scroll, window, cx)` | Gives the focus to the row `id`, which shows from the next frame on, such as the first one behind "Show all". |
 <!-- end -->

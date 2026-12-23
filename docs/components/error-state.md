@@ -41,6 +41,8 @@ kit::failed(why, None, &c)
 ```
 <!-- end -->
 
+Set `Hooks::failure` to decide yourself which reasons go there.
+
 ## Do and don't
 
 - Do start with what did not work: "Could not load the trips".

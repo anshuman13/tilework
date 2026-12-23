@@ -2,7 +2,7 @@
 title: Menu
 group: Over the page
 summary: Opens a list of actions, choices or filters at a button.
-names: [menu::more, menu::button, menu::button_on, menu::on_right_click, menu::select, menu::count, menu::filter, menu::Entry, kit::menu_item]
+names: [menu::more, menu::button, menu::button_on, menu::on_right_click, menu::select, menu::count, menu::filter, menu::Entry, kit::menu_item, kit::menu_row]
 related: [button, select, list-row, search-field]
 since: 0.1.0
 ---
@@ -93,6 +93,7 @@ kit::title_bar("Trips", None, &c)
 <!-- end -->
 
 `kit::menu_item` shows the key of an action at its right, for a menu you build with gpui-kit.
+`kit::menu_row` is its inside, for an item that adds something.
 
 ![A menu with Open and its key, and a red Delete with its key](images/menu-keys-light.png)
 
@@ -115,6 +116,7 @@ let trip = Plain::new("trip").label("Trip").dropdown_menu(|menu, _, _| {
 ## Accessibility
 
 - Enter opens the menu, the arrow keys move, Enter chooses and Escape closes it.
+- Call `Theme::sync_menus` each time your root is drawn, and the picked entry gets a line at its left while the keys are used.
 - The button of a row shows only under the pointer. Give the page another way to these actions, such as a key.
 
 ## API
@@ -134,4 +136,5 @@ let trip = Plain::new("trip").label("Trip").dropdown_menu(|menu, _, _| {
 | `menu::Entry::toggle(label, on, act)` | An item of a filter menu. |
 | `.danger()` | Marks an item that deletes or drops something: it is red, under a line. |
 | `kit::menu_item(label, key, danger)` | A menu entry with its key at the right. The menu's rows stand 28px apart. |
+| `kit::menu_row(label, key, cx)` | What stands in a `menu_item`, for an item that adds something of its own. |
 <!-- end -->

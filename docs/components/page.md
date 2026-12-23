@@ -53,7 +53,7 @@ let window = kit::root(&c)
 
 <!-- code: heading -->
 ```rust
-let head = kit::heading("Reminders", "When the app tells you about a trip", &c)
+let head = kit::heading("Reminders", Some("When the app tells you about a trip".into()), &c)
     .child(kit::action("reset", "Reset", "discard", &c));
 ```
 <!-- end -->
@@ -80,5 +80,5 @@ let head = kit::heading("Reminders", "When the app tells you about a trip", &c)
 | `kit::body()` | The column of a page under a held header. |
 | `kit::column()` | The centred column of a page that scrolls as a whole, its parts 28px apart. Pass it to `page`. |
 | `kit::title_bar(title, sub, c)` | A large title of at most two lines over an optional muted line; actions go on the right with `.child`, or below in a narrow page. |
-| `kit::heading(title, sub, c)` | The head of a page that has its own list beside it: what the page is, one line that says what it is for, and its actions on the right with `.child`. |
+| `kit::heading(title, sub, c)` | The head of a page that has its own list beside it: what the page is, a line under it when there is something to tell, and its actions on the right with `.child`. |
 <!-- end -->

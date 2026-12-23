@@ -91,6 +91,12 @@ fn picture(sample: &Sample, mode: Mode) -> RgbaImage {
             components::Act::Click(x, y) => (x, y, Some(MouseButton::Left)),
             components::Act::RightClick(x, y) => (x, y, Some(MouseButton::Right)),
             components::Act::Hover(x, y) => (x, y, None),
+            components::Act::Key(key) => {
+                shot.act(move |window, cx| {
+                    window.dispatch_keystroke(Keystroke::parse(key).unwrap(), cx);
+                });
+                continue;
+            }
         };
         let at = point(corner + px(x), corner + px(y));
         shot.act(move |window, cx| {

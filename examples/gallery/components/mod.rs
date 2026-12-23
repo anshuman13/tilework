@@ -129,12 +129,13 @@ pub enum Draw {
     View(fn(&mut Window, &mut App) -> AnyView),
 }
 
-/// What is done to a sample before its picture, at a point from its corner.
+/// What is done to a sample before its picture: at a point from its corner, or with a key.
 #[derive(Clone, Copy)]
 pub enum Act {
     Click(f32, f32),
     RightClick(f32, f32),
     Hover(f32, f32),
+    Key(&'static str),
 }
 
 #[derive(Clone, Copy)]

@@ -1,6 +1,7 @@
 # Moving from AgentView
 
-What replaces each AgentView path. The base is AgentView commit `462dbee8d`.
+What replaces each AgentView path. The base is AgentView commit `ea78b150f`. AgentView has jiff 0.2 and the library has jiff 1, so the app moves to jiff 1
+first.
 
 ## Colours, tokens and assets
 
@@ -22,6 +23,11 @@ What replaces each AgentView path. The base is AgentView commit `462dbee8d`.
 | `hub::time::day_text`, `hub::now_ms` | the defaults of `Hooks::day_text` and `Hooks::now_ms` |
 | `shell::words::note` in a tooltip | `Hooks::tooltip_mark`, set by the app |
 | `scripts/contrast.ts` | `contrast::check(&Colors)` |
+| `Theme::sync_menus` | `Theme::sync_menus`, called each time the root is drawn |
+| the reasons `kit::failed` knows | `Hooks::failure`, set by the app |
+
+The library's `failure` hides only words that look technical. AgentView hides every reason after "Could not ...: " that is
+not one of its own: "Not connected", "The server did not answer" and "The hub is not answering". The app sets that rule.
 
 `tune_grammars` stays in the app: it changes the grammars the app chose. `init` sets the theme once, so the app calls
 `follow` only for the user's choice and for a change of the system. `hex` is private.
