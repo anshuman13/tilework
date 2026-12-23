@@ -29,7 +29,7 @@ ErrorState("Notes could not load", detail = "There is no connection.", onRetry =
 
 ![An error in a list, with a button to try again](images/error-state-in-a-list-light.png)
 
-![An error in the middle of a page, with the reason and a button](images/error-state-on-a-page-light.png)
+![An error on a page, with the reason and a button](images/error-state-on-a-page-light.png)
 
 ![An error with a button to try again and the line "Show details"](images/error-state-with-the-raw-message-light.png)
 

@@ -28,6 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The buttons of a `PageHeader` stand beside the first line of its title. Titles are 20sp and semibold.
 - `ShowAll` is a muted line over the full width, with `start` to line it up with the rows.
 - `SwipeRow` runs its action once, when the finger lets go after 96dp. A quick flick no longer runs it. `DragSwipeRow` takes `start` and `end` to turn off a side.
+- An `EmptyState` or `ErrorState` that fills a page starts a third down the screen in place of its middle.
 
 ### Fixed
 

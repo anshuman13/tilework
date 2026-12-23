@@ -54,6 +54,7 @@ import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -76,6 +77,7 @@ import kotlin.math.roundToInt
 private const val CODE_LEADING = 6
 private const val OPEN_ROTATION = 90f
 private const val TITLE_LINES = 2
+private const val PAGE_THIRD = 3
 
 /** The style of code and other text in fixed columns; its size follows [TextOptions.codeSize]. */
 public val Mono: TextStyle
@@ -768,15 +770,17 @@ public fun EmptyState(
     small: Boolean = true,
     action: (@Composable () -> Unit)? = null
 ) {
-    // A page-level empty state fills the height it is given (none inside a scrolling list) and sits in its middle.
+    // The line of a page starts a third down the window, below the header, so it is in one place on every page.
+    val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val third = (window / PAGE_THIRD - Tokens.tabbarH).coerceAtLeast(Tokens.sp12)
     Column(
         if (small) {
             modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp12)
         } else {
-            modifier.fillMaxSize().padding(horizontal = Tokens.sp8).padding(top = Tokens.sp24 * 2, bottom = Tokens.sp24)
+            modifier.fillMaxSize().padding(horizontal = Tokens.listPad).padding(top = third, bottom = Tokens.sp12)
         },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Tokens.sp2, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(Tokens.sp2),
     ) {
         if (icon != null) {
             TileworkIcon(
