@@ -6,8 +6,8 @@ What every screen shares, whichever components it uses.
 
 ### Using colour
 
-- The accent is for links, the caret and the marks of your own app.
-- What is chosen or on takes the colour of the text.
+- The accent is for links, the caret, a chosen `Chip` and the marks of your own app.
+- Everything else that is chosen or on takes the colour of the text.
 - A screen has one `ButtonVariant.Filled` button at most. Every other one is outlined.
 - Text is `fg` or `fgMuted`. `fgFaint` is for icons and things that are off, never for text.
 

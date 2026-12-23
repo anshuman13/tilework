@@ -283,18 +283,18 @@ public fun Chip(
     val fg = when {
         late -> c.err
         warn -> c.warn
-        on -> c.fg
+        on -> c.accentText
         else -> c.fgMuted
     }
-    val bg = if (on) c.selected else Color.Transparent
+    val bg = if (on) c.accentSoft else Color.Transparent
     val dot = when (tone) { ChipTone.Blue -> c.hueBlue
         ChipTone.Violet -> c.hueViolet
         ChipTone.Default -> null }
     val shape = RoundedCornerShape(Tokens.radius)
     val outline = when {
-        quiet -> Modifier.dashedBorder(Tokens.hairline, c.borderStrong, Tokens.radius)
-        !on -> Modifier.border(Tokens.hairline, c.border, shape)
-        else -> Modifier
+        on -> Modifier.border(Tokens.hairline, c.accent, shape)
+        quiet -> Modifier.dashedBorder(Tokens.hairline, c.fg.copy(alpha = OUTLINE_ALPHA), Tokens.radius)
+        else -> Modifier.border(Tokens.hairline, c.border, shape)
     }
     Row(
         modifier.minimumInteractiveComponentSize().height(
