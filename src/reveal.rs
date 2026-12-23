@@ -184,6 +184,29 @@ pub fn follow_focus<E: InteractiveElement>(area: E, scroll: &(impl ScrollbarHand
     })
 }
 
+// `follow_focus` along the other axis. What is wider than the area, such as a row of it, stays where it is.
+pub(crate) fn follow_focus_sideways<E: InteractiveElement>(area: E, scroll: &ScrollHandle) -> E {
+    let kits = Rc::new(scroll.clone());
+    let scroll = scroll.clone();
+    Scrollbar::bind_scroll_parent(area, kits, ScrollbarAxis::Horizontal).on_action(move |show: &Show, window, cx| {
+        cx.propagate();
+        let view = scroll.bounds();
+        let Some(mut spot) = show.0.get().filter(|s| s.clip.intersect(&view) == s.clip) else {
+            return;
+        };
+        let by = shift(spot.control.left(), spot.control.right(), view.left(), view.right());
+        if by != px(0.) && spot.control.size.width <= view.size.width {
+            let at = scroll.offset();
+            let to = (at.x + by).clamp(-scroll.max_offset().x, px(0.));
+            scroll.set_offset(point(to, at.y));
+            spot.control.origin.x += to - at.x;
+            window.refresh();
+        }
+        spot.control = spot.control.intersect(&view);
+        show.0.set(Some(spot));
+    })
+}
+
 impl Reveal {
     /// Asks for the marked row to be in view at the next frame.
     pub fn ask(&self) {

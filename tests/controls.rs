@@ -3325,3 +3325,53 @@ fn a_sidebar_scrolls_to_the_row_that_tab_reaches(cx: &mut TestAppContext) {
     press("tab", cx);
     assert_eq!(row_at(last, &places, cx), Some(28));
 }
+
+#[gpui_kit::test]
+fn a_narrow_table_keeps_its_names_and_scrolls_to_the_heading_that_tab_reaches(cx: &mut TestAppContext) {
+    const COLUMNS: &[Column] = &[
+        Column::first("Trip", "name"),
+        Column::new("Price", "price", px(110.)),
+        Column::new("Nights", "nights", px(110.)),
+    ];
+    let (_, cx) = shown(
+        |_, _| {
+            let row = |i, _: &mut Window, _: &mut App| Row {
+                frame: kit::row(i, &dark()),
+                cells: vec![
+                    div()
+                        .w_full()
+                        .debug_selector(|| "name".into())
+                        .child("Oslo")
+                        .into_any_element(),
+                    table::number("4,200", dark().fg, None, &dark()),
+                    div()
+                        .w_full()
+                        .debug_selector(|| "nights".into())
+                        .child("3")
+                        .into_any_element(),
+                ],
+            };
+            let table = table::table("trips", COLUMNS, Sort::up("name"), |_, _, _| {}, 1, row);
+            div().w(px(260.)).child(table).into_any_element()
+        },
+        cx,
+    );
+    let sides = |cell: &'static str, cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        let cell = cx.debug_bounds(cell).unwrap();
+        (cell.left(), cell.right())
+    };
+    let start = kit::ROW_PAD + tokens::LINE;
+    assert_eq!(sides("name", cx), (start, start + px(96.)));
+    assert!(sides("nights", cx).1 > px(260.));
+    cx.update(|window, _| window.activate_window());
+    for _ in 0..3 {
+        press("tab", cx);
+    }
+    let (left, right) = sides("nights", cx);
+    assert!(left > px(0.) && right <= px(260.), "{left} to {right}");
+    for _ in 0..2 {
+        cx.simulate_keystrokes("shift-tab");
+    }
+    assert!(sides("name", cx).0 >= px(0.));
+}

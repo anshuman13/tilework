@@ -122,6 +122,8 @@ middle number and has a line that starts with "Breaking:".
 - A `LongList` at its start stays there when its rows load.
 - The focus goes back to where it was when a toast or a `Banner` that has it goes.
 - The pane of a `split` keeps its size when the window changes, also after a drag or a key.
+- The first column of a `Table` keeps at least 96px. A table too narrow for its columns scrolls sideways, also to the heading that
+  Tab reaches.
 
 ## [0.1.0] - 2026-12-23
 

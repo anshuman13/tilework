@@ -1,5 +1,6 @@
 //! A table whose headings sort it: the first column takes the room that is left, the others have a fixed width, so that
-//! every row lines up with the headings. In a table under 700 px the `wide_only` columns go.
+//! every row lines up with the headings. In a table under 700 px the `wide_only` columns go. One that is still too narrow
+//! for its columns scrolls sideways, so that the first keeps room for its text.
 
 use std::cmp::Ordering;
 use std::fmt;
@@ -14,12 +15,15 @@ use crate::hooks::hooks;
 use crate::in_view::card_rows;
 use crate::kit::tab_stop;
 use crate::menu::{Entry, on_right_click};
+use crate::reveal::follow_focus_sideways;
 use crate::said::{said, say_plain};
 use crate::theme::Theme;
 use crate::{kit, tokens};
 
 const WIDE: Pixels = px(700.);
 const ROW_H: Pixels = px(52.);
+// The least room for the text of the first column.
+const FIRST_W: Pixels = px(96.);
 const GAP: Pixels = tokens::SPACE_16;
 
 /// The order of a table: the page keeps it and sorts its rows by it.
@@ -101,7 +105,7 @@ pub struct Column {
 }
 
 impl Column {
-    /// The first column, with text at the left, which takes the room that is left.
+    /// The first column, with text at the left, which takes the room that is left and at least 96px.
     pub const fn first(label: &'static str, key: &'static str) -> Self {
         Self {
             label: SharedString::new_static(label),
@@ -139,6 +143,10 @@ impl Column {
             Some(w) => cell.flex_none().w(w).justify_end(),
             None => cell.flex_1(),
         }
+    }
+
+    fn least(&self) -> Pixels {
+        self.width.unwrap_or(FIRST_W)
     }
 }
 
@@ -189,7 +197,8 @@ type Pick = Rc<dyn Fn(&Sort, &mut Window, &mut App)>;
 type Draw = Box<dyn Fn(usize, &mut Window, &mut App) -> Row>;
 type Menu = Box<dyn Fn(usize) -> Option<(String, Vec<Entry>)>>;
 
-/// A table with headings that sort, made with `table`. Tab reaches those headings, and Enter or Space presses one.
+/// A table with headings that sort, made with `table`. Tab reaches those headings, and Enter or Space presses one. It
+/// scrolls sideways when its columns do not fit.
 #[derive(IntoElement)]
 pub struct Table {
     id: ElementId,
@@ -338,8 +347,13 @@ impl RenderOnce for Table {
         let c = Theme::of(cx).c;
         let wide = window.use_keyed_state(self.id.clone(), cx, |_, _| true);
         let is_wide = *wide.read(cx);
+        let scroll = window.use_keyed_state((self.id.clone(), "sideways"), cx, |_, _| ScrollHandle::new());
+        let scroll = scroll.read(cx).clone();
         let (columns, draw, menu, n) = (self.columns, self.draw, self.menu, self.n);
         let shown = columns.clone();
+        let widths = shown.iter().filter(|col| is_wide || !col.wide_only).map(Column::least);
+        // The gaps between them, the rows' padding and the card's border.
+        let least = widths.fold(px(0.), |sum, w| sum + w + GAP) - GAP + (kit::ROW_PAD + tokens::LINE) * 2.;
         let head = shown
             .iter()
             .filter(|col| is_wide || !col.wide_only)
@@ -380,14 +394,11 @@ impl RenderOnce for Table {
                 None => row.into_any_element(),
             }
         });
-        div()
-            .id(self.id)
-            .role(Role::Table)
-            .when_some(self.label, |d, label| d.aria_label(label))
-            .aria_row_count(self.n + 1)
-            .aria_column_count(shown.iter().filter(|col| is_wide || !col.wide_only).count())
+        let body = div()
             .flex()
             .flex_col()
+            .w_full()
+            .min_w(least)
             .gap(tokens::SPACE_4)
             .child(
                 div()
@@ -410,7 +421,20 @@ impl RenderOnce for Table {
                     .flex_col()
                     .when(self.n > 0, |d| d.child(div().ml(kit::ROW_PAD).h(px(1.)).bg(c.border)))
                     .child(foot)
-            })))
+            })));
+        let area = div()
+            .id("sideways")
+            .w_full()
+            .overflow_x_scroll()
+            .restrict_scroll_to_axis()
+            .child(body);
+        div()
+            .id(self.id)
+            .role(Role::Table)
+            .when_some(self.label, |d, label| d.aria_label(label))
+            .aria_row_count(self.n + 1)
+            .aria_column_count(shown.iter().filter(|col| is_wide || !col.wide_only).count())
+            .child(follow_focus_sideways(kit::sideways(area, &scroll), &scroll))
             .on_prepaint(move |b, _, cx| {
                 let now = b.size.width >= WIDE;
                 if *wide.read(cx) != now {
