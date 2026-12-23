@@ -13,8 +13,10 @@ use gpui_kit::{
     transparent_black,
 };
 
+use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::mark::key_hint;
+use crate::press::pressed;
 use crate::theme::Theme;
 use crate::tip::{Tipped, follow};
 use crate::{icons, kit, tokens};
@@ -347,6 +349,7 @@ impl IconMenu {
 
 impl RenderOnce for IconMenu {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let c = Theme::of(cx).c;
         let Self { id, name, entries, .. } = self;
         let focus = window.use_keyed_state(ElementId::from((id.clone(), "focus")), cx, |_, cx| cx.focus_handle());
         let focus = focus.read(cx).clone();
@@ -361,6 +364,7 @@ impl RenderOnce for IconMenu {
                     .ghost()
                     .when(self.small, |b| b.xsmall())
                     .selected(self.on)
+                    .active(pressed(c.list_focus_selected, &c))
                     .track_focus(&focus)
                     // One tooltip is enough, and it is the button's name.
                     .map(|b| {
@@ -396,10 +400,32 @@ pub fn select(id: &'static str, chosen: &'static str, entries: Rc<Vec<Entry>>) -
             ..e.clone()
         })
         .collect();
-    Button::new(id)
-        .label(chosen)
-        .dropdown_caret(true)
-        .dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| fill(m, &entries))
+    let button = Button::new(id).label(chosen).dropdown_caret(true);
+    pressable(
+        button,
+        |c| c.list_hover,
+        |button| button.dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| fill(m, &entries)),
+    )
+}
+
+// A button of gpui-kit that looks pressed as ours do. `hover` is its fill under the pointer.
+fn pressable<E: IntoElement>(
+    button: Button,
+    hover: fn(&Colors) -> Hsla,
+    open: impl FnOnce(Button) -> E + 'static,
+) -> impl IntoElement {
+    Pressable(Box::new(move |c| {
+        open(button.active(pressed(hover(c), c))).into_any_element()
+    }))
+}
+
+#[derive(IntoElement)]
+struct Pressable(Box<dyn FnOnce(&Colors) -> AnyElement>);
+
+impl RenderOnce for Pressable {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        (self.0)(&Theme::of(cx).c)
+    }
 }
 
 /// Muted text in a page's header that opens what it counts, such as the names behind "3 people".
@@ -414,16 +440,22 @@ pub fn select(id: &'static str, chosen: &'static str, entries: Rc<Vec<Entry>>) -
 /// # }
 /// ```
 pub fn count(id: &'static str, label: String, tip: String, entries: Vec<Entry>, color: Hsla) -> impl IntoElement {
-    Button::new(id)
+    let button = Button::new(id)
         .label(label)
         .ghost()
         .small()
         .px(tokens::SPACE_4)
         .text_color(color)
-        .tooltip(tip)
-        .dropdown_menu_with_anchor(Anchor::TopLeft, move |m, _, _| {
-            fill(m.max_h(px(420.)).scrollable(true), &entries)
-        })
+        .tooltip(tip);
+    pressable(
+        button,
+        |c| c.list_focus_selected,
+        |button| {
+            button.dropdown_menu_with_anchor(Anchor::TopLeft, move |m, _, _| {
+                fill(m.max_h(px(420.)).scrollable(true), &entries)
+            })
+        },
+    )
 }
 
 /// The rest of a page's actions, in its header.

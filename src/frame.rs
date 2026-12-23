@@ -19,6 +19,7 @@ use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::keys;
 use crate::kit::{icon, tab_stop};
+use crate::press::pressed;
 use crate::reveal::placed;
 use crate::said::{said, tell};
 use crate::theme::Theme;
@@ -178,11 +179,11 @@ impl RenderOnce for StatusItem {
         let Self {
             label,
             item,
-            pressed,
+            pressed: pressable,
             tell: tells,
         } = self;
         let item = item.when(tells, |d| d.child(tell("tell", label.clone())));
-        if !pressed {
+        if !pressable {
             return item.child(said(label));
         }
         let item = item
@@ -190,6 +191,7 @@ impl RenderOnce for StatusItem {
             .aria_label(label.clone())
             .cursor_pointer()
             .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
+            .active(pressed(c.list_hover, &c))
             .child(label);
         tab_stop(item, &c)
     }
@@ -537,6 +539,7 @@ fn doc_tab(i: usize, tab: DocTab, on: bool, ring: bool, close: Option<Pick>, c: 
                     .when(!on || tab.unsaved, |d| d.invisible())
                     .group_hover(TAB_GROUP, |d| d.visible())
                     .hover(|d| d.bg(c.list_hover))
+                    .active(pressed(c.list_hover, &c))
                     .child(icon("close", tokens::ICON, c.fg_muted))
                     .on_click(move |_, window, cx| {
                         cx.stop_propagation();

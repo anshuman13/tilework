@@ -7,6 +7,7 @@ use super::card::ROW_GROUP;
 use super::text::icon;
 use crate::colours::Colors;
 use crate::keys;
+use crate::press::{pressed, pressed_filled};
 use crate::reveal::placed;
 use crate::theme::Theme;
 use crate::tokens;
@@ -36,12 +37,18 @@ pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c
         .border_1()
         .text_size(tokens::TEXT_SMALL)
         .cursor_pointer()
-        .when(on, |d| d.bg(c.primary).border_color(c.primary).text_color(c.on_primary))
+        .when(on, |d| {
+            d.bg(c.primary)
+                .border_color(c.primary)
+                .text_color(c.on_primary)
+                .active(pressed_filled(c.primary, c.on_primary, c))
+        })
         .when(!on, |d| {
             d.border_color(c.border_strong)
                 .bg(c.field)
                 .text_color(c.fg)
                 .hover(|d| d.bg(c.list_hover))
+                .active(pressed(c.list_hover, c))
         })
         .child(text);
     if on {
@@ -93,7 +100,8 @@ pub(crate) fn ring_inside(fill: Hsla, ink: Hsla) -> impl Fn(StyleRefinement) -> 
 pub fn primary(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_name: &str, c: &Colors) -> Stateful<Div> {
     let button = primary_still(id, label, icon_name, c)
         .cursor_pointer()
-        .hover(|d| d.opacity(0.9));
+        .hover(|d| d.opacity(0.9))
+        .active(pressed_filled(c.primary, c.on_primary, c));
     filled_stop(button, c.primary, c.on_primary)
 }
 
@@ -175,6 +183,7 @@ pub fn action(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_nam
         .max_w_full()
         .text_color(c.fg)
         .hover(|d| d.bg(c.list_hover))
+        .active(pressed(c.list_hover, c))
         .child(icon(icon_name, px(14.), c.fg_muted))
         .child(div().min_w_0().truncate().child(label));
     tab_stop(button, c)
@@ -197,12 +206,14 @@ pub fn icon_button(
     icon_name: &str,
     c: &Colors,
 ) -> Stateful<Div> {
+    // See-through, so that it shows on a hovered row too.
+    let fill = c.fg_muted.opacity(tokens::TINT * 2.);
     let button = icon_still(id, icon_name, c)
         .role(Role::Button)
         .aria_label(label)
         .cursor_pointer()
-        // See-through, so that it shows on a hovered row too.
-        .hover(|d| d.bg(c.fg_muted.opacity(tokens::TINT * 2.)));
+        .hover(|d| d.bg(fill))
+        .active(pressed(fill, c));
     tab_stop(button, c)
 }
 
@@ -418,6 +429,7 @@ pub(crate) fn capsule(id: impl Into<ElementId>, label: impl Into<SharedString>, 
         .whitespace_nowrap()
         .cursor_pointer()
         .hover(|d| d.bg(c.list_hover))
+        .active(pressed(c.list_hover, c))
         .child(label)
 }
 

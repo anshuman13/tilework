@@ -9,6 +9,7 @@ use gpui_kit::*;
 
 use crate::keys;
 use crate::kit::{self, Tip, icon};
+use crate::press::pressed;
 use crate::reveal::{follow_focus, into_view};
 use crate::theme::Theme;
 use crate::tokens;
@@ -111,7 +112,9 @@ impl SideItem {
                         .text_color(c.accent)
                         .font_weight(FontWeight::MEDIUM)
                 } else {
-                    d.text_color(c.fg).hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
+                    d.text_color(c.fg)
+                        .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
+                        .active(pressed(c.list_hover, &c))
                 }
             })
             .children(mark)
@@ -321,6 +324,7 @@ impl RenderOnce for Sidebar {
                         .cursor_pointer()
                         .group(HEAD)
                         .hover(|d| d.bg(c.list_hover))
+                        .active(pressed(c.list_hover, &c))
                         .child(
                             div()
                                 .flex_none()

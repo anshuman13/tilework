@@ -3,6 +3,7 @@ use gpui_kit::{App, Global, Hsla, Window, WindowAppearance, linear_color_stop, l
 
 use crate::colours::{self, Colors};
 use crate::hooks::hooks;
+use crate::press::darker_or_lighter;
 use crate::tokens;
 
 /// The colours in use. Read them with `Theme::of(cx).c` while drawing.
@@ -249,7 +250,7 @@ impl Theme {
             t.button_secondary_foreground = c.fg_strong;
             t.button_danger = c.err_fill;
             t.button_danger_hover = c.err_fill.opacity(0.9);
-            t.button_danger_active = c.err_fill.opacity(0.8);
+            t.button_danger_active = darker_or_lighter(c.err_fill, c.on_err_fill, &c);
             t.button_danger_foreground = c.on_err_fill;
             t.success = c.ok;
             t.success_foreground = c.surf_bg;
@@ -257,11 +258,11 @@ impl Theme {
             t.warning_foreground = c.surf_bg;
             t.primary = c.primary;
             t.primary_hover = c.primary.opacity(0.9);
-            t.primary_active = c.primary.opacity(0.8);
+            t.primary_active = darker_or_lighter(c.primary, c.on_primary, &c);
             t.primary_foreground = c.on_primary;
             t.button_primary = c.primary;
             t.button_primary_hover = c.primary.opacity(0.9);
-            t.button_primary_active = c.primary.opacity(0.8);
+            t.button_primary_active = darker_or_lighter(c.primary, c.on_primary, &c);
             t.button_primary_foreground = c.on_primary;
             // Menus, popovers and tooltips, as the command palette.
             t.popover = c.surf_overlay;

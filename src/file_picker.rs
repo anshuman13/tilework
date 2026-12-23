@@ -9,6 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::kit::icon;
+use crate::press::pressed;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -173,6 +174,7 @@ impl RenderOnce for FilePicker {
                 d.tab_index(0)
                     .cursor_pointer()
                     .hover(move |d| d.bg(c.list_hover))
+                    .active(pressed(c.list_hover, &c))
                     .focus_visible(move |d| d.border_color(c.focus))
                     .drag_over::<ExternalPaths>(move |d, _, _, _| d.bg(c.accent_soft).border_color(c.accent))
                     .when_some(self.pick, |d, pick| {

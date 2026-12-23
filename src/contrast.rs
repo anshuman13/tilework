@@ -95,6 +95,11 @@ pub(crate) fn clearer(fill: Hsla, texts: [Hsla; 2], min: f64) -> Hsla {
     }
 }
 
+/// Whether text in `ink` is easy enough to read on `fill`.
+pub(crate) fn reads(ink: Hsla, fill: Hsla) -> bool {
+    ratio(bytes(ink), bytes(fill)) >= 4.5
+}
+
 fn bytes(h: Hsla) -> Bytes {
     let c = Rgba::from(h);
     [c.r, c.g, c.b].map(|v| (v * 255.).round() as u8)

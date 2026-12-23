@@ -23,6 +23,9 @@ mod narrow;
 mod offscreen;
 #[path = "gallery/patterns/mod.rs"]
 mod patterns;
+#[cfg(test)]
+#[path = "gallery/presses.rs"]
+mod presses;
 #[path = "gallery/reader.rs"]
 mod reader;
 #[cfg(test)]

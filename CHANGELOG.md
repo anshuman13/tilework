@@ -66,6 +66,8 @@ middle number and has a line that starts with "Breaking:".
 - Breaking: the rows of a `keys::over` are one Tab stop, and so is a `Sidebar`. Tab enters at the row the user left, else at
   the chosen one, else at the first, goes on to the buttons inside that row and then leaves. The buttons of the other rows are
   reached from their own row, and no longer come before the list. Rows outside `keys::over` stay stops of their own.
+- Buttons, chips, page numbers and rows that open something show that they are pressed while the mouse button is down, and a
+  press on a button in a row leaves the row as it is.
 - Breaking: a disabled `Button` with a `tip` is a Tab stop and shows the tooltip on the focus from the keyboard, so that the keys
   reach the reason. The arrow keys of a `toolbar` stop at it too. It still cannot be pressed, and one without a `tip` stays out.
 - The lines of a chart with two or more differ in their strokes as well as their colours, and its legend shows a piece of each

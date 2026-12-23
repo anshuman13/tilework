@@ -12,6 +12,7 @@ use gpui_kit::*;
 use crate::button::{Button, IconButton};
 use crate::hooks::hooks;
 use crate::kit::{self, icon};
+use crate::press::pressed;
 use crate::reveal::placed;
 use crate::theme::Theme;
 use crate::tokens;
@@ -232,6 +233,7 @@ impl RenderOnce for Pagination {
                     d.tab_index(0)
                         .cursor_pointer()
                         .hover(move |d| d.bg(c.list_hover))
+                        .active(pressed(c.list_hover, &c))
                         .focus_visible(move |d| d.border_color(c.focus))
                         .on_click(go(page))
                 })
@@ -385,6 +387,7 @@ impl RenderOnce for Accordion {
                     d.tab_index(0)
                         .cursor_pointer()
                         .hover(move |d| d.bg(c.list_hover))
+                        .active(pressed(c.list_hover, &c))
                         .focus_visible(move |d| d.border_color(c.focus))
                         .on_click(move |_, _, cx| {
                             state.update(cx, |open, cx| {

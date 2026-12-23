@@ -35,6 +35,8 @@ Take a colour from `Theme::of(cx).c` by what it is for, and it is right in light
 
 ![The main button, the chosen tab, and the colours for done, soon, changed and failed](images/colour-states-light.png)
 
+A filled button gets another shade while it is pressed. Others get a line inside their edge.
+
 ### Lines and controls
 
 ![Colours of borders, rings, the scroll bar and the switch](images/colour-lines-light.png)

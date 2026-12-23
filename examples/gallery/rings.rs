@@ -19,9 +19,9 @@ use super::offscreen::Shot;
 use super::{ACCENTS, palettes};
 
 // How many device pixels a line of 1px has.
-const LINE: u32 = 2;
+pub const LINE: u32 = 2;
 
-type Places = Rc<RefCell<Vec<Bounds<Pixels>>>>;
+pub type Places = Rc<RefCell<Vec<Bounds<Pixels>>>>;
 
 struct Parts {
     places: Places,
@@ -100,7 +100,7 @@ fn tab<V: Render>(shot: &mut Shot<V>) {
 }
 
 // The left, top, right and bottom pixel of what differs.
-fn changed(a: &RgbaImage, b: &RgbaImage) -> Option<[u32; 4]> {
+pub fn changed(a: &RgbaImage, b: &RgbaImage) -> Option<[u32; 4]> {
     let differ = a.enumerate_pixels().filter(|(x, y, p)| *p != b.get_pixel(*x, *y));
     differ.fold(None, |all, (x, y, _)| {
         let [l, t, r, b] = all.unwrap_or([x, y, x, y]);
@@ -142,7 +142,7 @@ fn stands_out(before: &RgbaImage, after: &RgbaImage, tenths: u32, what: &str) ->
     ring
 }
 
-fn all() -> Vec<(String, Palettes)> {
+pub fn all() -> Vec<(String, Palettes)> {
     let own = Palettes::accents(rgb(0x8ec5ff).into(), rgb(0x1447e6).into());
     assert!([own.dark, own.light].iter().all(|c| contrast::check(c).is_empty()));
     let gallery = ACCENTS

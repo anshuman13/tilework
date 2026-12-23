@@ -9,6 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::hooks::hooks;
+use crate::press::pressed_filled;
 use crate::theme::Theme;
 use crate::{kit, tokens};
 
@@ -184,6 +185,7 @@ impl RenderOnce for Dialog {
                     .whitespace_nowrap()
                     .cursor_pointer()
                     .hover(|d| d.opacity(0.9))
+                    .active(pressed_filled(fill, ink, &c))
                     .focus_visible(kit::ring_inside(fill, ink))
                     .child(self.act)
                     .on_click({

@@ -11,6 +11,7 @@ use gpui_kit::*;
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::kit::{self, icon};
+use crate::press::pressed;
 use crate::reveal::placed;
 use crate::said::{Said, apart, said, say_plain};
 use crate::theme::Theme;
@@ -369,6 +370,7 @@ impl RenderOnce for Tag {
                     d.tab_index(0)
                         .cursor_pointer()
                         .hover(move |d| d.bg(color.opacity(tokens::TINT)))
+                        .active(pressed(color.opacity(tokens::TINT), &c))
                         .focus_visible(move |d| d.border_color(c.focus))
                         .on_click(move |e, w, cx| take(e, w, cx))
                 })

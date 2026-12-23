@@ -98,6 +98,7 @@ pub mod nav;
 mod overlay;
 mod palette;
 pub mod prelude;
+mod press;
 mod reveal;
 mod said;
 mod selection;

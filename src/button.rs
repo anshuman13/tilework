@@ -12,6 +12,7 @@ use crate::hooks::hooks;
 use crate::kit::{icon, ring_inside};
 use crate::mark::Spinner;
 use crate::menu::{self, Entry};
+use crate::press::{pressed, pressed_filled};
 use crate::theme::Theme;
 use crate::tip::tip_stop;
 use crate::tokens;
@@ -183,6 +184,13 @@ impl Button {
                 d.border_color(c.focus)
             }
         };
+        let press = move |d: StyleRefinement| {
+            if filled {
+                pressed_filled(fill, text, &c)(d)
+            } else {
+                pressed(hover, &c)(d)
+            }
+        };
         let lead = if self.loading {
             Some(Spinner::new().color(icon_color).into_any_element())
         } else {
@@ -217,6 +225,7 @@ impl Button {
             .when(!still, |d| {
                 d.cursor_pointer()
                     .hover(move |d| d.bg(hover))
+                    .active(press)
                     .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
             });
         // A loading one keeps the focus, so that the keys go on from it. A disabled one has it to say its reason.
@@ -245,6 +254,7 @@ impl Button {
                     d.tab_index(0)
                         .cursor_pointer()
                         .hover(move |d| d.bg(hover))
+                        .active(press)
                         .focus_visible(ring)
                 }),
             hover,
@@ -445,6 +455,7 @@ impl RenderOnce for IconButton {
             .when(!self.disabled, |d| {
                 d.cursor_pointer()
                     .hover(move |d| d.bg(c.list_hover))
+                    .active(pressed(c.list_hover, &c))
                     .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
             });
         tip_stop(

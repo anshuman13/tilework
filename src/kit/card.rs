@@ -8,6 +8,7 @@ use super::button::tab_stop;
 use super::text::icon;
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::press::pressed;
 use crate::said::{listed, said};
 use crate::tokens;
 
@@ -129,7 +130,10 @@ pub fn list(rows: Vec<AnyElement>, inset: Pixels, c: &Colors) -> Div {
 /// # }
 /// ```
 pub fn row(id: impl Into<ElementId>, c: &Colors) -> Stateful<Div> {
-    still_row(id).cursor_pointer().hover(|d| d.bg(c.list_hover))
+    still_row(id)
+        .cursor_pointer()
+        .hover(|d| d.bg(c.list_hover))
+        .active(pressed(c.list_hover, c))
 }
 
 /// A setting: its name, one muted line when the name does not say enough, and its control at the right. For a
@@ -222,6 +226,7 @@ pub fn more_row(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Co
         .text_color(c.fg_muted)
         .cursor_pointer()
         .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
+        .active(pressed(c.list_hover, c))
         .child(label)
         .child(icon("chevron-down", px(12.), c.fg_muted));
     tab_stop(line, c)
