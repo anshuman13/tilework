@@ -153,7 +153,7 @@ impl RenderOnce for Button {
             Kind::Secondary => (c.field, c.border_strong, c.fg_strong, c.list_hover),
             Kind::Primary => (c.primary, c.primary, c.on_primary, c.primary.opacity(0.9)),
             Kind::Danger => (c.err_fill, c.err_fill, c.on_err_fill, c.err_fill.opacity(0.9)),
-            Kind::Quiet => (transparent_black(), transparent_black(), c.fg, c.card_hover),
+            Kind::Quiet => (transparent_black(), transparent_black(), c.fg, c.list_hover),
         };
         let icon_color = if self.kind == Kind::Quiet { c.fg_muted } else { text };
         let lead = if self.loading {

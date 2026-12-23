@@ -253,7 +253,7 @@ fn mark(c: &Colors, has_keys: impl Fn(&Window, &App) -> bool + 'static) -> impl 
     .w(MARK_W)
 }
 
-/// Marks the row that a list's own cursor is on: grey, with a line at its left while the keys are in use. `focus` is what
+/// Marks the row that a list's own cursor is on: filled, with a line at its left while the keys are in use. `focus` is what
 /// holds the keys of the list; without one the list has them as long as it shows, as a menu does. Also as `kit::at`.
 ///
 /// ```
@@ -270,7 +270,7 @@ pub fn at<E: Styled + ParentElement>(row: E, focus: Option<&FocusHandle>, c: &Co
     }))
 }
 
-/// Marks the open row of a list that the arrows move through: as [`at`] while the list has the `keys`, else plain grey.
+/// Marks the open row of a list that the arrows move through: as [`at`] while the list has the `keys`, else only filled.
 /// Also as `kit::picked`.
 ///
 /// ```

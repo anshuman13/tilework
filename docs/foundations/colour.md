@@ -1,74 +1,61 @@
 ---
 title: Colour
 group: Foundations
-summary: Neutral surfaces, one accent colour, and green, amber and red for status.
+summary: Mostly grey. Violet for what you can press, and three colours for status.
 related: [theming, status, charts, surfaces]
 since: 0.2.0
 ---
 
-## How it is used
+## Layers
 
-Most of a page is neutral. Violet marks what can be pressed and where the user is. Green, amber and red show status.
-
-![A card with the title Bergen in dark, 3 nights in May in grey, and Pay before Friday in amber](images/colour-example-light.png)
-
-<!-- code: example -->
-```rust
-let c = Theme::of(cx).c;
-div()
-    .p(tokens::SPACE_16)
-    .rounded(tokens::R_CARD)
-    .border_1()
-    .border_color(c.border_card)
-    .bg(c.surf_card)
-    .child(div().text_color(c.fg_strong).child("Bergen"))
-    .child(div().text_color(c.fg_muted).child("3 nights in May"))
-    .child(div().text_color(c.warn).child("Pay before Friday"))
-```
-<!-- end -->
-
-Take a colour from `Theme::of(cx).c` by what it is for, and it is right in light and dark.
-
-## Where the colours come from
-
-They come from one palette tool: a violet, a gold beside it, and greys. `tokens/colours.json` names the step of each. Take
-another step there to change one.
-
-## Surfaces
-
-![Fourteen surfaces, each with its colour, its name and where it is used](images/colour-surfaces-light.png)
+![Four colours: the window, the page, a card and what is chosen](images/colour-layers-light.png)
 
 ## Text
 
+![Four colours: titles, text, descriptions and links](images/colour-words-light.png)
+
+## Status
+
+![Four colours: done in green, soon in amber, failed in red, and the main action in violet](images/colour-status-light.png)
+
+## All colours
+
+Take a colour from `Theme::of(cx).c` by what it is for, and it is right in light and dark.
+
+### Surfaces
+
+![Fourteen surfaces, each with its colour, its name and where it is used](images/colour-surfaces-light.png)
+
+### Text
+
 ![Six text colours, from strong to muted, with what each is for](images/colour-text-light.png)
 
-## Actions and states
+### Actions and states
 
-![The main button, the second colour, and the colours for done, soon, changed and failed](images/colour-states-light.png)
+![The main button, the chosen tab, and the colours for done, soon, changed and failed](images/colour-states-light.png)
 
-## Lines and controls
+### Lines and controls
 
 ![Colours of borders, rings, the scroll bar and the switch](images/colour-lines-light.png)
 
-## Hues
-
-For kinds, such as tiles and folders.
+### Kinds of things
 
 ![Eight hues: blue, sky, teal, green, amber, orange, magenta and violet](images/colour-hues-light.png)
 
-## Charts
+### Charts
 
-Take `chart1` to `chart6` in this order. `gain` and `loss` are for numbers that went up or down.
+Take the six in this order, and join the rest as "Other".
 
 ![Six colours of lines, gain, loss and the grid](images/colour-charts-light.png)
 
-## Code
+### Heat maps
+
+![Three reds for a loss, grey for no change, three greens for a gain, and the text on them](images/colour-heat-light.png)
+
+### Code
 
 ![Six colours for words of code](images/colour-code-light.png)
 
-## Do and don't
+### Terminal
 
-- Do keep the accent for links, focus, the main button and what is chosen.
-- Don't use a colour for decoration.
-- Don't use red unless something failed or needs action.
-- Don't use more than six colours in a chart. Join the rest as "Other".
+![The sixteen colours of a terminal](images/colour-terminal-light.png)

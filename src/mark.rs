@@ -204,7 +204,7 @@ impl RenderOnce for Skeleton {
             .h(self.h)
             .rounded(tokens::R_ROW)
             .when(self.round, |d| d.rounded_full())
-            .bg(c.card_hover)
+            .bg(c.list_hover)
             .with_animation(
                 "breathe",
                 Animation::new(TURN * 2)

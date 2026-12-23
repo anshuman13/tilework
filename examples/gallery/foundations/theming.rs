@@ -21,3 +21,24 @@ fn check(_: &mut Window, cx: &mut App) -> AnyElement {
         // docs: end
         .into_any_element()
 }
+
+#[cfg(test)]
+mod tests {
+    use gpui_kit::{TestAppContext, rgb};
+    use tilework_gpui::{Palettes, Theme, contrast};
+
+    #[gpui_kit::test]
+    fn the_accent_of_the_page_can_be_read(cx: &mut TestAppContext) {
+        cx.update(gpui_kit::init);
+        cx.update(tilework_gpui::init);
+        cx.update(|cx| {
+            // docs: accent
+            // The accent for dark, then the one for light.
+            let teal = Palettes::accents(rgb(0x00bfa6).into(), rgb(0x0b574b).into());
+            Theme::set(teal, cx);
+            // docs: end
+            assert_eq!(contrast::check(&teal.dark), []);
+            assert_eq!(contrast::check(&teal.light), []);
+        });
+    }
+}

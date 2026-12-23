@@ -40,7 +40,7 @@ pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c
             d.border_color(c.border_strong)
                 .bg(c.field)
                 .text_color(c.fg)
-                .hover(|d| d.bg(c.card_hover))
+                .hover(|d| d.bg(c.list_hover))
         })
         .child(text)
 }
@@ -131,7 +131,7 @@ pub fn action(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_nam
         .text_size(tokens::TEXT_SMALL)
         .max_w_full()
         .text_color(c.fg)
-        .hover(|d| d.bg(c.card_hover))
+        .hover(|d| d.bg(c.list_hover))
         .child(icon(icon_name, px(14.), c.fg_muted))
         .child(div().min_w_0().truncate().child(label))
 }

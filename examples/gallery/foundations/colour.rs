@@ -4,15 +4,85 @@ use tilework_gpui::prelude::*;
 use super::Sample;
 
 pub const SAMPLES: &[Sample] = &[
-    Sample::still("example", example),
-    Sample::still("surfaces", surfaces),
-    Sample::still("text", text),
-    Sample::still("states", states),
-    Sample::still("lines", lines),
-    Sample::still("hues", hues),
-    Sample::still("charts", charts),
-    Sample::still("code", code),
+    Sample::still("layers", layers).bare(),
+    Sample::still("words", words).bare(),
+    Sample::still("status", status).bare(),
+    Sample::still("surfaces", surfaces).bare(),
+    Sample::still("text", text).bare(),
+    Sample::still("states", states).bare(),
+    Sample::still("lines", lines).bare(),
+    Sample::still("hues", hues).bare(),
+    Sample::still("charts", charts).bare(),
+    Sample::still("heat", heat).bare(),
+    Sample::still("code", code).bare(),
+    Sample::still("terminal", terminal).bare(),
 ];
+
+// Four large ones: what each is for, its name and its colour.
+fn large(all: [(&'static str, &'static str, Hsla); 4], cx: &App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    let one = |(what, name, color)| {
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .child(
+                div()
+                    .h(px(72.))
+                    .mb(tokens::SPACE_8)
+                    .rounded(tokens::R_CARD)
+                    .border_1()
+                    .border_color(c.border)
+                    .bg(color),
+            )
+            .child(
+                div()
+                    .text_size(tokens::TEXT_SMALL)
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(c.fg_strong)
+                    .child(what),
+            )
+            .child(div().text_size(tokens::TEXT_META).text_color(c.fg_muted).child(name))
+    };
+    div()
+        .flex()
+        .gap(tokens::SPACE_16)
+        .children(all.map(one))
+        .into_any_element()
+}
+
+fn layers(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    let all = [
+        ("Window", "surf_sidebar", c.surf_sidebar),
+        ("Page", "surf_bg", c.surf_bg),
+        ("Card", "surf_card", c.surf_card),
+        ("Chosen", "list_selected", c.list_selected),
+    ];
+    large(all, cx)
+}
+
+fn words(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    let all = [
+        ("Titles", "fg_strong", c.fg_strong),
+        ("Text", "fg", c.fg),
+        ("Descriptions", "fg_muted", c.fg_muted),
+        ("Links", "accent", c.accent),
+    ];
+    large(all, cx)
+}
+
+fn status(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    let all = [
+        ("Done", "ok", c.ok),
+        ("Soon", "warn", c.warn),
+        ("Failed", "err", c.err),
+        ("Main action", "primary", c.primary),
+    ];
+    large(all, cx)
+}
 
 fn swatch(color: Hsla, cx: &App) -> Div {
     div()
@@ -55,22 +125,6 @@ fn named<const N: usize>(all: [(&'static str, Hsla); N], cx: &App) -> AnyElement
         .into_any_element()
 }
 
-fn example(_: &mut Window, cx: &mut App) -> AnyElement {
-    // docs: example
-    let c = Theme::of(cx).c;
-    div()
-        .p(tokens::SPACE_16)
-        .rounded(tokens::R_CARD)
-        .border_1()
-        .border_color(c.border_card)
-        .bg(c.surf_card)
-        .child(div().text_color(c.fg_strong).child("Bergen"))
-        .child(div().text_color(c.fg_muted).child("3 nights in May"))
-        .child(div().text_color(c.warn).child("Pay before Friday"))
-        // docs: end
-        .into_any_element()
-}
-
 fn surfaces(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     let rows = [
@@ -88,7 +142,11 @@ fn surfaces(_: &mut Window, cx: &mut App) -> AnyElement {
         ("segment_on", c.segment_on, "The chosen part of that control"),
         ("field", c.field, "What is typed in"),
         ("card_hover", c.card_hover, "A row of a card under the pointer"),
-        ("list_hover", c.list_hover, "A row of the side list under the pointer"),
+        (
+            "list_hover",
+            c.list_hover,
+            "A row of the side list or a quiet button under the pointer",
+        ),
         ("list_selected", c.list_selected, "The chosen row"),
         (
             "list_focus_selected",
@@ -188,4 +246,62 @@ fn code(_: &mut Window, cx: &mut App) -> AnyElement {
         ("syn_definition", c.syn_definition),
     ];
     named(all, cx)
+}
+
+fn heat(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    let all = [
+        ("heat_loss3", c.heat_loss3),
+        ("heat_loss2", c.heat_loss2),
+        ("heat_loss1", c.heat_loss1),
+        ("heat0", c.heat0),
+        ("heat_gain1", c.heat_gain1),
+        ("heat_gain2", c.heat_gain2),
+        ("heat_gain3", c.heat_gain3),
+        ("heat_text", c.heat_text),
+    ];
+    named(all, cx)
+}
+
+fn terminal(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    let all = [
+        ("ansi0", c.ansi0),
+        ("ansi1", c.ansi1),
+        ("ansi2", c.ansi2),
+        ("ansi3", c.ansi3),
+        ("ansi4", c.ansi4),
+        ("ansi5", c.ansi5),
+        ("ansi6", c.ansi6),
+        ("ansi7", c.ansi7),
+        ("ansi8", c.ansi8),
+        ("ansi9", c.ansi9),
+        ("ansi10", c.ansi10),
+        ("ansi11", c.ansi11),
+        ("ansi12", c.ansi12),
+        ("ansi13", c.ansi13),
+        ("ansi14", c.ansi14),
+        ("ansi15", c.ansi15),
+    ];
+    named(all, cx)
+}
+
+#[cfg(test)]
+mod tests {
+    use core::prelude::v1::test;
+
+    #[test]
+    fn every_colour_is_on_the_page() {
+        let tokens: serde_json::Value = serde_json::from_str(include_str!("../../../tokens/colours.json")).unwrap();
+        let roles = tokens["roles"].as_object().unwrap().values();
+        let names = roles.filter_map(|r| r["desktop"].as_array()).flatten();
+        let page = include_str!("colour.rs");
+        let missing: Vec<_> = names.filter(|n| !page.contains(&format!("({n}, c."))).collect();
+        // A long one stands on lines of its own.
+        let missing: Vec<_> = missing
+            .into_iter()
+            .filter(|n| !page.contains(&format!("            {n},\n            c.")))
+            .collect();
+        assert!(missing.is_empty(), "{missing:?}");
+    }
 }

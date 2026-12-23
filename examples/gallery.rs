@@ -45,7 +45,7 @@ actions!(gallery, [Quit]);
 fn palettes(accent: usize) -> Palettes {
     let with = |c: Colors| {
         let accent = match accent {
-            1 => c.accent_2,
+            1 => c.hue_amber,
             2 => c.hue_teal,
             _ => return c,
         };
@@ -338,6 +338,9 @@ impl Gallery {
         let sample = sample.unwrap_or_else(|| panic!("{} has no sample {name}", page.slug));
         let of = (page.slug, sample.name);
         let drawn = self.sample(page.slug, sample, window, cx);
+        if sample.bare {
+            return div().id(of.1).child(drawn).into_any_element();
+        }
         let c = Theme::of(cx).c;
         let shown = self.codes.contains(&of);
         let show = code.map(|_| {

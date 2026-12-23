@@ -1,21 +1,36 @@
 ---
 title: Your own colours
 group: Foundations
-summary: How to give an app its own colours and check that they are readable.
+summary: Give an app its own colours and check that they are readable.
 related: [colour, button, accessibility]
 since: 0.2.0
 ---
 
 ## Another accent
 
-Pass `Palettes::accents` to `Theme::set` once, after `tilework_gpui::init`. The main button, chosen rows, the focus ring and
-selected text follow it.
+The main button, chosen rows and tabs, the focus ring and selected text follow it.
 
-Take a light step of your colour for dark, and a dark one for light.
+<details>
+<summary>Code</summary>
+
+<!-- code: accent -->
+```rust
+// The accent for dark, then the one for light.
+let teal = Palettes::accents(rgb(0x00bfa6).into(), rgb(0x0b574b).into());
+Theme::set(teal, cx);
+```
+<!-- end -->
+
+</details>
 
 ## Check it
 
 ![Four lines, each with a pair of colours and the contrast they reach and need](images/theming-check-light.png)
+
+Test that `contrast::check` returns an empty list for both palettes.
+
+<details>
+<summary>Code</summary>
 
 <!-- code: check -->
 ```rust
@@ -31,24 +46,17 @@ kit::list(rows.collect(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-Call `contrast::check` for both in a test of your app. An empty list is fine.
+</details>
 
 ## More than the accent
 
-Change what differs and take the rest from `dark()` or `light()`:
-
-`Colors { card: rgb(0x202830).into(), ..dark() }`
-
-Leave the colours for done, soon and failed as they are.
+Start from `dark()` and `light()`, and replace the fields that differ.
 
 ## Light, dark or as the system
 
-`Theme::follow_system` goes with the system. To let people choose, pass a `Mode` to `Theme::follow`, then call
-`Theme::sync_components`.
+Call `Theme::follow_system`, or `Theme::follow` and `Theme::sync_components` when people can choose.
 
 ## Do and don't
 
-- Do take all steps from one palette tool.
+- Do take a light step of your colour for dark, and a dark one for light.
 - Don't choose red, amber or green as the accent. They show status.
-- Don't make the accent the colour of large areas.
-- Don't write a colour in a page. Put it in the theme.

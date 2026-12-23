@@ -100,7 +100,7 @@ impl Palettes {
 impl Global for Theme {}
 
 // Changing only the accent of `dark()` or `light()` is enough: the main button, the chosen rows, the focus ring, the
-// selection and the soft fill, while they are still ours, are made from the new accent.
+// selection, the line of a chosen tab and the soft fill, while they are still ours, are made from the new accent.
 pub(crate) fn follow_accent(c: &Colors) -> Colors {
     let shipped = [colours::dark(), colours::light()];
     let ours = |of: fn(&Colors) -> Hsla| shipped.iter().any(|s| of(s) == of(c));
@@ -131,6 +131,7 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
         } else {
             c.list_focus_selected
         },
+        accent_2: if ours(|c| c.accent_2) { c.accent } else { c.accent_2 },
         focus: if ours(|c| c.focus) { c.accent } else { c.focus },
         selection: if ours(|c| c.selection) {
             mixed(0.25)
@@ -188,7 +189,7 @@ impl Theme {
     }
 
     /// Uses the app's own colours, from now on and in both modes. Call it after [`init`](crate::init). With another
-    /// `accent` alone, the main button, the chosen rows, the focus ring, the selection and `accent_soft` go with it.
+    /// `accent` alone, the main button, the chosen rows and tabs, the focus ring, the selection and `accent_soft` go with it.
     ///
     /// # Panics
     ///
@@ -235,16 +236,16 @@ impl Theme {
             t.danger_active = c.err.opacity(0.8);
             t.danger_foreground = c.surf_bg;
             t.secondary = c.field;
-            t.secondary_hover = c.card_hover;
+            t.secondary_hover = c.list_hover;
             t.secondary_active = c.list_focus_selected;
             t.secondary_foreground = c.fg_strong;
             t.button = c.field;
-            t.button_hover = c.card_hover;
-            t.button_active = c.list_focus_selected;
+            t.button_hover = c.list_hover;
+            t.button_active = c.border;
             t.button_foreground = c.fg_strong;
             t.button_secondary = c.field;
-            t.button_secondary_hover = c.card_hover;
-            t.button_secondary_active = c.list_focus_selected;
+            t.button_secondary_hover = c.list_hover;
+            t.button_secondary_active = c.border;
             t.button_secondary_foreground = c.fg_strong;
             t.button_danger = c.err_fill;
             t.button_danger_hover = c.err_fill.opacity(0.9);
@@ -265,7 +266,8 @@ impl Theme {
             // Menus, popovers and tooltips, as the command palette.
             t.popover = c.surf_overlay;
             t.popover_foreground = c.fg;
-            t.accent = c.list_focus_selected;
+            // `update` hands this one to the words of code in a text. Picked rows get theirs after it.
+            t.accent = c.list_hover;
             t.accent_foreground = c.fg_strong;
             t.list_hover = c.list_hover;
             t.list_active = c.list_selected;
@@ -286,23 +288,26 @@ impl Theme {
             t.switch = c.control;
             t.switch_thumb = c.knob;
         });
+        let t = gpui_kit::component::Theme::global_mut(cx);
+        t.accent = c.list_focus_selected;
+        t.tokens.accent.background = c.list_focus_selected.into();
     }
 
     /// Marks the picked row of gpui-kit's menus with the line of [`kit::at`](crate::kit::at) while the keys are in use.
-    /// Call it each time your root is drawn. Without it the picked row is grey.
+    /// Call it each time your root is drawn. Without it the picked row has no line.
     ///
     /// # Panics
     ///
     /// When [`init`](crate::init) has not run.
     pub fn sync_menus(window: &Window, cx: &mut App) {
         let c = Theme::of(cx).c;
-        let grey = c.list_focus_selected;
+        let picked = c.list_focus_selected;
         // gpui-kit gives the picked row no hook, so the line is a part of its fill.
         let fill = if window.last_input_was_keyboard() {
             let line = linear_color_stop(c.focus, MENU_LINE);
-            linear_gradient(90., line, linear_color_stop(grey, MENU_LINE + 0.001))
+            linear_gradient(90., line, linear_color_stop(picked, MENU_LINE + 0.001))
         } else {
-            grey.into()
+            picked.into()
         };
         let theme = gpui_kit::component::Theme::global(cx);
         if theme.tokens.accent.background != fill {
@@ -368,6 +373,7 @@ mod tests {
         let accent = dark().hue_teal;
         let c = follow_accent(&Colors { accent, ..dark() });
         assert_eq!(c.focus, accent);
+        assert_eq!(c.accent_2, accent);
         assert_ne!(c.selection, dark().selection);
         assert_ne!(c.accent_soft, dark().accent_soft);
         let own = dark().hue_magenta;

@@ -85,11 +85,19 @@ pub(crate) fn round_row(row: &mut AnyElement, first: bool, last: bool) {
 pub fn list(rows: Vec<AnyElement>, inset: Pixels, c: &Colors) -> Div {
     let mut card = card(c);
     let last = rows.len().saturating_sub(1);
+    let chosen = Fill::from(c.list_selected);
+    let mut above = false;
     for (i, mut r) in rows.into_iter().enumerate() {
+        let on = r
+            .downcast_mut::<Stateful<Div>>()
+            .is_some_and(|r| r.style().background.as_ref() == Some(&chosen));
         round_row(&mut r, i == 0, i == last);
         if i > 0 {
-            card = card.child(div().ml(inset).h(px(1.)).bg(c.border));
+            // The usual line is lost between two chosen rows.
+            let line = if on && above { c.border_strong } else { c.border };
+            card = card.child(div().ml(inset).h(px(1.)).bg(line));
         }
+        above = on;
         card = card.child(r);
     }
     card

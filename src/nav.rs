@@ -383,7 +383,7 @@ impl RenderOnce for Accordion {
                 .when(!off, |d| {
                     d.tab_index(0)
                         .cursor_pointer()
-                        .hover(move |d| d.bg(c.card_hover))
+                        .hover(move |d| d.bg(c.list_hover))
                         .focus_visible(move |d| d.border_color(c.focus))
                         .on_click(move |_, _, cx| {
                             state.update(cx, |open, cx| {

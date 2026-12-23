@@ -178,6 +178,8 @@ pub struct Sample {
     pub room: f32,
     /// As wide as it needs and in the middle, instead of over the whole width.
     pub centred: bool,
+    /// On the page itself, without the quiet ground of a component.
+    pub bare: bool,
 }
 
 impl Sample {
@@ -188,6 +190,7 @@ impl Sample {
             acts: &[],
             room: 0.,
             centred: false,
+            bare: false,
         }
     }
 
@@ -207,6 +210,11 @@ impl Sample {
 
     pub const fn centred(mut self) -> Self {
         self.centred = true;
+        self
+    }
+
+    pub const fn bare(mut self) -> Self {
+        self.bare = true;
         self
     }
 }

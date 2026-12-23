@@ -19,7 +19,7 @@ since: 0.1.0
 
 ## Example
 
-![A Search button and a Pin button, which is on and has a grey fill](images/icon-button-example-light.png)
+![A Search button and a Pin button, which is on and has a violet fill](images/icon-button-example-light.png)
 
 With `on` the button is a toggle.
 

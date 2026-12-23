@@ -200,7 +200,7 @@ impl RenderOnce for Loading {
         if !*late.read(cx) {
             return div();
         }
-        let bar = |w: f32| div().h(px(10.)).w(relative(w)).rounded(tokens::R_ROW).bg(c.card_hover);
+        let bar = |w: f32| div().h(px(10.)).w(relative(w)).rounded(tokens::R_ROW).bg(c.list_hover);
         let rows = (0..self.rows).map(|i| {
             // Two widths, so that the bars read as rows of text.
             let w = if i % 2 == 0 { 0.45 } else { 0.32 };

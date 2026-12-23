@@ -54,7 +54,7 @@ impl Render for Costs {
         let line = Series::new("Spent", c.chart1, self.days.clone());
         let budget = Series::new(
             "Budget",
-            c.chart2,
+            c.chart6,
             self.days
                 .iter()
                 .map(|(day, _)| (day.clone(), 14_000.))
