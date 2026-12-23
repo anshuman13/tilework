@@ -86,7 +86,7 @@ public fun TextField(
     error: String? = null,
     size: FieldSize = FieldSize.Md,
 ) {
-    if (label != null || hint != null || error != null) {
+    if (label != null) {
         FieldColumn(label, hint, error, modifier, enabled, readLabel = false) {
             TextField(
                 value, onValueChange, Modifier, placeholder, singleLine, minLines, maxLines, keyboardOptions,
@@ -95,9 +95,11 @@ public fun TextField(
         }
         return
     }
+    val faded = !enabled && (hint != null || error != null)
     TextField(
-        value, onValueChange, modifier, placeholder, singleLine, minLines, maxLines, keyboardOptions,
-        keyboardActions, leading, trailing, pill, style, enabled, size = size, invalid = false
+        value, onValueChange, if (faded) modifier.alpha(DISABLED_ALPHA) else modifier, placeholder, singleLine,
+        minLines, maxLines, keyboardOptions, keyboardActions, leading, trailing, pill, style, enabled, size,
+        invalid = error != null, hint = hint, error = error
     )
 }
 
@@ -120,6 +122,8 @@ private fun TextField(
     size: FieldSize,
     invalid: Boolean,
     label: String? = null,
+    hint: String? = null,
+    error: String? = null,
 ) {
     val c = av
     val interaction = remember { MutableInteractionSource() }
@@ -154,10 +158,14 @@ private fun TextField(
         keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
         interactionSource = interaction,
         decorationBox = { inner ->
-            FieldFrame(
-                value.isEmpty(), focused, placeholder, singleLine, pill, style, leading, trailing, inner, size, invalid,
-                label
-            )
+            // The note is inside the field, so the field keeps its place and the focus when one comes or goes.
+            Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+                FieldFrame(
+                    value.isEmpty(), focused, placeholder, singleLine, pill, style, leading, trailing, inner, size,
+                    invalid, label
+                )
+                FieldNote(hint, error)
+            }
         },
     )
 }
