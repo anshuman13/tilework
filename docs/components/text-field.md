@@ -45,7 +45,7 @@ An icon before, a button after.
 
 Small only for a dense row, round for a box that stands alone.
 
-`Md` and `Lg` are at least 48dp high and `Sm` is 32dp. `pill` gives round ends.
+`Sm` is 40dp high, `Md` 48dp and `Lg` 56dp. `pill` gives round ends.
 
 ## States
 

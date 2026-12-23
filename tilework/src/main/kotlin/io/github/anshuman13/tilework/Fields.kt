@@ -376,7 +376,7 @@ public fun FieldLabel(text: String, modifier: Modifier = Modifier): Unit =
     Text(text, modifier, style = Type.label, color = palette.fgMuted)
 
 /** How tall a text field is; keep [Md] unless the field sits in a dense row or stands alone. */
-public enum class FieldSize(internal val height: Dp) { Sm(Tokens.controlSm), Md(Tokens.touch), Lg(Tokens.controlLg) }
+public enum class FieldSize(internal val height: Dp) { Sm(Tokens.controlMd), Md(Tokens.touch), Lg(Tokens.buttonLg) }
 
 /** How large a checkbox or switch is drawn; the row stays 48dp high with [Sm] too. */
 public enum class ChoiceSize(internal val scale: Float) { Sm(CHOICE_SM_SCALE), Md(1f) }

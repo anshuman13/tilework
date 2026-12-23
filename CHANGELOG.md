@@ -43,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A `Checkbox` or `Switch` that is off limits is as strong as its text. It was faded twice.
 - A `TextField` that is off is faded like a `Select`, also without a label.
 - Icons at the ends of a `TextField` are muted, and the text of a round one starts 16dp in. The icon of `SearchField` is 20dp.
+- `FieldSize.Lg` is 56dp high. It was as high as `Md`.
 
 ### Fixed
 
