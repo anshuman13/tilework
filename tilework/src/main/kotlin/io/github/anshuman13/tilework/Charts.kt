@@ -3,6 +3,7 @@ package io.github.anshuman13.tilework
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -345,7 +346,8 @@ public fun ChartTooltip(
     notes: List<String> = emptyList()
 ) {
     Column(
-        modifier.background(palette.raised, RoundedCornerShape(Tokens.radiusSm)).padding(Tokens.sp2),
+        modifier.background(palette.raised, RoundedCornerShape(Tokens.radiusSm))
+            .border(Tokens.hairline, palette.border, RoundedCornerShape(Tokens.radiusSm)).padding(Tokens.sp4),
         verticalArrangement = Arrangement.spacedBy(Tokens.gapXs),
     ) {
         Text(title, style = Type.caption, color = palette.fgMuted)
