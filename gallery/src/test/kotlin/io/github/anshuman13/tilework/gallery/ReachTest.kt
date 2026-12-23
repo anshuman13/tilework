@@ -60,10 +60,12 @@ import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.Markdown
 import io.github.anshuman13.tilework.MenuItem
 import io.github.anshuman13.tilework.Meter
+import io.github.anshuman13.tilework.NavBar
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.PairBars
 import io.github.anshuman13.tilework.PairRow
 import io.github.anshuman13.tilework.PercentRing
+import io.github.anshuman13.tilework.RailItem
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.SettingsRow
@@ -413,5 +415,11 @@ class ReachTest {
         val chips = listOf("Saturday", "Shared", "Garden")
         show(LARGEST) { ListRow("Paint", below = { chips.forEach { Chip(it, {}) } }) }
         chips.forEach(::assertWhole)
+    }
+
+    @Test fun fivePagesFitInTheBar() {
+        val pages = listOf("Notes", "Calendar", "Garden", "Friends", "Settings")
+        show(LARGEST) { NavBar(pages.map { RailItem(it, false, {}) { TileworkIcon("note") } }) }
+        pages.forEach(::assertWhole)
     }
 }

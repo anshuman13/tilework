@@ -24,6 +24,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -36,6 +37,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
@@ -44,6 +46,7 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.Text as M3Text
 
 private const val DISABLED_ALPHA = 0.5f
 private const val OPEN_ROTATION = 90f
@@ -64,9 +67,12 @@ public fun NavBar(items: List<RailItem>, modifier: Modifier = Modifier) {
             unselectedIconColor = palette.fgMuted,
             unselectedTextColor = palette.fgMuted,
         )
+        // A large text shrinks to its part of the bar, but not below its usual size.
+        val least = with(LocalDensity.current) { Tokens.sp6.toSp() }
+        val fitted = Type.label.fontSize.takeIf { it > least }?.let { TextAutoSize.StepBased(least, it) }
         items.forEach { d ->
             NavigationBarItem(selected = d.selected, onClick = d.onClick, icon = d.icon, label = {
-                SlotText(d.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                M3Text(d.label, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = fitted)
             }, colors = colors)
         }
     }
