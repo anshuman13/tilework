@@ -47,14 +47,13 @@ impl Render for Stage {
 }
 
 // The gallery at a tab of the page `at`.
-fn window(at: usize, tab: usize, mode: Mode) -> RgbaImage {
-    let mut shot = Shot::open(size(px(1280.), px(860.)), mode, move |window, cx| {
+fn open(at: usize, tab: usize, mode: Mode) -> Shot<Gallery> {
+    Shot::open(size(px(1280.), px(860.)), mode, move |window, cx| {
         let mut gallery = Gallery::new(window, cx);
         (gallery.at, gallery.tab) = (at, tab);
         gallery.mode = MODES.iter().position(|m| *m == mode).unwrap();
         gallery
-    });
-    shot.picture()
+    })
 }
 
 fn place(slug: &str) -> usize {
@@ -66,7 +65,7 @@ fn place(slug: &str) -> usize {
 /// The gallery with the page `slug`, for the README.
 pub fn write_window(slug: &str) {
     let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/gallery.png");
-    window(place(slug), 0, Mode::Light).save(file).unwrap();
+    open(place(slug), 0, Mode::Light).picture().save(file).unwrap();
 }
 
 /// The gallery with each tab of the page `slug`, in light and dark, to look at.
@@ -77,7 +76,17 @@ pub fn write_tabs(slug: &str, dir: &str) {
         let tab = tab.name.to_lowercase().replace(' ', "-");
         for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
             let file = Path::new(dir).join(format!("{slug}-{tab}-{name}.png"));
-            window(at, i, mode).save(file).unwrap();
+            let mut shot = open(at, i, mode);
+            shot.picture().save(file).unwrap();
+            // Its foot, when it is longer than the window.
+            let scroll = shot.cx.read_entity(&shot.view, |g, _| g.scroll.clone());
+            if scroll.max_offset().y > px(0.) {
+                scroll.scroll_to_bottom();
+                let view = shot.view.clone();
+                shot.act(move |_, cx| view.update(cx, |_, cx| cx.notify()));
+                let file = Path::new(dir).join(format!("{slug}-{tab}-end-{name}.png"));
+                shot.picture().save(file).unwrap();
+            }
         }
     }
 }

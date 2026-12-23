@@ -40,8 +40,8 @@ pub struct Page {
     pub names: Vec<String>,
     /// What other design systems call it.
     pub also: Vec<String>,
-    #[cfg(test)]
-    related: Vec<String>,
+    /// The slugs of the pages to read next.
+    pub related: Vec<String>,
     text: String,
     /// What the page says, to draw it in the gallery.
     pub tabs: Rc<[Tab]>,
@@ -233,11 +233,15 @@ impl Page {
             summary: field("summary").to_owned(),
             names: list("names"),
             also: list("also"),
-            #[cfg(test)]
             related: list("related"),
             tabs: tabs(kind, parts(slug, &text)).into(),
             text: text.clone(),
         }
+    }
+
+    /// The tab that ends with the links to other pages.
+    pub fn last_read(&self) -> usize {
+        self.tabs.iter().position(|t| t.name == GUIDELINES).unwrap_or(0)
     }
 
     // How well the page fits `words`, which are in lower case. Less is better.
@@ -708,7 +712,9 @@ mod tests {
                     pages.iter().any(|p| p.slug == other),
                     "{slug}: no page is called {other}"
                 );
+                assert!(other != slug, "{slug} is related to itself");
             }
+            assert!(!page.related.is_empty(), "{slug} leads to no other page");
             for name in &page.also {
                 assert_eq!(*name, name.to_lowercase(), "{slug}");
                 let title = page.title.to_lowercase();

@@ -21,7 +21,8 @@ cargo run --example gallery -- --window button shots   # each tab of its page, d
 Each component has a page in `docs/components`, and `index.json` holds their order. Write the text there. The samples are in
 `examples/gallery/components`, and the command above draws their pictures and copies their code between the
 `<!-- code: name -->` and `<!-- end -->` of the page. The table under `<!-- api -->` comes from the documentation of the names in
-the page's front matter. Its `also` line has what other design systems call the part, so that people find the page by it. A sample is as wide as the page, or
+the page's front matter. Its `also` line has what other design systems call the part, so that people find the page by it, and
+`related` has the pages it links to at the end of Guidelines or, without them, of Overview. A sample is as wide as the page, or
 in the middle with `Sample::centred` or, for a field, `Sample::narrow`. A test says when a page is too long or its parts are out
 of order. Look at the pictures before you commit them.
 

@@ -274,7 +274,32 @@ impl Gallery {
             let first = i == 0 && tab.name == page.tabs[0].name;
             out = out.child(self.section(page, parts, first, window, cx));
         }
+        if self.tab == page.last_read() {
+            out = out.child(self.related(page, cx));
+        }
         out.text_color(c.fg)
+    }
+
+    // The pages to read next, in one quiet line.
+    fn related(&self, page: &components::Page, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let links = page.related.iter().filter_map(|slug| {
+            let at = self.docs.iter().position(|p| p.slug == slug)?;
+            let link = Link::new(("related", at), self.docs[at].title.clone());
+            Some(link.on_click(cx.listener(move |g, _, _, cx| g.open(at, cx))))
+        });
+        div()
+            .id("related-pages")
+            .role(Role::Navigation)
+            .aria_label("Related pages")
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap_x(tokens::SPACE_12)
+            .gap_y(tokens::SPACE_4)
+            .text_size(tokens::TEXT_SMALL)
+            .text_color(Theme::of(cx).c.fg_muted)
+            .child("Related")
+            .children(links)
     }
 
     fn section(
@@ -475,6 +500,8 @@ fn run() {
 mod tests {
     use core::prelude::v1::test;
 
+    use gpui_kit::test::TestWindowExt;
+
     use super::*;
 
     fn open(cx: &mut TestAppContext) -> (Entity<Gallery>, &mut VisualTestContext) {
@@ -514,6 +541,37 @@ mod tests {
         cx.simulate_keystrokes("escape");
         assert_eq!(words.read_with(cx, |words, _| words.value()), "");
         assert_eq!(shown(&gallery, cx), "dialog");
+    }
+
+    #[gpui_kit::test]
+    fn a_related_page_opens_from_its_link(cx: &mut TestAppContext) {
+        let (gallery, cx) = open(cx);
+        gallery.update(cx, |g, cx| {
+            g.at = g.docs.iter().position(|p| p.slug == "dialog").unwrap();
+            g.tab = g.docs[g.at].last_read();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        cx.update(|window, _| window.activate_window());
+        cx.simulate_accessibility_activation();
+        // Tab goes on to the link, wherever it stands among the stops of the window.
+        let on_link = (0..60).any(|_| {
+            let tree = cx.update(|window, cx| {
+                window.focus_next(cx);
+                window.render_frame(cx);
+                window.debug_a11y_tree_json().unwrap()
+            });
+            let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+            let node = &tree["nodes"][tree["gpui_focus"].as_str().unwrap_or_default()]["aria"];
+            node["role"] == "Link" && node["label"] == "Popover"
+        });
+        assert!(on_link, "no link to Popover");
+        cx.simulate_keystrokes("enter");
+        // A press is done when the key is let go.
+        let keystroke = Keystroke::parse("enter").unwrap();
+        cx.simulate_event(KeyUpEvent { keystroke });
+        assert_eq!(shown(&gallery, cx), "popover");
+        assert_eq!(gallery.read_with(cx, |g, _| g.tab), 0);
     }
 
     #[test]
