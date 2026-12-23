@@ -231,7 +231,7 @@ private fun SliderThumb(interaction: MutableInteractionSource) {
     val focused by interaction.collectIsFocusedAsState()
     Box(
         Modifier.size(Tokens.sp12)
-            .border(Tokens.strokeBold, if (focused) palette.focus else Color.Transparent, CircleShape)
+            .border(Tokens.strokeBold, if (focused) palette.fg else Color.Transparent, CircleShape)
             .padding(Tokens.sp2).clip(CircleShape).background(palette.primary)
     )
 }

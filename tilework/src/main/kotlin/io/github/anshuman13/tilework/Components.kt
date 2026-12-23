@@ -31,7 +31,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -71,7 +70,6 @@ import io.github.anshuman13.tilework.colors.TileworkColors
 private const val CODE_LEADING = 6
 private const val OPEN_ROTATION = 90f
 private const val TITLE_LINES = 2
-private const val DISABLED_TRACK = 0.38f
 
 /** The style of code and other text in fixed columns; its size follows [TextOptions.codeSize]. */
 public val Mono: TextStyle
@@ -343,7 +341,7 @@ public fun ChoiceRow(
         modifier = modifier,
         onClick = onClick,
         trailing = if (checked) {
-            { TileworkIcon("check", LocalStrings.current.selected, Tokens.icon, tint = palette.accentText) }
+            { TileworkIcon("check", LocalStrings.current.selected, Tokens.icon, tint = palette.fg) }
         } else {
             null
         }
@@ -546,10 +544,7 @@ public fun ListRow(
                     toggle.onChange.takeIf { onClick != null },
                     Modifier.semantics { if (onClick != null) contentDescription = title.toString() },
                     enabled = toggle.enabled,
-                    colors = SwitchDefaults.colors(
-                        disabledCheckedTrackColor = palette.accent.copy(alpha = DISABLED_TRACK),
-                        disabledCheckedThumbColor = palette.onPrimary
-                    )
+                    colors = switchColors()
                 )
             }
         }

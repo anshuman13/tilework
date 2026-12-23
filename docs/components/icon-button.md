@@ -32,7 +32,7 @@ IconBtn("pin", label = "Pin", onClick = { pinned = !pinned }, on = pinned)
 
 ![Three icon buttons: a plain one, a chosen one and one that is off](images/icon-button-plain-chosen-off-light.png)
 
-`on` gives the icon the accent colour. Change the icon as well when there is a filled form of it, such as `star-empty` and `star-full`.
+`on` gives the icon the colour of the text. Change the icon as well when there is a filled form of it, such as `star-empty` and `star-full`.
 
 ## Do and don't
 

@@ -95,7 +95,7 @@ public fun NavRail(
     modifier: Modifier = Modifier
 ): Unit = NavigationRail(modifier, containerColor = palette.surface) {
     val colors = NavigationRailItemDefaults.colors(
-        selectedIconColor = palette.onSecondaryContainer,
+        selectedIconColor = palette.fg,
         selectedTextColor = palette.fg,
         indicatorColor = palette.selected,
         unselectedIconColor = palette.fgMuted,

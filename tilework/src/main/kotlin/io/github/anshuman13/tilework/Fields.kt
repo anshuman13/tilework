@@ -313,7 +313,7 @@ public enum class ChoiceSize(internal val scale: Float) { Sm(CHOICE_SM_SCALE), M
 
 internal fun fieldBorder(focused: Boolean, invalid: Boolean, c: TileworkColors): Color = when {
     invalid -> c.err
-    focused -> c.focus
+    focused -> c.fg
     else -> Color.Transparent
 }
 
@@ -418,12 +418,18 @@ public fun Switch(
         checked,
         null,
         enabled = enabled,
-        colors = SwitchDefaults.colors(
-            disabledCheckedTrackColor = palette.accent.copy(alpha = DISABLED_TRACK_ALPHA),
-            disabledCheckedThumbColor = palette.onPrimary
-        )
+        colors = switchColors()
     )
 }
+
+// Filled with the same colour as the main button when it is on.
+@Composable
+internal fun switchColors() = SwitchDefaults.colors(
+    checkedThumbColor = palette.onPrimary,
+    checkedTrackColor = palette.primary,
+    disabledCheckedThumbColor = palette.onPrimary,
+    disabledCheckedTrackColor = palette.primary.copy(alpha = DISABLED_TRACK_ALPHA)
+)
 
 @Composable
 internal fun ChoiceLine(

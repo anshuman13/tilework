@@ -82,7 +82,7 @@ public fun Tabs(items: List<TabItem>, selected: String?, onSelect: (String) -> U
                     Box(
                         Modifier.fillMaxWidth().height(
                             Tokens.strokeBold
-                        ).clip(CircleShape).background(if (on) c.accent else c.bg.copy(alpha = 0f))
+                        ).clip(CircleShape).background(if (on) c.fg else c.bg.copy(alpha = 0f))
                     )
                 }
             }

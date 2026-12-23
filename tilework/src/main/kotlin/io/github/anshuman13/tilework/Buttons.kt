@@ -226,7 +226,7 @@ public fun IconBtn(
             onClick = onClick
         ).alpha(if (enabled) 1f else DISABLED_ALPHA),
         contentAlignment = Alignment.Center,
-    ) { TileworkIcon(icon, label, iconSize, tint = tint ?: if (on) palette.accentText else palette.fgMuted) }
+    ) { TileworkIcon(icon, label, iconSize, tint = tint ?: if (on) palette.fg else palette.fgMuted) }
 }
 
 /** The dot at the start of a [Chip], to tell two kinds apart; [Default] has none. */
