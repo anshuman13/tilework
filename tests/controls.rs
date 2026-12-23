@@ -174,6 +174,29 @@ fn a_toast_goes_by_itself_and_an_error_stays(cx: &mut TestAppContext) {
     assert!(!left.contains("Copied") && left.contains("Not saved"), "{left}");
 }
 
+fn toasts(cx: &mut TestAppContext) -> (Entity<Toasts>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    cx.add_window_view(|_, _| Toasts::default())
+}
+
+#[gpui_kit::test]
+fn the_action_of_a_toast_can_push_another(cx: &mut TestAppContext) {
+    let (toasts, cx) = toasts(cx);
+    let again = toasts.downgrade();
+    let deleted = Toast::new("Deleted").action("Undo", move |_, cx| {
+        again.update(cx, |t, cx| t.push(Toast::new("Restored"), cx)).unwrap();
+    });
+    toasts.update(cx, |t, cx| t.push(deleted, cx));
+    cx.run_until_parked();
+    cx.update(|window, cx| window.focus_next(cx));
+    press("enter", cx);
+    let left = toasts.read_with(cx, |t, _| format!("{t:?}"));
+    assert!(!left.contains("Deleted") && left.contains("Restored"), "{left}");
+}
+
 type Cities = Entity<
     gpui_kit::component::select::SelectState<gpui_kit::component::select::SearchableVec<gpui_kit::SharedString>>,
 >;

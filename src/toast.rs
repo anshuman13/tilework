@@ -287,10 +287,12 @@ impl Render for Toasts {
         let cards = self.held.iter().map(|held| {
             let (key, toast) = (held.key, &held.toast);
             let action = toast.action.clone().map(|(label, act)| {
-                Button::new("action", label).on_click(cx.listener(move |this, _, window, cx| {
-                    this.close(key, cx);
+                let toasts = cx.weak_entity();
+                // Not a listener: the action may push a toast, which needs the toasts free.
+                Button::new("action", label).on_click(move |_, window, cx| {
+                    let _ = toasts.update(cx, |this, cx| this.close(key, cx));
                     act(window, cx);
-                }))
+                })
             });
             kit::note_card(&c)
                 .id(("toast", key))
