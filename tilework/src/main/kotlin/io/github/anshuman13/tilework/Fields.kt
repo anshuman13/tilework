@@ -63,6 +63,18 @@ private const val CARET_BAND = 120f
 /**
  * A box to type in; give it a label, and an error when the value is wrong.
  *
+ * @param value The text in the box.
+ * @param onValueChange Gets the text after every change.
+ * @param singleLine Keeps the text on one line, and Enter does not add one.
+ * @param minLines The least height, in lines of text.
+ * @param maxLines The greatest height; longer text scrolls.
+ * @param keyboardOptions The kind of keyboard; `KeyboardType.Password` also hides the text.
+ * @param keyboardActions What the action key of the keyboard does.
+ * @param leading Stands before the text, such as an icon.
+ * @param trailing Stands after the text, such as an [IconBtn].
+ * @param pill Fully round ends, for a box that stands alone.
+ * @param style The style of the text.
+ * @param size How tall the box is.
  * @sample io.github.anshuman13.tilework.samples.TextFieldSample
  */
 @Composable
@@ -173,6 +185,10 @@ private fun TextField(
 /**
  * A text field whose caret and selection the caller holds, for inserting text at the caret.
  *
+ * @param value The text with its caret and selection.
+ * @param onValueChange Gets the text and caret after every change.
+ * @param minLines The least height, in lines of text.
+ * @param singleLine Keeps the text on one line.
  * @sample io.github.anshuman13.tilework.samples.TextFieldCaretSample
  */
 @Composable

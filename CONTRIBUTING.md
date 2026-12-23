@@ -17,6 +17,8 @@ It runs everything a pull request is checked with.
 - Colours come from `palette`, sizes from `Tokens`. To change one, edit the files in `tokens/` and run `./gradlew :tilework:generateTokens`.
 - Text that a component shows by itself is a field of `Strings`.
 - A new component has a page in `gallery`, and an example with a preview in `tilework/src/samples` that its documentation links to with `@sample`. Tests fail without them.
+- It also has a page in `docs/components`, listed in `index.json`. Write the text by hand, describe each parameter with `@param` in the code, and run `./gradlew :tilework:generateDocs`, which fills in the example and the API part.
+- A picture in such a page is named after a sample of the gallery: `images/button-sizes-light.png` is the sample "Sizes" on the page of `Button`.
 - After a wanted change of the public API, run `./gradlew :tilework:apiDump` and commit `tilework/api/tilework.api`.
 - When a component looks different, run `./gradlew :gallery:recordRoborazziDebug` and commit the pictures.
 - `./gradlew detekt -Pformat` fixes the formatting.

@@ -558,6 +558,12 @@ public fun rememberShowSnack(state: SnackState): suspend (String, String?, Long)
 /**
  * A question or a short form that has to be answered first; put the main action last in [actions].
  *
+ * @param title The question, or what the form is for.
+ * @param actions The buttons; the main one stands last.
+ * @param detail What the answer leads to, in a sentence.
+ * @param icon The name of an icon above the title.
+ * @param tone The colour of the icon.
+ * @param content More below the detail, such as a field.
  * @sample io.github.anshuman13.tilework.samples.DialogSample
  */
 @Composable

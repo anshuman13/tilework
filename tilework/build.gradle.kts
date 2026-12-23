@@ -1,3 +1,4 @@
+import io.github.anshuman13.tilework.tokens.DocsGen
 import io.github.anshuman13.tilework.tokens.TokenGen
 import kotlinx.validation.KotlinApiBuildTask
 import kotlinx.validation.KotlinApiCompareTask
@@ -155,7 +156,7 @@ android.sourceSets.getByName("debug").kotlin.directories += "src/samples/kotlin"
 android.sourceSets.getByName("test").kotlin.directories += "../buildSrc/src/main/kotlin"
 
 tasks.withType<Test>().configureEach {
-    inputs.files(rootProject.fileTree("tokens"), fileTree("src/main/kotlin"), fileTree("src/test/fixtures"))
+    inputs.files(rootProject.fileTree("tokens"), fileTree("src"), rootProject.fileTree("docs/components"))
         .withPropertyName("filesReadByTests").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
@@ -166,4 +167,16 @@ tasks.register("generateTokens") {
     inputs.dir(tokens)
     outputs.files(TokenGen.OUTPUTS.map { sources.resolve(it) })
     doLast { TokenGen.generate(tokens).forEach { (path, text) -> sources.resolve(path).writeText(text) } }
+}
+
+tasks.register("generateDocs") {
+    description = "Writes the examples and the API part of the pages in docs/components from the code."
+    val pages = rootProject.fileTree("docs/components") { include("*.md") }
+    val code = file("src/main/kotlin")
+    val samples = file("src/samples/kotlin")
+    outputs.upToDateWhen { false }
+    doLast {
+        val docs = DocsGen(code, samples)
+        pages.forEach { it.writeText(docs.page(it.readText())) }
+    }
 }

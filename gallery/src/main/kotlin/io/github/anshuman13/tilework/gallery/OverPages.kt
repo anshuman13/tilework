@@ -105,7 +105,7 @@ val overPages = listOf(
         }
     },
     Page("Menu", "MenuItem", "MenuLabel", "MenuSeparator") {
-        Opener("Menu") { close ->
+        Opener("Menu", modal = false) { close ->
             Menu(true, close) {
                 MenuLabel("Sort by")
                 MenuItem("Name", "", close, checked = true)
@@ -130,7 +130,7 @@ val overPages = listOf(
         }
     },
     Page("Popover") {
-        Opener("About this number") { close ->
+        Opener("About this number", modal = false) { close ->
             Popover(true, close) {
                 Text("Steps")
                 Text("Counted by the phone in your pocket.", role = TextRole.Meta)

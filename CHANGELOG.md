@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- A page for every component in `docs/components`: when to use it, its variants, states and parameters.
+
 ### Fixed
 
 - TalkBack says that `Button`, `IconBtn` and `Fab` are buttons.

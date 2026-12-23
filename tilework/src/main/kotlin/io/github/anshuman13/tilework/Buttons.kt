@@ -70,6 +70,11 @@ public enum class ButtonSize { Sm, Md, Lg }
 /**
  * An action with its name on it; use [IconBtn] when only an icon fits.
  *
+ * @param text The verb, such as "Save". It stays on one line.
+ * @param variant How strong it looks.
+ * @param size How large it is; every size can be tapped on 48dp.
+ * @param icon The name of an icon before the text.
+ * @param fill Takes the full width.
  * @sample io.github.anshuman13.tilework.samples.ButtonSample
  */
 @Composable

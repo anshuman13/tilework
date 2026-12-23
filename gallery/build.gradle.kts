@@ -43,6 +43,6 @@ tasks.withType<Test>().configureEach {
     maxHeapSize = "3g"
     systemProperty("comparePictures", comparePictures)
     if (comparePictures) inputs.dir("pictures").withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(rootProject.fileTree("tilework/src/main/kotlin"), fileTree("src/main/kotlin"))
+    inputs.files(rootProject.fileTree("tilework/src/main/kotlin"), fileTree("src/main/kotlin"), rootProject.fileTree("docs/components"))
         .withPropertyName("filesReadByTests").withPathSensitivity(PathSensitivity.RELATIVE)
 }
