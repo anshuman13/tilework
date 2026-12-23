@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,6 +41,7 @@ import io.github.anshuman13.tilework.ChartSeries
 import io.github.anshuman13.tilework.Chevron
 import io.github.anshuman13.tilework.Chip
 import io.github.anshuman13.tilework.ChipRow
+import io.github.anshuman13.tilework.Choice
 import io.github.anshuman13.tilework.CodeBlock
 import io.github.anshuman13.tilework.CodeField
 import io.github.anshuman13.tilework.Dialog
@@ -48,6 +50,7 @@ import io.github.anshuman13.tilework.KeyValueList
 import io.github.anshuman13.tilework.LineChart
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.SectionHeader
+import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.StatChange
 import io.github.anshuman13.tilework.StatTile
 import io.github.anshuman13.tilework.StatTone
@@ -263,5 +266,21 @@ class ReachTest {
         val (first, second, last) = listOf("Cancel", "Archive", "Share").map { rule.onNodeWithText(it).place }
         assertEquals(first.width, second.width, 1f)
         assertTrue(last.top >= first.bottom)
+    }
+
+    @Test fun segmentsThatDoNotFitGoUnderEachOther() {
+        val sizes = listOf("Small", "Medium", "Large")
+        show(LARGEST) { SegmentedControl(sizes.map { Choice(it, it) }, "Medium", {}, Modifier.padding(16.dp)) }
+        sizes.forEach(::assertWhole)
+        val places = sizes.map { rule.onNodeWithText(it).place }
+        assertTrue(places[0].bottom <= places[1].top && places[1].bottom <= places[2].top)
+        places.forEach { assertTrue("$it is too low", it.height >= 48) }
+    }
+
+    @Test fun segmentsThatFitStandSideBySide() {
+        show { SegmentedControl(listOf(Choice("a", "List"), Choice("b", "Board")), "a", {}) }
+        val (list, board) = listOf("List", "Board").map { rule.onNodeWithText(it).place }
+        assertEquals(list.top, board.top, 0f)
+        assertEquals(list.width, board.width, 1f)
     }
 }

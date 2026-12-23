@@ -35,7 +35,7 @@ SegmentedControl(
 
 ![Controls with two, three and four choices](images/segmented-control-two-three-and-four-light.png)
 
-All choices are equally wide. A long name wraps to two lines and is cut after that.
+All choices are equally wide. A long name wraps, and when a word does not fit the choices stand under each other.
 
 ## States
 

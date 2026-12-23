@@ -7,12 +7,9 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -37,6 +34,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -45,7 +44,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import kotlin.math.roundToInt
@@ -54,7 +53,6 @@ import androidx.compose.material3.Slider as M3Slider
 import androidx.compose.material3.TriStateCheckbox as M3TriStateCheckbox
 
 private const val DISABLED_ALPHA = 0.5f
-private const val SEGMENT_LINES = 2
 private const val PERCENT = 100
 
 /** One pick in a [RadioGroup], [SegmentedControl], [Select] or [Combobox]. */
@@ -181,33 +179,52 @@ public fun SegmentedControl(
     enabled: Boolean = true,
 ) {
     val c = palette
-    val shape = RoundedCornerShape(Tokens.radiusPill)
-    Row(
-        modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA).heightIn(min = Tokens.touch)
-            .height(IntrinsicSize.Min).clip(shape).background(c.sunken).selectableGroup()
-    ) {
-        for (item in items) {
-            val on = item.id == selected
-            Box(
-                Modifier.weight(1f).fillMaxHeight().selectable(
-                    on,
-                    enabled = enabled && item.enabled,
-                    role = Role.RadioButton,
-                    onClick = { onSelect(item.id) }
-                ).alpha(if (item.enabled || !enabled) 1f else DISABLED_ALPHA).padding(Tokens.sp2).clip(shape)
-                    .background(if (on) c.surface else Color.Transparent)
-                    .padding(horizontal = Tokens.sp2, vertical = Tokens.sp2),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    item.label,
-                    style = if (on) Type.callout.copy(fontWeight = FontWeight.SemiBold) else Type.callout,
-                    color = if (on) c.fg else c.fgMuted,
-                    maxLines = SEGMENT_LINES,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center
-                )
+    val shape = RoundedCornerShape(Tokens.touch / 2 - Tokens.sp2)
+    Layout(
+        modifier = modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA)
+            .clip(RoundedCornerShape(Tokens.touch / 2)).background(c.sunken).selectableGroup(),
+        measurePolicy = SegmentPolicy,
+        content = {
+            for (item in items) {
+                val on = item.id == selected
+                Box(
+                    Modifier.selectable(
+                        on,
+                        enabled = enabled && item.enabled,
+                        role = Role.RadioButton,
+                        onClick = { onSelect(item.id) }
+                    ).alpha(if (item.enabled || !enabled) 1f else DISABLED_ALPHA).padding(Tokens.sp2).clip(shape)
+                        .background(if (on) c.surface else Color.Transparent)
+                        .padding(horizontal = Tokens.sp2, vertical = Tokens.sp2),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        item.label,
+                        style = if (on) Type.callout.copy(fontWeight = FontWeight.SemiBold) else Type.callout,
+                        color = if (on) c.fg else c.fgMuted,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
+        }
+    )
+}
+
+// Side by side while every word fits in its share of the width, else under each other.
+private val SegmentPolicy = MeasurePolicy { parts, room ->
+    val wide = if (room.hasBoundedWidth) room.maxWidth else parts.sumOf { it.maxIntrinsicWidth(Constraints.Infinity) }
+    val share = wide / parts.size.coerceAtLeast(1)
+    val least = Tokens.touch.roundToPx()
+    val beside = parts.all { it.minIntrinsicWidth(Constraints.Infinity) <= share }
+    val each = if (beside) share else wide
+    val heights = parts.map { it.minIntrinsicHeight(each).coerceAtLeast(least) }
+    val tallest = maxOf(heights.maxOrNull() ?: 0, if (beside) room.minHeight else 0)
+    val shown = parts.mapIndexed { i, it -> it.measure(Constraints.fixed(each, if (beside) tallest else heights[i])) }
+    layout(wide, if (beside) tallest else heights.sum()) {
+        var y = 0
+        shown.forEachIndexed { i, it ->
+            it.placeRelative(if (beside) wide * i / shown.size else 0, y)
+            if (!beside) y += it.height
         }
     }
 }

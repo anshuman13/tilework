@@ -89,6 +89,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - From right to left a `CodeField` with fewer digits stands on the side of its label.
 - A `Chip` is higher with a larger text size. It cut the text off at the top and bottom.
 - A `Button` and an `ExtendedFab` wrap their text when it does not fit, and a `ButtonRow` puts buttons that do not fit below.
+- The choices of a `SegmentedControl` stand under each other when a word does not fit. Words were broken in two.
 
 ## [0.1.0] - 2026-12-23
 
