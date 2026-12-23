@@ -103,6 +103,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - TalkBack says that a `Chip` or `IconBtn` that is `on`, a `ListRow` or `TimelineRow` that is `selected` and a `MenuItem` that is `checked` is chosen, and that a `Chip` is a button.
 - TalkBack offers to expand or collapse the group of a `SectionHeader` that folds.
 - TalkBack reads the label of a `Select`, `Combobox`, `DateField`, `TimeField`, `CodeField` and `Slider` once, and both values of a `RangeSlider`.
+- TalkBack reads the name of a `SearchField` that is filled and of the field in a `TextDialog`.
 
 ## [0.1.0] - 2026-12-23
 

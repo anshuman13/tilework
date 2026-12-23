@@ -896,9 +896,10 @@ public fun TextDialog(
             DisableSelection {
                 Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
                     if (!detail.isNullOrEmpty()) Text(detail, style = Type.body, color = palette.fgMuted)
-                    TextField(
+                    NamedField(
                         field,
                         { if (it.text.length <= maxLength) field = it },
+                        title,
                         Modifier.focusRequester(focus),
                         singleLine = true
                     )

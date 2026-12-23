@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
@@ -269,6 +270,20 @@ public fun TextField(
     minLines: Int = 1,
     singleLine: Boolean = false
 ) {
+    NamedField(value, onValueChange, null, modifier, placeholder, minLines, singleLine)
+}
+
+// [name] is only read, for a field whose name shows somewhere else.
+@Composable
+internal fun NamedField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    name: String?,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    minLines: Int = 1,
+    singleLine: Boolean = false
+) {
     val c = palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -280,7 +295,10 @@ public fun TextField(
         singleLine = singleLine, minLines = minLines,
         interactionSource = interaction,
         decorationBox = { inner ->
-            FieldFrame(value.text.isEmpty(), focused, placeholder, singleLine, false, Type.body, null, null, inner)
+            FieldFrame(
+                value.text.isEmpty(), focused, placeholder, singleLine, false, Type.body, null, null, inner,
+                label = name
+            )
         },
     )
 }
@@ -353,7 +371,9 @@ public fun SearchField(
     TextField(
         value,
         onValueChange,
-        modifier.padding(horizontal = Tokens.listPad, vertical = Tokens.sp4),
+        // The placeholder is the name of the field, also when it no longer shows.
+        modifier.padding(horizontal = Tokens.listPad, vertical = Tokens.sp4)
+            .then(if (value.isEmpty()) Modifier else Modifier.semantics { contentDescription = placeholder }),
         placeholder = placeholder,
         singleLine = true,
         pill = true,

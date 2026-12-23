@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -23,6 +26,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -35,6 +39,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.test.espresso.IdlingPolicies
 import io.github.anshuman13.tilework.AvatarGroup
 import io.github.anshuman13.tilework.Badge
 import io.github.anshuman13.tilework.BadgedIcon
@@ -73,6 +78,7 @@ import io.github.anshuman13.tilework.PairRow
 import io.github.anshuman13.tilework.PercentRing
 import io.github.anshuman13.tilework.RailItem
 import io.github.anshuman13.tilework.RangeSlider
+import io.github.anshuman13.tilework.SearchField
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.Select
@@ -87,6 +93,7 @@ import io.github.anshuman13.tilework.StepState
 import io.github.anshuman13.tilework.Steps
 import io.github.anshuman13.tilework.Table
 import io.github.anshuman13.tilework.TableColumn
+import io.github.anshuman13.tilework.TextDialog
 import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.TimeDialog
@@ -104,6 +111,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 private const val LARGEST = 2f
@@ -120,6 +128,8 @@ private const val CLOSE = 0.0005f
 class ReachTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
+
+    @Before fun impatient() = IdlingPolicies.setMasterPolicyTimeout(10, TimeUnit.SECONDS)
 
     @Before fun still() = holdStill()
 
@@ -496,5 +506,19 @@ class ReachTest {
         }
         val state = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "20% - 40%")
         rule.onNodeWithContentDescription("Price").assert(state)
+    }
+
+    @Test fun aFilledFieldKeepsItsName() {
+        // The caret of a field in a dialog never rests.
+        rule.mainClock.autoAdvance = false
+        var asking by mutableStateOf(false)
+        show {
+            SearchField("tomato", {}, "Search notes")
+            if (asking) TextDialog("Rename note", "Garden plan", "Save", {}, {})
+        }
+        asking = true
+        rule.settle()
+        rule.onNode(hasSetTextAction() and hasText("tomato")).assert(hasContentDescription("Search notes"))
+        rule.onNode(hasSetTextAction() and hasText("Garden plan")).assert(hasText("Rename note"))
     }
 }
