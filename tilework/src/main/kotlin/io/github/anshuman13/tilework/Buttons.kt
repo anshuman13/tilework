@@ -41,8 +41,10 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -102,7 +104,7 @@ public fun Button(
         modifier.minimumInteractiveComponentSize().then(
             if (fill) Modifier.fillMaxWidth() else Modifier
         ).height(h).alpha(if (enabled) 1f else DISABLED_ALPHA).clip(shape).background(bg)
-            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = pad),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = pad),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
     ) {
@@ -198,6 +200,7 @@ public fun IconBtn(
             indication = ripple(bounded = false, radius = Tokens.controlMd / 2),
             enabled = enabled,
             onClickLabel = label,
+            role = Role.Button,
             onClick = onClick
         ).alpha(if (enabled) 1f else DISABLED_ALPHA),
         contentAlignment = Alignment.Center,
@@ -300,7 +303,7 @@ public fun Modifier.dashedBorder(width: Dp, color: Color, radius: Dp): Modifier 
 public fun Fab(icon: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     androidx.compose.material3.Surface(
         onClick,
-        modifier.size(Tokens.fab),
+        modifier.size(Tokens.fab).semantics { role = Role.Button },
         shape = CircleShape,
         color = palette.primary,
         contentColor = palette.onPrimary,
