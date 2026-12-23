@@ -9,12 +9,12 @@ since: 0.1.0
 
 ## When to use
 
-- For words the user puts on something, such as "Family" on a trip.
-- `kit::pill` for the state of a row, such as "Booked".
+- For words the user adds, such as "Family".
+- `kit::pill` for a state, such as "Booked".
 
 ## When not to use
 
-- To turn a filter on or off, use a chip.
+- For a filter, use a chip.
 - For a number, use a badge.
 
 ## Example
@@ -66,14 +66,13 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 
 ## Do and don't
 
-- Do keep it to one or two words.
-- Do give a row one pill at most.
-- Don't rely on the colour. The word has to say it.
+- Do use one or two words.
+- Do give a row one at most.
+- Don't rely on the colour.
 
 ## Accessibility
 
-- Tab reaches the cross, and Enter takes the tag away.
-- A screen reader calls the cross "Remove Family", from `Strings::remove`.
+- Tab reaches the cross, called "Remove Family".
 
 ## API
 

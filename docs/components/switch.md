@@ -13,8 +13,8 @@ since: 0.1.0
 
 ## When not to use
 
-- In a form with a Save button, use a checkbox.
-- To choose between two things that both have a name, such as Day and Week, use a segmented control.
+- In a form with Save, use a checkbox.
+- For two things with names, such as Day and Week, use a segmented control.
 
 ## Example
 
@@ -41,7 +41,7 @@ impl Render for Settings {
 
 ## Variants
 
-`kit::toggle` is the switch without its text, for a row that already shows the name.
+`kit::toggle` is the switch without its text.
 
 ![A list with Delays switched on and Offers switched off](images/switch-bare-light.png)
 
@@ -61,18 +61,17 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 
 ![Switches that are on, off, and on but disabled](images/switch-states-light.png)
 
-If a change cannot be saved, put the switch back and say so in a toast.
+If a change cannot be saved, put it back and say so in a toast.
 
 ## Do and don't
 
 - Do name the thing it turns on: "Delays".
-- Don't change the name with the state. "Delays on" beside a switch that is off is confusing.
+- Don't change the name with the state.
 
 ## Accessibility
 
-- Tab reaches `Switch`, and Enter or Space changes it. A click anywhere on the row does too.
-- Tab does not reach `kit::toggle`. Take `Switch` where you can.
-- A screen reader says the name, the state and the help.
+- Tab reaches `Switch`, and Enter or Space changes it.
+- Tab does not reach `kit::toggle`.
 
 ## API
 

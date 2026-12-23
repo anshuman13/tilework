@@ -14,7 +14,7 @@ since: 0.1.0
 ## When not to use
 
 - To compare several things, use a table.
-- For facts that can be opened or changed, use rows.
+- For facts that open or change, use rows.
 
 ## Example
 
@@ -38,13 +38,8 @@ facts(hotel, &c)
 
 ## Do and don't
 
-- Do keep the names short. A long one is cut.
-- Do leave out a fact that is not known.
-- Do start with the facts people look for most.
-
-## Accessibility
-
-- A screen reader reads each name and then its value, as plain text.
+- Do keep the names short. Long ones are cut.
+- Do leave out what is not known.
 
 ## API
 

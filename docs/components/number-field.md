@@ -9,12 +9,12 @@ since: 0.1.0
 
 ## When to use
 
-- For a number the user knows, such as nights, people or kilos.
+- For a number the user knows, such as nights or kilos.
 
 ## When not to use
 
-- For a rough amount between two ends, use a slider.
-- For a phone number or a postal code, use a text field. Nobody adds one to them.
+- For a rough amount, use a slider.
+- For a phone number or a postal code, use a text field.
 
 ## Example
 
@@ -50,12 +50,12 @@ impl Render for Stay {
 ## Do and don't
 
 - Do show the unit with `suffix`.
-- Do say the limit in the help or the error: "At most 23 kg".
+- Do say the limit: "At most 23 kg".
 
 ## Accessibility
 
-- The arrow keys make the number larger and smaller.
-- A screen reader says the label. The unit in `suffix` is not read out, so put it in the label or the help when it is not obvious.
+- The arrow keys change the number.
+- The unit in `suffix` is not read out. Put it in the label when it is not obvious.
 
 ## API
 

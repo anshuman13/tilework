@@ -8,11 +8,11 @@ since: 0.2.0
 
 ## When to use
 
-- When things are in one of a few states and the user looks for those that need them.
+- When the user looks for the few things that need them.
 
 ## When not to use
 
-- For kinds, such as a city trip or a hike, use a `Tag` without a tone, or the `hue_*` colours in a chart.
+- For kinds, use a `Tag` without a tone.
 - For what happened over time, use a timeline.
 
 ## How it works
@@ -46,7 +46,7 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 | `Tone::Warn` | look at it soon | Slow | High | Late |
 | `Tone::Err` | someone is needed now | Down | Urgent | Failed |
 
-Take your own words and keep the levels. If you need a sixth, two of your states probably ask for the same action.
+Take your own words and keep the five levels.
 
 ### In a list
 
@@ -71,8 +71,7 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-Leave out the tag of whatever is as it should be. In a list where most is fine, the few tags then stand out. Put the worst first,
-or offer that order.
+Leave out the tag of whatever is as it should be, and put the worst first.
 
 ### Which mark
 
@@ -86,13 +85,11 @@ or offer that order.
 
 ## Do and don't
 
-- Do use the same word for a state everywhere, also in filters and messages.
-- Do say how much where you can: "12 min late" tells more than "Late".
-- Don't let the colour stand alone. Some people do not see red and green apart.
-- Don't use `Tone::Err` for something that is only unusual.
-- Don't use these colours for decoration, or for lines in a chart that have no good and bad.
+- Do use one word for a state everywhere.
+- Do say how much: "12 min late", not "Late".
+- Don't let the colour stand alone.
+- Don't use `Tone::Err` for something only unusual.
 
 ## Accessibility
 
 - Put the state in the `aria_label` of its row: "Bergen, cancelled".
-- All tones pass the contrast check on the page and on a card, in light and dark.

@@ -9,22 +9,22 @@ since: 0.1.0
 
 ## When to use
 
-- `menu::more` for the actions of a page that are used less often.
+- `menu::more` for the less used actions of a page.
 - `menu::button` and `menu::on_right_click` for the actions of a row.
-- `menu::select` to change the order or the view of a list.
-- `menu::filter` for filters that are on or off.
-- `menu::count` for the names behind a number, such as "3 people".
+- `menu::select` for the order or the view of a list.
+- `menu::filter` for filters.
+- `menu::count` for the names behind "3 people".
 
 ## When not to use
 
-- For the most used action, use a button beside the menu.
+- For the most used action, use a button.
 - For a value in a form, use a select.
 
 ## Example
 
 ![A page called Oslo with an open menu: Rename, Copy link, and a red Delete under a line](images/menu-example-light.png)
 
-An entry marked with `danger` is red and stands under a line. Put it last.
+`danger` makes an entry red, under a line. Put it last.
 
 <!-- code: example -->
 ```rust
@@ -40,7 +40,7 @@ kit::title_bar("Oslo", None, &c)
 
 ## Variants
 
-A row shows its menu button under the pointer. A right click opens the same menu.
+A right click opens the same menu.
 
 ![A row called Oslo with a menu at the pointer](images/menu-row-light.png)
 
@@ -92,8 +92,7 @@ kit::title_bar("Trips", None, &c)
 ```
 <!-- end -->
 
-`apart` starts a new part, with a line above it. In a menu where one choice always has a tick, `filter_on` says whether the
-button is lit.
+`apart` starts a new part. `filter_on` says whether the button is lit.
 
 ![An open menu: By name with a tick, By date, and Show past trips under a line](images/menu-parts-light.png)
 
@@ -110,8 +109,7 @@ kit::title_bar("Trips", None, &c)
 ```
 <!-- end -->
 
-`kit::menu_item` shows the key of an action at its right, for a menu you build with gpui-kit.
-`kit::menu_row` is its inside, for an item that adds something.
+`kit::menu_item` and `kit::menu_row` are for a menu you build with gpui-kit.
 
 ![A menu with Open and its key, and a red Delete with its key](images/menu-keys-light.png)
 
@@ -128,14 +126,14 @@ let trip = Plain::new("trip").label("Trip").dropdown_menu(|menu, _, _| {
 
 - Do start each entry with a verb.
 - Do give all entries an icon, or none.
-- Don't make the right click the only way. Give the row a button too.
-- Don't go past about ten entries.
+- Don't make the right click the only way.
+- Don't go past about ten.
 
 ## Accessibility
 
-- Enter opens the menu, the arrow keys move, Enter chooses and Escape closes it.
-- Call `Theme::sync_menus` each time your root is drawn, and the picked entry gets a line at its left while the keys are used.
-- The button of a row shows only under the pointer. Give the page another way to these actions, such as a key.
+- Enter opens it, the arrow keys move and Escape closes.
+- Call `Theme::sync_menus` each time your root is drawn, to mark the picked entry for the keys.
+- The button of a row needs the pointer. Give another way too.
 
 ## API
 

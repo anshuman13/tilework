@@ -9,14 +9,14 @@ since: 0.1.0
 
 ## When to use
 
-- To name a button that has only an icon. `IconButton` does this by itself.
+- To name an icon. `IconButton` does this itself.
 - To say why a button is disabled.
-- To show a text that is cut. `kit::cut` does this by itself.
+- To show a text that is cut. `kit::cut` does this itself.
 
 ## When not to use
 
 - For more than one line, use a popover.
-- For help that people need to fill in a field, use the `help` of the field.
+- For help at a field, use its `help`.
 
 ## Example
 
@@ -30,7 +30,7 @@ let refresh = kit::icon_button("refresh", "Get new prices", "refresh", &c).tip("
 
 ## Variants
 
-`Button` has a `tip` of its own, which also shows while it is disabled.
+`Button` has a `tip`, which also shows while it is disabled.
 
 ![A faded Book button with the tooltip Choose the dates first](images/tooltip-reason-light.png)
 
@@ -42,12 +42,12 @@ let book = Button::new("book", "Book").disabled(true).tip("Choose the dates firs
 
 ## Do and don't
 
-- Do write a few words without a full stop.
+- Do write a few words.
 - Don't repeat the text of the button.
 
 ## Accessibility
 
-- The keyboard does not open it, and a screen reader does not read it. Give the element a label as well.
+- The keyboard and a screen reader do not reach it. Give a label too.
 
 ## API
 

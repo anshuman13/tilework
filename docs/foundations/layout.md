@@ -56,15 +56,13 @@ let window = div()
 | Panel beside it | details of the chosen row | `split` |
 | Status bar | small facts that are always true, such as "Saved 14:02" | `status_bar` |
 
-Leave out the parts your app does not need. Many apps are a side list and a page.
+Leave out what your app does not need.
 
 ## Spaces
 
 ![Ten spaces from 2 to 48 px, each with its name and where it is used](images/layout-spaces-light.png)
 
-
-Things that belong together stand close. Give the next group clearly more space, at least twice as much, and it needs no line
-between them.
+Things that belong together stand close. The next group gets at least twice the space, and needs no line.
 
 ![Two sections, There and Back. Each label is close to its value, and the sections stand far apart](images/layout-together-light.png)
 
@@ -101,14 +99,11 @@ div()
 ```
 <!-- end -->
 
-
 ## Heights
 
 ![Six heights from 20 to 44 px: a tag, a tree row, a control, a side row, a header and a list row](images/layout-heights-light.png)
 
-
-Controls are 28 px high, so a button, a field and a select in one row line up. These heights are for a mouse or a trackpad, and
-are too small for a finger.
+Controls are 28 px high, so they line up in a row. These heights are for a mouse, not a finger.
 
 ## Small windows
 
@@ -118,14 +113,11 @@ are too small for a finger.
 | about half a screen | the panel becomes `Modal::side`, over the page |
 | a third of a screen | `Sidebar::narrow` leaves only the icons, and controls go under their labels |
 
-Set a least size for the window, for example 480 by 400 px, and look at each page in it. Give the row that holds the text
-`min_w_0()`, or a long name pushes the buttons out.
+Set a least size for the window, such as 480 by 400 px. Give the row that holds the text `min_w_0()`, or a long name pushes the
+buttons out.
 
 ## Do and don't
 
-- Do take every space from `tokens::SPACE_*`.
-- Do line things up at the left. A page with one left edge is quick to scan.
-- Do let one area scroll, and keep the title and the main action in view with `kit::held`.
-- Do remember the size of the window and the panes for the next start.
-- Don't put a scroll area inside another one.
-- Don't stretch a form over a wide window. A field is as wide as what goes in it.
+- Do keep one left edge.
+- Do let one area scroll, and keep the title in view with `kit::held`.
+- Don't stretch a form over a wide window.

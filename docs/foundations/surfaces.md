@@ -52,20 +52,16 @@ div()
 | Page | text, cards and lists | `surf_bg`, and `surf_card` with `border_card` |
 | Over the page | menus, dialogs, toasts | `surf_overlay` with a line and a shadow |
 
-In dark a shadow is hard to see. There, what lies higher is lighter.
+In dark, what lies higher is lighter.
 
 ## Corners
 
 ![Five squares with corners of 4, 8 and 12 px](images/surfaces-corners-light.png)
 
-
-What is larger has rounder corners. Something that fills a rounded box to its edge needs the same corners, and
-`kit::round_ends` gives them to the first and last row of a card.
+Larger things have rounder corners. `kit::round_ends` rounds the first and last row of a card.
 
 ## Do and don't
 
-- Do put a group of rows in one `kit::list` and let thin lines part them.
 - Do use space before a line, and a line before a box.
 - Don't put a card in a card.
-- Don't give a shadow to something that lies in the page.
 - Don't open a dialog from a dialog.

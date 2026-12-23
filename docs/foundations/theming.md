@@ -8,11 +8,10 @@ since: 0.2.0
 
 ## Another accent
 
-`Palettes::accents` takes an accent for dark and one for light. Pass it to `Theme::set` once, after `tilework_gpui::init`. The main
-button, chosen rows, the focus ring and selected text follow it.
+Pass `Palettes::accents` to `Theme::set` once, after `tilework_gpui::init`. The main button, chosen rows, the focus ring and
+selected text follow it.
 
-For dark take a light step of your colour, and for light a dark one. The middle step, such as the colour of a logo, is often hard to
-read as text on both.
+Take a light step of your colour for dark, and a dark one for light.
 
 ## Check it
 
@@ -32,24 +31,24 @@ kit::list(rows.collect(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-Call `contrast::check` for both sets in a test of your app, and the test tells which pairs are too close. An empty list is fine.
+Call `contrast::check` for both in a test of your app. An empty list is fine.
 
 ## More than the accent
 
-Fill in a `Colors` with what differs, and take the rest from `dark()` or `light()`:
+Change what differs and take the rest from `dark()` or `light()`:
 
 `Colors { card: rgb(0x202830).into(), ..dark() }`
 
-The colours for done, soon and failed are best left as they are. People know them from other apps.
+Leave the colours for done, soon and failed as they are.
 
 ## Light, dark or as the system
 
-`Theme::follow_system` goes with the system. To let people choose, keep a `Mode` in the settings of your app and pass it to
-`Theme::follow`, then call `Theme::sync_components`.
+`Theme::follow_system` goes with the system. To let people choose, pass a `Mode` to `Theme::follow`, then call
+`Theme::sync_components`.
 
 ## Do and don't
 
-- Do take all steps of a colour from one palette tool, so that they belong together.
-- Do choose an accent that is not red, amber or green, or it looks like a state.
+- Do take all steps from one palette tool.
+- Do choose an accent that does not look like a state: no red, amber or green.
 - Don't make the accent the colour of large areas.
-- Don't write a colour in a page. Put it in the theme, where it has a dark and a light side.
+- Don't write a colour in a page. Put it in the theme.

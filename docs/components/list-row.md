@@ -10,7 +10,7 @@ since: 0.1.0
 ## When to use
 
 - For things the user opens, such as trips or messages.
-- `kit::still_row` for a row that opens nothing and has at most a button in it.
+- `kit::still_row` for a row that opens nothing.
 
 ## When not to use
 
@@ -49,29 +49,26 @@ keys::over(div().id("trips"), "Trips", None)
 
 ![A title that is cut with three dots, and a row with an Invite button](images/list-row-long-light.png)
 
-`kit::end` puts times and numbers in a column of one width, so they line up. `kit::meta` takes only the room it needs.
+`kit::end` lines up times and numbers. `kit::meta` takes only the room it needs.
 
 ## States
 
-A row is grey under the pointer. The row that has the keys also gets a line at its left, until the mouse moves.
+A row is grey under the pointer. The one with the keys gets a line at its left.
 
 ![Bergen is grey with a line at its left, Oslo is plain](images/list-row-focused-light.png)
 
-- A list with a cursor of its own marks that row with `kit::at`, and the open one with `kit::picked`.
-- `keys::leave` and `keys::again` bring the focus back to the row it was on when the user comes back to the page.
-- With two lists side by side, take `keys::over_own`, so that the arrows stay in one.
+- `kit::at` marks the row of your own cursor, and `kit::picked` the open one.
+- `keys::leave` and `keys::again` bring the focus back to its row.
+- For two lists side by side, use `keys::over_own`.
 
 ## Do and don't
 
-- Do put what people look for first in the title.
-- Do let a click on the whole row open it.
-- Do keep to two actions in a row. Put more in its menu.
-- Don't repeat the title in the muted line.
+- Do put what people look for first.
+- Do keep to two actions. The rest go in its menu.
 
 ## Accessibility
 
-- Give every row an `aria_label`. Without it a screen reader says only that it is a row.
-- With `kit::stop`, the arrow keys move from row to row and Enter opens one.
+- Give every row an `aria_label`.
 
 ## API
 

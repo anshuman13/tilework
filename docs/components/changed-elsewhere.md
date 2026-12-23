@@ -9,18 +9,18 @@ since: 0.1.0
 
 ## When to use
 
-- Under a field that is being typed in, when the same text was changed on another device.
+- When a text the user is typing in was changed on another device.
 
 ## When not to use
 
-- When the user has not typed anything, show the new text at once.
+- When the user has not typed, show the new text at once.
 - When both changes can be kept, join them.
 
 ## Example
 
 ![A Notes field, and under it Changed elsewhere with the other text and the buttons Keep mine and Use the other](images/changed-elsewhere-example-light.png)
 
-It shows the first line of the other text. When the other text is empty it says "Cleared elsewhere".
+It shows the first line of the other text, or "Cleared elsewhere".
 
 <!-- code: example -->
 ```rust
@@ -37,12 +37,12 @@ div()
 
 ## Do and don't
 
-- Do leave what the user typed in the field until they choose.
-- Do keep the text that was not chosen for a while, so it can be brought back.
+- Do keep what the user typed until they choose.
+- Do keep the other text for a while.
 
 ## Accessibility
 
-- Tab does not reach the two buttons, since they are made with `kit::button`. Add `tab_index(0)` to them.
+- Tab does not reach the two buttons. Add `tab_index(0)` to them.
 
 ## API
 

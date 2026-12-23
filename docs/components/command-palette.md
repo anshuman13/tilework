@@ -9,13 +9,12 @@ since: 0.2.0
 
 ## When to use
 
-- In an app with more commands than its pages can show.
-- To go to a page, a document or a setting without the pointer. The usual keys are ⌘K or ⇧⌘P.
+- In an app with more commands than its pages can show. The usual key is ⌘K.
 
 ## When not to use
 
-- As the only way to do something. Each command also has a button or a menu item.
-- To pick a value in a form. That is a combobox.
+- As the only way to do something.
+- To pick a value in a form, use a combobox.
 
 ## Example
 
@@ -74,16 +73,15 @@ impl Render for Trips {
 
 ## Do and don't
 
-- Do start with a verb: Export as PDF.
-- Do show the keys of a command. That is how people learn them.
-- Do give `words` for other names people know, such as print for Export as PDF.
+- Do start with a verb: "Export as PDF".
+- Do show the keys of a command.
+- Do give `words` for other names, such as "print".
 - Don't list a command that can't run now.
-- Don't delete anything from here without a confirm dialog.
 
 ## Accessibility
 
-- The field has the focus as it opens. It goes back to where it was when the palette closes.
-- The arrow keys move over the commands while you type, Enter runs one and Escape closes.
+- The field has the focus, and gives it back when the palette closes.
+- The arrow keys move, Enter runs and Escape closes.
 
 ## API
 

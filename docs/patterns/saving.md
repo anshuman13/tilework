@@ -15,7 +15,7 @@ since: 0.2.0
 | Costs money, or other people see it | with Save, or a button that says what happens |
 | Is a long text | by itself as the user types, with a line that says when |
 
-Take one way for the whole page. A page where some things save at once and others wait makes people lose work.
+Take one way for the whole page.
 
 ## How it works
 
@@ -78,8 +78,8 @@ impl Render for Profile {
 ```
 <!-- end -->
 
-The bar shows as soon as something differs from what is saved. Discard brings the old values back. While it saves, set `loading`
-on the button and change its text to "Saving…". When that is done the bar goes, which says enough; add no message.
+The bar shows as soon as something differs. Discard brings the old values back. While it saves, set `loading` and say "Saving…".
+The bar then goes, without a message.
 
 ### At once
 
@@ -114,33 +114,30 @@ impl Render for Reminders {
 ```
 <!-- end -->
 
-Show the new state in the same moment and save behind it. If saving fails, set it back and say so in a toast with Retry.
+Show the new state and save behind it. If that fails, set it back and offer Retry in a toast.
 
 ### The word on the button
 
-- "Save" for changes to something that is there.
-- "Save trip" or "Add trip" for something new.
-- "Apply" for what changes the view and is not kept, such as filters.
-- Say what happens when it is more than saving: "Send", "Book", "Publish".
+- "Save" for changes, "Add trip" for something new.
+- "Apply" for what is not kept, such as filters.
+- "Send", "Book" or "Publish" when it does more than save.
 
 ### Leaving with changes
 
-Keep the changes as a draft if you can. If you cannot, ask with `kit::dialog`: "Leave without saving?", with "Discard changes" on
-the button.
+Keep a draft if you can. If not, ask: "Leave without saving?", with "Discard changes" on the button.
 
 ### Changed somewhere else
 
-When the same text was changed on another device, show `kit::changed` under the field. Never let the last one win in silence.
+Show `kit::changed` under the field. Never let the last one win in silence.
 
 ## Do and don't
 
 - Do make Save the one `primary` button of the page.
-- Do save with ⌘S or Ctrl+S too, on a page people edit a lot.
-- Don't put an icon in Save. The word is enough.
-- Don't make Save green. Green says that something went well, and nothing has happened yet.
-- Don't say "Saved" in a dialog that has to be closed.
+- Do save with ⌘S or Ctrl+S too.
+- Don't make Save green. Green says it already went well.
+- Don't say "Saved" in a dialog.
 
 ## Accessibility
 
 - The bar comes after the fields, so Tab reaches Save from the last one.
-- Leave the focus where it was after saving.
+- Leave the focus where it was.

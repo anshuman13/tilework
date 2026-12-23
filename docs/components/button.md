@@ -9,24 +9,23 @@ since: 0.1.0
 
 ## When to use
 
-- To save, send, delete or open something at once.
-- `primary` marks the main action. A page or dialog has one at most, and many pages have none.
-- `danger` is for the button that deletes, in the question that asks about it.
-- `quiet` is for actions in headers and rows, where a border around each one would be too much.
+- To do something at once, such as save or send.
+- `primary` for the main action, at most one on a page.
+- `danger` for the button that deletes, in the question before it.
+- `quiet` in headers and rows.
 
 ## When not to use
 
-- To go to another page or a website, use a link.
-- For an action with an icon everyone knows, such as Search, use an icon button.
-- For a setting that is on or off, use a switch.
-- For more than three actions side by side, keep the most used one and put the others in a menu.
-- For actions that have nothing to do with each other, don't split a button. Use a menu.
+- To go to another page, use a link.
+- For an icon everyone knows, use an icon button.
+- For on or off, use a switch.
+- For more than three side by side, use a menu.
 
 ## Example
 
 ![A Cancel button beside a filled Save button](images/button-example-light.png)
 
-The button shows a ring and takes no more clicks while `loading` is true. Set it back when the work is done.
+While `loading` is true it shows a ring and takes no clicks.
 
 <!-- code: example -->
 ```rust
@@ -71,7 +70,7 @@ div()
 ```
 <!-- end -->
 
-With `others` the button is split. The arrow opens other ways to do the same, and the button itself does the usual one.
+With `others` the button is split. The arrow opens other ways to do the same.
 
 ![A bordered Copy link button with an arrow, a faded one, and a filled Book now button whose arrow has a menu open](images/button-split-light.png)
 
@@ -88,8 +87,8 @@ let book = Button::new("book", "Book now")
 ```
 <!-- end -->
 
-The functions in `kit` draw the small actions of section headers and rows. They return a gpui element, so you can add your own styles.
-Tab does not reach them. Take `Button` where the keyboard has no other way to the action.
+The functions in `kit` draw small actions for headers and rows. Tab does not reach them, so take `Button` when there is no other
+way to the action.
 
 ![A section called Today with a quiet Add at its right, over a row with a Run now button](images/button-in-rows-light.png)
 
@@ -107,23 +106,21 @@ kit::group(head, kit::list(vec![row.into_any_element()], kit::ROW_PAD, &c))
 
 ![A row of faded buttons, and under it two buttons with a turning ring](images/button-states-light.png)
 
-- **Hover** changes the fill at once, without a transition.
-- **Focus** draws the border in the focus colour, and only for someone who uses the keyboard.
-- **Disabled** fades the button. Tab skips it. Say why in `tip`.
-- **Loading** puts a ring where the icon was. Change the text too, for example from "Save" to "Saving…".
+- **Focus** draws the border in the focus colour, for the keyboard only.
+- **Disabled** fades it, and Tab skips it. Say why in `tip`.
+- **Loading** puts a ring where the icon was. Change the text too: "Saving…".
 
 ## Do and don't
 
-- Do start with a verb: "Save", "Copy link", "Delete trip".
-- Do put the primary button last in a dialog, at the right.
-- Don't disable Save because a form is incomplete. Let the user press it and show what is missing.
-- Don't place a `danger` button on a page beside everyday actions. Put Delete in a menu, and ask first.
+- Do start with a verb: "Save", "Copy link".
+- Do put the primary button last in a dialog.
+- Don't disable Save because a form is incomplete. Show what is missing.
+- Don't place `danger` beside everyday actions.
 
 ## Accessibility
 
 - Tab reaches it. Enter and Space press it.
-- A screen reader says the label and that it is a button. The icon is not read out.
-- While it is disabled or loading it is announced as unavailable.
+- A screen reader says the label, and that it is unavailable while disabled or loading.
 
 ## API
 

@@ -8,12 +8,12 @@ since: 0.2.0
 
 ## When to use
 
-- When the order means something that only the user knows, such as the stops of a trip.
+- When only the user knows the order, such as the stops of a trip.
 
 ## When not to use
 
-- When the order follows from the rows, such as a date or a name, sort them.
-- For long lists, use a number or "Move to top". Dragging over many screens is hard.
+- When the rows can be sorted by a date or a name.
+- For long lists, use a number or "Move to top".
 
 ## How it works
 
@@ -83,24 +83,21 @@ impl Render for Stops {
 ```
 <!-- end -->
 
-- A row can be dragged from anywhere, and the pointer turns into a hand over it.
-- The row under the pointer lights up. That is where the dragged one will stand.
-- The menu of each row has "Move up" and "Move down", for the keyboard and for anyone who cannot drag.
+- A row can be dragged from anywhere.
+- The row under the pointer lights up. The dragged one lands there.
+- Each row's menu has "Move up" and "Move down".
 - The new order is saved at once.
 
 ### Between two lists
 
-Give both lists the same `Dragged` type, with the list a row came from as a field. Say in the target what a drop does when that is
-not plain: "Move to Bergen".
+Give both lists the same `Dragged` type, with the list a row came from as a field.
 
 ## Do and don't
 
-- Do show the place of a row as a number when it matters, such as the first stop.
-- Do keep what is dragged small: its name is enough.
-- Don't make dragging the only way.
+- Do number the rows when the place matters.
+- Don't make dragging the only way. A screen reader cannot drag.
 - Don't start a drag from a button or a field inside the row.
 
 ## Accessibility
 
-- A screen reader cannot drag. The menu is its only way, so keep "Move up" and "Move down" there.
 - Give the focus back to the moved row with `keys::go`.

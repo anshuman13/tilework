@@ -9,11 +9,11 @@ since: 0.1.0
 
 ## When to use
 
-- In the place of a list or card that could not be loaded.
+- In the place of a list or card that did not load.
 
 ## When not to use
 
-- For an error in a field, use the `error` of the field.
+- For a field, use its `error`.
 - For an action that failed, use a toast.
 - When the whole app is offline, use a banner.
 
@@ -30,7 +30,7 @@ kit::failed("Could not load the trips: Not connected", Some(retry), &c)
 
 ## Variants
 
-Words that mean nothing to the user, such as those of a decoder, go behind Details.
+Technical words go behind Details. `Hooks::failure` decides which.
 
 ![Could not load the trips with a Hide button, and under it the raw reason](images/error-state-details-light.png)
 
@@ -41,18 +41,15 @@ kit::failed(why, None, &c)
 ```
 <!-- end -->
 
-Set `Hooks::failure` to decide yourself which reasons go there.
-
 ## Do and don't
 
-- Do start with what did not work: "Could not load the trips".
-- Do offer Retry when trying again can help.
-- Do keep the old data on the page when there is some, and say that it is old.
+- Do say what did not work: "Could not load the trips".
+- Do keep the old data when there is some, and say that it is old.
 - Don't show codes.
 
 ## Accessibility
 
-- It is plain text in its place on the page. A screen reader does not read it by itself when it appears.
+- It is not read out when it appears.
 
 ## API
 

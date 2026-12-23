@@ -9,19 +9,18 @@ since: 0.1.0
 
 ## When to use
 
-- When a page has a few parts and the user needs one at a time.
+- When a page has parts and the user needs one at a time.
 
 ## When not to use
 
-- To show the same thing in another way, use a segmented control.
-- For steps in an order, use a page with a button that goes on.
-- To go to other pages, use the list at the side of the window.
+- For another view of the same, use a segmented control.
+- For other pages, use the sidebar.
 
 ## Example
 
 ![Plan, Bookings with a 3, and Costs over a line. Plan is underlined](images/tabs-example-light.png)
 
-`count` shows how many things are behind a tab.
+`count` says how many are behind a tab.
 
 <!-- code: example -->
 ```rust
@@ -50,21 +49,20 @@ impl Render for Trip {
 
 ## Variants
 
-Tabs that do not fit scroll sideways, and the chosen one comes into view.
+Tabs that do not fit scroll sideways.
 
 ![Tabs cut off at the right side of a narrow page](images/tabs-many-light.png)
 
 ## Do and don't
 
-- Do name a tab with one or two words.
-- Do put the part that is used most first.
-- Don't hide an error behind a tab that is not open. Mark the tab.
-- Don't put tabs in tabs.
+- Do use one or two words.
+- Do put the most used first.
+- Don't hide an error behind a closed tab. Mark the tab.
 
 ## Accessibility
 
-- Tab reaches the row as a whole. The arrow keys, Home and End choose in it.
-- A screen reader says the name, the place in the row and which one is open. It does not say the count, so put that in the page too.
+- Tab reaches the row. The arrow keys choose.
+- The count is not read out. Put it in the page too.
 
 ## API
 

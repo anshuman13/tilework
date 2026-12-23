@@ -13,14 +13,14 @@ since: 0.1.0
 
 ## When not to use
 
-- When each row has a title and one line about it, use a list.
+- For a title and one line, use a list.
 - For facts about one thing, use a description list.
 
 ## Example
 
 ![A table with Trip, Nights and Price. The highest price stands first, and an arrow marks the heading Price](images/table-example-light.png)
 
-The page keeps the `Sort` and sorts its own rows. A click on a heading gives the new order.
+The page sorts its own rows and keeps the `Sort`. A click on a heading gives the new order.
 
 <!-- code: example -->
 ```rust
@@ -73,22 +73,20 @@ impl Render for Trips {
 
 - `wide_only` leaves a column out when the table is under 700 px.
 - `menu` gives each row a menu at a right click.
-- `foot` puts a line under the rows, such as "Show all 40".
-- `table::number` can show a second, muted number under the first.
+- `foot` puts a line under the rows.
+- `table::number` can show a muted number under the first.
 
-Only the rows in view are built, so a table can have thousands of them.
+Only the rows in view are built, so thousands are fine.
 
 ## Do and don't
 
-- Do start with the order people want most often.
-- Do write all numbers of a column with the same number of decimals.
-- Do write "-" for a value that is not known. `Sort` puts those last in both orders.
-- Don't go past about six columns. Put the rest on the page of the row.
+- Do give a column one number of decimals.
+- Do write "-" for what is not known.
+- Don't go past about six columns.
 
 ## Accessibility
 
-- A screen reader reads the headings that sort as buttons, but it does not say which one sorts now.
-- Tab skips the headings. Offer the order in a menu too, with `menu::select`.
+- Which heading sorts is not read out, and Tab skips the headings. Offer the order with `menu::select` too.
 - Give each row an `aria_label`.
 
 ## API

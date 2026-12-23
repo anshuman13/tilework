@@ -9,12 +9,12 @@ since: 0.2.0
 
 ## When to use
 
-- When people work on several documents and go back and forth between them.
+- When people go back and forth between several documents.
 
 ## When not to use
 
-- For the parts of one page. Those are `Choices::tabs`, which can't be closed.
-- When only one document can be open. Its name is the title of the window.
+- For the parts of one page, use `Choices::tabs`.
+- When only one document can be open.
 
 ## Example
 
@@ -72,22 +72,20 @@ impl Render for Open {
 
 ## Variants
 
-`unsaved` puts a dot where the close button is. The button comes back under the pointer.
+`unsaved` puts a dot where the close button is.
 
 ![The pointer over Bergen, where the close button took the place of the dot](images/document-tabs-unsaved-light.png)
 
 ## Do and don't
 
-- Do ask before you close a tab with changes that would be lost.
-- Do open the tab beside the closed one, so the page is not empty.
-- Do bind ⌘W to close the tab and ⌃Tab to go to the next. The library binds no keys of the app.
-- Don't open a tab for each click in a list. Show the document in the same tab until people change it.
+- Do ask before closing a tab with changes.
+- Do bind ⌘W and ⌃Tab. The library binds no keys of the app.
+- Don't open a tab for each click in a list.
 
 ## Accessibility
 
-- The tabs are read as a list of tabs, with the place of each.
-- Tab enters them, the arrow keys go to the next tab, and Home and End go to the first and last.
-- The close button is for the pointer. Give people a key for it too.
+- Tab enters them and the arrow keys move.
+- The close button is for the pointer. Give a key for it too.
 
 ## API
 

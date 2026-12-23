@@ -9,9 +9,9 @@ since: 0.1.0
 
 ## When to use
 
-- `kit::root` once in every window. It sets the colours and the font.
-- `kit::held` for a page whose title and search stay while the rest scrolls.
-- `kit::column` alone for a short page that scrolls as a whole.
+- `kit::root` once in every window.
+- `kit::held` for a title that stays while the rest scrolls.
+- `kit::column` for a page that scrolls as a whole.
 
 ## When not to use
 
@@ -21,7 +21,7 @@ since: 0.1.0
 
 ![A small window with Trips and Bookings at the side, the title Trips with a New trip button, and two sections](images/page-example-light.png)
 
-The column is at most 780 px wide, so lines stay easy to read in a wide window.
+The column is at most 780 px wide.
 
 <!-- code: example -->
 ```rust
@@ -47,7 +47,7 @@ let window = kit::root(&c)
 
 ## Variants
 
-`kit::heading` is a smaller title, for a page that has its own list beside it.
+`kit::heading` is a smaller title, beside a list.
 
 ![Reminders with a line under it and a Reset button at the right](images/page-heading-light.png)
 
@@ -60,13 +60,13 @@ let head = kit::heading("Reminders", Some("When the app tells you about a trip".
 
 ## Do and don't
 
-- Do give a page one job and one primary action.
-- Do let a page have one part that scrolls.
+- Do give a page one job.
+- Do let one part scroll.
 - Don't put a card around the whole page.
 
 ## Accessibility
 
-- Titles have no role yet, so a screen reader cannot jump between them.
+- A screen reader cannot jump between titles yet.
 
 ## API
 

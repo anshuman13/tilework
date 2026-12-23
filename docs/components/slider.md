@@ -9,13 +9,13 @@ since: 0.1.0
 
 ## When to use
 
-- For an amount whose exact number matters little, such as volume or zoom.
-- For a lowest and a highest value, such as a price.
+- For an amount that need not be exact, such as volume.
+- For a lowest and a highest value.
 
 ## When not to use
 
-- When the exact number matters, use a number field.
-- For fewer than about five steps, use a segmented control.
+- For an exact number, use a number field.
+- For under five steps, use a segmented control.
 
 ## Example
 
@@ -65,12 +65,11 @@ let field = Field::slider("Price of a night", &price);
 ## Do and don't
 
 - Do let the change show at once.
-- Do choose a step that makes sense. Nobody needs 1,234 as the highest price of a hotel.
+- Do choose a step that makes sense.
 
 ## Accessibility
 
 - The arrow keys move the handle by one step.
-- The number beside the slider is written with `Hooks::number_text`, so it follows the user's language.
 
 ## API
 

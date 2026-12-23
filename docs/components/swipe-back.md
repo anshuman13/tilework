@@ -9,18 +9,17 @@ since: 0.1.0
 
 ## When to use
 
-- In an app with pages that lead to each other, on a computer with a trackpad.
+- In an app with pages that lead to each other.
 
 ## When not to use
 
-- As the only way back. Keep a button or breadcrumbs too.
+- As the only way back.
 
 ## Example
 
 ![An arrow in a circle at each side of an empty page](images/swipe-back-example-light.png)
 
-Feed every scroll of the window to `Swipe`. It tells a swipe from a scroll, and says which way to go when the fingers lift. The picture
-shows both arrows. In use only one shows, once the swipe is long enough.
+Feed every scroll of the window to `Swipe`. It says which way to go when the fingers lift. In use only one arrow shows.
 
 <!-- code: example -->
 ```rust
@@ -73,17 +72,16 @@ impl Render for Root {
 
 ## Variants
 
-Put `kit::sideways` around anything that scrolls sideways. The swipe then moves that first, and leaves the page only from its end.
-`swipe::watch_editor` does the same for a code editor.
+Put `kit::sideways` around what scrolls sideways, and `swipe::watch_editor` around a code editor. They scroll first.
 
 ## Do and don't
 
-- Do go back to where the user was on the page, also in a long list.
-- Don't slide the pages. They change at once.
+- Do go back to where the user was on the page.
+- Don't slide the pages.
 
 ## Accessibility
 
-- A swipe has no counterpart on the keyboard, so bind keys such as ⌘[ and ⌘] to the same steps.
+- Bind keys such as ⌘[ and ⌘] to the same steps.
 
 ## API
 

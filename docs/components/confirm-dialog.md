@@ -10,18 +10,18 @@ since: 0.1.0
 ## When to use
 
 - Before deleting something for good.
-- Before something that reaches other people, such as sending a message to everyone on a trip.
+- Before something that reaches other people.
 
 ## When not to use
 
-- When the act can be undone, do it at once and offer Undo in a toast.
+- When it can be undone, do it and offer Undo in a toast.
 - For a form, use a dialog.
 
 ## Example
 
 ![A question over a faded page: Delete the trip? It has the buttons Cancel and a red Delete](images/confirm-dialog-example-light.png)
 
-Draw it for as long as you ask. The first function runs when the user agrees, the second when they do not.
+The first function runs when the user agrees, the second when they do not.
 
 <!-- code: example -->
 ```rust
@@ -66,17 +66,15 @@ Without `deletes`, the button is not red and Enter presses it.
 
 ## Do and don't
 
-- Do ask with the act and the thing: "Delete the trip?".
+- Do name the thing: "Delete the trip?".
 - Do say what goes with it, such as the bookings.
-- Do repeat the verb on the button. "OK" and "Yes" make people read the question twice.
-- Don't ask about things people do all day. They stop reading.
+- Do repeat the verb on the button, not "OK".
+- Don't ask about things people do all day.
 
 ## Accessibility
 
-- With `deletes`, Enter alone does nothing. Tab goes to Cancel first, then to the button.
-- Escape and a click beside the question cancel it.
-- The focus goes back to where it was.
-- A screen reader reads the title and the text when it opens.
+- With `deletes`, Enter alone does nothing.
+- Escape cancels, and the focus goes back.
 
 ## API
 

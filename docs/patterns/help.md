@@ -8,12 +8,12 @@ since: 0.2.0
 
 ## When to use
 
-- When people stop at the same place, and a clearer label does not solve it.
+- When people stop at the same place and a better label does not solve it.
 
 ## When not to use
 
-- When the label can say it. Change the label first.
-- For what everyone must know before they go on. Write it on the page.
+- When the label can say it.
+- For what everyone must know. Write it on the page.
 
 ## How it works
 
@@ -64,23 +64,20 @@ let help = popover("help", what, |_, cx| {
 ```
 <!-- end -->
 
-The button says the question, so people know what they will get before they press it. The link opens the longer text.
+The button asks the question. The link opens the longer text.
 
 ### Something to look up
 
-Open it as a panel at the side, so the field it is about stays in sight. Start with examples that can be copied, then the rest in
-groups.
+Open a panel at the side, so the field stays in sight. Examples come first.
 
 ## Do and don't
 
-- Do write for someone in the middle of a task: the answer first, then why.
-- Do put the help beside the thing it is about.
-- Don't hide a rule in a tooltip. It is gone when the user types.
-- Don't put a link or a button in a tooltip. The pointer cannot reach it.
-- Don't put a question mark beside every field. If all need help, the form needs other words.
-- Don't lay a tour over the page. It is closed before it is read.
+- Do give the answer first, then why.
+- Don't put a rule, a link or a button in a tooltip.
+- Don't put a question mark beside every field.
+- Don't lay a tour over the page.
 
 ## Accessibility
 
-- A tooltip opens for the pointer. Anything a person has to know must stand somewhere else too.
-- Escape closes a popover or a panel, and the focus goes back to its button.
+- A tooltip needs a pointer, so what matters stands somewhere else too.
+- Escape closes a popover or panel, and the focus goes back.

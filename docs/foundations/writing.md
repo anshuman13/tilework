@@ -10,7 +10,6 @@ since: 0.2.0
 
 ![Seven texts with a cross, each beside a better one with a tick, such as Submit and Save trip](images/writing-before-after-light.png)
 
-
 ## Which words
 
 | Where | How | Example |
@@ -27,12 +26,12 @@ since: 0.2.0
 
 ## Style
 
-- Write as you would say it to someone beside you, in short sentences.
-- Only the first word and names have a capital: "New trip", and not "New Trip".
-- A label, a title or a button has no full stop. A sentence has one.
-- Take one word for one thing and keep it. If it is a trip on one page, it is not a journey on the next.
-- Say "you" to the user, and leave out "please", "sorry" and exclamation marks.
-- Write numbers as digits: "3 trips". Write "1 trip" and "No trips", and not "1 trip(s)".
+- Short sentences, as you would say them.
+- Only the first word and names have a capital: "New trip".
+- Labels, titles and buttons have no full stop.
+- One word for one thing, everywhere.
+- Leave out "please", "sorry" and exclamation marks.
+- Digits for numbers: "3 trips", "1 trip", "No trips".
 
 ## Dates and numbers
 
@@ -45,18 +44,17 @@ since: 0.2.0
 | Large numbers | parted in threes as the user's country does, "12 400" |
 | Sizes and money | with their unit, "40 MB", "1 240 kr" |
 
-Take the order of day and month, and 24 or 12 hours, from the user's settings.
+Follow the user's settings for the order of day and month, and for 24 or 12 hours.
 
 ## Other languages
 
-- Leave room. German or Finnish is often a third longer than English.
-- Don't build a sentence out of pieces. The order of words differs between languages.
-- The words that components show by themselves are in `Strings`. Pass your own in `Hooks::strings`.
+- Leave room for words a third longer.
+- Don't build a sentence out of pieces.
+- The words of the components are in `Strings`. Pass your own in `Hooks::strings`.
 
 ## Do and don't
 
-- Do put the important word first, so that a list can be scanned.
-- Do name the thing in a question: a button says "Delete", and the title says what.
-- Don't blame the user. "The end is before the start" says enough.
-- Don't show codes. Put them behind Details, for whoever helps.
-- Don't explain a button in a text under it. Give it a better name.
+- Do put the important word first.
+- Don't blame the user.
+- Don't show codes. Put them behind Details.
+- Don't explain a button in a text under it. Rename it.

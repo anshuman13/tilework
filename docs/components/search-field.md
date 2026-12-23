@@ -13,8 +13,7 @@ since: 0.1.0
 
 ## When not to use
 
-- To choose a value from a list in a form, use a combobox.
-- In a short list. The user sees all of it anyway.
+- To choose a value in a form, use a combobox.
 
 ## Example
 
@@ -66,7 +65,7 @@ impl Render for Trips {
 
 ## Variants
 
-Filters go in a menu at the right of the field. Its button stays lit while one of them is on.
+Filters go in a menu at the right. Its button stays lit while one is on.
 
 ![A search field with the text Oslo, and a lit filter button beside it](images/search-field-with-filter-light.png)
 
@@ -85,21 +84,17 @@ div()
 ```
 <!-- end -->
 
-## States
-
-It has the outline of the focus colour while it has the keys.
-
 ## Do and don't
 
 - Do say what is searched: "Search trips".
-- Do filter while the user types, without a button.
-- Do say it when nothing is found: "No trip has that name".
+- Do filter while the user types.
+- Do say when nothing is found.
 - Do let ⌘F focus it, with `keys::find`.
 
 ## Accessibility
 
-- A screen reader calls it Search. The word comes from `Strings::search`.
-- With `keys::over` on the page, the down arrow goes from the field to the first row.
+- It is called Search, from `Strings::search`.
+- With `keys::over`, the down arrow goes to the first row.
 
 ## API
 

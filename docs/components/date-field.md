@@ -9,13 +9,13 @@ since: 0.1.0
 
 ## When to use
 
-- For a day that is near, where the day of the week matters.
-- For a period, such as a stay in a hotel.
+- For a day that is near.
+- For a period, such as a hotel stay.
 
 ## When not to use
 
-- For a date of birth, use a text field. Paging back 40 years in a calendar is slow.
-- For Today, Tomorrow or Next week, use a segmented control or a menu.
+- For a date of birth, use a text field.
+- For Today or Tomorrow, use a segmented control.
 
 ## Example
 
@@ -70,8 +70,7 @@ let field = Field::date("Stay", &stay).placeholder("From and to");
 
 ## Accessibility
 
-- Enter opens the calendar, the arrow keys go from day to day, and Escape closes it.
-- A screen reader says the label and the date.
+- Enter opens the calendar, the arrow keys move and Escape closes.
 
 ## API
 

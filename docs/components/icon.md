@@ -9,20 +9,20 @@ since: 0.1.0
 
 ## When to use
 
-- Before the text of a row or button, when it helps to find it again.
-- `kit::tile` at the start of a row, for the kind of thing it is.
+- Before the text of a row or button.
+- `kit::tile` for the kind of thing a row is.
 - `file_icon::icon` for files and folders.
 
 ## When not to use
 
-- As decoration. A page with an icon at every line is harder to scan.
-- For an action, use an icon button. It has a label.
+- As decoration.
+- For an action, use an icon button.
 
 ## Example
 
 ![A calendar in grey, a green tick, an amber triangle and a red cross](images/icon-example-light.png)
 
-The name is that of a codicon in `assets/codicons`. A wrong name draws nothing, so look at the result.
+The name is that of a codicon. A wrong name draws nothing.
 
 <!-- code: example -->
 ```rust
@@ -82,13 +82,12 @@ let files = files.map(|(name, folder, open)| {
 
 ## Do and don't
 
-- Do take the size from the tokens: `ICON` in buttons and rows, `ICON_SMALL` in marks.
-- Do use one icon for one meaning in the whole app.
-- Don't colour an icon that does nothing in the accent.
+- Do take the size from the tokens: `ICON` or `ICON_SMALL`.
+- Do use one icon for one meaning.
 
 ## Accessibility
 
-- A screen reader does not read icons. The word beside it, or the label of the button, has to say it.
+- Icons are not read out. The word beside it has to say it.
 
 ## API
 

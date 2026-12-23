@@ -9,14 +9,14 @@ since: 0.1.0
 
 ## When to use
 
-- To change how the same thing is shown, such as by day, week or month.
-- For two to about five choices of one word each.
+- To change how the same thing is shown, such as by day or week.
+- For two to five choices of one word.
 
 ## When not to use
 
-- To go between parts of a page with different content, use tabs.
+- For parts with different content, use tabs.
 - For choices that need explaining, use a radio group.
-- For many or long choices, use a select.
+- For many, use a select.
 
 ## Example
 
@@ -41,8 +41,7 @@ impl Render for Plan {
 ```
 <!-- end -->
 
-`kit::segmented` and `kit::seg_item` are the frame and the parts of it, for when a part needs something of its own. Tab then
-goes from part to part.
+`kit::segmented` and `kit::seg_item` are the frame and its parts. Tab then stops at each part.
 
 ## States
 
@@ -50,14 +49,12 @@ goes from part to part.
 
 ## Do and don't
 
-- Do use the same kind of word in all parts.
-- Do keep what the user chose for the next time.
-- Don't let it wrap over two lines. Take a select when it does not fit.
+- Do remember the choice.
+- Don't let it wrap.
 
 ## Accessibility
 
-- Tab reaches the control as a whole. The arrow keys, Home and End choose in it.
-- A screen reader reads it as a group of radio buttons.
+- Tab reaches the control. The arrow keys choose.
 
 ## API
 

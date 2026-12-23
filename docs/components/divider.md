@@ -10,12 +10,12 @@ since: 0.1.0
 ## When to use
 
 - Between parts that would run together without it.
-- With a text, between two ways to do the same, such as "or".
+- With a word, between two ways: "or".
 
 ## When not to use
 
-- Between sections of a page, use space and a section label.
-- Between rows, use a list. It draws its own lines.
+- Between sections, use space and a label.
+- Between rows, use a list.
 
 ## Example
 
@@ -45,7 +45,6 @@ div()
 ## Do and don't
 
 - Do try more space first.
-- Don't put a line under every title.
 
 ## Accessibility
 

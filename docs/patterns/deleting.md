@@ -14,7 +14,7 @@ since: 0.2.0
 | Is gone for good | ask first |
 | Is gone for good and much hangs on it, such as a whole account | ask, and let the user type its name |
 
-Build Undo when you can. A question that comes every time is soon answered without reading.
+Build Undo when you can. People stop reading a question that comes every time.
 
 ## How it works
 
@@ -73,8 +73,7 @@ impl Render for Trips {
 ```
 <!-- end -->
 
-The row goes in the same moment. The toast stays five seconds, and longer while the pointer is on it. Undo puts the row back where
-it was. Delete for real only when the toast is gone, or keep what was deleted in a list for some days.
+The row goes at once and a toast offers Undo for five seconds. Delete for real only when the toast is gone.
 
 ### Ask first
 
@@ -95,24 +94,23 @@ kit::dialog(
 ```
 <!-- end -->
 
-- The title is a question about the thing: "Delete this trip?" Leave long names out of it.
-- The text says what else goes and that it cannot be had back.
-- The button repeats the verb. "OK" and "Yes" say nothing without the title.
+- The title asks about the thing: "Delete this trip?"
+- The text says what else goes, and that it cannot be undone.
+- The button repeats the verb, not "OK".
 - `deletes` makes the button red, and Enter alone does not press it.
 
 ### Where the action stands
 
-Put Delete last in a menu, under a line, with `Entry::danger`. On the thing's own page it may stand at the very end.
+Last in a menu, under a line, with `Entry::danger`.
 
 ## Do and don't
 
 - Do say how many: "Delete 12 photos".
-- Do name what stays, when people may fear for it: "The bookings stay."
-- Do use "Remove" for taking something out of a list while it still exists, and "Delete" when it does not.
-- Don't write "Are you sure?". Say what happens.
+- Do say "Remove" when the thing still exists elsewhere, and "Delete" when it does not.
+- Don't write "Are you sure?".
 - Don't put Delete beside Save.
 
 ## Accessibility
 
-- When the row that had the focus goes, give the focus to the next one with `keys::go`.
-- Undo in a toast can be hard to reach in time. Offer it with ⌘Z or Ctrl+Z as well.
+- Focus the next row with `keys::go`.
+- Offer Undo with ⌘Z or Ctrl+Z as well.

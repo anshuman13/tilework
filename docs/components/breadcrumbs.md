@@ -13,8 +13,7 @@ since: 0.1.0
 
 ## When not to use
 
-- On the first level, the title of the page is enough.
-- For the steps of a form. They are not places to go back to.
+- For the steps of a form.
 
 ## Example
 
@@ -31,19 +30,17 @@ Breadcrumbs::new("path")
 
 ## Variants
 
-Names of up to 16 letters stay whole. Longer ones share the room that is left, and a tooltip shows them in full.
+Names over 16 letters are cut, with the whole name in a tooltip.
 
 ![A path in which two long names are cut](images/breadcrumbs-long-light.png)
 
 ## Do and don't
 
 - Do use the titles the pages have.
-- Do end with the page that is open.
 
 ## Accessibility
 
 - Tab goes from step to step and Enter opens one.
-- A screen reader calls it Path, from `Strings::path`.
 
 ## API
 

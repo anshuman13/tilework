@@ -9,13 +9,12 @@ since: 0.2.0
 
 ## When to use
 
-- For an exact time, such as when a train leaves.
-- Beside a date field when both the day and the time matter.
+- For an exact time.
 
 ## When not to use
 
-- For a few fixed times, such as the tables a restaurant has left, use a select or chips.
-- For how long something takes, use a number field with "min" after it.
+- For a few fixed times, use a select or chips.
+- For how long something takes, use a number field.
 
 ## Example
 
@@ -49,7 +48,7 @@ impl Render for Stay {
 
 ## Variants
 
-A state made with `hour_cycle` can have AM and PM, and one made with `precision` can have seconds.
+`hour_cycle` gives AM and PM, and `precision` seconds.
 
 <!-- code: states -->
 ```rust
@@ -66,15 +65,12 @@ let field = Field::time("Wake me", &wake);
 
 ## Do and don't
 
-- Do use the 12 or 24 hour clock the user has.
-- Do fill in a likely time. The field always has one, so an empty one looks like midnight.
-- Don't round what the user typed. Say what is wrong with it.
+- Do fill in a likely time. An empty field looks like midnight.
+- Don't round what the user typed.
 
 ## Accessibility
 
-- Tab reaches the field once. The left and right keys go from part to part, and up and down change the part.
-- Digits fill the hour and then the minute.
-- A screen reader says the label and the time.
+- Tab reaches the field once. The arrow keys move between the parts and change them.
 
 ## API
 

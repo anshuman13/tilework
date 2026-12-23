@@ -10,18 +10,16 @@ since: 0.2.0
 ## When to use
 
 - To add files to something, such as tickets to a trip.
-- When people have the file in another window and can drag it over.
 
 ## When not to use
 
-- To open a file as a page of its own, use a button and the system's dialog.
-- For a folder that is chosen once in the settings, use a row with a button.
+- To open a file as a page, use a button.
 
 ## Example
 
 ![A dashed box that says Choose tickets or drop them here, with a line under it about the kind of file](images/file-picker-example-light.png)
 
-The picker hands over the paths. The app shows which files it has, here as tags that can be taken away.
+The picker hands over the paths. The app shows the files, here as tags.
 
 <!-- code: example -->
 ```rust
@@ -60,21 +58,19 @@ impl Render for Booking {
 
 ![A box for a folder, one with an error in red, and a faded one](images/file-picker-states-light.png)
 
-- **Drop** fills the box in the accent colour while files are held over it.
-- **Error** makes the frame red, and the text takes the place of the help.
+- **Drop** fills the box while files are over it.
+- **Error** takes the place of the help.
 - **Disabled** takes no drop and no click.
 
 ## Do and don't
 
-- Do say in `help` which files fit, and how large they may be.
-- Do check each file in `on_pick`. A drop can be anything.
-- Do name the file in the error.
-- Don't make the drop the only way. Not everyone can drag.
+- Do say in `help` which files fit, and how large.
+- Do check each file in `on_pick`.
 
 ## Accessibility
 
-- Tab reaches the box. Enter and Space open the system's dialog.
-- A screen reader says the label and that it is a button, and reads an error as soon as it appears.
+- Tab reaches the box, and Enter opens the system's dialog.
+- An error is read out when it appears.
 
 ## API
 

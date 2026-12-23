@@ -9,8 +9,7 @@ since: 0.1.0
 
 ## When to use
 
-- For a state that affects everything on the page, such as being offline.
-- For something the user should do soon, with a button that does it.
+- For a state of the whole page, such as being offline.
 
 ## When not to use
 
@@ -34,18 +33,16 @@ Banner::new("no-hotel", Tone::Warn, "This trip has no hotel")
 
 ![Four banners: blue for news, green for done, amber for a risk and red for a failure](images/banner-tones-light.png)
 
-The tone gives the colour and the icon. Leave `on_close` out while the user has to know about it.
+The tone gives the colour and the icon. Leave `on_close` out while the user has to know.
 
 ## Do and don't
 
 - Do put it at the top of the page, under the title.
-- Do show one at a time, the most important one.
-- Don't use it to advertise.
+- Do show one at a time.
 
 ## Accessibility
 
-- A screen reader reads a banner with `Tone::Err` at once, and the others when it is free.
-- The icon and the words carry the meaning, so it does not depend on colour.
+- `Tone::Err` is read out at once, the others when the screen reader is free.
 
 ## API
 

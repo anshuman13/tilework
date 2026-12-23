@@ -9,12 +9,12 @@ since: 0.1.0
 
 ## When to use
 
-- To choose one of two to about six, when the user should compare them.
-- When the choices need a line of explanation each.
+- To choose one of up to six that people compare.
+- When each needs a line of explanation.
 
 ## When not to use
 
-- For a few short words side by side, use a segmented control.
+- For a few short words, use a segmented control.
 - For a longer list, use a select.
 - To pick several, use checkboxes.
 
@@ -22,7 +22,7 @@ since: 0.1.0
 
 ![A group called Room with Single chosen, Double, and Family, which is faded and sold out](images/radio-group-example-light.png)
 
-`Field::new` puts a visible label over the group. The label you pass to `radio` is for the screen reader.
+`Field::new` puts a visible label over it. The label of `radio` is for the screen reader.
 
 <!-- code: example -->
 ```rust
@@ -51,17 +51,16 @@ impl Render for Room {
 
 ![A faded group with Single and Double](images/radio-group-disabled-light.png)
 
-A single choice can be disabled too. Say why in its `help`.
+One choice can be disabled too. Say why in its `help`.
 
 ## Do and don't
 
-- Do choose the most likely one from the start, unless a wrong guess would cost the user something.
-- Do put them in an order people expect, such as from small to large.
+- Do choose the most likely one from the start.
+- Do put them in an order people expect.
 
 ## Accessibility
 
-- Tab reaches the group as a whole. The arrow keys, Home and End choose in it and pass over disabled ones.
-- A screen reader says the name of the group and the place in it, such as 2 of 3.
+- Tab reaches the group. The arrow keys choose.
 
 ## API
 

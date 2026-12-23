@@ -13,14 +13,14 @@ since: 0.1.0
 
 ## When not to use
 
-- For parts the user opens and closes, use an accordion.
-- On a page with one group. The title of the page is enough.
+- For parts that open and close, use an accordion.
+- On a page with one group.
 
 ## Example
 
 ![The label Today with an Add action at its right, over a card with two rows](images/section-example-light.png)
 
-`kit::group` puts the label over the card. What you add to the label goes to its right.
+`kit::group` puts the label over the card, and what you add at its right.
 
 <!-- code: example -->
 ```rust
@@ -34,12 +34,10 @@ kit::group(head, kit::list(rows.into(), kit::ROW_PAD, &c))
 ## Do and don't
 
 - Do use one or two words.
-- Do put the action for this group beside its label.
-- Don't show a section that is empty most of the time.
 
 ## Accessibility
 
-- The label is plain text. A screen reader does not announce it as a heading.
+- It is not announced as a heading.
 
 ## API
 

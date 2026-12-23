@@ -9,8 +9,8 @@ since: 0.1.0
 
 ## When to use
 
-- For work of more than a few seconds whose length is known, such as copying files.
-- To show a share of a whole, such as how much of a budget is used.
+- For work of a few seconds or more whose length is known.
+- For a share of a whole, such as a budget.
 
 ## When not to use
 
@@ -43,18 +43,16 @@ div()
 
 ![A bar without an end, a full green one and a red one that stopped](images/progress-states-light.png)
 
-Without `done` a short bar moves back and forth.
+Without `done` a short bar moves.
 
 ## Do and don't
 
-- Do say in words what is going on and how much is left.
-- Do keep the bar where it stopped when the work fails, in red, with a way to try again.
-- Don't let the bar go back.
+- Do say what is going on and how much is left.
+- Do keep the bar where it stopped when it fails, in red.
 
 ## Accessibility
 
-- A screen reader says the label and the percentage.
-- The bar stands still after `cx.set_reduce_motion(true)`, so the words beside it matter.
+- It stands still after `cx.set_reduce_motion(true)`.
 
 ## API
 

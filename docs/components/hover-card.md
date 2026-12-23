@@ -9,12 +9,12 @@ since: 0.1.0
 
 ## When to use
 
-- For a preview of what a click would open, such as a person or a link.
+- For a preview of what a click opens, such as a person.
 
 ## When not to use
 
 - For a word or two, use a tooltip.
-- For anything the user has to know or do, use a popover.
+- For anything the user must know or do, use a popover.
 
 ## Example
 
@@ -35,12 +35,12 @@ let who = hover_card("kim", kit::pill("Kim Berg", c.hue_blue), move |_, _| {
 
 ## Do and don't
 
-- Do show the same facts on the page the click opens.
+- Do show the same facts on the page it opens.
 - Don't put buttons or links in it.
 
 ## Accessibility
 
-- The keyboard does not reach it, and a screen reader does not read it.
+- The keyboard and a screen reader do not reach it.
 
 ## API
 

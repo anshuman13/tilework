@@ -9,17 +9,17 @@ since: 0.1.0
 
 ## When to use
 
-- For files, or other things that lie in each other over more than two levels.
+- For files and folders, over more than two levels.
 
 ## When not to use
 
-- For two levels, use sections with rows. They need no clicks to open.
+- For two levels, use sections with rows.
 
 ## Example
 
 ![Trips holds Oslo with two files, and Bergen. Old trips is faded](images/tree-example-light.png)
 
-The state is gpui-kit's `TreeState`. Give the tree a height, since it scrolls by itself.
+The state is gpui-kit's `TreeState`. Give the tree a height.
 
 <!-- code: example -->
 ```rust
@@ -59,14 +59,12 @@ impl Render for Files {
 
 ## Do and don't
 
-- Do keep which folders are open for the next time.
-- Do put folders before files, or sort all of them by name.
-- Don't go deeper than about five levels. The names run out of room.
+- Do remember which folders are open.
+- Don't go deeper than about five levels.
 
 ## Accessibility
 
-- The up and down arrows move. The right arrow opens a folder and the left one closes it.
-- A screen reader says the name of each row.
+- The up and down arrows move. Right opens a folder and left closes it.
 
 ## API
 

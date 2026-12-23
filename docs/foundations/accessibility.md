@@ -28,14 +28,14 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-About one man in twelve cannot tell red and green apart well. Each tag above has its word, and the row says the same to a screen reader.
+A colour never stands alone. Each tag has its word, and the row says the same to a screen reader.
 
 ## What the library does
 
 - An icon button cannot be made without a label. The label is also its tooltip.
 - Components tell the system what they are: a button, a switch that is on, a list.
-- Controls can be reached with Tab and show a ring. The pages of the few that cannot say so.
-- All text in our colours has a contrast of 4.5 to 1 or more, and marks and chart lines 3 to 1, in light and dark. A test checks it.
+- Tab reaches the controls and shows a ring. The pages of the few exceptions say so.
+- Text has a contrast of 4.5 to 1 and marks 3 to 1, in light and dark. A test checks it.
 - `Toasts` and `Banner` are read out when they appear.
 
 ## What your app has to do
@@ -51,14 +51,12 @@ About one man in twelve cannot tell red and green apart well. Each tag above has
 
 ## How to check a page
 
-1. Put the mouse away and do what the page is for.
-2. Turn on the screen reader, VoiceOver on a Mac with ⌘F5, and do it again with your eyes closed.
-3. Take the colour out of a screenshot. Is anything lost?
-4. Look at it in dark, and in the smallest window.
+1. Use it without the mouse.
+2. Use it with the screen reader. On a Mac that is ⌘F5.
+3. Look at it without colour, in dark, and in the smallest window.
 
 ## Do and don't
 
-- Do write a label for what a control does: "Remove Bergen", and not "Cross".
-- Do give a click area room around a small mark.
-- Don't tell people where to look by colour or place alone, such as "the red one at the right".
+- Do name what a control does: "Remove Bergen", not "Cross".
+- Don't point by colour or place alone, such as "the red one".
 - Don't let a message that needs an answer go away by itself.

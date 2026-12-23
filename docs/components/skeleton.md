@@ -9,19 +9,19 @@ since: 0.1.0
 
 ## When to use
 
-- `kit::loading` for a list or a card, the first time it loads.
+- `kit::loading` the first time a list or card loads.
 - `Skeleton` for a shape of your own.
 
 ## When not to use
 
-- When the old data is still there, keep showing it while the new comes.
-- For an action the user started, use a spinner.
+- When there is old data, keep showing it.
+- For an action, use a spinner.
 
 ## Example
 
 ![Three rows of grey bars in a card](images/skeleton-example-light.png)
 
-`kit::loading` shows nothing for the first 300 ms, so a fast answer does not flash.
+It shows nothing for the first 300 ms, so a fast answer does not flash.
 
 <!-- code: example -->
 ```rust
@@ -53,12 +53,12 @@ div()
 
 ## Do and don't
 
-- Do make it about as high as what comes, so that the page does not jump.
-- Don't draw every detail. A few bars are enough.
+- Do make it as high as what comes.
+- Don't draw every detail.
 
 ## Accessibility
 
-- A screen reader does not read the bars. Name the page, so the user knows where they are while it loads.
+- The bars are not read out. Name the page.
 
 ## API
 

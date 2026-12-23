@@ -9,19 +9,19 @@ since: 0.1.0
 
 ## When to use
 
-- For details or a few settings that belong to one button.
+- For details or a few settings of one button.
 
 ## When not to use
 
 - For one short text, use a tooltip.
-- For a list of actions, use a menu.
-- For a form that must be finished, use a dialog.
+- For actions, use a menu.
+- For a form, use a dialog.
 
 ## Example
 
 ![A button that says 4,200 in all, with an open card under it that lists train, hotel and museum](images/popover-example-light.png)
 
-What `popover` returns is gpui-kit's builder, so you can change its `anchor` or keep `open` yourself.
+It returns gpui-kit's builder, so you can change its `anchor` or keep `open` yourself.
 
 <!-- code: example -->
 ```rust
@@ -36,14 +36,12 @@ let price = popover("price", Button::new("why", "4,200 in all"), |_, cx| {
 
 ## Do and don't
 
-- Do keep it small enough to read at a glance.
-- Do let the button say what is behind it.
+- Do keep it small.
 - Don't open a popover from a popover.
 
 ## Accessibility
 
-- Enter on the button opens it. Escape closes it.
-- A click beside it closes it too.
+- Enter opens it. Escape or a click beside it closes it.
 
 ## API
 

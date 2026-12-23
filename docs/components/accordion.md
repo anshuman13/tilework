@@ -10,7 +10,6 @@ since: 0.1.0
 ## When to use
 
 - For questions and answers.
-- For settings that few people change.
 
 ## When not to use
 
@@ -21,7 +20,7 @@ since: 0.1.0
 
 ![Three questions in a card. The first is open and shows its answer, the last is faded](images/accordion-example-light.png)
 
-It keeps by itself which parts are open. With `one_at_a_time`, opening one closes the others.
+With `one_at_a_time`, opening one closes the others.
 
 <!-- code: example -->
 ```rust
@@ -35,14 +34,12 @@ Accordion::new("help")
 
 ## Do and don't
 
-- Do let the title say what is inside: "Can I change the dates?".
-- Do open the part people come for with `open_part`.
+- Do open the part people come for, with `open_part`.
 - Don't put an accordion in an accordion.
 
 ## Accessibility
 
 - Tab goes from title to title. Enter and Space open and close one.
-- A screen reader says whether a part is open.
 
 ## API
 

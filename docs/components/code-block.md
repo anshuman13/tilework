@@ -14,7 +14,7 @@ since: 0.2.0
 ## When not to use
 
 - For code people change. That is gpui-kit's `Editor`.
-- For a name inside a sentence. Use `tokens::FONT_CODE` on that word.
+- For a name in a sentence, use `tokens::FONT_CODE`.
 
 ## Example
 
@@ -31,7 +31,7 @@ println!("{}", trip.price());"#;
 
 ## Variants
 
-A long line keeps its length, and the block scrolls sideways.
+A long line scrolls sideways.
 
 ![A long line of JSON that is cut at the edge](images/code-block-wide-light.png)
 
@@ -45,14 +45,12 @@ let block = code_block("json", line, "json", &c);
 
 ## Do and don't
 
-- Do name the language. Without it the code has one colour.
-- Do keep an example short enough to see at once.
-- Don't put a prompt such as `$` before a command. It would be copied too.
+- Do name the language, or the code has one colour.
+- Don't put a `$` before a command. It is copied too.
 
 ## Accessibility
 
-- The text can be selected. The copy button is reached with Tab and has a name.
-- All colours of code pass 4.5 to 1 on the block.
+- Tab reaches the copy button, which has a name.
 
 ## API
 

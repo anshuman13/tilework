@@ -9,21 +9,21 @@ since: 0.1.0
 
 ## When to use
 
-- After something that leaves no trace on the screen, such as copying a link.
+- After something that leaves no trace, such as copying a link.
 - After deleting or archiving, with Undo.
-- When something failed while the user went on with something else.
+- When something failed in the background.
 
 ## When not to use
 
-- For an error in a field, use the `error` of the field.
-- For something that stays true, such as being offline, use a banner.
-- When the page shows the result anyway, say nothing.
+- For a field, use its `error`.
+- For a state that lasts, use a banner.
+- When the page already shows the result.
 
 ## Example
 
 ![Trip archived with an Undo button, at the bottom of the window](images/toast-example-light.png)
 
-Keep one `Toasts` for each window and draw it last in the root.
+Keep one `Toasts` per window and draw it last in the root.
 
 <!-- code: example -->
 ```rust
@@ -62,20 +62,20 @@ impl Render for Trip {
 
 ![Three toasts: Link copied, Trip archived with Undo, and an error](images/toast-kinds-light.png)
 
-- A toast goes after five seconds. It waits while the pointer is on it.
-- An error stays until the user closes it. So does one with `stays`.
-- At most three show. A new one takes the place of the oldest.
+- It goes after five seconds, or later while the pointer is on it.
+- An error, or one with `stays`, waits to be closed.
+- At most three show.
 
 ## Do and don't
 
-- Do say what happened in a few words: "Trip archived".
-- Do name the reason of a failure when the user can act on it.
+- Do use a few words: "Trip archived".
+- Do name the reason of a failure.
 - Don't put more than one action in it.
 
 ## Accessibility
 
-- A screen reader reads it when it appears, without moving the focus.
-- Five seconds are too short for some people. Offer Undo in a second place, such as the archive.
+- It is read out without moving the focus.
+- Five seconds are too short for some. Offer Undo elsewhere too.
 
 ## API
 

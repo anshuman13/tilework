@@ -9,17 +9,17 @@ since: 0.1.0
 
 ## When to use
 
-- For news about one page, when your view decides how long it stays.
+- For news about one page, for as long as your view decides.
 
 ## When not to use
 
-- For news from anywhere in the app, use a toast. It goes away by itself and several can stand over each other.
+- For news from anywhere, use a toast.
 
 ## Example
 
 ![Trip archived with Undo and a close button, over the foot of a page](images/note-example-light.png)
 
-It stands over the page, so nothing under the pointer moves. Make it the last child of the page, outside what scrolls.
+Make it the last child of the page, outside what scrolls.
 
 <!-- code: example -->
 ```rust
@@ -31,7 +31,7 @@ let note = kit::note("Trip archived", c.fg, vec![undo, close], &c);
 
 ## Variants
 
-`kit::noted` gives the note a strip of its own under the page, so that it covers no row.
+`kit::noted` gives the note a strip of its own.
 
 ![A page, and under it Not saved: Not connected with a Retry button](images/note-under-light.png)
 
@@ -46,12 +46,12 @@ let page = kit::noted(page, Some(note));
 
 ## Do and don't
 
-- Do take it away when the user goes on, or after a few seconds.
+- Do take it away after a few seconds.
 - Do leave an error until it is solved or closed.
 
 ## Accessibility
 
-- It has no role, so a screen reader does not read it when it appears. Use a toast for news that must not be missed.
+- It is not read out. Use a toast for what must not be missed.
 
 ## API
 

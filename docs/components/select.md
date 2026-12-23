@@ -13,15 +13,15 @@ since: 0.1.0
 
 ## When not to use
 
-- For fewer values, use a radio group. All of them show at once.
-- For a long list, or to choose several, use a combobox.
-- To start an action, use a menu.
+- For fewer, use a radio group.
+- For more, or for several, use a combobox.
+- For an action, use a menu.
 
 ## Example
 
 ![A field called City with Bergen chosen. Under it the list is open with Oslo, Bergen and Trondheim](images/select-example-light.png)
 
-`select_state` makes the state for a list of texts. For your own type, make a `SelectState` of gpui-kit.
+`select_state` is for a list of texts. For your own type, use gpui-kit's `SelectState`.
 
 <!-- code: example -->
 ```rust
@@ -55,14 +55,12 @@ Without a choice the field says "Choose", or your `placeholder`.
 
 ## Do and don't
 
-- Do sort the list in a way people know, by name or by how often a value is used.
-- Do choose a value from the start when one is right for most people.
-- Don't put a line such as "None of these" in the middle.
+- Do sort the list in a way people know.
+- Do choose a value when one is right for most.
 
 ## Accessibility
 
-- Enter opens the list, the arrow keys move in it, and Escape closes it.
-- A screen reader says the label and the value.
+- Enter opens it, the arrow keys move and Escape closes.
 
 ## API
 

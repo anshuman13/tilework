@@ -60,7 +60,6 @@ impl Render for Trip {
 ## Do and don't
 
 - Do say in the placeholder what can be added: "Add cities".
-- Do find a value by any part of its name.
 
 ## Accessibility
 

@@ -8,12 +8,12 @@ since: 0.2.0
 
 ## When to use
 
-- When rows are compared by the same few values. The page Table has the component.
+- When rows are compared by the same few values.
 
 ## When not to use
 
-- For a title and one line about it, use a list. It is easier to read in a narrow window.
-- For more than about six columns, show the most used ones and put the rest on the page of the row.
+- For a title and one line about it, use a list.
+- For more than about six columns, move the rest to the page of the row.
 
 ## How it works
 
@@ -57,43 +57,41 @@ table::table(
 
 ### Columns
 
-- The first column names the row. It takes the room that is left, and a long name is cut and shown in full in a tooltip.
-- Every other column has a fixed width: that of its longest value or its heading, whichever is wider.
-- Order them by how often they are read. What belongs together stands side by side.
-- A heading is one or two words, never cut. Put a unit in the heading ("Price, kr") and leave it out of every cell.
+- The first column names the row and takes the room that is left.
+- Every other column is as wide as its longest value or heading.
+- The most read columns come first.
+- A heading is one or two words, never cut, and holds the unit: "Price, kr".
 
 ### Values
 
 | Value | How |
 | --- | --- |
 | Numbers | at the right with `table::number`, all of a column with the same decimals |
-| Text | as short as it can be. Let the page of the row hold the rest |
-| State | a `Tag` with a word, always the same width of column |
+| Text | as short as it can be |
+| State | a `Tag` with a word |
 | Not known | "-", never an empty cell or 0 |
 | Times | "3 May", or "2 h ago" where only the age counts |
 
 ### Narrow windows
 
-Mark the columns that can go with `wide_only`. They leave the table under 700px. Never make the names so narrow that they cannot be
-told apart. Try the table at 400, 700 and 1200px.
+Mark the columns that can go with `wide_only`. They leave under 700px. Try the table at 400, 700 and 1200px.
 
 ### Actions
 
-A click on the row opens it. Everything else is in its `menu`. A button in every row makes a table hard to read.
+A click on the row opens it. Everything else is in its `menu`.
 
 ### Order
 
-Start with what people look for most often: the newest, the largest or the most late. Rows with an unknown value come last both
-ways, which `Sort` does.
+Start with what people look for most. `Sort` puts unknown values last both ways.
 
 ## Do and don't
 
-- Do put a total in `foot` when people would add it up themselves.
-- Do keep a row to one line, or two with the second number muted.
-- Don't draw lines between columns. The space is enough.
-- Don't colour whole rows. Colour the one value that needs a look.
+- Do put a total in `foot` when people would add it up.
+- Do keep a row to one or two lines.
+- Don't draw lines between columns.
+- Don't colour whole rows, only the value that needs a look.
 
 ## Accessibility
 
-- Give each row an `aria_label` with its name.
-- A screen reader does not say which column sorts now. Say it in a menu too: `menu::select` with "By price".
+- Give each row an `aria_label`.
+- Which column sorts is not read out. Offer it in a menu too: `menu::select` with "By price".

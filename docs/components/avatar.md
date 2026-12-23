@@ -14,13 +14,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For a thing or a place, use a tile, which is on the page of the icon.
+- For a thing or a place, use a tile. See Icon.
 
 ## Example
 
 ![A row with KB in a circle, the text Oslo, made by Kim, and three circles with +2](images/avatar-example-light.png)
 
-`avatars` shows as many as you say, and then how many more there are.
+`avatars` shows as many as you say, then how many more there are.
 
 <!-- code: example -->
 ```rust
@@ -36,13 +36,12 @@ kit::still_row("oslo")
 
 ![A round picture, a circle with KB, and a small one](images/avatar-sizes-light.png)
 
-- `picture` shows an image. The letters stand there while it loads, and when it does not load.
+- `picture` shows an image, and the letters until it loads.
 - `small` is as high as a line of text.
 
 ## Do and don't
 
-- Do write the name beside it when there is room. Two letters are a weak clue.
-- Don't show the user their own avatar on everything they made.
+- Do write the name beside it when there is room.
 
 ## Accessibility
 

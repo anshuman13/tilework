@@ -9,13 +9,13 @@ since: 0.1.0
 
 ## When to use
 
-- `kit::empty_state` for a whole page without content, such as on the first day.
+- `kit::empty_state` for a whole page.
 - `kit::empty` for one group of a page.
 
 ## When not to use
 
 - When loading failed, use an error state.
-- When a group is seldom filled, leave the group out.
+- When a group is seldom filled, leave it out.
 
 ## Example
 
@@ -40,13 +40,9 @@ kit::group(kit::section("This week", &c), kit::empty("No trips this week", &c))
 
 ## Do and don't
 
-- Do say how the page gets filled. The button that does it stands in the header of the page.
-- Do say it when a filter hides everything: "No trip has that name".
-- Don't joke, and don't blame the user.
-
-## Accessibility
-
-- It is plain text, which a screen reader reads in its place on the page.
+- Do say how the page gets filled.
+- Do say when a filter hides everything: "No trip has that name".
+- Don't joke.
 
 ## API
 

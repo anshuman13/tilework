@@ -9,11 +9,11 @@ since: 0.2.0
 
 ## When to use
 
-- When a search field, tabs or buttons should stand in the bar of the window.
+- When a search field, tabs or buttons stand in the bar.
 
 ## When not to use
 
-- When the bar would only show a title. The system's own bar does that.
+- For only a title, use the system's bar.
 
 ## Example
 
@@ -29,14 +29,13 @@ let bar = window_bar("Trips", &c)
 
 ## Do and don't
 
-- Do open the window with the `TitleBar::window_options()` of gpui-kit, or the system draws a second bar.
-- Do leave some of the bar empty. People move the window with it.
-- Don't put the main action here. It belongs to the page.
+- Do open the window with gpui-kit's `TitleBar::window_options()`, or a second bar shows.
+- Do leave some of it empty, to move the window with.
+- Don't put the main action here.
 
 ## Accessibility
 
-- The buttons in it have names and are reached with Tab.
-- The window buttons are the system's, with the names and keys people know.
+- Tab reaches the buttons in it, which have names.
 
 ## API
 

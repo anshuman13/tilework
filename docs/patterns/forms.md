@@ -8,12 +8,12 @@ since: 0.2.0
 
 ## When to use
 
-- When the values belong together and make sense only once all are there, such as a new trip.
+- When the values make sense only together, such as a new trip.
 
 ## When not to use
 
-- For settings that stand on their own, let each one work at once. See Saving.
-- For one value, such as a new name, use a dialog with one field.
+- For settings, let each one work at once. See Saving.
+- For one value, use a dialog.
 
 ## How it works
 
@@ -90,35 +90,31 @@ impl Render for NewTrip {
 
 ### One column
 
-Put the fields under each other in one column, so the eye moves down one line. Two fields share a row only when they are read
-as one value, such as a first and a last day.
+Put the fields under each other. Two share a row only when they are one value, such as a first and a last day.
 
 ### Parts
 
-Past about five fields, divide the form with `kit::heading`. Fields stand 16px apart and parts 24px, which shows what belongs
-together without a box around each part. Ask for the most important things first, in the order people know them.
+Past about five fields, divide the form with `kit::heading`. Ask for the most important things first.
 
 ### Words
 
-- The label says what the field is, in one to three words.
-- `help` tells what to type, where to find it or why you ask. It stays in sight while the user types. One sentence is enough.
-- A placeholder is an example of a value. It goes at the first letter, so never put a rule in it.
-- Mark the few: if most fields must be filled in, write "(optional)" after the others. If most are optional, use `required`.
+- The label is one to three words.
+- `help` is one sentence: what to type, or why you ask.
+- A placeholder is an example, never a rule.
+- Mark the smaller group: "(optional)" or `required`.
 
 ### The end
 
-The main button comes last, at the right, and says what happens: "Save trip". Cancel stands before it.
+The main button is last, at the right, and says what happens: "Save trip".
 
 ## Do and don't
 
-- Do leave out every field you can work out or ask for later.
-- Do fill in what is known, such as today's date or the last city.
-- Do keep a long form on one page. Steps hide how much there is and what was typed.
-- Don't put cards inside the form.
+- Do leave out what you can work out or ask later.
+- Do fill in what is known.
 - Don't disable Save because a field is empty. See Validation.
 
 ## Accessibility
 
-- Tab goes through the fields in the order they are drawn, so draw them in the order they are read.
-- `Field` gives its control the label, help and error for a screen reader. A label drawn by hand does not.
-- In a dialog, put the focus in the first field with `Modal::focus`.
+- Draw the fields in the order they are read. Tab follows it.
+- `Field` names its control for a screen reader. A label drawn by hand does not.
+- In a dialog, focus the first field with `Modal::focus`.

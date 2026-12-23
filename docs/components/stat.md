@@ -9,13 +9,12 @@ since: 0.2.0
 
 ## When to use
 
-- At the top of a page, for the two to four numbers people open it for.
+- For the two to four numbers people open a page for.
 
 ## When not to use
 
-- For a number with a history, use a chart. It has the number over it.
-- For many facts about one thing, use a description list.
-- For a number in a list, use muted text or a badge.
+- For a number with a history, use a chart.
+- For many facts, use a description list.
 
 ## Example
 
@@ -37,13 +36,11 @@ div()
 
 ## Do and don't
 
-- Do write what the change is compared with.
-- Do give a change a tone only when it is good or bad.
-- Don't show more than four side by side.
+- Do say what it is compared with.
+- Do give a tone only when the change is good or bad.
 
 ## Accessibility
 
-- A screen reader reads the name, the number and the change, in that order.
 - The change says in words what its colour means.
 
 ## API

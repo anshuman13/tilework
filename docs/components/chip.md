@@ -9,13 +9,13 @@ since: 0.1.0
 
 ## When to use
 
-- To narrow a list down by a few things that can be on at the same time.
+- To narrow a list by things that can be on together.
 
 ## When not to use
 
 - If only one can be on, use a segmented control.
-- To show a property that cannot be clicked, use a tag.
-- For more than about five filters, use the filter menu beside the search field.
+- For a property that cannot be clicked, use a tag.
+- For more than about five, use the menu beside the search field.
 
 ## Example
 
@@ -45,14 +45,13 @@ impl Render for Search {
 
 ## Do and don't
 
-- Do let the list change at once.
-- Do place the chips right over the list they filter.
+- Do place them right over the list.
 - Don't use a chip to start an action.
 
 ## Accessibility
 
 - A screen reader says the text, and whether it is on.
-- Tab does not reach it. Add `tab_index(0)` when there is no other way to the filter.
+- Tab does not reach it. Add `tab_index(0)` when there is no other way.
 
 ## API
 

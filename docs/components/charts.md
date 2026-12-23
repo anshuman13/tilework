@@ -14,14 +14,14 @@ since: 0.1.0
 
 ## When not to use
 
-- For a few values, use a table. They can be read exactly.
-- For shares of a whole, use progress bars under each other.
+- For a few values, use a table.
+- For shares of a whole, use progress bars.
 
 ## Example
 
 ![A price of 1,420 with +14.5% over a line that rises over a year](images/charts-example-light.png)
 
-Make the cursor with `chart::cursor` in your view. It holds the day the user points at, and the number over the chart follows it.
+`chart::cursor` in your view holds the day under the pointer, and the number follows it.
 
 <!-- code: example -->
 ```rust
@@ -63,7 +63,7 @@ impl Render for Price {
 
 ## Variants
 
-With `percent` the lines start at 0% and can be compared. Two or more lines get a legend.
+With `percent` the lines start at 0%. Two or more get a legend.
 
 ![Two lines, Train and Plane, that go apart from 0%](images/charts-percent-light.png)
 
@@ -92,22 +92,19 @@ div()
 
 ## States
 
-Under the pointer the chart shows the day, and the number over it changes to that day.
-
 ![A line with a mark on one day, and the value of that day over the chart](images/charts-pointed-light.png)
 
-A chart without points says "No values for this period". Days that are missing for more than a week leave a gap in the line.
+Without points it says "No values for this period". A week without values leaves a gap.
 
 ## Do and don't
 
-- Do draw at most four lines. The theme has four colours for them.
+- Do draw at most four lines.
 - Do say the period in words.
-- Don't draw a line through days without values.
 
 ## Accessibility
 
-- Tab reaches the chart. The left and right arrows go from day to day, with Shift by about a week, and Escape leaves it.
-- The chart has no name and its values are not read out. Put the most important number in the text.
+- Tab reaches it. The arrow keys go from day to day, with Shift by a week.
+- It is not read out yet. Put the most important number in the text.
 
 ## API
 

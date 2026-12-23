@@ -9,14 +9,12 @@ since: 0.1.0
 
 ## When to use
 
-- To go to a page of the app from a text or a card.
-- To open a website, with `url`. An arrow says that it leaves the app.
+- To go to a page of the app.
+- To open a website, with `url`. An arrow says so.
 
 ## When not to use
 
-- To save, delete or change something, use a button.
-- To show the path to the page, use breadcrumbs.
-- For the rest of a list, use one of the parts under load more.
+- To change something, use a button.
 
 ## Example
 
@@ -36,17 +34,17 @@ div()
 
 ![A link in the accent colour beside a faded one](images/link-states-light.png)
 
-It is underlined under the pointer and gets a border when the keyboard is on it.
+It is underlined under the pointer.
 
 ## Do and don't
 
-- Do name the place it goes to: "Timetable".
-- Don't write "Click here" or show a bare address.
+- Do name the place: "Timetable".
+- Don't write "Click here".
 
 ## Accessibility
 
 - Tab reaches it and Enter opens it.
-- A screen reader says that it is a link. It does not say that the link leaves the app, so mention the site in the text when that matters.
+- A screen reader does not say that the link leaves the app.
 
 ## API
 

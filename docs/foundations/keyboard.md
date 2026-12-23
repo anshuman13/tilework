@@ -21,12 +21,12 @@ div()
 ```
 <!-- end -->
 
-The ring shows only when people use the keys, so press Tab to see it here. Each component draws it by itself, in `focus`.
+The ring shows only while people use the keys. Each component draws its own.
 
-- Tab goes through a page from the top left to the bottom right, in the order it is read.
-- A list, a row of tabs or a segmented control is one stop for Tab. The arrow keys move inside.
-- A dialog keeps Tab inside, and gives the focus back to where it was.
-- When your app takes a row away, put the focus on the one after it.
+- Tab follows the order of reading.
+- A list, tabs or a segmented control is one stop. The arrow keys move inside.
+- A dialog keeps Tab inside, then gives the focus back.
+- When a row goes, focus the one after it.
 
 ## Keys that mean the same everywhere
 
@@ -67,10 +67,9 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-Use the keys people know from other apps before you make up new ones. `secondary` is the command key on a Mac and Ctrl elsewhere. Your
-app binds these keys, because the library binds none of its own for them. Leave the keys of the system alone, such as ⌘Q, ⌘H and Alt F4.
+Use the keys people know. Your app binds them; the library does not. `secondary` is ⌘ on a Mac and Ctrl elsewhere.
 
-Show a shortcut where its action is: in the menu, in the tooltip and in `CommandPalette`.
+Show a shortcut in the menu, the tooltip and `CommandPalette`.
 
 ## The mouse
 
@@ -82,12 +81,10 @@ Show a shortcut where its action is: in the menu, in the tooltip and in `Command
 | Rest on something | its name or a little more, with a tooltip or `hover_card` | the page it leads to |
 | Drag | moves or sizes something | buttons or a menu that do the same |
 
-A pointer over a row changes its colour if the row can be clicked. Show a button that appears only then also in the menu of the row.
+A row that can be clicked changes colour under the pointer.
 
 ## Do and don't
 
-- Do try each page once without the mouse before it is done.
 - Do put the focus in the first field when a dialog with a form opens.
 - Don't take the focus away while someone types.
-- Don't bind a single letter where people can type.
 - Don't hide the only way to an action behind a right click.

@@ -9,11 +9,11 @@ since: 0.1.0
 
 ## When to use
 
-- For a code from a message or an app that is typed once, such as at sign in.
+- For a code that is typed once, such as at sign in.
 
 ## When not to use
 
-- For a password, use a text field with a masked state.
+- For a password, use a text field.
 
 ## Example
 
@@ -47,18 +47,16 @@ impl Render for SignIn {
 
 ![Six boxes with an error under them, and six faded boxes](images/one-time-code-states-light.png)
 
-The error stands under the boxes. The boxes themselves do not turn red.
+The error stands under the boxes.
 
 ## Do and don't
 
-- Do go on by yourself when the last sign is in.
+- Do go on when the last sign is in.
 - Do offer a new code beside the field.
-- Do say where the code was sent.
 
 ## Accessibility
 
-- The boxes are one stop for Tab.
-- The field has no name for a screen reader yet, so say in the text before it what to type.
+- The field has no name for a screen reader yet. Say before it what to type.
 
 ## API
 

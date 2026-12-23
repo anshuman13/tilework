@@ -9,12 +9,12 @@ since: 0.2.0
 
 ## When to use
 
-- For facts people look up now and then while they work, such as whether it is saved, or the zoom.
+- For facts people look up while they work, such as "Saved" or the zoom.
 
 ## When not to use
 
-- For something that just happened. That is a toast.
-- For a problem people must solve. That is a banner on the page.
+- For something that just happened, use a toast.
+- For a problem to solve, use a banner.
 
 ## Example
 
@@ -37,15 +37,13 @@ let bar = status_bar(&c)
 
 ## Do and don't
 
-- Do keep each item to a few words, in the same place all the time.
-- Do put what the app does at the left, and what is about the document at the right.
-- Don't put more than about six items in it.
-- Don't blink or change colour to call for attention.
+- Do keep each item to a few words, always in the same place.
+- Don't put more than about six in it.
 
 ## Accessibility
 
-- Changes in it are not read out. Tell important ones in a toast too.
-- Give an item that leads somewhere `cursor_pointer` and an action elsewhere, because Tab does not stop at it.
+- Changes are not read out. Tell important ones in a toast too.
+- Tab does not stop at an item. Offer its action elsewhere too.
 
 ## API
 

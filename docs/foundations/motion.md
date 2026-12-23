@@ -46,8 +46,7 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-These three move because something is still working. Hover, selection, tabs, lists and pages change at once. People who do the same
-thing a hundred times a day would wait for each slide.
+These three move because something is still working. Everything else changes at once.
 
 ## Times
 
@@ -58,16 +57,14 @@ thing a hundred times a day would wait for each slide.
 | a few seconds | words say what is going on: "Copying 12 of 30 photos" |
 | 5 s | a toast without an error goes away. While the pointer is on it, it stays |
 
-For work of more than a few seconds, show how far it is and offer Cancel. Let people do other things meanwhile.
+For longer work, show how far it is and offer Cancel.
 
 ## Less motion
 
-Some people get dizzy from movement. After `cx.set_reduce_motion(true)` the ring, the bar and the grey lines stand still. gpui does
-not read the setting of the system, so read it in your app when it starts, or offer it as a setting.
+After `cx.set_reduce_motion(true)` all of it stands still. gpui does not read the system's setting, so your app has to.
 
 ## Do and don't
 
 - Do put words beside everything that moves.
-- Do keep the size of a button while it works, so that nothing beside it jumps.
-- Don't let new rows push away what someone is reading. Say "3 new" and let them ask for it.
-- Don't let something blink.
+- Do keep the size of a button while it works.
+- Don't push away what someone is reading. Say "3 new" and let them ask.

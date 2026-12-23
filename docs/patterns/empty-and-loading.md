@@ -8,7 +8,7 @@ since: 0.2.0
 
 ## When to use
 
-- On every page that shows what it reads: a list, a table, a chart. Draw these states along with the full one.
+- On every page that reads a list, a table or a chart.
 
 ## How it works
 
@@ -28,8 +28,7 @@ kit::empty_state("calendar", "No trips yet", text, &c)
 ```
 <!-- end -->
 
-Say what will stand here and give the one action that starts it. Leave out the search, filters and sort order, which can do
-nothing yet. If the page's title bar has the same button, leave one of them out.
+Say what will stand here and give the one action that starts it. Leave out the search and filters.
 
 ### Nothing found
 
@@ -48,11 +47,11 @@ div()
 ```
 <!-- end -->
 
-Keep the search and filters where they are, repeat what was looked for, and offer to clear it.
+Keep the search, repeat what was looked for, and offer to clear it.
 
 ### Nothing in one group
 
-Leave the group out, or write one line with `kit::empty` when people look for it: "No trips this week".
+Leave the group out, or write one line with `kit::empty`: "No trips this week".
 
 ### Loading for the first time
 
@@ -65,8 +64,8 @@ kit::group(kit::section("This week", &c), kit::loading("trips-loading", 3))
 ```
 <!-- end -->
 
-`kit::loading` shows nothing for the first 300 ms, because a flash of grey makes a quick page feel slow. Draw as many bars as
-there are likely to be rows, so the page does not jump.
+`kit::loading` shows nothing for the first 300 ms, so a quick page does not flash. Draw about as many bars as there will be
+rows.
 
 ### Reading it again
 
@@ -83,7 +82,7 @@ kit::group(head, kit::list(vec![row.into_any_element()], kit::ROW_PAD, &c))
 ```
 <!-- end -->
 
-Keep the old rows. Never swap them for grey bars.
+Keep the old rows.
 
 ### How long it takes
 
@@ -96,13 +95,10 @@ Keep the old rows. Never swap them for grey bars.
 
 ## Do and don't
 
-- Do say when something is empty because the user may not see it. See Error messages.
-- Do treat what stands under a tab as a page of its own.
-- Don't write "No data". Name the thing: "No bookings yet".
-- Don't show an empty state before the answer is there. "No trips yet" that turns into a list looks broken.
-- Don't use more than one large empty state on a page.
+- Do name what is missing: "No bookings yet", not "No data".
+- Don't show an empty state before the answer is there.
 
 ## Accessibility
 
-- A `Spinner` needs a word beside it, which a screen reader can say.
+- Put a word beside a `Spinner`.
 - Don't move the focus when the rows come.

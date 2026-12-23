@@ -12,7 +12,7 @@ since: 0.2.0
 
 ## When not to use
 
-- For a short list, put the rows in a good order and leave the search out.
+- For a short list, a good order is enough.
 - To compare numbers, use a table that sorts.
 
 ## How it works
@@ -133,8 +133,8 @@ From top to bottom: search, filters, how many there are, the rows, the pages.
 
 ### Search
 
-It narrows the list while the user types, without a button. The placeholder says what it looks in: "Find a hotel by name". Ignore
-capitals. When the search asks a server, wait until the typing stops for 200 ms and keep the old rows until the answer is there.
+It narrows the list while the user types. Say what it looks in: "Find a hotel by name". When a server answers, wait 200 ms after
+the last key and keep the old rows until then.
 
 ### Filters
 
@@ -144,7 +144,7 @@ capitals. When the search asks a server, wait until the typing stops for 200 ms 
 | more, or used less | `menu::filter` beside the search field, lit while one is on |
 | many with values, such as a price | a panel with `Modal::side` |
 
-Filters of one kind widen the list ("Oslo or Bergen"), and different kinds narrow it ("Oslo, and with breakfast").
+Filters of one kind widen the list, and different kinds narrow it.
 
 ### Nothing fits
 
@@ -159,18 +159,18 @@ Filters of one kind widen the list ("Oslo or Bergen"), and different kinds narro
 | All of it is on the device | `in_view::LongList`, which draws only the rows in view |
 | A group on a page of many | the first 5 to 7 rows, then `kit::show_all` |
 
-Offer 10, 25, 50 or 100 rows with `menu::select` if people work in the list all day, and remember the choice.
+If people work in the list all day, let them choose how many rows, with `menu::select`.
 
 ## Do and don't
 
 - Do go back to the first page when the search or a filter changes.
-- Do keep the search, filters and page when the user opens a row and comes back.
-- Do show the count. It tells whether a filter did anything.
-- Don't load more rows by scrolling alone. The end of the page is then out of reach.
+- Do keep the search and page when the user opens a row and comes back.
+- Do show the count.
+- Don't load more rows by scrolling alone.
 - Don't hide that a filter is on.
 
 ## Accessibility
 
-- `keys::find` puts the focus in the search field. Bind it to ⌘F or Ctrl+F.
+- Bind `keys::find` to ⌘F or Ctrl+F.
 - `keys::over` moves over the rows with the arrow keys.
-- Name a row with `aria_label`, because `kit::row` has no name of its own.
+- Name each row with `aria_label`.

@@ -9,13 +9,13 @@ since: 0.1.0
 
 ## When to use
 
-- For work of one to a few seconds, beside a word that says what it is.
+- For work of a few seconds, beside a word.
 
 ## When not to use
 
 - In a button, use its `loading`.
-- For work that takes longer, use a progress bar.
-- For a page or a list that loads, use a skeleton.
+- For longer work, use a progress bar.
+- For a page that loads, use a skeleton.
 
 ## Example
 
@@ -38,13 +38,12 @@ div()
 
 ## Do and don't
 
-- Do show it only after about 300 ms. A ring that flashes makes the app feel slower.
+- Do show it only after about 300 ms.
 - Don't show more than one at a time.
 
 ## Accessibility
 
-- A screen reader says "Loading", from `Strings::loading`.
-- The ring stands still after `cx.set_reduce_motion(true)`. gpui does not read the setting of the system, so your app has to.
+- It stands still after `cx.set_reduce_motion(true)`.
 
 ## API
 

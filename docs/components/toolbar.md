@@ -9,13 +9,12 @@ since: 0.2.0
 
 ## When to use
 
-- Over a map, a drawing or a document, for actions people use again and again.
-- For three tools or more. One or two buttons stand in the title of the page.
+- Over a map or a document, for tools people use again and again.
 
 ## When not to use
 
-- For the main action of a page. That is a `kit::primary` in its title bar.
-- For filters of a list. They are chips over the list.
+- For the main action, use `kit::primary` in the title bar.
+- For filters, use chips.
 
 ## Example
 
@@ -54,14 +53,13 @@ impl Render for Map {
 
 ## Do and don't
 
-- Do put tools that belong together side by side, with an upright `Divider` between groups.
-- Do keep every tool in its place. One that can't be used now is off, not gone.
-- Don't fill the row. Put what people need less often behind `menu::more` at the right.
+- Do part the groups with an upright `Divider`.
+- Do keep every tool in its place. Turn it off, don't remove it.
+- Don't fill the row. The rest go in `menu::more`.
 
 ## Accessibility
 
-- The row has the role of a toolbar and the name you give it.
-- Each tool has its own name, which is also its tooltip. Tab goes from tool to tool.
+- Each tool has a name, also its tooltip, and Tab goes from tool to tool.
 
 ## API
 

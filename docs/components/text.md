@@ -9,10 +9,10 @@ since: 0.1.0
 
 ## When to use
 
-- `tokens::TEXT_BODY` for rows, fields and running text.
-- `TEXT_SMALL` for what stands under a title, and `TEXT_META` for times and marks.
-- `TEXT_TITLE` for the title of a dialog or part, and `TEXT_LARGE_TITLE` for the title of the page, once.
-- `kit::cut` for one line that may be too long.
+- `tokens::TEXT_BODY` for rows and running text.
+- `TEXT_SMALL` under a title, and `TEXT_META` for times and marks.
+- `TEXT_TITLE` for a dialog or part, and `TEXT_LARGE_TITLE` once, for the page.
+- `kit::cut` for a line that may be too long.
 
 ## Example
 
@@ -51,14 +51,13 @@ div()
 
 ## Do and don't
 
-- Do show what matters with weight and space before you add another size.
-- Do use `fg_strong` for titles, `fg` for text and `fg_muted` for what can be skipped.
-- Do write titles and buttons like a sentence, with one capital.
-- Don't cut a text that people need. Let it wrap.
+- Do try weight and space before another size.
+- Do use `fg_strong` for titles, `fg` for text and `fg_muted` for the rest.
+- Don't cut what people need.
 
 ## Accessibility
 
-- `kit::cut` shows the whole text in a tooltip when it is cut.
+- `kit::cut` shows the whole text in a tooltip.
 - `contrast::check` tells which of your own colours are hard to read.
 
 ## API

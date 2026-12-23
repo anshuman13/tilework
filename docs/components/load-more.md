@@ -10,14 +10,14 @@ since: 0.1.0
 ## When to use
 
 - `kit::show_all` under the first five to seven rows of a group.
-- `kit::more_row` for the same with your own words, such as "Older trips".
-- `kit::more_link` under a card, when the rest is on another page.
-- `nav::load_more` when the next rows have to be fetched.
+- `kit::more_row` for your own words, such as "Older trips".
+- `kit::more_link` when the rest is on another page.
+- `nav::load_more` when the rows have to be fetched.
 
 ## When not to use
 
-- For a page that is one long list, use a long list.
-- To let people jump to a page, use pagination.
+- For one long list, use a long list.
+- To jump to a page, use pagination.
 
 ## Example
 
@@ -83,13 +83,12 @@ div()
 ## Do and don't
 
 - Do say how many there are.
-- Do add the new rows under the old ones, so that nothing the user reads moves.
-- Don't hide only one row. Show it.
+- Do add the new rows under the old ones.
+- Don't hide only one row.
 
 ## Accessibility
 
-- A screen reader reads the lines as buttons and `more_link` as a link.
-- Tab reaches `load_more`. For the others, wrap them in `kit::stop` so the arrow keys get there.
+- Tab reaches `load_more`. Wrap the others in `kit::stop` for the arrow keys.
 
 ## API
 

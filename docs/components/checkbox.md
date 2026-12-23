@@ -9,9 +9,8 @@ since: 0.1.0
 
 ## When to use
 
-- For a yes or no in a form that is saved with a button.
-- To pick any number of things from a short list.
-- For one box that stands for several others, which can be partly on.
+- For a yes or no that is saved with a button.
+- To pick any number from a short list.
 
 ## When not to use
 
@@ -44,7 +43,7 @@ impl Render for Share {
 
 ## Variants
 
-Pass `None` when some of the boxes below are on and some are off. A press then turns all of them on.
+Pass `None` when only some of the boxes below are on. A press turns all on.
 
 ![Everything has a dash. Under it Passport is ticked, Tickets and Charger are not](images/checkbox-some-light.png)
 
@@ -81,7 +80,7 @@ impl Render for Packing {
 ```
 <!-- end -->
 
-`kit::check` is the round mark of a task. It only draws the mark, so the row has to tell what it is and handle the click.
+`kit::check` only draws the round mark of a task. The row handles the click.
 
 ![Two tasks: Book the train is done, Call the hotel is not](images/checkbox-task-light.png)
 
@@ -108,13 +107,12 @@ kit::list(rows.into(), kit::LEAD_INSET, &c)
 
 ## Do and don't
 
-- Do write what is true when the box is ticked: "Send me a copy".
-- Don't write it as a denial, such as "Don't send a copy".
+- Do write what is true when it is ticked: "Send me a copy".
 
 ## Accessibility
 
-- Tab reaches each box and Space changes it. A click on the text does too.
-- A screen reader says the text, the state (also when it is partly on) and the help.
+- Tab reaches each box and Space changes it.
+- A screen reader says the text, the state and the help.
 
 ## API
 

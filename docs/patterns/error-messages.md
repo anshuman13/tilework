@@ -8,17 +8,17 @@ since: 0.2.0
 
 ## When to use
 
-- When the app could not do what it was asked to, or could not show something.
+- When the app could not do or show something.
 
 ## When not to use
 
-- When the user typed something wrong, show it at the field. See Validation.
-- When there is nothing to show and nothing failed, see Empty and loading.
-- When the app can try again by itself, do that first and stay quiet.
+- For a mistake in a field, see Validation.
+- For nothing to show, see Empty and loading.
+- When the app can try again by itself, do that quietly first.
 
 ## How it works
 
-How much still works decides where the message stands.
+The more still works, the smaller the message.
 
 | What happened | Where |
 | --- | --- |
@@ -96,43 +96,37 @@ toasts.push(toast, cx);
 
 ### What it says
 
-1. **What** did not work, in the user's words: "Could not save the trip".
+1. **What** did not work: "Could not save the trip".
 2. **Why**, if it helps: "The server did not answer."
-3. **What now**: a button, or a sentence such as "Your changes are still here."
-
-Many people read only the first line, so it has to make sense alone.
+3. **What now**: a button, or "Your changes are still here."
 
 | Instead of | Write |
 | --- | --- |
 | Error 504 | Could not save the trip. The server took too long. |
 | Oops! Something went wrong | Could not load your trips |
-| You entered an illegal file | This file is not a picture. Choose a PNG or JPEG. |
-| Operation failed, try again later | Could not send it. Try again in a minute. |
 | Sorry, you are not authorised | You cannot open this trip. Ask Kim to share it. |
 
 ### Common causes
 
 | Cause | What to do |
 | --- | --- |
-| No network | Show what is on the device, with one `Banner` that says it is offline. Go on by yourself when it is back. |
-| Signed out | Go to the sign-in page, say why, and come back to the same place after it. |
-| Not allowed | Say that it is about access and who can give it. |
-| Not found or deleted | Say which, if you know, and link to the list it was in. |
+| No network | Show what is on the device under one `Banner`. Go on by yourself when it is back. |
+| Signed out | Go to the sign-in page, and come back to the same place. |
+| Not allowed | Say who can give access. |
+| Not found or deleted | Say which, and link to the list. |
 | Took too long | Offer to try again. Say whether anything was saved. |
 | Too many tries | Say when the next one can be made. |
 | Storage is full | Say how much is needed and where to make room. |
-| A fault in the app | Say that it is the app's fault. Put the code behind Details, to copy into a report. |
+| A fault in the app | Say so. Put the code behind Details. |
 
 ## Do and don't
 
-- Do keep what the user made. Losing it is worse than the error.
-- Do put a button there when one thing will help.
-- Do say sorry only when it is the app's fault and it cost the user something.
-- Don't blame: "You entered" becomes "This is not".
-- Don't show codes, or words such as "invalid", "fatal" and "exception". `kit::failed` puts the system's words behind Details.
-- Don't say the same error twice. When everything failed for one reason, show one message.
+- Do keep what the user made.
+- Don't blame the user.
+- Don't show codes. `kit::failed` puts them behind Details.
+- Don't say the same error twice.
 
 ## Accessibility
 
-- `Banner` and `Toasts` are read out when they show. `kit::failed` is not, so use a banner for what the user waits for.
-- An error toast stays until it is closed, which gives time to read it.
+- `Banner` and `Toasts` are read out. `kit::failed` is not, so use a banner for what the user waits for.
+- An error toast stays until it is closed.

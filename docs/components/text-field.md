@@ -9,21 +9,20 @@ since: 0.1.0
 
 ## When to use
 
-- For a short text the user makes up, such as a name, a title or an address.
+- For a short text, such as a name.
 - For a password, with a state that is `masked`.
 
 ## When not to use
 
 - For more than one line, use a text area.
-- For an amount, use a number field, which has buttons for one more and one less.
-- To choose from a list, use a select, or a combobox when the list is long.
-- To search a page, use a search field.
+- For an amount, use a number field.
+- To choose from a list, use a select or a combobox.
 
 ## Example
 
 ![A field called Name with a red star, the grey example text Weekend in Oslo, a line of help, and a Save button](images/text-field-example-light.png)
 
-Your view keeps the text in an `InputState` from gpui-kit and listens to its events. The field draws the label and the error.
+Your view keeps the text in gpui-kit's `InputState`.
 
 <!-- code: example -->
 ```rust
@@ -74,7 +73,7 @@ impl Render for Form {
 
 ## Variants
 
-An icon before the text says what belongs there. A unit after it saves the user from typing it.
+An icon before the text, or a unit after it.
 
 ![A Website field that starts with a globe, and a Weight field that ends in kg](images/text-field-parts-light.png)
 
@@ -90,30 +89,27 @@ div()
 ```
 <!-- end -->
 
-`kit::field` is only the frame, for a control of your own. It has no label, so name the control yourself.
+`kit::field` is only the frame. Name the control in it yourself.
 
 ## States
 
 ![Three fields: Name with help under it, Email with a red border and an error, and Kind faded](images/text-field-states-light.png)
 
-- **Focus** draws the border in the focus colour. A click on the label focuses the field too.
+- **Focus** draws the border in the focus colour.
 - **Required** puts a red star after the label.
-- **Error** makes the border red and takes the place of the help. It comes with an icon, so it does not depend on colour.
-- **Disabled** fades the frame and the text. Where the value still matters, show it as plain text.
+- **Error** takes the place of the help.
+- **Disabled** fades it. Where the value matters, show it as plain text.
 
 ## Do and don't
 
-- Do give every field a label. An example in the field goes away when the user types.
-- Do check when the user saves, and clear the error while they correct it.
+- Do give every field a label.
+- Do check when the user saves, not before.
 - Do say how to put it right: "Give the trip a name".
-- Do keep what was typed when saving fails.
-- Don't mark fields as optional and required in the same form. Mark the smaller group.
 
 ## Accessibility
 
-- A screen reader says the label, and "required" after it when it is.
-- An error is read out when it appears.
-- `label_hidden` takes the label off the screen but still reads it out. Use it only where the page already says what the field is.
+- A screen reader says the label, "required" and any error.
+- `label_hidden` hides the label but still reads it out.
 
 ## API
 

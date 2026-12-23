@@ -9,13 +9,13 @@ since: 0.1.0
 
 ## When to use
 
-- For filters or details that belong to the page, when there are too many for a popover.
-- For a form that is too high for a dialog.
+- For filters or details too many for a popover.
+- For a form too high for a dialog.
 
 ## When not to use
 
-- For a short question or form, use a dialog.
-- For details the user reads while working in the list, give them a column in the page. A sheet blocks the page.
+- For a short question, use a dialog.
+- For details beside a list in use, use a split. A sheet blocks the page.
 
 ## Example
 
@@ -60,13 +60,12 @@ impl Render for Trips {
 
 ## Do and don't
 
-- Do give it a title that says what it changes.
-- Do let a change in filters work at once.
-- Do keep it open on a click beside it with `held` when it holds a form.
+- Do let filters work at once.
+- Do use `held` when it holds a form.
 
 ## Accessibility
 
-- It behaves as a dialog: Tab stays inside, Escape closes it and the focus goes back.
+- It behaves as a dialog.
 
 ## API
 

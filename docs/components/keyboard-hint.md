@@ -9,18 +9,17 @@ since: 0.1.0
 
 ## When to use
 
-- In a list of shortcuts.
-- Beside an action that people do often enough to learn its keys.
+- In a list of shortcuts, or beside an action people do often.
 
 ## When not to use
 
-- In a menu, use `kit::menu_item`, which has a place for the key.
+- In a menu, use `kit::menu_item`.
 
 ## Example
 
 ![A list with New trip, Search and Go to today, each with its keys at the right](images/keyboard-hint-example-light.png)
 
-`secondary` is the command key on a Mac and Ctrl elsewhere. Two strokes that follow each other stand apart by a space.
+`secondary` is ⌘ on a Mac and Ctrl elsewhere. A space parts two strokes.
 
 <!-- code: example -->
 ```rust
@@ -41,12 +40,11 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 
 ## Do and don't
 
-- Do write the shortcut in one string, and use the same string to bind it.
-- Don't show keys in a row that already has a button and a count.
+- Do use the same string to show and to bind it.
 
 ## Accessibility
 
-- A screen reader reads the signs as they are, and some leave out ⌘ and ⇧. Name the action beside it.
+- Some screen readers leave out ⌘ and ⇧. Name the action beside it.
 
 ## API
 

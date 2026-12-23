@@ -10,11 +10,11 @@ since: 0.1.0
 ## When to use
 
 - `kit::list` for rows, with lines between them.
-- `kit::card` for anything else that belongs together, such as a chart with its number.
+- `kit::card` for anything else that belongs together.
 
 ## When not to use
 
-- For running text or a form. They need no frame.
+- For running text or a form.
 - For hundreds of rows, use a long list.
 
 ## Example
@@ -43,18 +43,12 @@ kit::list(days.into(), kit::ROW_PAD, &c)
 ```
 <!-- end -->
 
-The second value of `kit::list` says where the lines start: `kit::ROW_PAD` at the text,
-`kit::LEAD_INSET` after an icon, or `kit::TILE_INSET` after a tile.
-`kit::round_ends` rounds a coloured part that touches the edge of the card.
+The second value of `kit::list` says where the lines start: `kit::ROW_PAD` at the text, `kit::LEAD_INSET` after an icon,
+`kit::TILE_INSET` after a tile.
 
 ## Do and don't
 
-- Do put rows of one kind in one card.
 - Don't put a card in a card, or a card around each row.
-
-## Accessibility
-
-- A card has no role. Its content is read as if the card was not there.
 
 ## API
 

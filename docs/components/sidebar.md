@@ -10,12 +10,11 @@ since: 0.2.0
 ## When to use
 
 - For the main pages of an app, when there are more than three.
-- In every window that is wide enough. It shows where you are and what else there is.
 
 ## When not to use
 
-- For the parts of one page. Those are tabs.
-- For folders in folders. That is a tree, which can stand in the sidebar.
+- For the parts of one page, use tabs.
+- For folders, use a tree, which can stand in the sidebar.
 
 ## Example
 
@@ -66,8 +65,7 @@ impl Render for Pages {
 
 ## Variants
 
-With more than about 20 rows, `folds` lets people open and close a group at its heading. At first only
-the group with the chosen page is open.
+With more than about 20 rows, `folds` closes the groups except the one in use.
 
 ![Three countries, of which Norway is open with Bergen chosen](images/sidebar-folds-light.png)
 
@@ -82,8 +80,7 @@ let side = Sidebar::new("places", "Places")
 ```
 <!-- end -->
 
-`narrow` leaves only the icons, each with its name in a tooltip. Use it when the window gets small, or
-when the user asks for more room.
+`narrow` leaves only the icons, with the names in tooltips.
 
 ![Three icons under each other, the first chosen](images/sidebar-narrow-light.png)
 
@@ -104,17 +101,16 @@ let side = Sidebar::new("slim", "Pages")
 
 ## Do and don't
 
-- Do name a page with one or two words, the same as its title.
-- Do put the pages people use most at the top, and Settings at the foot.
-- Do show a count only for things that wait for the user.
-- Don't put actions between the pages. A button for something new goes in the head.
-- Don't change the order of the rows by yourself. People find a page by its place.
+- Do name a page as its title does.
+- Do put the most used first, and Settings at the foot.
+- Do count only what waits for the user.
+- Don't put actions between the pages. They go in the head.
+- Don't change the order by yourself.
 
 ## Accessibility
 
-- It is read as navigation with the name you give it, and each row says whether it is chosen.
-- Tab enters the list. The arrow keys move over the rows and Enter opens one.
-- In a narrow sidebar the name of each row is still read out.
+- It is read as navigation, also when it is narrow.
+- Tab enters it, the arrow keys move and Enter opens.
 
 ## API
 

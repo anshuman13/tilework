@@ -9,12 +9,12 @@ since: 0.1.0
 
 ## When to use
 
-- For search results or an archive in which people go back to a page they remember.
+- For results where people go back to a page they remember.
 
 ## When not to use
 
-- For a list people read from the top, use load more.
-- For rows that are already in memory, use a long list. It draws only what is in view.
+- For a list read from the top, use load more.
+- For rows in memory, use a long list.
 
 ## Example
 
@@ -43,17 +43,16 @@ impl Render for Archive {
 
 ![The first of 20 pages with a faded arrow at the left, a row of three pages, and a faded row](images/pagination-states-light.png)
 
-The row keeps its width while the user goes through the pages, so the arrow stays under the pointer. Disable it while a page loads.
+The row keeps its width. Disable it while a page loads.
 
 ## Do and don't
 
-- Do go back to the first page when the filter or the order changes.
-- Do scroll to the top of the list after a change of page.
+- Do go to the first page when the filter or order changes.
+- Do scroll to the top after a change.
 
 ## Accessibility
 
 - Tab goes from number to number.
-- A screen reader says the numbers and names the arrows. The words come from `Strings`.
 
 ## API
 

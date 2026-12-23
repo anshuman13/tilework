@@ -10,13 +10,13 @@ since: 0.2.0
 ## When to use
 
 - For a list beside what is chosen in it.
-- For details of what is on the page, at the right with `at_end`.
-- For a log or a terminal under the page, with `down`.
+- For details at the right, with `at_end`.
+- For a log under the page, with `down`.
 
 ## When not to use
 
-- For two parts that need the same room. Give both `flex_1`.
-- For something people look at once. That is a sheet.
+- For two equal parts, give both `flex_1`.
+- For a quick look, use a sheet.
 
 ## Example
 
@@ -33,8 +33,6 @@ let panes = split("panes", pane("The list"), pane("The trip"))
 
 ## Variants
 
-With `at_end` the pane stands at the right.
-
 ![The map with a pane Details at the right](images/split-end-light.png)
 
 <!-- code: end-pane -->
@@ -44,8 +42,6 @@ let panes = split("details", pane("Details"), pane("The map"))
     .at_end();
 ```
 <!-- end -->
-
-With `down` the panes stand over each other.
 
 ![The trip with a pane under it](images/split-down-light.png)
 
@@ -61,14 +57,12 @@ let panes = split("log", pane("What happened"), pane("The trip"))
 
 ## Do and don't
 
-- Do set a least and a most with `within`, so neither pane gets too small to use.
-- Do keep the size with `on_resize`, and start with it the next time.
-- Do give a pane a button that closes it, when people can work without it.
-- Don't put more than three panes beside each other.
+- Do set the limits with `within`.
+- Do keep the size with `on_resize`.
 
 ## Accessibility
 
-- The line can only be dragged. Nothing may be out of reach when a pane has its first size.
+- The line needs a pointer, so nothing may be out of reach at the first size.
 
 ## API
 

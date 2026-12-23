@@ -9,18 +9,18 @@ since: 0.1.0
 
 ## When to use
 
-- For notes, messages and descriptions.
+- For notes and messages.
 
 ## When not to use
 
 - For a name or a title, use a text field.
-- For code, use the editor of gpui-kit, which takes the theme's colours for code.
+- For code, use gpui-kit's editor.
 
 ## Example
 
 ![A field called Notes with room for three lines and a line of help](images/text-area-example-light.png)
 
-`auto_grow` lets it grow with the text up to a limit. `rows` gives it a fixed height.
+`auto_grow` grows with the text. `rows` is a fixed height.
 
 <!-- code: example -->
 ```rust
@@ -57,12 +57,11 @@ The states are those of a text field.
 ## Do and don't
 
 - Do make it as high as the text you expect.
-- Do keep the text when saving fails. People do not write it twice.
+- Do keep the text when saving fails.
 
 ## Accessibility
 
-- Enter makes a new line, so give the form a button that saves.
-- A screen reader says the label and the error, as in a text field.
+- Enter makes a new line, so give a button that saves.
 
 ## API
 

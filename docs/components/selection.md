@@ -9,12 +9,11 @@ since: 0.2.0
 
 ## When to use
 
-- When people do one thing with many rows, such as moving photos.
+- When people do one thing with many rows.
 
 ## When not to use
 
-- When a click opens the row. Give each row a checkbox instead, and call `toggle`.
-- For one row at a time. The place of that row is enough.
+- When a click opens the row, use a checkbox and call `toggle`.
 
 ## Example
 
@@ -62,9 +61,8 @@ impl Render for Photos {
 
 ## Do and don't
 
-- Do say how many are picked, near the button that works on them.
-- Do call `clear` when the list is sorted or filtered. The places mean other rows then.
-- Don't hide that rows can be picked. Show checkboxes in lists for people who are new to the app.
+- Do say how many are picked.
+- Do call `clear` when the list is sorted or filtered.
 
 ## Accessibility
 

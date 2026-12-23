@@ -8,12 +8,12 @@ since: 0.2.0
 
 ## When to use
 
-- When a value is missing, or is not what the app can use.
+- When a value is missing or wrong.
 
 ## When not to use
 
-- When the form is right and saving fails, use a banner. See Error messages.
-- When the app can understand what was typed, correct it without a word.
+- When saving fails, use a banner. See Error messages.
+- When the app can understand it anyway, correct it quietly.
 
 ## How it works
 
@@ -93,17 +93,17 @@ impl Render for Booking {
 ```
 <!-- end -->
 
-1. Save can always be pressed. The first press checks all the fields.
-2. Each wrong field says under itself what to do. `error` takes the place of `help`, so nothing below it moves.
+1. Save can always be pressed. The first press checks all fields.
+2. `error` takes the place of `help`, so nothing moves.
 3. The focus goes to the first wrong field.
-4. In a form longer than the window, or with two or more mistakes, a `Banner` over it says how many there are.
-5. While the user corrects a field it is checked again, and its error goes as soon as it is right.
+4. With two or more mistakes, a `Banner` over the form says how many.
+5. The error goes as soon as the value is right.
 
-A value that only the server can judge, such as a name that is taken, gets its error under the same field when the answer comes.
+What only the server can judge, such as a name that is taken, gets its error at the same field.
 
 ### What it says
 
-Say what to do. Name the limit or the example the user needs.
+Say what to do, with the limit or an example.
 
 | Instead of | Write |
 | --- | --- |
@@ -115,20 +115,18 @@ Say what to do. Name the limit or the example the user needs.
 
 ### Fewer mistakes
 
-- Take away spaces at the ends, and accept "10 %", "10%" and "10" alike.
-- Offer a choice or a date field instead of a format to remember.
-- Say a rule in `help` before the user breaks it.
+- Accept "10 %", "10%" and "10" alike.
+- Offer a choice or a date field instead of a format.
+- Say a rule in `help` beforehand.
 
 ## Do and don't
 
-- Do keep everything that was typed, also in the fields that were right.
-- Do show one error per field, the first to put right.
-- Don't show errors in a form that nobody has tried to save.
-- Don't check while the first value is typed. "k" is not a wrong address yet.
-- Don't clear a wrong value. It is easier to correct than to write again.
+- Do keep everything that was typed.
+- Do show one error per field.
+- Don't show errors before the first save.
+- Don't clear a wrong value.
 
 ## Accessibility
 
-- The error is a text with an icon, so the red frame is not the only sign.
-- Moving the focus to the first wrong field makes a screen reader say its label and what is wrong.
+- The focus on the first wrong field makes a screen reader say what is wrong.
 - `Banner` is read out when it shows.

@@ -9,21 +9,20 @@ since: 0.1.0
 
 ## When to use
 
-- For a short form that belongs to the page, such as making or renaming something.
-- When the user has to finish or cancel before going on.
+- For a short form that must be finished or cancelled.
 
 ## When not to use
 
-- To ask yes or no before deleting, use a confirm dialog.
-- To work on something while the list beside it stays in view, use a sheet.
-- To say that something is done, use a toast.
-- For a long form or one with steps, make it a page of its own.
+- For yes or no before deleting, use a confirm dialog.
+- To keep the list in view, use a sheet.
+- For something that is done, use a toast.
+- For a long form, make a page.
 
 ## Example
 
 ![A dialog called New trip over a faded page, with a Name field and the buttons Cancel and Make trip](images/dialog-example-light.png)
 
-Draw the dialog only while it is open. `close` runs on Escape, on the close button and on a click beside it.
+`close` runs on Escape, on the close button and on a click beside it.
 
 <!-- code: example -->
 ```rust
@@ -66,24 +65,20 @@ impl Render for Trips {
 
 ## Variants
 
-- `width` makes it wider than 400 px. It never gets wider than the window, and a long body scrolls between the title and the buttons.
-- `held` keeps it open when the user clicks beside it. Use it for a form that would lose what was typed.
-- `side` turns it into a sheet at the right of the window.
+- `width` makes it wider than 400 px.
+- `held` keeps it open on a click beside it, for a form.
+- `side` makes it a sheet.
 
 ## Do and don't
 
-- Do name the main button after what it does: "Make trip", not "OK".
-- Do put the main button last.
+- Do name the button after what it does: "Make trip", not "OK".
 - Do focus the first field with `focus`.
 - Don't open a dialog from a dialog.
-- Don't open one the user did not ask for.
 
 ## Accessibility
 
-- Tab stays inside. Escape closes it.
-- When it closes, the focus goes back to where it was.
-- A screen reader says the title when it opens, and the line of `text` as its description.
-- Under the dialog the page is faded and takes no clicks.
+- Tab stays inside, Escape closes, and the focus goes back.
+- A screen reader says the title and `text`.
 
 ## API
 

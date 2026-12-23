@@ -14,8 +14,8 @@ since: 0.1.0
 
 ## When not to use
 
-- For a state in words, use a pill, which is on the page of the tag.
-- For a number that is only information, use plain muted text.
+- For a state in words, use a tag.
+- For plain information, use muted text.
 
 ## Example
 
@@ -45,14 +45,13 @@ Above 99 it says "99+".
 
 ## Do and don't
 
-- Do take it away as soon as the user has seen the thing.
-- Do leave it out when the count is 0.
-- Don't put badges on everything. Then none of them stands out.
+- Do take it away once the user has seen the thing, or the count is 0.
+- Don't put badges on everything.
 
 ## Accessibility
 
-- A dot has a label for the screen reader, such as "New".
-- A count is only a number. Say in the row what is counted.
+- Label a dot, such as "New".
+- Say in the row what is counted.
 
 ## API
 

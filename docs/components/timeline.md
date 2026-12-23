@@ -9,14 +9,13 @@ since: 0.2.0
 
 ## When to use
 
-- For the history of one thing, such as the changes to a trip.
-- For a job of a few steps that takes a while, so people see which one it is at.
+- For the history of one thing.
+- For a job of a few steps that takes a while.
 
 ## When not to use
 
-- For a job that is only a part of something done, use a progress bar.
-- For a long history that people search in, use a list or a table.
-- To take people through a form, put the questions on one page.
+- For one part of a job, use a progress bar.
+- For a history people search in, use a list.
 
 ## Example
 
@@ -39,7 +38,7 @@ Timeline::new([
 
 ## Variants
 
-For the steps of a job, `running` shows a turning ring and `ahead` an empty one.
+`running` shows a turning ring and `ahead` an empty one.
 
 ![Paid has a green tick, Booking the train has a turning ring, and two more steps are muted](images/timeline-steps-light.png)
 
@@ -58,14 +57,13 @@ Timeline::new([
 
 ## Do and don't
 
-- Do put the newest at the top in a history, and the first step at the top in a job.
-- Do say who did it, and what.
-- Do say in the text what went wrong when a step fails, and add a button to try again.
-- Don't use an icon for every moment. Keep them for the ones that stand out.
+- Do put the newest first in a history, and the first step first in a job.
+- Do say what went wrong when a step fails.
+- Don't use an icon for every moment.
 
 ## Accessibility
 
-- It is read as text from the top down. The dots and icons are not read out, so say in the title when something failed.
+- The dots and icons are not read out. Say it in the title.
 
 ## API
 

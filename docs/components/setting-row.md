@@ -9,11 +9,11 @@ since: 0.2.0
 
 ## When to use
 
-- On a page with settings, in a `kit::list` under a section for each subject.
+- On a settings page, in a `kit::list` under a section.
 
 ## When not to use
 
-- In a form with a button that saves it. Its fields have their label above, with `Field`.
+- In a form with a Save button, use `Field`.
 
 ## Example
 
@@ -56,15 +56,13 @@ impl Render for Settings {
 
 ## Do and don't
 
-- Do save each change at once. A settings page has no Save button.
-- Do name what is set, not the control: Mail before a trip.
-- Do add a line only when the name leaves a question open.
+- Do save each change at once.
+- Do name what is set: "Mail before a trip".
 - Don't put two controls in a row.
 
 ## Accessibility
 
-- Give the control the same name as the row. The two are read apart.
-- In a narrow window the control goes under the name.
+- Give the control the same name as the row.
 
 ## API
 

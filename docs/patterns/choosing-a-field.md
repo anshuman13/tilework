@@ -6,10 +6,6 @@ related: [radio-group, segmented-control, select, combobox, checkbox, switch]
 since: 0.2.0
 ---
 
-## When to use
-
-- When the user picks from values you know. For anything they make up, use a text field.
-
 ## How it works
 
 | What is asked | Values | Component |
@@ -51,7 +47,7 @@ div()
 ```
 <!-- end -->
 
-Values in sight are quicker to compare than values behind a click. Take a select when only the chosen one matters afterwards.
+Show the values when people should compare them. Hide them in a select when only the chosen one matters.
 
 ### More than one
 
@@ -85,14 +81,12 @@ div()
 
 ## Do and don't
 
-- Do choose the usual answer beforehand, when there is one.
-- Do order values the way people look for them: by size, by day, or from A to Z.
-- Do add "None" when it can be left open. A radio button cannot be cleared.
-- Don't use a select for two values. Show both.
+- Do choose the usual answer beforehand.
+- Do order values by size, by day, or from A to Z.
+- Do add "None" when it can be left open.
 - Don't mix a switch into a form that has a Save button.
 
 ## Accessibility
 
-- Give the group a label, which `Choices` and `Field` take as their first text.
-- In radio buttons and segments the arrow keys move the choice, so Tab passes the whole group in one step.
+- Give the group a label.
 - `Field::combobox` has no name for a screen reader yet. Where that matters, take a `searchable` select.

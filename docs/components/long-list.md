@@ -9,20 +9,20 @@ since: 0.1.0
 
 ## When to use
 
-- `in_view::list_in_view` for a card of many rows of one height.
-- `in_view::card_rows` for the same in a card that also has a head or a foot.
-- `in_view::LongList` for a page of rows of any height, such as a diary.
+- `in_view::list_in_view` for a card of rows of one height.
+- `in_view::card_rows` for the same with a head or a foot.
+- `in_view::LongList` for rows of any height.
 
 ## When not to use
 
-- Up to about 100 rows, use a plain list. It is simpler.
-- For rows with columns, use a table. It does this by itself.
+- Up to about 100 rows, use a plain list.
+- For columns, use a table. It does this by itself.
 
 ## Example
 
 ![A list with Day 1 to Day 4 and more below](images/long-list-example-light.png)
 
-The rows sit in a page that scrolls. You give the number of rows, their height, and a function that draws one.
+Give the number of rows, their height, and a function that draws one.
 
 <!-- code: example -->
 ```rust
@@ -38,7 +38,7 @@ let page = div().id("days").h(px(180.)).overflow_y_scroll().child(days);
 
 ## Variants
 
-`LongList` lives in your view. Give each row a key, so that the list stays where it is when rows come or go.
+Give each row of a `LongList` a key, so the list stays in place when rows come or go.
 
 ![Rows of one and two lines under each other](images/long-list-unlike-light.png)
 
@@ -71,21 +71,19 @@ impl Render for Diary {
 ```
 <!-- end -->
 
-Take `in_view::blocks_in_view` for a page of groups whose heights you know, and `in_view::card_part` when something stands
-between the rows, such as the text of an open one.
+`in_view::blocks_in_view` is for groups of known heights, and `in_view::card_part` for what stands between rows.
 
-`Top` keeps the place of a page for when the user comes back. `Reveal` scrolls a row into view after the keys moved to it.
+`Top` keeps the place of a page. `Reveal` scrolls a row into view.
 
 ## Do and don't
 
-- Do keep the drawing of a row cheap. It runs on every scroll.
-- Do give the user a search field as well.
-- Don't put a long list in a part of the page that scrolls by itself, unless it is the only one.
+- Do keep a row cheap to draw. It runs on every scroll.
+- Do give a search field too.
+- Don't put it in a part that scrolls by itself, unless it is the only one.
 
 ## Accessibility
 
-- One row more than the visible ones is built at each end, so the arrow keys can go on.
-- A screen reader knows only the rows that are built. Say the total in the header.
+- A screen reader knows only the rows in view. Say the total in the header.
 
 ## API
 

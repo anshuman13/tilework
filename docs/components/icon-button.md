@@ -9,14 +9,13 @@ since: 0.1.0
 
 ## When to use
 
-- For a common action whose icon needs no explanation, such as Search, Close or Refresh.
-- For something that is on or off and shows it by its icon, such as Pin.
-- In rows and headers, where a text would take too much room.
+- For an icon that needs no explanation, such as Search or Close.
+- For something on or off, such as Pin.
 
 ## When not to use
 
-- If you have to think about which icon fits, use a button with a text.
-- For more than three in a row, put the rest in a menu.
+- If the icon needs thought, use a button with a text.
+- For more than three in a row, use a menu.
 
 ## Example
 
@@ -48,8 +47,7 @@ impl Render for Note {
 
 ## Variants
 
-`kit::icon_button` is the one for rows. It returns a gpui element and shows its label only when you add `tip`. `kit::hover_button`
-appears when the pointer is over its row.
+`kit::icon_button` is for rows and shows its label only with `tip`. `kit::hover_button` appears under the pointer.
 
 ![Two rows, Oslo and Bergen. The pointer is on Oslo, which shows an Archive button beside Edit](images/icon-button-in-rows-light.png)
 
@@ -77,13 +75,12 @@ Rest the pointer on it and the label shows:
 
 ## Do and don't
 
-- Do use one icon for one action in the whole app.
-- Do name the action in the label: "Copy link", not "Link".
-- Don't let `hover_button` be the only way to an action. The keyboard does not reach it. Put the action in the row's menu too.
+- Do use one icon for one action.
+- Do name the action: "Copy link", not "Link".
+- Don't let `hover_button` be the only way. Put the action in the row's menu too.
 
 ## Accessibility
 
-- A screen reader says the label, and whether a toggle is on.
 - Tab reaches `IconButton`. The functions in `kit` are for the mouse only.
 
 ## API
