@@ -81,6 +81,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -205,7 +206,7 @@ private fun SheetBody(
                     ) {
                         Text(
                             title,
-                            Modifier.weight(1f, fill = false),
+                            Modifier.weight(1f, fill = false).semantics { heading() },
                             style = Type.title,
                             color = c.fg,
                         )
@@ -287,7 +288,7 @@ public fun FormSheet(
                     horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
                 ) {
                     IconBtn("close", LocalStrings.current.close, close, tint = palette.fg)
-                    Text(title, Modifier.weight(1f), style = Type.title, color = palette.fg)
+                    Text(title, Modifier.weight(1f).semantics { heading() }, style = Type.title, color = palette.fg)
                 }
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberScrollState())

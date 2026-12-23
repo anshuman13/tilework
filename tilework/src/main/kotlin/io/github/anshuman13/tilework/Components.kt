@@ -150,10 +150,11 @@ private fun TitleLines(
 ) {
     Column(modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
-            OneLine(
+            CutText(
                 title,
-                Modifier.weight(1f, fill = false).firstLineIn(first).semantics { heading() },
-                style = Type.title,
+                Modifier.weight(1f, fill = false).firstLineIn(first),
+                Modifier.semantics { heading() },
+                Type.title,
                 lines = TITLE_LINES
             )
             if (trailing != null) {
@@ -675,6 +676,21 @@ public fun OneLine(
     popup: Boolean = inRow,
     lines: Int = 1,
     align: TextAlign? = null,
+): Unit = CutText(text, modifier, Modifier, style, color, deco, inRow, popup, lines, align)
+
+// [words] goes on the text itself, so TalkBack reads what it says together with the text.
+@Composable
+private fun CutText(
+    text: CharSequence,
+    modifier: Modifier,
+    words: Modifier,
+    style: TextStyle,
+    color: Color = palette.fg,
+    deco: TextDecoration? = null,
+    inRow: Boolean = false,
+    popup: Boolean = inRow,
+    lines: Int = 1,
+    align: TextAlign? = null
 ) {
     val full = text.toAnnotated()
     var cut by remember(full) { mutableStateOf(false) }
@@ -689,7 +705,7 @@ public fun OneLine(
     Box(modifier) {
         Text(
             full,
-            act,
+            words.then(act),
             style = style,
             color = color,
             maxLines = if (open) Int.MAX_VALUE else lines,

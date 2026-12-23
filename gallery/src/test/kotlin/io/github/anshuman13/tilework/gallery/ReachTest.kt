@@ -17,7 +17,10 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -52,6 +55,7 @@ import io.github.anshuman13.tilework.CurveChart
 import io.github.anshuman13.tilework.CurveLine
 import io.github.anshuman13.tilework.CurvePoint
 import io.github.anshuman13.tilework.Dialog
+import io.github.anshuman13.tilework.FormSheet
 import io.github.anshuman13.tilework.HeatLegend
 import io.github.anshuman13.tilework.KeyValueItem
 import io.github.anshuman13.tilework.KeyValueList
@@ -69,6 +73,7 @@ import io.github.anshuman13.tilework.RailItem
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.SettingsRow
+import io.github.anshuman13.tilework.Sheet
 import io.github.anshuman13.tilework.StatChange
 import io.github.anshuman13.tilework.StatTile
 import io.github.anshuman13.tilework.StatTone
@@ -421,5 +426,25 @@ class ReachTest {
         val pages = listOf("Notes", "Calendar", "Garden", "Friends", "Settings")
         show(LARGEST) { NavBar(pages.map { RailItem(it, false, {}) { TileworkIcon("note") } }) }
         pages.forEach(::assertWhole)
+    }
+
+    private fun assertHeading(words: String) =
+        rule.onNodeWithText(words).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+
+    @Test fun titlesAreHeadings() {
+        val long = "Everything we want to plant along the south wall before the summer starts"
+        show {
+            Column {
+                PageHeader("Notes")
+                PageHeader(long)
+            }
+            FormSheet("New note", "Save", ready = true, changed = false, {}, {}) {}
+        }
+        listOf("Notes", long, "New note").forEach(::assertHeading)
+    }
+
+    @Test fun theTitleOfASheetIsAHeading() {
+        show { Sheet({}, "Move to") {} }
+        assertHeading("Move to")
     }
 }
