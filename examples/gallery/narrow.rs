@@ -6,8 +6,9 @@ use std::sync::Arc;
 
 use gpui_kit::prelude::*;
 use gpui_kit::*;
+use skrifa::instance::{LocationRef, Size as FontSize};
+use skrifa::{FontRef, MetadataProvider};
 use tilework_gpui::{Mode, Theme, kit, tokens};
-use ttf_parser::Face;
 
 use super::components::{Draw, Page, Sample};
 use super::offscreen::Shot;
@@ -187,7 +188,7 @@ fn every_page_stands_in_the_smallest_window() {
 }
 
 /// Letters as wide as those of the fonts, without a picture. The text system of tests has one width for all of them.
-struct Letters(Vec<Face<'static>>);
+struct Letters(Vec<FontRef<'static>>);
 
 // After those of Inter.
 const CODE: FontId = FontId(3);
@@ -199,15 +200,14 @@ impl Letters {
             include_bytes!("../../assets/fonts/Inter-Medium.ttf"),
             include_bytes!("../../assets/fonts/Inter-SemiBold.ttf"),
         ];
-        Self(files.map(|file| Face::parse(file, 0).unwrap()).into())
+        Self(files.map(|file| FontRef::new(file).unwrap()).into())
     }
 
     // In parts of the size of the text.
     fn width(&self, font: FontId, glyph: GlyphId) -> f32 {
-        let face = self.0.get(font.0);
-        let known = face.and_then(|face| {
-            let wide = face.glyph_hor_advance(ttf_parser::GlyphId(glyph.0 as u16))?;
-            Some(f32::from(wide) / f32::from(face.units_per_em()))
+        let known = self.0.get(font.0).and_then(|face| {
+            face.glyph_metrics(FontSize::new(1.), LocationRef::default())
+                .advance_width(skrifa::GlyphId::new(glyph.0))
         });
         known.unwrap_or(0.6)
     }
@@ -245,7 +245,7 @@ impl PlatformTextSystem for Letters {
 
     fn glyph_for_char(&self, font: FontId, letter: char) -> Option<GlyphId> {
         let face = self.0.get(font.0);
-        let glyph = face.map_or(Some(0), |face| face.glyph_index(letter).map(|g| u32::from(g.0)));
+        let glyph = face.map_or(Some(0), |face| face.charmap().map(letter).map(|g| g.to_u32()));
         Some(GlyphId(glyph.unwrap_or(0)))
     }
 

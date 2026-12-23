@@ -7141,7 +7141,7 @@ dependencies = [
  "jiff 1.1.1",
  "serde_json",
  "sha2 0.10.9",
- "ttf-parser",
+ "skrifa 0.44.0",
 ]
 
 [[package]]

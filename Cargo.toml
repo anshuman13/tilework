@@ -55,7 +55,7 @@ serde_json = "1"
 gpui-kit = { version = "1.1", features = ["test-support", "tree-sitter", "tree-sitter-rust"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 sha2 = "0.10"
-ttf-parser = "0.25"
+skrifa = "0.44"
 
 [[example]]
 name = "gallery"
