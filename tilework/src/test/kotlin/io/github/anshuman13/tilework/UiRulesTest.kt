@@ -36,8 +36,8 @@ class UiRulesTest {
         fails("Text background with .copy(alpha", bad)
     }
 
-    // Work going on shows with WorkArc, which moves only its layer at a low frame rate, or with a mark that changes once
-    // a second (rememberBeat). Only the spinner of a short load draws every frame.
+    // Work going on shows with WorkArc, which moves only its layer at a low frame rate, or with a mark that changes
+    // once a second (rememberBeat). Only the spinner of a short load draws every frame.
     private val everyFrame = Regex(
         """\b(?:rememberInfiniteTransition|infiniteRepeatable|InfiniteTransition|withInfiniteAnimationFrame\w*|""" +
             """CircularProgressIndicator|Spinner)\b"""
