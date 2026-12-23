@@ -48,6 +48,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The thumb of a `Slider` reaches the margins, and the ends of its track have no dots.
 - A chosen `Chip` has the accent colour, and the dashed outline of a `quiet` one is softer.
 - A `Link` that is off is faded. It looked like any muted text.
+- The dialogs of `DateField` and `TimeField` look like the others: the same corners and buttons, and the chosen day or hour in the colour of the main button.
 
 ### Fixed
 

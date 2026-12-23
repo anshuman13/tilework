@@ -5,17 +5,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerColors
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DateRangePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerColors
+import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -23,6 +31,48 @@ import java.time.ZoneOffset
 private fun LocalDate.utcMillis() = atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
 
 private fun utcDay(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+
+// The chosen day and hour look like the main button. Material would fill them with the accent.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun dateColors(): DatePickerColors = palette.run {
+    DatePickerDefaults.colors(
+        containerColor = raised,
+        headlineContentColor = fg,
+        selectedDayContainerColor = primary,
+        selectedDayContentColor = onPrimary,
+        selectedYearContainerColor = primary,
+        selectedYearContentColor = onPrimary,
+        currentYearContentColor = fg,
+        todayContentColor = fg,
+        todayDateBorderColor = borderStrong,
+        dayInSelectionRangeContainerColor = selected,
+        dayInSelectionRangeContentColor = fg
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun timeColors(): TimePickerColors = palette.run {
+    TimePickerDefaults.colors(
+        clockDialColor = hover,
+        selectorColor = primary,
+        clockDialSelectedContentColor = onPrimary,
+        clockDialUnselectedContentColor = fg,
+        timeSelectorSelectedContainerColor = primary,
+        timeSelectorSelectedContentColor = onPrimary,
+        timeSelectorUnselectedContainerColor = hover,
+        timeSelectorUnselectedContentColor = fg
+    )
+}
+
+// Material's own heading is too wide for two dates with a year.
+@Composable
+private fun PickedDays(millis: List<Long>, style: TextStyle) = Text(
+    millis.joinToString(" - ") { mediumDate(utcDay(it)) }.ifEmpty { LocalStrings.current.choose },
+    Modifier.padding(start = Tokens.sp12, bottom = Tokens.sp6).semantics { liveRegion = LiveRegionMode.Polite },
+    style = style
+)
 
 // DatePicker counts in UTC midnights, so the day goes in and comes out as a LocalDate.
 /**
@@ -50,23 +100,32 @@ public fun DateDialog(
         rememberDatePickerState(
             initialSelectedDateMillis = initial.utcMillis()
         )
+    val colors = dateColors()
     DatePickerDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
+        shape = RoundedCornerShape(Tokens.radiusLg),
+        colors = colors,
         confirmButton = {
             DisableSelection {
                 Button(
                     confirm,
                     { onConfirm(picker.selectedDateMillis?.let(::utcDay)) },
-                    Modifier.padding(end = Tokens.sp5),
-                    size = ButtonSize.Sm
+                    Modifier.padding(end = Tokens.sp5, bottom = Tokens.sp4),
+                    variant = ButtonVariant.Filled
                 )
             }
         },
         dismissButton = {
-            DisableSelection { Button(dismiss, onDismissButton, size = ButtonSize.Sm) }
+            DisableSelection { Button(dismiss, onDismissButton, Modifier.padding(bottom = Tokens.sp4)) }
         },
-    ) { DisableSelection { DatePicker(picker) } }
+    ) {
+        DisableSelection {
+            DatePicker(picker, colors = colors, headline = {
+                PickedDays(listOfNotNull(picker.selectedDateMillis), Type.title)
+            })
+        }
+    }
 }
 
 /**
@@ -96,28 +155,31 @@ public fun DateRangeDialog(
     )
     val start = picker.selectedStartDateMillis?.let(::utcDay)
     val end = picker.selectedEndDateMillis?.let(::utcDay)
+    val colors = dateColors()
     DatePickerDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
+        shape = RoundedCornerShape(Tokens.radiusLg),
+        colors = colors,
         confirmButton = {
             DisableSelection {
                 Button(
                     confirm,
                     { if (start != null && end != null) onConfirm(start..end) },
-                    Modifier.padding(end = Tokens.sp5),
-                    size = ButtonSize.Sm,
+                    Modifier.padding(end = Tokens.sp5, bottom = Tokens.sp4),
+                    variant = ButtonVariant.Filled,
                     enabled = start != null && end != null
                 )
             }
         },
         dismissButton = {
-            DisableSelection { Button(dismiss, onDismissButton, size = ButtonSize.Sm) }
+            DisableSelection { Button(dismiss, onDismissButton, Modifier.padding(bottom = Tokens.sp4)) }
         },
     ) {
         DisableSelection {
-            // Material's own heading is too wide for two dates with a year.
             DateRangePicker(
                 picker,
+                colors = colors,
                 title = {
                     DateRangePickerDefaults.DateRangePickerTitle(
                         picker.displayMode,
@@ -125,11 +187,9 @@ public fun DateRangeDialog(
                     )
                 },
                 headline = {
-                    val days = listOfNotNull(start, end).joinToString(" - ", transform = ::mediumDate)
-                    Text(
-                        days.ifEmpty { LocalStrings.current.choose },
-                        Modifier.padding(start = Tokens.sp12, bottom = Tokens.sp6),
-                        style = Type.headline
+                    PickedDays(
+                        listOfNotNull(picker.selectedStartDateMillis, picker.selectedEndDateMillis),
+                        Type.headline
                     )
                 }
             )
@@ -169,18 +229,18 @@ public fun TimeDialog(
         containerColor = palette.raised,
         shape = RoundedCornerShape(Tokens.radiusLg),
         title = { DisableSelection { Text(title, style = Type.headline, color = palette.fg) } },
-        text = { DisableSelection { TimePicker(time) } },
+        text = { DisableSelection { TimePicker(time, colors = timeColors()) } },
         confirmButton = {
             DisableSelection {
                 Button(
                     confirm,
                     { onConfirm(time.hour, time.minute) },
-                    size = ButtonSize.Sm
+                    variant = ButtonVariant.Filled
                 )
             }
         },
         dismissButton = {
-            DisableSelection { Button(dismiss, onDismissButton, size = ButtonSize.Sm) }
+            DisableSelection { Button(dismiss, onDismissButton) }
         },
     )
 }
