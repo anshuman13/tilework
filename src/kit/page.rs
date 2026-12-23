@@ -116,7 +116,7 @@ pub fn swipe_arrow(back: bool, c: &Colors) -> Div {
         .child(arrow)
 }
 
-/// The centred column of a page that scrolls as a whole, its parts 28px apart. Pass it to `page`.
+/// The centred column of a page that scrolls as a whole, its parts 32px apart. Pass it to `page`.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -132,10 +132,10 @@ pub fn column() -> Div {
         .w_full()
         .max_w(COLUMN_W)
         .mx_auto()
-        .px(px(32.))
-        .pt(px(36.))
-        .pb(px(48.))
-        .gap(px(28.))
+        .px(tokens::SPACE_32)
+        .pt(tokens::SPACE_32)
+        .pb(tokens::SPACE_48)
+        .gap(tokens::SPACE_32)
 }
 
 /// A page whose header stays while the rest scrolls: `head` in the page's column over `body`, a `page` or a long list.
@@ -153,7 +153,7 @@ pub fn held(head: impl IntoElement, body: impl IntoElement) -> Div {
         .w_full()
         .max_w(COLUMN_W)
         .mx_auto()
-        .px(px(32.))
+        .px(tokens::SPACE_32)
         .pt(tokens::SPACE_24)
         .pb(tokens::SPACE_16)
         .child(head);
@@ -261,7 +261,9 @@ pub fn section(label: impl Into<SharedString>, c: &Colors) -> Div {
             div()
                 .flex_1()
                 .min_w_0()
-                .font_weight(FontWeight::MEDIUM)
+                .text_size(tokens::TEXT_BODY)
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(c.fg_strong)
                 .overflow_hidden()
                 .text_ellipsis()
                 .whitespace_nowrap()

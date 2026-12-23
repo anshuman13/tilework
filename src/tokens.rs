@@ -14,6 +14,8 @@ pub const TEXT_TITLE: Pixels = px(16.);
 pub const TEXT_READING: Pixels = px(14.);
 /// Headline over longer text.
 pub const TEXT_HEADLINE: Pixels = px(16.);
+/// Title of a part of longer text.
+pub const TEXT_HEADING: Pixels = px(20.);
 /// Title of a page.
 pub const TEXT_LARGE_TITLE: Pixels = px(28.);
 /// Code and terminal text.
@@ -45,6 +47,13 @@ pub const SPACE_12: Pixels = px(12.);
 pub const SPACE_16: Pixels = px(16.);
 /// Between sections.
 pub const SPACE_24: Pixels = px(24.);
+
+/// Between the parts of a page, and at both sides of it.
+pub const SPACE_32: Pixels = px(32.);
+/// Before a heading in text that is read.
+pub const SPACE_40: Pixels = px(40.);
+/// Under the last part of a page.
+pub const SPACE_48: Pixels = px(48.);
 
 /// Height of a row in a tree.
 pub const H_TREE: Pixels = px(24.);

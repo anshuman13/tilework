@@ -78,7 +78,7 @@ let head = kit::heading("Reminders", Some("When the app tells you about a trip".
 | `kit::held(head, body)` | A page whose header stays while the rest scrolls: `head` in the page's column over `body`, a `page` or a long list. |
 | `kit::page(id, column)` | The scrolling page and its centred column. |
 | `kit::body()` | The column of a page under a held header. |
-| `kit::column()` | The centred column of a page that scrolls as a whole, its parts 28px apart. Pass it to `page`. |
+| `kit::column()` | The centred column of a page that scrolls as a whole, its parts 32px apart. Pass it to `page`. |
 | `kit::title_bar(title, sub, c)` | A large title of at most two lines over an optional muted line; actions go on the right with `.child`, or below in a narrow page. |
 | `kit::heading(title, sub, c)` | The head of a page that has its own list beside it: what the page is, a line under it when there is something to tell, and its actions on the right with `.child`. |
 <!-- end -->
