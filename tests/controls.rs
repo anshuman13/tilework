@@ -8,14 +8,14 @@ use gpui_kit::component::select::SearchableVec;
 use gpui_kit::prelude::*;
 use gpui_kit::test::{TestQueryExt, TestWindowExt};
 use gpui_kit::{
-    AnyElement, App, Context, Entity, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Render, SharedString,
-    TestAppContext, VisualTestContext, Window, div, point, px,
+    AnyElement, App, ClickEvent, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke,
+    Render, SharedString, TestAppContext, VisualTestContext, Window, div, point, px,
 };
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, IconButton, Modal, Moment, Pagination,
-    SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, kit, select_state, stat, tokens, toolbar,
+    Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, kit, select_state, stat, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -1157,4 +1157,62 @@ fn an_error_is_read_out(cx: &mut TestAppContext) {
     let (_, cx) = shown(|_, _| kit::failed("Not saved", None, &dark()).into_any_element(), cx);
     cx.simulate_accessibility_activation();
     assert!(named(cx).contains(&("Status".into(), "Not saved".into())));
+}
+
+struct Photos {
+    focus: FocusHandle,
+    picked: Selection,
+}
+
+impl Render for Photos {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let rows = (0..4).map(|at| {
+            kit::still_row(at)
+                .debug_selector(move || format!("photo-{at}"))
+                .on_click(cx.listener(move |photos, e: &ClickEvent, _, cx| {
+                    photos.picked.click(at, e.modifiers());
+                    cx.notify();
+                }))
+        });
+        div()
+            .id("photos")
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(|photos, e: &KeyDownEvent, _, cx| {
+                if photos.picked.press(&e.keystroke, 4) {
+                    cx.notify();
+                }
+            }))
+            .children(rows)
+    }
+}
+
+#[gpui_kit::test]
+fn space_and_shift_with_an_arrow_pick_rows(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let (photos, cx) = cx.add_window_view(|_, cx| Photos {
+        focus: cx.focus_handle().tab_index(0).tab_stop(true),
+        picked: Selection::default(),
+    });
+    cx.run_until_parked();
+    let picked = |cx: &VisualTestContext| photos.read_with(cx, |p, _| p.picked.iter().collect::<Vec<_>>());
+    cx.update(|window, cx| window.focus_next(cx));
+    for (key, rows) in [
+        ("down", vec![]),
+        ("space", vec![1]),
+        ("shift-down", vec![1, 2]),
+        ("shift-down", vec![1, 2, 3]),
+        ("up", vec![1, 2, 3]),
+        ("space", vec![1, 3]),
+    ] {
+        press(key, cx);
+        assert_eq!(picked(cx), rows, "{key}");
+    }
+    // The keys go on from the row that was clicked.
+    let first = cx.debug_bounds("photo-0").unwrap().center();
+    cx.simulate_click(first, Default::default());
+    press("shift-down", cx);
+    assert_eq!(picked(cx), [0, 1]);
 }

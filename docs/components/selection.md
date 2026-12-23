@@ -16,20 +16,35 @@ since: 0.2.0
 
 <!-- code: example -->
 ```rust
-#[derive(Default)]
 struct Photos {
     picked: Selection,
+    focus: FocusHandle,
+}
+
+impl Photos {
+    fn new(cx: &mut Context<Self>) -> Self {
+        Self {
+            picked: Selection::default(),
+            focus: cx.focus_handle().tab_index(0).tab_stop(true),
+        }
+    }
 }
 
 impl Render for Photos {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
+        let keys = self.focus.is_focused(window) && window.last_input_was_keyboard();
         let rows = PHOTOS.iter().enumerate().map(|(at, name)| {
             let on = self.picked.has(at);
             let (first, last) = (at == 0, at + 1 == PHOTOS.len());
+            let here = at == self.picked.at();
             let row = kit::still_row(("photo", at))
+                .role(Role::ListBoxOption)
+                .aria_label(*name)
                 .aria_selected(on)
+                .when(here, |d| d.aria_active_descendant())
                 .cursor_pointer()
+                .when(here && keys, |d| kit::at(d, None, &c).bg(c.list_hover))
                 .map(|d| {
                     if on {
                         d.bg(c.list_selected)
@@ -45,7 +60,18 @@ impl Render for Photos {
             kit::round_ends(row, first, last).into_any_element()
         });
         let count = format!("{} picked", self.picked.len());
-        kit::group(kit::section(count, &c), kit::list(rows.collect(), px(0.), &c))
+        let list = kit::list(rows.collect(), px(0.), &c)
+            .id("photos")
+            .role(Role::ListBox)
+            .aria_label("Photos")
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(|photos, e: &KeyDownEvent, _, cx| {
+                if photos.picked.press(&e.keystroke, PHOTOS.len()) {
+                    cx.stop_propagation();
+                    cx.notify();
+                }
+            }));
+        kit::group(kit::section(count, &c), list)
     }
 }
 ```
@@ -68,11 +94,12 @@ impl Render for Photos {
 
 ## Keyboard
 
-Bind ⌘A to `all` and Escape to `clear`.
+- ↑ and ↓ move, Space picks or drops the row, and Shift with an arrow picks on from the last one.
+- Bind ⌘A to `all` and Escape to `clear`.
 
 ## Accessibility
 
-Give each row `aria_selected`.
+Give each row `aria_selected`, and the one the keys are on `aria_active_descendant`.
 
 ## API
 
@@ -82,11 +109,13 @@ Give each row `aria_selected`.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Selection` | The rows of a list that are picked, by their place. A click picks one row, ⌘ or Ctrl adds or drops one, and Shift picks all from the last one clicked. Call `clear` when the list gets other rows. |
+| `Selection` | The rows of a list that are picked, by their place. A click picks one row, ⌘ or Ctrl adds or drops one, and Shift picks all from the last one clicked. The keys have a row of their own: `press` moves it and picks it. Call `clear` when the list gets other rows. |
 | `.click(at, keys)` | A click on the row at `at` with these keys held, which `ClickEvent::modifiers` tells. |
 | `.toggle(at)` | Adds the row, or drops it when it is picked: what its checkbox does. |
+| `.press(key, n)` | A key in a list of `n` rows, and whether it did something here. ↑ and ↓ move to another row, Space picks that row or drops it, and Shift with an arrow picks all from the last one picked. |
+| `.at()` | The row the keys are on: the first one until a key or a click goes to another. |
 | `.all(n)` | Picks all of `n` rows. |
-| `.clear()` | Picks none. |
+| `.clear()` | Picks none. The keys stay on their row. |
 | `.has(at)` | Whether the row is picked. |
 | `.len()` | How many are picked. |
 | `.is_empty()` | Whether none is picked. |

@@ -110,3 +110,4 @@ impl Render for Photos {
 
 - Each box has its row's name as its label.
 - Tab reaches each box, and Space ticks it.
+- Without boxes, `Selection` gives the list its arrow keys, Space and Shift.

@@ -37,7 +37,8 @@ A list, a toolbar or a row of tabs is one Tab stop, and the arrow keys move insi
 | Tab, Shift Tab | the next control, the one before |
 | ↑ ↓ | the next row, the one before |
 | Enter | opens the row, or presses the button |
-| Space | presses the button, or changes the check |
+| Shift ↑ ↓ | picks the next row too, where rows can be picked |
+| Space | presses the button, changes the check or picks the row |
 | Escape | closes what is on top |
 
 ## Do and don't
