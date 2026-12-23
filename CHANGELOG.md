@@ -54,6 +54,7 @@ middle number and has a line that starts with "Breaking:".
 - The tooltip of a `Button` or `IconButton` shows on the focus from the keyboard too. Escape, a press or leaving hides it.
 - `Toasts` drops an error or a toast that `stays` only for another that stays, and a toast waits while the focus is on its buttons.
 - Tab reaches `Field::code`. A screen reader is told the names of `Field::code` and `Field::combobox`.
+- Delete closes the tab of `DocTabs` that shows, while the focus is on the tabs.
 - A screen reader is told the counts of tabs and of the rows of a `Sidebar`.
 - `kit::search` has a cross that clears it once it has text.
 - The search field in the list of a select or combobox takes its text from `Strings::search`.

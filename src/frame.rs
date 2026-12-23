@@ -285,8 +285,8 @@ impl DocTab {
     }
 }
 
-/// The documents that are open, in tabs that can be closed. A middle click closes one too. For the parts of one page
-/// take [`Choices::tabs`](crate::Choices::tabs).
+/// The documents that are open, in tabs that can be closed. A middle click closes one too, and the Delete key the one that
+/// shows. For the parts of one page take [`Choices::tabs`](crate::Choices::tabs).
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -342,7 +342,7 @@ impl DocTabs {
         self
     }
 
-    /// Adds a close button to each tab. Ask first when its document has changes that would be lost.
+    /// Adds a close button to each tab, and the Delete key for the one that shows. Ask first when its document has changes that would be lost.
     pub fn on_close(mut self, close: impl Fn(&usize, &mut Window, &mut App) + 'static) -> Self {
         self.close = Some(Rc::new(close));
         self
@@ -464,7 +464,8 @@ fn doc_tab(i: usize, tab: DocTab, on: bool, ring: bool, close: Option<Pick>, c: 
             d.child(div().absolute().inset_0().border_1().border_color(c.focus))
         })
         .when_some(close, |d, close| {
-            d.on_mouse_down(MouseButton::Middle, move |_, window, cx| close(&i, window, cx))
+            d.aria_keyshortcuts("Delete")
+                .on_mouse_down(MouseButton::Middle, move |_, window, cx| close(&i, window, cx))
         })
 }
 
@@ -518,16 +519,20 @@ impl RenderOnce for DocTabs {
             .flex_none()
             .w_full()
             .bg(c.surf_chrome)
-            .when_some(pick, |d, pick| {
-                d.on_key_down(move |e, window, cx| {
-                    if e.keystroke.modifiers.modified() {
-                        return;
-                    }
-                    if let Some(to) = step(&e.keystroke.key, Some(at), &places) {
-                        cx.stop_propagation();
-                        pick(&to, window, cx);
-                    }
-                })
+            .on_key_down(move |e, window, cx| {
+                if e.keystroke.modifiers.modified() {
+                    return;
+                }
+                let key = e.keystroke.key.as_str();
+                let (act, to) = match key {
+                    // The key called delete on a Mac is backspace.
+                    "delete" | "backspace" => (&close, Some(at).filter(|at| *at < n)),
+                    _ => (&pick, step(key, Some(at), &places)),
+                };
+                if let (Some(act), Some(to)) = (act, to) {
+                    cx.stop_propagation();
+                    act(&to, window, cx);
+                }
             })
             .children(parts)
             // The line goes on to the end of the bar.

@@ -14,8 +14,8 @@ use gpui_kit::{
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Button, Checkbox, Choice, Choices, Field, IconButton, Modal, Pagination, SideItem, Sidebar, Toast, Toasts, Tone,
-    dark, kit, select_state, tokens,
+    Button, Checkbox, Choice, Choices, DocTab, DocTabs, Field, IconButton, Modal, Pagination, SideItem, Sidebar, Toast,
+    Toasts, Tone, dark, kit, select_state, tokens,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -251,6 +251,44 @@ fn the_arrows_choose_in_a_group(cx: &mut TestAppContext) {
         press(key, cx);
     }
     assert_eq!(said(&page, cx), ["2", "0"]);
+}
+
+#[gpui_kit::test]
+fn delete_closes_the_document_that_shows(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let (picked, closed) = (page.clone(), page.clone());
+            let tabs = ["Oslo", "Bergen", "Rome"].map(DocTab::new);
+            DocTabs::new("open", "Open trips", tabs, 1)
+                .on_pick(move |at, _, cx| say(&picked, format!("show {at}"), cx))
+                .on_close(move |at, _, cx| say(&closed, format!("close {at}"), cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    press("delete", cx);
+    assert!(said(&page, cx).is_empty());
+    for key in ["tab", "delete", "backspace", "cmd-backspace", "right"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["close 1", "close 1", "show 2"]);
+}
+
+#[gpui_kit::test]
+fn documents_without_a_close_button_ignore_delete(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let page = page.clone();
+            DocTabs::new("open", "Open trips", ["Oslo", "Rome"].map(DocTab::new), 0)
+                .on_pick(move |at, _, cx| say(&page, at.to_string(), cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "delete", "right"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["1"]);
 }
 
 #[gpui_kit::test]

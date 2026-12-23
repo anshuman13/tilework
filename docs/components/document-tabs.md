@@ -97,7 +97,7 @@ DocTabs::new("changed", "Open trips", tabs, 0)
 
 ## Keyboard
 
-Tab enters them and the arrow keys move. The close button needs the pointer, so bind a key such as ⌘W too.
+Tab enters them, the arrow keys move and Delete closes the one that shows. Bind ⌘W too.
 
 ## API
 
@@ -107,10 +107,10 @@ Tab enters them and the arrow keys move. The close button needs the pointer, so 
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `DocTabs` | The documents that are open, in tabs that can be closed. A middle click closes one too. For the parts of one page take `Choices::tabs`. |
+| `DocTabs` | The documents that are open, in tabs that can be closed. A middle click closes one too, and the Delete key the one that shows. For the parts of one page take `Choices::tabs`. |
 | `DocTabs::new(id, label, tabs, at)` | Tabs of which the one at `at` shows. `label` is what a screen reader calls them. |
 | `.on_pick(pick)` | What a press on a tab does, with its place. |
-| `.on_close(close)` | Adds a close button to each tab. Ask first when its document has changes that would be lost. |
+| `.on_close(close)` | Adds a close button to each tab, and the Delete key for the one that shows. Ask first when its document has changes that would be lost. |
 | `DocTab` | A document that is open, in `DocTabs`. |
 | `DocTab::new(label)` | A tab with the name of its document. |
 | `.icon(name)` | A codicon before the name. |
