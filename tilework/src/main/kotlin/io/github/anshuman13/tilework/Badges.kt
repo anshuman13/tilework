@@ -81,7 +81,7 @@ public fun Tag(text: String, status: Status = Status.Neutral, modifier: Modifier
         text,
         modifier.clip(
             RoundedCornerShape(Tokens.radiusSm)
-        ).background(status.container()).padding(horizontal = Tokens.sp4),
+        ).background(status.container()).padding(horizontal = Tokens.sp4, vertical = Tokens.sp1),
         style = Type.footnote.copy(lineHeight = Tokens.lineSm),
         color = status.onContainer(),
         maxLines = 1,
