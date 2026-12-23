@@ -9,8 +9,8 @@ use gpui_kit::component::menu::{ContextMenuExt, DropdownMenu, PopupMenu, PopupMe
 use gpui_kit::component::{Icon, Selectable, Sizable, Theme as Base};
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    Anchor, AnyElement, App, Div, ElementId, Hsla, Rems, SharedString, Window, canvas, div, fill as quad, px, rems,
-    transparent_black,
+    Anchor, AnyElement, App, Div, ElementId, Hsla, Interactivity, Rems, SharedString, StyleRefinement, Window, canvas,
+    div, fill as quad, px, rems, transparent_black,
 };
 
 use crate::colours::Colors;
@@ -374,6 +374,7 @@ impl RenderOnce for IconMenu {
                             b.tooltip(name.clone())
                         }
                     })
+                    .map(Opener)
                     .dropdown_menu_with_anchor(Anchor::TopRight, move |m, _, _| fill(m, &entries)),
             )
             .child(follow(tip, Some(focus), name))
@@ -408,14 +409,56 @@ pub fn select(id: &'static str, chosen: &'static str, entries: Rc<Vec<Entry>>) -
     )
 }
 
+// A button of gpui-kit that tells a screen reader whether its menu is open. gpui-kit only draws that.
+#[derive(IntoElement)]
+struct Opener(Button);
+
+impl Styled for Opener {
+    fn style(&mut self) -> &mut StyleRefinement {
+        self.0.style()
+    }
+}
+
+impl InteractiveElement for Opener {
+    fn interactivity(&mut self) -> &mut Interactivity {
+        self.0.interactivity()
+    }
+}
+
+impl Selectable for Opener {
+    fn selected(self, selected: bool) -> Self {
+        Self(self.0.selected(selected))
+    }
+
+    fn is_selected(&self) -> bool {
+        self.0.is_selected()
+    }
+
+    fn open(self, open: bool) -> Self {
+        Self(self.0.open(open).aria_expanded(open))
+    }
+
+    fn is_open(&self) -> bool {
+        self.0.is_open()
+    }
+}
+
+impl DropdownMenu for Opener {}
+
+impl RenderOnce for Opener {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        self.0
+    }
+}
+
 // A button of gpui-kit that looks pressed as ours do. `hover` is its fill under the pointer.
 fn pressable<E: IntoElement>(
     button: Button,
     hover: fn(&Colors) -> Hsla,
-    open: impl FnOnce(Button) -> E + 'static,
+    open: impl FnOnce(Opener) -> E + 'static,
 ) -> impl IntoElement {
     Pressable(Box::new(move |c| {
-        open(button.active(pressed(hover(c), c))).into_any_element()
+        open(Opener(button.active(pressed(hover(c), c)))).into_any_element()
     }))
 }
 

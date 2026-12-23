@@ -126,7 +126,7 @@ pub use hooks::{DateForm, Hooks};
 pub use icons::Assets;
 pub use mark::{Avatar, Badge, Divider, Progress, Skeleton, Spinner, Tag, avatars, facts, kbd, stat};
 pub use nav::{Accordion, Breadcrumbs, Pagination};
-pub use overlay::{Modal, hover_card, popover};
+pub use overlay::{Modal, Popover, hover_card, popover};
 pub use palette::{Command, CommandPalette};
 pub use selection::Selection;
 pub use sidebar::{SideItem, Sidebar};

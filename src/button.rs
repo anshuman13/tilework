@@ -47,13 +47,15 @@ enum Kind {
 #[must_use]
 pub struct Button {
     pub(crate) id: ElementId,
-    label: SharedString,
+    pub(crate) label: SharedString,
     kind: Kind,
     icon: Option<SharedString>,
     tip: Option<SharedString>,
     disabled: bool,
     loading: bool,
     open: bool,
+    // Whether what it opens is open, for one that opens something.
+    expanded: Option<bool>,
     click: Option<Click>,
     others: Vec<Entry>,
     focus: Option<FocusHandle>,
@@ -81,6 +83,7 @@ impl Button {
             disabled: false,
             loading: false,
             open: false,
+            expanded: None,
             click: None,
             others: vec![],
             focus: None,
@@ -159,6 +162,15 @@ impl Selectable for Button {
     fn is_selected(&self) -> bool {
         self.open
     }
+
+    fn open(mut self, open: bool) -> Self {
+        self.expanded = Some(open);
+        self
+    }
+
+    fn is_open(&self) -> bool {
+        self.expanded == Some(true)
+    }
 }
 
 impl Button {
@@ -214,13 +226,18 @@ impl Button {
             .when(split, |d| d.rounded_r_none())
             .border_1()
             .border_color(line)
-            .bg(if self.open { hover } else { fill })
+            .bg(if self.open || self.expanded == Some(true) {
+                hover
+            } else {
+                fill
+            })
             .text_size(tokens::TEXT_SMALL)
             .text_color(text)
             .when(filled, |d| d.font_weight(FontWeight::MEDIUM))
             .children(lead)
             .child(div().min_w_0().truncate().child(self.label))
             .when_some(self.tip.clone(), |d, tip| d.aria_description(tip))
+            .when_some(self.expanded, |d, open| d.aria_expanded(open))
             .focus_visible(ring)
             .when(!still, |d| {
                 d.cursor_pointer()
@@ -333,6 +350,7 @@ impl DropdownMenu for Arrow {}
 impl RenderOnce for Arrow {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         self.base
+            .aria_expanded(self.open)
             .when(self.open, |d| d.bg(self.hover))
             .a11y_disabled(self.still)
     }
@@ -351,12 +369,14 @@ impl RenderOnce for Arrow {
 #[must_use]
 pub struct IconButton {
     id: ElementId,
-    label: SharedString,
+    pub(crate) label: SharedString,
     icon: SharedString,
     tip: Option<SharedString>,
     on: Option<bool>,
     disabled: bool,
     open: bool,
+    // Whether what it opens is open, for one that opens something.
+    expanded: Option<bool>,
     click: Option<Click>,
     focus: Option<FocusHandle>,
 }
@@ -382,6 +402,7 @@ impl IconButton {
             on: None,
             disabled: false,
             open: false,
+            expanded: None,
             click: None,
             focus: None,
         }
@@ -427,12 +448,21 @@ impl Selectable for IconButton {
     fn is_selected(&self) -> bool {
         self.open
     }
+
+    fn open(mut self, open: bool) -> Self {
+        self.expanded = Some(open);
+        self
+    }
+
+    fn is_open(&self) -> bool {
+        self.expanded == Some(true)
+    }
 }
 
 impl RenderOnce for IconButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let lit = self.on == Some(true) || self.open;
+        let lit = self.on == Some(true) || self.open || self.expanded == Some(true);
         let color = faded(if lit { c.fg_strong } else { c.fg_muted }, self.disabled);
         let passed = self.disabled && self.tip.is_none();
         let button = div()
@@ -441,6 +471,7 @@ impl RenderOnce for IconButton {
             .aria_label(self.label.clone())
             .when_some(self.tip.clone(), |d, tip| d.aria_description(tip))
             .when_some(self.on, |d, on| d.aria_toggled(on.into()))
+            .when_some(self.expanded, |d, open| d.aria_expanded(open))
             .flex()
             .flex_none()
             .items_center()

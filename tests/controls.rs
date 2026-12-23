@@ -21,7 +21,7 @@ use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Banner, Button, Checkbox, Choice, Choices, Divider, DocTab, DocTabs, Field, FilePicker, IconButton, Link, Modal,
     Moment, Pagination, Selection, SideItem, Sidebar, Timeline, Toast, Toasts, Tone, dark, facts, in_view, kbd, keys,
-    kit, nav, select_state, split, stat, status_bar, status_item, tokens, toolbar,
+    kit, nav, popover, select_state, split, stat, status_bar, status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -3693,4 +3693,330 @@ fn a_tree_scrolls_to_the_row_the_keys_reach(cx: &mut TestAppContext) {
     scroll.set_offset(point(px(0.), px(0.)));
     cx.simulate_keystrokes("shift-tab");
     assert_eq!(top(cx), end);
+}
+
+// A popover between two buttons, with two controls in it. Done closes it from the app.
+fn price(state: &Page, page: &Entity<Page>) -> AnyElement {
+    let (changed, before, after) = (page.clone(), page.clone(), page.clone());
+    let inside = page.clone();
+    let card = popover("price", Button::new("why", "4,200 in all"), move |_, _| {
+        let (train, done) = (inside.clone(), inside.clone());
+        div()
+            .size(px(200.))
+            .child(Button::new("train", "Train").on_click(move |_, _, cx| say(&train, "train", cx)))
+            .child(Button::new("done", "Done").on_click(move |_, _, cx| {
+                done.update(cx, |p, cx| {
+                    p.open = false;
+                    cx.notify();
+                });
+            }))
+    })
+    .open(state.open)
+    .on_open_change(move |open, _, cx| {
+        changed.update(cx, |p, cx| {
+            p.open = *open;
+            p.said.push(format!("open {open}"));
+            cx.notify();
+        });
+    });
+    div()
+        .child(Button::new("before", "Before").on_click(move |_, _, cx| say(&before, "before", cx)))
+        .child(card)
+        .child(
+            div()
+                .pt(px(300.))
+                .child(Button::new("after", "After").on_click(move |_, _, cx| say(&after, "after", cx))),
+        )
+        .into_any_element()
+}
+
+// Whether the control with this name says that it is open.
+fn expanded(name: &str, cx: &mut VisualTestContext) -> Option<bool> {
+    let nodes = nodes(cx);
+    let node = nodes
+        .iter()
+        .find(|n| n["aria"]["role"] == "Button" && n["aria"]["label"] == name)
+        .unwrap_or_else(|| panic!("no button {name}"));
+    node["aria"]["expanded"].as_bool()
+}
+
+fn dialogs(cx: &mut VisualTestContext) -> Vec<Option<String>> {
+    nodes(cx)
+        .iter()
+        .filter(|n| n["aria"]["role"] == "Dialog")
+        .map(|n| n["aria"]["label"].as_str().map(str::to_owned))
+        .collect()
+}
+
+fn focused_name(cx: &mut VisualTestContext) -> String {
+    focus_of(cx).1
+}
+
+// A click near the left edge of the window.
+fn click_at(y: f32, cx: &mut VisualTestContext) {
+    cx.simulate_click(point(px(20.), px(y)), Default::default());
+    cx.run_until_parked();
+}
+
+#[gpui_kit::test]
+fn a_popover_has_the_name_of_its_button_which_says_whether_it_is_open(cx: &mut TestAppContext) {
+    let (_, cx) = shown(price, cx);
+    cx.simulate_accessibility_activation();
+    assert_eq!(expanded("4,200 in all", cx), Some(false));
+    assert_eq!(expanded("Before", cx), None);
+    assert!(dialogs(cx).is_empty());
+    for key in ["tab", "tab", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(expanded("4,200 in all", cx), Some(true));
+    assert_eq!(dialogs(cx), [Some("4,200 in all".to_owned())]);
+    press("escape", cx);
+    assert_eq!(expanded("4,200 in all", cx), Some(false));
+}
+
+#[gpui_kit::test]
+fn a_popover_takes_a_name_of_its_own_and_that_of_an_icon_button(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            div()
+                .child(popover("a", Button::new("a", "Filters"), |_, _| "What to show").label("Filters of the trips"))
+                .child(popover(
+                    "b",
+                    IconButton::new("b", "Help", "question"),
+                    |_, _| "What it is",
+                ))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    click_at(14., cx);
+    assert_eq!(dialogs(cx), [Some("Filters of the trips".to_owned())]);
+    press("escape", cx);
+    click_at(42., cx);
+    assert_eq!(dialogs(cx), [Some("Help".to_owned())]);
+    assert_eq!(expanded("Help", cx), Some(true));
+}
+
+#[gpui_kit::test]
+fn tab_stays_in_a_popover_both_ways(cx: &mut TestAppContext) {
+    let (page, cx) = shown(price, cx);
+    cx.simulate_accessibility_activation();
+    for key in ["tab", "tab", "enter"] {
+        press(key, cx);
+    }
+    for (key, name) in [
+        ("tab", "Train"),
+        ("tab", "Done"),
+        ("tab", "Train"),
+        ("shift-tab", "Done"),
+        ("shift-tab", "Train"),
+    ] {
+        press(key, cx);
+        assert_eq!(focused_name(cx), name, "after {key}");
+    }
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["open true", "train"]);
+    // Shift Tab as it opens goes to the last control.
+    press("escape", cx);
+    press("enter", cx);
+    press("shift-tab", cx);
+    assert_eq!(focused_name(cx), "Done");
+}
+
+#[gpui_kit::test]
+fn the_focus_goes_back_to_the_button_of_a_popover(cx: &mut TestAppContext) {
+    let (page, cx) = shown(price, cx);
+    cx.simulate_accessibility_activation();
+    let opens = |cx: &mut VisualTestContext| {
+        press("enter", cx);
+        press("tab", cx);
+        assert_eq!(focused_name(cx), "Train");
+    };
+    let closed = |cx: &mut VisualTestContext| {
+        page.read_with(cx, |p, _| assert!(!p.open));
+        assert!(dialogs(cx).is_empty());
+    };
+    press("tab", cx);
+    press("tab", cx);
+    opens(cx);
+    press("escape", cx);
+    closed(cx);
+    assert_eq!(focused_name(cx), "4,200 in all");
+    // A button inside it.
+    opens(cx);
+    press("tab", cx);
+    press("enter", cx);
+    closed(cx);
+    assert_eq!(focused_name(cx), "4,200 in all");
+    // A click on nothing.
+    opens(cx);
+    cx.simulate_click(point(px(600.), px(250.)), Default::default());
+    cx.run_until_parked();
+    closed(cx);
+    assert_eq!(focused_name(cx), "4,200 in all");
+    // Its own button.
+    opens(cx);
+    click_at(42., cx);
+    closed(cx);
+    assert_eq!(focused_name(cx), "4,200 in all");
+    // A click on another control, which gets the focus and does its work.
+    opens(cx);
+    click_at(370., cx);
+    closed(cx);
+    assert_eq!(focused_name(cx), "After");
+    let said = said(&page, cx);
+    assert_eq!(said.last().unwrap(), "after");
+    assert_eq!(said.iter().filter(|s| *s == "open true").count(), 5);
+    // Done closes it from the app, which knows.
+    assert_eq!(said.iter().filter(|s| *s == "open false").count(), 4);
+}
+
+#[gpui_kit::test]
+fn a_popover_with_only_text_keeps_tab_and_closes_with_escape(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let behind = page.clone();
+            div()
+                .child(popover("a", Button::new("a", "Filters"), |_, _| "What to show"))
+                .child(Button::new("behind", "Behind").on_click(move |_, _, cx| say(&behind, "behind", cx)))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    for key in ["tab", "space", "tab", "shift-tab", "tab", "enter"] {
+        press(key, cx);
+        if key != "tab" {
+            assert_eq!(dialogs(cx).len(), 1, "after {key}");
+        }
+    }
+    assert!(said(&page, cx).is_empty());
+    press("escape", cx);
+    assert!(dialogs(cx).is_empty());
+    assert_eq!(focused_name(cx), "Filters");
+}
+
+struct Filters {
+    city: Cities,
+}
+
+impl Render for Filters {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let city = self.city.clone();
+        div()
+            .size_full()
+            .child(popover("filters", Button::new("open", "Filters"), move |_, _| {
+                div().w(px(240.)).child(Field::select("City", &city))
+            }))
+    }
+}
+
+#[gpui_kit::test]
+fn a_list_in_a_popover_opens_over_it_and_leaves_it_open(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let city = select_state(["Oslo", "Bergen"], None, window, cx);
+            cx.new(|_| Filters { city })
+        })
+    });
+    let (handle, filters) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    click_at(14., cx);
+    let city = filters.read_with(cx, |f, _| f.city.clone());
+    let list = gpui_kit::ElementId::from(("select", city.entity_id()));
+    let open = |cx: &mut VisualTestContext| {
+        let list = list.clone();
+        let at = cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.find(list).bounds().center()
+        });
+        cx.simulate_click(at, Default::default());
+        cx.run_until_parked();
+    };
+    open(cx);
+    let at = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find_by_label("Bergen").bounds().center()
+    });
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    let chosen = city.read_with(cx, |s, _| s.selected_value().cloned());
+    assert_eq!(chosen.as_deref(), Some("Bergen"));
+    assert_eq!(dialogs(cx), [Some("Filters".to_owned())]);
+    // A click beside both closes both.
+    open(cx);
+    cx.simulate_click(point(px(900.), px(600.)), Default::default());
+    cx.run_until_parked();
+    assert!(dialogs(cx).is_empty());
+    assert_eq!(focused_name(cx), "Filters");
+}
+
+#[gpui_kit::test]
+fn the_buttons_of_menus_say_whether_they_are_open(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let entries = || vec![Entry::new("Rename", "", |_, _| ())];
+            div()
+                .child(menu::select("order", "Newest", Rc::new(entries())))
+                .child(menu::filter("filter", entries()))
+                .child(menu::count(
+                    "who",
+                    "3 people".into(),
+                    "Who is here".into(),
+                    entries(),
+                    dark().fg,
+                ))
+                .child(menu::button("oslo", Rc::new(entries())).of("Oslo"))
+                .child(Button::new("book", "Book now").others(entries()))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    for name in ["Newest", "Filter", "3 people", "More for Oslo", "More"] {
+        press("tab", cx);
+        if name == "More" {
+            assert_eq!(expanded("Book now", cx), None);
+            press("tab", cx);
+        }
+        assert_eq!(focused_name(cx), name);
+        assert_eq!(expanded(name, cx), Some(false), "{name}");
+        press("enter", cx);
+        assert_eq!(expanded(name, cx), Some(true), "{name}");
+        press("escape", cx);
+        assert_eq!(expanded(name, cx), Some(false), "{name}");
+    }
+}
+
+#[gpui_kit::test]
+fn escape_closes_a_popover_before_the_dialog_around_it(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let close = page.clone();
+            Modal::new("trip", "New trip", move |_, _, cx| say(&close, "closed", cx))
+                .child(popover("price", Button::new("why", "Price"), |_, _| {
+                    Button::new("train", "Train")
+                }))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    // After the cross of the dialog.
+    for key in ["tab", "tab", "enter", "tab", "tab"] {
+        press(key, cx);
+    }
+    assert_eq!(focused_name(cx), "Train");
+    press("escape", cx);
+    assert_eq!(focused_name(cx), "Price");
+    assert!(said(&page, cx).is_empty());
+    press("escape", cx);
+    assert_eq!(said(&page, cx), ["closed"]);
 }

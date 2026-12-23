@@ -2,7 +2,7 @@
 title: Popover
 group: Over the page
 summary: Shows more details beside a button when it is clicked.
-names: [popover]
+names: [popover, Popover]
 also: [overlay, popup, rich tooltip]
 related: [tooltip, hover-card, menu, sheet]
 since: 0.1.0
@@ -45,7 +45,9 @@ let price = popover("price", Button::new("why", "4,200 in all"), |_, cx| {
 
 ## Keyboard
 
-Enter opens it and Escape closes it.
+- Enter or Space opens it, and the focus goes into it.
+- Tab and Shift Tab stay in it.
+- Escape closes it, and the focus goes back to the button.
 
 ## API
 
@@ -55,7 +57,12 @@ Enter opens it and Escape closes it.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `popover(id, trigger, content)` | Content that opens at a button and stays until a click beside it or Escape. What it returns is gpui-kit's builder, for its `anchor`, `open` and `on_open_change`. |
+| `popover(id, trigger, content)` | Content that opens at a button and stays until Escape, a click beside it or another press of the button. The focus goes into it, Tab stays in it, and the focus goes back when it closes. |
+| `Popover` | What `popover` returns. Its style is that of the card. |
+| `.label(label)` | What a screen reader calls it. Without this it has the name of its `Button` or `IconButton`; give one to a popover at any other button. |
+| `.anchor(anchor)` | The corner of the card that stands at the button. At first it is the top left, so the card opens under the button. |
+| `.open(open)` | Opens and closes it from the app, such as from a button inside it. Keep the value up to date with `on_open_change`. |
+| `.on_open_change(change)` | Runs when the user opens or closes it, with whether it is open now. |
 <!-- end -->
 
 </details>

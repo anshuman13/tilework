@@ -1,11 +1,12 @@
 // What stands over a page: dialogs with content, side panels, popovers and hover cards.
+use std::any::Any;
 use std::fmt;
 use std::rc::Rc;
 
-use gpui_kit::base::FocusTrapElement;
-use gpui_kit::component::Selectable;
+use gpui_kit::base::actions::{Cancel, Confirm};
+use gpui_kit::base::{FocusTrapElement, PopoverState, Popup, StyledExt, v_flex};
 use gpui_kit::component::hover_card::HoverCard;
-use gpui_kit::component::popover::Popover;
+use gpui_kit::component::{Selectable, ThemeStyled};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -268,8 +269,8 @@ impl RenderOnce for Modal {
     }
 }
 
-/// Content that opens at a button and stays until a click beside it or Escape. What it returns is gpui-kit's builder,
-/// for its `anchor`, `open` and `on_open_change`.
+/// Content that opens at a button and stays until Escape, a click beside it or another press of the button. The focus goes
+/// into it, Tab stays in it, and the focus goes back when it closes.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -283,12 +284,179 @@ pub fn popover<E: IntoElement + 'static>(
     trigger: impl Selectable + IntoElement + 'static,
     content: impl Fn(&mut Window, &mut App) -> E + 'static,
 ) -> Popover {
-    Popover::new(id)
-        .trigger(trigger)
-        .rounded(tokens::R_MENU)
-        .p(tokens::SPACE_12)
-        .text_size(tokens::TEXT_SMALL)
-        .content(move |_, window, cx| content(window, cx))
+    let any: &dyn Any = &trigger;
+    let label = any
+        .downcast_ref::<Button>()
+        .map(|b| b.label.clone())
+        .or_else(|| any.downcast_ref::<IconButton>().map(|b| b.label.clone()));
+    Popover {
+        id: id.into(),
+        label,
+        trigger: Box::new(|open| {
+            let open = open || trigger.is_open();
+            trigger.open(open).into_any_element()
+        }),
+        content: Box::new(move |window, cx| content(window, cx).into_any_element()),
+        anchor: Anchor::TopLeft,
+        open: None,
+        change: None,
+        style: StyleRefinement::default(),
+    }
+}
+
+type Content = Box<dyn FnOnce(&mut Window, &mut App) -> AnyElement>;
+type Change = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
+
+/// What [`popover`] returns. Its style is that of the card.
+#[derive(IntoElement)]
+#[must_use]
+pub struct Popover {
+    id: ElementId,
+    label: Option<SharedString>,
+    trigger: Box<dyn FnOnce(bool) -> AnyElement>,
+    content: Content,
+    anchor: Anchor,
+    open: Option<bool>,
+    change: Option<Change>,
+    style: StyleRefinement,
+}
+
+impl fmt::Debug for Popover {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Popover")
+            .field("id", &self.id)
+            .field("label", &self.label)
+            .field("open", &self.open)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Popover {
+    /// What a screen reader calls it. Without this it has the name of its [`Button`] or [`IconButton`]; give one to a
+    /// popover at any other button.
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// The corner of the card that stands at the button. At first it is the top left, so the card opens under the button.
+    pub fn anchor(mut self, anchor: impl Into<Anchor>) -> Self {
+        self.anchor = anchor.into();
+        self
+    }
+
+    /// Opens and closes it from the app, such as from a button inside it. Keep the value up to date with `on_open_change`.
+    pub fn open(mut self, open: bool) -> Self {
+        self.open = Some(open);
+        self
+    }
+
+    /// Runs when the user opens or closes it, with whether it is open now.
+    pub fn on_open_change(mut self, change: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
+        self.change = Some(Rc::new(change));
+        self
+    }
+}
+
+impl Styled for Popover {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
+// gpui-kit's own popover gives no way to name its dialog or to keep Tab in it. The state, the place and the look are
+// gpui-kit's, and so are the keys, which it binds in these two contexts.
+impl RenderOnce for Popover {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let state = window.use_keyed_state(self.id.clone(), cx, |_, cx| PopoverState::new(false, cx));
+        state.update(cx, |state, cx| {
+            state.set_on_open_change(self.change);
+            if let Some(open) = self.open {
+                state.sync_open(open, window, cx);
+            }
+        });
+        let open = state.read(cx).is_open();
+        let view = window.current_view();
+        let toggle = {
+            let state = state.clone();
+            move |window: &mut Window, cx: &mut App| {
+                state.update(cx, |state, cx| state.toggle_open(window, cx));
+                cx.notify(view);
+            }
+        };
+        let popup = Popup::new(self.id, (self.trigger)(open))
+            .anchor(self.anchor)
+            .offset(window.rem_size() * 0.25)
+            .key_context("Popover")
+            .on_action({
+                let toggle = toggle.clone();
+                move |_: &Confirm, window, cx| toggle(window, cx)
+            })
+            .on_mouse_down(MouseButton::Left, {
+                let state = state.clone();
+                move |_, window, cx| {
+                    cx.stop_propagation();
+                    // Not twice before it is drawn again.
+                    if state.read(cx).is_open() == open {
+                        toggle(window, cx);
+                    }
+                }
+            });
+        if !open {
+            return popup;
+        }
+        let focus = state.read(cx).focus_handle(cx);
+        let content = (self.content)(window, cx);
+        let card = v_flex()
+            .id("content")
+            .role(Role::Dialog)
+            .when_some(self.label, |d, label| d.aria_label(label))
+            .occlude()
+            .tab_group()
+            .key_context("PopoverContent")
+            // Enter is for what has the focus in it, and never for a dialog around it.
+            .on_key_down(|e, window, _| {
+                if e.keystroke.key == "enter" && !e.keystroke.modifiers.modified() {
+                    window.prevent_default();
+                }
+            })
+            .on_action(window.listener_for(&state, |state, _: &Cancel, window, cx| state.dismiss(window, cx)))
+            .popover_style(cx)
+            .rounded(tokens::R_MENU)
+            .p(tokens::SPACE_12)
+            .text_size(tokens::TEXT_SMALL)
+            .child(beside(move |window, cx| {
+                state.update(cx, |state, cx| state.dismiss(window, cx));
+                cx.notify(view);
+            }))
+            .child(content)
+            .refine_style(&self.style)
+            .focus_trap("content", &focus);
+        popup.content(card)
+    }
+}
+
+// Runs `close` after a press beside the card this stands in. What opens from the card, such as the list of a select, lies
+// over the window and takes its own presses.
+fn beside(close: impl Fn(&mut Window, &mut App) + 'static) -> impl IntoElement {
+    let close = Rc::new(close);
+    canvas(
+        |_, window, _| {
+            let all = Bounds::new(Point::default(), window.viewport_size());
+            window.insert_hitbox(all, HitboxBehavior::Normal)
+        },
+        move |card, all, window, _| {
+            window.on_mouse_event(move |e: &MouseDownEvent, phase, window, cx| {
+                if phase == DispatchPhase::Capture && !card.contains(&e.position) && all.is_hovered(window) {
+                    // Last, so that a control that was pressed keeps the focus.
+                    let close = close.clone();
+                    window.defer(cx, move |window, cx| close(window, cx));
+                }
+            });
+        },
+    )
+    .absolute()
+    .inset_0()
 }
 
 /// More about something while the pointer rests on it. Say nothing here that is not said elsewhere: the keyboard does

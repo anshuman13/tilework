@@ -54,6 +54,11 @@ middle number and has a line that starts with "Breaking:".
   `Stateful<Div>` has to name the new type.
 - Breaking: `nav::tree` returns a `nav::Tree`. You size and style it as before, but a function that returns it as gpui-kit's
   `Tree` has to name the new type. Tab stops at it once, and the row the keys are on shows the focus.
+- Breaking: `popover` returns a `Popover` of this library. It has `anchor`, `open`, `on_open_change` and the style of the card as
+  before, but none of the other methods of gpui-kit's builder. Tab stays in it while it is open. A screen reader calls it by
+  the name of its button, or by its new `label`.
+- A screen reader is told whether the popover or menu of a button is open, also for `menu::select` and the arrow of a split
+  button.
 - `kit::page`, `in_view::LongList` and `Modal` scroll to a control out of view when Tab or an arrow key moves the focus to it. A
   click scrolls nothing.
 - A `Sidebar` scrolls to its chosen row when it is first drawn and when another row is chosen, and opens the group of that row if
