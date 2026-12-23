@@ -1,6 +1,12 @@
 #!/bin/sh
-# Everything a pull request is checked with. Needs JAVA_HOME (17) and ANDROID_HOME.
+# Everything a pull request is checked with. Needs JAVA_HOME (17) and ANDROID_HOME;
+# where they are not set, it takes the ones Homebrew installs on a Mac.
 set -e
+brew=${HOMEBREW_PREFIX:-/opt/homebrew}
+java=$brew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+android=$brew/share/android-commandlinetools
+if [ -z "$JAVA_HOME" ] && [ -d "$java" ]; then export JAVA_HOME="$java"; fi
+if [ -z "$ANDROID_HOME" ] && [ -d "$android" ]; then export ANDROID_HOME="$android"; fi
 : "${JAVA_HOME:?is not set, point it to a JDK 17}"
 : "${ANDROID_HOME:?is not set, point it to the Android SDK}"
 cd "$(dirname "$0")"
