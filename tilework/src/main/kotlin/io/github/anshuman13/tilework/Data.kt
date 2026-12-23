@@ -601,7 +601,7 @@ public fun Steps(steps: List<Step>, modifier: Modifier = Modifier) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     StepMark(step.state, i + 1, steps.size)
                     if (i < steps.lastIndex) {
-                        VerticalDivider(Modifier.weight(1f), palette.borderStrong)
+                        VerticalDivider(Modifier.weight(1f))
                     }
                 }
                 StepBody(step, Modifier.weight(1f).padding(bottom = if (i < steps.lastIndex) Tokens.sp12 else 0.dp))
@@ -612,7 +612,7 @@ public fun Steps(steps: List<Step>, modifier: Modifier = Modifier) {
 
 @Composable
 private fun StepBody(step: Step, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+    Column(modifier.padding(top = Tokens.sp1), verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
         Text(
             step.title,
             style = if (step.state == StepState.Current) Type.headline else Type.body,
