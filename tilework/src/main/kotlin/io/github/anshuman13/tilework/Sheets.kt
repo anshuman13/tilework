@@ -743,7 +743,7 @@ public fun Dialog(
 
 /** The colour of a dialog's icon; [Warn] when the answer can lose something. */
 public enum class DialogTone { Neutral, Warn;
-    internal fun color(c: TileworkColors): Color = if (this == Warn) c.warn else c.accentText
+    internal fun color(c: TileworkColors): Color = if (this == Warn) c.warn else c.fgMuted
 }
 
 /**
