@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -300,14 +301,18 @@ internal fun Modifier.edgeFade(state: ScrollState): Modifier =
     graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
         drawContent()
         val w = Tokens.sp12.toPx()
-        if (state.value > 0) {
+        // The value counts from the side where reading starts.
+        val ltr = layoutDirection == LayoutDirection.Ltr
+        val before = state.value > 0
+        val after = state.value < state.maxValue
+        if (if (ltr) before else after) {
             drawRect(
                 Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), endX = w),
                 size = Size(w, size.height),
                 blendMode = BlendMode.DstIn
             )
         }
-        if (state.value < state.maxValue) {
+        if (if (ltr) after else before) {
             val x = size.width - w
             drawRect(
                 Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = x, endX = size.width),

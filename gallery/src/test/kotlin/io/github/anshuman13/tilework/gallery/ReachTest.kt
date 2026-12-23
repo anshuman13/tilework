@@ -5,8 +5,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -20,10 +22,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.Chevron
+import io.github.anshuman13.tilework.ChipRow
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.TileworkTheme
+import io.github.anshuman13.tilework.palette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -126,5 +131,10 @@ class ReachTest {
         show { PageHeader("Notes", onBack = {}) }
         assertTrue(rule.onNodeWithContentDescription("Back").place.left > middle)
         assertTrue(rule.onNodeWithText("Notes").place.left > middle)
+    }
+
+    @Test fun theEdgeThatHidesMoreIsFaded() {
+        bothWays { ChipRow { Box(Modifier.size(600.dp, 40.dp).background(palette.fg)) } }
+        assertMirrored()
     }
 }
