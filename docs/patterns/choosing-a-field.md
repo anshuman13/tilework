@@ -74,4 +74,3 @@ Field::new("Extras", extras)
 ## Accessibility
 
 - Give the group a label.
-- `Field::combobox` has no name for a screen reader yet. Where that matters, use a `searchable` select.

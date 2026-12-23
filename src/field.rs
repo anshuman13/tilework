@@ -2,7 +2,7 @@
 // gpui-kit's; the look is ours.
 use std::fmt;
 
-use gpui_kit::base::{OtpInput, OtpState, TimeField, TimeFieldState, TimeSegment};
+use gpui_kit::base::{A11yDisabledExt, OtpInput, OtpState, TimeField, TimeFieldState, TimeSegment};
 use gpui_kit::component::combobox::{Combobox, ComboboxState};
 use gpui_kit::component::date_picker::{DatePicker, DatePickerState};
 use gpui_kit::component::input::{Input, InputState, NumberInput, Textarea, TextareaState};
@@ -207,11 +207,22 @@ impl Field {
                         d.child(div().w(tokens::SPACE_2).h(tokens::TEXT_TITLE).bg(color))
                     })
             });
-            OtpInput::new(&input)
+            let boxes = OtpInput::new(&input)
                 .disabled(given.disabled)
                 .flex()
                 .gap(tokens::SPACE_4)
-                .children(boxes)
+                .children(boxes);
+            // The boxes have no name or place in the Tab order of their own.
+            div()
+                .id("code")
+                .role(Role::TextInput)
+                .aria_label(given.said)
+                .when(!state.is_masked(), |d| d.aria_value(state.value().clone()))
+                .when(!given.disabled, |d| {
+                    d.track_focus(&focus.clone().tab_index(0).tab_stop(true))
+                })
+                .child(boxes)
+                .a11y_disabled(given.disabled)
                 .into_any_element()
         })
         .focused_by(state)
@@ -246,12 +257,18 @@ impl Field {
     {
         let combobox = state.clone();
         Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
-            Combobox::new(&combobox)
+            let list = Combobox::new(&combobox)
                 .appearance(false)
                 .small()
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose.into()))
                 .disabled(given.disabled)
-                .when(given.disabled, |d| d.opacity(tokens::OFF))
+                .when(given.disabled, |d| d.opacity(tokens::OFF));
+            // The combobox cannot be named, so a group around it is.
+            div()
+                .id("combobox")
+                .role(Role::Group)
+                .aria_label(given.said)
+                .child(list)
                 .into_any_element()
         })
         .focused_by(state)

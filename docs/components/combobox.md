@@ -84,10 +84,6 @@ div()
 
 The arrow keys move in the list, Enter chooses and Escape closes it.
 
-## Accessibility
-
-The field has no name for a screen reader yet.
-
 ## API
 
 <details>

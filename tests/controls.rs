@@ -2,12 +2,14 @@
 use std::rc::Rc;
 use std::time::Duration;
 
+use gpui_kit::component::combobox::ComboboxState;
 use gpui_kit::component::input::OtpState;
+use gpui_kit::component::select::SearchableVec;
 use gpui_kit::prelude::*;
 use gpui_kit::test::{TestQueryExt, TestWindowExt};
 use gpui_kit::{
-    AnyElement, App, Context, Entity, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Render, TestAppContext,
-    VisualTestContext, Window, div, point, px,
+    AnyElement, App, Context, Entity, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Render, SharedString,
+    TestAppContext, VisualTestContext, Window, div, point, px,
 };
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
@@ -565,6 +567,63 @@ fn a_code_takes_digits_after_a_click_unless_it_is_disabled(cx: &mut TestAppConte
         cx.run_until_parked();
         let typed = code.read_with(cx, |s, _| s.value().clone());
         assert_eq!(typed, if off { "" } else { "42" });
+    }
+}
+
+// The names a screen reader gets, with their roles.
+fn named(cx: &mut VisualTestContext) -> Vec<(String, String)> {
+    let tree = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.debug_a11y_tree_json().unwrap()
+    });
+    let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+    let nodes = tree["nodes"].as_object().unwrap().values();
+    let text = |v: &serde_json::Value| v.as_str().map(str::to_owned);
+    nodes
+        .filter_map(|n| Some((text(&n["aria"]["role"])?, text(&n["aria"]["label"])?)))
+        .collect()
+}
+
+#[gpui_kit::test]
+fn tab_reaches_a_code_and_a_code_and_a_combobox_have_names(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let code = cx.new(|cx| OtpState::new(4, window, cx));
+            let list = SearchableVec::new(vec![SharedString::from("Oslo")]);
+            let stops = cx.new(|cx| ComboboxState::new(list, vec![], window, cx));
+            cx.new(|_| SignUp { code, stops })
+        })
+    });
+    let (handle, page) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| window.focus_next(cx));
+    cx.simulate_keystrokes("4 2");
+    cx.run_until_parked();
+    let code = page.read_with(cx, |p, _| p.code.clone());
+    assert_eq!(code.read_with(cx, |s, _| s.value().clone()), "42");
+    let names = named(cx);
+    for (role, name) in [("TextInput", "Code, required"), ("Group", "Stops")] {
+        assert!(names.contains(&(role.into(), name.into())), "no {name}: {names:?}");
+    }
+}
+
+struct SignUp {
+    code: Entity<OtpState>,
+    stops: Entity<ComboboxState<SearchableVec<SharedString>>>,
+}
+
+impl Render for SignUp {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .size_full()
+            .child(Field::code("Code", &self.code).required())
+            .child(Field::combobox("Stops", &self.stops))
     }
 }
 

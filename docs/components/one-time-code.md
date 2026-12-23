@@ -71,9 +71,9 @@ div()
 - Do continue when the last character is typed.
 - Do offer a new code beside the field.
 
-## Accessibility
+## Keyboard
 
-The field has no name for a screen reader yet. Say before it what to type.
+Tab reaches the field once, and Backspace removes the last character.
 
 ## API
 

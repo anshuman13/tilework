@@ -51,6 +51,7 @@ middle number and has a line that starts with "Breaking:".
 - Tab reaches the headings that sort a table, `kit::chip` and the two buttons of `kit::changed`, and Enter or Space presses them.
   A screen reader says which heading sorts, and in which direction.
 - A `Button` keeps its place in the Tab order while it loads, and a screen reader is told its `tip`.
+- Tab reaches `Field::code`. A screen reader is told the names of `Field::code` and `Field::combobox`.
 - `kit::section` starts where its card does, and its label is as dark as a title.
 - In light the page is white, and only the sidebar, the bars and panels are grey.
 - The parts of a `kit::column` stand 32px apart.
