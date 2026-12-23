@@ -1,4 +1,6 @@
 // Buttons, switches and choices. The caller adds `on_click`.
+use std::panic::Location;
+
 use gpui_kit::component::menu::PopupMenuItem;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -9,6 +11,7 @@ use crate::colours::Colors;
 use crate::keys;
 use crate::press::{pressed, pressed_filled};
 use crate::reveal::placed;
+use crate::said::listed;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -327,7 +330,8 @@ pub(crate) fn toggle_mark(on: bool, c: &Colors) -> Div {
         )
 }
 
-/// A segmented control: a recessed track holding [`seg_item`](crate::kit::seg_item)s.
+/// A segmented control: a recessed track holding [`seg_item`](crate::kit::seg_item)s. A screen reader finds a group and the
+/// place of each part. For a group with a name take [`Choices::segments`](crate::Choices::segments).
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -339,18 +343,35 @@ pub(crate) fn toggle_mark(on: bool, c: &Colors) -> Div {
 /// ], c)
 /// # }
 /// ```
+#[track_caller]
 pub fn segmented(items: impl IntoIterator<Item = Stateful<Div>>, c: &Colors) -> Div {
+    let items: Vec<_> = items.into_iter().collect();
+    let n = items.len();
+    let mut ids = vec![];
+    let items = items.into_iter().enumerate().map(|(i, mut item)| {
+        ids.extend(item.interactivity().element_id.clone());
+        item.aria_position_in_set(i + 1).aria_size_of_set(n)
+    });
+    let parts = parts_row().children(items);
+    track(listed(parts, n, ids, Location::caller()).role(Role::RadioGroup), c)
+}
+
+pub(crate) fn parts_row() -> Div {
+    div().flex().flex_grow_1().items_center().gap(px(2.))
+}
+
+// Its look, around the `parts_row` of a control that is a group itself.
+pub(crate) fn track(parts: impl IntoElement, c: &Colors) -> Div {
     div()
         .flex()
         .flex_none()
         .items_center()
-        .gap(px(2.))
         .p(px(2.))
         .rounded(px(9.))
         .bg(c.card)
         .border_1()
         .border_color(c.border)
-        .children(items)
+        .child(parts)
 }
 
 /// One choice of a [`segmented`](crate::kit::segmented) control; the caller handles the click. Tab reaches it, and Enter

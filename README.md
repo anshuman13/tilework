@@ -93,12 +93,11 @@ does not know.
 Buttons, links, switches, choices, rows and dialogs tell a screen reader their role, and an icon button cannot be made
 without a label. These parts fall short:
 
-- A line chart tells its first and last values, and the day the arrow keys point at. `chart::spark` is not read out.
-- `kit::check` and `kit::segmented` have no role.
-- On a Mac titles are headings without a level.
-- A `LongList` does not say how many rows it has.
-- A row of a `nav::tree` does not say its level.
-- A `kit::row` has a role but no name: add `aria_label`.
+- On a Mac titles are headings without a level, and lists don't tell their number of rows. AccessKit does not pass these on.
+- A row of a `nav::tree` does not say its level, because gpui-kit makes the row and does not tell it.
+- An `in_view::list_in_view` is no list for a screen reader, which finds only the rows in view. It has no id to be known by.
+- The group of a `kit::segmented` has no name, because the call takes none. `Choices::segments` has one.
+- A `kit::row` whose title is an element of your own has no name: add `aria_label`.
 
 ## Working on Tilework and an app at once
 

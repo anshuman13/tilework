@@ -4020,3 +4020,213 @@ fn escape_closes_a_popover_before_the_dialog_around_it(cx: &mut TestAppContext) 
     press("escape", cx);
     assert_eq!(said(&page, cx), ["closed"]);
 }
+
+// What the nodes with this role tell.
+fn told(role: &str, cx: &mut VisualTestContext) -> Vec<serde_json::Value> {
+    let nodes = nodes(cx).into_iter().map(|mut n| n["aria"].take());
+    nodes.filter(|n| n["role"] == role).collect()
+}
+
+// The name and description of each row, by name.
+fn rows_told(role: &str, cx: &mut VisualTestContext) -> Vec<(Option<String>, Option<String>)> {
+    let text = |v: &serde_json::Value| v.as_str().map(str::to_owned);
+    let mut rows: Vec<_> = told(role, cx)
+        .iter()
+        .map(|n| (text(&n["label"]), text(&n["description"])))
+        .collect();
+    rows.sort();
+    rows
+}
+
+fn some(name: &str, more: Option<&str>) -> (Option<String>, Option<String>) {
+    (Some(name.to_owned()), more.map(str::to_owned))
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_is_told_whether_a_task_is_done(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, _| {
+            let c = dark();
+            let task = |name: &'static str, done| kit::row(name, &c).aria_label(name).child(kit::check(done, &c));
+            let rows = vec![
+                task("Book the train", true).into_any_element(),
+                task("Call the hotel", false).into_any_element(),
+                // Its own state says it.
+                task("Pack", true)
+                    .role(Role::CheckBox)
+                    .aria_toggled(true.into())
+                    .into_any_element(),
+            ];
+            kit::card(&c).children(rows).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    for _ in 0..2 {
+        let rows = [
+            some("Book the train", Some("done")),
+            some("Call the hotel", Some("not done")),
+        ];
+        assert_eq!(rows_told("ListItem", cx), rows);
+        assert_eq!(rows_told("CheckBox", cx), [some("Pack", None)]);
+        assert_eq!(texts(cx), Vec::<String>::new());
+    }
+    // Without a row they say it themselves, also after one and twice in one parent.
+    page.update(cx, |page, cx| {
+        page.draw = |_, _| {
+            let c = dark();
+            let row = kit::row("oslo", &c).child(kit::lines("Oslo", None, &c));
+            div()
+                .child(row)
+                .children([true, false, true].map(|done| kit::check(done, &c)))
+                .into_any_element()
+        };
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert_eq!(texts(cx), ["Oslo", "done", "done", "not done"]);
+    assert_eq!(rows_told("ListItem", cx), [some("Oslo", None)]);
+}
+
+#[gpui_kit::test]
+fn a_row_without_a_name_takes_its_title(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let c = dark();
+            let rows = [
+                kit::row("oslo", &c).child(kit::lines("Oslo", Some("Four days".into()), &c)),
+                kit::row("bergen", &c)
+                    .aria_label("To Bergen")
+                    .child(kit::lines("Bergen", None, &c)),
+                kit::row("hamar", &c)
+                    .child(kit::check(true, &c))
+                    .child(kit::lines("Hamar", None, &c))
+                    .child(kit::lines("Second", None, &c)),
+                kit::row("lom", &c).child(kit::lines(div().child("Lom"), None, &c)),
+            ];
+            kit::list(rows.map(IntoElement::into_any_element).into(), kit::ROW_PAD, &c).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let rows = [
+        (None, None),
+        some("Hamar", Some("done")),
+        some("Oslo", None),
+        some("To Bergen", None),
+    ];
+    assert_eq!(rows_told("ListItem", cx), rows);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_finds_the_group_and_the_places_of_segments(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let c = dark();
+            let part = |name: &'static str, on| {
+                let page = page.clone();
+                kit::seg_item(name, name, on, &c).on_click(move |_, _, cx| say(&page, name, cx))
+            };
+            div()
+                .child(kit::segmented(
+                    [part("Day", true), part("Week", false), part("Month", false)],
+                    &c,
+                ))
+                .child(Choices::segments("view", "View", ["List", "Map"], 0))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    for _ in 0..2 {
+        // The one of `Choices` stays one group.
+        let mut groups: Vec<_> = told("RadioGroup", cx)
+            .iter()
+            .map(|n| n["label"].as_str().map(str::to_owned))
+            .collect();
+        groups.sort();
+        assert_eq!(groups, [None, Some("View".to_owned())]);
+        let mut parts: Vec<_> = told("RadioButton", cx)
+            .iter()
+            .map(|n| {
+                let name = n["label"].as_str().unwrap().to_owned();
+                (
+                    n["size_of_set"].as_u64().unwrap(),
+                    n["position_in_set"].as_u64().unwrap(),
+                    name,
+                )
+            })
+            .collect();
+        parts.sort();
+        let all = [
+            (2, 1, "List"),
+            (2, 2, "Map"),
+            (3, 1, "Day"),
+            (3, 2, "Week"),
+            (3, 3, "Month"),
+        ];
+        assert_eq!(parts, all.map(|(n, i, name)| (n, i, name.to_owned())));
+    }
+    for key in ["tab", "tab", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["Week"]);
+}
+
+struct Diary(in_view::LongList);
+
+impl Render for Diary {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.0.set((0..200).map(|i| (i.to_string(), None)).collect(), None);
+        let rows = self.0.view(|i, _, _| {
+            let c = dark();
+            let row = |name: String| kit::row(SharedString::from(name.clone()), &c).child(kit::lines(name, None, &c));
+            let row = match i {
+                0 => kit::section("May", &c).into_any_element(),
+                // A list in the list has places of its own.
+                1 => kit::list(vec![row("Inner".into()).into_any_element()], kit::ROW_PAD, &c).into_any_element(),
+                _ => in_view::card_row(row(format!("Day {i}")).into_any_element(), false, false, None, &c)
+                    .into_any_element(),
+            };
+            in_view::in_column(row, px(0.)).into_any_element()
+        });
+        div().h(px(400.)).child(rows.aria_label("Days"))
+    }
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_is_told_how_many_rows_a_long_list_has(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |_, cx| {
+            cx.new(|_| Diary(in_view::LongList::default()))
+        })
+    });
+    let (handle, diary) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.simulate_accessibility_activation();
+    cx.run_until_parked();
+    assert_eq!(lists(cx), [1, 200]);
+    assert!(named(cx).contains(&("List".into(), "Days".into())));
+    for top in [0, 120] {
+        diary.update(cx, |diary, cx| {
+            diary.0.put(in_view::Top {
+                row: top,
+                ..Default::default()
+            });
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let rows = told("ListItem", cx);
+        assert!((5..50).contains(&rows.len()), "{}", rows.len());
+        for row in rows {
+            let name = row["label"].as_str().unwrap();
+            let place = (row["position_in_set"].as_u64(), row["size_of_set"].as_u64());
+            let own = name.strip_prefix("Day ").map(|i| i.parse::<u64>().unwrap() + 1);
+            assert_eq!(place, (own, own.map(|_| 200)), "{name}");
+        }
+    }
+}

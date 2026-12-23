@@ -1,4 +1,5 @@
 // Text that a screen reader finds. GPUI leaves a plain string out of the accessibility tree.
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::panic::Location;
 use std::rc::{Rc, Weak};
@@ -7,6 +8,8 @@ use std::time::Duration;
 use gpui_kit::accesskit::{Live, Node};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
+
+use crate::hooks::hooks;
 
 #[derive(Clone, Copy)]
 enum Kind {
@@ -22,6 +25,8 @@ pub(crate) struct Said {
     // What is read out, when that is more than what shows.
     words: Option<SharedString>,
     kind: Kind,
+    // Whether it names the row around it.
+    names: bool,
 }
 
 pub(crate) fn said(text: impl Into<SharedString>) -> Said {
@@ -29,6 +34,7 @@ pub(crate) fn said(text: impl Into<SharedString>) -> Said {
         text: text.into(),
         words: None,
         kind: Kind::Text,
+        names: false,
     }
 }
 
@@ -66,6 +72,133 @@ impl Said {
         self.words = Some(words.into());
         self
     }
+
+    /// Names the `heard` row around it, if that has no name of its own.
+    pub(crate) fn naming(mut self) -> Self {
+        self.names = true;
+        self
+    }
+}
+
+// What the parts of a row tell about it, and its place in a `LongList`.
+#[derive(Default)]
+struct Heard {
+    name: RefCell<Option<SharedString>>,
+    done: Cell<Option<bool>>,
+    place: Cell<Option<Place>>,
+}
+
+#[derive(Clone, Copy)]
+struct Place {
+    i: usize,
+    n: usize,
+}
+
+impl Heard {
+    fn tell(&self, node: &mut Node) {
+        // The cells of a table name their row.
+        if node.label().is_none()
+            && node.role() != Role::Row
+            && let Some(name) = self.name.take()
+        {
+            node.set_label(name.to_string());
+        }
+        if node.toggled().is_none()
+            && let Some(done) = self.done.get()
+        {
+            let word = done_word(done);
+            let words = match node.description() {
+                Some(more) => format!("{more}, {word}"),
+                None => word.to_owned(),
+            };
+            node.set_description(words);
+        }
+        if node.role() == Role::ListItem
+            && node.position_in_set().is_none()
+            && let Some(Place { i, n }) = self.place.get()
+        {
+            node.set_position_in_set(i + 1);
+            node.set_size_of_set(n);
+        }
+    }
+}
+
+fn done_word(done: bool) -> &'static str {
+    let words = hooks().strings;
+    if done { words.done } else { words.not_done }
+}
+
+#[derive(Default)]
+struct Hearing {
+    // The rows being laid out, the innermost last. A row is dropped once its parts are.
+    rows: Vec<Weak<Heard>>,
+    // For the first row in the part of a `LongList` that is being laid out.
+    place: Option<Place>,
+}
+
+impl Global for Hearing {}
+
+fn row_around(cx: &mut App) -> Option<Rc<Heard>> {
+    cx.default_global::<Hearing>().rows.iter().rev().find_map(Weak::upgrade)
+}
+
+// Does something when its turn to be laid out comes, while a screen reader runs.
+fn mark(run: impl FnOnce(&mut App) + 'static) -> impl IntoElement {
+    let run = move |_, window: &mut Window, cx: &mut App| {
+        if window.is_a11y_active() {
+            run(cx);
+        }
+    };
+    canvas(run, |_, (), _, _| {}).absolute().size_0()
+}
+
+/// A row that takes its name from a `naming` text in it and its state from a `done_mark`, unless it tells them itself.
+/// Call it before the row has children.
+pub(crate) fn heard(row: Stateful<Div>) -> Stateful<Div> {
+    let heard = Rc::new(Heard::default());
+    let open = Rc::downgrade(&heard);
+    row.child(mark(move |cx| {
+        let hearing = cx.default_global::<Hearing>();
+        hearing.rows.retain(|row| row.strong_count() > 0);
+        if let Some(row) = open.upgrade() {
+            row.place.set(hearing.place.take());
+            hearing.rows.push(open);
+        }
+    }))
+    .a11y_synthetic_children(move |tree| heard.tell(tree.parent_node()))
+}
+
+/// Gives the first `heard` row in `row` its place `i` of `n`, unless a list of its own is around that row.
+pub(crate) fn placed_in_list(area: Div, row: AnyElement, i: usize, n: usize) -> Div {
+    let place = |place| mark(move |cx| cx.default_global::<Hearing>().place = place);
+    area.child(place(Some(Place { i, n }))).child(row).child(place(None))
+}
+
+/// Tells the `heard` row around it whether it is done, or says it itself without one.
+pub(crate) fn done_mark(done: bool) -> impl IntoElement {
+    canvas(
+        move |b, window, cx| {
+            if !window.is_a11y_active() {
+                return None;
+            }
+            if let Some(row) = row_around(cx) {
+                row.done.set(Some(done));
+                return None;
+            }
+            let id = apart("done", cx);
+            let word = div().id(id).role(Role::Label).aria_value(done_word(done)).size_full();
+            let mut word = word.into_any_element();
+            word.prepaint_as_root(b.origin, b.size.map(AvailableSpace::Definite), window, cx);
+            Some(word)
+        },
+        |_, word, window, cx| {
+            if let Some(mut word) = word {
+                word.paint(window, cx);
+            }
+        },
+    )
+    .absolute()
+    .size_full()
 }
 
 // How often each name was used in this frame. GPUI panics in a debug build when two nodes have the same id, and the same
@@ -127,10 +260,11 @@ impl Numbers {
     }
 }
 
-/// Rows that a screen reader finds as one list with their number.
+/// Rows that a screen reader finds as one list with their number, or parts it finds as one group.
 #[derive(IntoElement)]
 pub(crate) struct Listed {
     body: Div,
+    role: Role,
     size: usize,
     // The ids of the rows that have one.
     rows: Vec<ElementId>,
@@ -140,7 +274,21 @@ pub(crate) struct Listed {
 /// `body` holds the rows, and `at` is the call that made the list. What is inside a list loses the focus when the id of
 /// the list changes, so the id comes from that call and from the rows.
 pub(crate) fn listed(body: Div, size: usize, rows: Vec<ElementId>, at: &'static Location<'static>) -> Listed {
-    Listed { body, size, rows, at }
+    let role = Role::List;
+    Listed {
+        body,
+        role,
+        size,
+        rows,
+        at,
+    }
+}
+
+impl Listed {
+    pub(crate) fn role(mut self, role: Role) -> Self {
+        self.role = role;
+        self
+    }
 }
 
 impl RenderOnce for Listed {
@@ -151,7 +299,12 @@ impl RenderOnce for Listed {
         let n = numbers.update(cx, |numbers, _| numbers.of(self.rows, &frame));
         let body = self.body.id(ElementId::NamedInteger(place, n));
         Framed {
-            body: body.role(Role::List).aria_size_of_set(self.size),
+            body: body
+                .role(self.role)
+                .aria_size_of_set(self.size)
+                .when(self.role == Role::RadioGroup, |d| {
+                    d.aria_orientation(Orientation::Horizontal)
+                }),
             _frame: frame,
         }
     }
@@ -202,6 +355,8 @@ impl Element for Framed {
         window: &mut Window,
         cx: &mut App,
     ) -> Self::PrepaintState {
+        // Its rows have places of their own.
+        cx.default_global::<Hearing>().place = None;
         self.body.prepaint(id, inspector, bounds, layout, window, cx)
     }
 
@@ -285,6 +440,7 @@ impl RenderOnce for Tell {
             text: SharedString::default(),
             words: Some(told.known.clone()),
             kind: Kind::News,
+            names: false,
         });
         div().absolute().size_0().overflow_hidden().children(line)
     }
@@ -302,6 +458,7 @@ impl RenderOnce for Said {
             text: self.text,
             words: self.words,
             kind: self.kind,
+            names: self.names,
         }
     }
 }
@@ -311,6 +468,7 @@ struct Line {
     text: SharedString,
     words: Option<SharedString>,
     kind: Kind,
+    names: bool,
 }
 
 impl Element for Line {
@@ -369,6 +527,12 @@ impl Element for Line {
         window: &mut Window,
         cx: &mut App,
     ) {
+        if self.names
+            && window.is_a11y_active()
+            && let Some(row) = row_around(cx)
+        {
+            row.name.borrow_mut().get_or_insert_with(|| self.text.clone());
+        }
         Element::prepaint(&mut self.text, id, inspector, bounds, layout, window, cx);
     }
 

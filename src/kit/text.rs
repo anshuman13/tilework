@@ -9,7 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::colours::Colors;
-use crate::said::said;
+use crate::said::{done_mark, said};
 use crate::{icons, tokens};
 
 /// The column of a time or a number at the end of a row.
@@ -170,7 +170,8 @@ fn cut_as(text: SharedString, shown: impl IntoElement) -> Stateful<Div> {
     shortened(ElementId::Name(text.clone()), text, shown, too_wide).whitespace_nowrap()
 }
 
-/// A title over a muted line, filling the row.
+/// A title over a muted line, filling the row. A [`row`](crate::kit::row) without an `aria_label` takes a plain title as
+/// its name.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -181,7 +182,9 @@ fn cut_as(text: SharedString, shown: impl IntoElement) -> Stateful<Div> {
 /// ```
 pub fn lines(title: impl Into<Title>, meta: Option<String>, c: &Colors) -> Div {
     let title = match title.into() {
-        Title::Text(text) => cut(text).text_color(c.fg_strong).into_any_element(),
+        Title::Text(text) => cut_as(text.clone(), said(text).naming())
+            .text_color(c.fg_strong)
+            .into_any_element(),
         Title::Drawn(el) => div()
             .text_color(c.fg_strong)
             .overflow_hidden()
@@ -266,7 +269,8 @@ pub fn pill(text: impl Into<SharedString>, tone: Hsla) -> Div {
         .child(said(text))
 }
 
-/// The round check of a task row; done fills it with the primary colour and a tick.
+/// The round check of a task row; done fills it with the primary colour and a tick. A screen reader is told the state
+/// with the row around it, unless that row has an `aria_toggled`.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -284,6 +288,8 @@ pub fn check(done: bool, c: &Colors) -> Div {
         .size(px(18.))
         .rounded_full()
         .border(px(1.5))
+        .relative()
+        .child(done_mark(done))
         .when(done, |d| {
             d.bg(c.primary)
                 .border_color(c.primary)

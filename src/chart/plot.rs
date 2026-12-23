@@ -24,7 +24,7 @@ const KEY_W: Pixels = px(28.);
 const KEY_H: Pixels = px(8.);
 
 /// The small line of a table row: green or red by the direction, muted when it is unknown. It leaves out what is not a
-/// finite number.
+/// finite number. A screen reader does not find it, so put the number or the change beside it as text.
 ///
 /// ```
 /// # use gpui_kit::*;

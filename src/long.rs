@@ -10,6 +10,7 @@ use gpui_kit::*;
 
 use crate::colours::Colors;
 use crate::reveal::follow_focus;
+use crate::said::placed_in_list;
 use crate::{kit, tokens};
 
 /// Where a page is scrolled to: its offset, or for a long list the row at the top and how far into it.
@@ -251,16 +252,23 @@ impl LongList {
         }
     }
 
-    /// The list to draw; `row` draws the row at an index of the last `set`.
-    pub fn view(&self, mut row: impl FnMut(usize, &mut Window, &mut App) -> AnyElement + 'static) -> List {
+    /// The list to draw; `row` draws the row at an index of the last `set`. A screen reader is given the number of rows, and
+    /// the place of each [`kit::row`](crate::kit::row) in view. Name the list with `aria_label`.
+    pub fn view(&self, mut row: impl FnMut(usize, &mut Window, &mut App) -> AnyElement + 'static) -> Stateful<Div> {
         let scroll = self.state.clone();
+        let n = self.keys.borrow().len();
         // A list hears nothing of the focus itself, so each row has it scroll to a control that Tab reaches.
         let row = move |i: usize, window: &mut Window, cx: &mut App| {
-            follow_focus(div(), &scroll)
-                .child(row(i, window, cx))
-                .into_any_element()
+            let row = row(i, window, cx);
+            placed_in_list(follow_focus(div(), &scroll), row, i, n).into_any_element()
         };
-        list(self.state.clone(), row).size_full()
+        div()
+            // Its own as long as the page keeps it.
+            .id(("long-list", Rc::as_ptr(&self.part_due).addr()))
+            .role(Role::List)
+            .aria_size_of_set(n)
+            .size_full()
+            .child(list(self.state.clone(), row).size_full())
     }
 }
 

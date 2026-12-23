@@ -104,7 +104,7 @@ let chart = chart::chart("price", &self.pointed, vec![line], chart::number_text)
 ## When to use
 
 - For values over time
-- `chart::spark`, for a small line in a row
+- `chart::spark`, beside a number in a row. Screen readers skip it.
 
 ## When not to use
 
@@ -155,7 +155,7 @@ The arrow keys go from day to day, and with Shift by a week.
 | `.day()` | The pointed day as days since 1970, for `Series::read`. |
 | `chart::head(value, change, when, c)` | The number over a chart with its change and the period, which become the pointed day's value, change and date. |
 | `chart::head_of(line, cursor, when, format, cx)` | The `head` of a chart of one line, which follows its cursor: `when` names the whole period, such as "past year". None when the line has no values. |
-| `chart::spark(closes, up, c)` | The small line of a table row: green or red by the direction, muted when it is unknown. It leaves out what is not a finite number. |
+| `chart::spark(closes, up, c)` | The small line of a table row: green or red by the direction, muted when it is unknown. It leaves out what is not a finite number. A screen reader does not find it, so put the number or the change beside it as text. |
 | `chart::number_text(value)` | A value with at most two decimals, as `Hooks::number_text` writes it. Pass it to `chart` as the format. |
 | `chart::percent_text(value)` | A change such as "+1.5%", for the format of a chart that is `percent` and for the change in `head`. |
 | `chart::day_text(day)` | "14 Dec", or "14 Dec 2025", as `Hooks::day_text` writes it: the text beside a hovered day's number. `day` counts from 1970, as in `Cursor::day`; one outside the calendar is written as the first. |

@@ -60,6 +60,10 @@ pub struct Strings {
     pub unsaved: &'static str,
     /// What a screen reader says of a step in a `Timeline` that has not started, after its title.
     pub ahead: &'static str,
+    /// What a screen reader says of a row with a `kit::check` that is done.
+    pub done: &'static str,
+    /// The same of one that is still to do.
+    pub not_done: &'static str,
     /// What a screen reader calls the line of a `split`.
     pub resize: &'static str,
     /// What a screen reader says of a field that must be filled in, after its label.
@@ -100,6 +104,8 @@ pub(crate) const ENGLISH: Strings = Strings {
     sorted_down: "sorted descending",
     unsaved: "not saved",
     ahead: "not started",
+    done: "done",
+    not_done: "not done",
     resize: "Resize the pane",
     required: "required",
     key: english_key,

@@ -67,8 +67,11 @@ middle number and has a line that starts with "Breaking:".
   the line of a chosen tab are in the accent, and go with your own. In dark the sidebar and the bars are lighter than the page,
   and errors are a clear red. `fg` is softer than `fg_strong`. All pairs of text and background pass `contrast::check`.
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
-- Breaking: `Strings` has `ahead`, `copy`, `find_command`, `key`, `more_of`, `no_command`, `page`, `resize`, `sorted_up`,
-  `sorted_down` and `unsaved`. Fill the rest with `..Strings::default()`.
+- Breaking: `in_view::LongList::view` returns a `Stateful<Div>` around gpui's `List`. You size and style it as before, but a
+  function that returns it as `List` has to name the new type, and gpui's own methods of `List` are gone. A screen reader is
+  given its number of rows and the place of each `kit::row` in view.
+- Breaking: `Strings` has `ahead`, `copy`, `done`, `find_command`, `key`, `more_of`, `no_command`, `not_done`, `page`, `resize`,
+  `sorted_up`, `sorted_down` and `unsaved`. Fill the rest with `..Strings::default()`.
 - Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
   are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it. The ones that end in
   `_off` stay out. The arrow keys reach the rows after any number of buttons.
@@ -109,6 +112,9 @@ middle number and has a line that starts with "Breaking:".
 - A screen reader finds the text of a `Timeline`, and which step runs or has not started.
 - A screen reader finds a `kit::list` and a `Timeline` as lists, with their number of rows. If you gave the
   card of a `kit::list` the role of a list yourself, take that off.
+- A screen reader is told whether a `kit::check` is done, with the row around it. A row with an `aria_toggled` tells it itself.
+- A screen reader calls a `kit::row` without an `aria_label` by the plain title of its `kit::lines`.
+- A screen reader finds a `kit::segmented` as a group, with the place of each part.
 - A screen reader says `kit::failed` and `kit::changed` when they appear.
 - A screen reader says a `Banner` and the error of a `Field` or `FilePicker` when they appear, and finds the help of a `Field`.
 - A screen reader says a `kit::note` when it appears, and Tab reaches its buttons.

@@ -9,7 +9,7 @@ use super::text::icon;
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::press::pressed;
-use crate::said::{listed, said};
+use crate::said::{heard, listed, said};
 use crate::tokens;
 
 /// The least height of a row.
@@ -120,7 +120,8 @@ pub fn list(rows: Vec<AnyElement>, inset: Pixels, c: &Colors) -> Div {
     card(c).child(listed(body, size, ids, Location::caller()))
 }
 
-/// A row of a `list` that opens something: add its `on_click`, and an `aria_label` for screen readers.
+/// A row of a `list` that opens something: add its `on_click`. A screen reader calls it by its `aria_label`, or
+/// without one by the plain title of its [`lines`](crate::kit::lines).
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -185,9 +186,7 @@ pub fn setting(name: impl Into<SharedString>, help: Option<String>, control: imp
 /// # }
 /// ```
 pub fn still_row(id: impl Into<ElementId>) -> Stateful<Div> {
-    div()
-        .id(id)
-        .role(Role::ListItem)
+    heard(div().id(id).role(Role::ListItem))
         .group(ROW_GROUP)
         .flex()
         .items_center()

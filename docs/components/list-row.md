@@ -96,7 +96,7 @@ The arrow keys move over the rows with `kit::stop` and `keys::over`. Tab stops o
 
 ## Accessibility
 
-Give every row an `aria_label`.
+Give a row without `kit::lines` an `aria_label`.
 
 ## API
 
@@ -106,9 +106,9 @@ Give every row an `aria_label`.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::row(id, c)` | A row of a `list` that opens something: add its `on_click`, and an `aria_label` for screen readers. |
+| `kit::row(id, c)` | A row of a `list` that opens something: add its `on_click`. A screen reader calls it by its `aria_label`, or without one by the plain title of its `lines`. |
 | `kit::still_row(id)` | A row that is not clickable itself, for rows with only a button in them. |
-| `kit::lines(title, meta, c)` | A title over a muted line, filling the row. |
+| `kit::lines(title, meta, c)` | A title over a muted line, filling the row. A `row` without an `aria_label` takes a plain title as its name. |
 | `kit::Title` | The first thing in a row: plain text, which shows in full in a tooltip where it is cut, or an element. |
 | `kit::Title::Text` | Plain text. |
 | `kit::Title::Drawn` | An element that draws itself. |

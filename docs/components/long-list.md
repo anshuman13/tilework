@@ -87,7 +87,7 @@ impl Render for Diary {
 
 ## Accessibility
 
-A screen reader knows only the rows in view, so say the total in the header.
+Say the total in the header. Only a `LongList` tells a screen reader its number of rows, and not on a Mac.
 
 ## API
 
@@ -112,7 +112,7 @@ A screen reader knows only the rows in view, so say the total in the header.
 | `.at()` | The place it is scrolled to, for `put`. |
 | `.put(top)` | Shows the list from there at the next `set`, instead of from the cursor. |
 | `.set(rows, cursor)` | The page's rows for this frame. A row with a field brings its focus handle: it is drawn out of view too while it has the focus, so the keys still reach the page. |
-| `.view(row)` | The list to draw; `row` draws the row at an index of the last `set`. |
+| `.view(row)` | The list to draw; `row` draws the row at an index of the last `set`. A screen reader is given the number of rows, and the place of each `kit::row` in view. Name the list with `aria_label`. |
 | `in_view::card_row(row, first, last, inset, c)` | One row of a `kit::list` card, drawn on its own: the sides, the top or bottom edge of the first and last row, and a separator from `inset` over the others. |
 | `in_view::in_column(row, above)` | A row in the page's centred column, `above` below the one before it. The outer block takes the list's width, which a flex row does not. |
 | `in_view::Top` | Where a page is scrolled to: its offset, or for a long list the row at the top and how far into it. |

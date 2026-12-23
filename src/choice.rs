@@ -560,7 +560,7 @@ impl RenderOnce for Choices {
                     .children(parts)
                     .into_any_element(),
             ],
-            Form::Segments => vec![kit::segmented(parts, &c).into_any_element()],
+            Form::Segments => vec![kit::track(kit::parts_row().children(parts), &c).into_any_element()],
             // The scroll handle knows the places of direct children only.
             Form::Tabs => parts.into_iter().map(IntoElement::into_any_element).collect(),
         };

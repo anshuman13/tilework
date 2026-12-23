@@ -36,7 +36,7 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 
 ## What your app has to do
 
-- Name each row that opens something with `aria_label`, and say its state.
+- Name a row and its state in its `aria_label`. Without one it has the title of its `kit::lines`.
 - Put a sentence or a table beside a chart or picture.
 - Test your own colours with `contrast::check`.
 
