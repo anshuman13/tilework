@@ -438,7 +438,14 @@ public fun LineChart(
                         }
                         drawPath(fill, shown[0].color.copy(alpha = AREA_ALPHA))
                     }
-                    drawLine(base, Offset(0f, by), Offset(size.width, by), Tokens.hairline.toPx())
+                    val dash = Tokens.sp2.toPx()
+                    drawLine(
+                        if (baseline == null) base else cross,
+                        Offset(0f, by),
+                        Offset(size.width, by),
+                        Tokens.hairline.toPx(),
+                        pathEffect = if (baseline == null) null else PathEffect.dashPathEffect(floatArrayOf(dash, dash))
+                    )
                     shown.forEach { s ->
                         linePath(
                             s.points.map { plot.x(it.day) to plot.y(it.value) },
