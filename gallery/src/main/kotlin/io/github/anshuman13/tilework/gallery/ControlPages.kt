@@ -30,7 +30,7 @@ val controlPages = listOf(
     Page("Button") {
         Sample("Variants") { Side { ButtonVariant.entries.forEach { Button(it.name, {}, variant = it) } } }
         Sample("Sizes") {
-            Side { ButtonSize.entries.forEach { Button(it.name, {}, variant = ButtonVariant.Tinted, size = it) } }
+            Side { ButtonSize.entries.forEach { Button(it.name, {}, size = it) } }
         }
         Sample("With an icon") {
             Side {

@@ -52,7 +52,7 @@ Closing asks first when `changed` is true: "Discard changes?".
 
 - Do set `padded` for fields. Rows bring their own space.
 - Do keep `ready` true and show errors at the fields when the button is pressed.
-- Do turn `ready` off while it saves.
+- Do turn `ready` off while it saves. The button is then only an outline.
 - Don't close it before saving has worked.
 
 ## Accessibility

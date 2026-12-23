@@ -73,13 +73,13 @@ val overPages = listOf(
     Page("Dialog") {
         Opener("Plain") { close ->
             Dialog("Share this note?", close, detail = "Anyone with the link can read it.", icon = "share", actions = {
-                Button("Not now", close, variant = ButtonVariant.Plain)
+                Button("Not now", close)
                 Button("Share", close, variant = ButtonVariant.Filled)
             })
         }
         Opener("With a warning and content") { close ->
             Dialog("Leave the list?", close, icon = "warning", tone = DialogTone.Warn, actions = {
-                Button("Stay", close, variant = ButtonVariant.Plain)
+                Button("Stay", close)
                 Button("Leave", close, variant = ButtonVariant.Danger)
             }) { Text("The other 3 people keep it.") }
         }

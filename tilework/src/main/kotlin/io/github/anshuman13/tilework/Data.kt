@@ -239,7 +239,7 @@ public fun LoadMore(
             Spinner(Modifier.semantics { contentDescription = s.loading })
         } else {
             if (error != null) Text(error, style = Type.subheadline, color = palette.err, textAlign = TextAlign.Center)
-            Button(if (error == null) s.loadMore else s.tryAgain, onClick, variant = ButtonVariant.Plain)
+            Button(if (error == null) s.loadMore else s.tryAgain, onClick)
         }
     }
 }

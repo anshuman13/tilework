@@ -295,8 +295,7 @@ public fun FormSheet(
                     action,
                     onAction,
                     Modifier.padding(horizontal = Tokens.listPad, vertical = Tokens.sp4),
-                    variant = ButtonVariant.Filled,
-                    size = ButtonSize.Lg,
+                    variant = if (ready) ButtonVariant.Filled else ButtonVariant.Outlined,
                     enabled = ready,
                     fill = true
                 )
@@ -663,7 +662,7 @@ public fun ConfirmDialog(
         modifier = modifier,
         detail = detail,
         actions = {
-            Button(LocalStrings.current.cancel, onDismiss, variant = ButtonVariant.Plain)
+            Button(LocalStrings.current.cancel, onDismiss)
             Button(action, {
                 onConfirm()
                 onDismiss()
@@ -770,7 +769,7 @@ public fun TextDialog(
             }
         },
         dismissButton = {
-            DisableSelection { Button(LocalStrings.current.cancel, onDismiss, variant = ButtonVariant.Plain) }
+            DisableSelection { Button(LocalStrings.current.cancel, onDismiss) }
         },
     )
 }

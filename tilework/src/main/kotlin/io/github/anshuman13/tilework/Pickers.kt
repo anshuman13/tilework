@@ -59,11 +59,11 @@ public fun DateDialog(
                     onConfirm(
                         picker.selectedDateMillis?.let(::utcDay)
                     )
-                }, variant = ButtonVariant.Plain, size = ButtonSize.Sm)
+                }, size = ButtonSize.Sm)
             }
         },
         dismissButton = {
-            DisableSelection { Button(dismiss, onDismissButton, variant = ButtonVariant.Plain, size = ButtonSize.Sm) }
+            DisableSelection { Button(dismiss, onDismissButton, size = ButtonSize.Sm) }
         },
     ) { DisableSelection { DatePicker(picker) } }
 }
@@ -103,14 +103,13 @@ public fun DateRangeDialog(
                 Button(
                     confirm,
                     { if (start != null && end != null) onConfirm(start..end) },
-                    variant = ButtonVariant.Plain,
                     size = ButtonSize.Sm,
                     enabled = start != null && end != null
                 )
             }
         },
         dismissButton = {
-            DisableSelection { Button(dismiss, onDismissButton, variant = ButtonVariant.Plain, size = ButtonSize.Sm) }
+            DisableSelection { Button(dismiss, onDismissButton, size = ButtonSize.Sm) }
         },
     ) {
         DisableSelection {
@@ -174,13 +173,12 @@ public fun TimeDialog(
                 Button(
                     confirm,
                     { onConfirm(time.hour, time.minute) },
-                    variant = ButtonVariant.Plain,
                     size = ButtonSize.Sm
                 )
             }
         },
         dismissButton = {
-            DisableSelection { Button(dismiss, onDismissButton, variant = ButtonVariant.Plain, size = ButtonSize.Sm) }
+            DisableSelection { Button(dismiss, onDismissButton, size = ButtonSize.Sm) }
         },
     )
 }

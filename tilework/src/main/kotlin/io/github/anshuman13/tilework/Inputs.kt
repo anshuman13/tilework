@@ -226,7 +226,7 @@ public fun MultiCombobox(
             label,
             items,
             { open = false },
-            { Button(s.done, { open = false }, variant = ButtonVariant.Plain) }
+            { Button(s.done, { open = false }) }
         ) { item ->
             Checkbox(
                 item.id in selected,

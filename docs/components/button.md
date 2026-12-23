@@ -34,19 +34,18 @@ Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
 
 ## Variants
 
-![The five variants: Filled, Tinted, Gray, Plain and Danger](images/button-variants-light.png)
+![The four variants: Filled, Outlined, Danger and Plain](images/button-variants-light.png)
 
 | Variant | For |
 |---|---|
 | `Filled` | The main action. One on a screen at most. |
-| `Tinted` | An action that matters more than the others, but is not the main one. |
-| `Gray` | Every other action. This is the default. |
-| `Plain` | The way out beside a stronger button, such as "Not now". |
+| `Outlined` | Every other action. This is the default. |
 | `Danger` | An action that deletes something. |
+| `Plain` | An action that matters least, beside an outlined one. |
 
 ![The three sizes](images/button-sizes-light.png)
 
-`Md` is 40dp high and fits most places. `Sm` (32dp) goes in a card or a row, and `Lg` (56dp) stands alone at the bottom of a page.
+`Md` is 44dp high and fits most places. `Sm` (32dp) goes in a card or a row, and `Lg` (56dp) stands alone at the bottom of a page.
 
 ![Buttons with an icon before the text](images/button-with-an-icon-light.png)
 
@@ -54,7 +53,7 @@ Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
 
 ## States
 
-![The five variants turned off](images/button-off-light.png)
+![The four variants turned off](images/button-off-light.png)
 
 A button that is off is faded and takes no taps. While its action runs, turn it off and change its text: "Saving…".
 

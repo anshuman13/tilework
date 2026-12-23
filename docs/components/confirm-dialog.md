@@ -36,7 +36,7 @@ if (open) {
 
 ## Variants
 
-!["Delete this note?" with Cancel and a red Delete button](images/confirm-dialog-danger-light.png)
+!["Delete this note?" with Cancel and a Delete button in red](images/confirm-dialog-danger-light.png)
 
 !["Archive 12 notes?" with Cancel and a filled Archive button](images/confirm-dialog-nothing-is-lost-light.png)
 

@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - A page for every component in `docs/components`: when to use it, its variants, states and parameters.
 
+### Changed
+
+- Breaking: `ButtonVariant` is `Filled`, `Outlined` (the default), `Danger` and `Plain`. `Tinted` and `Gray` are gone: use `Outlined`.
+- Buttons are pills, and a medium one is 44dp high. Cancel is outlined in every dialog, and `FormSheet` fills its button once the form is ready.
+
 ### Fixed
 
 - TalkBack says that `Button`, `IconBtn` and `Fab` are buttons.

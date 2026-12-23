@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,6 +35,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -54,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 
 private const val DISABLED_ALPHA = 0.38f
+private const val OUTLINE_ALPHA = 0.2f
 
 // Line icons are drawn on a 24 unit grid with most ink inside 3 to 21. Drawing the middle 22 units across the box gives
 // them the same visible size as a codicon glyph of the same box size.
@@ -61,8 +64,8 @@ private const val ICON_VIEW = 22f
 private const val ICON_INSET = 1f
 private const val DASH_STROKES = 3
 
-/** How strong a button looks; one [Filled] on a screen, [Danger] for an action that deletes. */
-public enum class ButtonVariant { Filled, Tinted, Gray, Plain, Danger }
+/** How strong a button looks; one [Filled] on a screen, [Danger] for an action that deletes, [Plain] for only its text. */
+public enum class ButtonVariant { Filled, Outlined, Danger, Plain }
 
 /** How large a button is; [Lg] for the one action at the bottom of a page. */
 public enum class ButtonSize { Sm, Md, Lg }
@@ -82,7 +85,7 @@ public fun Button(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    variant: ButtonVariant = ButtonVariant.Gray,
+    variant: ButtonVariant = ButtonVariant.Outlined,
     size: ButtonSize = ButtonSize.Md,
     icon: String? = null,
     enabled: Boolean = true,
@@ -91,24 +94,23 @@ public fun Button(
     val c = palette
     val (bg, fg) = when (variant) {
         ButtonVariant.Filled -> c.primary to c.onPrimary
-        ButtonVariant.Tinted -> c.accentSoft to c.onSecondaryContainer
-        ButtonVariant.Gray -> c.sunken to c.accentText
-        ButtonVariant.Plain -> Color.Transparent to c.accentText
-        ButtonVariant.Danger -> c.errContainer to c.onErrContainer
+        ButtonVariant.Outlined, ButtonVariant.Plain -> Color.Transparent to c.fg
+        ButtonVariant.Danger -> Color.Transparent to c.err
     }
     val (h, pad, style) = when (size) {
-        ButtonSize.Sm -> Triple(Tokens.controlSm, Tokens.sp6, Type.callout)
+        ButtonSize.Sm -> Triple(Tokens.controlSm, Tokens.sp8, Type.callout)
         ButtonSize.Md -> Triple(Tokens.buttonMd, Tokens.sp8, Type.body.copy(fontWeight = FontWeight.Medium))
         ButtonSize.Lg -> Triple(Tokens.buttonLg, Tokens.sp12, Type.body.copy(fontWeight = FontWeight.SemiBold))
     }
     val gap = when (size) { ButtonSize.Sm -> Tokens.sp2
         ButtonSize.Md -> Tokens.sp4
         ButtonSize.Lg -> Tokens.sp4 }
-    val shape = if (size == ButtonSize.Lg) RoundedCornerShape(Tokens.radiusLg) else RoundedCornerShape(Tokens.radius)
+    val shape = RoundedCornerShape(Tokens.radiusPill)
     Row(
         modifier.minimumInteractiveComponentSize().then(
             if (fill) Modifier.fillMaxWidth() else Modifier
-        ).height(h).alpha(if (enabled) 1f else DISABLED_ALPHA).clip(shape).background(bg)
+        ).heightIn(min = h).alpha(if (enabled) 1f else DISABLED_ALPHA).clip(shape).background(bg)
+            .then(outline(variant, shape))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = pad),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
@@ -116,6 +118,12 @@ public fun Button(
         if (icon != null) TileworkIcon(icon, null, Tokens.iconSm, tint = fg)
         Text(text, style = style, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
+}
+
+@Composable
+private fun outline(variant: ButtonVariant, shape: Shape): Modifier = when (variant) {
+    ButtonVariant.Filled, ButtonVariant.Plain -> Modifier
+    else -> Modifier.border(Tokens.hairline, palette.fg.copy(alpha = OUTLINE_ALPHA), shape)
 }
 
 // Drawn at a fixed size that ignores the font scale.

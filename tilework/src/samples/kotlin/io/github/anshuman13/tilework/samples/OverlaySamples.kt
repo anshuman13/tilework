@@ -149,7 +149,7 @@ internal fun DialogSample() {
             detail = "Everyone with the link can read it.",
             icon = "share",
             actions = {
-                Button("Not now", onClick = { open = false }, variant = ButtonVariant.Plain)
+                Button("Not now", onClick = { open = false })
                 Button("Share", onClick = { open = false }, variant = ButtonVariant.Filled)
             }
         )
