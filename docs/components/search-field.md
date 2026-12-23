@@ -1,0 +1,55 @@
+---
+title: Search field
+group: Fields
+summary: The search box above a list.
+names: [SearchField]
+related: [text-field, chip, combobox]
+since: 0.1.0
+---
+
+## When to use
+
+- At the top of a list that is too long to look through.
+
+## When not to use
+
+- To pick one of a list in a form, use a [`Combobox`](combobox.md). It has a search field inside.
+- To narrow a list by a few fixed things, use chips in a [`ChipRow`](chip.md).
+
+## Example
+
+<!-- code: SearchFieldSample -->
+```kotlin
+var query by remember { mutableStateOf("kale") }
+SearchField(query, { query = it }, placeholder = "Search notes")
+```
+<!-- end -->
+
+## States
+
+![An empty search field, and one with a word and a cross to clear it](images/search-field-empty-and-filled-light.png)
+
+## Do and don't
+
+- Do say in the placeholder what is searched: "Search notes".
+- Do show results while someone types, when the list is on the phone.
+- Do let the field scroll away with the list.
+- Do show an `EmptyState` when nothing is found.
+
+## Accessibility
+
+- The cross is read as "Clear". It shows only when there is text.
+- The placeholder is what tells people the purpose, since the field has no label.
+
+## API
+
+### SearchField
+
+The search box above a list, with a clear button once there is text.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `value` | `String` | required | The text in the box. |
+| `onValueChange` | `(String) -> Unit` | required | Gets the text after every change. |
+| `placeholder` | `String` | required | What is searched, such as "Search notes". |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |

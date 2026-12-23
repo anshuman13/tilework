@@ -60,6 +60,19 @@ internal fun headingColor(role: HeadingRole, c: TileworkColors): Color =
 /**
  * Plain text by its role; the style and colour follow from [role] and [tone].
  *
+ * @param role What it is for, which sets its size and colour.
+ * @param tone A colour with a meaning.
+ * @param style A style of your own, in place of the one of [role].
+ * @param color A colour of your own, in place of the one of [tone].
+ * @param maxLines The most lines before it is cut.
+ * @param overflow How a cut text ends.
+ * @param softWrap Whether it wraps.
+ * @param minLines The least height, in lines of text.
+ * @param fontWeight How bold it is.
+ * @param fontStyle Upright or italic.
+ * @param textAlign Where the text sits in its width.
+ * @param textDecoration A line under or through the text.
+ * @param onTextLayout Gets the measured text.
  * @sample io.github.anshuman13.tilework.samples.TextSample
  */
 @Composable
@@ -88,6 +101,10 @@ public fun Text(
 /**
  * Text that takes its style and colour from the component around it, such as a button or a menu.
  *
+ * @param color A colour of your own, in place of the one around it.
+ * @param fontWeight How bold it is.
+ * @param maxLines The most lines before it is cut.
+ * @param overflow How a cut text ends.
  * @sample io.github.anshuman13.tilework.samples.SlotTextSample
  */
 @Composable
@@ -104,6 +121,18 @@ public fun SlotText(
 /**
  * Text with spans or links, with the look of body text.
  *
+ * @param text The words with their spans or links.
+ * @param style The style around the spans.
+ * @param color The colour around the spans.
+ * @param maxLines The most lines before it is cut.
+ * @param overflow How a cut text ends.
+ * @param softWrap Whether it wraps.
+ * @param minLines The least height, in lines of text.
+ * @param fontWeight How bold it is.
+ * @param fontStyle Upright or italic.
+ * @param textAlign Where the text sits in its width.
+ * @param inlineContent What stands inside the text, such as an icon, by its id.
+ * @param onTextLayout Gets the measured text.
  * @sample io.github.anshuman13.tilework.samples.TextSpansSample
  */
 @Composable
@@ -130,6 +159,8 @@ public fun Text(
 /**
  * A title that TalkBack users can jump to.
  *
+ * @param text The title.
+ * @param role Its level.
  * @sample io.github.anshuman13.tilework.samples.HeadingSample
  */
 @Composable
@@ -147,6 +178,8 @@ public fun Heading(
 /**
  * A text on its own line that opens something; for a link inside a sentence use an annotated string.
  *
+ * @param text Where it leads, such as "Read the guide".
+ * @param role The size of the text.
  * @sample io.github.anshuman13.tilework.samples.LinkSample
  */
 @Composable

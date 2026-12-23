@@ -268,6 +268,9 @@ private fun FieldFrame(
 /**
  * The search box above a list, with a clear button once there is text.
  *
+ * @param value The text in the box.
+ * @param onValueChange Gets the text after every change.
+ * @param placeholder What is searched, such as "Search notes".
  * @sample io.github.anshuman13.tilework.samples.SearchFieldSample
  */
 @Composable
@@ -347,6 +350,9 @@ private fun FieldNote(hint: String?, error: String?, indent: Dp = 0.dp) {
 /**
  * A yes or no that is saved with a form, or one of several picks; the whole row toggles.
  *
+ * @param checked Whether it is on.
+ * @param onCheckedChange Gets the new value after a tap.
+ * @param size How large it is drawn; the row stays 48dp high.
  * @sample io.github.anshuman13.tilework.samples.CheckboxSample
  */
 @Composable
@@ -384,6 +390,9 @@ public fun Checkbox(
 /**
  * An on or off that applies at once; the whole row toggles.
  *
+ * @param checked Whether it is on.
+ * @param onCheckedChange Gets the new value after a tap.
+ * @param size How large it is drawn; the row stays 48dp high.
  * @sample io.github.anshuman13.tilework.samples.SwitchSample
  */
 @Composable

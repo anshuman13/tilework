@@ -234,6 +234,7 @@ private fun DrawScope.triangle(cx: Float, cy: Float, r: Float, up: Boolean, fill
 /**
  * The small colour square that names a series in a legend of your own.
  *
+ * @param color The colour of the series.
  * @sample io.github.anshuman13.tilework.samples.SwatchSample
  */
 @Composable
@@ -244,6 +245,7 @@ public fun Swatch(color: Color, modifier: Modifier = Modifier): Unit = Box(
 /**
  * Names and colours of the series, on one line that scrolls sideways; [LineChart] shows its own.
  *
+ * @param series The lines to name.
  * @sample io.github.anshuman13.tilework.samples.LegendSample
  */
 @Composable
@@ -267,6 +269,7 @@ public fun Legend(series: List<ChartSeries>, modifier: Modifier = Modifier) {
 /**
  * The line in place of a chart that has no values.
  *
+ * @param text What the line says.
  * @sample io.github.anshuman13.tilework.samples.ChartEmptySample
  */
 @Composable
@@ -280,6 +283,7 @@ public fun ChartEmpty(modifier: Modifier = Modifier, text: String = LocalStrings
 /**
  * The line in place of a chart whose values are on the way.
  *
+ * @param text What the line says.
  * @sample io.github.anshuman13.tilework.samples.ChartLoadingSample
  */
 @Composable
@@ -293,6 +297,9 @@ public fun ChartLoading(modifier: Modifier = Modifier, text: String = LocalStrin
 /**
  * The first and last label of an axis, for a chart you draw yourself.
  *
+ * @param start The first label.
+ * @param end The last label.
+ * @param vertical Puts the labels under each other, for the axis at the side.
  * @sample io.github.anshuman13.tilework.samples.AxisSample
  */
 @Composable
@@ -325,6 +332,9 @@ public data class TooltipRow(
 /**
  * The values at the touched place, for a chart you draw yourself; [LineChart] shows its own.
  *
+ * @param title The day or place that was touched.
+ * @param rows The values there.
+ * @param notes More lines under the values.
  * @sample io.github.anshuman13.tilework.samples.ChartTooltipSample
  */
 @Composable
@@ -356,6 +366,13 @@ public fun ChartTooltip(
 /**
  * Values over days, one line for each series; a touch shows the values of that day.
  *
+ * @param series The lines.
+ * @param format Writes a value as text.
+ * @param label What the chart shows. TalkBack reads it.
+ * @param markers Triangles on the first line, for days when something happened.
+ * @param baseline A dashed line at this value.
+ * @param log Uses a scale where equal distances are equal percentages.
+ * @param area Fills the space under the first line.
  * @sample io.github.anshuman13.tilework.samples.LineChartSample
  */
 @Composable
@@ -523,6 +540,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBar(
 /**
  * Compares named values, gains to the right and losses to the left; [plain] when the sign means nothing.
  *
+ * @param rows The bars, in the order they show.
+ * @param format Writes a value as text.
+ * @param label What the chart shows. TalkBack reads it.
+ * @param onSelect Gets the `key` of a tapped bar; null when a tap does nothing.
+ * @param plain Gives all bars one colour.
  * @sample io.github.anshuman13.tilework.samples.BarChartSample
  */
 @Composable
@@ -583,6 +605,10 @@ private fun BarLine(
 /**
  * Compares two or more values in each row; a tap on a row shows the numbers.
  *
+ * @param rows The groups of bars.
+ * @param series The name and colour of each bar in a group.
+ * @param format Writes a value as text.
+ * @param label What the chart shows. TalkBack reads it.
  * @sample io.github.anshuman13.tilework.samples.PairBarsSample
  */
 @Composable
@@ -658,6 +684,10 @@ public data class ShareSlice(
 /**
  * Shares of a whole as one split bar, with label, value and percent under it; hidden below [min] rows.
  *
+ * @param label What is split. TalkBack reads it.
+ * @param rows The parts, the largest first.
+ * @param format Writes a value as text.
+ * @param min The fewest parts it shows for.
  * @sample io.github.anshuman13.tilework.samples.ShareBarSample
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -708,6 +738,8 @@ public fun ShareBar(
 /**
  * A small line without axes for a list row; [up] picks the gain or loss colour, null is grey.
  *
+ * @param closes The values, from old to new.
+ * @param up The gain colour for true, the loss colour for false, grey for null.
  * @sample io.github.anshuman13.tilework.samples.SparklineSample
  */
 @Composable
@@ -731,6 +763,10 @@ public fun Sparkline(closes: List<Double>, up: Boolean?, modifier: Modifier = Mo
 /**
  * Values over named steps in place of days; the first line is solid with dots, the others are dashed.
  *
+ * @param points The steps, with a value for each line.
+ * @param lines The name and colour of each line.
+ * @param format Writes a value as text.
+ * @param label What the chart shows. TalkBack reads it.
  * @sample io.github.anshuman13.tilework.samples.CurveChartSample
  */
 @Composable
@@ -849,6 +885,9 @@ internal fun heatColor(step: Int) = when (step) {
 /**
  * Tiles sized by value and coloured by change; a tap opens a tile, a long press shows its title below.
  *
+ * @param tiles The tiles.
+ * @param label What the map shows. TalkBack reads it.
+ * @param onOpen Gets the `key` of a tapped tile.
  * @sample io.github.anshuman13.tilework.samples.TreemapSample
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -999,6 +1038,7 @@ private fun pickRow(onSelect: ((String) -> Unit)?, key: String): Modifier =
  * A sound level from 0 to 1 over time, newest on the right. [levels] is read while drawing, so only the line is
  * redrawn.
  *
+ * @param levels Gives the levels, from 0 to 1, the newest last.
  * @sample io.github.anshuman13.tilework.samples.LevelLineSample
  */
 @Composable

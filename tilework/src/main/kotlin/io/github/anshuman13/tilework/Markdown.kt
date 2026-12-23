@@ -127,6 +127,12 @@ internal fun annotate(
  *
  * [codeBlock] draws a code block in place of [CodeBlock]; `closed` is false while the end of the block has not arrived.
  *
+ * @param text The Markdown.
+ * @param streaming Whether the text still grows.
+ * @param reading Uses the larger style for long texts.
+ * @param onLink Gets every tapped link; without it, web links open in the browser.
+ * @param codeIsLink Picks the inline code that is a link too.
+ * @param codeBlock Draws a code block in place of [CodeBlock].
  * @sample io.github.anshuman13.tilework.samples.MarkdownSample
  */
 @Composable
@@ -232,6 +238,10 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
  * Code in a box with its language and a copy button. [colored] is the same text with syntax colours; [actions] come
  * before the copy button.
  *
+ * @param text The code.
+ * @param lang The language, as written above the code.
+ * @param colored The same text with syntax colours.
+ * @param actions Icon buttons before the copy button.
  * @sample io.github.anshuman13.tilework.samples.CodeBlockSample
  */
 @Composable

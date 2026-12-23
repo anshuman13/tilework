@@ -68,6 +68,9 @@ public data class Choice(
 /**
  * One pick out of a few that all stay in view; use [Select] for more than about five.
  *
+ * @param items The choices, in the order they show.
+ * @param selected The `id` of the chosen one; null for none.
+ * @param onSelect Gets the `id` of the choice that was tapped.
  * @sample io.github.anshuman13.tilework.samples.RadioGroupSample
  */
 @Composable
@@ -117,6 +120,7 @@ public fun RadioGroup(
 /**
  * The checkbox above a list of checkboxes; [checked] is null when only some of them are on.
  *
+ * @param checked On, off, or null for some.
  * @sample io.github.anshuman13.tilework.samples.TriStateCheckboxSample
  */
 @Composable
@@ -155,6 +159,9 @@ public fun TriStateCheckbox(
 /**
  * Two to four short picks side by side that change what shows below; use [Tabs] for the views of a page.
  *
+ * @param items Two to four choices.
+ * @param selected The `id` of the chosen one; null for none.
+ * @param onSelect Gets the `id` of the choice that was tapped.
  * @sample io.github.anshuman13.tilework.samples.SegmentedControlSample
  */
 @Composable
@@ -246,6 +253,12 @@ private fun sliderColors() = SliderDefaults.colors(
  * value (a percentage of the range by default), [steps] is how many stops lie between the ends, and [onDone] runs when
  * the finger lifts.
  *
+ * @param value The value, inside [range].
+ * @param onValueChange Gets the value while the finger moves.
+ * @param range The lowest and the highest value.
+ * @param steps How many stops lie between the two ends; 0 for none.
+ * @param format Writes the value beside the label; a percentage of the range by default.
+ * @param onDone Runs when the finger lifts.
  * @sample io.github.anshuman13.tilework.samples.SliderSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -297,6 +310,12 @@ public fun Slider(
 /**
  * A lowest and a highest value in a range, such as a price filter; the parameters are those of [Slider].
  *
+ * @param value The lowest and the highest value that are chosen.
+ * @param onValueChange Gets both values while a finger moves.
+ * @param range The lowest and the highest value there are.
+ * @param steps How many stops lie between the two ends; 0 for none.
+ * @param format Writes a value beside the label; a percentage of the range by default.
+ * @param onDone Runs when the finger lifts.
  * @sample io.github.anshuman13.tilework.samples.RangeSliderSample
  */
 @OptIn(ExperimentalMaterial3Api::class)

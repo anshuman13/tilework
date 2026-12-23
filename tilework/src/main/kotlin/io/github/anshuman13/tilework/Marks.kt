@@ -65,6 +65,9 @@ private fun AvatarText(text: String, size: AvatarSize) {
 /**
  * A person or a group as a round picture, or as initials when there is no [image]; TalkBack reads [name].
  *
+ * @param name The person or group. TalkBack reads it, and the initials come from it.
+ * @param image The picture; null shows the initials.
+ * @param size How large it is.
  * @sample io.github.anshuman13.tilework.samples.AvatarSample
  */
 @Composable
@@ -90,6 +93,10 @@ public fun Avatar(
 /**
  * Overlapping avatars of a few people; beyond [max] the last circle counts the rest.
  *
+ * @param names The people, in the order they show.
+ * @param max The most circles, with the one that counts the rest.
+ * @param size How large each circle is.
+ * @param image The picture for a name; null shows the initials.
  * @sample io.github.anshuman13.tilework.samples.AvatarGroupSample
  */
 @Composable
@@ -118,6 +125,7 @@ public fun AvatarGroup(
 /**
  * A [Panel] that opens or picks something as a whole; do not put other buttons in it.
  *
+ * @param selected Shows it as chosen.
  * @sample io.github.anshuman13.tilework.samples.CardSample
  */
 @Composable
@@ -151,6 +159,7 @@ public fun Card(
 /**
  * A line between two things side by side; the row around it needs a height, such as `IntrinsicSize.Min`.
  *
+ * @param color The colour of the line.
  * @sample io.github.anshuman13.tilework.samples.VerticalDividerSample
  */
 @Composable

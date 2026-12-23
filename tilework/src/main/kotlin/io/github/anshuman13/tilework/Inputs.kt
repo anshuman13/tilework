@@ -84,6 +84,9 @@ private fun PickBox(
 /**
  * One pick out of a list that opens as a menu; use [Combobox] when the list is long enough to search.
  *
+ * @param items The choices, in the order they show.
+ * @param selected The `id` of the chosen one; null for none.
+ * @param onSelect Gets the `id` of the choice that was tapped.
  * @sample io.github.anshuman13.tilework.samples.SelectSample
  */
 @Composable
@@ -149,6 +152,9 @@ private fun PickSheet(
 /**
  * One pick out of a long list, in a sheet with a search field.
  *
+ * @param items The choices, in the order they show.
+ * @param selected The `id` of the chosen one; null for none.
+ * @param onSelect Gets the `id` of the choice that was tapped.
  * @sample io.github.anshuman13.tilework.samples.ComboboxSample
  */
 @Composable
@@ -188,6 +194,9 @@ public fun Combobox(
 /**
  * Several picks out of a long list, in a sheet with a search field; each tap applies at once.
  *
+ * @param items The choices, in the order they show.
+ * @param selected The `id` of every chosen one.
+ * @param onSelect Gets the new set after each tap.
  * @sample io.github.anshuman13.tilework.samples.MultiComboboxSample
  */
 @Composable
@@ -238,6 +247,10 @@ internal fun numberIn(text: String, range: IntRange): Int? =
 /**
  * A whole number with buttons for one [step] less or more; what is typed is kept inside [range].
  *
+ * @param value The number; null while the box is empty.
+ * @param onValueChange Gets the number, already inside [range]; null when the box is emptied.
+ * @param range The lowest and the highest number.
+ * @param step How much one tap on a button adds or takes away.
  * @sample io.github.anshuman13.tilework.samples.NumberFieldSample
  */
 @Composable
@@ -293,6 +306,10 @@ public fun NumberField(
 /**
  * A one-time code of [length] digits, one box for each; [onDone] gets the code when the last digit is in.
  *
+ * @param value The digits so far.
+ * @param onValueChange Gets the digits after every change.
+ * @param length How many digits the code has.
+ * @param onDone Gets the code when the last digit is in.
  * @sample io.github.anshuman13.tilework.samples.CodeFieldSample
  */
 @Composable
@@ -354,6 +371,10 @@ private fun shortTime(time: LocalTime): String = time.format(DateTimeFormatter.o
 /**
  * A day, picked in a [DateDialog]; with [clearable] the dialog can also take the day away.
  *
+ * @param value The day; null for none.
+ * @param onValueChange Gets the picked day, or null when it is cleared.
+ * @param format Writes the day in the box.
+ * @param clearable Gives the dialog a Clear button in place of Cancel.
  * @sample io.github.anshuman13.tilework.samples.DateFieldSample
  */
 @Composable
@@ -395,6 +416,10 @@ public fun DateField(
 /**
  * A period from one day to another, picked in a [DateRangeDialog]; [clearable] is as in [DateField].
  *
+ * @param value The first and the last day; null for none.
+ * @param onValueChange Gets the picked period, or null when it is cleared.
+ * @param format Writes each of the two days in the box.
+ * @param clearable Gives the dialog a Clear button in place of Cancel.
  * @sample io.github.anshuman13.tilework.samples.DateRangeFieldSample
  */
 @Composable
@@ -437,6 +462,8 @@ public fun DateRangeField(
 /**
  * A time of day on a 24-hour clock, picked in a [TimeDialog].
  *
+ * @param value The time; null for none.
+ * @param onValueChange Gets the picked time.
  * @sample io.github.anshuman13.tilework.samples.TimeFieldSample
  */
 @Composable

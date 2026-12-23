@@ -97,6 +97,14 @@ import kotlin.math.roundToInt
  * A sheet that rises over the screen, for picks and details that keep the screen behind them. With [onBack] it shows a
  * back arrow, and Back calls it in place of closing. [motion] opens and closes it at the speed of the tokens.
  *
+ * @param title What the sheet is about.
+ * @param padded Puts space at the sides of the content; false for rows, which bring their own.
+ * @param full Opens at the full height it needs; false stops halfway first.
+ * @param count A number after the title.
+ * @param action A button at the end of the title line.
+ * @param onBack Shows a back arrow, and runs for it and for Back.
+ * @param scroll The scroll position of the content.
+ * @param motion Opens and closes it at the speed of the tokens.
  * @sample io.github.anshuman13.tilework.samples.SheetSample
  */
 @Composable
@@ -219,6 +227,13 @@ private fun SheetBody(
  * A full-height form with one button at the bottom; closing it asks first when [changed] is true.
  * [content] goes from side to side, as rows do; set [padded] for fields, which then get space around them.
  *
+ * @param title What the form is for.
+ * @param action The text of the button, a verb such as "Save".
+ * @param ready Turns the button on.
+ * @param changed Whether something was filled in; closing then asks first.
+ * @param onAction Runs after a tap on the button; close the sheet here.
+ * @param onDismiss Runs when it is closed without saving; take it off the page here.
+ * @param padded Puts space around the content, for fields.
  * @sample io.github.anshuman13.tilework.samples.FormSheetSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -322,6 +337,8 @@ private class DragOnlyToSheet : NestedScrollConnection {
 /**
  * A menu at the element it opens from; fill it with [MenuItem], [MenuLabel] and [MenuSeparator].
  *
+ * @param expanded Whether it is open.
+ * @param keepKeyboard Leaves the keyboard open, for a menu that belongs to a text field.
  * @sample io.github.anshuman13.tilework.samples.MenuSample
  */
 @Composable
@@ -347,6 +364,11 @@ public fun Menu(
 /**
  * One action or pick in a [Menu]; [danger] is for an action that deletes.
  *
+ * @param text The action or the choice.
+ * @param icon The name of an icon before the text; empty for none.
+ * @param danger The colour of an action that deletes.
+ * @param checked Shows a check mark in place of the icon.
+ * @param value A muted word at the end, such as the current setting.
  * @sample io.github.anshuman13.tilework.samples.MenuSample
  */
 @Composable
@@ -416,6 +438,9 @@ public fun MenuSeparator(modifier: Modifier = Modifier): Unit = HorizontalDivide
 /**
  * The three dots that open a [Menu] with the actions of a row or a page.
  *
+ * @param label What TalkBack reads for the button.
+ * @param expanded Whether the menu is open, for opening it from somewhere else too.
+ * @param content The items of the menu; call `dismiss` in each.
  * @sample io.github.anshuman13.tilework.samples.MoreButtonSample
  */
 @Composable
@@ -476,6 +501,8 @@ public class SnackState {
 /**
  * The place where snacks show, at the bottom of a screen; with a [floor] they stay above the input box.
  *
+ * @param state Which snack shows; made with `remember { SnackState() }`.
+ * @param floor The input boxes the snack stays above.
  * @sample io.github.anshuman13.tilework.samples.SnackHostSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -610,6 +637,13 @@ public enum class DialogTone { Neutral, Warn;
 /**
  * Asks before one action; name [action] by its verb, and set [danger] to false when nothing is lost.
  *
+ * @param title The question, such as "Delete the list?".
+ * @param detail What will happen.
+ * @param action The text of the button, the verb of the title.
+ * @param onConfirm Runs after a tap on that button; [onDismiss] runs after it.
+ * @param danger Colours the button for something that is lost.
+ * @param extra More below the detail, such as a checkbox.
+ * @param onDismiss Runs after either button, Back or a tap outside; take it off the page here.
  * @sample io.github.anshuman13.tilework.samples.ConfirmDialogSample
  */
 @Composable
@@ -642,6 +676,8 @@ public fun ConfirmDialog(
 /**
  * The one [SnackHost] of a whole app; raise a toast with [rememberShowSnack].
  *
+ * @param state Which toast shows; made with `remember { SnackState() }`.
+ * @param floor The input boxes the toast stays above.
  * @sample io.github.anshuman13.tilework.samples.ToastSample
  */
 @Composable
@@ -651,6 +687,8 @@ public fun Toast(state: SnackState, modifier: Modifier = Modifier, floor: SnackF
 /**
  * A toast that stays in the page until the app removes it.
  *
+ * @param action The text of its button; null for none.
+ * @param onAction Runs after a tap on that button.
  * @sample io.github.anshuman13.tilework.samples.ToastCardSample
  */
 @Composable
@@ -680,6 +718,13 @@ public fun ToastCard(text: String, modifier: Modifier = Modifier, action: String
 /**
  * Asks for one line of text, such as a new name.
  *
+ * @param title What the text is for.
+ * @param initial The text in the box at first.
+ * @param action The text of the button, a verb such as "Rename".
+ * @param onSave Gets the text; [onDismiss] runs after it.
+ * @param onDismiss Runs after either button, Back or a tap outside; take it off the page here.
+ * @param maxLength The most characters it takes.
+ * @param detail A sentence above the box.
  * @sample io.github.anshuman13.tilework.samples.TextDialogSample
  */
 @Composable

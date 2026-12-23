@@ -36,9 +36,16 @@ class DocsTest {
     private val pages = dir.listFiles { file -> file.extension == "md" }.orEmpty()
         .associate { it.nameWithoutExtension to it.readText() }
     private val docs = DocsGen(File("src/main/kotlin"), File("src/samples/kotlin"))
+    private val named = pages.values.flatMap { front(it).list("names") }.toSet()
 
     @Test fun pagesAreWhatTheCodeSays() = pages.forEach { (slug, text) ->
         assertEquals("$slug.md is old. Run ./gradlew :tilework:generateDocs", docs.page(text), text)
+    }
+
+    @Test fun everyComponentHasAPage() {
+        val components = docs.items.filterValues { items -> items.any { it.component } }.keys
+        assertTrue("Too few components found: ${components.size}", components.size > 80)
+        assertEquals("Public components without a page", emptySet<String>(), components - named)
     }
 
     @Test fun indexListsEveryPageOnce() {

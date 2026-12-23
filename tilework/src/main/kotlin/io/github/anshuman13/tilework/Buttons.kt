@@ -122,6 +122,10 @@ public fun Button(
 /**
  * An icon by its codicon name; give [desc] only when no text beside it says the same.
  *
+ * @param name The name of the icon; an unknown one draws nothing.
+ * @param desc What TalkBack reads; null when text beside it says the same.
+ * @param size The width and height. It does not grow with the text size.
+ * @param tint The colour.
  * @sample io.github.anshuman13.tilework.samples.TileworkIconSample
  */
 @Composable
@@ -184,6 +188,11 @@ private fun LineIcon(d: String, fill: Boolean, desc: String?, size: Dp, modifier
 /**
  * An action shown as an icon; [label] is what TalkBack reads.
  *
+ * @param icon The name of the icon.
+ * @param label What it does. TalkBack reads it.
+ * @param on Shows it as chosen.
+ * @param tint The colour of the icon; null for the usual one.
+ * @param iconSize The size of the icon; the touch area stays 48dp.
  * @sample io.github.anshuman13.tilework.samples.IconBtnSample
  */
 @Composable
@@ -219,6 +228,15 @@ public enum class ChipTone { Default, Blue, Violet }
  * A small choice or fact, such as a filter; put several in a [ChipRow]. [on] is the chosen one, [late] and [warn]
  * colour the text, and [quiet] gives the dashed outline of a value that is not set.
  *
+ * @param onClick Runs after a tap; null for a fact that cannot be tapped.
+ * @param on Shows it as chosen.
+ * @param late Colours the text as something that is too late.
+ * @param warn Colours the text as something that needs a look.
+ * @param tone A dot before the text, to tell two kinds apart.
+ * @param quiet A dashed outline, for a value that is not set.
+ * @param icon The name of an icon before the text.
+ * @param trailingIcon The name of an icon after the text.
+ * @param trailingLabel What TalkBack reads for that icon.
  * @sample io.github.anshuman13.tilework.samples.ChipRowSample
  */
 @Composable
@@ -270,6 +288,7 @@ public fun Chip(
 /**
  * A line of chips that scrolls sideways when they do not fit.
  *
+ * @param content The chips.
  * @sample io.github.anshuman13.tilework.samples.ChipRowSample
  */
 @Composable
@@ -302,6 +321,8 @@ public fun Modifier.dashedBorder(width: Dp, color: Color, radius: Dp): Modifier 
 /**
  * The round button that floats over a list for its main action, such as adding; one on a page.
  *
+ * @param icon The name of the icon.
+ * @param label What it does. TalkBack reads it.
  * @sample io.github.anshuman13.tilework.samples.FabSample
  */
 @Composable

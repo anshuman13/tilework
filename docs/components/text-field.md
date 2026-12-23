@@ -3,7 +3,7 @@ title: Text field
 group: Fields
 summary: A box to type one line of text in.
 names: [TextField, FieldLabel, FieldSize]
-related: [dialog]
+related: [text-area, number-field, search-field, form-sheet]
 since: 0.1.0
 ---
 
@@ -14,11 +14,11 @@ since: 0.1.0
 
 ## When not to use
 
-- For a whole number with a small range, use `NumberField`.
-- For a day or a time, use `DateField` or `TimeField`.
-- For one of a known list, use `Select`, or `Combobox` when the list is long.
-- To search a list, use `SearchField`.
-- For one line that is asked for by itself, such as a new name, use `TextDialog`.
+- For a whole number with a small range, use [`NumberField`](number-field.md).
+- For a day or a time, use [`DateField`](date-field.md) or [`TimeField`](time-field.md).
+- For one of a known list, use [`Select`](select.md), or [`Combobox`](combobox.md) when the list is long.
+- To search a list, use [`SearchField`](search-field.md).
+- For one line that is asked for by itself, such as a new name, use [`TextDialog`](text-dialog.md).
 
 ## Example
 

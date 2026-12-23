@@ -1,0 +1,84 @@
+---
+title: Sheet
+group: Over the page
+summary: A sheet that rises over the page, for picks and details.
+names: [Sheet, keepScrollInside]
+related: [form-sheet, dialog, menu]
+since: 0.1.0
+---
+
+## When to use
+
+- For a list of picks that is too long for a `Menu`.
+- For the details of something, when people come back to the page after it.
+
+## When not to use
+
+- For a form with a button that saves, use a [`FormSheet`](form-sheet.md).
+- For a short question, use a [`Dialog`](dialog.md).
+- For up to about eight actions, use a [`Menu`](menu.md).
+- For something people stay in for a while, open a page.
+
+## Example
+
+<!-- code: SheetSample -->
+```kotlin
+var open by remember { mutableStateOf(true) }
+Button("Show the note", onClick = { open = true })
+if (open) {
+    Sheet(onDismiss = { open = false }, title = "Seeds to order", full = false) {
+        Text("Beans, dill and two kinds of kale.")
+    }
+}
+```
+<!-- end -->
+
+## Variants
+
+![A sheet with a title, a count and three rows](images/sheet-sheet-with-a-list-light.png)
+
+Set `padded` to false for rows, since they bring their own space at the sides.
+
+![A sheet with a back arrow, a title and the button Done](images/sheet-sheet-with-a-back-arrow-and-an-action-light.png)
+
+`onBack` is for a second step in the same sheet.
+
+## Do and don't
+
+- Do give it a title that says what to pick.
+- Do set `full` to false when the page behind should stay in view.
+- Do add `keepScrollInside` to a list that scrolls by itself, so a drag in it does not move the sheet.
+- Don't open a sheet from a sheet. Show the next step in the same one, with `onBack`.
+
+## Accessibility
+
+- Back, a tap outside and a drag down close it.
+- The handle has a name for TalkBack, `dragHandle` in `Strings`.
+
+## API
+
+### Sheet
+
+A sheet that rises over the screen, for picks and details that keep the screen behind them. With `onBack` it shows a back arrow, and Back calls it in place of closing. `motion` opens and closes it at the speed of the tokens.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `onDismiss` | `() -> Unit` | required | Runs when it is closed with Back or a tap outside; take it off the page here. |
+| `title` | `String` | required | What the sheet is about. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `padded` | `Boolean` | `true` | Puts space at the sides of the content; false for rows, which bring their own. |
+| `full` | `Boolean` | `true` | Opens at the full height it needs; false stops halfway first. |
+| `count` | `String?` | `null` | A number after the title. |
+| `action` | `(@Composable () -> Unit)?` | `null` | A button at the end of the title line. |
+| `onBack` | `(() -> Unit)?` | `null` | Shows a back arrow, and runs for it and for Back. |
+| `scroll` | `ScrollState` | `rememberScrollState()` | The scroll position of the content. |
+| `motion` | `Boolean` | `false` | Opens and closes it at the speed of the tokens. |
+| `content` | `@Composable ColumnScope.() -> Unit` | required | What stands inside it. |
+
+### keepScrollInside
+
+For a scrolling list inside a sheet: a drag in it never moves the sheet, the handle and title still do.
+
+```kotlin
+fun Modifier.keepScrollInside(): Modifier
+```

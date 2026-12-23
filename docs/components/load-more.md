@@ -1,0 +1,83 @@
+---
+title: Load more
+group: Navigation
+summary: The end of a list that has more rows.
+names: [LoadMore, ShowAll]
+related: [list-row, spinner, error-state]
+since: 0.1.0
+---
+
+## When to use
+
+- `LoadMore` at the end of a list whose next rows have to be fetched.
+- `ShowAll` under a group that shows only its first rows.
+
+## When not to use
+
+- For a list that is on the phone as a whole, show all of it in a `LazyColumn`.
+- When the first rows could not be read, use an [`ErrorState`](error-state.md).
+
+## Example
+
+<!-- code: LoadMoreSample -->
+```kotlin
+var count by remember { mutableIntStateOf(2) }
+Column {
+    repeat(count) { ListRow("Note ${it + 1}") }
+    LoadMore(onClick = { count += 2 })
+}
+```
+<!-- end -->
+
+## Variants
+
+![The button "Show all 24"](images/load-more-a-shortened-list-light.png)
+
+<!-- code: ShowAllSample -->
+```kotlin
+val notes = List(12) { "Note ${it + 1}" }
+var all by remember { mutableStateOf(false) }
+Column {
+    (if (all) notes else notes.take(2)).forEach { ListRow(it) }
+    if (!all) ShowAll(notes.size, onClick = { all = true })
+}
+```
+<!-- end -->
+
+## States
+
+![The button Load more, the spinner while it loads, and an error with a button to try again](images/load-more-the-end-of-a-list-light.png)
+
+## Do and don't
+
+- Do keep the rows that are there when the next ones fail.
+- Do take `LoadMore` away when there is nothing left.
+- Don't move people back to the top after loading.
+
+## Accessibility
+
+- The spinner is read as "Loading".
+- `LoadMore` waits for a tap. People who use TalkBack can reach what comes after the list.
+
+## API
+
+### LoadMore
+
+The end of a list that has more rows: a button, a spinner while `loading`, or the `error` with a way to retry.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `onClick` | `() -> Unit` | required | Runs after a tap on the button, also to try again. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `loading` | `Boolean` | `false` | Shows a spinner in place of the button. |
+| `error` | `String?` | `null` | What went wrong, above a button to try again. |
+
+### ShowAll
+
+The button under a shortened list that shows all `n` rows.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `n` | `Int` | required | How many rows there are. |
+| `onClick` | `() -> Unit` | required | Runs after a tap. |
+| `modifier` | `Modifier` | `Modifier.padding(start = Tokens.listPad - Tokens.sp6)` | Size, place and semantics from the outside. |

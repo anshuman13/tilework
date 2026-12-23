@@ -1,0 +1,68 @@
+---
+title: Page header
+group: Navigation
+summary: The top of a page: its name, the way back and up to two actions.
+names: [PageHeader]
+related: [app-scaffold, icon-button, menu, side-drawer]
+since: 0.1.0
+---
+
+## When to use
+
+- At the top of every page, once.
+- With `onBack` on a page that was opened, and with `onMenu` on one that has a `SideDrawer`.
+
+## When not to use
+
+- For the name of a group of rows, use a [`SectionHeader`](section.md).
+- For a title inside a text, use a [`Heading`](text.md).
+- A [`Sheet`](sheet.md) and a [`FormSheet`](form-sheet.md) bring their own title.
+
+## Example
+
+<!-- code: PageHeaderSample -->
+```kotlin
+PageHeader("Garden plan", onBack = {}) {
+    IconBtn("share", label = "Share", onClick = {})
+}
+```
+<!-- end -->
+
+## Variants
+
+![A header with a menu button, the title Notes and a search button](images/page-header-top-page-light.png)
+
+![A header with a back arrow, a line under the title and two actions](images/page-header-opened-page-light.png)
+
+![A header whose title takes two lines, and one in the serif font](images/page-header-long-title-serif-light.png)
+
+A long title shows two lines, and a tap shows the rest.
+
+## Do and don't
+
+- Do show two icon buttons at most, and put the rest in a `MoreButton`.
+- Do use the name of the thing as the title: "Garden plan", not "Note".
+- Don't repeat the name of the app on every page.
+
+## Accessibility
+
+- The buttons are read as "Back" and "Menu". The words are fields of `Strings`.
+- The header grows with the text size of the phone, so nothing is cut.
+
+## API
+
+### PageHeader
+
+The top of a page: `onBack` on a page that was opened, `onMenu` on one that has a side list. A long title shows two lines and opens on tap; `actions` are icon buttons at the end.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `title` | `String` | required | The name of the page. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `onBack` | `(() -> Unit)?` | `null` | Shows a back arrow, and runs after a tap on it. |
+| `subtitle` | `(@Composable () -> Unit)?` | `null` | A muted line under the title. |
+| `serif` | `Boolean` | `false` | Sets the title in the serif font, for a page that is read like an article. |
+| `onMenu` | `(() -> Unit)?` | `null` | Shows a menu button, and runs after a tap on it; `onBack` goes first. |
+| `trailing` | `String?` | `null` | A muted word after the title. |
+| `icon` | `String?` | `null` | The name of an icon before the title. |
+| `actions` | `@Composable RowScope.() -> Unit` | `{ }` | Icon buttons at the end, two at most. |

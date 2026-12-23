@@ -112,7 +112,7 @@ val fieldPages = listOf(
         }
     },
     Page("DateRangeField") {
-        Fields("States") {
+        Fields("Periods") {
             var days by held<ClosedRange<LocalDate>?>(DAY..DAY.plusDays(9))
             DateRangeField(days, { days = it }, "Holiday", clearable = true)
             DateRangeField(null, {}, "Holiday", hint = "Both days count")

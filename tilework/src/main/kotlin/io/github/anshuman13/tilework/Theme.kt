@@ -93,6 +93,12 @@ internal val LocalTextOptions = staticCompositionLocalOf { TextOptions() }
 /**
  * Wrap the whole app in this once; every component reads its colours and words from it.
  *
+ * @param dark The colours of the dark theme.
+ * @param light The colours of the light theme.
+ * @param mode Which of the two shows.
+ * @param strings The words that components show by themselves.
+ * @param text What people may set for long texts and code.
+ * @param content The whole app.
  * @sample io.github.anshuman13.tilework.samples.TileworkThemeSample
  */
 @Composable

@@ -54,6 +54,7 @@ private const val OPEN_ROTATION = 90f
 /**
  * The two to five main pages of the app at the bottom of a phone; use [NavRail] on a wide screen.
  *
+ * @param items The main pages, two to five.
  * @sample io.github.anshuman13.tilework.samples.NavBarSample
  */
 @Composable
@@ -104,6 +105,10 @@ private fun Modifier.folds(open: Boolean, onToggle: () -> Unit) = semantics {
 /**
  * A title that opens and closes the content under it; put several under each other with a [Hairline] between them.
  *
+ * @param title The question or the name of what is inside.
+ * @param open Whether the content shows.
+ * @param onToggle Runs after a tap on the title.
+ * @param hint A muted line under the title.
  * @sample io.github.anshuman13.tilework.samples.AccordionSample
  */
 @Composable
@@ -175,6 +180,11 @@ internal fun treeRows(nodes: List<TreeNode>, open: Set<String>, depth: Int = 0):
 /**
  * Nested entries, such as folders and files; [open] holds the open ones, and [onOpen] gets a tapped leaf.
  *
+ * @param nodes The entries at the top level.
+ * @param open The `id` of every open entry.
+ * @param onOpenChange Gets the new set after an entry opens or closes.
+ * @param onOpen Gets the `id` of a tapped entry without children.
+ * @param selected The `id` of the entry that shows as chosen.
  * @sample io.github.anshuman13.tilework.samples.TreeSample
  */
 @Composable
@@ -221,6 +231,8 @@ private fun TreeLine(node: TreeNode, depth: Int, open: Boolean, chosen: Boolean,
 /**
  * The way to the page that shows, such as the folders above a file; the last item is that page and opens nothing.
  *
+ * @param items The way to this page, from the top; the last one is this page.
+ * @param onOpen Gets the `id` of the level that was tapped.
  * @sample io.github.anshuman13.tilework.samples.BreadcrumbsSample
  */
 @Composable
@@ -250,6 +262,9 @@ public fun Breadcrumbs(items: List<TabItem>, onOpen: (String) -> Unit, modifier:
 /**
  * Pages side by side that a swipe turns, with a dot for each; [state] says which page shows.
  *
+ * @param count How many pages there are.
+ * @param state Which page shows; keep one yourself to turn the pages.
+ * @param page Draws one page by its number, from 0.
  * @sample io.github.anshuman13.tilework.samples.CarouselSample
  */
 @Composable

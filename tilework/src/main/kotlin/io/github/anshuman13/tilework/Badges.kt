@@ -66,6 +66,7 @@ public fun Status.onContainer(): Color = when (this) {
 /**
  * A word on a coloured fill that says what something is; it cannot be tapped, use [Chip] for that.
  *
+ * @param status What it reports, which sets the colours.
  * @sample io.github.anshuman13.tilework.samples.TagSample
  */
 @Composable
@@ -88,6 +89,7 @@ public enum class BadgeTone { Default, Quiet, Waiting, Done, Failed, New, Runnin
 /**
  * The arrow at the end of a row that opens a page, with an optional [count] or value before it.
  *
+ * @param count A number or value before the arrow.
  * @sample io.github.anshuman13.tilework.samples.ChevronSample
  */
 @Composable
@@ -101,6 +103,8 @@ public fun Chevron(modifier: Modifier = Modifier, count: String? = null) {
 /**
  * A small pill with a count or a status word.
  *
+ * @param text A count or one short word.
+ * @param tone What it says, which sets the colours.
  * @sample io.github.anshuman13.tilework.samples.BadgeSample
  */
 @Composable
@@ -150,6 +154,8 @@ public fun dotWord(state: DotState): String? = when (state) {
 /**
  * A dot for the state of a row where a word would be too much; running and busy dim every other second.
  *
+ * @param state What it shows, which sets the colour.
+ * @param desc What TalkBack reads; null when text beside it says the same.
  * @sample io.github.anshuman13.tilework.samples.StatusDotSample
  */
 @Composable
@@ -193,6 +199,7 @@ public fun RowState.label(): String = when (this) {
 /**
  * The mark of a [RowState] at the start or end of a row; null keeps its place empty, so the rows stay in line.
  *
+ * @param state Where the work stands; null keeps the place empty.
  * @sample io.github.anshuman13.tilework.samples.StateIconSample
  */
 @Composable
@@ -215,6 +222,7 @@ public fun StateIcon(state: RowState?, modifier: Modifier = Modifier) {
 /**
  * Work that goes on for an unknown time: an open ring that makes a quarter turn each second.
  *
+ * @param color The colour of the ring.
  * @sample io.github.anshuman13.tilework.samples.WorkArcSample
  */
 @Composable
@@ -243,6 +251,8 @@ private const val ARC_STEPS = 4
 /**
  * One share, 0 to 100, as a small ring with the number inside; say what it measures with a content description.
  *
+ * @param pct The share, 0 to 100.
+ * @param color The colour of the filled part.
  * @sample io.github.anshuman13.tilework.samples.PercentRingSample
  */
 @Composable

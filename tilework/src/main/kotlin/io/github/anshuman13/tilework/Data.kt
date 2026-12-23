@@ -52,6 +52,9 @@ public data class TabItem(
 /**
  * Switches between views of one page; the row scrolls when the tabs do not fit.
  *
+ * @param items The views, in the order they show.
+ * @param selected The `id` of the view that shows.
+ * @param onSelect Gets the `id` of the tab that was tapped.
  * @sample io.github.anshuman13.tilework.samples.TabsSample
  */
 @Composable
@@ -108,6 +111,9 @@ private fun ColumnAlign.text() = when (this) { ColumnAlign.Start -> TextAlign.St
 /**
  * Short text in rows and columns; [empty] shows when there are no rows.
  *
+ * @param columns The header, width and alignment of each column.
+ * @param rows The cells of each row, in the order of [columns].
+ * @param empty The text that shows when there are no rows.
  * @sample io.github.anshuman13.tilework.samples.TableSample
  */
 @Composable
@@ -168,6 +174,10 @@ internal fun progressFraction(
 /**
  * How far a task is, when the end is known; use [Spinner] when it is not.
  *
+ * @param value How far it is, from 0 to [max].
+ * @param max The value of a full bar.
+ * @param small Draws a thinner bar.
+ * @param tone The colour of the bar.
  * @sample io.github.anshuman13.tilework.samples.ProgressSample
  */
 @Composable
@@ -207,6 +217,9 @@ public fun Spinner(modifier: Modifier = Modifier): Unit =
 /**
  * The end of a list that has more rows: a button, a spinner while [loading], or the [error] with a way to retry.
  *
+ * @param onClick Runs after a tap on the button, also to try again.
+ * @param loading Shows a spinner in place of the button.
+ * @param error What went wrong, above a button to try again.
  * @sample io.github.anshuman13.tilework.samples.LoadMoreSample
  */
 @Composable
@@ -287,6 +300,11 @@ internal fun StatTone.color(c: TileworkColors) = when (this) {
  * One number with its label and the change that explains it; [tone] colours the number itself when it is a gain or
  * loss.
  *
+ * @param label What the number counts.
+ * @param value The number, as text with its unit.
+ * @param change The change below it, from [statChange].
+ * @param note A muted text beside the change.
+ * @param tone Colours the number itself.
  * @sample io.github.anshuman13.tilework.samples.StatTileSample
  */
 @Composable
@@ -316,6 +334,13 @@ public fun StatTile(
 /**
  * A value against a limit; it turns to the warning colour at [near] and to the error colour at the limit.
  *
+ * @param label What is measured.
+ * @param value The value now.
+ * @param limit The value of a full bar.
+ * @param amount The text at the end; the percentage by default.
+ * @param meta A muted line under the bar.
+ * @param mark A value to mark on the bar, such as where it should be by now.
+ * @param near The share of [limit] from which it warns.
  * @sample io.github.anshuman13.tilework.samples.MeterSample
  */
 @Composable
@@ -376,6 +401,7 @@ public data class KeyValueItem(
 /**
  * Facts about one thing, with the label at the start and the value at the end.
  *
+ * @param items The facts, in the order they show.
  * @sample io.github.anshuman13.tilework.samples.KeyValueListSample
  */
 @Composable
@@ -420,6 +446,13 @@ public fun KeyValueList(items: List<KeyValueItem>, modifier: Modifier = Modifier
 /**
  * One event in a list ordered by time; set [last] on the last row to end the line.
  *
+ * @param time When it happened, such as "09:30".
+ * @param title What happened.
+ * @param meta A muted line under the title.
+ * @param icon The name of an icon on the line; a dot without one.
+ * @param last Ends the line, for the last row.
+ * @param selected Shows the row as chosen.
+ * @param onClick Runs after a tap; null when it opens nothing.
  * @sample io.github.anshuman13.tilework.samples.TimelineRowSample
  */
 @Composable
@@ -488,6 +521,10 @@ public val railRowH: Dp = Tokens.controlMd
  * One step of a compact timeline: a dot on a line, with a still [ring] around it while the step runs, then your
  * content.
  *
+ * @param dot The colour of the dot.
+ * @param ring The colour around the dot while the step runs; null for none.
+ * @param label What TalkBack reads for the dot.
+ * @param content What the step did.
  * @sample io.github.anshuman13.tilework.samples.RailRowSample
  */
 @Composable

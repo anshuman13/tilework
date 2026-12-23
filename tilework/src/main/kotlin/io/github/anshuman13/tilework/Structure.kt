@@ -53,6 +53,10 @@ import kotlinx.coroutines.launch
 /**
  * The frame of a screen: the page, a bar at the bottom, and the place where snacks from [toast] show.
  *
+ * @param toast Which toast shows; share it with what raises one.
+ * @param floor The input boxes a toast stays above.
+ * @param bottomBar The bar at the bottom, usually a [NavBar].
+ * @param content The page; put the padding it gets around it.
  * @sample io.github.anshuman13.tilework.samples.AppScaffoldSample
  */
 @Composable
@@ -82,6 +86,7 @@ public class RailItem(
 /**
  * The main pages of the app at the side of a wide screen.
  *
+ * @param items The main pages.
  * @sample io.github.anshuman13.tilework.samples.NavRailSample
  */
 @Composable
@@ -106,6 +111,8 @@ public fun NavRail(
 /**
  * An icon with a [Badge] on its corner.
  *
+ * @param badge The [Badge] on the corner.
+ * @param icon The icon.
  * @sample io.github.anshuman13.tilework.samples.BadgedIconSample
  */
 @Composable
@@ -119,6 +126,7 @@ public fun BadgedIcon(
 /**
  * Sets the colour that icons and [SlotText] inside take.
  *
+ * @param color The colour for everything inside.
  * @sample io.github.anshuman13.tilework.samples.ContentColorSample
  */
 @Composable
@@ -130,6 +138,8 @@ public fun ContentColor(
 /**
  * A line across the full width; use [Hairline] between the rows of a list.
  *
+ * @param color The colour of the line.
+ * @param thickness How thick the line is.
  * @sample io.github.anshuman13.tilework.samples.DividerSample
  */
 @Composable
@@ -182,6 +192,10 @@ public fun Modifier.swipeActions(): Modifier {
  * A row with a swipe action on each side; the row springs back after the action runs. [background] draws behind the row
  * for the side being swiped, usually a [SwipeLabel]; give the content the fill of [rowFill].
  *
+ * @param onStart The action of a swipe to the right; null for none.
+ * @param onEnd The action of a swipe to the left; null for none.
+ * @param background Draws what shows behind the row, for the side that is swiped.
+ * @param content The row, filled with [rowFill].
  * @sample io.github.anshuman13.tilework.samples.SwipeRowSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -221,6 +235,9 @@ public fun SwipeRow(
 /**
  * Pull down to refresh the scrolling list inside.
  *
+ * @param refreshing Whether it is reading again; shows the spinner.
+ * @param onRefresh Runs after a pull.
+ * @param content The scrolling list.
  * @sample io.github.anshuman13.tilework.samples.PullToRefreshSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -238,6 +255,10 @@ public fun PullToRefresh(
  * the finger let go, then the row springs back. [background] gets the side being dragged and that offset, live while
  * pressed. [actions] lists all that a drag can do, for TalkBack.
  *
+ * @param onRelease Gets how far the row was dragged when the finger let go; below 0 to the left.
+ * @param actions Everything a drag can do, for TalkBack.
+ * @param background Draws what shows behind the row, for the side and the distance.
+ * @param content The row, filled with [rowFill].
  * @sample io.github.anshuman13.tilework.samples.DragSwipeRowSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -299,6 +320,9 @@ public fun rememberSideDrawer(): SideDrawerState {
 /**
  * A list that slides in from the side over the page, such as the one [PageHeader] opens with its menu button.
  *
+ * @param state Whether it is open; from [rememberSideDrawer].
+ * @param sheet The list in the drawer.
+ * @param content The page under it.
  * @sample io.github.anshuman13.tilework.samples.SideDrawerSample
  */
 @Composable
@@ -332,6 +356,12 @@ public val currentContentColor: Color @Composable get() = LocalContentColor.curr
  * One setting with a hint and one control at its end. With [onClick] the row opens a page and ends in [value] and an
  * arrow; with [toggle] the whole row is the switch.
  *
+ * @param label The name of the setting.
+ * @param hint What it does, in one muted line.
+ * @param value What it is set to.
+ * @param onClick Opens the page of the setting, and shows an arrow.
+ * @param toggle Makes the row a switch.
+ * @param control A control of your own at the end.
  * @sample io.github.anshuman13.tilework.samples.SettingsRowSample
  */
 @Composable

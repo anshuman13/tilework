@@ -83,6 +83,14 @@ public val Mono: TextStyle
  * The top of a page: [onBack] on a page that was opened, [onMenu] on one that has a side list. A long title shows two
  * lines and opens on tap; [actions] are icon buttons at the end.
  *
+ * @param title The name of the page.
+ * @param onBack Shows a back arrow, and runs after a tap on it.
+ * @param subtitle A muted line under the title.
+ * @param serif Sets the title in the serif font, for a page that is read like an article.
+ * @param onMenu Shows a menu button, and runs after a tap on it; [onBack] goes first.
+ * @param trailing A muted word after the title.
+ * @param icon The name of an icon before the title.
+ * @param actions Icon buttons at the end, two at most.
  * @sample io.github.anshuman13.tilework.samples.PageHeaderSample
  */
 @Composable
@@ -154,6 +162,15 @@ private fun HeaderLead(open: Boolean?, icon: String?, color: Color) {
 /**
  * The label over a group of rows, with a count and actions; with [onToggle] it folds the group.
  *
+ * @param label The name of the group.
+ * @param count A number after the name.
+ * @param open Whether the group is open, when it folds.
+ * @param onToggle Makes the header fold the group, and runs after a tap.
+ * @param color The colour of the name.
+ * @param serif Sets the name in the serif font.
+ * @param caps Sets the name in capitals.
+ * @param icon The name of an icon before the name.
+ * @param action Buttons at the end.
  * @sample io.github.anshuman13.tilework.samples.SectionHeaderSample
  */
 @Composable
@@ -212,6 +229,7 @@ public fun rowFill(): Color = LocalRowFill.current ?: palette.bg
 /**
  * A card around a few rows that belong together; use [lazyGroup] for a long list.
  *
+ * @param content The rows, with a [Hairline] between them.
  * @sample io.github.anshuman13.tilework.samples.GroupSample
  */
 @Composable
@@ -273,6 +291,7 @@ public fun <T> LazyListScope.lazyGroup(
 /**
  * The button under a shortened list that shows all [n] rows.
  *
+ * @param n How many rows there are.
  * @sample io.github.anshuman13.tilework.samples.ShowAllSample
  */
 @Composable
@@ -291,6 +310,7 @@ public fun ShowAll(
 /**
  * The line between two rows; [lead] starts it after the leading icon.
  *
+ * @param lead Starts the line after the leading icon of the rows.
  * @sample io.github.anshuman13.tilework.samples.GroupSample
  */
 @Composable
@@ -303,6 +323,10 @@ public fun Hairline(modifier: Modifier = Modifier, lead: Boolean = false): Unit 
 /**
  * One of several choices in a list, with a check mark when it is the chosen one.
  *
+ * @param title The choice.
+ * @param meta A muted line under it.
+ * @param checked Whether it is the chosen one.
+ * @param onClick Runs after a tap; null when it cannot be picked.
  * @sample io.github.anshuman13.tilework.samples.ChoiceRowSample
  */
 @Composable
@@ -328,6 +352,11 @@ public fun ChoiceRow(
 /**
  * What shows behind a row while it is swiped: the colour, icon and name of the action. [start] puts it on the left.
  *
+ * @param background The fill.
+ * @param icon The name of the icon.
+ * @param text The name of the action.
+ * @param tint The colour of the icon and the text.
+ * @param start Puts both on the left, for a swipe to the right.
  * @sample io.github.anshuman13.tilework.samples.SwipeRowSample
  */
 @Composable
@@ -368,6 +397,26 @@ public const val ROW_TITLE_LINES: Int = 2
  * title only where a tap shows all of it, [dense] or [compact] for lower rows, and [fitState] for a [state] narrower
  * than usual.
  *
+ * @param title The main text. It wraps.
+ * @param meta A muted line under it. It wraps too.
+ * @param leading Stands before the text, such as an icon or an [Avatar].
+ * @param leadMin The least width of [leading], so the texts of all rows line up.
+ * @param state One badge or word for the state, near the end.
+ * @param stateSlot Whether [state] is drawn.
+ * @param fitState Lets [state] be narrower than usual.
+ * @param trailing Stands at the end: a [Chevron], or two icon buttons at most.
+ * @param menu The items behind a [MoreButton] at the end; a long press opens them too.
+ * @param oneLine Keeps both texts to one line each, for names such as file paths.
+ * @param clamp The most lines of the title; only where a tap shows all of it.
+ * @param below A line of chips or badges under the texts.
+ * @param strike Strikes the title through, for something finished.
+ * @param muted Greys the title.
+ * @param selected Shows the row as chosen.
+ * @param compact The lowest row, 48dp.
+ * @param dense A row of 56dp, also with a second line.
+ * @param onClick Runs after a tap.
+ * @param onLongClick Runs after a long press, in place of opening [menu].
+ * @param toggle Makes the row a switch.
  * @sample io.github.anshuman13.tilework.samples.ListRowSample
  */
 @Composable
@@ -527,6 +576,13 @@ private fun CharSequence.toAnnotated() = this as? AnnotatedString ?: AnnotatedSt
  * a second tap. In a clickable row ([inRow]) the row keeps its tap and a long press shows the full text in a popup; set
  * [popup] to false where the long press opens a menu. [lines] is how many show before the text is cut.
  *
+ * @param style The style of the text.
+ * @param color The colour of the text.
+ * @param deco A line under or through the text.
+ * @param inRow Leaves the tap to the row around it.
+ * @param popup Shows the full text after a long press.
+ * @param lines The most lines before it is cut.
+ * @param align Where the text sits in its width.
  * @sample io.github.anshuman13.tilework.samples.OneLineSample
  */
 @Composable
@@ -595,6 +651,7 @@ private suspend fun PointerInputScope.onLongPressOnly(onLong: () -> Unit) = awai
 /**
  * A short word in the state or trailing slot of a [ListRow].
  *
+ * @param color The colour of the text.
  * @sample io.github.anshuman13.tilework.samples.RowLabelSample
  */
 @Composable
@@ -604,6 +661,7 @@ public fun RowLabel(text: String, modifier: Modifier = Modifier, color: Color = 
 /**
  * A spinner with a line of text, in the place of a page or list that is still loading.
  *
+ * @param text What is loading, such as "Loading notes".
  * @sample io.github.anshuman13.tilework.samples.LoadingSample
  */
 @Composable
@@ -621,6 +679,11 @@ public fun Loading(text: String, modifier: Modifier = Modifier) {
 /**
  * What a list or page shows when it has nothing; [small] = false fills a whole page. Give it one action at most.
  *
+ * @param title What is missing, such as "No notes yet".
+ * @param hint What will show here, or what to do.
+ * @param icon The name of an icon above the title.
+ * @param small Fits it in a list; false fills a page.
+ * @param action One button.
  * @sample io.github.anshuman13.tilework.samples.EmptyStateSample
  */
 @Composable

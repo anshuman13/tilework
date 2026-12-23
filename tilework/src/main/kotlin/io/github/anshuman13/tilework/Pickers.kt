@@ -28,6 +28,11 @@ private fun utcDay(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZon
 /**
  * Asks for a day; [onDismissButton] is the second button, so it can also mean "No date".
  *
+ * @param initial The day that is chosen at first.
+ * @param confirm The text of the main button.
+ * @param dismiss The text of the second button.
+ * @param onConfirm Gets the day; close the dialog here.
+ * @param onDismissButton Runs after a tap on the second button.
  * @sample io.github.anshuman13.tilework.samples.DateDialogSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,6 +71,11 @@ public fun DateDialog(
 /**
  * Asks for a period; the button stays off until both ends are picked. [onDismissButton] is the second button.
  *
+ * @param initial The period that is chosen at first; null for none.
+ * @param confirm The text of the main button.
+ * @param dismiss The text of the second button.
+ * @param onConfirm Gets the period; close the dialog here.
+ * @param onDismissButton Runs after a tap on the second button.
  * @sample io.github.anshuman13.tilework.samples.DateRangeDialogSample
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -129,6 +139,13 @@ public fun DateRangeDialog(
 /**
  * Asks for a time on a 24-hour clock; [onDismissButton] is the second button.
  *
+ * @param title What the time is for.
+ * @param hour The hour that is chosen at first, 0 to 23.
+ * @param minute The minute that is chosen at first.
+ * @param confirm The text of the main button.
+ * @param dismiss The text of the second button.
+ * @param onConfirm Gets the hour and the minute; close the dialog here.
+ * @param onDismissButton Runs after a tap on the second button.
  * @sample io.github.anshuman13.tilework.samples.TimeDialogSample
  */
 @OptIn(ExperimentalMaterial3Api::class)

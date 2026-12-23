@@ -40,6 +40,12 @@ private fun Status.icon() = when (this) {
  * A message that stays in the page until its cause is gone, such as being offline; for news that passes use a toast.
  * With [onDismiss] it gets a close button.
  *
+ * @param text What is going on, and what to do about it.
+ * @param title A short line above the text.
+ * @param status What it reports, which sets the icon and the colours.
+ * @param action The text of its button; null for none.
+ * @param onAction Runs after a tap on that button.
+ * @param onDismiss Adds a close button, and runs after a tap on it.
  * @sample io.github.anshuman13.tilework.samples.BannerSample
  */
 @Composable
@@ -91,6 +97,10 @@ public fun Banner(
 /**
  * What a list or page shows when it could not load; [detail] says why, and [onRetry] adds a button.
  *
+ * @param title What failed, such as "The notes did not load".
+ * @param detail Why, when it helps.
+ * @param small Fits it in a list; false fills a page.
+ * @param onRetry Adds a button to try again.
  * @sample io.github.anshuman13.tilework.samples.ErrorStateSample
  */
 @Composable
@@ -123,6 +133,8 @@ public fun Skeleton(modifier: Modifier = Modifier): Unit = Box(
 /**
  * Grey rows in the place of a list that loads; [leading] adds the round shape of an icon or an [Avatar].
  *
+ * @param count How many rows to show.
+ * @param leading Adds a round shape before each row.
  * @sample io.github.anshuman13.tilework.samples.SkeletonRowsSample
  */
 @Composable

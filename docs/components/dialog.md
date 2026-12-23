@@ -3,7 +3,7 @@ title: Dialog
 group: Over the page
 summary: A question or a short form that has to be answered before going on.
 names: [Dialog, DialogTone]
-related: [button, text-field]
+related: [confirm-dialog, text-dialog, sheet, popover]
 since: 0.1.0
 ---
 
@@ -14,10 +14,10 @@ since: 0.1.0
 
 ## When not to use
 
-- To ask before one action that cannot be undone, use `ConfirmDialog`. It brings its own buttons.
-- To ask for one line of text, use `TextDialog`.
-- For a list of choices, details or a longer form, use `Sheet` or `FormSheet`.
-- To say that something is done, use a `Toast`. It does not stop anyone.
+- To ask before one action that cannot be undone, use [`ConfirmDialog`](confirm-dialog.md). It brings its own buttons.
+- To ask for one line of text, use [`TextDialog`](text-dialog.md).
+- For a list of choices, details or a longer form, use [`Sheet`](sheet.md) or [`FormSheet`](form-sheet.md).
+- To say that something is done, use a [`Toast`](toast.md). It does not stop anyone.
 
 ## Example
 

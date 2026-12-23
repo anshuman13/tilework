@@ -3,7 +3,7 @@ title: Button
 group: Controls
 summary: An action with its name on it.
 names: [Button, ButtonVariant, ButtonSize]
-related: [dialog]
+related: [icon-button, fab, link, dialog]
 since: 0.1.0
 ---
 
@@ -15,10 +15,10 @@ since: 0.1.0
 
 ## When not to use
 
-- To open another page or a web address, use a `Link` or a `ListRow`.
-- For an action everyone knows by its icon, such as closing or searching, use an `IconBtn`.
-- For the main action of a list, such as adding a row, use a `Fab`.
-- For something that is on or off, use a `Switch`.
+- To open another page or a web address, use a [`Link`](link.md) or a [`ListRow`](list-row.md).
+- For an action everyone knows by its icon, such as closing or searching, use an [`IconBtn`](icon-button.md).
+- For the main action of a list, such as adding a row, use a [`Fab`](fab.md).
+- For something that is on or off, use a [`Switch`](switch.md).
 
 ## Example
 
