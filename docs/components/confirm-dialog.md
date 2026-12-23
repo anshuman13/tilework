@@ -63,14 +63,7 @@ Without `deletes`, the button is not red and Enter presses it.
 <!-- code: safe -->
 ```rust
 let text = "Everyone on the trip gets a message.";
-kit::dialog(
-    "move",
-    "Move the trip to May?",
-    text,
-    "Move",
-    |_, _, _| println!("moved"),
-    |_, _, _| println!("kept"),
-)
+kit::dialog("move", "Move the trip to May?", text, "Move", ask(false), ask(false))
 ```
 <!-- end -->
 

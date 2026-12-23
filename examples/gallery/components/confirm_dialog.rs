@@ -6,7 +6,9 @@ pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Trip { asks: false }).into())
         .after(&[Act::Click(30., 14.)], 280.)
         .centred(),
-    Sample::still("safe", safe).after(&[], 240.),
+    Sample::view("safe", |_, cx| cx.new(|_| Move { asks: false }).into())
+        .after(&[Act::Click(30., 14.)], 240.)
+        .centred(),
 ];
 
 // docs: example
@@ -42,17 +44,27 @@ impl Render for Trip {
 }
 // docs: end
 
-fn safe(_: &mut Window, _: &mut App) -> AnyElement {
-    // docs: safe
-    let text = "Everyone on the trip gets a message.";
-    kit::dialog(
-        "move",
-        "Move the trip to May?",
-        text,
-        "Move",
-        |_, _, _| println!("moved"),
-        |_, _, _| println!("kept"),
-    )
-    // docs: end
-    .into_any_element()
+struct Move {
+    asks: bool,
+}
+
+impl Render for Move {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let ask = |asks: bool| {
+            cx.listener(move |trip, _: &ClickEvent, _, cx| {
+                trip.asks = asks;
+                cx.notify();
+            })
+        };
+        let question = self.asks.then(|| {
+            // docs: safe
+            let text = "Everyone on the trip gets a message.";
+            kit::dialog("move", "Move the trip to May?", text, "Move", ask(false), ask(false))
+            // docs: end
+        });
+        div()
+            .flex()
+            .child(Button::new("move-trip", "Move trip").on_click(ask(true)))
+            .children(question)
+    }
 }
