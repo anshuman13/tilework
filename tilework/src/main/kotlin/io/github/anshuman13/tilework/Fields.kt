@@ -306,18 +306,19 @@ private fun FieldFrame(
 ) {
     val c = palette
     val shape = RoundedCornerShape(if (pill) size.height / 2 else Tokens.radius)
+    val side = if (pill) Tokens.sp8 else Tokens.sp6
     Row(
         Modifier.readAs(label).fillMaxWidth().heightIn(
             min = size.height
         ).clip(shape).background(c.sunken).border(Tokens.hairline, fieldBorder(focused, invalid, c), shape)
             .padding(
-                start = if (leading != null) Tokens.sp4 else Tokens.sp6,
-                end = if (trailing != null) Tokens.gapXs else Tokens.sp6
+                start = side,
+                end = if (trailing != null) Tokens.gapXs else side
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
     ) {
-        leading?.invoke()
+        ContentColor(c.fgMuted) { leading?.invoke() }
         Box(Modifier.weight(1f).padding(vertical = Tokens.sp4)) {
             if (empty && placeholder.isNotEmpty()) {
                 Text(
@@ -330,7 +331,7 @@ private fun FieldFrame(
             }
             inner()
         }
-        trailing?.invoke()
+        ContentColor(c.fgMuted) { trailing?.invoke() }
     }
 }
 
@@ -356,7 +357,7 @@ public fun SearchField(
         placeholder = placeholder,
         singleLine = true,
         pill = true,
-        leading = { TileworkIcon("search", null, Tokens.iconMd, tint = palette.fgMuted) },
+        leading = { TileworkIcon("search") },
         trailing = if (value.isNotEmpty()) {
             { IconBtn("close", LocalStrings.current.clear, { onValueChange("") }) }
         } else {

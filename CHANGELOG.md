@@ -42,6 +42,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The hint of a `Checkbox`, `Switch` or `RadioGroup` stands right under its label, and the box stays beside the first line. A small `Switch` ends at the margin.
 - A `Checkbox` or `Switch` that is off limits is as strong as its text. It was faded twice.
 - A `TextField` that is off is faded like a `Select`, also without a label.
+- Icons at the ends of a `TextField` are muted, and the text of a round one starts 16dp in. The icon of `SearchField` is 20dp.
 
 ### Fixed
 
