@@ -32,8 +32,6 @@ pub const CONTROL: &str = "Control";
 pub(crate) const LINE: &str = "SplitLine";
 // The rows come after the page's controls in the order of Tab, and tell themselves from them by it.
 const ORDER: isize = 1;
-// Controls stepped over on the way from the page to its first row.
-const MAX_CONTROLS: usize = 200;
 const MAX_KEPT: usize = 4000;
 const MARK_W: Pixels = px(2.);
 
@@ -92,7 +90,9 @@ fn step(
     if !down && !on_row {
         return cx.propagate();
     }
-    for _ in 0..MAX_CONTROLS {
+    // One stop on the way, taken anew after 1, 2, 4, 8 and so on: to meet it again is to have gone round.
+    let mut seen = None;
+    for n in 1_usize.. {
         if down {
             window.focus_next(cx);
         } else {
@@ -109,8 +109,11 @@ fn step(
             return;
         }
         // Past the first or last row, or no rows at all.
-        if on_row || now == from {
+        if on_row || now == from || now == seen {
             break;
+        }
+        if n.is_power_of_two() {
+            seen = now;
         }
     }
     if let Some(from) = from {
@@ -355,7 +358,7 @@ mod tests {
                 })
                 .collect();
             over(div().id("page").track_focus(&self.focus), "Test", None)
-                .child(kit::button("add", "Add", &c).tab_index(0))
+                .child(kit::button("add", "Add", &c))
                 .children(rows)
         }
     }

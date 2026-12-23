@@ -109,7 +109,7 @@ div()
 
 ## Keyboard
 
-Tab reaches only `nav::load_more`. Put the others in `kit::stop` for the arrow keys. After Show all, `keys::go` moves the focus to the first new row.
+Tab reaches it. In `kit::stop` the arrow keys do too. After Show all, `keys::go` moves the focus to the first new row.
 
 ## API
 
@@ -119,9 +119,9 @@ Tab reaches only `nav::load_more`. Put the others in `kit::stop` for the arrow k
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::show_all(id, n, c)` | The line under the first rows of a group, `FOLD` of them unless its page says otherwise. |
-| `kit::more_row(id, label, c)` | A muted line at the end of a card that shows more rows. |
-| `kit::more_link(id, label, c)` | A muted line under a card that goes to where the rest of its rows are. |
+| `kit::show_all(id, n, c)` | The line under the first rows of a group, `FOLD` of them unless its page says otherwise. Tab reaches it, and Enter or Space presses it. |
+| `kit::more_row(id, label, c)` | A muted line at the end of a card that shows more rows. Tab reaches it, and Enter or Space presses it. In `stop` the arrow keys reach it too, after the rows. |
+| `kit::more_link(id, label, c)` | A muted line under a card that goes to where the rest of its rows are. Tab reaches it, and Enter or Space opens it. |
 | `nav::load_more(id, label, loading, more)` | The button under a list that gets its next rows, with a ring while it does. |
 <!-- end -->
 

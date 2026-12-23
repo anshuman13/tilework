@@ -5,7 +5,7 @@ use gpui_kit::component::live_region::LiveRegion;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use super::button::{button, tab_stop};
+use super::button::button;
 use super::card::{ROW_MIN, ROW_PAD, card, list};
 use super::text::icon;
 use crate::colours::Colors;
@@ -119,8 +119,7 @@ impl RenderOnce for Failed {
         let shown = *open.read(cx);
         let details = self.raw.is_some().then(|| {
             let label = if shown { words.hide } else { words.details };
-            let button = tab_stop(button(id, label, &c), &c);
-            button.on_click(move |_, _, cx| {
+            button(id, label, &c).on_click(move |_, _, cx| {
                 open.update(cx, |on, cx| {
                     *on = !*on;
                     cx.notify();
@@ -149,7 +148,7 @@ impl RenderOnce for Failed {
                             .child(news(self.line)),
                     )
                     .children(details)
-                    .children(self.retry.map(|retry| tab_stop(retry, &c))),
+                    .children(self.retry),
             )
             .children(self.raw.filter(|_| shown).map(|raw| {
                 div()
@@ -275,13 +274,7 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
                 .truncate()
                 .child(news(line)),
         )
-        .child(
-            div()
-                .flex()
-                .flex_none()
-                .gap(tokens::SPACE_8)
-                .children([mine, theirs].map(|b| tab_stop(b, c))),
-        )
+        .child(div().flex().flex_none().gap(tokens::SPACE_8).children([mine, theirs]))
 }
 
 /// What an action did ("Copied", "Not saved: ..."), over the foot of the page, so nothing under the pointer moves. The
@@ -296,11 +289,6 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
 /// # }
 /// ```
 pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, c: &Colors) -> Div {
-    let end = end.into_iter().map(|mut b| {
-        let bare = b.style().border_widths.top.is_none();
-        let b = b.when(bare, |b| b.border_1().border_color(transparent_black()));
-        tab_stop(b, c)
-    });
     div()
         .absolute()
         .bottom(px(20.))

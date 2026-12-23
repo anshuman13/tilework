@@ -155,7 +155,7 @@ impl RenderOnce for Dialog {
             .gap(tokens::SPACE_8)
             .pt(tokens::SPACE_12)
             .child(
-                kit::button("dialog-cancel", hooks().strings.cancel, &c)
+                kit::capsule("dialog-cancel", hooks().strings.cancel, &c)
                     .track_focus(&cancel)
                     .focus_visible(move |d| d.border_color(focus))
                     .on_click({

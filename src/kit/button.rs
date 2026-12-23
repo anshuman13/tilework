@@ -46,7 +46,8 @@ pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c
     tab_stop(chip, c)
 }
 
-// For a control with a border: Tab reaches it, and Enter and Space press it also in a page that binds them.
+// For a control with a border: Tab reaches it, and Enter and Space press it also in a page that binds them. In
+// `keys::stop` the control takes the focus of a row instead.
 pub(crate) fn tab_stop(control: Stateful<Div>, c: &Colors) -> Stateful<Div> {
     let focus = c.focus;
     control
@@ -55,7 +56,7 @@ pub(crate) fn tab_stop(control: Stateful<Div>, c: &Colors) -> Stateful<Div> {
         .focus_visible(move |d| d.border_color(focus))
 }
 
-/// The page's one primary action: a filled capsule.
+/// The page's one primary action: a filled capsule. Tab reaches it, and Enter or Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -65,12 +66,13 @@ pub(crate) fn tab_stop(control: Stateful<Div>, c: &Colors) -> Stateful<Div> {
 /// # }
 /// ```
 pub fn primary(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_name: &str, c: &Colors) -> Stateful<Div> {
-    primary_still(id, label, icon_name, c)
+    let button = primary_still(id, label, icon_name, c)
         .cursor_pointer()
-        .hover(|d| d.opacity(0.9))
+        .hover(|d| d.opacity(0.9));
+    tab_stop(button, c)
 }
 
-/// The primary button while it cannot be used.
+/// The primary button while it cannot be used. Tab passes it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -104,7 +106,10 @@ fn primary_still(
         .items_center()
         .gap(tokens::SPACE_6)
         .h(px(28.))
-        .px(tokens::SPACE_12)
+        // The border is for the ring of the focus.
+        .px(tokens::SPACE_12 - tokens::LINE)
+        .border_1()
+        .border_color(transparent_black())
         .rounded(tokens::R_CONTROL)
         .bg(c.primary)
         .text_color(c.on_primary)
@@ -115,7 +120,7 @@ fn primary_still(
 }
 
 /// A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a
-/// Back button, is cut.
+/// Back button, is cut. Tab reaches it, and Enter or Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -126,7 +131,7 @@ fn primary_still(
 /// ```
 pub fn action(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_name: &str, c: &Colors) -> Stateful<Div> {
     let label = label.into();
-    div()
+    let button = div()
         .id(id)
         .role(Role::Button)
         .aria_label(label.clone())
@@ -135,7 +140,10 @@ pub fn action(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_nam
         .items_center()
         .gap(tokens::SPACE_4)
         .h(px(28.))
-        .px(tokens::SPACE_8)
+        // The border is for the ring of the focus.
+        .px(tokens::SPACE_8 - tokens::LINE)
+        .border_1()
+        .border_color(transparent_black())
         .rounded(tokens::R_CONTROL)
         .cursor_pointer()
         .text_size(tokens::TEXT_SMALL)
@@ -143,10 +151,12 @@ pub fn action(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_nam
         .text_color(c.fg)
         .hover(|d| d.bg(c.list_hover))
         .child(icon(icon_name, px(14.), c.fg_muted))
-        .child(div().min_w_0().truncate().child(label))
+        .child(div().min_w_0().truncate().child(label));
+    tab_stop(button, c)
 }
 
-/// An icon button. `label` is what a screen reader says; show it with `tip` too.
+/// An icon button. `label` is what a screen reader says; show it with `tip` too. Tab reaches it, and Enter or Space
+/// presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -162,15 +172,16 @@ pub fn icon_button(
     icon_name: &str,
     c: &Colors,
 ) -> Stateful<Div> {
-    icon_still(id, icon_name, c)
+    let button = icon_still(id, icon_name, c)
         .role(Role::Button)
         .aria_label(label)
         .cursor_pointer()
         // See-through, so that it shows on a hovered row too.
-        .hover(|d| d.bg(c.fg_muted.opacity(tokens::TINT * 2.)))
+        .hover(|d| d.bg(c.fg_muted.opacity(tokens::TINT * 2.)));
+    tab_stop(button, c)
 }
 
-/// The icon button while it cannot be used.
+/// The icon button while it cannot be used. Tab passes it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -200,11 +211,14 @@ pub(super) fn icon_still(id: impl Into<ElementId>, icon_name: &str, c: &Colors) 
         .items_center()
         .justify_center()
         .size(px(28.))
+        // The border is for the ring of the focus.
+        .border_1()
+        .border_color(transparent_black())
         .rounded(tokens::R_CONTROL)
         .child(icon(icon_name, px(15.), c.fg_muted))
 }
 
-/// An icon button that shows only while its row is hovered.
+/// An icon button that shows only while its row is hovered or the button has the focus from the keyboard.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -221,12 +235,15 @@ pub fn hover_button(
     icon_name: &str,
     c: &Colors,
 ) -> Stateful<Div> {
+    let focus = c.focus;
     icon_button(id, label, icon_name, c)
         .opacity(0.)
         .group_hover(ROW_GROUP, |s| s.opacity(1.))
+        .focus_visible(move |s| s.opacity(1.).border_color(focus))
 }
 
-/// An on/off switch drawn in the accent. `label` is what a screen reader says; the caller handles the click.
+/// An on/off switch drawn in the accent. `label` is what a screen reader says; the caller handles the click. Tab reaches
+/// it, and Enter or Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -236,12 +253,17 @@ pub fn hover_button(
 /// # }
 /// ```
 pub fn toggle(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
-    toggle_mark(on, c)
+    let switch = toggle_mark(on, c)
         .id(id)
         .role(Role::Switch)
         .aria_label(label)
         .aria_toggled(on.into())
         .cursor_pointer()
+        // The border is for the ring of the focus.
+        .p(tokens::SPACE_2 - tokens::LINE)
+        .border_1()
+        .border_color(transparent_black());
+    tab_stop(switch, c)
 }
 
 pub(crate) fn toggle_mark(on: bool, c: &Colors) -> Div {
@@ -332,7 +354,7 @@ pub(crate) fn segment(id: impl Into<ElementId>, label: impl Into<SharedString>, 
         .child(label)
 }
 
-/// A quiet bordered capsule for secondary actions in rows.
+/// A quiet bordered capsule for secondary actions in rows. Tab reaches it, and Enter or Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -342,6 +364,11 @@ pub(crate) fn segment(id: impl Into<ElementId>, label: impl Into<SharedString>, 
 /// # }
 /// ```
 pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
+    tab_stop(capsule(id, label, c), c)
+}
+
+// Its look, for a dialog that moves the focus and answers Enter itself.
+pub(crate) fn capsule(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
     let label = label.into();
     div()
         .id(id)

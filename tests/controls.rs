@@ -151,6 +151,63 @@ fn tab_reaches_chips(cx: &mut TestAppContext) {
     assert_eq!(said(&page, cx), ["Direct", "Direct", "Refundable", "Refundable"]);
 }
 
+// Each button of `kit`, with the ones that are off between them.
+fn kit_buttons(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let c = dark();
+    let press = |name: &'static str| {
+        let page = page.clone();
+        move |_: &ClickEvent, _: &mut Window, cx: &mut App| say(&page, name, cx)
+    };
+    div()
+        .child(kit::primary("primary", "New", "add", &c).on_click(press("primary")))
+        .child(kit::primary_off("primary-off", "New", "add", &c).on_click(press("primary off")))
+        .child(kit::action("action", "Reset", "discard", &c).on_click(press("action")))
+        .child(kit::button("button", "Share", &c).on_click(press("button")))
+        .child(kit::icon_button("icon", "Edit", "edit", &c).on_click(press("icon")))
+        .child(kit::icon_button_off("icon-off", "Edit", "edit", &c).on_click(press("icon off")))
+        .child(kit::hover_button("hover", "Archive", "archive", &c).on_click(press("hover")))
+        .child(kit::toggle("toggle", "Sync", true, &c).on_click(press("toggle")))
+        .child(kit::show_all("all", 40, &c).on_click(press("all")))
+        .child(kit::more_link("link", "To the archive", &c).on_click(press("link")))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn tab_reaches_the_buttons_of_kit_and_passes_those_that_are_off(cx: &mut TestAppContext) {
+    let (page, cx) = shown(kit_buttons, cx);
+    let names = ["primary", "action", "button", "icon", "hover", "toggle", "all", "link"];
+    for name in names {
+        press("tab", cx);
+        press("enter", cx);
+        press("space", cx);
+        let pressed = page.update(cx, |p, _| std::mem::take(&mut p.said));
+        assert_eq!(pressed, [name, name]);
+    }
+    // Round again to the first.
+    press("tab", cx);
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["primary"]);
+}
+
+#[gpui_kit::test]
+fn tab_passes_a_button_of_a_note_that_is_off(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let c = dark();
+            let (off, close) = (page.clone(), page.clone());
+            let off = kit::icon_button_off("off", "Undo", "discard", &c).on_click(move |_, _, cx| say(&off, "off", cx));
+            let close =
+                kit::icon_button("close", "Close", "close", &c).on_click(move |_, _, cx| say(&close, "close", cx));
+            kit::note("Trip archived", c.fg, vec![off, close], &c).into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["close"]);
+}
+
 #[gpui_kit::test]
 fn tab_reaches_both_buttons_of_a_changed_field(cx: &mut TestAppContext) {
     let (page, cx) = shown(
@@ -1570,4 +1627,95 @@ fn tab_reaches_only_the_status_items_that_can_be_pressed(cx: &mut TestAppContext
     let names = named(cx);
     let buttons: Vec<_> = names.iter().filter(|(role, _)| role == "Button").collect();
     assert_eq!(buttons.len(), 2, "{names:?}");
+}
+
+// 300 buttons, and then rows with a "Show all" that the arrows reach too.
+struct Many {
+    focus: FocusHandle,
+    rows: &'static [&'static str],
+    opened: Vec<String>,
+}
+
+impl Render for Many {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = dark();
+        let open =
+            |name: String| cx.listener(move |many: &mut Self, _: &ClickEvent, _, _| many.opened.push(name.clone()));
+        let buttons = (0..300).map(|i| {
+            let id = SharedString::from(format!("button {i}"));
+            kit::button(id.clone(), id.clone(), &c).on_click(open(id.to_string()))
+        });
+        let buttons: Vec<_> = buttons.collect();
+        let mut rows: Vec<_> = self
+            .rows
+            .iter()
+            .map(|name| kit::stop(kit::row(*name, &c).child(*name).on_click(open((*name).into())), &c, cx))
+            .collect();
+        if !rows.is_empty() {
+            rows.push(kit::stop(
+                kit::show_all("all", 40, &c).on_click(open("all".into())),
+                &c,
+                cx,
+            ));
+        }
+        keys::over(div().id("page").track_focus(&self.focus), "Many", None)
+            .children(buttons)
+            .children(rows)
+    }
+}
+
+fn many<'a>(rows: &'static [&'static str], cx: &'a mut TestAppContext) -> (Entity<Many>, &'a mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let focus = cx.focus_handle();
+            focus.focus(window, cx);
+            cx.new(|_| Many {
+                focus,
+                rows,
+                opened: vec![],
+            })
+        })
+    });
+    let (handle, many) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    (many, cx)
+}
+
+#[gpui_kit::test]
+fn the_arrows_reach_the_rows_after_many_buttons(cx: &mut TestAppContext) {
+    let (many, cx) = many(&["Oslo", "Bergen"], cx);
+    for (keys, last) in [
+        // From the page itself, and then from one of the buttons.
+        ("down", "Oslo"),
+        ("shift-tab", "button 299"),
+        ("down", "Oslo"),
+        ("down", "Bergen"),
+        ("down", "all"),
+        ("down", "all"),
+        ("up", "Bergen"),
+        ("tab", "all"),
+        // "Show all" is one stop, though it is a row and a button.
+        ("tab", "button 0"),
+    ] {
+        press(keys, cx);
+        press("enter", cx);
+        let opened = many.read_with(cx, |m, _| m.opened.last().cloned());
+        assert_eq!(opened.as_deref(), Some(last), "{keys}");
+    }
+}
+
+#[gpui_kit::test]
+fn an_arrow_leaves_the_focus_on_a_page_without_rows(cx: &mut TestAppContext) {
+    let (many, cx) = many(&[], cx);
+    press("down", cx);
+    assert!(cx.update(|window, cx| many.read(cx).focus.is_focused(window)));
+    for key in ["tab", "tab", "down", "enter"] {
+        press(key, cx);
+    }
+    many.read_with(cx, |m, _| assert_eq!(m.opened, ["button 1"]));
 }

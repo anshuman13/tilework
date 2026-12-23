@@ -83,7 +83,7 @@ div()
 
 ## Keyboard
 
-Tab reaches `IconButton` and shows its tooltip. The functions in `kit` are for the mouse only.
+Tab reaches it, and Enter or Space presses it. Tab also shows the tooltip of an `IconButton`.
 
 ## API
 
@@ -98,9 +98,9 @@ Tab reaches `IconButton` and shows its tooltip. The functions in `kit` are for t
 | `.on(on)` | Makes it a toggle, filled while it is on. |
 | `.disabled(disabled)` | Cannot be pressed now. |
 | `.on_click(click)` | What a press does. |
-| `kit::icon_button(id, label, icon_name, c)` | An icon button. `label` is what a screen reader says; show it with `tip` too. |
-| `kit::icon_button_off(id, label, icon_name, c)` | The icon button while it cannot be used. |
-| `kit::hover_button(id, label, icon_name, c)` | An icon button that shows only while its row is hovered. |
+| `kit::icon_button(id, label, icon_name, c)` | An icon button. `label` is what a screen reader says; show it with `tip` too. Tab reaches it, and Enter or Space presses it. |
+| `kit::icon_button_off(id, label, icon_name, c)` | The icon button while it cannot be used. Tab passes it. |
+| `kit::hover_button(id, label, icon_name, c)` | An icon button that shows only while its row is hovered or the button has the focus from the keyboard. |
 <!-- end -->
 
 </details>

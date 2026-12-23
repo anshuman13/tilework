@@ -93,7 +93,7 @@ div()
 
 ## Keyboard
 
-Tab reaches `Switch`, and Enter or Space changes it. Tab does not reach `kit::toggle`.
+Tab reaches it, and Enter or Space changes it.
 
 ## API
 
@@ -108,7 +108,7 @@ Tab reaches `Switch`, and Enter or Space changes it. Tab does not reach `kit::to
 | `.help(text)` | A muted line under the text. |
 | `.disabled(disabled)` | Cannot be changed now. |
 | `.on_change(set)` | What a press does, with the new value. |
-| `kit::toggle(id, label, on, c)` | An on/off switch drawn in the accent. `label` is what a screen reader says; the caller handles the click. |
+| `kit::toggle(id, label, on, c)` | An on/off switch drawn in the accent. `label` is what a screen reader says; the caller handles the click. Tab reaches it, and Enter or Space presses it. |
 <!-- end -->
 
 </details>

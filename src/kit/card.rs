@@ -2,6 +2,7 @@
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use super::button::tab_stop;
 use super::text::icon;
 use crate::colours::Colors;
 use crate::hooks::hooks;
@@ -176,7 +177,8 @@ pub fn still_row(id: impl Into<ElementId>) -> Stateful<Div> {
         .py(tokens::SPACE_6)
 }
 
-/// A muted line at the end of a card that shows more rows.
+/// A muted line at the end of a card that shows more rows. Tab reaches it, and Enter or Space presses it. In
+/// [`stop`](crate::kit::stop) the arrow keys reach it too, after the rows.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -187,7 +189,7 @@ pub fn still_row(id: impl Into<ElementId>) -> Stateful<Div> {
 /// ```
 pub fn more_row(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
     let label = label.into();
-    div()
+    let line = div()
         .id(id)
         .role(Role::Button)
         .aria_label(label.clone())
@@ -195,17 +197,22 @@ pub fn more_row(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Co
         .items_center()
         .gap(tokens::SPACE_4)
         .h(px(36.))
-        .px(ROW_PAD)
-        .pl(LEAD_INSET)
+        // The border is for the ring of the focus.
+        .pr(ROW_PAD - tokens::LINE)
+        .pl(LEAD_INSET - tokens::LINE)
+        .border_1()
+        .border_color(transparent_black())
         .text_size(tokens::TEXT_SMALL)
         .text_color(c.fg_muted)
         .cursor_pointer()
         .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
         .child(label)
-        .child(icon("chevron-down", px(12.), c.fg_muted))
+        .child(icon("chevron-down", px(12.), c.fg_muted));
+    tab_stop(line, c)
 }
 
-/// The line under the first rows of a group, [`FOLD`](crate::kit::FOLD) of them unless its page says otherwise.
+/// The line under the first rows of a group, [`FOLD`](crate::kit::FOLD) of them unless its page says otherwise. Tab reaches
+/// it, and Enter or Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -218,7 +225,7 @@ pub fn show_all(id: impl Into<ElementId>, n: usize, c: &Colors) -> Stateful<Div>
     more_row(id, (hooks().strings.show_all)(n), c)
 }
 
-/// A muted line under a card that goes to where the rest of its rows are.
+/// A muted line under a card that goes to where the rest of its rows are. Tab reaches it, and Enter or Space opens it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -230,7 +237,7 @@ pub fn show_all(id: impl Into<ElementId>, n: usize, c: &Colors) -> Stateful<Div>
 pub fn more_link(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Colors) -> Stateful<Div> {
     let strong = c.fg_strong;
     let label = label.into();
-    div()
+    let link = div()
         .id(id)
         .role(Role::Link)
         .aria_label(label.clone())
@@ -238,13 +245,19 @@ pub fn more_link(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &C
         .flex_none()
         .items_center()
         .gap(tokens::SPACE_4)
-        .px(tokens::SPACE_4)
+        // The border is for the ring of the focus, and the link takes no more room with it.
+        .px(tokens::SPACE_4 - tokens::LINE)
+        .my(-tokens::LINE)
+        .border_1()
+        .border_color(transparent_black())
+        .rounded(tokens::R_ROW)
         .text_size(tokens::TEXT_SMALL)
         .text_color(c.fg_muted)
         .cursor_pointer()
         .hover(move |d| d.text_color(strong))
         .child(label)
-        .child(icon("chevron-right", px(12.), c.fg_muted))
+        .child(icon("chevron-right", px(12.), c.fg_muted));
+    tab_stop(link, c)
 }
 
 /// The group name rows carry, so their hover-only actions show.

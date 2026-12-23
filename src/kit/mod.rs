@@ -15,7 +15,7 @@ pub use page::*;
 pub use state::*;
 pub use text::*;
 
-pub(crate) use button::{segment, tab_stop};
+pub(crate) use button::{capsule, segment, tab_stop};
 pub(crate) use state::plain;
 pub(crate) use text::{counted, cut_named};
 

@@ -1,4 +1,4 @@
-// Buttons and links with all their states. The functions of `kit` draw the same buttons without focus and disabled.
+// Buttons and links with all their states. The functions of `kit` draw the same buttons without them.
 use std::fmt;
 use std::rc::Rc;
 

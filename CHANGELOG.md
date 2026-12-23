@@ -43,6 +43,9 @@ middle number and has a line that starts with "Breaking:".
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
 - Breaking: `Strings` has `ahead`, `copy`, `find_command`, `no_command`, `page`, `resize`, `sorted_up`, `sorted_down` and
   `unsaved`. Fill the rest with `..Strings::default()`.
+- Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
+  are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it, and in a list each row's
+  buttons add stops. The ones that end in `_off` stay out. The arrow keys reach the rows after any number of buttons.
 - The rows of a `Sidebar` are larger and darker. A closed group looks like a row, the name of an open one is small and muted, and
   the arrow of a group that folds shows under the pointer. The line over the foot is gone.
 - jiff 1, the version gpui-kit has.
