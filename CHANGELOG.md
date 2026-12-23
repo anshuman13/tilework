@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A page for every component in `docs/components`: when to use it, its variants, states and parameters.
 - `ButtonRow` for two or three buttons that share the width.
 - `MoreRow`, the same line with words of your own.
+- `raw` of `ErrorState`: the message of the system behind "Show details".
 
 ### Changed
 

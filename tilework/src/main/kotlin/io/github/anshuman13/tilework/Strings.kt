@@ -88,6 +88,8 @@ public data class Strings(
     public val tryAgain: String = "Try again",
     /** The button at the end of a list with more rows. */
     public val loadMore: String = "Load more",
+    public val showDetails: String = "Show details",
+    public val hideDetails: String = "Hide details",
     /** `%1` is the page that shows and `%2` how many there are. */
     public val pageOf: String = "%1 of %2",
 )

@@ -13,7 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +30,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 
 private const val TITLE_WIDTH = 0.6f
 private const val META_WIDTH = 0.4f
@@ -100,6 +106,7 @@ public fun Banner(
  * @param title What failed, such as "The notes did not load".
  * @param detail Why, when it helps.
  * @param small Fits it in a list; false fills a page.
+ * @param raw The message of the system, which shows after a tap on "Show details" and can be selected.
  * @param onRetry Adds a button to try again.
  * @sample io.github.anshuman13.tilework.samples.ErrorStateSample
  */
@@ -109,6 +116,7 @@ public fun ErrorState(
     modifier: Modifier = Modifier,
     detail: String? = null,
     small: Boolean = true,
+    raw: String? = null,
     onRetry: (() -> Unit)? = null
 ): Unit = EmptyState(
     title,
@@ -116,8 +124,23 @@ public fun ErrorState(
     hint = detail,
     icon = "error",
     small = small,
-    action = onRetry?.let { { Button(LocalStrings.current.tryAgain, it) } }
+    action = if (onRetry == null && raw.isNullOrBlank()) {
+        null
+    } else {
+        {
+            if (onRetry != null) Button(LocalStrings.current.tryAgain, onRetry)
+            if (!raw.isNullOrBlank()) RawError(raw)
+        }
+    }
 )
+
+@Composable
+private fun RawError(text: String) {
+    var open by remember(text) { mutableStateOf(false) }
+    val s = LocalStrings.current
+    MoreRow(if (open) s.hideDetails else s.showDetails, { open = !open }, start = 0.dp, wide = false)
+    if (open) SelectionContainer { Text(text, role = TextRole.Meta) }
+}
 
 /**
  * A grey block in the place of something that loads; give it the size of what comes. TalkBack skips it.

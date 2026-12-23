@@ -54,6 +54,9 @@ val noticePages = listOf(
         }
     },
     Page("ErrorState") {
+        Sample("With the raw message") {
+            ErrorState("The notes did not load", raw = "timeout after 30000 ms", onRetry = {})
+        }
         Sample("In a list") { ErrorState("The notes did not load", onRetry = {}) }
         Sample("On a page") {
             ErrorState(

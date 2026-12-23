@@ -31,12 +31,16 @@ ErrorState("Notes could not load", detail = "There is no connection.", onRetry =
 
 ![An error in the middle of a page, with the reason and a button](images/error-state-on-a-page-light.png)
 
+![An error with a button to try again and the line "Show details"](images/error-state-with-the-raw-message-light.png)
+
+`raw` keeps the message of the system behind "Show details", for someone who has to report it.
+
 ## Do and don't
 
 - Do say what failed in the words of the app: "The notes did not load".
 - Do give the reason when people can do something about it: "The phone is offline."
 - Do leave out `onRetry` when trying again cannot help.
-- Don't show a code or a message from a server.
+- Don't put a code or a message from a server in the title. It goes in `raw`.
 
 ## Accessibility
 
