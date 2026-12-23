@@ -71,6 +71,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The `baseline` of a `LineChart` is dashed, as its docs say, and strong enough to see.
 - The rows of `PairBars` stand apart, and the names beside a line and under a `ShareBar` have more room.
 - The icon of a `Dialog` is muted in place of the accent colour, unless it warns.
+- The title of a `FormSheet`, and of a `Sheet` with a back arrow, starts where the one of a `PageHeader` does.
 
 ### Fixed
 

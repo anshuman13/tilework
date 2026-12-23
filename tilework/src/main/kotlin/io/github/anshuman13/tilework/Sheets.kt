@@ -191,7 +191,7 @@ private fun SheetBody(
                         end = if (action != null) Tokens.sp2 else Tokens.listPad
                     ),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
                 ) {
                     if (onBack != null) IconBtn("arrow-left", LocalStrings.current.back, onBack, tint = c.fg)
                     Row(
@@ -280,7 +280,7 @@ public fun FormSheet(
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = Tokens.rowOne).padding(horizontal = Tokens.sp2),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
                 ) {
                     IconBtn("close", LocalStrings.current.close, close, tint = palette.fg)
                     Text(title, Modifier.weight(1f), style = Type.title, color = palette.fg)
