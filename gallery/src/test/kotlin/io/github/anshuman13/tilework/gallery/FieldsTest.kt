@@ -5,12 +5,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import io.github.anshuman13.tilework.Choice
+import io.github.anshuman13.tilework.Combobox
 import io.github.anshuman13.tilework.TextField
 import io.github.anshuman13.tilework.TileworkTheme
 import org.junit.Rule
@@ -44,5 +49,13 @@ class FieldsTest {
         error = null
         rule.onNodeWithText("Not complete", useUnmergedTree = true).assertDoesNotExist()
         field.assertIsFocused()
+    }
+
+    @Test fun aChoiceThatIsOffSaysSo() {
+        val items = listOf(Choice("a", "Post"), Choice("b", "Courier", enabled = false))
+        rule.setContent { TileworkTheme { Combobox(items, null, {}, "Delivery") } }
+        rule.onNodeWithContentDescription("Delivery").performClick()
+        rule.onNodeWithText("Post").assertIsEnabled()
+        rule.onNodeWithText("Courier").assertIsNotEnabled()
     }
 }

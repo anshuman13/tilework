@@ -26,11 +26,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +45,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+
+private const val DISABLED_ALPHA = 0.5f
 
 // The box of a TextField for a value that is picked, not typed.
 @Composable
@@ -170,7 +174,13 @@ public fun Combobox(
                 open = false
                 onSelect(item.id)
             }
-            ChoiceRow(item.label, item.hint, item.id == selected, pick.takeIf { item.enabled })
+            ChoiceRow(
+                item.label,
+                item.hint,
+                item.id == selected,
+                pick.takeIf { item.enabled },
+                if (item.enabled) Modifier else Modifier.alpha(DISABLED_ALPHA).semantics { disabled() }
+            )
         }
     }
 }
