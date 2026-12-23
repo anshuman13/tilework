@@ -96,7 +96,7 @@ without a label. These parts fall short:
 - A line chart has no name, and its values are not read out.
 - `Field::combobox` and `Field::code` have no name.
 - `kit::check`, `kit::segmented`, `kit::note` and titles have no role.
-- Tab skips the buttons of `kit` and the headings that sort a table. `Button` and `IconButton` are Tab stops.
+- Tab skips most buttons of `kit`. `Button` and `IconButton` are Tab stops.
 - A `kit::row` has a role but no name: add `aria_label`.
 
 ## Working on Tilework and an app at once

@@ -10,7 +10,9 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::colours::Colors;
+use crate::hooks::hooks;
 use crate::in_view::card_rows;
+use crate::kit::tab_stop;
 use crate::menu::{Entry, on_right_click};
 use crate::theme::Theme;
 use crate::{kit, tokens};
@@ -181,7 +183,7 @@ type Pick = Rc<dyn Fn(&Sort, &mut Window, &mut App)>;
 type Draw = Box<dyn Fn(usize, &mut Window, &mut App) -> Row>;
 type Menu = Box<dyn Fn(usize) -> Option<(String, Vec<Entry>)>>;
 
-/// A table with headings that sort, made with `table`.
+/// A table with headings that sort, made with `table`. Tab reaches those headings, and Enter or Space presses one.
 #[derive(IntoElement)]
 pub struct Table {
     id: ElementId,
@@ -289,18 +291,26 @@ fn heading(col: &Column, sort: Sort, pick: &Pick, c: &Colors) -> Div {
         (None, arrow)
     };
     let (next, pick, strong) = (sort.click(col), pick.clone(), c.fg_strong);
-    col.cell().child(
-        text.role(Role::Button)
-            .aria_label(col.label.clone())
-            .py(tokens::SPACE_4)
-            .cursor_pointer()
-            .hover(move |d| d.text_color(strong))
-            .when(sort.by == col.key, |d| d.text_color(strong))
-            .on_click(move |_, window, cx| pick(&next, window, cx))
-            .children(before)
-            .child(col.label.clone())
-            .children(after),
-    )
+    let words = hooks().strings;
+    let order = if sort.up { words.sorted_up } else { words.sorted_down };
+    let button = text
+        .role(Role::Button)
+        .aria_label(col.label.clone())
+        .py(tokens::SPACE_4 - px(1.))
+        // Room for the ring, which stands outside the column so that the label keeps its edge.
+        .px(tokens::SPACE_4)
+        .mx(-(tokens::SPACE_4 + px(1.)))
+        .rounded(tokens::R_ROW)
+        .border_1()
+        .border_color(transparent_black())
+        .cursor_pointer()
+        .hover(move |d| d.text_color(strong))
+        .when(sort.by == col.key, |d| d.text_color(strong).aria_description(order))
+        .on_click(move |_, window, cx| pick(&next, window, cx))
+        .children(before)
+        .child(col.label.clone())
+        .children(after);
+    col.cell().child(tab_stop(button, c))
 }
 
 impl RenderOnce for Table {

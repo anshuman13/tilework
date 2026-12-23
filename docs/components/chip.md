@@ -54,7 +54,7 @@ impl Render for Search {
 
 ## Keyboard
 
-Tab does not reach it. Add `tab_index(0)` when there is no other way.
+Tab reaches each chip. Enter and Space turn it on or off.
 
 ## API
 
@@ -64,7 +64,7 @@ Tab does not reach it. Add `tab_index(0)` when there is no other way.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::chip(id, text, on, c)` | A filter chip: muted outline, filled when chosen. |
+| `kit::chip(id, text, on, c)` | A filter chip: muted outline, filled when chosen. Tab reaches it, and Enter or Space presses it. |
 <!-- end -->
 
 </details>

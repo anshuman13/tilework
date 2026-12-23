@@ -4,7 +4,7 @@ use std::time::Duration;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use super::button::button;
+use super::button::{button, tab_stop};
 use super::card::{ROW_MIN, ROW_PAD, card, list};
 use super::text::icon;
 use crate::colours::Colors;
@@ -232,6 +232,7 @@ pub fn loading(id: impl Into<ElementId>, rows: usize) -> Div {
 }
 
 /// Under a field that was typed in while another device changed the same text: what the other wrote, and the choice.
+/// Tab reaches the two buttons.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -261,7 +262,13 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
         .text_size(tokens::TEXT_SMALL)
         .font_weight(FontWeight::NORMAL)
         .child(div().flex_1().min_w(px(240.)).text_color(c.warn).truncate().child(line))
-        .child(div().flex().flex_none().gap(tokens::SPACE_8).child(mine).child(theirs))
+        .child(
+            div()
+                .flex()
+                .flex_none()
+                .gap(tokens::SPACE_8)
+                .children([mine, theirs].map(|b| tab_stop(b, c))),
+        )
 }
 
 /// What an action did ("Copied", "Not saved: ..."), over the foot of the page, so nothing under the pointer moves. The

@@ -10,7 +10,10 @@ use gpui_kit::{
     VisualTestContext, Window, div, point, px,
 };
 use tilework_gpui::menu::{self, Entry};
-use tilework_gpui::{Button, Checkbox, Choice, Choices, Field, Modal, Pagination, Toast, Toasts, Tone, select_state};
+use tilework_gpui::table::{self, Column, Row, Sort};
+use tilework_gpui::{
+    Button, Checkbox, Choice, Choices, Field, Modal, Pagination, Toast, Toasts, Tone, dark, kit, select_state,
+};
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
 
@@ -96,6 +99,104 @@ fn tab_passes_what_cannot_be_used(cx: &mut TestAppContext) {
         press(key, cx);
     }
     assert_eq!(said(&page, cx), ["save", "save", "true"]);
+}
+
+#[gpui_kit::test]
+fn tab_reaches_chips(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let chips = [("Direct", true), ("Refundable", false)].map(|(name, on)| {
+                let page = page.clone();
+                kit::chip(name, name, on, &dark()).on_click(move |_, _, cx| say(&page, name, cx))
+            });
+            div().children(chips).into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "enter", "space", "tab", "enter", "space"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["Direct", "Direct", "Refundable", "Refundable"]);
+}
+
+#[gpui_kit::test]
+fn tab_reaches_both_buttons_of_a_changed_field(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let c = dark();
+            let [mine, other] = ["mine", "other"].map(|word| {
+                let page = page.clone();
+                kit::button(word, word, &c).on_click(move |_, _, cx| say(&page, word, cx))
+            });
+            kit::changed("Milk and bread", mine, other, &c).into_any_element()
+        },
+        cx,
+    );
+    for key in ["tab", "enter", "space", "tab", "enter", "space"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["mine", "mine", "other", "other"]);
+}
+
+// What a screen reader gets of each heading that sorts, found by its name: the order.
+fn orders(cx: &mut VisualTestContext) -> [Option<String>; 2] {
+    let tree = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.debug_a11y_tree_json().unwrap()
+    });
+    let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+    let nodes = tree["nodes"].as_object().unwrap();
+    ["Trip", "Price"].map(|name| {
+        let told = |node: &&serde_json::Value| node["aria"]["label"] == name && node["aria"]["role"] == "Button";
+        let heading = nodes.values().find(told).unwrap_or_else(|| panic!("no {name}: {tree}"));
+        heading["aria"]["description"].as_str().map(str::to_owned)
+    })
+}
+
+#[gpui_kit::test]
+fn tab_reaches_the_headings_that_sort_and_they_tell_their_order(cx: &mut TestAppContext) {
+    const COLUMNS: &[Column] = &[
+        Column::first("Trip", "name"),
+        Column::new("State", "", px(80.)),
+        Column::new("Price", "price", px(80.)),
+    ];
+    let (page, cx) = shown(
+        |state, page| {
+            let sort = match state.said.last().map(String::as_str) {
+                Some("name up") => Sort::up("name"),
+                Some("name down") => Sort::down("name"),
+                Some("price up") => Sort::up("price"),
+                _ => Sort::down("price"),
+            };
+            let page = page.clone();
+            let pick = move |to: &Sort, _: &mut Window, cx: &mut App| {
+                say(&page, format!("{} {}", to.by, if to.up { "up" } else { "down" }), cx);
+            };
+            let row = |i: usize, _: &mut Window, _: &mut App| Row {
+                frame: kit::row(i, &dark()),
+                cells: vec![],
+            };
+            table::table("trips", COLUMNS, sort, pick, 1, row).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let (up, down) = (
+        Some("sorted ascending".to_owned()),
+        Some("sorted descending".to_owned()),
+    );
+    assert_eq!(orders(cx), [None, down.clone()]);
+    press("tab", cx);
+    press("enter", cx);
+    assert_eq!(orders(cx), [up.clone(), None]);
+    press("space", cx);
+    assert_eq!(orders(cx), [down, None]);
+    // Past State, which does not sort.
+    for key in ["tab", "enter", "space"] {
+        press(key, cx);
+    }
+    assert_eq!(orders(cx), [None, up]);
+    assert_eq!(said(&page, cx), ["name up", "name down", "price down", "price up"]);
 }
 
 #[gpui_kit::test]

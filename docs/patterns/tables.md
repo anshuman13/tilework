@@ -72,4 +72,3 @@ table::table(
 ## Accessibility
 
 - Give each row an `aria_label`.
-- Which column sorts is not read out. Offer it in a `menu::select` too.

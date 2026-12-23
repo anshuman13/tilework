@@ -40,13 +40,16 @@ middle number and has a line that starts with "Breaking:".
   the line of a chosen tab are in the accent, and go with your own. In dark the sidebar and the bars are lighter than the page,
   and errors are a clear red. `fg` is softer than `fg_strong`. All pairs of text and background pass `contrast::check`.
 - Breaking: `kit::heading` takes its second line as `Option<String>`.
-- Breaking: `Strings` has `copy`, `find_command` and `no_command`. Fill the rest with `..Strings::default()`.
+- Breaking: `Strings` has `copy`, `find_command`, `no_command`, `sorted_up` and `sorted_down`. Fill the rest with
+  `..Strings::default()`.
 - The rows of a `Sidebar` are larger and darker. A closed group looks like a row, the name of an open one is small and muted, and
   the arrow of a group that folds shows under the pointer. The line over the foot is gone.
 - jiff 1, the version gpui-kit has.
 - The focused row has a line at its left, and stands out more in dark.
 - Fields have a stronger outline, and the search field shows when it has the keys.
 - Tab reaches each part of a `kit::segmented` control.
+- Tab reaches the headings that sort a table, `kit::chip` and the two buttons of `kit::changed`, and Enter or Space presses them.
+  A screen reader says which heading sorts, and in which direction.
 - `kit::section` starts where its card does, and its label is as dark as a title.
 - In light the page is white, and only the sidebar, the bars and panels are grey.
 - The parts of a `kit::column` stand 32px apart.

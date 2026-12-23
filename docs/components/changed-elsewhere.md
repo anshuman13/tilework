@@ -43,9 +43,9 @@ div()
 - Do keep what the user typed until they choose.
 - Do keep the other text for a while.
 
-## Accessibility
+## Keyboard
 
-Tab does not reach the two buttons. Add `tab_index(0)` to them.
+Tab reaches the two buttons after the field.
 
 ## API
 
@@ -55,7 +55,7 @@ Tab does not reach the two buttons. Add `tab_index(0)` to them.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::changed(other, mine, theirs, c)` | Under a field that was typed in while another device changed the same text: what the other wrote, and the choice. |
+| `kit::changed(other, mine, theirs, c)` | Under a field that was typed in while another device changed the same text: what the other wrote, and the choice. Tab reaches the two buttons. |
 <!-- end -->
 
 </details>

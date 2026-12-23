@@ -10,7 +10,7 @@ use crate::keys;
 use crate::theme::Theme;
 use crate::tokens;
 
-/// A filter chip: muted outline, filled when chosen.
+/// A filter chip: muted outline, filled when chosen. Tab reaches it, and Enter or Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -21,7 +21,7 @@ use crate::tokens;
 /// ```
 pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
     let text = text.into();
-    div()
+    let chip = div()
         .id(id)
         .role(Role::Button)
         .aria_toggled(on.into())
@@ -42,7 +42,17 @@ pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c
                 .text_color(c.fg)
                 .hover(|d| d.bg(c.list_hover))
         })
-        .child(text)
+        .child(text);
+    tab_stop(chip, c)
+}
+
+// For a control with a border: Tab reaches it, and Enter and Space press it also in a page that binds them.
+pub(crate) fn tab_stop(control: Stateful<Div>, c: &Colors) -> Stateful<Div> {
+    let focus = c.focus;
+    control
+        .tab_index(0)
+        .key_context(keys::CONTROL)
+        .focus_visible(move |d| d.border_color(focus))
 }
 
 /// The page's one primary action: a filled capsule.
@@ -291,11 +301,7 @@ pub fn segmented(items: impl IntoIterator<Item = Stateful<Div>>, c: &Colors) -> 
 /// # }
 /// ```
 pub fn seg_item(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
-    let focus = c.focus;
-    segment(id, label, on, c)
-        .tab_index(0)
-        .key_context(keys::CONTROL)
-        .focus_visible(move |d| d.border_color(focus))
+    tab_stop(segment(id, label, on, c), c)
 }
 
 // Its look, for a control that moves through its parts with the arrows.
