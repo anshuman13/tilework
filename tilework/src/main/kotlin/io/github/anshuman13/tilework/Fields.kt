@@ -113,9 +113,8 @@ public fun TextField(
         }
         return
     }
-    val faded = !enabled && (hint != null || error != null)
     TextField(
-        value, onValueChange, if (faded) modifier.alpha(DISABLED_ALPHA) else modifier, placeholder, singleLine,
+        value, onValueChange, if (enabled) modifier else modifier.alpha(DISABLED_ALPHA), placeholder, singleLine,
         minLines, maxLines, keyboardOptions, keyboardActions, leading, trailing, pill, style, enabled, size,
         invalid = error != null, hint = hint, error = error
     )
@@ -166,7 +165,7 @@ private fun TextField(
         },
         onTextLayout = { layout = it },
         enabled = enabled,
-        textStyle = style.copy(color = if (enabled) c.fg else c.fgMuted),
+        textStyle = style.copy(color = c.fg),
         cursorBrush = SolidColor(c.accent),
         singleLine = singleLine, minLines = minLines, maxLines = maxLines,
         keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
