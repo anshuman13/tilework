@@ -50,9 +50,10 @@ impl Render for Trips {
         let c = Theme::of(cx).c;
         let rows = self.names.iter().enumerate().map(|(at, name)| {
             let archive = cx.listener(move |trips, _, _, cx| trips.archive(at, cx));
-            kit::still_row(*name)
+            // Named by its place, so the focus goes on to the next row when this one goes.
+            kit::still_row(at)
                 .child(kit::lines(*name, None, &c))
-                .child(kit::button(("archive", at), "Archive", &c).on_click(archive))
+                .child(Button::new(("archive", at), "Archive").on_click(archive))
                 .into_any_element()
         });
         div()
@@ -119,5 +120,5 @@ impl Render for Trip {
 
 ## Accessibility
 
-- Focus the next row with `keys::go`.
+- Move the focus to the next row, with `keys::go` when it is a `kit::stop`.
 - Offer Undo with ⌘Z or Ctrl+Z as well.

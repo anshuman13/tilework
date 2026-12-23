@@ -101,4 +101,4 @@ impl Render for Stops {
 ## Accessibility
 
 - A screen reader cannot drag, so the menu has to do the same.
-- Give the focus back to the moved row with `keys::go`.
+- Give the menu button its row's name as the key, so the focus goes along with the row.

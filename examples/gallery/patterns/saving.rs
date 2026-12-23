@@ -40,11 +40,16 @@ impl Render for Profile {
         let changed = self.name.read(cx).value() != self.saved;
         let drop = cx.listener(|profile, _: &ClickEvent, window, cx| {
             let saved = profile.saved.clone();
-            profile.name.update(cx, |name, cx| name.set_value(saved, window, cx));
+            profile.name.update(cx, |name, cx| {
+                name.set_value(saved, window, cx);
+                // The button goes, so the focus needs another place.
+                name.focus(window, cx);
+            });
             cx.notify();
         });
-        let save = cx.listener(|profile, _: &ClickEvent, _, cx| {
+        let save = cx.listener(|profile, _: &ClickEvent, window, cx| {
             profile.saved = profile.name.read(cx).value();
+            profile.name.update(cx, |name, cx| name.focus(window, cx));
             cx.notify();
         });
         // The bar is there only while there is something to save.

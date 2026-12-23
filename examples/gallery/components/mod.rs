@@ -264,24 +264,108 @@ mod tests {
     // gpui panics when two parts have the same id in the accessibility tree.
     #[gpui_kit::test]
     fn a_screen_reader_can_go_through_every_sample(cx: &mut TestAppContext) {
-        cx.update(|cx| {
-            gpui_kit::init(cx);
-            tilework_gpui::init(cx);
-        });
         for page in Page::all() {
             for sample in page.samples {
                 // The last one is where it stopped.
                 println!("{} {}", page.slug, sample.name);
-                let window = cx
-                    .update(|cx| gpui_kit::open_window(Default::default(), cx, |_, cx| cx.new(|_| One(*sample, None))));
-                let (handle, _) = cx.foreground_executor().block_test(window).unwrap();
-                let cx = VisualTestContext::from_window(handle, cx).into_mut();
-                cx.run_until_parked();
-                cx.simulate_accessibility_activation();
+                let cx = stage(*sample, cx);
                 for _ in 0..2 {
                     cx.update(|window, cx| window.render_frame(cx));
                 }
             }
+        }
+    }
+
+    fn stage(sample: Sample, cx: &mut TestAppContext) -> &mut VisualTestContext {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            tilework_gpui::init(cx);
+        });
+        let window =
+            cx.update(|cx| gpui_kit::open_window(Default::default(), cx, move |_, cx| cx.new(|_| One(sample, None))));
+        let (handle, _) = cx.foreground_executor().block_test(window).unwrap();
+        let cx = VisualTestContext::from_window(handle, cx).into_mut();
+        cx.run_until_parked();
+        cx.update(|window, _| window.activate_window());
+        cx.simulate_accessibility_activation();
+        cx
+    }
+
+    fn tree(cx: &mut VisualTestContext) -> serde_json::Value {
+        let tree = cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.debug_a11y_tree_json().unwrap()
+        });
+        serde_json::from_str(&tree).unwrap()
+    }
+
+    // The id and the name of what has the focus.
+    fn focused(cx: &mut VisualTestContext) -> (String, String) {
+        let tree = tree(cx);
+        let id = tree["gpui_focus"].as_str().unwrap_or_default();
+        let name = tree["nodes"][id]["aria"]["label"].as_str().unwrap_or_default();
+        (id.to_owned(), name.to_owned())
+    }
+
+    fn press(key: &'static str, cx: &mut VisualTestContext) {
+        cx.simulate_keystrokes(key);
+        // Enter and Space click when they are let go.
+        let keystroke = Keystroke::parse(key).unwrap();
+        cx.simulate_event(KeyUpEvent { keystroke });
+        cx.run_until_parked();
+    }
+
+    #[gpui_kit::test]
+    fn tab_reaches_every_button_of_the_foundations_and_patterns(cx: &mut TestAppContext) {
+        for page in Page::all().into_iter().filter(|p| p.kind != "components") {
+            for sample in page.samples {
+                let cx = stage(*sample, cx);
+                // One that repeats is where Tab came round.
+                let mut stops = vec![];
+                loop {
+                    cx.update(|window, cx| window.focus_next(cx));
+                    let (id, _) = focused(cx);
+                    if stops.contains(&id) {
+                        break;
+                    }
+                    stops.push(id);
+                }
+                let tree = tree(cx);
+                let missed: Vec<_> = tree["nodes"]
+                    .as_object()
+                    .unwrap()
+                    .iter()
+                    .filter(|(id, node)| node["aria"]["role"] == "Button" && !stops.contains(id))
+                    // Escape does the same as the cross of a search field.
+                    .filter(|(_, node)| node["aria"]["label"] != "Clear")
+                    .collect();
+                assert!(missed.is_empty(), "{} {}: {missed:?}", page.slug, sample.name);
+            }
+        }
+    }
+
+    #[gpui_kit::test]
+    fn the_focus_has_a_place_when_what_had_it_goes(cx: &mut TestAppContext) {
+        let runs: [(_, _, &[&'static str], _); 4] = [
+            ("deleting", "undo", &["tab", "enter"], "Archive"),
+            // The first row goes down, and then up again.
+            (
+                "reordering",
+                "example",
+                &["tab", "enter", "down", "enter", "enter", "down", "enter"],
+                "More",
+            ),
+            ("saving", "form", &["tab", "a", "tab", "enter"], "Name"),
+            ("saving", "form", &["tab", "a", "tab", "tab", "enter"], "Name"),
+        ];
+        for (slug, name, keys, to) in runs {
+            let page = Page::all().into_iter().find(|p| p.slug == slug).unwrap();
+            let sample = page.samples.iter().find(|s| s.name == name).unwrap();
+            let cx = stage(*sample, cx);
+            for key in keys {
+                press(key, cx);
+            }
+            assert_eq!(focused(cx).1, to, "{slug} {keys:?}");
         }
     }
 }

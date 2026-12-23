@@ -1,5 +1,6 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
+use tilework_gpui::keys;
 use tilework_gpui::prelude::*;
 
 use super::Sample;
@@ -66,11 +67,12 @@ impl Render for Hotels {
             n => format!("{n} hotels"),
         };
         let rows = found.iter().map(|(name, city)| {
-            kit::row(*name, &c)
+            let row = kit::row(*name, &c)
                 .aria_label(*name)
                 .child(kit::lines(*name, None, &c))
                 .child(kit::end(*city, c.fg_muted))
-                .into_any_element()
+                .on_click(move |_, _, _| println!("open {name}"));
+            kit::stop(row, &c, cx).into_any_element()
         });
         let list = if found.is_empty() {
             let clear = cx.listener(|hotels, _, window, cx| hotels.clear(window, cx));
@@ -84,7 +86,8 @@ impl Render for Hotels {
         } else {
             kit::list(rows.collect(), kit::ROW_PAD, &c)
         };
-        div()
+        // The down arrow goes from the search to the first hotel.
+        keys::over(div(), "Hotels", None)
             .flex()
             .flex_col()
             .gap(tokens::SPACE_12)
