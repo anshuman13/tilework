@@ -47,7 +47,8 @@ fn typed_in(input: &Entity<InputState>, color: Hsla) -> impl IntoElement {
     .inset(-tokens::LINE)
 }
 
-/// A page's search field, outlined while it has the keys. Its filter button, if any, goes at the right of it in a flex row.
+/// A page's search field, outlined while it has the keys, with a cross that clears it. Its filter button, if any,
+/// goes at the right of it in a flex row.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -66,9 +67,11 @@ pub fn search(input: &Entity<InputState>, c: &Colors) -> Div {
         .child(typed_in(input, c.focus))
         .child(icon("search", px(14.), c.fg_muted))
         .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .child(Input::new(input).appearance(false).aria_label(hooks().strings.search)),
+            div().flex_1().min_w_0().child(
+                Input::new(input)
+                    .appearance(false)
+                    .cleanable(true)
+                    .aria_label(hooks().strings.search),
+            ),
         )
 }

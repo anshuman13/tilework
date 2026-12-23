@@ -52,6 +52,7 @@ middle number and has a line that starts with "Breaking:".
   A screen reader says which heading sorts, and in which direction.
 - A `Button` keeps its place in the Tab order while it loads, and a screen reader is told its `tip`.
 - Tab reaches `Field::code`. A screen reader is told the names of `Field::code` and `Field::combobox`.
+- `kit::search` has a cross that clears it once it has text.
 - The search field in the list of a select or combobox takes its text from `Strings::search`.
 - `kit::section` starts where its card does, and its label is as dark as a title.
 - In light the page is white, and only the sidebar, the bars and panels are grey.

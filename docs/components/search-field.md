@@ -42,7 +42,7 @@ impl Render for Trips {
 
 Filters go in a menu, and its button stays highlighted while one is on.
 
-![A search field with the text Oslo, and a highlighted filter button beside it](images/search-field-with-filter-light.png)
+![A search field with the text Oslo and a cross, and a highlighted filter button beside it](images/search-field-with-filter-light.png)
 
 <details>
 <summary>Code</summary>
@@ -89,7 +89,7 @@ Let ⌘F focus it with `keys::find`. With `keys::over`, the down arrow goes to t
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::search(input, c)` | A page's search field, outlined while it has the keys. Its filter button, if any, goes at the right of it in a flex row. |
+| `kit::search(input, c)` | A page's search field, outlined while it has the keys, with a cross that clears it. Its filter button, if any, goes at the right of it in a flex row. |
 | `menu::filter(id, entries)` | The filters of a page, at the right of its search field. It stays highlighted while one is on. |
 | `keys::find(input, window, cx)` | Puts the focus in a page's search field, when the page shows it. |
 <!-- end -->
