@@ -16,6 +16,9 @@ pub const ROW_PAD: Pixels = px(14.);
 /// Where a separator starts in a row with a leading check or icon: padding, the 18px lead and the gap.
 pub const LEAD_INSET: Pixels = px(44.);
 
+/// Where a separator starts in a row with a leading [`tile`](crate::kit::tile).
+pub const TILE_INSET: Pixels = px(54.);
+
 /// The rows a group shows before its "Show all N".
 pub const FOLD: usize = 7;
 

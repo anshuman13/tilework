@@ -9,6 +9,7 @@ middle number and has a line that starts with "Breaking:".
 
 - `Modal::focus` puts the focus in a field as the dialog opens.
 - A page for each component in `docs/components`, whose code, tables and pictures come from the source.
+- `kit::TILE_INSET`, where the line between rows with a tile starts.
 
 ### Changed
 
