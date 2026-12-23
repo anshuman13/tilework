@@ -199,7 +199,7 @@ public fun CloseHeader(
 ) {
     IconBtn("close", LocalStrings.current.close, onClose, tint = palette.fg)
     if (title) {
-        Heading(text, Modifier.weight(1f))
+        Heading(text, Modifier.weight(1f).padding(start = Tokens.sp2))
     } else {
         Text(
             text,

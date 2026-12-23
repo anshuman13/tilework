@@ -51,6 +51,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The dialogs of `DateField` and `TimeField` look like the others: the same corners and buttons, and the chosen day or hour in the colour of the main button.
 - The pages of a `NavRail` that are not chosen have muted names, as in `NavBar`.
 - `Tabs` that do not fit fade at the edge.
+- `Breadcrumbs` start at the margin, and the title of a `CloseHeader` where the one of a `PageHeader` does.
 
 ### Fixed
 

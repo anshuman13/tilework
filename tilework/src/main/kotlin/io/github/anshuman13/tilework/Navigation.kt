@@ -240,7 +240,8 @@ public fun Breadcrumbs(items: List<TabItem>, onOpen: (String) -> Unit, modifier:
     val scroll = rememberScrollState(Int.MAX_VALUE)
     val flip = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     Row(
-        modifier.fillMaxWidth().edgeFade(scroll).horizontalScroll(scroll).padding(horizontal = Tokens.listPad),
+        modifier.fillMaxWidth().edgeFade(scroll).horizontalScroll(scroll)
+            .padding(horizontal = Tokens.listPad - Tokens.sp2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
     ) {
