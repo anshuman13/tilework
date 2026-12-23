@@ -1,6 +1,8 @@
 #!/bin/sh
 # Everything a pull request is checked with. Needs JAVA_HOME (17) and ANDROID_HOME.
 set -e
+: "${JAVA_HOME:?is not set, point it to a JDK 17}"
+: "${ANDROID_HOME:?is not set, point it to the Android SDK}"
 cd "$(dirname "$0")"
 
 # Nothing of the app this came from, no home folders and no net addresses.
