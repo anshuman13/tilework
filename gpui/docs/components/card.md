@@ -10,18 +10,20 @@ since: 0.1.0
 
 ## Example
 
-![A card called Weather in Oslo with one sentence](images/card-example-light.png)
+![A card with Spent in Oslo, 4,200, 800 left of 5,000 in green, and the button See the bills](images/card-example-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: example -->
 ```rust
+let left = Some(("800 left of 5,000".into(), Tone::Ok));
 kit::card(&c)
+    .items_start()
     .p(tokens::SPACE_16)
-    .gap(tokens::SPACE_8)
-    .child(div().text_color(c.fg_strong).child("Weather in Oslo"))
-    .child("Snow in the morning, clear after noon.")
+    .gap(tokens::SPACE_12)
+    .child(stat("Spent in Oslo", "4,200", left, &c))
+    .child(Button::new("bills", "See the bills"))
 ```
 <!-- end -->
 
@@ -29,7 +31,9 @@ kit::card(&c)
 
 ## Variants
 
-The second value of `kit::list` says where the lines between rows start.
+### With rows
+
+For rows, `kit::list` draws the lines between them. Its second value says where the lines start.
 
 ![Friday, Saturday and Sunday in one card with lines between them](images/card-list-light.png)
 
@@ -53,13 +57,19 @@ kit::list(days.into(), kit::ROW_PAD, &c)
 
 ## When not to use
 
-- No card, for running text or a form
-- A long list, for hundreds of rows
+- For running text or a form, leave the card out.
+- For hundreds of rows, use a [long list](long-list.md).
+- For a message, use a [banner](banner.md).
 
 ## Do and don't
 
+- Do name what is in it, with a title or with a [section](section.md) over it.
 - Don't put a card in a card.
 - Don't put a card around each row.
+
+## Accessibility
+
+The frame is not read out, so a title has to say what belongs together.
 
 ## API
 

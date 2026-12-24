@@ -45,6 +45,8 @@ impl Render for Settings {
 
 ## Variants
 
+### With a switch
+
 A switch has its own text, so it goes in the list without `kit::setting`.
 
 ![Mail before a trip with a switch at the right](images/setting-row-switch-light.png)
@@ -71,13 +73,19 @@ kit::list(vec![row.into_any_element()], kit::ROW_PAD, &c)
 
 ## When not to use
 
-- `Field`, in a form with a Save button
+- In a form with a Save button, use a [text field](text-field.md) or another `Field`.
 
 ## Do and don't
 
 - Do save each change at once.
 - Do name what is set: "Mail before a trip".
 - Don't put two controls in a row.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the control of the next row. |
 
 ## Accessibility
 

@@ -32,8 +32,8 @@ div()
 
 </details>
 
-- **Up to 6 values:** show them all with `Choices::segments`, or `Choices::radio` when each needs a line.
-- **Up to 12:** hide them in a `Field::select`.
+- **Up to 5 values:** show them all with `Choices::segments` for up to 4 short ones, or with `Choices::radio`.
+- **Up to 15:** hide them in a `Field::select`.
 - **More:** let people search in a `Field::combobox`.
 
 ### Several values

@@ -10,7 +10,9 @@ since: 0.2.0
 
 ## Example
 
-![A bar with room for the window buttons, the title Trips, and Search at the right](images/window-bar-example-light.png)
+The space at the left is for the window buttons of a Mac, which the system draws.
+
+![A bar with room for the window buttons, the title Trips, and Search at the right, over an empty page](images/window-bar-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -29,7 +31,8 @@ let bar = window_bar("Trips", &c).child(IconButton::new("find", "Search", "searc
 
 ## When not to use
 
-- The system's bar, for only a title
+- For only a title, use the system's bar.
+- For the tools of a map or document, use a [toolbar](toolbar.md).
 
 ## Do and don't
 
@@ -37,9 +40,16 @@ let bar = window_bar("Trips", &c).child(IconButton::new("find", "Search", "searc
 - Do leave some of it empty, to move the window with.
 - Don't put the main action here.
 
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the buttons in it. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses one. |
+
 ## Accessibility
 
-Tab reaches the buttons in it, which have names.
+Each button in it needs a name, which an `IconButton` always has.
 
 ## API
 

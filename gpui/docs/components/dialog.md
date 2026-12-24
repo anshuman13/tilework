@@ -56,14 +56,57 @@ impl Render for Trips {
 
 </details>
 
+## Variants
+
+### A question with answers
+
+When yes and no are not enough, say what it is about in `text` and give each answer a button.
+
+![A dialog that asks Save the changes to Oslo? with the buttons Cancel, Don't save and a filled Save](images/dialog-answers-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: answers -->
+```rust
+struct Leaving {
+    asks: bool,
+}
+
+impl Render for Leaving {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let set = |asks: bool| {
+            cx.listener(move |leaving, _: &ClickEvent, _, cx| {
+                leaving.asks = asks;
+                cx.notify();
+            })
+        };
+        let dialog = self.asks.then(|| {
+            Modal::new("leave", "Save the changes to Oslo?", set(false))
+                .text("You moved the hotel and the museum to Saturday.")
+                .button(Button::new("stay", "Cancel").on_click(set(false)))
+                .button(Button::new("drop", "Don't save").on_click(set(false)))
+                .button(Button::new("keep", "Save").primary().on_click(set(false)))
+        });
+        let close = Button::new("close", "Close the trip").on_click(set(true));
+        div().flex().child(close).children(dialog)
+    }
+}
+```
+<!-- end -->
+
+</details>
+
 ## When to use
 
 - For a short form
+- For a question with two or three answers that cannot wait
 
 ## When not to use
 
-- A confirm dialog, before deleting
-- A sheet, for a longer form
+- Before deleting something, use a [confirm dialog](confirm-dialog.md).
+- For a longer form, use a [sheet](sheet.md).
+- To say that something is done, use a [toast](toast.md).
 
 ## Do and don't
 
@@ -73,7 +116,15 @@ impl Render for Trips {
 
 ## Keyboard
 
-Tab stays inside, Escape closes, and the focus goes back. The arrow keys scroll a long text.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the next control and stays in the dialog. |
+| <kbd>↑</kbd>, <kbd>↓</kbd> | Scrolls a long text. |
+| <kbd>Escape</kbd> | Closes it. |
+
+## Accessibility
+
+The focus goes into the dialog, and back to where it was when the dialog closes.
 
 ## API
 
@@ -81,9 +132,12 @@ Tab stays inside, Escape closes, and the focus goes back. The arrow keys scroll 
 <summary>API</summary>
 
 <!-- api -->
+### Modal
+
+Content over the whole window, in the middle or as a panel at the `side`. Tab stays in it, and Escape, its close button or a click beside it closes it. What does not fit in the window scrolls, and the buttons stay. Draw it for as long as it is open; the focus goes back when it is gone. A question with two answers is `kit::dialog`.
+
 | Name | What it does |
 | --- | --- |
-| `Modal` | Content over the whole window, in the middle or as a panel at the `side`. Tab stays in it, and Escape, its close button or a click beside it closes it. What does not fit in the window scrolls, and the buttons stay. Draw it for as long as it is open; the focus goes back when it is gone. A question with two answers is `kit::dialog`. |
 | `Modal::new(id, title, close)` | A dialog with this title. `close` runs when the user closes it: stop drawing it then. Escape and a click beside it come as an empty `ClickEvent`. |
 | `.text(text)` | A line under the title that says what this is for. |
 | `.side()` | A panel over the full height at the right of the window. |

@@ -10,7 +10,7 @@ since: 0.1.0
 
 ## Example
 
-![Trips holds Oslo with two files, and Bergen](images/tree-example-light.png)
+![Trips holds Oslo with two files, and Bergen. The row Packing list.md is chosen](images/tree-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -55,6 +55,10 @@ impl Render for Files {
 
 ## States
 
+### Disabled
+
+A folder that cannot be opened has `disabled` on its item.
+
 ![A folder called Trips, and a faded one called Old trips](images/tree-states-light.png)
 
 <details>
@@ -76,16 +80,27 @@ TreeState::new(cx).items(vec![trips, old])
 
 ## When not to use
 
-- Sections with rows, for two levels
+- For two levels, use [sections](section.md) with rows.
+- For the pages of the app, use the [sidebar](sidebar.md).
 
 ## Do and don't
 
 - Do give the tree a height and a `label`.
 - Do remember which folders are open.
+- Don't open every folder at the start.
 
 ## Keyboard
 
-Tab stops at the tree once. The up and down arrows, Home and End move, and typed letters find a name. Right opens a folder and left closes it.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the tree, which is one stop. |
+| <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> | Moves over the rows. |
+| <kbd>→</kbd>, <kbd>←</kbd> | Opens or closes a folder. |
+| <kbd>A</kbd> to <kbd>Z</kbd> | Finds a name. |
+
+## Accessibility
+
+The `label` is what a screen reader calls the tree, such as "Files".
 
 ## API
 
@@ -93,10 +108,18 @@ Tab stops at the tree once. The up and down arrows, Home and End move, and typed
 <summary>API</summary>
 
 <!-- api -->
+### Functions
+
 | Name | What it does |
 | --- | --- |
 | `nav::tree(state, icon_of)` | A tree of rows with an icon each. The state is gpui-kit's, and it tells the app what is chosen. Tab stops at it once. ↑ and ↓ move in it, → and ← open and close a folder, Home and End go to the ends, and letters go to the next row whose name starts with them. A name that is cut shows in full in a tooltip, under the pointer and on the row the keys are on. `icon_of` gives the codicon of an item, with whether it is open. Give it a height. |
-| `nav::Tree` | Folders and what is in them, made with `tree`. |
+
+### nav::Tree
+
+Folders and what is in them, made with `tree`.
+
+| Name | What it does |
+| --- | --- |
 | `.label(label)` | What a screen reader calls the tree, such as "Files". |
 | `.context_menu(build)` | A menu for a right click on a row, as gpui-kit's tree has it. |
 | `.scroll_bounce(on)` | Whether it bounces at its ends, as gpui-kit's tree has it. |

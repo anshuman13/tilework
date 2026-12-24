@@ -33,6 +33,10 @@ div()
 
 ## Variants
 
+### Looks
+
+Fill the one main action with `primary`. The plain one with a border is for other actions, `quiet` is for headers and rows, and `danger` is for deleting.
+
 ![Save is filled, Copy link has a border, Edit has neither, and Delete is red](images/button-kinds-light.png)
 
 <details>
@@ -54,7 +58,56 @@ div()
 
 </details>
 
+### With an icon
+
+An icon helps people find an action they use often. Set it by its name with `icon`.
+
+![A filled Plan a trip button with a plus, and an Export button with a file](images/button-icon-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: icon -->
+```rust
+div()
+    .flex()
+    .gap(tokens::SPACE_8)
+    .child(Button::new("plan", "Plan a trip").primary().icon("add"))
+    .child(Button::new("print", "Export").icon("file-pdf"))
+```
+<!-- end -->
+
+</details>
+
+### Split
+
+When one of several ways to do the same is used most, put it on the button and the rest behind its arrow with `others`.
+
+![A filled Book now button with an arrow in a part of its own at the end](images/button-split-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: split -->
+```rust
+let others = vec![
+    Entry::new("Hold for a day", "history", |_, _| println!("held")),
+    Entry::new("Ask for a price", "mail", |_, _| println!("asked")),
+];
+let book = Button::new("book", "Book now")
+    .primary()
+    .on_click(|_, _, _| println!("booked"))
+    .others(others);
+```
+<!-- end -->
+
+</details>
+
 ## States
+
+### Off and loading
+
+Use `disabled` for what cannot be pressed now, and `loading` while the app works on it.
 
 ![A faded Save button, and a Saving button with a turning ring](images/button-states-light.png)
 
@@ -75,27 +128,35 @@ div()
 
 ## When to use
 
-- To do something at once
-- Filled for the one main action
+- To do something at once, such as saving or sharing
+- Filled, for the one main action of a page or dialog
 
 ## When not to use
 
-- A link, to open a page
-- A switch, for on or off
+- To open another page, use a [link](link.md).
+- For something that is on or off, use a [switch](switch.md).
+- For an action people know by its icon, use an [icon button](icon-button.md).
 
 ## Do and don't
 
 ![Cancel beside a filled Save trip](images/button-do-light.png)
 
-- Do start with a verb.
+- Do start with a verb that says what happens.
 
 ![Two filled buttons, OK and Yes](images/button-dont-light.png)
 
-- Don't fill two buttons.
+- Don't fill two buttons on one page.
 
 ## Keyboard
 
-Tab reaches it, also while it loads, and passes a disabled one without a `tip`. Enter and Space press it.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the button, also while it loads. It passes a disabled one without a `tip`. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses it. |
+
+## Accessibility
+
+A screen reader reads the text of the button and leaves out its icon.
 
 ## API
 
@@ -103,9 +164,12 @@ Tab reaches it, also while it loads, and passes a disabled one without a `tip`. 
 <summary>API</summary>
 
 <!-- api -->
+### Button
+
+A button with a text: bordered, or `primary`, `danger` or `quiet`. Tab reaches it, and Enter and Space press it.
+
 | Name | What it does |
 | --- | --- |
-| `Button` | A button with a text: bordered, or `primary`, `danger` or `quiet`. Tab reaches it, and Enter and Space press it. |
 | `Button::new(id, label)` | A bordered button for a secondary action. |
 | `.primary()` | Filled: the one main action of a page or dialog. |
 | `.danger()` | Filled in red: it deletes or drops something. |
@@ -116,6 +180,11 @@ Tab reaches it, also while it loads, and passes a disabled one without a `tip`. 
 | `.loading(loading)` | Works on what was asked: it shows a turning ring, cannot be pressed again and keeps the focus. |
 | `.on_click(click)` | What a press does. |
 | `.others(entries)` | Splits the button: a part with an arrow at its end opens other ways to do the same. |
+
+### Functions
+
+| Name | What it does |
+| --- | --- |
 | `kit::primary(id, label, icon_name, c)` | The page's one primary action: a filled capsule. A label longer than its row is cut. Tab reaches it, and Enter or Space presses it. |
 | `kit::primary_off(id, label, icon_name, c)` | The primary button while it cannot be used. Tab passes it. With the id of the button it stands in for, it keeps the focus. |
 | `kit::action(id, label, icon_name, c)` | A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a Back button, is cut. Tab reaches it, and Enter or Space presses it. |

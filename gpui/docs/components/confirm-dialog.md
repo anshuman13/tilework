@@ -54,7 +54,9 @@ impl Render for Trip {
 
 ## Variants
 
-Without `deletes`, the button is not red and a new press of Enter answers yes.
+### Without deleting
+
+When nothing is deleted, leave out `deletes`. The button is not red, and a new press of Enter answers yes.
 
 ![A question about moving a trip, with the buttons Cancel and Move](images/confirm-dialog-safe-light.png)
 
@@ -77,7 +79,8 @@ kit::dialog("move", "Move the trip to May?", text, "Move", ask(false), ask(false
 
 ## When not to use
 
-- A toast with Undo, if it can be undone
+- When it can be undone, do it at once and offer Undo in a [toast](toast.md).
+- For a question with other answers than yes and Cancel, use a [dialog](dialog.md).
 
 ## Do and don't
 
@@ -87,7 +90,16 @@ kit::dialog("move", "Move the trip to May?", text, "Move", ask(false), ask(false
 
 ## Keyboard
 
-With `deletes`, Enter alone does nothing. Escape cancels, and the focus goes back. The arrow keys scroll a long text.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves between the buttons. |
+| <kbd>Enter</kbd> | Presses the button with the focus. With `deletes`, Enter alone does nothing. |
+| <kbd>↑</kbd>, <kbd>↓</kbd> | Scrolls a long text. |
+| <kbd>Escape</kbd> | Cancels. |
+
+## Accessibility
+
+The focus goes back to where it was when the question closes.
 
 ## API
 
@@ -95,10 +107,18 @@ With `deletes`, Enter alone does nothing. Escape cancels, and the focus goes bac
 <summary>API</summary>
 
 <!-- api -->
+### Functions
+
 | Name | What it does |
 | --- | --- |
 | `kit::dialog(id, title, text, act, yes, no)` | Asks before something is done. `act` names the button, `yes` runs when it is pressed and `no` when it is not; stop drawing the dialog in both. A long name takes more lines. |
-| `dialog::Dialog` | A question over the whole window, made with `dialog`. Draw it with `children` for as long as the app asks. |
+
+### dialog::Dialog
+
+A question over the whole window, made with `dialog`. Draw it with `children` for as long as the app asks.
+
+| Name | What it does |
+| --- | --- |
 | `.deletes()` | Deletes or drops what cannot be had back at once: the button is red and Enter alone does not press it. |
 <!-- end -->
 

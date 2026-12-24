@@ -40,6 +40,10 @@ impl Render for Stay {
 
 ## States
 
+### Wrong and disabled
+
+Say the limit with `error` when the number is too large, and turn the field off with `disabled`.
+
 ![A Luggage field with 31 kg and an error, and a faded Travellers field](images/number-field-states-light.png)
 
 <details>
@@ -68,17 +72,22 @@ div()
 
 ## When not to use
 
-- A slider, for a rough amount
-- A text field, for a phone number or a postal code
+- For a rough amount, use a [slider](slider.md).
+- For a phone number or a postal code, use a [text field](text-field.md).
+- For a code from a message, use a [one-time code](one-time-code.md).
 
 ## Do and don't
 
 - Do show the unit with `suffix`.
 - Do say the limit, such as "At most 23 kg".
+- Don't change the number the user typed without saying so.
 
 ## Keyboard
 
-The arrow keys change the number.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the field. |
+| <kbd>↑</kbd>, <kbd>↓</kbd> | Makes the number larger or smaller by a step. |
 
 ## Accessibility
 
@@ -90,6 +99,10 @@ A screen reader says a plain text `suffix` after the label.
 <summary>API</summary>
 
 <!-- api -->
+### Field
+
+A form control with its label, help and error. Make the state with gpui-kit (`InputState`, `SelectState`, ...), keep it in your view, and listen to its events there.
+
 | Name | What it does |
 | --- | --- |
 | `Field::number(label, state)` | A number with a button to make it smaller and one to make it larger. The state holds its step and its ends. |
@@ -98,7 +111,6 @@ A screen reader says a plain text `suffix` after the label.
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. A screen reader says it as it comes, and with the field when the user comes back to it. |
 | `.required()` | Must be filled in. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
-| `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. The value keeps 96px: a longer plain text is cut and shows in full in a tooltip. |
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. A long one is cut as in `prefix`. |
 <!-- end -->

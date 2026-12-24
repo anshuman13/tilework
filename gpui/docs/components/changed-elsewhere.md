@@ -36,17 +36,21 @@ div()
 
 ## When not to use
 
-- The new text at once, when the user has not typed
-- Both changes, when they can be joined
+- When the user has not typed, show the new text at once.
+- When both changes can be joined, join them.
 
 ## Do and don't
 
 - Do keep what the user typed until they choose.
 - Do keep the other text for a while.
+- Don't choose for the user by which one is newer.
 
 ## Keyboard
 
-Tab reaches the two buttons after the field.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves from the field to the two buttons. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Chooses that text. |
 
 ## Accessibility
 

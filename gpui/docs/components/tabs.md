@@ -40,6 +40,10 @@ impl Render for Trip {
 
 ## Variants
 
+### With a count
+
+To tell how much a part holds before it is opened, give its `Choice` a `count`.
+
 ![Two tabs, Plan and Bookings. Bookings has a 3](images/tabs-count-light.png)
 
 <details>
@@ -54,7 +58,9 @@ Choices::tabs("count", "Parts of the trip", parts, 0)
 
 </details>
 
-Tabs that do not fit scroll sideways, with a shade where more are.
+### More than fit
+
+Tabs that do not fit scroll sideways, with a shade at the side where more are.
 
 ![Tabs cut off at the right side of a narrow page, under a shade](images/tabs-many-light.png)
 
@@ -71,6 +77,10 @@ Choices::tabs("many", "Parts of the trip", parts, 0)
 </details>
 
 ## States
+
+### Chosen and disabled
+
+The chosen tab has a line under it. Use `disabled` on a part that has nothing yet.
 
 ![Plan is chosen, and Costs is faded](images/tabs-states-light.png)
 
@@ -92,17 +102,26 @@ Choices::tabs("states", "Parts of the trip", parts, 0)
 
 ## When not to use
 
-- A segmented control, for another view of the same
-- The sidebar, for other pages
+- For another view of the same thing, use a [segmented control](segmented-control.md).
+- For the pages of the app, use the [sidebar](sidebar.md).
+- For open documents, use [document tabs](document-tabs.md).
 
 ## Do and don't
 
 - Do put the most used first.
 - Don't hide an error behind a closed tab. Mark the tab.
 
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the chosen tab, and then out of the row. |
+| <kbd>←</kbd>, <kbd>→</kbd> | Chooses the tab before or after. |
+| <kbd>Home</kbd>, <kbd>End</kbd> | Chooses the first or the last. |
+
 ## Accessibility
 
-Tab reaches the row and the arrow keys choose. The count is read out after the name.
+A screen reader says the count after the name.
 
 ## API
 
@@ -110,14 +129,23 @@ Tab reaches the row and the arrow keys choose. The count is read out after the n
 <summary>API</summary>
 
 <!-- api -->
+### Choices
+
+One of a few, as radio buttons, segments or tabs. Tab reaches the group, and the arrow keys, Home and End choose in it.
+
 | Name | What it does |
 | --- | --- |
 | `Choices::tabs(id, label, items, at)` | The parts of a page over a line. More tabs than fit scroll sideways, with a shade at the side where more are. |
 | `.disabled(disabled)` | Nothing can be chosen now. |
 | `.on_pick(pick)` | What a choice does, with its place in the list. |
-| `Choice` | One of `Choices`. A plain text is one too. |
+
+### Choice
+
+One of `Choices`. A plain text is one too.
+
+| Name | What it does |
+| --- | --- |
 | `Choice::new(label)` | A choice with this text. |
-| `.help(text)` | A muted line under the text of a radio button. |
 | `.count(n)` | How many things a tab holds. A screen reader says it after the text. |
 | `.disabled(disabled)` | Cannot be chosen now. The arrow keys step over it. |
 <!-- end -->

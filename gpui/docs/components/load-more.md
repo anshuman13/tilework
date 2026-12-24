@@ -61,7 +61,9 @@ impl Render for Trips {
 
 ## Variants
 
-Use `kit::more_link` when the rest is on another page.
+### On another page
+
+When the rest is on a page of its own, end the card with `kit::more_link`.
 
 ![A card with Oslo, and under it a link to 12 more in the archive](images/load-more-link-light.png)
 
@@ -84,6 +86,10 @@ div()
 </details>
 
 ## States
+
+### Ready and loading
+
+When rows come from a server, `nav::load_more` fetches the next ones and says that it loads.
 
 ![A Load more button, and one that says Loading with a turning ring](images/load-more-button-light.png)
 
@@ -109,8 +115,8 @@ div()
 
 ## When not to use
 
-- Pagination, to go to a certain page
-- A long list, for many rows in memory
+- To go to a certain page, use [pagination](pagination.md).
+- For many rows in memory, use a [long list](long-list.md).
 
 ## Do and don't
 
@@ -119,7 +125,15 @@ div()
 
 ## Keyboard
 
-Tab reaches it. In `kit::stop` the arrow keys do. The button goes when pressed, so focus the first new row with `keys::go`.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the button. |
+| <kbd>↑</kbd>, <kbd>↓</kbd> | Moves to it too, when it has `kit::stop`. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Shows the rest. |
+
+## Accessibility
+
+The button goes when it is pressed, so focus the first new row with `keys::go`.
 
 ## API
 

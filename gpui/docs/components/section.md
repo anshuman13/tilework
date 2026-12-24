@@ -27,6 +27,10 @@ kit::group(kit::section("Today", &c), kit::list(rows.into(), kit::ROW_PAD, &c))
 
 ## Variants
 
+### With an action
+
+For something that belongs to one group, such as adding a row, put the action at the end of its label.
+
 ![The label Later with an Add action at its right](images/section-action-light.png)
 
 <details>
@@ -47,12 +51,14 @@ kit::group(head, kit::empty("Nothing to do later", &c))
 
 ## When not to use
 
-- An accordion, for parts that open and close
-- No label, on a page with one group
+- For parts that open and close, use an [accordion](accordion.md).
+- For the title of a page, use the title bar of the [page](page.md).
+- On a page with one group, leave the label out.
 
 ## Do and don't
 
 - Do use one or two words.
+- Don't give a group a label and a card with the same title.
 
 ## Accessibility
 

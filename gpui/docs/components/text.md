@@ -41,7 +41,9 @@ div()
 
 ## Variants
 
-`kit::cut` shows the whole text in a tooltip.
+### Sizes
+
+`TEXT_BODY` is for rows and running text, `TEXT_SMALL` goes under a title, and `TEXT_META` is for times and marks. Use `TEXT_LARGE_TITLE` once, for the page.
 
 ![The five sizes in a list, from 28 to 12 px](images/text-sizes-light.png)
 
@@ -62,6 +64,10 @@ let sizes = [
 
 </details>
 
+### Cut
+
+When a line has to stay in its row, `kit::cut` ends it in dots and shows all of it in a tooltip.
+
 ![A line that ends in three dots](images/text-cut-light.png)
 
 <details>
@@ -79,10 +85,13 @@ div()
 
 ## When to use
 
-- `TEXT_BODY`, for rows and running text
-- `TEXT_SMALL`, under a title
-- `TEXT_META`, for times and marks
-- `TEXT_LARGE_TITLE`, once, for the page
+- For what people read, in the sizes and greys of the tokens
+
+## When not to use
+
+- For words that open something, use a [link](link.md).
+- For the name of a group of rows, use a [section](section.md).
+- For code, use a [code block](code-block.md).
 
 ## Do and don't
 

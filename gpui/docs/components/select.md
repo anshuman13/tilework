@@ -43,6 +43,10 @@ impl Render for Trip {
 
 ## States
 
+### Empty, wrong and disabled
+
+Without a choice it shows its `placeholder`. Say what is wrong with `error`, and turn it off with `disabled`.
+
 ![A field without a choice, one with an error, and a faded one](images/select-states-light.png)
 
 <details>
@@ -64,22 +68,32 @@ div()
 
 ## When to use
 
-- To choose one of about 5 to 20 values in a form
+- To choose one of about 5 to 15 values in a form
 
 ## When not to use
 
-- A radio group, for fewer
-- A combobox, for more or for several
-- A menu, for an action
+- For up to five values that people compare, use a [radio group](radio-group.md).
+- For more than about 15 values, or to pick several, use a [combobox](combobox.md).
+- For an action, use a [menu](menu.md).
 
 ## Do and don't
 
 - Do sort the list in a way people know.
 - Do choose a value when one is right for most.
+- Don't use it for two values. Show both.
 
 ## Keyboard
 
-Enter or a letter opens it. The arrow keys, Home, End and letters move, Enter chooses and Escape closes. In a list with a search field, letters go there.
+| Key | What it does |
+| --- | --- |
+| <kbd>Enter</kbd> | Opens the list, and chooses the value. |
+| <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> | Moves in the list. |
+| <kbd>A</kbd> to <kbd>Z</kbd> | Opens the list, and moves to a name. In a list with a search field they are typed there. |
+| <kbd>Escape</kbd> | Closes the list. |
+
+## Accessibility
+
+A screen reader says the label, the value, and the help or error.
 
 ## API
 
@@ -87,6 +101,10 @@ Enter or a letter opens it. The arrow keys, Home, End and letters move, Enter ch
 <summary>API</summary>
 
 <!-- api -->
+### Field
+
+A form control with its label, help and error. Make the state with gpui-kit (`InputState`, `SelectState`, ...), keep it in your view, and listen to its events there.
+
 | Name | What it does |
 | --- | --- |
 | `Field::select(label, state)` | One of a list that opens under the field. A state that is `searchable` has a search field in the list. Without it, letters find an entry whose value is a plain text. |
@@ -96,8 +114,11 @@ Enter or a letter opens it. The arrow keys, Home, End and letters move, Enter ch
 | `.required()` | Must be filled in. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
-| `.prefix(el)` | Something before the text of a text or number field, such as an icon. The value keeps 96px: a longer plain text is cut and shows in full in a tooltip. |
-| `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. A long one is cut as in `prefix`. |
+
+### Functions
+
+| Name | What it does |
+| --- | --- |
 | `select_state(items, at, window, cx)` | The state of a `Field::select` over plain texts, with the one at `at` chosen. |
 <!-- end -->
 

@@ -32,6 +32,10 @@ div()
 
 ## Variants
 
+### Tile
+
+At the start of a row, `kit::tile` puts the icon on a coloured ground that tells kinds of things apart.
+
 ![A row that starts with a book on a teal tile](images/icon-tile-light.png)
 
 <details>
@@ -46,6 +50,10 @@ let row = kit::row("guidebook", &c)
 <!-- end -->
 
 </details>
+
+### Files
+
+In a list of files, `file_icon::icon` finds the icon and its colour by the name.
 
 ![A folder, a Rust file and a picture, each with its own icon](images/icon-files-light.png)
 
@@ -71,13 +79,15 @@ let icons = [
 
 ## When not to use
 
-- An icon button, for an action
-- No icon, as decoration
+- For an action, use an [icon button](icon-button.md).
+- For a person, use an [avatar](avatar.md).
+- When it only decorates, leave it out.
 
 ## Do and don't
 
 - Do take the size from the tokens: `ICON` or `ICON_SMALL`.
 - Do use the same icon for the same thing everywhere.
+- Don't give icons to only some rows of a list.
 
 ## Accessibility
 

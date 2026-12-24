@@ -10,7 +10,7 @@ since: 0.2.0
 
 ## Example
 
-![Three things under each other with a line between them, each with its time](images/timeline-example-light.png)
+![Three things under each other with a line between them, each with its icon and its time](images/timeline-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -18,9 +18,9 @@ since: 0.2.0
 <!-- code: example -->
 ```rust
 Timeline::new([
-    Moment::new("Kim moved the trip to May").when("14:02"),
-    Moment::new("Alex booked the hotel").when("11:30"),
-    Moment::new("Trip made").when("Monday"),
+    Moment::new("Kim moved the trip to May").when("14:02").icon("calendar"),
+    Moment::new("Alex booked the hotel").when("11:30").icon("home"),
+    Moment::new("Trip made").when("Monday").icon("add"),
 ])
 ```
 <!-- end -->
@@ -28,6 +28,10 @@ Timeline::new([
 </details>
 
 ## Variants
+
+### With details
+
+When one thing needs explaining, give its `Moment` a line of `text`, and a `tone` if it went wrong.
 
 ![The first of two things has a warning sign and a line of text](images/timeline-detail-light.png)
 
@@ -51,7 +55,9 @@ Timeline::new([
 
 ## States
 
-`running` shows a turning ring and `ahead` an empty one.
+### Done, running and ahead
+
+In a job, `running` shows a turning ring for the step at work and `ahead` an empty one for what comes.
 
 ![Paid has a green tick, Booking the train has a turning ring, and the next step is muted](images/timeline-steps-light.png)
 
@@ -77,13 +83,14 @@ Timeline::new([
 
 ## When not to use
 
-- A progress bar, for one part of a job
-- A list, for a history people search in
+- For how far one step is, use a [progress bar](progress.md).
+- For a history people search in, use [list rows](list-row.md).
 
 ## Do and don't
 
 - Do put the newest first in a history, and the first step first in a job.
 - Do say what went wrong when a step fails.
+- Don't use it for things without an order.
 
 ## Accessibility
 
@@ -95,11 +102,20 @@ Icons and colours are not read out, so say in the title what went wrong.
 <summary>API</summary>
 
 <!-- api -->
+### Timeline
+
+What happened to something, or the steps of a job, with a line from each to the next. A screen reader finds a list and is given its number of moments.
+
 | Name | What it does |
 | --- | --- |
-| `Timeline` | What happened to something, or the steps of a job, with a line from each to the next. A screen reader finds a list and is given its number of moments. |
 | `Timeline::new(moments)` | The moments from the top down. |
-| `Moment` | One thing in a `Timeline`. |
+
+### Moment
+
+One thing in a `Timeline`.
+
+| Name | What it does |
+| --- | --- |
 | `Moment::new(title)` | Something that happened, with a dot before it. |
 | `.when(when)` | The time or date, at the right, or below a title that it would leave too little room. |
 | `.text(text)` | A muted line or more under the title. |

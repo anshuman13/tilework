@@ -10,28 +10,12 @@ since: 0.1.0
 
 ## Example
 
-![A bar that is less than half full](images/progress-example-light.png)
+![Copying photos, 14 of 35, over the bar](images/progress-example-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: example -->
-```rust
-Progress::new("photos", "Copying photos")
-    .done(0.4)
-```
-<!-- end -->
-
-</details>
-
-## Variants
-
-![Copying photos, 14 of 35, over the bar](images/progress-label-light.png)
-
-<details>
-<summary>Code</summary>
-
-<!-- code: label -->
 ```rust
 let text = div()
     .flex()
@@ -44,11 +28,38 @@ let bar = Progress::new("photos", "Copying photos").done(14. / 35.);
 
 </details>
 
+## Variants
+
+### In a row
+
+A row says already what the bar is about, so the bar stands alone at its end.
+
+![A row called Photos of Oslo with a bar that is less than half full](images/progress-bare-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: bare -->
+```rust
+let row = kit::still_row("photos")
+    .child(kit::lines("Photos of Oslo", None, &c))
+    .child(
+        div()
+            .w(px(160.))
+            .child(Progress::new("photos", "Copying photos of Oslo").done(0.4)),
+    );
+```
+<!-- end -->
+
+</details>
+
 ## States
 
-Without `done` a short bar moves.
+### Unknown, done and failed
 
-![A bar without an end, a full green one and a red one that stopped](images/progress-states-light.png)
+Leave out `done` while the length is not known, and a short bar moves. Use `Tone::Ok` when it is done and `Tone::Err` when it stopped.
+
+![Looking for photos with a short bar, 35 photos copied with a full green one, and a red one that stopped at 24 of 35](images/progress-states-light.png)
 
 <details>
 <summary>Code</summary>
@@ -56,10 +67,17 @@ Without `done` a short bar moves.
 <!-- code: states -->
 ```rust
 let bars = [
-    Progress::new("unknown", "Copying photos"),
-    Progress::new("ok", "Copying photos").done(1.).tone(Tone::Ok),
-    Progress::new("err", "Copying photos").done(0.7).tone(Tone::Err),
+    ("Looking for photos", Progress::new("unknown", "Looking for photos")),
+    (
+        "35 photos copied",
+        Progress::new("ok", "Copying photos").done(1.).tone(Tone::Ok),
+    ),
+    (
+        "Stopped at 24 of 35: Not connected",
+        Progress::new("err", "Copying photos").done(24. / 35.).tone(Tone::Err),
+    ),
 ];
+let bars = bars.map(|(text, bar)| div().flex().flex_col().gap(tokens::SPACE_8).child(text).child(bar));
 ```
 <!-- end -->
 
@@ -72,17 +90,19 @@ let bars = [
 
 ## When not to use
 
-- A spinner, for short work
-- A skeleton, for a page that loads
+- For short work, use a [spinner](spinner.md).
+- For a page that loads, use a [skeleton](skeleton.md).
 
 ## Do and don't
 
 - Do say what is going on and how much is left.
 - Do keep the bar where it stopped when it fails, in red.
+- Don't let the bar go back.
 
 ## Accessibility
 
-It doesn't move when the system asks for less motion.
+- The label is read out with the share, so say in it what is going on.
+- The short bar doesn't move when the system asks for less motion.
 
 ## API
 
@@ -90,9 +110,12 @@ It doesn't move when the system asks for less motion.
 <summary>API</summary>
 
 <!-- api -->
+### Progress
+
+How far something is, as a thin bar over the width it gets.
+
 | Name | What it does |
 | --- | --- |
-| `Progress` | How far something is, as a thin bar over the width it gets. |
 | `Progress::new(id, label)` | A bar that moves without an end. `label` is what a screen reader says, such as "Copying photos". |
 | `.done(part)` | The part that is done, from 0 to 1. Without a number the bar moves without an end. |
 | `.tone(tone)` | The colour of the bar, such as `Tone::Err` when it stopped. |

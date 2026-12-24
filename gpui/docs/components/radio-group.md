@@ -39,6 +39,10 @@ impl Render for Room {
 
 ## Variants
 
+### With help
+
+When the names do not say enough, give each choice a muted line with `help`.
+
 ![Single and Double under the label Room, each with a muted line about the bed and the size](images/radio-group-help-light.png)
 
 <details>
@@ -57,6 +61,10 @@ Field::new("Room", Choices::radio("beds", "Room", sizes, 0))
 </details>
 
 ## States
+
+### One disabled
+
+Use `disabled` on a choice that cannot be picked now, and say why in its `help`.
 
 ![Under the label Room, Single is chosen, and Family is faded and sold out](images/radio-group-states-light.png)
 
@@ -77,28 +85,32 @@ Field::new("Room", Choices::radio("left", "Room", sizes, 0))
 
 ## When to use
 
-- To choose one of up to six that people compare
+- To choose one of up to five that people compare
 
 ## When not to use
 
-- A segmented control, for a few short words
-- A select, for a longer list
-- Checkboxes, to pick several
+- For two to four short words, use a [segmented control](segmented-control.md).
+- For more than about five choices, use a [select](select.md).
+- To pick several, use [checkboxes](checkbox.md).
 
 ## Do and don't
 
 - Do choose the most likely one from the start.
 - Do say why a choice is disabled.
+- Don't use it for yes or no. One checkbox is enough.
 
 ## Keyboard
 
-Tab reaches the group, and the arrow keys choose.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the chosen one, and then out of the group. |
+| <kbd>↑</kbd>, <kbd>↓</kbd> | Chooses the one before or after, and passes a disabled one. |
+| <kbd>Home</kbd>, <kbd>End</kbd> | Chooses the first or the last. |
 
 ## Accessibility
 
-The label of `radio` is only read out, so show one with `Field::new`.
-
-The arrow keys pass over a disabled choice, but a screen reader can still find it and its help.
+- The label of `radio` is only read out, so show one with `Field::new`.
+- A screen reader can still find a disabled choice and its help.
 
 ## API
 
@@ -106,15 +118,24 @@ The arrow keys pass over a disabled choice, but a screen reader can still find i
 <summary>API</summary>
 
 <!-- api -->
+### Choices
+
+One of a few, as radio buttons, segments or tabs. Tab reaches the group, and the arrow keys, Home and End choose in it.
+
 | Name | What it does |
 | --- | --- |
 | `Choices::radio(id, label, items, at)` | Radio buttons under each other. `label` is what a screen reader calls the group, and `at` the one that is chosen. |
 | `.disabled(disabled)` | Nothing can be chosen now. |
 | `.on_pick(pick)` | What a choice does, with its place in the list. |
-| `Choice` | One of `Choices`. A plain text is one too. |
+
+### Choice
+
+One of `Choices`. A plain text is one too.
+
+| Name | What it does |
+| --- | --- |
 | `Choice::new(label)` | A choice with this text. |
 | `.help(text)` | A muted line under the text of a radio button. |
-| `.count(n)` | How many things a tab holds. A screen reader says it after the text. |
 | `.disabled(disabled)` | Cannot be chosen now. The arrow keys step over it. |
 <!-- end -->
 

@@ -10,7 +10,9 @@ since: 0.1.0
 
 ## Example
 
-![Address, Check in and Breakfast at the left with their values at the right](images/description-list-example-light.png)
+A long value goes on over more lines.
+
+![Address, Check in, Breakfast and Getting there at the left with their values at the right. The last value takes several lines](images/description-list-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -21,6 +23,10 @@ let hotel = [
     ("Address", "Example Street 12, Oslo"),
     ("Check in", "From 15:00"),
     ("Breakfast", "7:00 to 10:00"),
+    (
+        "Getting there",
+        "Take tram 12 from the station to the harbour, then walk for five minutes along the water.",
+    ),
 ];
 facts(hotel, &c)
 ```
@@ -34,13 +40,18 @@ facts(hotel, &c)
 
 ## When not to use
 
-- A table, to compare several things
-- Rows, for facts that open or change
+- To compare several things, use a [table](table.md).
+- For facts that open or change, use [list rows](list-row.md).
 
 ## Do and don't
 
 - Do keep the names short. Long ones are cut, and show in full only under the pointer.
 - Do leave out what is not known.
+- Don't end a name with a colon.
+
+## Accessibility
+
+A screen reader reads each name before its value.
 
 ## API
 

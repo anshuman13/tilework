@@ -31,7 +31,9 @@ kit::title_bar("Oslo", None, &c)
 
 ## Variants
 
-A right click or Shift F10 opens a row's menu.
+### On a row
+
+For the actions of one row, `menu::button` shows on the row, and `menu::on_right_click` opens the same menu at the pointer.
 
 ![A row called Oslo with a menu at the pointer](images/menu-row-light.png)
 
@@ -54,6 +56,10 @@ kit::list(vec![row], kit::ROW_PAD, &c)
 
 </details>
 
+### To choose one
+
+For the order of a list, `menu::select` shows what is chosen and puts a tick at it.
+
 ![A button that says Newest, with Newest and Oldest under it. Newest has a tick](images/menu-choose-light.png)
 
 <details>
@@ -67,6 +73,10 @@ menu::select("order", "Newest", Rc::new(orders.into()))
 <!-- end -->
 
 </details>
+
+### To filter
+
+For filters, `menu::filter` takes entries made with `toggle`. Each can be on by itself, and `group` puts a name over some.
 
 ![A page called Trips with an open filter menu. Only mine and With a hotel stand under the name Show, and Newest first under Order](images/menu-filter-light.png)
 
@@ -94,8 +104,9 @@ kit::title_bar("Trips", None, &c)
 
 ## When not to use
 
-- A button, for the most used action
-- A select, for a value in a form
+- For the most used action, use a [button](button.md).
+- For a value in a form, use a [select](select.md).
+- For text or controls, use a [popover](popover.md).
 
 ## Do and don't
 
@@ -104,9 +115,20 @@ kit::title_bar("Trips", None, &c)
 - Do bind what `keys` shows.
 - Don't make the right click the only way.
 
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens the menu, and picks the entry. |
+| <kbd>Shift</kbd> <kbd>F10</kbd> | Opens the right click menu of a row. |
+| <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> | Moves in the menu. |
+| <kbd>A</kbd> to <kbd>Z</kbd> | Moves to an entry with that letter. |
+| <kbd>Tab</kbd>, <kbd>Escape</kbd> | Closes it. |
+
 ## Accessibility
 
-Tab or Escape closes it, and Home, End and letters move in it. Call `Theme::sync_menus` as your root is drawn, to mark the picked entry. Tab shows a row's button, which `of` names.
+- Call `Theme::sync_menus` as your root is drawn, or the picked entry is not marked for the keys.
+- Name the button of a row with `of`, so that it says "More for Oslo".
 
 ## API
 
@@ -114,27 +136,41 @@ Tab or Escape closes it, and Home, End and letters move in it. Call `Theme::sync
 <summary>API</summary>
 
 <!-- api -->
+### Functions
+
 | Name | What it does |
 | --- | --- |
 | `menu::more(id, entries)` | The rest of a page's actions, in its header. |
 | `menu::button(key, entries)` | The last child of a `kit::row`, which gives its name with `RowMenu::of`. It shows while the pointer is on the row, and while the button has the focus or its menu is open. |
 | `menu::button_on(key, on, entries)` | The same, which also shows while its row is `on`: the one the keys act on. |
-| `menu::RowMenu` | The menu button of a row, from `button` or `button_on`. |
-| `.of(name)` | The name of the row. The tooltip and a screen reader then say "More for Oslo", which tells the buttons of a list apart. |
 | `menu::on_right_click(key, row, entries)` | `row` with the menu on a right click. |
 | `menu::select(id, chosen, entries)` | A button that says what is chosen and opens the choices. The one called `chosen` has a tick. Where its name is cut, it shows in full in a tooltip. |
 | `menu::count(id, label, tip, entries, color)` | Muted text in a page's header that opens what it counts, such as the names behind "3 people". |
 | `menu::filter(id, entries)` | The filters of a page, at the right of its search field. It stays highlighted while one is on. |
 | `menu::filter_on(id, on, entries)` | The same for choices of which one always has the tick: `on` says whether they narrow or change what shows. |
-| `menu::Entry` | One item of a menu and what it does. |
+| `kit::menu_item(label, key, danger)` | An entry for a gpui-kit menu, with its key at the right as you write it. The menu's rows are spaced 28px apart. `menu::Entry` writes the keys as the system does. |
+| `kit::menu_row(label, key, cx)` | The content of a `menu_item`, for an item that adds something of its own. |
+
+### menu::RowMenu
+
+The menu button of a row, from `button` or `button_on`.
+
+| Name | What it does |
+| --- | --- |
+| `.of(name)` | The name of the row. The tooltip and a screen reader then say "More for Oslo", which tells the buttons of a list apart. |
+
+### menu::Entry
+
+One item of a menu and what it does.
+
+| Name | What it does |
+| --- | --- |
 | `menu::Entry::new(label, icon, act)` | An item with a codicon before it, or none when `icon` is empty. |
 | `menu::Entry::toggle(label, on, act)` | An item of a filter menu. |
 | `.danger()` | Marks an item that deletes or drops something: it is red, under a line. |
 | `.apart()` | Starts a new part of the menu, with a line above the item. |
 | `.group(name)` | Starts a new part as `apart` does, with its name above the item. |
 | `.keys(keys)` | The keys that do the same, such as "secondary-c", as `kbd` takes them. They show at the right; bind them in the app. |
-| `kit::menu_item(label, key, danger)` | An entry for a gpui-kit menu, with its key at the right as you write it. The menu's rows are spaced 28px apart. `menu::Entry` writes the keys as the system does. |
-| `kit::menu_row(label, key, cx)` | The content of a `menu_item`, for an item that adds something of its own. |
 <!-- end -->
 
 </details>

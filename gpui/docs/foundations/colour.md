@@ -23,6 +23,21 @@ since: 0.2.0
 
 Take a colour from `Theme::of(cx).c` by what it is for, and it is right in light and dark.
 
+### By name
+
+Seven colours have the same six parts.
+
+| Part | Example |
+|---|---|
+| Fill, with `on_fill` on it | `success` |
+| Text | `text_success` |
+| Background | `background_success` |
+| Strong background | `background_strong_success` |
+| Border | `border_success` |
+| Strong border | `border_strong_success` |
+
+The others are `primary`, `highlight`, `info`, `warning`, `danger` and `neutral`. The fills of `primary` and `info` are special: use `on_primary` on the first, and the second is `info_fill`.
+
 ### Surfaces
 
 ![Fourteen surfaces, each with its colour, its name and where it is used](images/colour-surfaces-light.png)

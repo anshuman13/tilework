@@ -10,14 +10,19 @@ since: 0.1.0
 
 ## Example
 
-![The letters KB in a circle](images/avatar-example-light.png)
+![The letters KB in a circle beside the name Kim Berg](images/avatar-example-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-Avatar::new("Kim Berg")
+div()
+    .flex()
+    .items_center()
+    .gap(tokens::SPACE_8)
+    .child(Avatar::new("Kim Berg"))
+    .child("Kim Berg")
 ```
 <!-- end -->
 
@@ -25,20 +30,31 @@ Avatar::new("Kim Berg")
 
 ## Variants
 
-The letters show until a picture loads.
+### Picture and sizes
 
-![A round picture, and a small circle with KB](images/avatar-sizes-light.png)
+Give it a photo with `picture`. The letters show until it loads. Use `small` in a row of one line.
+
+![A row with a round picture and the name Robin Dahl, and a lower row with a small KB](images/avatar-sizes-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: sizes -->
 ```rust
-let avatars = [Avatar::new("Robin Dahl").picture(face), Avatar::new("Kim Berg").small()];
+let robin = kit::row("robin", &c)
+    .child(Avatar::new("Robin Dahl").picture(face))
+    .child(kit::lines("Robin Dahl", Some("Made the trip".into()), &c));
+let kim = kit::row("kim", &c)
+    .child(Avatar::new("Kim Berg").small())
+    .child(kit::lines("Kim Berg", None, &c));
 ```
 <!-- end -->
 
 </details>
+
+### Group
+
+For the people who share something, `avatars` lays them over each other and counts the rest.
 
 ![Three circles over each other, and +2](images/avatar-group-light.png)
 
@@ -60,11 +76,13 @@ avatars(people, 3, &c)
 
 ## When not to use
 
-- A tile, for a thing or a place
+- For a thing or a place, use the tile of an [icon](icon.md).
+- For more about the person, put a [hover card](hover-card.md) around it.
 
 ## Do and don't
 
 - Do write the name beside it when there is room.
+- Don't show more than four circles in a group.
 
 ## Accessibility
 
@@ -76,12 +94,20 @@ A screen reader says the whole name, which is also the tooltip.
 <summary>API</summary>
 
 <!-- api -->
+### Avatar
+
+A person or a thing as a circle: its picture, or the first letters of its name.
+
 | Name | What it does |
 | --- | --- |
-| `Avatar` | A person or a thing as a circle: its picture, or the first letters of its name. |
 | `Avatar::new(name)` | The letters of this name, which is also the tooltip. |
 | `.picture(picture)` | A picture, such as a path or an `Arc<Image>`. The letters show until it loads, and if it fails to. |
 | `.small()` | As small as a pill, for a row of text. |
+
+### Functions
+
+| Name | What it does |
+| --- | --- |
 | `avatars(people, most, c)` | Avatars over each other, at most `most` of them and then how many more there are. In a narrow place it shows as many as fit, and at least one. |
 <!-- end -->
 

@@ -30,7 +30,9 @@ let block = code_block("trip", code.join("\n"), "rust", &c);
 
 ## Variants
 
-A long line scrolls sideways.
+### Long lines
+
+A long line keeps its shape and scrolls sideways.
 
 ![A long line of JSON that is cut at the edge](images/code-block-wide-light.png)
 
@@ -53,17 +55,24 @@ let block = code_block("json", line, "json", &c);
 
 ## When not to use
 
-- The `Editor` of gpui-kit, for code people change
-- `tokens::FONT_CODE`, for a name in a sentence
+- For code that people change, use the `Editor` of gpui-kit.
+- For a name in a sentence, use `tokens::FONT_CODE` in the [text](text.md).
 
 ## Do and don't
 
 - Do name the language, or the code has one colour.
 - Don't put a `$` before a command. It is copied too.
 
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the copy button. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Copies the code and shows a tick. |
+
 ## Accessibility
 
-Tab reaches the copy button. A press shows a check, and a screen reader says "Copied".
+A screen reader says "Copied" after a press.
 
 ## API
 

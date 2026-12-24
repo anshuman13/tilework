@@ -10,19 +10,25 @@ since: 0.1.0
 
 ## Example
 
-The column is at most 780 px wide.
+With `kit::held` the title stays while the list under it scrolls. The column is at most 780 px wide.
 
-![A small window with Trips at the side, the title Trips, and a card that says No trips yet](images/page-example-light.png)
+![A small window with Trips, Map and Bills at the side, the title Trips with a New trip button, and a list of three trips](images/page-example-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-let side = kit::side(px(100.), &c).p(tokens::SPACE_12).child("Trips");
-let head = kit::title_bar("Trips", None, &c);
-let body = kit::body().child(kit::empty("No trips yet", &c));
-let page = kit::held(head, kit::page("trips", body));
+let side = Sidebar::new("pages", "Pages").width(px(110.)).group(
+    "",
+    [
+        SideItem::new("trips", "Trips").icon("calendar").on(true),
+        SideItem::new("map", "Map").icon("globe"),
+        SideItem::new("bills", "Bills").icon("credit-card"),
+    ],
+);
+let head = kit::title_bar("Trips", Some("3 this year".into()), &c).child(Button::new("plan", "New trip").primary());
+let page = kit::held(head, kit::page("list", kit::body().child(trips(&c))));
 let window = kit::root(&c)
     .child(side)
     .child(div().flex_1().min_w_0().h_full().child(page));
@@ -33,7 +39,33 @@ let window = kit::root(&c)
 
 ## Variants
 
-`kit::heading` is a smaller title, beside a list.
+### Scrolls as a whole
+
+For a page people read from top to bottom, put the title in a `kit::column`, and it scrolls away with the rest.
+
+![The title Oslo, a sentence about the train, and a list under the label Next trips](images/page-column-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: column -->
+```rust
+let about = "The night train leaves at 23:03 and is in Oslo for breakfast.";
+let page = kit::page(
+    "oslo",
+    kit::column()
+        .child(kit::title_bar("Oslo", Some("Four days".into()), &c))
+        .child(about)
+        .child(kit::group(kit::section("Next trips", &c), trips(&c))),
+);
+```
+<!-- end -->
+
+</details>
+
+### Smaller title
+
+Beside a list that says already where you are, `kit::heading` is a smaller title.
 
 ![Reminders with a line under it and a Reset button at the right](images/page-heading-light.png)
 
@@ -56,7 +88,8 @@ let head = kit::heading("Reminders", Some("When the app tells you about a trip".
 
 ## When not to use
 
-- A dialog, for a short task
+- For a short task, use a [dialog](dialog.md).
+- For two parts side by side, use a [split](split.md).
 
 ## Do and don't
 
@@ -74,17 +107,22 @@ A screen reader finds the titles of the page and its sections as headings. On a 
 <summary>API</summary>
 
 <!-- api -->
+### Functions
+
 | Name | What it does |
 | --- | --- |
 | `kit::root(c)` | The root of a window, with the colours and the font of everything in it. Its children are side by side. |
 | `kit::side(width, c)` | The list at the left of a window, from top to bottom, in the first place of a `root`. |
 | `kit::held(head, body)` | A page whose header stays while the rest scrolls: `head` in the page's column over `body`, a `page` or a long list. |
 | `kit::page(id, column)` | The scrolling page and its centred column. It scrolls to a control that Tab reaches. |
-| `kit::Page` | A page that scrolls, made with `page`. |
 | `kit::body()` | The column of a page under a held header. |
 | `kit::column()` | The centred column of a page that scrolls as a whole, its parts 32px apart. Pass it to `page`. |
 | `kit::title_bar(title, sub, c)` | A large title of at most two lines over an optional muted line; actions go on the right with `.child`, or below in a narrow page. A screen reader finds the title as a heading of level 1. |
 | `kit::heading(title, sub, c)` | The head of a page that has its own list beside it: what the page is, a line under it when there is something to tell, and its actions on the right with `.child`, or below in a narrow page. A screen reader finds it as a heading of level 1. |
+
+### kit::Page
+
+A page that scrolls, made with `page`.
 <!-- end -->
 
 </details>

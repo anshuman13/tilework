@@ -105,6 +105,10 @@ div()
 
 ## All sizes
 
+### By step
+
+`SPACE_XXS` to `SPACE_XXXL`, and `HEIGHT_*`, `RADIUS_*` and `ICON_*` in small, medium and large.
+
 ### Spaces
 
 ![Ten spaces from 2 to 48 px, each with its name and where it is used](images/layout-spaces-light.png)

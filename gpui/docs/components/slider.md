@@ -41,7 +41,9 @@ impl Render for Player {
 
 ## Variants
 
-A state with two values has two handles.
+### Two ends
+
+For a lowest and a highest value, give the state two values. It then has two handles.
 
 ![Price of a night from 500 to 1,800, with two handles](images/slider-range-light.png)
 
@@ -65,6 +67,10 @@ Field::slider("Price of a night", &price)
 
 ## States
 
+### Disabled
+
+Use `disabled` when the amount cannot be changed now.
+
 ![A faded slider](images/slider-states-light.png)
 
 <details>
@@ -85,17 +91,27 @@ Field::slider("Volume", &volume)
 
 ## When not to use
 
-- A number field, for an exact number
-- A segmented control, for under five steps
+- For an exact number, use a [number field](number-field.md).
+- For up to four fixed values, use a [segmented control](segmented-control.md).
 
 ## Do and don't
 
 - Do let the change show at once.
 - Do choose a step that makes sense.
+- Don't make the range so large that a small move jumps far.
 
 ## Keyboard
 
-Tab stops at each handle. The arrow keys move it by a step, Page Up and Page Down by ten, and Home and End as far as it can go. Two handles never pass each other.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the next handle. |
+| <kbd>←</kbd>, <kbd>→</kbd>, <kbd>↑</kbd>, <kbd>↓</kbd> | Moves it by a step. |
+| <kbd>Page Up</kbd>, <kbd>Page Down</kbd> | Moves it by ten steps. |
+| <kbd>Home</kbd>, <kbd>End</kbd> | Moves it as far as it can go. Two handles never pass each other. |
+
+## Accessibility
+
+A screen reader says the label, the help and the value of each handle.
 
 ## API
 
@@ -103,6 +119,10 @@ Tab stops at each handle. The arrow keys move it by a step, Page Up and Page Dow
 <summary>API</summary>
 
 <!-- api -->
+### Field
+
+A form control with its label, help and error. Make the state with gpui-kit (`InputState`, `SelectState`, ...), keep it in your view, and listen to its events there.
+
 | Name | What it does |
 | --- | --- |
 | `Field::slider(label, state)` | A number between two ends, or two of them, by dragging or with the keys. Tab stops at each handle. `number_text` writes it, and the track keeps its width at every value. |
@@ -111,9 +131,6 @@ Tab stops at each handle. The arrow keys move it by a step, Page Up and Page Dow
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. A screen reader says it as it comes, and with the field when the user comes back to it. |
 | `.required()` | Must be filled in. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
-| `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
-| `.prefix(el)` | Something before the text of a text or number field, such as an icon. The value keeps 96px: a longer plain text is cut and shows in full in a tooltip. |
-| `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. A long one is cut as in `prefix`. |
 <!-- end -->
 
 </details>

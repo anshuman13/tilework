@@ -10,7 +10,9 @@ since: 0.1.0
 
 ## Example
 
-![An arrow in a circle at the left side of an empty page](images/swipe-back-example-light.png)
+Feed every scroll of the window to `Swipe`. It says where to go when the fingers lift.
+
+![The page of a trip to Oslo with an arrow in a circle at its left side](images/swipe-back-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -49,12 +51,23 @@ impl Render for Root {
         let edge = cx.try_global::<Swipe>().and_then(Swipe::edge);
         // Before the first swipe, for the picture, one arrow shows.
         let arrow = edge.or(self.said.is_empty().then_some(true));
+        let plan = [("Friday", "Night train at 23:03"), ("Saturday", "Opera at 18:00")].map(|(day, what)| {
+            kit::still_row(day)
+                .child(kit::lines(day, Some(what.into()), &c))
+                .into_any_element()
+        });
+        let trip = kit::group(
+            kit::heading("Oslo", Some(self.said.into()).filter(|s: &String| !s.is_empty()), &c),
+            kit::list(plan.into(), kit::ROW_PAD, &c),
+        );
         div()
             .relative()
-            .h(px(120.))
+            .h(px(200.))
+            .border_1()
+            .border_color(c.border)
             // Before the page, so that it hears a scroll first.
             .child(listen.absolute().inset_0())
-            .child(div().py(tokens::SPACE_24).text_center().child(self.said))
+            .child(div().p(tokens::SPACE_24).pl(px(64.)).child(trip))
             .children(arrow.map(|back| kit::swipe_arrow(back, &c)))
     }
 }
@@ -63,15 +76,13 @@ impl Render for Root {
 
 </details>
 
-Feed every scroll of the window to `Swipe`, which says where to go when the fingers lift.
-
 ## When to use
 
 - In an app with pages that lead to each other
 
 ## When not to use
 
-- Breadcrumbs, to show the pages above
+- To show the pages above this one, use [breadcrumbs](breadcrumbs.md).
 
 ## Do and don't
 
@@ -82,7 +93,14 @@ Feed every scroll of the window to `Swipe`, which says where to go when the fing
 
 ## Keyboard
 
-Bind keys such as ⌘[ and ⌘] to the same steps.
+| Key | What it does |
+| --- | --- |
+| <kbd>⌘</kbd> <kbd>[</kbd> | Goes back, once you bind it to the same step. |
+| <kbd>⌘</kbd> <kbd>]</kbd> | Goes forward, once you bind it. |
+
+## Accessibility
+
+Many people cannot swipe, so show a button or a link back too.
 
 ## API
 
@@ -90,15 +108,23 @@ Bind keys such as ⌘[ and ⌘] to the same steps.
 <summary>API</summary>
 
 <!-- api -->
+### swipe::Swipe
+
+The gesture under way, a global of the app: `cx.default_global::<Swipe>()`.
+
 | Name | What it does |
 | --- | --- |
-| `swipe::Swipe` | The gesture under way, a global of the app: `cx.default_global::<Swipe>()`. |
 | `.feed(delta, phase)` | Takes a scroll event of the window. Call it in the capture phase, before the page sees the event. |
 | `.way()` | The way it goes if the fingers lift now: true for back. |
 | `.edge()` | The way while the fingers are down, for the arrow. |
 | `.finish()` | The way to go once the fingers have lifted. |
 | `.is_spent(delta)` | Momentum of a gesture that already went somewhere. |
 | `.over(scroll)` | What lies under the pointer can scroll sideways this far: only at its end does a swipe leave the page. |
+
+### Functions
+
+| Name | What it does |
+| --- | --- |
 | `swipe::watch_editor(view)` | Watches a code editor, which scrolls a long line sideways by itself. |
 | `kit::swipe_arrow(back, c)` | The arrow a swipe shows at the window's edge once it is far enough to go back or forward. |
 | `kit::sideways(el, scroll)` | Marks what scrolls sideways, so a swipe over it moves it and goes back or forward only from its end. |

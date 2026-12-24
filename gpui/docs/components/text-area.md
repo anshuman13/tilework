@@ -45,6 +45,10 @@ impl Render for Note {
 
 ## States
 
+### Wrong and disabled
+
+Say what is wrong with `error`, and turn the field off with `disabled`.
+
 ![A Message field with an error, and a faded House rules field](images/text-area-states-light.png)
 
 <details>
@@ -69,17 +73,25 @@ div()
 
 ## When not to use
 
-- A text field, for a name or a title
-- gpui-kit's editor, for code
+- For a name or a title, use a [text field](text-field.md).
+- For code that people change, use the `Editor` of gpui-kit.
 
 ## Do and don't
 
 - Do make it as high as the text you expect.
 - Do keep the text when saving fails.
+- Don't save when the user presses Enter.
 
 ## Keyboard
 
-Enter makes a new line, so give a button that saves.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the field. |
+| <kbd>Enter</kbd> | Starts a new line, so give a button that saves. |
+
+## Accessibility
+
+A screen reader says the help or the error after the label.
 
 ## API
 
@@ -87,6 +99,10 @@ Enter makes a new line, so give a button that saves.
 <summary>API</summary>
 
 <!-- api -->
+### Field
+
+A form control with its label, help and error. Make the state with gpui-kit (`InputState`, `SelectState`, ...), keep it in your view, and listen to its events there.
+
 | Name | What it does |
 | --- | --- |
 | `Field::area(label, state)` | Text over more lines. The state says how many it shows, with `rows` or `auto_grow`. |
@@ -95,9 +111,6 @@ Enter makes a new line, so give a button that saves.
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. A screen reader says it as it comes, and with the field when the user comes back to it. |
 | `.required()` | Must be filled in. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
-| `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
-| `.prefix(el)` | Something before the text of a text or number field, such as an icon. The value keeps 96px: a longer plain text is cut and shows in full in a tooltip. |
-| `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. A long one is cut as in `prefix`. |
 <!-- end -->
 
 </details>

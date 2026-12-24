@@ -36,7 +36,9 @@ impl Render for Settings {
 
 ## Variants
 
-`kit::toggle` is the switch without its text.
+### In a list
+
+In a list of settings, `kit::toggle` is the switch without its text, for a row that has its own.
 
 ![A list with Delays switched on and Offers switched off](images/switch-bare-light.png)
 
@@ -58,6 +60,10 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 </details>
 
 ## States
+
+### Off and disabled
+
+Use `disabled` for a setting that cannot be changed now. It keeps showing whether it is on.
 
 ![A switch that is off, and a faded one that is on](images/switch-states-light.png)
 
@@ -83,8 +89,8 @@ div()
 
 ## When not to use
 
-- A checkbox, in a form with Save
-- A segmented control, for two things with names
+- In a form with a Save button, use a [checkbox](checkbox.md).
+- For two things with names of their own, use a [segmented control](segmented-control.md).
 
 ## Do and don't
 
@@ -93,7 +99,14 @@ div()
 
 ## Keyboard
 
-Tab reaches it, and Enter or Space changes it.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the switch. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Turns it on or off. |
+
+## Accessibility
+
+A screen reader says the label, the help, and whether it is on.
 
 ## API
 
@@ -101,13 +114,21 @@ Tab reaches it, and Enter or Space changes it.
 <summary>API</summary>
 
 <!-- api -->
+### Switch
+
+A switch with its text at the left, for a setting that works at once.
+
 | Name | What it does |
 | --- | --- |
-| `Switch` | A switch with its text at the left, for a setting that works at once. |
 | `Switch::new(id, label, on)` | A switch that is on or off. |
 | `.help(text)` | A muted line under the text. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.on_change(set)` | What a press does, with the new value. |
+
+### Functions
+
+| Name | What it does |
+| --- | --- |
 | `kit::toggle(id, label, on, c)` | An on/off switch drawn in the accent. `label` is what a screen reader says; the caller handles the click. Tab reaches it, and Enter or Space presses it. |
 <!-- end -->
 

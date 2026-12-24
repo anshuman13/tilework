@@ -27,6 +27,10 @@ Accordion::new("help")
 
 ## States
 
+### Closed and disabled
+
+All parts start closed, unless you add one with `open_part`. A disabled part cannot be opened.
+
 ![A closed question, and a faded one](images/accordion-states-light.png)
 
 <details>
@@ -48,8 +52,9 @@ Accordion::new("states")
 
 ## When not to use
 
-- Sections, if most people need all parts
-- Tabs, if they need one part at a time
+- When most people need all parts, use [sections](section.md).
+- When they need one part at a time, use [tabs](tabs.md).
+- For folders inside each other, use a [tree](tree.md).
 
 ## Do and don't
 
@@ -59,7 +64,14 @@ Accordion::new("states")
 
 ## Keyboard
 
-Tab goes from title to title. Enter and Space open and close one.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the next title. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Opens or closes the part. |
+
+## Accessibility
+
+A screen reader says whether a part is open.
 
 ## API
 
@@ -67,9 +79,12 @@ Tab goes from title to title. Enter and Space open and close one.
 <summary>API</summary>
 
 <!-- api -->
+### Accordion
+
+Titles that open what is under them, in a card. It keeps by itself which are open, by their title or `part_id`, also while a part is gone.
+
 | Name | What it does |
 | --- | --- |
-| `Accordion` | Titles that open what is under them, in a card. It keeps by itself which are open, by their title or `part_id`, also while a part is gone. |
 | `Accordion::new(id)` | A card without parts yet. |
 | `.part(title, body)` | A part that starts closed. |
 | `.open_part(title, body)` | A part that starts open. |

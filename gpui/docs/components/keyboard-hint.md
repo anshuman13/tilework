@@ -10,33 +10,21 @@ since: 0.1.0
 
 ## Example
 
-`secondary` is ⌘ on a Mac and Ctrl elsewhere.
+`secondary` is ⌘ on a Mac and Ctrl elsewhere. A space separates two strokes.
 
-![The keys of a shortcut with Shift and F](images/keyboard-hint-example-light.png)
+![New trip, Search in all trips and Go to today, each with its keys at the right](images/keyboard-hint-example-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-kbd("secondary-shift-f", &c)
-```
-<!-- end -->
-
-</details>
-
-## Variants
-
-A space separates two strokes.
-
-![New trip and Go to today, each with its keys at the right](images/keyboard-hint-list-light.png)
-
-<details>
-<summary>Code</summary>
-
-<!-- code: list -->
-```rust
-let rows = [("New trip", "secondary-n"), ("Go to today", "g t")].map(|(name, keys)| {
+let rows = [
+    ("New trip", "secondary-n"),
+    ("Search in all trips", "secondary-shift-f"),
+    ("Go to today", "g t"),
+]
+.map(|(name, keys)| {
     kit::still_row(name)
         .child(kit::lines(name, None, &c))
         .child(kbd(keys, &c))
@@ -48,17 +36,42 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 
 </details>
 
+## Variants
+
+### In a sentence
+
+Put the keys right after the words that say what they do.
+
+![The words Search in all trips with, and after them the keys of the shortcut](images/keyboard-hint-beside-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: beside -->
+```rust
+div()
+    .flex()
+    .items_center()
+    .gap(tokens::SPACE_8)
+    .child("Search in all trips with")
+    .child(kbd("secondary-shift-f", &c))
+```
+<!-- end -->
+
+</details>
+
 ## When to use
 
 - In a list of shortcuts, or beside an action people do often
 
 ## When not to use
 
-- `kit::menu_item`, in a menu
+- In a menu, use the `keys` of the [menu](menu.md) entry.
 
 ## Do and don't
 
 - Do use the same string to show and to bind it.
+- Don't write the keys as plain text. They differ from system to system.
 
 ## Accessibility
 

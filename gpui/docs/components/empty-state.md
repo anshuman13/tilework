@@ -10,7 +10,7 @@ since: 0.1.0
 
 ## Example
 
-![A dashed frame with a calendar, the title No trips yet and a line about what will be here](images/empty-state-example-light.png)
+![A dashed frame with a calendar, the title No trips yet, a line about what will be here and the button Plan a trip](images/empty-state-example-light.png)
 
 <details>
 <summary>Code</summary>
@@ -18,7 +18,9 @@ since: 0.1.0
 <!-- code: example -->
 ```rust
 let text = "Trips you plan show up here, the next one first.";
+let plan = Button::new("plan", "Plan a trip").primary().icon("add");
 kit::empty_state("calendar", "No trips yet", text, &c)
+    .child(div().pt(tokens::SPACE_8).child(plan))
 ```
 <!-- end -->
 
@@ -26,7 +28,9 @@ kit::empty_state("calendar", "No trips yet", text, &c)
 
 ## Variants
 
-`kit::empty` is for one group of a page.
+### One group
+
+When only one group of a page is empty, `kit::empty` says so in a single line.
 
 ![A section called This week with a card that says No trips this week](images/empty-state-group-light.png)
 
@@ -47,13 +51,19 @@ kit::group(kit::section("This week", &c), kit::empty("No trips this week", &c))
 
 ## When not to use
 
-- An error state, when loading failed
-- Nothing at all, for a group that is seldom filled
+- When loading failed, use an [error state](error-state.md).
+- While it still loads, use a [skeleton](skeleton.md).
+- For a group that is seldom filled, leave the group out.
 
 ## Do and don't
 
-- Do say how the page gets filled.
+- Do say how the page gets filled, or give the button that does it.
 - Do say when a filter hides everything: "No trip has that name".
+- Don't write only "No data".
+
+## Accessibility
+
+The icon is not read out, so the title has to say it all.
 
 ## API
 

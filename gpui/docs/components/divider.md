@@ -31,6 +31,10 @@ div()
 
 ## Variants
 
+### Upright
+
+Between two things on one line, use `upright`.
+
 ![An upright line between Train and Hotel](images/divider-upright-light.png)
 
 <details>
@@ -48,6 +52,10 @@ div()
 <!-- end -->
 
 </details>
+
+### With a word
+
+Between two ways to do the same, put a word such as "or" in the line with `label`.
 
 ![A line with the word or in the middle](images/divider-label-light.png)
 
@@ -69,12 +77,13 @@ Divider::new()
 
 ## When not to use
 
-- Space and a label, between sections
-- A list, between rows
+- Between parts of a page, use a [section](section.md) with a label.
+- Between rows, use the list of a [card](card.md). It draws the lines itself.
 
 ## Do and don't
 
 - Do try more space first.
+- Don't draw a line under every title.
 
 ## Accessibility
 
@@ -86,9 +95,12 @@ A screen reader says its text and leaves out the line.
 <summary>API</summary>
 
 <!-- api -->
+### Divider
+
+A line between things: across, with a text in it when it has one, or `upright` in a row.
+
 | Name | What it does |
 | --- | --- |
-| `Divider` | A line between things: across, with a text in it when it has one, or `upright` in a row. |
 | `Divider::new()` | A line across. |
 | `.label(text)` | A short text in the middle of the line. |
 | `.upright()` | A line from top to bottom, for a flex row. |

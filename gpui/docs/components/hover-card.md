@@ -36,8 +36,8 @@ let who = hover_card("kim", kit::pill("Kim Berg", c.hue_blue), move |_, _| {
 
 ## When not to use
 
-- A tooltip, for a word or two
-- A popover, for anything the user must know or do
+- For a word or two, use a [tooltip](tooltip.md).
+- For anything the user must know or do, use a [popover](popover.md).
 
 ## Do and don't
 

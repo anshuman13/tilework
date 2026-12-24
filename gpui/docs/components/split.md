@@ -10,14 +10,14 @@ since: 0.2.0
 
 ## Example
 
-![A list of 140px beside the trip](images/split-example-light.png)
+![A list of three trips beside the plan for Oslo, which is chosen, with the pointer on the line between them](images/split-example-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: example -->
 ```rust
-let panes = split("panes", pane("The list"), pane("The trip"))
+let panes = split("panes", trips(cx), oslo(cx))
     .size(px(140.))
     .within(px(100.), px(320.));
 ```
@@ -27,31 +27,40 @@ let panes = split("panes", pane("The list"), pane("The trip"))
 
 ## Variants
 
-![The map with a pane Details at the right](images/split-end-light.png)
+### At the right
+
+For details that people open and close, `at_end` puts the pane with the fixed size at the right.
+
+![The plan for Oslo with the hotel in a pane at the right](images/split-end-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: end-pane -->
 ```rust
-let panes = split("details", pane("Details"), pane("The map"))
-    .size(px(140.))
-    .within(px(120.), px(320.))
+let panes = split("details", hotel(cx), oslo(cx))
+    .size(px(240.))
+    .within(px(200.), px(320.))
     .at_end();
 ```
 <!-- end -->
 
 </details>
 
-![The trip with a pane under it](images/split-down-light.png)
+### Underneath
+
+For a log or a preview, `down` with `at_end` puts the pane under the page.
+
+![The plan for Oslo with its history in a pane under it](images/split-down-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: down -->
 ```rust
-let panes = split("log", pane("What happened"), pane("The trip"))
-    .size(px(80.))
+let panes = split("log", log(), oslo(cx))
+    .size(px(100.))
+    .within(px(80.), px(160.))
     .down()
     .at_end();
 ```
@@ -66,20 +75,27 @@ let panes = split("log", pane("What happened"), pane("The trip"))
 
 ## When not to use
 
-- `flex_1` on both, for two equal parts
-- A sheet, for a quick look
+- For two equal parts that nobody resizes, give both `flex_1`.
+- For a quick look, use a [sheet](sheet.md).
+- For the pages of the app, use the [sidebar](sidebar.md).
 
 ## Do and don't
 
 - Do set the limits with `within`.
 - Do keep the size with `on_resize`.
-- Do set the window's smallest size, or panes are cut.
+- Don't let the window get smaller than its panes, or they are cut.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the line between the panes. |
+| <kbd>←</kbd>, <kbd>→</kbd>, <kbd>↑</kbd>, <kbd>↓</kbd> | Moves the line, along its way. |
+| <kbd>Home</kbd>, <kbd>End</kbd> | Makes the pane as small or as large as `within` allows. |
 
 ## Accessibility
 
-- Tab stops at the line between the two panes, and the arrow keys along its way move it.
-- Home makes the pane as small as `within` allows, and End as large.
-- A screen reader is told the size.
+A screen reader is told the size of the pane.
 
 ## API
 
@@ -87,10 +103,18 @@ let panes = split("log", pane("What happened"), pane("The trip"))
 <summary>API</summary>
 
 <!-- api -->
+### Functions
+
 | Name | What it does |
 | --- | --- |
 | `split(id, pane, rest)` | `pane` beside `rest`, with a line between them that the user drags. Tab reaches the line, and the arrow keys along its way move it. Home makes the pane as small as it goes, and End as large. The pane keeps its size when the window grows, and the rest takes the room. |
-| `Split` | Two panes with a line between them that the user moves. Made with `split`. |
+
+### Split
+
+Two panes with a line between them that the user moves. Made with `split`.
+
+| Name | What it does |
+| --- | --- |
 | `.size(size)` | How big the pane is at first: 240px without it. |
 | `.within(least, most)` | The smallest and largest the user can make the pane. |
 | `.at_end()` | The pane is at the right, or at the foot with `down`: for details of what the rest shows. |

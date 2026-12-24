@@ -8,14 +8,18 @@ use tilework_gpui::gpui_kit::AssetSource;
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
 #[test]
-fn colours_are_generated_from_the_token_file() {
-    let json = fs::read(format!("{ROOT}/tokens/colours.json")).unwrap();
-    let hash: String = Sha256::digest(json).iter().map(|b| format!("{b:02x}")).collect();
-    let code = include_str!("../src/colours.rs");
-    assert!(
-        code.contains(&format!("// sha256 {hash}\n")),
-        "tokens/colours.json changed: run `bun tokens/generate.ts`"
-    );
+fn colours_and_sizes_are_generated_from_the_token_files() {
+    for (name, code) in [
+        ("colours", include_str!("../src/colours.rs")),
+        ("sizes", include_str!("../src/sizes.rs")),
+    ] {
+        let json = fs::read(format!("{ROOT}/tokens/{name}.json")).unwrap();
+        let hash: String = Sha256::digest(json).iter().map(|b| format!("{b:02x}")).collect();
+        assert!(
+            code.contains(&format!("// sha256 {hash}\n")),
+            "tokens/{name}.json changed: run `bun tokens/generate.ts`"
+        );
+    }
 }
 
 // A line of NOTICES covers a file when it starts with its path, or with `<folder>/*.<ending>`.

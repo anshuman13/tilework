@@ -45,7 +45,9 @@ impl Render for Stay {
 
 ## Variants
 
-`hour_cycle` gives AM and PM.
+### AM and PM
+
+For people who write the time that way, set `hour_cycle` on the state.
 
 ![A Wake me field with 7:00 AM](images/time-field-half-day-light.png)
 
@@ -66,6 +68,10 @@ Field::time("Wake me", &wake)
 </details>
 
 ## States
+
+### Wrong and disabled
+
+Say which times are possible with `error`, and turn the field off with `disabled`.
 
 ![A Dinner field with an error, and a faded one](images/time-field-states-light.png)
 
@@ -91,8 +97,9 @@ div()
 
 ## When not to use
 
-- A select, for a few fixed times
-- A number field, for how long something takes
+- For a few fixed times, use a [select](select.md).
+- For how long something takes, use a [number field](number-field.md).
+- For a day, use a [date field](date-field.md).
 
 ## Do and don't
 
@@ -101,7 +108,16 @@ div()
 
 ## Keyboard
 
-Tab reaches the field once. The arrow keys move between the parts and change them.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the field, which is one stop. |
+| <kbd>←</kbd>, <kbd>→</kbd> | Moves between the hour and the minute. |
+| <kbd>↑</kbd>, <kbd>↓</kbd> | Changes the part by one. |
+| <kbd>0</kbd> to <kbd>9</kbd> | Types the hour and then the minute. |
+
+## Accessibility
+
+A screen reader finds the parts in one group with the label of the field.
 
 ## API
 
@@ -109,6 +125,10 @@ Tab reaches the field once. The arrow keys move between the parts and change the
 <summary>API</summary>
 
 <!-- api -->
+### Field
+
+A form control with its label, help and error. Make the state with gpui-kit (`InputState`, `SelectState`, ...), keep it in your view, and listen to its events there.
+
 | Name | What it does |
 | --- | --- |
 | `Field::time(label, state)` | A time of the day. The digits go to the hour and then to the minute, and the arrow keys change them. The state says whether it has seconds, or AM and PM. |
@@ -117,9 +137,6 @@ Tab reaches the field once. The arrow keys move between the parts and change the
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. A screen reader says it as it comes, and with the field when the user comes back to it. |
 | `.required()` | Must be filled in. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
-| `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
-| `.prefix(el)` | Something before the text of a text or number field, such as an icon. The value keeps 96px: a longer plain text is cut and shows in full in a tooltip. |
-| `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. A long one is cut as in `prefix`. |
 <!-- end -->
 
 </details>

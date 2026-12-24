@@ -26,6 +26,8 @@ kit::failed("Could not load the trips: Not connected", Some(retry), &c)
 
 ## Variants
 
+### With details
+
 Technical words go behind Details, and `Hooks::failure` decides which.
 
 ![Could not load the trips with a Hide button, and under it the raw reason](images/error-state-details-light.png)
@@ -48,14 +50,22 @@ kit::failed(why, None, &c)
 
 ## When not to use
 
-- The `error` of a field, for a wrong value
-- A toast, for an action that failed
-- A banner, when the whole app is offline
+- For a wrong value, use the `error` of the [text field](text-field.md).
+- For an action that failed, use a [toast](toast.md).
+- When the whole app is offline, use a [banner](banner.md).
 
 ## Do and don't
 
 - Do say what did not work: "Could not load the trips".
 - Do keep the old data when there is some, and say that it is old.
+- Don't show a code without words.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to Retry or Details. |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Presses it. |
 
 ## Accessibility
 

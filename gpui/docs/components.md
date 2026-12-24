@@ -51,9 +51,10 @@ Most pages have one of these shapes:
 | --- | --- |
 | On or off, at once | `Switch` |
 | On or off, saved with a form | `Checkbox` |
-| One of 2 to 6 short values | `Choices::segments` |
-| One of a few longer values | `Choices::radio` |
-| One of many | `Field::select`, or `Field::combobox` to search in them |
+| One of 2 to 4 short values | `Choices::segments` |
+| One of up to 5 longer values | `Choices::radio` |
+| One of about 5 to 15 | `Field::select` |
+| One of more, or several of them | `Field::combobox` |
 | A day or a time | `Field::date`, `Field::time` |
 | Files | `FilePicker` |
 | Which part of the page to show | `Choices::tabs` |

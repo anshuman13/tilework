@@ -59,6 +59,8 @@ impl Render for Pages {
 
 ## Variants
 
+### Groups that close
+
 With more than about 20 rows, `folds` closes the groups except the one in use.
 
 ![Two countries, of which Norway is open with Bergen chosen](images/sidebar-folds-light.png)
@@ -77,6 +79,10 @@ let side = Sidebar::new("places", "Places")
 <!-- end -->
 
 </details>
+
+### Icons only
+
+When the page needs the room, `narrow` leaves only the icons and shows each name in a tooltip.
 
 ![Three icons under each other, the first chosen](images/sidebar-narrow-light.png)
 
@@ -104,8 +110,8 @@ let side = Sidebar::new("slim", "Pages").narrow(true).group(
 
 ## When not to use
 
-- Tabs, for the parts of one page
-- A tree, for folders
+- For the parts of one page, use [tabs](tabs.md).
+- For folders inside each other, use a [tree](tree.md).
 
 ## Do and don't
 
@@ -115,7 +121,15 @@ let side = Sidebar::new("slim", "Pages").narrow(true).group(
 
 ## Keyboard
 
-Tab enters it at the open page, the arrow keys move and Enter opens a page or group. They also show a name that is cut, and each name in a narrow one.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the open page in the list. |
+| <kbd>↑</kbd>, <kbd>↓</kbd> | Moves over the rows, and shows a name that is cut. |
+| <kbd>Enter</kbd> | Opens the page or the group. |
+
+## Accessibility
+
+Give the list a name, such as "Pages". A screen reader finds it by that.
 
 ## API
 
@@ -123,9 +137,12 @@ Tab enters it at the open page, the arrow keys move and Enter opens a page or gr
 <summary>API</summary>
 
 <!-- api -->
+### Sidebar
+
+The pages of an app in a list at the left of its window, in groups. Tab enters it at the page that shows, the arrow keys move over the rows and Enter opens one. When another page shows, its group opens and its row scrolls into view.
+
 | Name | What it does |
 | --- | --- |
-| `Sidebar` | The pages of an app in a list at the left of its window, in groups. Tab enters it at the page that shows, the arrow keys move over the rows and Enter opens one. When another page shows, its group opens and its row scrolls into view. |
 | `Sidebar::new(id, label)` | An empty list. `label` is what a screen reader calls it. |
 | `.group(title, items)` | Rows under a heading. An empty title leaves the heading out. |
 | `.head(el)` | What stays over the rows, such as the app's name and a search field. |
@@ -134,7 +151,13 @@ Tab enters it at the open page, the arrow keys move and Enter opens a page or gr
 | `.narrow(narrow)` | Only the icons, with the text in a tooltip under the pointer and on the focus from the keyboard. Head and foot are left out. |
 | `.width(width)` | Wider or narrower than 240px. In a `split` it is `relative(1.)`. |
 | `.track_scroll(scroll)` | The scroll of its rows, for an app that moves it. |
-| `SideItem` | A row of a `Sidebar`, which can also be used alone in its foot. A name that is cut shows in full in a tooltip, under the pointer and on the focus from the keyboard. |
+
+### SideItem
+
+A row of a `Sidebar`, which can also be used alone in its foot. A name that is cut shows in full in a tooltip, under the pointer and on the focus from the keyboard.
+
+| Name | What it does |
+| --- | --- |
 | `SideItem::new(id, label)` | A row with this text. Its id is its own in the whole window. |
 | `.icon(name)` | A codicon before the text. Give all rows of a group one, or none. |
 | `.count(n)` | How many things wait there. 0 shows nothing. A screen reader says it after the text. |

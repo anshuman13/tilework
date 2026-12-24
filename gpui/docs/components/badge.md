@@ -27,7 +27,9 @@ let row = kit::row("messages", &c)
 
 ## Variants
 
-Above 99 it says "99+".
+### Tones
+
+Grey is for a plain count, blue for something new and red for what went wrong. Above 99 it says "99+".
 
 ![A 3 in grey, a 3 in blue and 99+ in red](images/badge-tones-light.png)
 
@@ -45,6 +47,10 @@ let badges = [
 <!-- end -->
 
 </details>
+
+### Dot
+
+When the number does not matter, `Badge::dot` only says that there is something new.
 
 ![Offers with a dot at the right](images/badge-dot-light.png)
 
@@ -64,17 +70,16 @@ let row = kit::row("offers", &c)
 ## When to use
 
 - For a number that needs attention, such as unread messages
-- A dot, when the number does not matter
 
 ## When not to use
 
-- A tag, for a state in words
-- Muted text, for plain information
+- For a state in words, use a [tag](tag.md).
+- For a plain number in a row, use the `kit::meta` of a [list row](list-row.md).
 
 ## Do and don't
 
 - Do take it away once the user has seen the thing.
-- Don't put badges on everything.
+- Don't show a badge that says 0.
 
 ## Accessibility
 
@@ -86,9 +91,12 @@ Say in the row what is counted, and label a dot, such as "New".
 <summary>API</summary>
 
 <!-- api -->
+### Badge
+
+How many of something, or a dot that says there is something new.
+
 | Name | What it does |
 | --- | --- |
-| `Badge` | How many of something, or a dot that says there is something new. |
 | `Badge::count(n)` | A number, written "99+" above 99. |
 | `Badge::dot(label)` | A dot. `label` is what a screen reader says, such as "Unread". |
 | `.tone(tone)` | What it is about, which gives its colour. |

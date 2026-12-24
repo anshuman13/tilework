@@ -26,6 +26,10 @@ stat("Nights this year", "42", more, &c)
 
 ## Variants
 
+### In a row
+
+Side by side they share the width with `flex_1`. The tone says whether the change is good or bad.
+
 ![Oslo is 8,200 and over budget in red, Bergen is 4,700 and under budget in green](images/stat-row-light.png)
 
 <details>
@@ -47,17 +51,18 @@ div()
 
 ## When to use
 
-- For the two to four numbers people open a page for
+- For the one to four numbers people open a page for
 
 ## When not to use
 
-- A chart, for a number with a history
-- A description list, for many facts
+- For a number with a history, use a [chart](charts.md).
+- For many facts, use a [description list](description-list.md).
 
 ## Do and don't
 
 - Do say what it is compared with.
-- Do give a tone only when the change is good or bad.
+- Do write the unit when the name does not say it.
+- Don't give a tone to a change that is neither good nor bad.
 
 ## Accessibility
 

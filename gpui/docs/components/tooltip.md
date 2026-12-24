@@ -10,6 +10,8 @@ since: 0.1.0
 
 ## Example
 
+It shows under the pointer, and when the focus comes from the keyboard.
+
 ![A refresh button with the tooltip Get new prices](images/tooltip-example-light.png)
 
 <details>
@@ -25,7 +27,9 @@ let refresh = kit::icon_button("refresh", "Get new prices", "refresh", &c).tip("
 
 ## Variants
 
-Tab reaches a disabled `Button` or `IconButton` that has a `tip`.
+### Why it is disabled
+
+Say in the `tip` of a disabled `Button` or `IconButton` what has to happen first. Tab then stops at it.
 
 ![A faded Book button with a ring and the tooltip Choose the dates first](images/tooltip-reason-light.png)
 
@@ -47,17 +51,24 @@ let book = Button::new("book", "Book").disabled(true).tip("Choose the dates firs
 
 ## When not to use
 
-- A popover, for more than one line
-- The `help` of a field, to explain it
+- For more than one line, use a [popover](popover.md).
+- To explain a field, use the `help` of the [text field](text-field.md).
 
 ## Do and don't
 
 - Do write a few words.
 - Don't repeat the text of the button.
 
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Shows it on anything the focus reaches. |
+| <kbd>Escape</kbd> | Hides it. |
+
 ## Accessibility
 
-Tab shows it on anything the focus reaches, and Escape hides it. Give an icon a label too.
+Give an icon a label too. The tooltip is not its name.
 
 ## API
 
@@ -65,9 +76,12 @@ Tab shows it on anything the focus reaches, and Escape hides it. Give an icon a 
 <summary>API</summary>
 
 <!-- api -->
+### kit::Tip
+
+A tooltip, which `Hooks::tooltip_mark` can mark for tests. Give every icon button one.
+
 | Name | What it does |
 | --- | --- |
-| `kit::Tip` | A tooltip, which `Hooks::tooltip_mark` can mark for tests. Give every icon button one. |
 | `.tip(text)` | Shows this text while the pointer rests on the element, and while it has the focus from the keyboard. Escape, a press or leaving hides it. |
 <!-- end -->
 

@@ -41,6 +41,10 @@ impl Render for Form {
 
 ## Variants
 
+### Icon and unit
+
+Show what belongs in the field with an icon as its `prefix`, or the unit as its `suffix`.
+
 ![A Website field that starts with a globe, and a Weight field that ends in kg](images/text-field-parts-light.png)
 
 <details>
@@ -60,7 +64,32 @@ div()
 
 </details>
 
+### Password
+
+For a secret, make the state `masked`. The field then shows dots.
+
+![A Password field with dots, and the help At least 10 characters](images/text-field-password-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: password -->
+```rust
+let secret = window.use_keyed_state("secret", cx, |window, cx| {
+    InputState::new(window, cx).masked(true).default_value("night train")
+});
+Field::text("Password", &secret)
+    .help("At least 10 characters")
+```
+<!-- end -->
+
+</details>
+
 ## States
+
+### Required, wrong and disabled
+
+Mark a field with `required`, say what is wrong with `error`, and turn it off with `disabled`.
 
 ![Name with a red star, Email with a red border and an error, and Kind faded](images/text-field-states-light.png)
 
@@ -88,17 +117,27 @@ div()
 
 ## When not to use
 
-- A text area, for more than one line
-- A number field, for an amount
+- For more than one line, use a [text area](text-area.md).
+- For an amount, use a [number field](number-field.md).
+- To search a list, use a [search field](search-field.md).
 
 ## Do and don't
 
 - Do wait until the user saves before you check it.
 - Do say how to fix it, such as "Give the trip a name".
+- Don't use the placeholder as the label. It goes when the user types.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the field, past a disabled one. |
+| <kbd>←</kbd>, <kbd>→</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> | Moves the cursor in the text. |
 
 ## Accessibility
 
-Every field needs a label. `label_hidden` hides it but still reads it out, with the help or error after it. In `kit::field`, name the control yourself.
+- Every field needs a label. `label_hidden` hides it but still reads it out, with the help or error after it.
+- In `kit::field`, name the control yourself.
 
 ## API
 
@@ -106,6 +145,10 @@ Every field needs a label. `label_hidden` hides it but still reads it out, with 
 <summary>API</summary>
 
 <!-- api -->
+### Field
+
+A form control with its label, help and error. Make the state with gpui-kit (`InputState`, `SelectState`, ...), keep it in your view, and listen to its events there.
+
 | Name | What it does |
 | --- | --- |
 | `Field::text(label, state)` | A line of text. A state that is `masked` makes it a password field. |
@@ -115,9 +158,13 @@ Every field needs a label. `label_hidden` hides it but still reads it out, with 
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. A screen reader says it as it comes, and with the field when the user comes back to it. |
 | `.required()` | Must be filled in. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
-| `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. The value keeps 96px: a longer plain text is cut and shows in full in a tooltip. |
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. A long one is cut as in `prefix`. |
+
+### Functions
+
+| Name | What it does |
+| --- | --- |
 | `kit::field(c)` | A rounded field around an input, as the search boxes use. |
 <!-- end -->
 

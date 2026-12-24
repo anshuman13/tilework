@@ -36,7 +36,9 @@ impl Render for Share {
 
 ## Variants
 
-Pass `None` when only some of the boxes below are on.
+### Some of a group
+
+When only some of the boxes below are on, the one over them shows a dash. Pass `None` for it.
 
 ![Everything has a dash. Under it Passport is ticked and Tickets is not](images/checkbox-some-light.png)
 
@@ -78,6 +80,10 @@ impl Render for Packing {
 
 </details>
 
+### Tasks
+
+In a list of things to do, `kit::check` is the box alone, for a row that has its own text.
+
 ![Two tasks: Book the train is done, Call the hotel is not](images/checkbox-task-light.png)
 
 <details>
@@ -102,19 +108,32 @@ kit::list(rows.into(), kit::LEAD_INSET, &c)
 
 ## States
 
-![A box that is off, a red one, and a faded one that is on](images/checkbox-states-light.png)
+### Off, wrong and disabled
+
+Use `invalid` when a box has to be ticked first, with the reason under it, and `disabled` when it cannot be changed.
+
+![A box that is off, a red one with the reason under it, and a faded one that is on](images/checkbox-states-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: states -->
 ```rust
+let wrong = div()
+    .child(Checkbox::new("terms", "I accept the terms", false).invalid(true))
+    .child(
+        div()
+            .text_size(tokens::TEXT_SMALL)
+            .text_color(c.err)
+            .child("Accept the terms to book"),
+    );
 div()
     .flex()
-    .gap(tokens::SPACE_16)
-    .child(Checkbox::new("off", "Off", false))
-    .child(Checkbox::new("wrong", "Wrong", false).invalid(true))
-    .child(Checkbox::new("fixed", "Disabled", true).disabled(true))
+    .flex_col()
+    .gap(tokens::SPACE_12)
+    .child(Checkbox::new("off", "Send me a copy", false))
+    .child(wrong)
+    .child(Checkbox::new("fixed", "Breakfast, which is included", true).disabled(true))
 ```
 <!-- end -->
 
@@ -127,17 +146,26 @@ div()
 
 ## When not to use
 
-- A switch, if it works at once
-- A radio group, to pick exactly one
+- When it works at once, use a [switch](switch.md).
+- To pick exactly one, use a [radio group](radio-group.md).
+- To pick several from a long list, use a [combobox](combobox.md).
 
 ## Do and don't
 
 - Do write what is true when it is ticked.
 - Do say beside a red box what is wrong.
+- Don't write a label with "not" in it.
 
 ## Keyboard
 
-Tab reaches each box and Space changes it.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the next box. |
+| <kbd>Space</kbd> | Ticks it or takes the tick away. |
+
+## Accessibility
+
+A screen reader says the label, and whether the box is on, off or in between.
 
 ## API
 
@@ -145,14 +173,22 @@ Tab reaches each box and Space changes it.
 <summary>API</summary>
 
 <!-- api -->
+### Checkbox
+
+A box that is on or off by itself, with its text. Use a `Switch` for what works at once.
+
 | Name | What it does |
 | --- | --- |
-| `Checkbox` | A box that is on or off by itself, with its text. Use a `Switch` for what works at once. |
 | `Checkbox::new(id, label, on)` | `on` is a `bool`, or `None` when some of the boxes below it are on and some is not. |
 | `.help(text)` | A muted line under the text. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.invalid(invalid)` | Marks it as wrong, such as terms that are not accepted. |
 | `.on_change(set)` | What a press does, with the new value. A box that was half on goes on. |
+
+### Functions
+
+| Name | What it does |
+| --- | --- |
 | `kit::check(done, c)` | The round check of a task row; done fills it with the primary colour and a tick. A screen reader is told the state with the row around it, unless that row has an `aria_toggled`. |
 <!-- end -->
 

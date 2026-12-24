@@ -30,7 +30,11 @@ div()
 
 ## Variants
 
-![Three rings of different sizes](images/spinner-sizes-light.png)
+### Sizes
+
+It is as large as an icon. Set another `size` from the tokens for a small line or an empty page.
+
+![Three rings from small to large, each with the name of its size](images/spinner-sizes-light.png)
 
 <details>
 <summary>Code</summary>
@@ -38,10 +42,18 @@ div()
 <!-- code: sizes -->
 ```rust
 let spinners = [
-    Spinner::new().size(tokens::ICON_SMALL),
-    Spinner::new(),
-    Spinner::new().size(tokens::SPACE_24),
+    ("ICON_SMALL", tokens::ICON_SMALL),
+    ("ICON", tokens::ICON),
+    ("SPACE_24", tokens::SPACE_24),
 ];
+let spinners = spinners.map(|(name, size)| {
+    div()
+        .flex()
+        .items_center()
+        .gap(tokens::SPACE_8)
+        .child(Spinner::new().size(size))
+        .child(name)
+});
 ```
 <!-- end -->
 
@@ -53,9 +65,9 @@ let spinners = [
 
 ## When not to use
 
-- `loading`, in a button
-- A progress bar, for longer work
-- A skeleton, for a page that loads
+- In a button, use the `loading` of the [button](button.md).
+- For longer work, use a [progress bar](progress.md).
+- For a page that loads, use a [skeleton](skeleton.md).
 
 ## Do and don't
 
@@ -64,7 +76,8 @@ let spinners = [
 
 ## Accessibility
 
-It doesn't move when the system asks for less motion.
+- Put a word beside it. The ring alone does not say what is going on.
+- It doesn't move when the system asks for less motion.
 
 ## API
 
@@ -72,9 +85,12 @@ It doesn't move when the system asks for less motion.
 <summary>API</summary>
 
 <!-- api -->
+### Spinner
+
+A turning ring for work that is short or whose length is unknown. It does not move when the system asks for less motion.
+
 | Name | What it does |
 | --- | --- |
-| `Spinner` | A turning ring for work that is short or whose length is unknown. It does not move when the system asks for less motion. |
 | `Spinner::new()` | A muted ring of the size of a button's icon. |
 | `.color(color)` | Another colour of the theme. |
 | `.size(size)` | Another size of the tokens. |

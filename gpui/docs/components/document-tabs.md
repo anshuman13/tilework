@@ -66,7 +66,9 @@ impl Render for Open {
 
 ## States
 
-`unsaved` puts a dot where the close button is.
+### Not saved
+
+`unsaved` puts a dot where the close button is, so people know before they close it.
 
 ![Two tabs. Bergen has a dot for changes that are not saved](images/document-tabs-unsaved-light.png)
 
@@ -89,7 +91,8 @@ DocTabs::new("changed", "Open trips", tabs, 0)
 
 ## When not to use
 
-- Tabs, for the parts of one page
+- For the parts of one page, use [tabs](tabs.md).
+- For the pages of the app, use the [sidebar](sidebar.md).
 
 ## Do and don't
 
@@ -98,7 +101,16 @@ DocTabs::new("changed", "Open trips", tabs, 0)
 
 ## Keyboard
 
-Tab enters them, the arrow keys move and Delete closes the one that shows. A name that is cut shows in a tooltip. Bind ⌘W too.
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to the chosen tab. |
+| <kbd>←</kbd>, <kbd>→</kbd> | Moves to the tab before or after, and shows a name that is cut. |
+| <kbd>Delete</kbd> | Closes the one that shows. |
+| <kbd>⌘</kbd> <kbd>W</kbd> | Closes it too, once you bind it. |
+
+## Accessibility
+
+A screen reader says that a tab is not saved.
 
 ## API
 
@@ -106,13 +118,22 @@ Tab enters them, the arrow keys move and Delete closes the one that shows. A nam
 <summary>API</summary>
 
 <!-- api -->
+### DocTabs
+
+The documents that are open, in tabs that can be closed. A middle click closes one too, and the Delete key the one that shows. More than fit scroll sideways, also with a plain wheel. For the parts of one page take `Choices::tabs`.
+
 | Name | What it does |
 | --- | --- |
-| `DocTabs` | The documents that are open, in tabs that can be closed. A middle click closes one too, and the Delete key the one that shows. More than fit scroll sideways, also with a plain wheel. For the parts of one page take `Choices::tabs`. |
 | `DocTabs::new(id, label, tabs, at)` | Tabs of which the one at `at` shows. `label` is what a screen reader calls them. |
 | `.on_pick(pick)` | What a press on a tab does, with its place. |
 | `.on_close(close)` | Adds a close button to each tab, and the Delete key for the one that shows. Ask first when its document has changes that would be lost. |
-| `DocTab` | A document that is open, in `DocTabs`. A name that is cut shows in full in a tooltip, under the pointer and on the focus from the keyboard. |
+
+### DocTab
+
+A document that is open, in `DocTabs`. A name that is cut shows in full in a tooltip, under the pointer and on the focus from the keyboard.
+
+| Name | What it does |
+| --- | --- |
 | `DocTab::new(label)` | A tab with the name of its document. |
 | `.icon(name)` | A codicon before the name. |
 | `.unsaved(unsaved)` | Whether it has changes that are not saved: a dot takes the place of its close button until the pointer is over it, and a screen reader says it. |

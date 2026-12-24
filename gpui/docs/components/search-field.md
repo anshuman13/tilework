@@ -41,7 +41,9 @@ impl Render for Trips {
 
 ## Variants
 
-Filters go in a menu, and its button stays highlighted while one is on.
+### With filters
+
+Put filters in a menu beside the field. Its button stays highlighted while one is on.
 
 ![A search field with the text Oslo and a cross, and a highlighted filter button beside it](images/search-field-with-filter-light.png)
 
@@ -71,16 +73,26 @@ div()
 
 ## When not to use
 
-- A combobox, to choose a value in a form
+- To choose a value in a form, use a [combobox](combobox.md).
+- To narrow a list by a few fixed things, use [chips](chip.md).
 
 ## Do and don't
 
 - Do filter while the user types.
 - Do say when nothing is found.
+- Don't clear the words when the user opens a row and comes back.
 
 ## Keyboard
 
-Let ⌘F focus it with `keys::find`. With `keys::over`, the down arrow goes to the first row.
+| Key | What it does |
+| --- | --- |
+| <kbd>⌘</kbd> <kbd>F</kbd> | Moves to the field, once you bind it with `keys::find`. |
+| <kbd>↓</kbd> | Moves to the first row, in a list with `keys::over`. |
+| <kbd>Escape</kbd> | Clears the words, with a state that has `clean_on_escape`. |
+
+## Accessibility
+
+Say how many rows are found with `kit::tell`. A screen reader reads it out when it changes.
 
 ## API
 

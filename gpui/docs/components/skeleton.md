@@ -27,6 +27,10 @@ kit::loading("trips-loading", 3)
 
 ## Variants
 
+### Your own shape
+
+When what comes is no list, build its shape from `Skeleton::line` and `Skeleton::avatar`.
+
 ![A grey circle beside a grey line](images/skeleton-own-light.png)
 
 <details>
@@ -51,8 +55,9 @@ div()
 
 ## When not to use
 
-- The old data, when there is some
-- A spinner, for an action
+- When there is old data, keep showing it.
+- For an action, use a [spinner](spinner.md).
+- When nothing came, use an [empty state](empty-state.md).
 
 ## Do and don't
 
@@ -69,10 +74,18 @@ A screen reader finds `kit::loading` as "Loading", and leaves out a `Skeleton`.
 <summary>API</summary>
 
 <!-- api -->
+### Functions
+
 | Name | What it does |
 | --- | --- |
 | `kit::loading(id, rows)` | A page or card on its way: nothing at first, then its rows as muted bars. |
-| `Skeleton` | A muted shape in place of something that is still loading. For whole rows use `kit::loading`. |
+
+### Skeleton
+
+A muted shape in place of something that is still loading. For whole rows use `kit::loading`.
+
+| Name | What it does |
+| --- | --- |
 | `Skeleton::line(w)` | A line of text of this width, such as `relative(0.4)`. |
 | `Skeleton::block(w, h)` | A picture or card of this size. |
 | `Skeleton::avatar()` | An avatar. |
