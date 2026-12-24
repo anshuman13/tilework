@@ -10,7 +10,8 @@ use skrifa::instance::{LocationRef, Size as FontSize};
 use skrifa::{FontRef, MetadataProvider};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Banner, Breadcrumbs, Button, Choices, Mode, Theme, Toast, Toasts, Tone, kit, status_bar, status_item, tokens,
+    Banner, Breadcrumbs, Button, Choices, Colors, Divider, IconButton, Mode, Moment, Tag, Theme, Timeline, Toast,
+    Toasts, Tone, kit, status_bar, status_item, tokens, toolbar,
 };
 
 use super::components::{Draw, Page, Sample};
@@ -152,6 +153,83 @@ impl Render for Pane {
     }
 }
 
+const LONG_NAME: &str = "Harbour view and the walk along the river to the old mill";
+const LONG_WHEN: &str = "Wednesday 24 December, 11:30";
+
+/// One part with more in it than the samples have, over the whole width of a pane.
+struct Full(fn(&Colors) -> AnyElement);
+
+impl Render for Full {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let part = div().w_full().child((self.0)(&c));
+        kit::root(&c).items_start().underline().child(part)
+    }
+}
+
+fn full_rows(c: &Colors) -> AnyElement {
+    let tag = || Tag::new("state", "Waiting for payment").tone(Tone::Warn);
+    let row = |id: &'static str, name: &'static str| {
+        kit::row(id, c).child(kit::lines(name, Some("Four days with the family".into()), c))
+    };
+    let rows = vec![
+        row("long", LONG_NAME)
+            .child(tag())
+            .child(kit::end("22 Dec", c.fg_muted)),
+        row("short", "Oslo").child(tag()).child(kit::end("22 Dec", c.fg_muted)),
+        row("when", LONG_NAME)
+            .child(tag())
+            .child(kit::end(LONG_WHEN, c.fg_muted)),
+        row("meta", LONG_NAME)
+            .child(tag())
+            .child(kit::meta(LONG_WHEN, c.fg_muted)),
+        row("pill", LONG_NAME)
+            .child(kit::pill("Waiting for payment", c.ok))
+            .child(kit::meta("3 nights", c.fg_muted)),
+        row("both", LONG_NAME)
+            .child(kit::pill("Waiting for payment", c.ok))
+            .child(kit::meta(LONG_WHEN, c.fg_muted)),
+    ];
+    let rows = rows.into_iter().map(IntoElement::into_any_element).collect();
+    kit::list(rows, kit::ROW_PAD, c).into_any_element()
+}
+
+fn full_toolbar(c: &Colors) -> AnyElement {
+    let tool = |name: &'static str| IconButton::new(name, name, "edit");
+    toolbar("tools", "Tools", c)
+        .children(["Undo", "Redo", "Bold"].map(tool))
+        .child(Divider::new().upright())
+        .children(["List", "Link", "Picture"].map(tool))
+        .child(Button::new("share", "Share"))
+        .child(Button::new("export", "Export"))
+        .into_any_element()
+}
+
+fn full_choice(c: &Colors) -> AnyElement {
+    let mine = kit::button("mine", "Keep my version", c);
+    let other = kit::button("other", "Take the new version", c);
+    kit::changed("Call the hotel before noon and ask for a late dinner", mine, other, c).into_any_element()
+}
+
+fn full_chips(c: &Colors) -> AnyElement {
+    let chips = [("Direct", true), (LONG_NAME, false), ("Refundable", false)];
+    let chips = chips.map(|(name, on)| kit::chip(name, name, on, c));
+    div()
+        .flex()
+        .flex_wrap()
+        .gap(tokens::SPACE_8)
+        .children(chips)
+        .into_any_element()
+}
+
+fn full_moments(_: &Colors) -> AnyElement {
+    Timeline::new([
+        Moment::new("Kim moved the trip to the second week of May").when(LONG_WHEN),
+        Moment::new("Paid").when("11:30"),
+    ])
+    .into_any_element()
+}
+
 const LONG_COLUMNS: &[Column] = &[
     Column::first("Name of the hotel or the cabin and where it stands", "name"),
     Column::new("Price of all the nights together", "price", px(90.)),
@@ -281,8 +359,62 @@ fn heads_paths_and_bars_stand_in_a_narrow_pane() {
     }
 }
 
-// The left and right of each text of a table, line by line from the top.
-fn lines(shot: &mut Shot<LongTable>) -> Vec<Vec<(f32, f32)>> {
+fn full(part: fn(&Colors) -> AnyElement, wide: f32) -> Shot<Full> {
+    let room = size(px(wide), px(400.));
+    Shot::open_with(Arc::new(Letters::new()), room, Mode::Light, move |_, _| Full(part))
+}
+
+#[test]
+fn rows_tools_and_choices_stand_in_a_narrow_pane() {
+    let parts = [full_rows, full_toolbar, full_choice, full_chips, full_moments];
+    for wide in (240..=640).step_by(20) {
+        let wide = wide as f32;
+        for (i, part) in parts.into_iter().enumerate() {
+            full(part, wide).act(|window, _| {
+                let wrong = outside(window, px(0.), px(wide), false);
+                assert!(wrong.is_empty(), "{i} at {wide}: {}", wrong.join("\n"));
+            });
+        }
+    }
+}
+
+#[test]
+fn the_title_of_a_row_keeps_its_room() {
+    let start = f32::from(kit::ROW_PAD + tokens::LINE);
+    let gap = f32::from(tokens::SPACE_12);
+    for wide in (240..=640).step_by(20) {
+        // The title, the line under it, the tag and the end of each row, from the left.
+        let mut shot = full(full_rows, wide as f32);
+        let mut texts: Vec<_> = lines(&mut shot).into_iter().flatten().collect();
+        assert_eq!(texts.len(), 24, "{wide}");
+        for (row, texts) in texts.chunks_mut(4).enumerate() {
+            texts.sort_by(|a, b| a.0.total_cmp(&b.0));
+            assert!((texts[0].0 - start).abs() < 1. && (texts[1].0 - start).abs() < 1.);
+            // The text of the tag starts after its side.
+            let room = texts[2].0 - f32::from(tokens::SPACE_8) - gap - start;
+            // "Oslo" is whole.
+            let least = if row == 1 { 29. } else { 96. };
+            assert!(room >= least - 1., "{room} for the title of row {row} at {wide}");
+        }
+    }
+}
+
+#[test]
+fn the_title_of_a_moment_keeps_its_room() {
+    for wide in (240..=640).step_by(20) {
+        let mut shot = full(full_moments, wide as f32);
+        let lines = lines(&mut shot);
+        let start = lines[0][0].0;
+        // The time is beside the title, or on a line of its own under it.
+        let beside = lines.iter().flatten().find(|(left, _)| *left > start + 1.).unwrap().0;
+        let own = lines.iter().filter(|line| line.len() == 1).count();
+        assert!(own > 0 || beside >= start + 160., "{lines:?} at {wide}");
+        assert!(beside >= start + 160. - 1. || own >= 2, "{lines:?} at {wide}");
+    }
+}
+
+// The left and right of each text, line by line from the top.
+fn lines<V: Render>(shot: &mut Shot<V>) -> Vec<Vec<(f32, f32)>> {
     let mut lines: Vec<(f32, Vec<(f32, f32)>)> = vec![];
     shot.act(|window, _| {
         let scale = window.scale_factor();

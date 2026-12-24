@@ -122,15 +122,15 @@ pub(crate) fn tip_now(el: Stateful<Div>, text: SharedString) -> Stateful<Div> {
 pub(crate) fn tip_if(el: Stateful<Div>, text: SharedString, cut: Cut) -> Stateful<Div> {
     let slot = Slot::default();
     let el = pointed(el, text.clone(), cut.clone(), slot.clone());
-    by_keys(el, text, cut, slot)
+    by_keys(el, "tip", text, cut, slot)
 }
 
 /// [`tip_if`] for the focus only, where the app can give `el` a tooltip of its own for the pointer.
 pub(crate) fn tip_keys(el: Stateful<Div>, text: SharedString, cut: Cut) -> Stateful<Div> {
-    by_keys(el, text, cut, Slot::default())
+    by_keys(el, "tip of name", text, cut, Slot::default())
 }
 
-fn by_keys(el: Stateful<Div>, text: SharedString, cut: Cut, slot: Slot) -> Stateful<Div> {
+fn by_keys(el: Stateful<Div>, id: &'static str, text: SharedString, cut: Cut, slot: Slot) -> Stateful<Div> {
     let (asked, is_cut) = (slot.clone(), cut.clone());
     el.on_action(move |_: &FindTip, window, cx| {
         let Some(state) = asked.get().filter(|_| is_cut.get()) else {
@@ -145,6 +145,7 @@ fn by_keys(el: Stateful<Div>, text: SharedString, cut: Cut, slot: Slot) -> State
         });
     })
     .child(Follow {
+        id,
         slot,
         text,
         cut,
@@ -160,7 +161,13 @@ where
     let slot = Slot::default();
     let row = pointed(row, text.clone(), cut.clone(), slot.clone());
     match list {
-        Some(_) => row.child(Follow { slot, text, cut, list }),
+        Some(_) => row.child(Follow {
+            id: "tip",
+            slot,
+            text,
+            cut,
+            list,
+        }),
         None => row,
     }
 }
@@ -179,6 +186,8 @@ fn pointed<E: StatefulInteractiveElement>(el: E, text: SharedString, cut: Cut, s
 
 #[derive(IntoElement)]
 struct Follow {
+    // Another one for the name of a control, which the app can give a tooltip too.
+    id: &'static str,
     slot: Slot,
     text: SharedString,
     cut: Cut,
@@ -190,7 +199,7 @@ impl RenderOnce for Follow {
         // Another row can take this place in a list, and then its name shows.
         let id = match &self.list {
             Some(_) => ElementId::Name(format!("tip {}", self.text).into()),
-            None => "tip".into(),
+            None => self.id.into(),
         };
         let state = window.use_keyed_state(id, cx, |_, cx| Tipped::new(cx));
         self.slot.get_or_init(|| state.clone());

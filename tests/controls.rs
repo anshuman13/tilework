@@ -8295,3 +8295,151 @@ fn one_at_a_time_leaves_at_most_one_open_as_parts_come_and_go(cx: &mut TestAppCo
     now(&["Two", "One", "Three"], &page, cx);
     assert_eq!(open_parts(cx), ["Three"]);
 }
+
+#[gpui_kit::test]
+fn a_row_cuts_its_other_parts_before_its_title(cx: &mut TestAppContext) {
+    let rows: Draw = |_, _| {
+        let c = dark();
+        let row = |name: &'static str, title: &'static str| {
+            kit::row(name, &c)
+                .debug_selector(move || format!("row {name}"))
+                .child(kit::lines(title, Some(LONG.into()), &c).debug_selector(move || format!("title {name}")))
+                .child(Tag::new("state", "Waiting for payment"))
+                .child(kit::end("22 Dec", c.fg_muted).debug_selector(move || format!("end {name}")))
+        };
+        let short = row("short", "Oslo");
+        div().child(row("long", LONG)).child(short).into_any_element()
+    };
+    let (_, cx) = shown(rows, cx);
+    let mut whole = px(0.);
+    for wide in [800., 360., 300., 240.] {
+        cx.simulate_resize(size(px(wide), px(400.)));
+        cx.run_until_parked();
+        let end = bounds_of("end long", cx);
+        assert_eq!(end.right(), px(wide) - kit::ROW_PAD, "{wide}");
+        assert!(bounds_of("title long", cx).size.width >= px(96.), "{wide}");
+        // All rows are as high as in a wide page.
+        let high = bounds_of("row long", cx).size.height;
+        if wide == 800. {
+            whole = high;
+            assert_eq!(end.size.width, kit::END_W);
+        }
+        assert_eq!(high, whole, "{wide}");
+        assert_eq!(bounds_of("row short", cx).size.height, whole, "{wide}");
+    }
+}
+
+#[gpui_kit::test]
+fn the_keys_reach_every_tool_in_a_narrow_toolbar(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let c = dark();
+            let names = ["a", "b", "c", "d", "e", "f", "Share", "Export"];
+            let tools = names.map(|name| {
+                let page = page.clone();
+                let tool = if name.len() == 1 {
+                    kit::icon_button(name, name, "edit", &c)
+                } else {
+                    kit::button(name, name, &c)
+                };
+                tool.debug_selector(move || name.into())
+                    .on_click(move |_, _, cx| say(&page, name, cx))
+            });
+            let bar = toolbar("tools", "Tools", &c).debug_selector(|| "bar".into());
+            // Without another control End comes round to the first tool.
+            let after = Button::new("after", "After");
+            div().child(bar.children(tools)).child(after).into_any_element()
+        },
+        cx,
+    );
+    for wide in [240., 300., 640.] {
+        let room = size(px(wide), px(300.));
+        cx.simulate_resize(room);
+        cx.run_until_parked();
+        let bar = bounds_of("bar", cx);
+        assert_eq!((bar.left(), bar.right()), (px(0.), px(wide)));
+        for name in ["a", "f", "Share", "Export"] {
+            let tool = bounds_of(name, cx);
+            assert!(tool.is_contained_within(&bar), "{wide}: {name} {tool:?}");
+        }
+        // As high as before where one line is enough.
+        assert_eq!(
+            bar.size.height == tokens::H_HEADER + tokens::SPACE_6,
+            wide == 640.,
+            "{wide}"
+        );
+    }
+    cx.simulate_resize(size(px(240.), px(300.)));
+    for key in ["tab", "end", "enter", "left", "enter", "home", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["Export", "Share", "a"]);
+}
+
+#[gpui_kit::test]
+fn the_buttons_of_a_changed_field_stand_in_a_narrow_pane(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let c = dark();
+            let [mine, other] = ["Keep my version", "Take the new version"].map(|name| {
+                let page = page.clone();
+                let button = kit::button(name, name, &c).debug_selector(move || name.into());
+                button.on_click(move |_, _, cx| say(&page, name, cx))
+            });
+            kit::changed(LONG, mine, other, &c).into_any_element()
+        },
+        cx,
+    );
+    let names = ["Keep my version", "Take the new version"];
+    for wide in [240., 300., 420.] {
+        let room = size(px(wide), px(300.));
+        cx.simulate_resize(room);
+        cx.run_until_parked();
+        for name in names {
+            let button = bounds_of(name, cx);
+            assert!(in_window(button, room), "{wide}: {name} {button:?}");
+            press("tab", cx);
+            press("enter", cx);
+        }
+    }
+    assert_eq!(said(&page, cx), [names, names, names].concat());
+}
+
+#[gpui_kit::test]
+fn a_long_chip_is_cut_and_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    let chips: Draw = |_, _| {
+        boxed(|name| {
+            let chip = kit::chip("chip", name, false, &dark()).debug_selector(move || name.into());
+            div().flex().flex_wrap().child(chip).into_any_element()
+        })
+    };
+    only_the_long_one(chips, &[(20., 13.)], cx);
+    let (_, cx) = shown(chips, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    assert_eq!(bounds_of(LONG, cx).size.width, px(240.));
+    assert_eq!(count("Button", LONG, cx), 1);
+    assert!(!texts(cx).iter().any(|text| text == LONG));
+    // The keys show it too.
+    for tips in [0, 1, 0] {
+        press("tab", cx);
+        assert_eq!(tooltips(cx), tips);
+    }
+}
+
+#[gpui_kit::test]
+fn a_chip_with_a_tooltip_of_its_own_shows_one(cx: &mut TestAppContext) {
+    let chips: Draw = |_, _| {
+        boxed(|name| {
+            let chip = kit::chip("chip", name, false, &dark()).tip("Only these trips");
+            div().flex().flex_wrap().child(chip).into_any_element()
+        })
+    };
+    let (_, cx) = shown(chips, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    for _ in 0..2 {
+        press("tab", cx);
+        assert_eq!(tooltips(cx), 1);
+    }
+}

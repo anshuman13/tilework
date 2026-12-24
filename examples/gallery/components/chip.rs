@@ -26,7 +26,7 @@ impl Render for Search {
                 cx.notify();
             }))
         });
-        div().flex().gap(tokens::SPACE_8).children(chips)
+        div().flex().flex_wrap().gap(tokens::SPACE_8).children(chips)
     }
 }
 // docs: end

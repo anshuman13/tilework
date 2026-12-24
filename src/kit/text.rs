@@ -1,5 +1,6 @@
 // Text of rows and the small marks in them.
 use std::fmt;
+use std::panic::Location;
 
 use gpui_kit::component::ElementExt;
 use gpui_kit::component::tooltip::Tooltip;
@@ -184,6 +185,91 @@ pub(crate) const WORDS_W: Pixels = px(160.);
 // The least room for a long name while others beside it can go.
 pub(crate) const NAME_W: Pixels = px(96.);
 
+// The least room for a long value at the end of a row, and for the text of a pill, which give way to the name. With both
+// there is room for the name in a row of 240px, and a count of three digits stays whole.
+const VALUE_W: Pixels = px(50.);
+const PILL_W: Pixels = px(24.);
+
+// One line of text that asks for all its width, and at least for `least` of it where a row has no room. A flex item around
+// it gets no narrower than that. GPUI alone never lets a text on one line ask for less than all.
+struct Line {
+    text: SharedString,
+    least: Pixels,
+    shown: AnyElement,
+}
+
+impl Line {
+    fn new(text: SharedString, least: Pixels, shown: Stateful<Div>) -> Self {
+        let shown = shown.size_full().into_any_element();
+        Self { text, least, shown }
+    }
+}
+
+impl Element for Line {
+    type RequestLayoutState = ();
+    type PrepaintState = ();
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        window: &mut Window,
+        _: &mut App,
+    ) -> (LayoutId, ()) {
+        let style = window.text_style();
+        let font = style.font_size.to_pixels(window.rem_size());
+        // As GPUI has it for a text.
+        let line = window.pixel_snap(style.line_height.to_pixels(style.font_size, window.rem_size()));
+        let widths = self.text.lines().map(|l| line_width(l.to_owned().into(), font, window));
+        let whole = widths.fold(px(0.), Pixels::max).ceil();
+        let high = line * self.text.split('\n').count() as f32;
+        let least = whole.min(self.least);
+        let id = window.request_measured_layout(Style::default(), move |known, room, _, _| {
+            let wide = match room.width {
+                AvailableSpace::MinContent => least,
+                AvailableSpace::MaxContent => whole,
+                AvailableSpace::Definite(room) => whole.min(room),
+            };
+            size(known.width.unwrap_or(wide), known.height.unwrap_or(high))
+        });
+        (id, ())
+    }
+
+    fn prepaint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        (): &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let room = bounds.size.map(AvailableSpace::Definite);
+        self.shown.prepaint_as_root(bounds.origin, room, window, cx);
+    }
+
+    fn paint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        _: Bounds<Pixels>,
+        (): &mut (),
+        (): &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.shown.paint(window, cx);
+    }
+}
+
 /// The least width of a small text beside its buttons, in a part that is only as wide as its text.
 pub(crate) fn least_width(text: &str, window: &Window) -> Pixels {
     let lines = text
@@ -235,7 +321,8 @@ fn cut_as(text: SharedString, shown: impl IntoElement) -> Stateful<Div> {
     shortened(ElementId::Name(text.clone()), text, shown, too_wide).whitespace_nowrap()
 }
 
-/// A title over a muted line, filling the row. Plain text shows in full in a tooltip where it is cut. A
+/// A title over a muted line, filling the row. In a narrow row the title keeps 96px, or all of a shorter one, and the
+/// other parts are cut. Plain text shows in full in a tooltip where it is cut. A
 /// [`row`](crate::kit::row) without an `aria_label` takes a plain title as its name.
 ///
 /// ```
@@ -246,10 +333,13 @@ fn cut_as(text: SharedString, shown: impl IntoElement) -> Stateful<Div> {
 /// # }
 /// ```
 pub fn lines(title: impl Into<Title>, meta: Option<String>, c: &Colors) -> Div {
-    let title = match title.into() {
-        Title::Text(text) => cut_as(text.clone(), said(text).naming())
-            .text_color(c.fg_strong)
-            .into_any_element(),
+    let title = title.into();
+    let drawn = matches!(title, Title::Drawn(_));
+    let title = match title {
+        Title::Text(text) => {
+            let shown = cut_as(text.clone(), said(text.clone()).naming()).text_color(c.fg_strong);
+            Line::new(text, NAME_W, shown).into_any_element()
+        }
         Title::Drawn(el) => div()
             .text_color(c.fg_strong)
             .overflow_hidden()
@@ -262,22 +352,19 @@ pub fn lines(title: impl Into<Title>, meta: Option<String>, c: &Colors) -> Div {
         .flex()
         .flex_col()
         .flex_1()
-        .min_w_0()
+        // Without one it is that of the title.
+        .when(drawn, |d| d.min_w(NAME_W))
         .gap(px(1.))
         .child(title)
         .children(meta.filter(|m| !m.is_empty()).map(|m| {
             div()
                 .text_size(tokens::TEXT_SMALL)
                 .text_color(c.fg_muted)
-                .overflow_hidden()
-                .text_ellipsis()
-                .whitespace_nowrap()
-                .child(said(m.clone()))
-                .child(full(m))
+                .child(Line::new(m.clone().into(), px(0.), cut(m)))
         }))
 }
 
-/// Trailing muted text in a row, which leaves the title most of the width. It shows in full in a tooltip where it is cut.
+/// Trailing muted text in a row, which leaves the title most of the width and gives way in a narrow row. It shows in full in a tooltip where it is cut.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -289,15 +376,12 @@ pub fn lines(title: impl Into<Title>, meta: Option<String>, c: &Colors) -> Div {
 pub fn meta(text: impl Into<SharedString>, color: Hsla) -> Div {
     let text = text.into();
     div()
-        .flex_none()
+        .flex_grow_0()
+        .flex_shrink_1()
         .max_w(relative(0.4))
-        .overflow_hidden()
-        .text_ellipsis()
-        .whitespace_nowrap()
         .text_size(tokens::TEXT_SMALL)
         .text_color(color)
-        .child(said(text.clone()))
-        .child(full(text))
+        .child(Line::new(text.clone(), VALUE_W, cut(text)))
 }
 
 /// The time or number at the end of a row, in a column of one width so that the rows line up.
@@ -312,11 +396,13 @@ pub fn meta(text: impl Into<SharedString>, color: Hsla) -> Div {
 pub fn end(text: impl Into<SharedString>, color: Hsla) -> Div {
     meta(text, color)
         .w(END_W)
+        // The empty part of the column goes before a mark beside it is cut.
+        .flex_shrink(50.)
         .text_right()
         .font_features(tokens::even_digits())
 }
 
-/// A tinted capsule: status, counts, schedules.
+/// A tinted capsule: status, counts, schedules. It shows in full in a tooltip where a narrow row cuts it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -326,9 +412,9 @@ pub fn end(text: impl Into<SharedString>, color: Hsla) -> Div {
 /// # }
 /// ```
 pub fn pill(text: impl Into<SharedString>, tone: Hsla) -> Div {
+    let text = text.into();
     div()
         .flex()
-        .flex_none()
         .items_center()
         .h(px(20.))
         .px(tokens::SPACE_8)
@@ -337,7 +423,7 @@ pub fn pill(text: impl Into<SharedString>, tone: Hsla) -> Div {
         .text_size(tokens::TEXT_META)
         .font_weight(FontWeight::MEDIUM)
         .text_color(tone)
-        .child(said(text))
+        .child(Line::new(text.clone(), PILL_W, cut(text)))
 }
 
 /// The round check of a task row; done fills it with the primary colour and a tick. A screen reader is told the state

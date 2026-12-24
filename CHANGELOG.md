@@ -216,6 +216,11 @@ middle number and has a line that starts with "Breaking:".
   it less than 160px, and the cross stays at the upper right. The text had a letter or so on each line.
 - In a narrow place the text of a toast, a `kit::note`, a `kit::empty`, a `Checkbox` and a `Switch` wraps and no longer stands out
   at the side, and `kit::title_bar` and `kit::setting` shrink with it.
+- In a narrow `kit::row` the title of `kit::lines` keeps 96px, or all of a shorter title. A `Tag`, `kit::pill`, `kit::meta` or
+  `kit::end` beside it is cut, with its text in a tooltip.
+- A `toolbar` puts tools without room on another line. They were out of view.
+- In a narrow place the buttons of `kit::changed` go under each other, and the time of a `Moment` goes below its title.
+- A `kit::chip` longer than its row is cut and shows its name in a tooltip, under the pointer and on the focus from the keyboard.
 - In a narrow place the actions of `kit::heading` and `kit::section` go below the title when they would squeeze it.
 - `Breadcrumbs` without room for all steps put the ones in the middle in a menu, named by the new `Strings::path_more`. This page
   and the one above it stay. They ran out of view.

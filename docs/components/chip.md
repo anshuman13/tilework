@@ -31,7 +31,7 @@ impl Render for Search {
                 cx.notify();
             }))
         });
-        div().flex().gap(tokens::SPACE_8).children(chips)
+        div().flex().flex_wrap().gap(tokens::SPACE_8).children(chips)
     }
 }
 ```
@@ -50,7 +50,7 @@ impl Render for Search {
 
 ## Do and don't
 
-- Do place chips right over the list.
+- Do place chips right over the list, in a row with `flex_wrap`.
 - Don't start an action with one.
 
 ## Keyboard
@@ -65,7 +65,7 @@ Tab reaches each chip. Enter and Space turn it on or off.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::chip(id, text, on, c)` | A filter chip: muted outline, filled when chosen. Tab reaches it, and Enter or Space presses it. |
+| `kit::chip(id, text, on, c)` | A filter chip: muted outline, filled when chosen. Tab reaches it, and Enter or Space presses it. A name longer than the row is cut and shows in full in a tooltip. Give a row of chips `flex_wrap`. |
 <!-- end -->
 
 </details>

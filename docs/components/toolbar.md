@@ -39,7 +39,7 @@ toolbar("tools", "Map tools", &c)
 ## Do and don't
 
 - Do keep a disabled tool in its place, with a `tip` that says why.
-- Don't fill the row. Put the rest in `menu::more`.
+- Don't fill the row. Put the rest in `menu::more`. In a narrow page the tools take a second line.
 
 ## Keyboard
 
@@ -53,7 +53,7 @@ Tab enters and leaves the row, and the arrow keys move between the tools. They p
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `toolbar(id, label, c)` | A row of tools over what they work on. Part them with `Divider::upright`, and push the last ones to the right with `div().flex_1()`. Tab goes in and out of it, and ←, →, Home and End move between its tools. `label` is what a screen reader calls it. |
+| `toolbar(id, label, c)` | A row of tools over what they work on. Part them with `Divider::upright`, and push the last ones to the right with `div().flex_1()`. Tools without room go on another line. Tab goes in and out of it, and ←, →, Home and End move between its tools. `label` is what a screen reader calls it. |
 | `Toolbar` | Tools in a row, made with `toolbar`. |
 <!-- end -->
 

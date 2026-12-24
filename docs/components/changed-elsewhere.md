@@ -60,7 +60,7 @@ A screen reader says it when it appears.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::changed(other, mine, theirs, c)` | Under a field that was typed in while another device changed the same text: what the other wrote, and the choice. Tab reaches the two buttons. |
+| `kit::changed(other, mine, theirs, c)` | Under a field that was typed in while another device changed the same text: what the other wrote, and the choice, on a line of its own in a narrow page. Tab reaches the two buttons. |
 <!-- end -->
 
 </details>

@@ -6,16 +6,18 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use super::card::ROW_GROUP;
-use super::text::icon;
+use super::text::{full, icon, name_in};
 use crate::colours::Colors;
 use crate::keys;
 use crate::press::{pressed, pressed_filled};
 use crate::reveal::placed;
 use crate::said::listed;
 use crate::theme::Theme;
+use crate::tip::{Cut, tip_keys};
 use crate::tokens;
 
-/// A filter chip: muted outline, filled when chosen. Tab reaches it, and Enter or Space presses it.
+/// A filter chip: muted outline, filled when chosen. Tab reaches it, and Enter or Space presses it. A name longer than the
+/// row is cut and shows in full in a tooltip. Give a row of chips `flex_wrap`.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -26,6 +28,7 @@ use crate::tokens;
 /// ```
 pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
     let text = text.into();
+    let cut = Cut::default();
     let chip = div()
         .id(id)
         .role(Role::Button)
@@ -33,6 +36,7 @@ pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c
         .aria_label(text.clone())
         .flex()
         .flex_none()
+        .max_w_full()
         .items_center()
         .h(px(26.))
         .px(tokens::SPACE_12)
@@ -53,7 +57,8 @@ pub fn chip(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, c
                 .hover(|d| d.bg(c.list_hover))
                 .active(pressed(c.list_hover, c))
         })
-        .child(text);
+        .child(name_in(text.clone(), &cut).child(full(text.clone())));
+    let chip = tip_keys(chip, text, cut);
     if on {
         filled_stop(chip, c.primary, c.on_primary)
     } else {

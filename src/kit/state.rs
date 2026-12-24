@@ -247,8 +247,8 @@ pub fn loading(id: impl Into<ElementId>, rows: usize) -> Div {
     div().w_full().child(Loading { id: id.into(), rows })
 }
 
-/// Under a field that was typed in while another device changed the same text: what the other wrote, and the choice.
-/// Tab reaches the two buttons.
+/// Under a field that was typed in while another device changed the same text: what the other wrote, and the choice, on a
+/// line of its own in a narrow page. Tab reaches the two buttons.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -268,25 +268,16 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
         || words.cleared_elsewhere.to_owned(),
         |l| (words.changed_elsewhere)(l.trim()),
     );
-    div()
-        .flex()
-        .flex_wrap()
-        .items_center()
-        .gap(tokens::SPACE_8)
+    let text = div()
+        .text_color(c.warn)
+        .truncate()
+        .child(news(line.clone()))
+        .child(full(line));
+    with_buttons(text, px(240.), vec![mine, theirs])
         .px(tokens::SPACE_8)
         .py(tokens::SPACE_4)
         .text_size(tokens::TEXT_SMALL)
         .font_weight(FontWeight::NORMAL)
-        .child(
-            div()
-                .flex_1()
-                .min_w(px(240.))
-                .text_color(c.warn)
-                .truncate()
-                .child(news(line.clone()))
-                .child(full(line)),
-        )
-        .child(div().flex().flex_none().gap(tokens::SPACE_8).children([mine, theirs]))
 }
 
 #[derive(IntoElement)]

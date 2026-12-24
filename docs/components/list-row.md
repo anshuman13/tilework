@@ -108,11 +108,11 @@ Give a row without `kit::lines` an `aria_label`.
 | --- | --- |
 | `kit::row(id, c)` | A row of a `list` that opens something: add its `on_click`. A screen reader calls it by its `aria_label`, or without one by the plain title of its `lines`. |
 | `kit::still_row(id)` | A row that is not clickable itself, for rows with only a button in them. |
-| `kit::lines(title, meta, c)` | A title over a muted line, filling the row. Plain text shows in full in a tooltip where it is cut. A `row` without an `aria_label` takes a plain title as its name. |
+| `kit::lines(title, meta, c)` | A title over a muted line, filling the row. In a narrow row the title keeps 96px, or all of a shorter one, and the other parts are cut. Plain text shows in full in a tooltip where it is cut. A `row` without an `aria_label` takes a plain title as its name. |
 | `kit::Title` | The first thing in a row: plain text, which shows in full in a tooltip where it is cut, or an element. |
 | `kit::Title::Text` | Plain text. |
 | `kit::Title::Drawn` | An element that draws itself. |
-| `kit::meta(text, color)` | Trailing muted text in a row, which leaves the title most of the width. It shows in full in a tooltip where it is cut. |
+| `kit::meta(text, color)` | Trailing muted text in a row, which leaves the title most of the width and gives way in a narrow row. It shows in full in a tooltip where it is cut. |
 | `kit::end(text, color)` | The time or number at the end of a row, in a column of one width so that the rows line up. |
 | `kit::stop(row, c, cx)` | Makes `row` one the arrows stop at. Tab goes from it to the buttons inside it. Also as `kit::stop`. |
 | `kit::stop_on(row, on, c, cx)` | `stop` for a list with a chosen row, such as the open item: Tab enters the list at the row that is `on`, until the user leaves it at another. Also as `kit::stop_on`. |

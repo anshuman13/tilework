@@ -101,7 +101,7 @@ Icons and colours are not read out, so say in the title what went wrong.
 | `Timeline::new(moments)` | The moments from the top down. |
 | `Moment` | One thing in a `Timeline`. |
 | `Moment::new(title)` | Something that happened, with a dot before it. |
-| `.when(when)` | The time or date, at the right. |
+| `.when(when)` | The time or date, at the right, or below a title that it would leave too little room. |
 | `.text(text)` | A muted line or more under the title. |
 | `.icon(name)` | A codicon in place of the dot, by its name. |
 | `.tone(tone)` | What it is about, which gives the dot or icon its colour. |

@@ -44,7 +44,7 @@ impl fmt::Debug for Toolbar {
 }
 
 /// A row of tools over what they work on. Part them with [`Divider::upright`](crate::Divider::upright), and push the
-/// last ones to the right with `div().flex_1()`. Tab goes in and out of it, and ←, →, Home and End move between its tools.
+/// last ones to the right with `div().flex_1()`. Tools without room go on another line. Tab goes in and out of it, and ←, →, Home and End move between its tools.
 /// `label` is what a screen reader calls it.
 ///
 /// ```
@@ -66,11 +66,15 @@ pub fn toolbar(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Col
         .aria_orientation(Orientation::Horizontal)
         .flex()
         .flex_none()
+        .flex_wrap()
+        .max_w_full()
         .items_center()
+        // Lines as high as their tools, so that a divider is too.
+        .content_center()
         .gap(tokens::SPACE_4)
-        .h(tokens::H_HEADER + tokens::SPACE_6)
+        .min_h(tokens::H_HEADER + tokens::SPACE_6)
         .px(tokens::SPACE_8)
-        .py(tokens::SPACE_6)
+        .py(tokens::SPACE_4)
         .bg(c.surf_bg)
         .border_b_1()
         .border_color(c.border);

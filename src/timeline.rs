@@ -6,7 +6,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::hooks::hooks;
-use crate::kit::icon;
+use crate::kit::{WORDS_W, icon, line_width};
 use crate::mark::Spinner;
 use crate::said::{listed, said};
 use crate::theme::Theme;
@@ -53,7 +53,7 @@ impl Moment {
         }
     }
 
-    /// The time or date, at the right.
+    /// The time or date, at the right, or below a title that it would leave too little room.
     pub fn when(mut self, when: impl Into<SharedString>) -> Self {
         self.when = Some(when.into());
         self
@@ -129,11 +129,13 @@ impl Timeline {
 }
 
 impl RenderOnce for Timeline {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let size = self.moments.len();
         let last = size.saturating_sub(1);
-        let rows = self.moments.into_iter().enumerate().map(move |(i, m)| {
+        let rows = self.moments.into_iter().enumerate().map(|(i, m)| {
+            let line = m.title.replace('\n', " ").into();
+            let least = line_width(line, tokens::TEXT_BODY, window).ceil().min(WORDS_W);
             let color = m.tone.color(&c);
             let ahead = matches!(m.mark, Mark::Ring);
             let words = if ahead {
@@ -160,12 +162,14 @@ impl RenderOnce for Timeline {
                 });
             let head = div()
                 .flex()
+                .flex_wrap()
                 .items_center()
-                .gap(tokens::SPACE_12)
+                .gap_x(tokens::SPACE_12)
                 .line_height(tokens::H_PILL)
                 .child(
                     div()
-                        .flex_1()
+                        .flex_grow_1()
+                        .flex_basis(least)
                         .min_w_0()
                         .text_color(if ahead { c.fg_muted } else { c.fg_strong })
                         .child(said(m.title).words(words)),
@@ -173,6 +177,7 @@ impl RenderOnce for Timeline {
                 .children(m.when.map(|when| {
                     div()
                         .flex_none()
+                        .max_w_full()
                         .text_size(tokens::TEXT_SMALL)
                         .text_color(c.fg_muted)
                         .font_features(tokens::even_digits())

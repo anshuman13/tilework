@@ -108,7 +108,7 @@ before. After the only one, focus the field that adds them.
 | `.tone(tone)` | What it is about, which gives its colour. |
 | `.disabled(disabled)` | Cannot be taken away now. |
 | `.on_remove(take)` | Adds a button that takes it away. |
-| `kit::pill(text, tone)` | A tinted capsule: status, counts, schedules. |
+| `kit::pill(text, tone)` | A tinted capsule: status, counts, schedules. It shows in full in a tooltip where a narrow row cuts it. |
 <!-- end -->
 
 </details>
