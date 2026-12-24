@@ -6,7 +6,8 @@ One site for both libraries. It reads the Markdown, pictures and tokens of `gpui
 bun site/serve.ts                  # http://127.0.0.1:4178, reads everything again for each page
 bun site/build.ts                  # writes site/build and stops at a broken link or a missing picture
 BASE=/tilework bun site/build.ts   # for GitHub Pages, where the site stands in a folder
-bun test site
+./check.sh site                    # lint, format, tests and links
+./format.sh                        # formats the site and both libraries
 ```
 
-It needs Bun and no packages. If `PORT` is set, `serve.ts` takes that port.
+It needs [Bun](https://bun.sh). The only package is Biome, which lints and formats. If `PORT` is set, `serve.ts` takes that port.
