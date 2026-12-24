@@ -636,6 +636,9 @@ fn a_toast_waits_while_the_focus_is_on_its_buttons(cx: &mut TestAppContext) {
     assert!(held(&toasts, cx).contains("Deleted"));
     cx.update(|window, cx| window.blur(cx));
     cx.run_until_parked();
+    pass(9, cx);
+    assert!(held(&toasts, cx).contains("Deleted"), "the rest of its time");
+    pass(2, cx);
     assert_eq!(held(&toasts, cx), "[]");
 }
 
@@ -700,8 +703,11 @@ impl Render for News {
 
 fn news(cx: &mut TestAppContext) -> (Entity<News>, &mut VisualTestContext) {
     cx.update(|cx| {
-        gpui_kit::init(cx);
-        tilework_gpui::init(cx);
+        // Twice, F8 would go there and back at once.
+        if !cx.has_global::<tilework_gpui::Theme>() {
+            gpui_kit::init(cx);
+            tilework_gpui::init(cx);
+        }
     });
     let window = cx.update(|cx| {
         gpui_kit::open_window(Default::default(), cx, |window, cx| {
@@ -8760,15 +8766,15 @@ fn toasts_that_waited_show_for_their_full_time(cx: &mut TestAppContext) {
     pass(20, cx);
     assert_eq!(shown_toasts(&news, cx), ["Copied"]);
     move_to(AWAY, cx);
-    assert_eq!(shown_toasts(&news, cx), MORE[..3]);
-    // Behind the one that still waits.
+    assert_eq!(shown_toasts(&news, cx), ["Copied", "One", "Two"]);
+    // Behind those that still wait.
     tell(&news, Toast::new("Five"), cx);
     pass(4, cx);
-    assert_eq!(shown_toasts(&news, cx), MORE[..3]);
+    assert_eq!(shown_toasts(&news, cx), ["Copied", "One", "Two"]);
     pass(2, cx);
-    assert_eq!(shown_toasts(&news, cx), ["Four", "Five"]);
+    assert_eq!(shown_toasts(&news, cx), ["Three", "Four", "Five"]);
     pass(3, cx);
-    assert_eq!(shown_toasts(&news, cx), ["Four", "Five"]);
+    assert_eq!(shown_toasts(&news, cx), ["Three", "Four", "Five"]);
     pass(3, cx);
     assert_eq!(shown_toasts(&news, cx), [""; 0]);
 }
@@ -8821,6 +8827,9 @@ fn toasts_closed_under_the_pointer_make_room_when_all_are_gone(cx: &mut TestAppC
     assert_eq!(shown_toasts(&news, cx), MORE[..3]);
     assert_eq!(bounds_of("toast-2", cx), card);
     move_to(AWAY, cx);
+    pass(9, cx);
+    assert_eq!(shown_toasts(&news, cx), MORE[..3]);
+    pass(2, cx);
     assert_eq!(shown_toasts(&news, cx), ["Four", "Five"]);
     pass(11, cx);
     assert_eq!(shown_toasts(&news, cx), [""; 0]);
@@ -8841,6 +8850,149 @@ fn clear_takes_the_toasts_that_wait(cx: &mut TestAppContext) {
     assert_eq!(shown_toasts(&news, cx), ["Moved"]);
 }
 
+fn leave_window(cx: &mut VisualTestContext) {
+    cx.deactivate_window();
+    cx.run_until_parked();
+}
+
+fn come_back(cx: &mut VisualTestContext) {
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+}
+
+#[gpui_kit::test]
+fn toasts_wait_while_the_user_is_in_another_window(cx: &mut TestAppContext) {
+    for many in [1, 3] {
+        let (news, cx) = news(cx);
+        let undone = Rc::default();
+        let names = &MORE[..many];
+        for name in names {
+            tell(&news, undoes(name, false, &undone), cx);
+            pass(1, cx);
+        }
+        leave_window(cx);
+        pass(60, cx);
+        assert_eq!(shown_toasts(&news, cx), names);
+        come_back(cx);
+        // Each has had a second more than the next.
+        pass(9 - many as u64, cx);
+        assert_eq!(shown_toasts(&news, cx), names);
+        for gone in 1..=many {
+            pass(1, cx);
+            assert_eq!(shown_toasts(&news, cx), names[gone..]);
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn a_toast_that_comes_while_the_user_is_away_has_its_full_time(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    leave_window(cx);
+    for name in MORE {
+        tell(&news, Toast::new(name), cx);
+        pass(60, cx);
+    }
+    assert_eq!(shown_toasts(&news, cx), MORE[1..], "the oldest made room");
+    come_back(cx);
+    pass(4, cx);
+    // Again, with a second left, which is too short to read it.
+    leave_window(cx);
+    pass(60, cx);
+    come_back(cx);
+    pass(1, cx);
+    assert_eq!(shown_toasts(&news, cx), MORE[1..]);
+    pass(1, cx);
+    assert_eq!(shown_toasts(&news, cx), [""; 0]);
+}
+
+#[gpui_kit::test]
+fn toasts_that_wait_are_there_when_the_user_comes_back(cx: &mut TestAppContext) {
+    for tone in [Tone::Neutral, Tone::Err] {
+        let (news, cx) = news(cx);
+        for name in ["Oslo", "Bergen", "Molde"] {
+            tell(&news, Toast::new(name).tone(tone), cx);
+        }
+        move_to(bounds_of("toast-1", cx).center(), cx);
+        for name in MORE {
+            tell(&news, Toast::new(name).tone(tone), cx);
+        }
+        // The window goes first, and the pointer leaves it after that.
+        leave_window(cx);
+        move_to(AWAY, cx);
+        pass(60, cx);
+        assert_eq!(shown_toasts(&news, cx), ["Oslo", "Bergen", "Molde"], "{tone:?}");
+        come_back(cx);
+        pass(4, cx);
+        assert_eq!(shown_toasts(&news, cx), ["Oslo", "Bergen", "Molde"], "{tone:?}");
+        pass(1, cx);
+        assert_eq!(shown_toasts(&news, cx), MORE[..3], "{tone:?}");
+        leave_window(cx);
+        pass(60, cx);
+        assert_eq!(shown_toasts(&news, cx), MORE[..3], "{tone:?}");
+        come_back(cx);
+        pass(5, cx);
+        let left = if tone == Tone::Err { &MORE[1..] } else { &MORE[3..] };
+        assert_eq!(shown_toasts(&news, cx), left, "{tone:?}");
+        pass(5, cx);
+        let left = if tone == Tone::Err { &MORE[1..] } else { &[] };
+        assert_eq!(shown_toasts(&news, cx), left, "{tone:?}");
+    }
+}
+
+#[gpui_kit::test]
+fn undo_works_after_the_pointer_or_the_focus_slipped_off(cx: &mut TestAppContext) {
+    // How long it had been there before the user came to it.
+    for before in [0, 9] {
+        for by_key in [false, true] {
+            let at = format!("before: {before}, by key: {by_key}");
+            let (news, cx) = news(cx);
+            let field = news.read_with(cx, |n, _| n.field.clone());
+            let undone = Rc::default();
+            tell(&news, undoes("Oslo", false, &undone), cx);
+            pass(before, cx);
+            let undo = bounds_of("Undo", cx).center();
+            for _ in 0..2 {
+                if by_key {
+                    press("f8", cx);
+                } else {
+                    move_to(undo, cx);
+                }
+                pass(11, cx);
+                assert_eq!(shown_toasts(&news, cx), ["Oslo"], "{at}");
+                if by_key {
+                    cx.update(|window, cx| field.focus(window, cx));
+                    cx.run_until_parked();
+                } else {
+                    move_to(AWAY, cx);
+                }
+                pass(1, cx);
+                assert_eq!(shown_toasts(&news, cx), ["Oslo"], "{at}");
+            }
+            if by_key {
+                press("f8", cx);
+                press("enter", cx);
+            } else {
+                move_to(undo, cx);
+                cx.simulate_click(undo, Default::default());
+            }
+            assert_eq!(*undone.borrow(), ["Oslo"], "{at}");
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn a_cleared_toast_takes_no_time_from_a_later_one(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    tell(&news, Toast::new("Copied"), cx);
+    pass(3, cx);
+    news.update(cx, |n, cx| n.toasts.update(cx, |t, cx| t.clear(cx)));
+    tell(&news, Toast::new("Saved"), cx);
+    pass(4, cx);
+    assert_eq!(shown_toasts(&news, cx), ["Saved"]);
+    pass(1, cx);
+    assert_eq!(shown_toasts(&news, cx), [""; 0]);
+}
+
 #[gpui_kit::test]
 fn a_toast_that_waits_is_read_out_once(cx: &mut TestAppContext) {
     let (news, cx) = news(cx);
@@ -8855,6 +9007,7 @@ fn a_toast_that_waits_is_read_out_once(cx: &mut TestAppContext) {
     pass(6, cx);
     move_to(AWAY, cx);
     assert!(cx.debug_bounds("toast-1").is_some());
+    pass(6, cx);
     let shows = news_ids(cx);
     assert!(shows.len() == 1 && !before.contains(&shows[0]) && waits.contains(&shows[0]));
 }

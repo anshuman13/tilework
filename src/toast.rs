@@ -3,7 +3,7 @@ use std::cell::Cell;
 use std::collections::VecDeque;
 use std::fmt;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use gpui_kit::base::TOP_PRIORITY;
 use gpui_kit::component::ElementExt;
@@ -329,13 +329,17 @@ impl Toast {
 // How long a toast stands, longer with an action to reach, and how many at once.
 const STAY: Duration = Duration::from_secs(5);
 const STAY_WITH_ACTION: Duration = Duration::from_secs(10);
+// What it has at least when its time goes on, so that a hand that slipped off can come back.
+const LEAST: Duration = Duration::from_secs(2);
 const MOST: usize = 3;
 
 struct Held {
     key: usize,
     toast: Toast,
-    // Its time is over. It goes when the pointer and the focus have left, or if it stays, when one that waits needs the place.
-    due: bool,
+    // What was left of its time at `since`, or is left while that stands still. At zero it goes, or if it stays, gives its
+    // place to one that waits.
+    left: Duration,
+    since: Option<Instant>,
     // Whether the last input before its first draw came from the keys. It then has a place for the hint, which stays when the
     // pointer moves, so that its buttons don't move away from it.
     by_key: Option<bool>,
@@ -387,6 +391,10 @@ pub struct Toasts {
     next: usize,
     // As gpui last told it. It says nothing when the last one goes and another takes its place before the next draw.
     hovered: bool,
+    // The window was the active one and is not now. One that never was, such as a panel, may never be, so time goes on there.
+    away: bool,
+    // Until the next one has had its time.
+    timer: Option<Task<()>>,
     // The toast that has the focus.
     focused: Option<usize>,
     back: Back,
@@ -400,16 +408,19 @@ impl fmt::Debug for Toasts {
 
 impl Toasts {
     /// Shows a toast for five seconds, or ten when it has an action. While the pointer or the focus is on one, all stay
-    /// where they are, and a new one is read out but shows only after that, for its full time. When there are more than
+    /// where they are, and a new one is read out but shows only after that, for its full time. The time stops meanwhile,
+    /// and while the user is in another window, and goes on after that for at least two seconds. When there are more than
     /// three, the oldest that goes by itself makes room. One that stays goes only for another that stays. When one goes
     /// while the focus is on it, the focus goes back to where it was.
     pub fn push(&mut self, toast: Toast, cx: &mut Context<Self>) {
         let key = self.next;
         self.next += 1;
+        let time = if toast.action.is_some() { STAY_WITH_ACTION } else { STAY };
         let held = Held {
             key,
             toast,
-            due: false,
+            left: time,
+            since: None,
             by_key: None,
             action: cx.focus_handle(),
             cross: cx.focus_handle(),
@@ -428,7 +439,8 @@ impl Toasts {
                 self.close(self.held[ix].key, cx);
             }
         }
-        self.show(held, cx);
+        self.held.push(held);
+        self.let_go(cx);
     }
 
     /// Takes all toasts away.
@@ -436,43 +448,50 @@ impl Toasts {
         self.held.clear();
         self.waiting.clear();
         self.focused = None;
+        self.timer = None;
         cx.notify();
     }
 
-    // Its time starts now.
-    fn show(&mut self, held: Held, cx: &mut Context<Self>) {
-        let key = held.key;
-        let time = if held.toast.action.is_some() {
-            STAY_WITH_ACTION
-        } else {
-            STAY
-        };
-        self.held.push(held);
-        cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(time).await;
-            // The window may be gone.
-            let _ = this.update(cx, |this, cx| this.over(key, cx));
-        })
-        .detach();
-        cx.notify();
+    // Counts the time since the last call, and stops it or lets it go on as things are now. Under the pointer and the focus
+    // it goes on for one that stays: it only tells when another may have the place.
+    fn keep_time(&mut self, cx: &mut Context<Self>) {
+        let now = cx.background_executor().now();
+        let (away, in_use) = (self.away, self.is_in_use());
+        for held in &mut self.held {
+            let runs = !away && (held.stays() || !in_use);
+            if let Some(since) = held.since.take() {
+                held.left = held.left.saturating_sub(now.saturating_duration_since(since));
+            } else if runs && !held.stays() {
+                held.left = held.left.max(LEAST);
+            }
+            held.since = runs.then_some(now);
+        }
+        let running = self.held.iter().filter(|h| h.since.is_some() && !h.left.is_zero());
+        self.timer = running.map(|h| h.left).min().map(|left| {
+            cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(left).await;
+                // The window may be gone.
+                let _ = this.update(cx, Self::let_go);
+            })
+        });
     }
 
     // Those that wait come as there is room, and none takes the place of one that has not had its time.
-    fn show_waiting(&mut self, cx: &mut Context<Self>) {
+    fn show_waiting(&mut self) {
         while let Some(next) = self.waiting.front() {
             if self.held.len() >= MOST {
                 if self.held.iter().any(|h| !h.stays()) {
                     return;
                 }
                 if next.stays() {
-                    if !self.held[0].due {
+                    if !self.held[0].left.is_zero() {
                         return;
                     }
                     self.held.remove(0);
                 }
             }
             if let Some(next) = self.waiting.pop_front() {
-                self.show(next, cx);
+                self.held.push(next);
             }
         }
     }
@@ -494,13 +513,6 @@ impl Toasts {
 
     fn has_focus(&self, window: &Window) -> bool {
         self.held.iter().any(|h| h.is_focused(window))
-    }
-
-    fn over(&mut self, key: usize, cx: &mut Context<Self>) {
-        if let Some(held) = self.held.iter_mut().find(|h| h.key == key) {
-            held.due = true;
-            self.let_go(cx);
-        }
     }
 
     fn close(&mut self, key: usize, cx: &mut Context<Self>) {
@@ -532,9 +544,12 @@ impl Toasts {
 
     // Those whose time is over go and those that wait come, unless the user is at one of them.
     fn let_go(&mut self, cx: &mut Context<Self>) {
+        self.keep_time(cx);
         if !self.is_in_use() {
-            self.held.retain(|h| h.stays() || !h.due);
-            self.show_waiting(cx);
+            self.held
+                .retain(|h| h.stays() || h.since.is_none() || !h.left.is_zero());
+            self.show_waiting();
+            self.keep_time(cx);
         }
         cx.notify();
     }
@@ -549,6 +564,14 @@ impl Render for Toasts {
             let all = &mut cx.global_mut::<All>().0;
             all.retain(|t| t.upgrade().is_some());
             all.push(this);
+            let mut was_active = window.is_window_active();
+            cx.observe_window_activation(window, move |this, window, cx| {
+                let active = window.is_window_active();
+                was_active |= active;
+                this.away = was_active && !active;
+                this.let_go(cx);
+            })
+            .detach();
         }
         for held in self.held.iter_mut().filter(|h| h.watch.is_empty()) {
             for handle in [&held.action, &held.cross] {
@@ -569,8 +592,14 @@ impl Render for Toasts {
         // Nothing tells that the pointer left when the last one goes from under it.
         self.hovered &= !self.held.is_empty();
         let by_key = window.last_input_was_keyboard();
-        for held in &mut self.held {
-            held.by_key.get_or_insert(by_key);
+        let mut is_new = false;
+        for held in self.held.iter_mut().filter(|h| h.by_key.is_none()) {
+            held.by_key = Some(by_key);
+            is_new = true;
+        }
+        // The pointer may be on it already.
+        if is_new {
+            self.keep_time(cx);
         }
         let key = (!is_taken(cx)).then(|| signs(KEY));
         let name = hooks().strings.toasts;

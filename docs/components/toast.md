@@ -89,7 +89,7 @@ toasts.push(Toast::new("Could not save the trip: Not connected").tone(Tone::Err)
 
 ## Accessibility
 
-It is read out, and stays under the pointer or focus while new ones wait. F8 goes there and back. Ten seconds can be short, so offer Undo elsewhere.
+It is read out, and waits under the pointer or focus and in an inactive window. F8 goes there and back. Ten seconds can be short, so offer Undo elsewhere.
 
 ## API
 
@@ -100,7 +100,7 @@ It is read out, and stays under the pointer or focus while new ones wait. F8 goe
 | Name | What it does |
 | --- | --- |
 | `Toasts` | The toasts of a window, over its dialogs and menus too. Make one with `cx.new(\|_\| Toasts::default())`, draw it as the last child of the window's root, and `push` news to it from anywhere. F8 moves the focus to the newest toast, also out of a dialog, and back. A screen reader finds them as "Notifications (F8)", and the newest shows F8 when it comes after a key press. Both leave the key out once the app binds F8 to something else. |
-| `.push(toast, cx)` | Shows a toast for five seconds, or ten when it has an action. While the pointer or the focus is on one, all stay where they are, and a new one is read out but shows only after that, for its full time. When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another that stays. When one goes while the focus is on it, the focus goes back to where it was. |
+| `.push(toast, cx)` | Shows a toast for five seconds, or ten when it has an action. While the pointer or the focus is on one, all stay where they are, and a new one is read out but shows only after that, for its full time. The time stops meanwhile, and while the user is in another window, and goes on after that for at least two seconds. When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another that stays. When one goes while the focus is on it, the focus goes back to where it was. |
 | `.clear(cx)` | Takes all toasts away. |
 | `Toast` | One line of news for `Toasts`. |
 | `Toast::new(text)` | What happened, such as "Copied". A long text scrolls, also with the arrow keys from the buttons of the toast. |

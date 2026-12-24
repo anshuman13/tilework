@@ -228,7 +228,8 @@ middle number and has a line that starts with "Breaking:".
 - The focus goes back to where it was when a toast or a `Banner` that has it goes.
 - A new toast waits while the pointer or the focus is on one, and is read out at once. It moved the others up, so a click on Undo
   could run the Undo of the new one, and a third one could take the focused toast away.
-- A toast stays while the pointer is on it. It went when its time was over.
+- The time of a toast stops while the pointer or the focus is on it and while the user is in another window, and goes on after
+  that for at least two seconds. It ran on, so Undo was gone when the user came back or the hand slipped off.
 - A `Button`, an `IconButton` or a number of `Pagination` that is disabled while it has the focus keeps it until Tab goes on from
   there. After Next page reached the last page, no key moved the focus.
 - So do a `Link`, a `Checkbox`, a `Switch`, a `FilePicker`, a part of an `Accordion`, and `Field::select`, `combobox` and `code`.
