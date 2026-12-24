@@ -116,7 +116,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - An `EmptyState` or `ErrorState` that fills a page moves up when it does not fit, so its button is not cut off.
 - A tile of a `Treemap` leaves out text that a large text size would cut.
 
-## [0.1.0] - 2026-12-23
+## 0.1.0 - 2026-12-23
 
 ### Added
 
@@ -127,4 +127,3 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A gallery app and a sample app.
 
 [Unreleased]: https://github.com/anshuman13/tilework/commits/main/compose
-[0.1.0]: https://github.com/anshuman13/tilework-compose/releases/tag/v0.1.0

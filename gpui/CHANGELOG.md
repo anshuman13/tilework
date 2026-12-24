@@ -301,7 +301,7 @@ middle number and has a line that starts with "Breaking:".
 - The number of a `stat` stays on one line, in smaller letters where it has no room. It broke in the middle and read as a smaller
   number.
 
-## [0.1.0] - 2026-12-23
+## 0.1.0 - 2026-12-23
 
 ### Added
 
@@ -317,4 +317,3 @@ middle number and has a line that starts with "Breaking:".
 - A gallery with every component: `cargo run --example gallery`.
 
 [Unreleased]: https://github.com/anshuman13/tilework/commits/main/gpui
-[0.1.0]: https://github.com/anshuman13/tilework-gpui/releases/tag/v0.1.0
