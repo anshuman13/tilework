@@ -37,6 +37,7 @@ const pictures = (markdown: string) => {
 };
 
 export const inline = (markdown: string) => Bun.markdown.html(markdown)
+  .replace(/href="\.\.\/foundations\.md#([\w-]+)"/g, 'href="/foundations/$1/guidelines/"')
   .replace(/href="(?:components\/)?([\w-]+)\.md(#[^"]*)?"/g, 'href="/$1/$2"');
 
 /** Markdown of the docs, with coloured code and pictures in both themes. */

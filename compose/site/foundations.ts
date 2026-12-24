@@ -45,11 +45,11 @@ const themes = (): Theme[] => {
   const source = read("tilework/src/main/kotlin/io/github/anshuman13/tilework/colors/Themes.kt");
   const found = [...source.matchAll(/of\("(\w+)", light = Color\(0xFF(\w{6})\), dark = Color\(0xFF(\w{6})\)\)/g)]
     .map(([, name, light, dark]) => ({ name, light: `#${light}`, dark: `#${dark}` }));
-  if (found.length !== 5) throw new Error("Themes.kt does not have the five themes beside Rose");
-  return [{ name: "Rose", light: role("accent", "light"), dark: role("accent", "dark") }, ...found];
+  if (found.length !== 5) throw new Error("Themes.kt does not have the five themes beside Violet");
+  return [{ name: "Violet", light: role("accent", "light"), dark: role("accent", "dark") }, ...found];
 };
-/** The soft surface of a theme, mixed as `withAccent` does. Rose has its own. */
-const soft = (theme: Theme, mode: Mode) => theme.name === "Rose"
+/** The soft surface of a theme, mixed as `withAccent` does. Violet has its own. */
+const soft = (theme: Theme, mode: Mode) => theme.name === "Violet"
   ? role("accentSoft", mode) : `color-mix(in oklab,${theme[mode]} 6%,${role("page", mode)})`;
 
 const picker = () => `<div class="pick" role="group" aria-label="Theme">${themes().map((theme, i) => {

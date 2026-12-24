@@ -13,10 +13,7 @@ export const DOCS: { sizes: Record<string, string>; colours: Record<string, stri
 export type Mode = "light" | "dark";
 
 const ROLES: Record<string, any> = colours.roles;
-export const role = (name: string, mode: Mode): string => {
-  const value = ROLES[name][mode];
-  return typeof value === "string" ? value : value.phone;
-};
+export const role = (name: string, mode: Mode): string => ROLES[name][mode];
 
 /** The name of a colour in code, such as `fgMuted`, with the role it comes from. */
 export const COLOURS: Record<string, string> = Object.fromEntries(

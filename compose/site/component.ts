@@ -1,4 +1,4 @@
-import { COVERS, PARTS } from "./covers";
+import { PARTS } from "./covers";
 import { bullets, esc, list, PICTURE, picture, rich } from "./markdown";
 import { type Component, sections } from "./repo";
 import { componentLinks, type Tab, tabbed } from "./shell";
@@ -15,27 +15,29 @@ const frame = (c: Component, all: Component[], tab: Tab, body: string) => tabbed
 
 const part = (title: string, html: string) => html && `<h2>${title}</h2>${html}`;
 
-const cover = (c: Component) => {
-  const [, , first] = c.body.match(PICTURE) ?? [], { name, cut } = COVERS[c.id] ?? { name: first };
-  const alt = c.body.match(new RegExp(PICTURE.source.replace("[\\w-]+", name)))?.[1];
-  if (alt === undefined) throw new Error(`${c.id}.md does not have the picture ${name}`);
-  return { name, cut, alt };
-};
-
 type Variant = { title: string; shown: string[]; more: string[] };
 
 /** What stands under each `###` of Variants: a picture, its table and one plain sentence for the
- * overview, and more for the code. What does not start with a picture is only for the code. */
+ * overview, and the rest for the code. Without a picture, all of it is for the code. */
 const variants = (c: Component): Variant[] => {
   const [lead = "", ...named] = (sections(c.body).Variants ?? "").split(/^### /m);
   return [`\n${lead}`, ...named].map(text => {
-    const end = text.indexOf("\n");
+    const end = text.indexOf("\n"), title = text.slice(0, end);
     const blocks = text.slice(end).split(/(```\w*\n[\s\S]*?```)|\n{2,}/).map(block => block?.trim()).filter(block => !!block) as string[];
-    const shown = [blocks.slice(0, 1).find(block => PICTURE.test(block)), blocks.find(block => block.startsWith("|")), blocks.find(block => !/`|^\||^!/.test(block))];
-    if (!end || !shown[0]) shown.splice(end ? 0 : 1);
-    return { title: text.slice(0, end), shown: shown.filter(block => block !== undefined), more: blocks.filter(block => !shown.includes(block)) };
+    const at = blocks.findIndex(block => PICTURE.test(block));
+    if (!title || at < 0) return { title, shown: [], more: blocks };
+    const words = blocks[0].split(/(?<=[.!?])\s+/), line = words.find(sentence => !/`|^\||^!/.test(sentence));
+    const table = blocks.find(block => block.startsWith("|"));
+    return {
+      title,
+      shown: [blocks[at], line, table].filter(block => block !== undefined),
+      more: [words.filter(sentence => sentence !== line).join(" "), ...blocks.slice(1).filter((block, i) => i + 1 !== at && block !== table)].filter(block => block),
+    };
   });
 };
+
+/** A sentence without its links. */
+const plain = (line: string) => line.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
 
 const card = (title: string, line: string, html: string) =>
   `<figure><div class="stage">${html}</div><figcaption><strong>${esc(title)}</strong>${esc(line)}</figcaption></figure>`;
@@ -45,7 +47,7 @@ const cards = ({ title, shown }: Variant) => {
   if (!name) return "";
   const rows = shown.find(block => block.startsWith("|"))?.split("\n").slice(2).map(row => row.split("|").map(cell => cell.trim()));
   if (rows) return rows.map(([, look, use], i) => card(look, use, picture(name, look, { cut: PARTS[name][i] }))).join("");
-  return card(title, shown[1] ?? "", picture(name, alt, { tall: 280 }));
+  return card(title, plain(shown.slice(1).find(block => !block.startsWith("|")) ?? ""), picture(name, alt, { tall: 280 }));
 };
 
 /** "For a value against a limit, use a Meter" as a need and the pages to go to. */
@@ -60,10 +62,10 @@ const instead = (c: Component, all: Component[]) => {
 };
 
 export const componentOverview = (c: Component, all: Component[]) => {
-  const { name, cut, alt } = cover(c);
-  const others = variants(c).slice(1).filter(({ shown }) => cut || shown[0]?.match(PICTURE)?.[2] !== name).map(cards).join("");
+  const [, alt, name] = c.body.match(PICTURE)!;
+  const others = variants(c).slice(1).map(cards).join("");
   return frame(c, all, "Overview", [
-    `<div class="stage hero">${picture(name, alt, { cut, scale: 1.4, tall: 560, lazy: false })}</div>`,
+    `<div class="stage hero">${picture(name, alt, { scale: 1.4, tall: 560, lazy: false })}</div>`,
     part("Variants", others && `<div class="variants">${others}</div>`),
     part("Use something else", instead(c, all)),
   ].join(""));
