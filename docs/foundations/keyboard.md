@@ -38,9 +38,9 @@ Tab stops once at a list, tree, toolbar or tabs, where arrows move, and passes a
 | Tab, Shift Tab | the next control or list, the one before; from a row, its own buttons first; closes a menu |
 | ↑ ↓ | the next row, the one before; in a tree, menu or select, Home, End and letters move too; in a calendar, a week; on a slider, a step |
 | Enter | opens the row, or presses the button |
-| Shift ↑ ↓ | picks the next row too, where rows can be picked |
+| Shift ↑ ↓ | picks the next row too, where rows can be picked; with Home or End, all up to there |
 | Space | presses the button, changes the check or picks the row |
-| Escape | closes what is on top |
+| Escape | picks none, or closes what is on top |
 
 ## Scrolling
 

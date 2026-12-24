@@ -5,7 +5,7 @@ use gpui_kit::{Keystroke, Modifiers};
 
 /// The rows of a list that are picked, by their place. A click picks one row, ⌘ or Ctrl adds or drops one, and Shift
 /// picks all from the last one clicked. The keys have a row of their own: [`press`](Self::press) moves it and picks it.
-/// Call [`clear`](Self::clear) when the list gets other rows.
+/// Call [`clear`](Self::clear) when the list gets other rows, and [`fit`](Self::fit) when it gets shorter.
 ///
 /// ```
 /// # use gpui_kit::Modifiers;
@@ -24,13 +24,17 @@ pub struct Selection {
     at: usize,
 }
 
-// The key that adds one row: ⌘ on a Mac, Ctrl elsewhere.
-fn adds(keys: Modifiers) -> bool {
+// The key that adds one row, and picks all with A: ⌘ on a Mac, Ctrl elsewhere.
+fn more() -> Modifiers {
     if cfg!(target_os = "macos") {
-        keys.platform
+        Modifiers::command()
     } else {
-        keys.control
+        Modifiers::control()
     }
+}
+
+fn adds(keys: Modifiers) -> bool {
+    more().is_subset_of(&keys)
 }
 
 impl Selection {
@@ -61,41 +65,65 @@ impl Selection {
         self.at = at;
     }
 
-    /// A key in a list of `n` rows, and whether it did something here. ↑ and ↓ move to another row, Space picks that row or
-    /// drops it, and Shift with an arrow picks all from the last one picked.
+    /// A key in a list of `n` rows, and whether it did something here. ↑, ↓, Home and End move to another row, Space picks
+    /// that row or drops it, and Shift with one that moves picks all from the last one picked. ⌘A or Ctrl A picks all.
+    /// Escape picks none, and is left for the dialog around the list when none is picked.
     ///
     /// ```
     /// # use gpui_kit::Keystroke;
     /// # use tilework_gpui::Selection;
     /// let mut photos = Selection::default();
-    /// for key in ["down", "space", "shift-down"] {
+    /// for key in ["down", "space", "shift-end"] {
     ///     photos.press(&Keystroke::parse(key).unwrap(), 4);
     /// }
-    /// assert_eq!(photos.iter().collect::<Vec<_>>(), [1, 2]);
+    /// assert_eq!(photos.iter().collect::<Vec<_>>(), [1, 2, 3]);
     /// ```
     pub fn press(&mut self, key: &Keystroke, n: usize) -> bool {
-        let keys = key.modifiers;
-        let shift = keys == Modifiers::shift();
-        if n == 0 || keys.modified() && !shift {
+        let (name, keys) = (key.key.as_str(), key.modifiers);
+        if name == "escape" && !keys.modified() {
+            let some = !self.is_empty();
+            if some {
+                self.clear();
+            }
+            return some;
+        }
+        if n == 0 {
             return false;
         }
-        // The list may have fewer rows than before.
+        if name == "a" && keys == more() {
+            self.fit(n);
+            self.all(n);
+            return true;
+        }
+        let shift = keys == Modifiers::shift();
+        if keys.modified() && !shift {
+            return false;
+        }
         let at = self.at.min(n - 1);
-        let to = match key.key.as_str() {
+        let to = match name {
             "down" => (at + 1).min(n - 1),
             "up" => at.saturating_sub(1),
-            "space" if !shift => {
-                self.toggle(at);
-                return true;
-            }
+            "home" => 0,
+            "end" => n - 1,
+            "space" if !shift => at,
             _ => return false,
         };
-        if shift {
+        self.fit(n);
+        if name == "space" {
+            self.toggle(at);
+        } else if shift {
             self.from.get_or_insert(at);
             self.click(to, keys);
         }
         self.at = to;
         true
+    }
+
+    /// Drops what is past the end of a list that now has `n` rows, and moves the keys to its last row if theirs is gone.
+    pub fn fit(&mut self, n: usize) {
+        self.picked.retain(|at| *at < n);
+        self.from = self.from.filter(|at| *at < n);
+        self.at = self.at.min(n.saturating_sub(1));
     }
 
     /// The row the keys are on: the first one until a key or a click goes to another.
@@ -141,21 +169,15 @@ mod tests {
 
     use super::*;
 
+    const ALL: &str = if cfg!(target_os = "macos") { "cmd-a" } else { "ctrl-a" };
+
     fn picked(s: &Selection) -> Vec<usize> {
         s.iter().collect()
     }
 
     #[test]
     fn clicks_pick_as_the_system_does() {
-        let (plain, shift, more) = (
-            Modifiers::default(),
-            Modifiers::shift(),
-            if cfg!(target_os = "macos") {
-                Modifiers::command()
-            } else {
-                Modifiers::control()
-            },
-        );
+        let (plain, shift, more) = (Modifiers::default(), Modifiers::shift(), more());
         let mut s = Selection::default();
         // Nothing to start from yet.
         s.click(2, shift);
@@ -226,5 +248,94 @@ mod tests {
         s.clear();
         press(&mut s, "space", 2);
         assert_eq!(picked(&s), [1]);
+    }
+
+    // The rows picked, the row the keys are on, and whether the key did something.
+    fn after(s: &Selection, key: &'static str, n: usize) -> (Vec<usize>, usize, bool) {
+        let mut s = s.clone();
+        let did = press(&mut s, key, n)[0];
+        (picked(&s), s.at(), did)
+    }
+
+    #[test]
+    fn home_end_all_and_escape_work_from_any_selection() {
+        let mut none = Selection::default();
+        press(&mut none, "down down", 5);
+        let mut one = none.clone();
+        press(&mut one, "space", 5);
+        let mut some = one.clone();
+        press(&mut some, "shift-down", 5);
+        let all = vec![0, 1, 2, 3, 4];
+        for (s, key, want) in [
+            (&none, "home", (vec![], 0, true)),
+            (&none, "end", (vec![], 4, true)),
+            (&none, "shift-home", (vec![0, 1, 2], 0, true)),
+            (&none, "shift-end", (vec![2, 3, 4], 4, true)),
+            (&none, ALL, (all.clone(), 2, true)),
+            (&none, "escape", (vec![], 2, false)),
+            (&one, "home", (vec![2], 0, true)),
+            (&one, "end", (vec![2], 4, true)),
+            (&one, "shift-home", (vec![0, 1, 2], 0, true)),
+            (&one, "shift-end", (vec![2, 3, 4], 4, true)),
+            (&one, ALL, (all.clone(), 2, true)),
+            (&one, "escape", (vec![], 2, true)),
+            (&some, "home", (vec![2, 3], 0, true)),
+            (&some, "end", (vec![2, 3], 4, true)),
+            (&some, "shift-home", (vec![0, 1, 2], 0, true)),
+            (&some, "shift-end", (vec![2, 3, 4], 4, true)),
+            (&some, ALL, (all, 3, true)),
+            (&some, "escape", (vec![], 3, true)),
+        ] {
+            assert_eq!(after(s, key, 5), want, "{key} with {:?}", picked(s));
+        }
+        let other = if cfg!(target_os = "macos") { "ctrl-a" } else { "cmd-a" };
+        for key in [other, "cmd-shift-a", "cmd-home", "alt-end", "shift-escape"] {
+            assert_eq!(after(&some, key, 5), (vec![2, 3], 3, false), "{key}");
+        }
+    }
+
+    #[test]
+    fn a_list_of_no_rows_leaves_the_keys_for_the_page() {
+        let none = Selection::default();
+        for key in "up down home end shift-up shift-down shift-home shift-end space cmd-a ctrl-a escape".split(' ') {
+            assert_eq!(after(&none, key, 0), (vec![], 0, false), "{key}");
+        }
+        // The rows went while one was picked.
+        let mut one = none;
+        one.click(4, Modifiers::default());
+        assert_eq!(after(&one, "escape", 0), (vec![], 4, true));
+        one.fit(0);
+        assert!(one.is_empty() && one.at() == 0);
+    }
+
+    #[test]
+    fn a_shorter_list_picks_no_row_that_is_gone() {
+        let mut last = Selection::default();
+        last.click(4, Modifiers::default());
+        let mut more = last.clone();
+        more.click(0, Modifiers::shift());
+        for (s, key, want) in [
+            (&last, "up", (vec![], 0)),
+            (&last, "down", (vec![], 1)),
+            (&last, "home", (vec![], 0)),
+            (&last, "end", (vec![], 1)),
+            (&last, "space", (vec![1], 1)),
+            (&last, "shift-up", (vec![0, 1], 0)),
+            (&last, "shift-down", (vec![1], 1)),
+            (&last, "shift-home", (vec![0, 1], 0)),
+            (&last, "shift-end", (vec![1], 1)),
+            (&last, ALL, (vec![0, 1], 1)),
+            (&last, "escape", (vec![], 4)),
+            (&more, "down", (vec![0, 1], 1)),
+            (&more, "shift-end", (vec![0, 1], 1)),
+            (&more, ALL, (vec![0, 1], 0)),
+            (&more, "escape", (vec![], 0)),
+        ] {
+            assert_eq!(after(s, key, 2), (want.0, want.1, true), "{key} with {:?}", picked(s));
+        }
+        more.fit(2);
+        assert_eq!((picked(&more), more.at()), (vec![0, 1], 0));
+        last.fit(2);
+        assert_eq!((picked(&last), last.at()), (vec![], 1));
     }
 }

@@ -33,7 +33,8 @@ middle number and has a line that starts with "Breaking:".
 - `menu::button` and `button_on` return a `RowMenu`. Its `of` gives the name of the row, so that a screen reader says "More for
   Oslo".
 - `kit::setting`, a setting with its control at the right.
-- `Selection`, which rows are picked with a click, Shift and ⌘ or Ctrl, or with the arrow keys, Space and Shift.
+- `Selection`, which rows are picked with a click, Shift and ⌘ or Ctrl, or with the arrow keys, Home, End, Space and Shift. ⌘A
+  or Ctrl A picks all and Escape none. `fit` drops the rows that are gone when the list gets shorter.
 - `code_block`, code with a copy button that says when it copied.
 - The sizes `SPACE_32`, `SPACE_40`, `SPACE_48` and `TEXT_HEADING`.
 - `Entry::keys` shows the shortcut of a menu entry in the system's signs, and `Entry::group` names the part that starts there.
@@ -74,6 +75,7 @@ middle number and has a line that starts with "Breaking:".
   button.
 - The calendar of a `Field::date` opens on the month of the chosen day, else on this month, and drops a period that was not
   finished when it closes.
+- What is in a `Modal` gets Escape before the dialog: a list with picked rows picks none, and the next Escape closes the dialog.
 - `kit::page`, `in_view::LongList` and `Modal` scroll to a control out of view when Tab or an arrow key moves the focus to it. A
   click scrolls nothing.
 - A `Sidebar` scrolls to its chosen row when it is first drawn and when another row is chosen, and opens the group of that row if

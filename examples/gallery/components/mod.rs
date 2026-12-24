@@ -378,6 +378,19 @@ mod tests {
     }
 
     #[gpui_kit::test]
+    fn the_photos_are_picked_with_the_keys(cx: &mut TestAppContext) {
+        let page = Page::all().into_iter().find(|p| p.slug == "selection").unwrap();
+        let cx = stage(page.samples[0], cx);
+        let all = if cfg!(target_os = "macos") { "cmd-a" } else { "ctrl-a" };
+        press("tab", cx);
+        for (key, n) in [(all, 4), ("escape", 0), ("end", 0), ("space", 1), ("shift-home", 4)] {
+            press(key, cx);
+            let tree = tree(cx).to_string();
+            assert!(tree.contains(&format!("{n} picked")), "{key}: {tree}");
+        }
+    }
+
+    #[gpui_kit::test]
     fn the_focus_has_a_place_when_what_had_it_goes(cx: &mut TestAppContext) {
         let runs: [(_, _, &[&'static str], _); 9] = [
             ("deleting", "undo", &["tab", "enter"], "Archive"),

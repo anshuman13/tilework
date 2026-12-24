@@ -17,8 +17,8 @@ use gpui_kit::prelude::*;
 use gpui_kit::test::{TestEventExt, TestQueryExt, TestWindowExt};
 use gpui_kit::{
     AnyElement, App, Bounds, ClickEvent, Context, Entity, ExternalPaths, FileDropEvent, FocusHandle, Focusable,
-    IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton, Pixels, Render, Role, ScrollDelta, ScrollEvent,
-    ScrollHandle, SharedString, TestAppContext, VisualTestContext, Window, div, point, px, size,
+    IntoElement, KeyBinding, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton, Pixels, Render, Role, ScrollDelta,
+    ScrollEvent, ScrollHandle, SharedString, TestAppContext, VisualTestContext, Window, actions, div, point, px, size,
 };
 use jiff::civil::{Weekday, date};
 use tilework_gpui::kit::Tip;
@@ -2474,6 +2474,7 @@ impl Render for Photos {
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|photos, e: &KeyDownEvent, _, cx| {
                 if photos.picked.press(&e.keystroke, 4) {
+                    cx.stop_propagation();
                     cx.notify();
                 }
             }))
@@ -2510,6 +2511,68 @@ fn space_and_shift_with_an_arrow_pick_rows(cx: &mut TestAppContext) {
     cx.simulate_click(first, Default::default());
     press("shift-down", cx);
     assert_eq!(picked(cx), [0, 1]);
+}
+
+actions!(controls, [PickAll]);
+
+const ALL: &str = if cfg!(target_os = "macos") { "cmd-a" } else { "ctrl-a" };
+
+// Photos in a dialog, as an app has them that binds ⌘A itself.
+struct Album {
+    photos: Entity<Photos>,
+    all: usize,
+    open: bool,
+}
+
+impl Render for Album {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let close = cx.listener(|album, _: &ClickEvent, _, cx| {
+            album.open = false;
+            cx.notify();
+        });
+        let focus = self.photos.read(cx).focus.clone();
+        div()
+            .size_full()
+            .on_action(cx.listener(|album, _: &PickAll, _, cx| {
+                album.all += 1;
+                album.photos.update(cx, |p, _| p.picked.all(4));
+            }))
+            .children(self.open.then(|| {
+                Modal::new("album", "Album", close)
+                    .focus(&focus)
+                    .child(self.photos.clone())
+            }))
+    }
+}
+
+#[gpui_kit::test]
+fn escape_picks_none_before_it_closes_the_dialog(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let (album, cx) = cx.add_window_view(|_, cx| Album {
+        photos: cx.new(|cx| Photos {
+            focus: cx.focus_handle().tab_index(0).tab_stop(true),
+            picked: Selection::default(),
+        }),
+        all: 0,
+        open: true,
+    });
+    cx.run_until_parked();
+    let state = |cx: &VisualTestContext| album.read_with(cx, |a, cx| (a.photos.read(cx).picked.len(), a.all, a.open));
+    press(ALL, cx);
+    assert_eq!(state(cx), (4, 0, true));
+    press("escape", cx);
+    assert_eq!(state(cx), (0, 0, true));
+    // A binding of the app comes first.
+    cx.update(|_, cx| cx.bind_keys([KeyBinding::new(ALL, PickAll, None)]));
+    press(ALL, cx);
+    assert_eq!(state(cx), (4, 1, true));
+    press("escape", cx);
+    assert_eq!(state(cx), (0, 1, true));
+    press("escape", cx);
+    assert_eq!(state(cx), (0, 1, false));
 }
 
 #[gpui_kit::test]

@@ -25,7 +25,8 @@ const LAYER: usize = 1;
 type Close = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 pub(crate) fn init(cx: &mut App) {
-    cx.bind_keys([KeyBinding::new("escape", Dismiss, Some(CONTEXT))]);
+    // No binding of the page around takes Escape, and what is in the dialog hears it before the dialog does.
+    cx.bind_keys([KeyBinding::new("escape", NoAction {}, Some(CONTEXT))]);
 }
 
 /// Content over the whole window, in the middle or as a panel at the `side`. Tab stays in it, and Escape, its close
@@ -203,6 +204,7 @@ impl RenderOnce for Modal {
                 .children(self.foot)
         });
         let beside = (!self.held).then(|| close.clone());
+        let escape = close.clone();
         let card = div()
             .flex()
             .flex_col()
@@ -233,6 +235,12 @@ impl RenderOnce for Modal {
             .when_some(self.text, |d, t| d.aria_description(t))
             .key_context(CONTEXT)
             .on_action(move |_: &Dismiss, window, cx| close(&ClickEvent::default(), window, cx))
+            .on_key_down(move |e, window, cx| {
+                if e.keystroke.key == "escape" && !e.keystroke.modifiers.modified() {
+                    cx.stop_propagation();
+                    escape(&ClickEvent::default(), window, cx);
+                }
+            })
             .occlude()
             // The card stops its own clicks, and so does what opens from a field in it.
             .when_some(beside, |d, close| {
