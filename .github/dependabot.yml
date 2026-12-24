@@ -1,7 +1,14 @@
 version: 2
 updates:
+  - package-ecosystem: gradle
+    directory: /compose
+    schedule:
+      interval: monthly
+    groups:
+      gradle:
+        patterns: ["*"]
   - package-ecosystem: cargo
-    directory: /
+    directory: /gpui
     schedule:
       interval: monthly
     groups:

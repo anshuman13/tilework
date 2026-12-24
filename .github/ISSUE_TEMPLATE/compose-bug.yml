@@ -1,4 +1,4 @@
-name: Bug
+name: "Phone: something is wrong"
 description: Something looks wrong or does not work
 labels: [bug]
 body:

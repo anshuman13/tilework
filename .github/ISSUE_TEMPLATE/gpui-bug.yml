@@ -1,4 +1,4 @@
-name: Something is wrong
+name: "Desktop: something is wrong"
 description: A component looks wrong, does the wrong thing or panics
 labels: [bug]
 body:

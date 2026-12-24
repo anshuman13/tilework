@@ -1,4 +1,4 @@
-name: Something is missing
+name: "Desktop: something is missing"
 description: A component, a state or an option
 labels: [enhancement]
 body:
@@ -6,6 +6,6 @@ body:
     id: need
     attributes:
       label: What are you building, and what do you need for it?
-      description: docs/coverage.md says what is left out on purpose, and why.
+      description: gpui/docs/coverage.md says what is left out on purpose, and why.
     validations:
       required: true

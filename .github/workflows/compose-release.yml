@@ -1,9 +1,13 @@
-name: Release
+name: Compose release
 on:
   push:
-    tags: ["v*"]
+    tags: ["compose-v*"]
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: compose
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -23,7 +27,7 @@ jobs:
           cache-disabled: true
       - name: Compare the tag with the version and read the changelog
         run: |
-          version=${GITHUB_REF_NAME#v}
+          version=${GITHUB_REF_NAME#compose-v}
           grep -qx "version=$version" gradle.properties
           awk -v head="## [$version]" 'index($0, head) == 1 { on = 1; next } /^## |^\[/ { on = 0 } on' CHANGELOG.md > notes.md
           grep -q . notes.md

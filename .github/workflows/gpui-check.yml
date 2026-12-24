@@ -1,4 +1,4 @@
-name: CI
+name: GPUI check
 
 on:
   push:
@@ -9,8 +9,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: gpui-check-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: gpui
 
 jobs:
   # The compiler is the one in rust-toolchain.toml.
@@ -22,6 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: gpui
       - name: Names
         run: sh tests/names.sh
       - name: Format
@@ -52,6 +58,8 @@ jobs:
           rustup toolchain install "$version" --profile minimal
           echo "RUSTUP_TOOLCHAIN=$version" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: gpui
       - run: cargo check --locked
 
   dependencies:
@@ -73,7 +81,7 @@ jobs:
         with:
           fetch-depth: 0
       - id: last
-        run: echo "tag=$(git tag --list 'v*' --sort=-v:refname | head -n 1)" >> "$GITHUB_OUTPUT"
+        run: echo "tag=$(git tag --list 'gpui-v*' --sort=-v:refname | head -n 1)" >> "$GITHUB_OUTPUT"
       - if: steps.last.outputs.tag != ''
         uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
