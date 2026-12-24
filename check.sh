@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 site() {
     bun install --frozen-lockfile
     bun run lint
-    bun test site/site.test.ts
+    bun test ./site/site.test.ts
     bun site/build.ts
 }
 
