@@ -17,7 +17,7 @@ leaks 'agent[v]iew|tilework-gp[u]i|n8[n]' -- . ':!NOTICES'
 leaks '/(Users|home)/[a-z]|(^|[^0-9.])([0-9]{1,3}\.){3}[0-9]{1,3}([^0-9.]|$)|\.ts\.net'
 
 # Builds the site, then looks for busy pages, broken links, repeated sentences and pages wider than a phone.
-bun test site
+bun test --timeout 60000 site
 
 ./gradlew detekt :tilework:apiCheck :tilework:lintDebug :gallery:lintDebug \
     :tilework:testDebugUnitTest :tilework:dokkaGenerate

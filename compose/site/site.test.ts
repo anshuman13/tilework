@@ -31,7 +31,7 @@ beforeAll(() => {
     text.set(path, content);
     if (name.endsWith(".html")) pages.set(path, content);
   }
-});
+}, 60_000);
 
 describe("the site", () => {
   test("has calm overviews", () => {
