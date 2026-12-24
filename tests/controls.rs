@@ -4073,8 +4073,12 @@ fn long_trip(i: usize, page: &Entity<Page>, cx: &App) -> gpui_kit::Stateful<gpui
 }
 
 fn long_table(state: &Page, page: &Entity<Page>, _: &App) -> AnyElement {
+    trips_table(500, state, page)
+}
+
+fn trips_table(n: usize, state: &Page, page: &Entity<Page>) -> AnyElement {
     const COLUMNS: &[Column] = &[Column::first("Trip", "")];
-    let (rows, to) = (kept_rows(state, 500), page.clone());
+    let (rows, to) = (kept_rows(state, n), page.clone());
     let n = rows.len();
     let row = move |i: usize, _: &mut Window, cx: &mut App| Row {
         frame: long_trip(rows[i], &to, cx),
@@ -4149,6 +4153,117 @@ fn a_row_that_scrolled_out_of_view_keeps_the_focus(cx: &mut TestAppContext) {
         assert_eq!(focus_now(cx), row);
         close(cx);
     }
+}
+
+#[gpui_kit::test]
+fn the_arrows_go_on_past_the_4300th_row_of_a_table(cx: &mut TestAppContext) {
+    let (page, cx) = listed(|state, page, _| trips_table(5000, state, page), cx);
+    scroll_long(0, &page, cx);
+    goes(&[("tab", "trip 0")], &page, cx);
+    for row in 1..4400 {
+        press("down", cx);
+        enter(&format!("trip {row}"), &page, cx);
+    }
+    goes(
+        &[("up", "trip 4398"), ("home", "trip 0"), ("end", "trip 4999")],
+        &page,
+        cx,
+    );
+}
+
+// The row "own" unless `open`, and 100 others in a list of their own from the number in `picked` on.
+fn passing(state: &Page, page: &Entity<Page>, cx: &App) -> AnyElement {
+    let from = kept_rows(state, 1)[0];
+    let c = dark();
+    let own = ["first", "own"].map(|name| kit::stop(kit::row(name, &c).on_click(sayer(page, name)), &c, cx));
+    let own = keys::over(div(), "Own", None).children(own);
+    div()
+        .when(!state.open, |d| d.child(own))
+        .child(numbered("trip", from..from + 100, &[], page, cx))
+        .into_any_element()
+}
+
+fn pass_10_000(page: &Entity<Page>, cx: &mut VisualTestContext) {
+    let from = page.read_with(cx, |p, _| kept_rows(p, 1)[0]);
+    for n in 1..=100 {
+        keep([from + n * 100], page, cx);
+    }
+}
+
+fn open_page(open: bool, page: &Entity<Page>, cx: &mut VisualTestContext) {
+    page.update(cx, |p, cx| {
+        p.open = open;
+        cx.notify();
+    });
+    cx.run_until_parked();
+}
+
+#[gpui_kit::test]
+fn a_row_keeps_the_focus_while_10_000_others_come_and_go(cx: &mut TestAppContext) {
+    let (page, cx) = listed(passing, cx);
+    goes(&[("tab", "first"), ("down", "own")], &page, cx);
+    let row = focus_now(cx);
+    pass_10_000(&page, cx);
+    assert_eq!(focus_now(cx), row);
+    enter("own", &page, cx);
+    goes(&[("up", "first"), ("down", "own")], &page, cx);
+
+    // Also while it is not drawn.
+    cx.update(|window, cx| keys::leave("Own", window, cx));
+    open_page(true, &page, cx);
+    pass_10_000(&page, cx);
+    assert_eq!(focus_now(cx), row);
+
+    // And with the focus somewhere else.
+    cx.update(|window, cx| window.blur(cx));
+    goes(&[("tab", "trip 20000")], &page, cx);
+    pass_10_000(&page, cx);
+    cx.update(|window, cx| keys::again("Own", window, cx));
+    open_page(false, &page, cx);
+    assert_eq!(focus_now(cx), row);
+    enter("own", &page, cx);
+}
+
+#[gpui_kit::test]
+fn a_dialog_gives_the_focus_back_to_a_row_after_10_000_others(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |state, page, cx| {
+            let to = page.clone();
+            let close = move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
+                to.update(cx, |p, cx| {
+                    p.open = false;
+                    cx.notify();
+                });
+            };
+            div()
+                .child(passing(state, page, cx))
+                .when(state.open, |d| d.child(Modal::new("trip", "New trip", close)))
+                .into_any_element()
+        },
+        cx,
+    );
+    goes(&[("tab", "first"), ("down", "own")], &page, cx);
+    let row = focus_now(cx);
+    open_page(true, &page, cx);
+    assert_ne!(focus_now(cx), row);
+    pass_10_000(&page, cx);
+    press("escape", cx);
+    assert!(!page.read_with(cx, |p, _| p.open));
+    assert_eq!(focus_now(cx), row);
+    enter("own", &page, cx);
+}
+
+#[gpui_kit::test]
+fn tab_finds_the_row_it_left_after_many_others(cx: &mut TestAppContext) {
+    let (page, cx) = listed(passing, cx);
+    goes(&[("tab", "first"), ("down", "own"), ("tab", "trip 0")], &page, cx);
+    open_page(true, &page, cx);
+    // Each of these has the focus once.
+    for n in 1..=3000 {
+        keep([n * 100], &page, cx);
+    }
+    open_page(false, &page, cx);
+    goes(&[("shift-tab", "own")], &page, cx);
 }
 
 #[gpui_kit::test]

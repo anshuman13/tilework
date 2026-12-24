@@ -253,6 +253,8 @@ middle number and has a line that starts with "Breaking:".
 - When a row of a `keys::over` or `Sidebar` goes with the focus on it or on a part in it, the row that took its place gets the
   focus, or the last one. Enter and the arrow keys did nothing. `keys::go` still wins. In a `Table` or `LongList` the focus stays
   if the row may only have scrolled out of view.
+- The arrow keys and Enter go on past the 4,000th row of a long list, and a row keeps the focus however many others come and go.
+  Every 4,000 rows the focus was lost, with the row that `keys::again` or a dialog gives it back to.
 - The title of a `window_bar` ends in an ellipsis where it is too long and shows in full in a tooltip. It pushed the buttons out of
   view.
 - An open menu stays 8px inside a narrow window. A long label or group name is cut, the shortcut stays in view, and a cut label

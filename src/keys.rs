@@ -5,6 +5,7 @@
 //! its place gets it.
 
 use std::cell::{Cell, RefCell};
+use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 use std::mem;
 use std::rc::Rc;
@@ -235,10 +236,6 @@ impl Global for Rows {}
 
 impl Rows {
     fn row(&self, id: ElementId, cx: &App) -> Row {
-        let mut kept = self.kept.borrow_mut();
-        if kept.len() > MAX_KEPT {
-            kept.clear();
-        }
         // A guess that is right for most rows, and spares a long list a second frame. `settle` has the last word.
         let alone = || self.shown.borrow().values().all(|shown| shown.lists.is_empty());
         let new = || Row {
@@ -246,7 +243,36 @@ impl Rows {
             last: Rc::default(),
             page: Rc::default(),
         };
-        kept.entry(id).or_insert_with(new).clone()
+        self.kept.borrow_mut().entry(id).or_insert_with(new).clone()
+    }
+
+    fn has_too_many(&self) -> bool {
+        let shown = self.shown.borrow();
+        let drawn: usize = shown.values().flat_map(|s| &s.lists).map(|l| l.rows.len()).sum();
+        self.kept.borrow().len() > MAX_KEPT + drawn
+    }
+
+    // Leaves the rows whose focus is held outside of `kept` too, as by the last frame, `left` or a dialog, and those that
+    // had the focus last: some of all, and one of each page for its stop of Tab.
+    fn forget(&self) {
+        let mut kept = self.kept.borrow_mut();
+        let mut all: Vec<_> = kept.drain().collect();
+        all.sort_by_key(|(_, row)| Reverse(row.last.get()));
+        let mut pages = HashSet::new();
+        for (n, (id, row)) in all.into_iter().enumerate() {
+            let is_newest = pages.insert(row.page.get());
+            let Row { focus, last, page } = row;
+            let focus = if last.get() > 0 && (is_newest || n < MAX_KEPT / 2) {
+                Some(focus)
+            } else {
+                let weak = focus.downgrade();
+                drop(focus);
+                weak.upgrade()
+            };
+            if let Some(focus) = focus {
+                kept.insert(id, Row { focus, last, page });
+            }
+        }
     }
 
     fn is_row(&self, handle: &FocusHandle) -> bool {
@@ -277,6 +303,27 @@ fn draw(drawn: Drawn, window: &mut Window, cx: &mut App) {
     if first {
         window.defer(cx, settle);
     }
+}
+
+// Forgets rows that nothing needs, once there are many.
+fn forget(window: &Window, cx: &mut App) {
+    if !cx.global::<Rows>().has_too_many() {
+        return;
+    }
+    // A window does not hold what has its focus, so these do until the end.
+    let mut focused = vec![];
+    for other in cx.windows() {
+        if other.window_id() == window.window_handle().window_id() {
+            focused.push(window.focused(cx));
+        } else if let Ok(part) = other.update(cx, |_, window, cx| window.focused(cx)) {
+            focused.push(part);
+        } else {
+            // It is in use. The next frame tries again.
+            return;
+        }
+    }
+    cx.global::<Rows>().forget();
+    drop(focused);
 }
 
 // Sets whether Tab stops at a row from the next frame on, and says whether the last frame has it otherwise. A handle keeps
@@ -386,6 +433,7 @@ fn settle(window: &mut Window, cx: &mut App) {
     if let Some(asked) = asked {
         go_to_end(asked, window, cx);
     }
+    forget(window, cx);
 }
 
 fn go_to_end(asked: ToEnd, window: &mut Window, cx: &mut App) {
@@ -890,7 +938,7 @@ mod tests {
         VisualTestContext, Window, div,
     };
 
-    use super::{again, go, leave, over, over_own, stop};
+    use super::{MAX_KEPT, Rows, again, go, leave, over, over_own, stop};
     use crate::{Theme, kit};
 
     struct Page {
@@ -1001,5 +1049,75 @@ mod tests {
         cx.run_until_parked();
         enter(cx);
         pair.read_with(cx, |p, _| assert_eq!(p.opened, ["a1", "b0", "a1"]));
+    }
+
+    struct Passing {
+        from: usize,
+    }
+
+    impl Render for Passing {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let c = Theme::of(cx).c;
+            let rows: Vec<_> = (self.from..self.from + 100)
+                .map(|i| stop(kit::row(("row", i), &c), &c, cx))
+                .collect();
+            over(div().id("page"), "Passing", None).children(rows)
+        }
+    }
+
+    #[gpui_kit::test]
+    fn the_number_of_kept_rows_stays_bounded(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::init(cx);
+        });
+        let (page, cx) = cx.add_window_view(|_, _| Passing { from: 0 });
+        cx.run_until_parked();
+        let mut most = 0;
+        // With no focus, and then with the focus on one row after the other.
+        for keys in ["", "tab down down"] {
+            for _ in 0..200 {
+                page.update(cx, |p, cx| {
+                    p.from += 100;
+                    cx.notify();
+                });
+                cx.run_until_parked();
+                cx.simulate_keystrokes(keys);
+                let kept = cx.update(|_, cx| cx.global::<Rows>().kept.borrow().len());
+                assert!(kept <= MAX_KEPT + 100, "{kept}");
+                most = most.max(kept);
+            }
+        }
+        assert!(most > MAX_KEPT / 2);
+    }
+
+    #[gpui_kit::test]
+    fn a_row_keeps_the_focus_of_another_window(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::init(cx);
+        });
+        let other = cx.add_window(|_, _| Passing { from: 0 });
+        cx.run_until_parked();
+        // It is not drawn, so only the window knows of it.
+        let focused = other.update(cx, |_, window, cx| {
+            go("away", &ScrollHandle::new(), window, cx);
+            window.focused(cx).map(|row| row.downgrade())
+        });
+        let focused = focused.unwrap();
+        assert!(focused.is_some());
+        let (page, cx) = cx.add_window_view(|_, _| Passing { from: 0 });
+        for _ in 0..100 {
+            page.update(cx, |p, cx| {
+                p.from += 100;
+                cx.notify();
+            });
+            cx.run_until_parked();
+        }
+        let now = other.update(cx, |_, window, cx| {
+            go("away", &ScrollHandle::new(), window, cx);
+            window.focused(cx).map(|row| row.downgrade())
+        });
+        assert!(now.unwrap() == focused);
     }
 }
