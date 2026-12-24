@@ -1,10 +1,10 @@
 // Which rows of a list are picked, with the mouse and the keys as the system's own lists have it.
 use std::collections::BTreeSet;
 
-use gpui_kit::{Keystroke, Modifiers};
+use gpui_kit::{KeyDownEvent, Keystroke, Modifiers};
 
 /// The rows of a list that are picked, by their place. A click picks one row, ⌘ or Ctrl adds or drops one, and Shift
-/// picks all from the last one clicked. The keys have a row of their own: [`press`](Self::press) moves it and picks it.
+/// picks all from the last one clicked. The keys have a row of their own: [`key_down`](Self::key_down) moves it and picks it.
 /// A place is one in the whole list, also when a page of it shows. Call [`moved`](Self::moved) when the rows get other places,
 /// [`fit`](Self::fit) when rows go from the end, and [`clear`](Self::clear) when the list shows other things.
 ///
@@ -118,6 +118,28 @@ impl Selection {
         }
         self.at = to;
         true
+    }
+
+    /// [`press`](Self::press) for the event of `on_key_down`. A held Space or Escape does nothing more, and a held arrow
+    /// moves on.
+    ///
+    /// ```
+    /// # use gpui_kit::*;
+    /// # use tilework_gpui::Selection;
+    /// # fn example(photos: &mut Selection, event: &KeyDownEvent, cx: &mut App) {
+    /// if photos.key_down(event, 4) {
+    ///     cx.stop_propagation();
+    /// }
+    /// # }
+    /// ```
+    pub fn key_down(&mut self, event: &KeyDownEvent, n: usize) -> bool {
+        let (key, plain) = (&event.keystroke, !event.keystroke.modifiers.modified());
+        match key.key.as_str() {
+            // Else the page would scroll.
+            "space" if plain && event.is_held => n > 0,
+            "escape" if plain && event.is_held => false,
+            _ => self.press(key, n),
+        }
     }
 
     /// Goes along with the rows when the list is sorted or filtered, or rows come or go. `went` has the new place of each old

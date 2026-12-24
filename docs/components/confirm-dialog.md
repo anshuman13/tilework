@@ -54,7 +54,7 @@ impl Render for Trip {
 
 ## Variants
 
-Without `deletes`, the button is not red and Enter presses it.
+Without `deletes`, the button is not red and a new press of Enter answers yes.
 
 ![A question about moving a trip, with the buttons Cancel and Move](images/confirm-dialog-safe-light.png)
 

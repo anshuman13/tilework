@@ -8,6 +8,7 @@ use gpui_kit::component::command as base;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::held::once;
 use crate::hooks::hooks;
 use crate::kit::icon;
 use crate::layer::Layer;
@@ -16,18 +17,13 @@ use crate::said::{said, tell};
 use crate::theme::Theme;
 use crate::tokens;
 
-const CONTEXT: &str = "CommandPalette";
+pub(crate) const CONTEXT: &str = "CommandPalette";
 
 type Act = Rc<dyn Fn(&mut Window, &mut App)>;
 
 // Under what opens from it, which gpui-kit draws at 100.
 const LAYER: usize = 2;
 const WIDTH: Pixels = px(560.);
-
-pub(crate) fn init(cx: &mut App) {
-    // gpui-kit binds it only for the field and the list.
-    cx.bind_keys([KeyBinding::new("escape", Cancel, Some(CONTEXT))]);
-}
 
 /// Something to do or to go to, in a [`CommandPalette`].
 #[derive(Clone)]
@@ -256,11 +252,10 @@ impl RenderOnce for CommandPalette {
             .occlude()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(list);
-        let layer = div()
+        let layer = once(div(), CONTEXT)
             .id(self.id.clone())
             .role(Role::Dialog)
             .aria_label(strings.find_command)
-            .key_context(CONTEXT)
             // gpui-kit passes it on once the field is empty. It stops here, so that a dialog around this stays open.
             .on_action(move |_: &Cancel, window, cx| leave(window, cx))
             .occlude()

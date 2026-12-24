@@ -7,6 +7,7 @@ use gpui_kit::component::select::{SelectDelegate, SelectItem, SelectState};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::held::once;
 use crate::letters::{Letters, find};
 
 actions!(
@@ -227,8 +228,7 @@ where
         typed,
     };
     let space = keys.clone();
-    div()
-        .key_context(CONTEXT)
+    once(div(), CONTEXT)
         .on_action(move |_: &SpaceInSelect, window, cx| {
             let now = cx.background_executor().now();
             let key = Keystroke {

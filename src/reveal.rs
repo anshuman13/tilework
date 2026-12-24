@@ -13,6 +13,7 @@ use gpui_kit::{
 };
 
 use crate::colours::Colors;
+use crate::held::pressed_here;
 use crate::{kit, tokens};
 
 const EDGE: Pixels = px(8.);
@@ -121,7 +122,7 @@ pub(crate) fn init(cx: &mut App) {
 pub(crate) fn placed<E: ParentElement + InteractiveElement>(control: E, own: Option<FocusHandle>) -> E {
     let spot = Rc::new(Cell::new(None));
     let seen = spot.clone();
-    control
+    pressed_here(control)
         .on_prepaint(move |control, window, _| {
             let clip = window.content_mask().bounds;
             seen.set(Some(Spot { control, clip }));

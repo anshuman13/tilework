@@ -61,7 +61,7 @@ impl Render for Photos {
             .aria_label("Photos")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|photos, e: &KeyDownEvent, _, cx| {
-                if photos.picked.press(&e.keystroke, PHOTOS.len()) {
+                if photos.picked.key_down(e, PHOTOS.len()) {
                     cx.stop_propagation();
                     cx.notify();
                 }

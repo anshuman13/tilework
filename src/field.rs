@@ -335,7 +335,7 @@ impl Field {
             let focus = combobox.focus_handle(cx);
             let kept = given.disabled && focus.is_focused(window) && !in_list("Combobox", window);
             // The combobox cannot be named, so a group around it is.
-            with_results(list, nothing, &combobox, window, cx)
+            with_results(list, nothing, &combobox, given.disabled, window, cx)
                 .id("combobox")
                 .role(Role::Group)
                 .aria_label(said)

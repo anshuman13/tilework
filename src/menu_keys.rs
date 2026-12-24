@@ -7,6 +7,7 @@ use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::held::once;
 use crate::keys::tab_from;
 use crate::layer::rest_of_click;
 use crate::letters::{Letters, find};
@@ -216,7 +217,7 @@ impl MenuKeys {
                 keys.open.update(cx, |open, _| open.step(down, len, window));
             }
         };
-        let part = part.child(rest_of_click(self.clicked.clone()));
+        let part = once(part, "").child(rest_of_click(self.clicked.clone()));
         // The second press of a double click does not open again what the first one closed.
         let part = part.when(button.is_some(), |d| {
             d.capture_any_mouse_down(|e, _, cx| {

@@ -11,6 +11,7 @@ use gpui_kit::*;
 use jiff::Span;
 use jiff::civil;
 
+use crate::held::{once, repeats};
 use crate::hooks::hooks;
 
 pub(crate) const CONTEXT: &str = "Days";
@@ -25,7 +26,6 @@ enum Key {
     Down,
     MonthBefore,
     MonthAfter,
-    Choose,
     Close,
     Clear,
     Next,
@@ -50,8 +50,6 @@ pub(crate) fn init(cx: &mut App) {
         ("down", Key::Down),
         ("pageup", Key::MonthBefore),
         ("pagedown", Key::MonthAfter),
-        ("enter", Key::Choose),
-        ("space", Key::Choose),
         ("escape", Key::Close),
         ("delete", Key::Clear),
         ("backspace", Key::Clear),
@@ -59,6 +57,8 @@ pub(crate) fn init(cx: &mut App) {
         ("shift-tab", Key::Back),
     ];
     cx.bind_keys(keys.map(|(key, does)| KeyBinding::new(key, Press(does), Some(CONTEXT))));
+    // The day hears them itself, because a binding does not tell a held key from a new press.
+    cx.bind_keys(["enter", "space"].map(|key| KeyBinding::new(key, NoAction {}, Some(CONTEXT))));
     cx.observe_new::<CalendarState>(|_, _, cx| {
         let new = cx.weak_entity();
         let all = &mut cx.default_global::<Calendars>().0;
@@ -249,7 +249,6 @@ fn press(key: Key, days: &Entity<Days>, picker: &Entity<DatePickerState>, window
         Key::Down => step(Step::Days(7), cx),
         Key::MonthBefore => step(Step::Months(-1), cx),
         Key::MonthAfter => step(Step::Months(1), cx),
-        Key::Choose => days.update(cx, |days, cx| days.choose(cx)),
         Key::Close | Key::Back => {
             field.focus(window, cx);
             field.dispatch_action(&Cancel, window, cx);
@@ -373,7 +372,8 @@ pub(crate) fn with_keys(
             window.defer(cx, move |window, cx| follow(&seen, &state, window, cx));
         },
     );
-    div()
+    let field = if off { div() } else { once(div(), "") };
+    field
         .relative()
         .child(watch.absolute().size_0())
         .children(part)
@@ -406,6 +406,7 @@ fn grid(
             })
     };
     let (days, picker) = (days.clone(), picker.clone());
+    let chosen_by = days.clone();
     let cell = div()
         // Another part for each day, so that a screen reader says the day as the focus comes to it.
         .id(SharedString::from(day.to_string()))
@@ -415,6 +416,15 @@ fn grid(
         .size_full()
         .key_context(CONTEXT)
         .track_focus(&state.focus)
+        .on_key_down(move |e, window, cx| {
+            let key = &e.keystroke;
+            if !key.modifiers.modified() && matches!(key.key.as_str(), "enter" | "space") {
+                cx.stop_propagation();
+                if !repeats(e, window) {
+                    chosen_by.update(cx, |days, cx| days.choose(cx));
+                }
+            }
+        })
         .on_action(move |key: &Press, window, cx| press(key.0, &days, &picker, window, cx));
     Some(
         div()

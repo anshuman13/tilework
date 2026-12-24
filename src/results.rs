@@ -9,6 +9,7 @@ use gpui_kit::component::select::{SearchableVec, SelectDelegate, SelectItem};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::held::once;
 use crate::hooks::hooks;
 use crate::said::{said, tell};
 use crate::theme::Theme;
@@ -132,6 +133,7 @@ pub(crate) fn with_results<D>(
     combobox: impl IntoElement,
     nothing: Nothing,
     state: &Entity<ComboboxState<D>>,
+    off: bool,
     window: &mut Window,
     cx: &mut App,
 ) -> Div
@@ -157,12 +159,12 @@ where
         }
     });
     let state = state.clone();
-    div()
-        .capture_key_down(move |_, window, cx| {
-            if window.is_a11y_active() {
-                results.update(cx, |results, cx| results.read(&state, window, cx));
-            }
-        })
-        .child(combobox)
-        .child(if typed { nothing } else { Nothing::default() }.tell(words.unwrap_or_default()))
+    let part = if off { div() } else { once(div(), "") };
+    part.capture_key_down(move |_, window, cx| {
+        if window.is_a11y_active() {
+            results.update(cx, |results, cx| results.read(&state, window, cx));
+        }
+    })
+    .child(combobox)
+    .child(if typed { nothing } else { Nothing::default() }.tell(words.unwrap_or_default()))
 }

@@ -12,6 +12,7 @@ use gpui_kit::*;
 
 use crate::button::{Button, IconButton};
 use crate::dialog::{Dismiss, more_below, scroll_on_keys};
+use crate::held::{once, pressed_here};
 use crate::hooks::hooks;
 use crate::keys::as_row;
 use crate::layer::Layer;
@@ -19,7 +20,7 @@ use crate::reveal::follow_focus;
 use crate::theme::Theme;
 use crate::tokens;
 
-const CONTEXT: &str = "Modal";
+pub(crate) const CONTEXT: &str = "Modal";
 // Under a question and under what opens from a field in it, which gpui-kit draws at 100.
 const LAYER: usize = 1;
 // The part of the window's height that the title and the text of a dialog take at most without scrolling.
@@ -280,7 +281,7 @@ impl RenderOnce for Modal {
             .children(content)
             .children(foot);
         let own = focus.clone();
-        let layer = scroll_on_keys(div(), &scroll, move |window| own.is_focused(window))
+        let layer = scroll_on_keys(pressed_here(div()), &scroll, move |window| own.is_focused(window))
             .id(self.id.clone())
             .role(Role::Dialog)
             .aria_label(self.title)
@@ -290,7 +291,10 @@ impl RenderOnce for Modal {
             .on_key_down(move |e, window, cx| {
                 if e.keystroke.key == "escape" && !e.keystroke.modifiers.modified() {
                     cx.stop_propagation();
-                    escape(&ClickEvent::default(), window, cx);
+                    // A held one closed what was over it.
+                    if !e.is_held {
+                        escape(&ClickEvent::default(), window, cx);
+                    }
                 }
             })
             .occlude()
@@ -471,10 +475,9 @@ impl RenderOnce for Popover {
                 }
             }
         };
-        let popup = Popup::new(self.id.clone(), (self.trigger)(open))
+        let popup = once(Popup::new(self.id.clone(), (self.trigger)(open)), "Popover")
             .anchor(self.anchor)
             .offset(window.rem_size() * 0.25)
-            .key_context("Popover")
             .on_action({
                 let toggle = toggle.clone();
                 move |_: &Confirm, window, cx| toggle(window, cx)

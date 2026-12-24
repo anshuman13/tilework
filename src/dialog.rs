@@ -9,6 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::colours::Colors;
+use crate::held::repeats;
 use crate::hooks::hooks;
 use crate::layer::Layer;
 use crate::overlay::beside;
@@ -40,7 +41,7 @@ enum Scroll {
     End,
 }
 
-const CONTEXT: &str = "Question";
+pub(crate) const CONTEXT: &str = "Question";
 const WIDTH: Pixels = px(400.);
 
 type Then = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -48,8 +49,9 @@ type Act = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 pub(crate) fn init(cx: &mut App) {
     cx.bind_keys([
-        KeyBinding::new("enter", Answer, Some(CONTEXT)),
-        KeyBinding::new("escape", Dismiss, Some(CONTEXT)),
+        // The question hears these two itself, because a binding does not tell a held key from a new press.
+        KeyBinding::new("enter", NoAction {}, Some(CONTEXT)),
+        KeyBinding::new("escape", NoAction {}, Some(CONTEXT)),
         KeyBinding::new("tab", NextButton, Some(CONTEXT)),
         KeyBinding::new("shift-tab", NextButton, Some(CONTEXT)),
         KeyBinding::new("up", Scroll::Up, Some(CONTEXT)),
@@ -331,6 +333,7 @@ impl RenderOnce for Dialog {
             .child(buttons);
         let (on_cancel, on_act) = (cancel.clone(), act.clone());
         let escape = no.clone();
+        let asked = dialog.clone();
         let layer = div()
             .id(self.id)
             .role(Role::AlertDialog)
@@ -338,6 +341,20 @@ impl RenderOnce for Dialog {
             .aria_description(text)
             .key_context(CONTEXT)
             .track_focus(&dialog)
+            // Before its buttons, which would click too when the key is let go.
+            .capture_key_down(move |e, window, cx| {
+                let key = &e.keystroke;
+                if repeats(e, window) {
+                    // Of the press that opened it.
+                    cx.stop_propagation();
+                } else if key.key == "enter" && !key.modifiers.modified() {
+                    cx.stop_propagation();
+                    asked.dispatch_action(&Answer, window, cx);
+                } else if key.key == "escape" && !key.modifiers.modified() {
+                    cx.stop_propagation();
+                    asked.dispatch_action(&Dismiss, window, cx);
+                }
+            })
             .on_action(move |_: &Answer, window, cx| {
                 if on_cancel.is_focused(window) {
                     no(window, cx);

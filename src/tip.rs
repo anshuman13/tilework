@@ -7,6 +7,7 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::held::pressed_here;
 use crate::hooks::hooks;
 
 actions!(
@@ -277,7 +278,7 @@ pub(crate) fn tip_stop(
 ) -> Stateful<Div> {
     let own = window.use_keyed_state(ElementId::from((id.clone(), "focus")), cx, |_, cx| cx.focus_handle());
     let handle = focus.unwrap_or_else(|| own.read(cx).clone());
-    let button = button.when(!off || handle.is_focused(window), |d| {
+    let button = pressed_here(button).when(!off || handle.is_focused(window), |d| {
         d.track_focus(&handle.tab_index(0).tab_stop(!off))
     });
     match text {

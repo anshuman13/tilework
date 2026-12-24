@@ -35,6 +35,7 @@ middle number and has a line that starts with "Breaking:".
 - `kit::setting`, a setting with its control at the right.
 - `Selection`, which rows are picked with a click, Shift and ⌘ or Ctrl, or with the arrow keys, Home, End, Space and Shift. ⌘A
   or Ctrl A picks all and Escape none. `fit` drops the rows that are gone when the list gets shorter.
+- `Selection::key_down` takes the event of `on_key_down`. A held Space picks a row once, where `press` picks and drops it in turn.
 - `Selection::moved` keeps the same rows picked when the list is sorted or filtered, or rows come or go.
 - `code_block`, code with a copy button that says when it copied.
 - The sizes `SPACE_32`, `SPACE_40`, `SPACE_48` and `TEXT_HEADING`.
@@ -237,6 +238,9 @@ middle number and has a line that starts with "Breaking:".
 - The list of a `Field::select`, `combobox` or `date` that is disabled while it is open closes. It could still be used.
 - Tab passes a disabled `Field::text`, `area` or `number`.
 - Disabled `Choices::segments` and `tabs` show no hover, and a screen reader is told that the cross of a `Tag` is disabled.
+- A held Enter no longer answers the `kit::dialog` that it opened. Enter, Space and Escape act once for each press in dialogs,
+  `CommandPalette`, `popover`, menus, selects, comboboxes and date fields, and on buttons and rows. A held Escape closes one
+  layer, and a held Delete one tab of `DocTabs`. The arrow keys go on repeating.
 - A double click on a button that opens a `Modal`, `kit::dialog`, `CommandPalette`, `popover` or menu leaves it open and presses
   nothing in it. The second press closed it again, or answered a question whose button lay under the pointer. A double click
   beside two dialogs closes only the upper one.

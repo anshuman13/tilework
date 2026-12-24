@@ -112,4 +112,4 @@ impl Render for Photos {
 
 - Each box has its row's name as its label.
 - Tab reaches each box, and Space ticks it.
-- Without boxes, pass the keys to `Selection::press`, which also takes ⌘A and Escape.
+- Without boxes, pass the keys to `Selection::key_down`, which also takes ⌘A and Escape.

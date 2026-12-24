@@ -2971,7 +2971,7 @@ impl Render for Photos {
             .id("photos")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|photos, e: &KeyDownEvent, _, cx| {
-                if photos.picked.press(&e.keystroke, 4) {
+                if photos.picked.key_down(e, 4) {
                     cx.stop_propagation();
                     cx.notify();
                 }
@@ -11634,4 +11634,522 @@ fn a_double_right_click_leaves_the_menu_of_a_row_open(cx: &mut TestAppContext) {
     clicks(point(px(700.), px(500.)), LEFT, &[1], cx);
     assert_eq!(menus_open(cx), 0);
     assert!(said(&page, cx).is_empty());
+}
+
+fn down(key: &'static str, is_held: bool, cx: &mut VisualTestContext) {
+    cx.simulate_event(KeyDownEvent {
+        keystroke: Keystroke::parse(key).unwrap(),
+        is_held,
+        prefer_character_input: false,
+    });
+    cx.run_until_parked();
+}
+
+// The key goes down and the system repeats it.
+fn hold(key: &'static str, repeats: usize, cx: &mut VisualTestContext) {
+    down(key, false, cx);
+    for _ in 0..repeats {
+        down(key, true, cx);
+    }
+}
+
+fn let_go(key: &'static str, cx: &mut VisualTestContext) {
+    cx.simulate_event(KeyUpEvent {
+        keystroke: Keystroke::parse(key).unwrap(),
+    });
+    cx.run_until_parked();
+}
+
+// A command, a menu entry, a row and a button that each open a question, which deletes when `picked` is "deletes".
+fn askers(state: &Page, page: &Entity<Page>, cx: &App) -> AnyElement {
+    let does = |word: &'static str, open: bool| {
+        let page = page.clone();
+        move |cx: &mut App| {
+            page.update(cx, |p, _| p.open = open);
+            say(&page, word, cx);
+        }
+    };
+    let ask = does("ask", true);
+    let (by_menu, by_row, by_button) = (ask.clone(), ask.clone(), ask.clone());
+    let palette = page.clone();
+    let finds = state.picked.as_deref() == Some("palette");
+    let commands = finds.then(|| {
+        let shut = page.clone();
+        CommandPalette::new("commands", move |_, cx| shut.update(cx, |p, _| p.picked = None)).command(Command::new(
+            "Leave",
+            "",
+            move |_, cx| ask(cx),
+        ))
+    });
+    let question = state.open.then(|| {
+        let (yes, no) = (does("yes", false), does("no", false));
+        let question = kit::dialog(
+            "ask",
+            "Leave?",
+            "Now.",
+            "Leave",
+            move |_, _, cx| yes(cx),
+            move |_, _, cx| no(cx),
+        );
+        if state.picked.as_deref() == Some("deletes") {
+            question.deletes()
+        } else {
+            question
+        }
+    });
+    let c = dark();
+    let row = kit::row("oslo", &c).child("Oslo").on_click(move |_, _, cx| by_row(cx));
+    let row = kit::stop(row, &c, cx);
+    div()
+        .child(Button::new("find", "Find").on_click(move |_, _, cx| {
+            palette.update(cx, |p, cx| {
+                p.picked = Some("palette".to_owned());
+                cx.notify();
+            });
+        }))
+        .child(menu::more(
+            "more",
+            vec![Entry::new("Leave", "", move |_, cx| by_menu(cx))],
+        ))
+        .child(Button::new("leave", "Leave").on_click(move |_, _, cx| by_button(cx)))
+        .child(keys::over(div().id("rows").child(row), "Rows of towns", None))
+        .children(commands)
+        .children(question)
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_held_enter_does_not_answer_the_question_it_opened(cx: &mut TestAppContext) {
+    // The keys that lead to what opens the question. The last one is held.
+    let ways: [(&str, &[&'static str]); 4] = [
+        ("command", &["tab", "enter", "enter"]),
+        ("entry", &["tab", "tab", "enter", "down", "enter"]),
+        ("button", &["tab", "tab", "tab", "enter"]),
+        ("row", &["tab", "tab", "tab", "tab", "enter"]),
+    ];
+    for (name, way) in ways {
+        for (key, answer) in [("enter", "yes"), ("escape", "no")] {
+            let (page, cx) = listed(askers, cx);
+            let (last, before) = way.split_last().unwrap();
+            for key in before {
+                press(key, cx);
+            }
+            assert!(said(&page, cx).is_empty(), "{name}");
+            hold(last, 5, cx);
+            let_go(last, cx);
+            // A row and a button open it as the key is let go, so that nothing repeats after it.
+            assert_eq!(said(&page, cx), ["ask"], "{name}");
+            for _ in 0..3 {
+                down("enter", true, cx);
+            }
+            assert_eq!(said(&page, cx), ["ask"], "{name}");
+            hold(key, 5, cx);
+            let_go(key, cx);
+            assert_eq!(said(&page, cx), ["ask", answer], "{name}");
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn a_question_that_deletes_answers_to_new_presses_on_its_buttons(cx: &mut TestAppContext) {
+    for (keys, answers) in [
+        (&["enter"][..], &[][..]),
+        (&["escape"], &["no"]),
+        (&["tab", "enter"], &["no"]),
+        (&["tab", "space"], &["no"]),
+        (&["tab", "tab", "enter"], &["yes"]),
+        (&["tab", "tab", "space"], &["yes"]),
+    ] {
+        let (page, cx) = listed(askers, cx);
+        for key in ["tab", "tab", "tab"] {
+            press(key, cx);
+        }
+        page.update(cx, |p, cx| {
+            (p.picked, p.open) = (Some("deletes".to_owned()), true);
+            cx.notify();
+        });
+        cx.run_until_parked();
+        for key in keys {
+            // Held over from what opened it or moved the focus.
+            down("enter", true, cx);
+            hold(key, if *key == "tab" { 0 } else { 3 }, cx);
+            let_go(key, cx);
+        }
+        // The button that has the focus again is not pressed by the rest of the key.
+        assert_eq!(said(&page, cx), answers, "{keys:?}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_held_enter_opens_a_row_once(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |_, page, cx| {
+            let row = |id: &'static str| {
+                let c = dark();
+                kit::stop(kit::row(id, &c).child(id).on_click(sayer(page, id)), &c, cx)
+            };
+            let item = |id: &'static str| SideItem::new(id, id).on_click(sayer(page, id));
+            div()
+                .child(keys::over(
+                    div().id("rows").child(row("oslo")).child(row("bergen")),
+                    "Towns",
+                    None,
+                ))
+                .child(Sidebar::new("side", "Pages").group("", [item("home"), item("trips")]))
+                .into_any_element()
+        },
+        cx,
+    );
+    for (key, opened) in [("enter", "bergen"), ("space", "bergen")] {
+        page.update(cx, |p, _| p.said.clear());
+        cx.update(|window, cx| page.read(cx).focus.clone().focus(window, cx));
+        press("tab", cx);
+        press("down", cx);
+        hold(key, 5, cx);
+        let_go(key, cx);
+        assert_eq!(said(&page, cx), [opened], "{key}");
+        press("tab", cx);
+        press("down", cx);
+        hold(key, 5, cx);
+        let_go(key, cx);
+        assert_eq!(said(&page, cx), [opened, "trips"], "{key}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_held_escape_closes_only_the_upper_of_two_layers(cx: &mut TestAppContext) {
+    let draw: Draw = |state, page| {
+        let does = |word: &'static str| {
+            let page = page.clone();
+            move |_: &ClickEvent, _: &mut Window, cx: &mut App| say(&page, word, cx)
+        };
+        let shut = |word: &'static str| {
+            let page = page.clone();
+            move |_: &mut Window, cx: &mut App| say(&page, word, cx)
+        };
+        let gone = |word: &str| state.said.iter().any(|s| s == word);
+        let Some((under, top)) = state.picked.as_deref().and_then(|kinds| kinds.split_once(' ')) else {
+            return div().into_any_element();
+        };
+        let layer = |kind: &str, word: &'static str| match kind {
+            "question" => kit::dialog(word, "Leave?", "Now.", "Leave", does("yes"), does(word)).into_any_element(),
+            "palette" => CommandPalette::new(word, shut(word))
+                .command(Command::new("New", "", |_, _| {}))
+                .into_any_element(),
+            _ => Modal::new(word, "Trip", does(word)).into_any_element(),
+        };
+        let top = (!gone("top")).then(|| layer(top, "top"));
+        let under = (!gone("under")).then(|| layer(under, "under"));
+        div().children(under).children(top).into_any_element()
+    };
+    for kinds in [
+        "modal modal",
+        "modal question",
+        "modal palette",
+        "question modal",
+        "question question",
+        "palette question",
+        "palette modal",
+    ] {
+        let (page, cx) = shown(draw, cx);
+        // The upper one opens later.
+        page.update(cx, |p, cx| {
+            (p.picked, p.said) = (Some(kinds.to_owned()), vec!["top".to_owned()]);
+            cx.notify();
+        });
+        cx.run_until_parked();
+        page.update(cx, |p, cx| {
+            p.said.clear();
+            cx.notify();
+        });
+        cx.run_until_parked();
+        hold("escape", 5, cx);
+        let_go("escape", cx);
+        assert_eq!(said(&page, cx), ["top"], "{kinds}");
+        hold("escape", 5, cx);
+        assert_eq!(said(&page, cx), ["top", "under"], "{kinds}");
+    }
+}
+
+// How many selects and comboboxes are open.
+fn lists_open(cx: &mut VisualTestContext) -> usize {
+    told("ComboBox", cx).iter().filter(|n| n["expanded"] == true).count()
+}
+
+#[gpui_kit::test]
+fn a_held_escape_leaves_the_popover_around_a_select_open(cx: &mut TestAppContext) {
+    struct Filters(Cities);
+    impl Render for Filters {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let city = self.0.clone();
+            div()
+                .size_full()
+                .child(popover("filters", Button::new("open", "Filters"), move |_, _| {
+                    Field::select("City", &city)
+                }))
+        }
+    }
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let city = select_state(["Oslo", "Bergen"], None, window, cx);
+            cx.new(|_| Filters(city))
+        })
+    });
+    let (handle, _) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    press("enter", cx);
+    press("tab", cx);
+    press("enter", cx);
+    assert_eq!((dialogs_open(cx), lists_open(cx)), (1, 1));
+    hold("escape", 5, cx);
+    assert_eq!((dialogs_open(cx), lists_open(cx)), (1, 0));
+    // On the closed select, which leaves it to the popover.
+    hold("escape", 5, cx);
+    assert_eq!(dialogs_open(cx), 0);
+}
+
+#[gpui_kit::test]
+fn a_held_enter_opens_a_menu_once_and_chooses_once(cx: &mut TestAppContext) {
+    let (page, cx) = shown(menu_buttons, cx);
+    cx.simulate_accessibility_activation();
+    for (tabs, key) in [
+        (2, "enter"),
+        (3, "enter"),
+        (4, "space"),
+        (5, "enter"),
+        (6, "enter"),
+        (8, "enter"),
+    ] {
+        page.update(cx, |p, _| p.said.clear());
+        cx.update(|window, cx| page.read(cx).focus.clone().focus(window, cx));
+        for _ in 0..tabs {
+            press("tab", cx);
+        }
+        hold(key, 5, cx);
+        let_go(key, cx);
+        assert_eq!(menus_open(cx), 1, "{tabs}");
+        // The arrows go round: Rename, Delete, Rename.
+        hold("down", 2, cx);
+        let_go("down", cx);
+        hold("enter", 5, cx);
+        let_go("enter", cx);
+        assert_eq!(said(&page, cx), ["Rename"], "{tabs}");
+        assert_eq!(menus_open(cx), 0, "{tabs}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_held_key_opens_a_popover_once(cx: &mut TestAppContext) {
+    let (page, cx) = opener("popover", cx);
+    press("tab", cx);
+    for key in ["enter", "space"] {
+        page.update(cx, |p, _| p.said.clear());
+        hold(key, 5, cx);
+        let_go(key, cx);
+        assert_eq!(said(&page, cx), ["open"], "{key}");
+        press("escape", cx);
+        assert_eq!(said(&page, cx), ["open", "close"], "{key}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_held_enter_runs_no_command_of_a_palette_it_opened(cx: &mut TestAppContext) {
+    let (page, cx) = opener("palette", cx);
+    page.update(cx, |p, cx| {
+        p.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    for _ in 0..3 {
+        down("enter", true, cx);
+    }
+    assert!(said(&page, cx).is_empty());
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["close", "yes"]);
+}
+
+#[gpui_kit::test]
+fn the_rest_of_a_held_key_does_not_press_what_gets_the_focus(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |_, page, cx| {
+            let on = |word: &'static str| {
+                let page = page.clone();
+                move |_: &_, _: &mut _, cx: &mut App| say(&page, word, cx)
+            };
+            let set = page.clone();
+            let c = dark();
+            let row = kit::stop(kit::row("row", &c).child("Row").on_click(on("row")), &c, cx);
+            let parts = [
+                Button::new("button", "Button")
+                    .on_click(on("button"))
+                    .into_any_element(),
+                Link::new("link", "Link").on_click(on("link")).into_any_element(),
+                Checkbox::new("check", "Check", false)
+                    .on_change(move |_, _, cx| say(&set, "check", cx))
+                    .into_any_element(),
+                kit::button("kit", "Kit", &c).on_click(on("kit")).into_any_element(),
+                kit::primary("main", "Main", "", &c)
+                    .on_click(on("main"))
+                    .into_any_element(),
+                keys::over(div().id("rows").child(row), "Rows", None).into_any_element(),
+            ];
+            div().children(parts).into_any_element()
+        },
+        cx,
+    );
+    let mut all = vec![];
+    for word in ["button", "link", "check", "kit", "main", "row"] {
+        press("tab", cx);
+        for key in ["enter", "space"] {
+            down(key, true, cx);
+            down(key, true, cx);
+            let_go(key, cx);
+            assert_eq!(said(&page, cx), all, "{word}, {key}");
+        }
+        hold("enter", 3, cx);
+        let_go("enter", cx);
+        all.push(word.to_owned());
+        assert_eq!(said(&page, cx), all);
+    }
+}
+
+#[gpui_kit::test]
+fn a_held_key_opens_a_select_and_a_combobox_once_and_chooses_once(cx: &mut TestAppContext) {
+    let (page, cx) = journey(cx);
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| window.focus_next(cx));
+    for key in ["enter", "space"] {
+        page.update(cx, |p, _| p.told.clear());
+        hold(key, 5, cx);
+        let_go(key, cx);
+        assert_eq!(lists_open(cx), 1, "{key}");
+        hold("down", 2, cx);
+        hold(key, 5, cx);
+        let_go(key, cx);
+        assert_eq!(lists_open(cx), 0, "{key}");
+        assert_eq!(page.read_with(cx, |p, _| p.told.len()), 1, "{key}");
+    }
+    press("tab", cx);
+    press("tab", cx);
+    page.update(cx, |p, _| p.told.clear());
+    hold("enter", 4, cx);
+    let_go("enter", cx);
+    assert_eq!(lists_open(cx), 1);
+    assert!(page.read_with(cx, |p, _| p.told.is_empty()));
+    press("down", cx);
+    // An even number of times would leave it as it was.
+    hold("enter", 5, cx);
+    let_go("enter", cx);
+    assert_eq!(page.read_with(cx, |p, _| p.told.len()), 1);
+    assert_eq!(lists_open(cx), 1);
+}
+
+#[gpui_kit::test]
+fn a_held_enter_opens_the_calendar_and_chooses_no_day(cx: &mut TestAppContext) {
+    let (page, cx) = trip(friday, cx);
+    hold("enter", 5, cx);
+    let_go("enter", cx);
+    assert_eq!(day(cx), on("Friday 14 May 2027", true));
+    hold("right", 2, cx);
+    assert_eq!(day(cx), on("Monday 17 May 2027", false));
+    hold("enter", 5, cx);
+    let_go("enter", cx);
+    assert_eq!(day(cx), None);
+    let monday = Date::Single(Some(date(2027, 5, 17)));
+    assert_eq!(page.read_with(cx, |p, _| p.changes.borrow().clone()), [monday]);
+}
+
+#[gpui_kit::test]
+fn a_held_space_picks_a_row_once(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let (photos, cx) = cx.add_window_view(|_, cx| Photos {
+        focus: cx.focus_handle().tab_index(0).tab_stop(true),
+        picked: Selection::default(),
+    });
+    cx.run_until_parked();
+    let picked = |cx: &VisualTestContext| photos.read_with(cx, |p, _| p.picked.iter().collect::<Vec<_>>());
+    cx.update(|window, cx| window.focus_next(cx));
+    for repeats in [1, 2] {
+        hold("space", repeats, cx);
+        assert_eq!(picked(cx), [0]);
+        press("escape", cx);
+        assert!(picked(cx).is_empty());
+    }
+    press("space", cx);
+    // The rest of an Escape that closed a dialog.
+    down("escape", true, cx);
+    assert_eq!(picked(cx), [0]);
+    hold("shift-down", 2, cx);
+    assert_eq!(picked(cx), [0, 1, 2, 3]);
+}
+
+#[gpui_kit::test]
+fn a_held_delete_closes_one_document(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let (pick, close) = (page.clone(), page.clone());
+            DocTabs::new("docs", "Documents", ["One", "Two", "Three"].map(DocTab::new), 1)
+                .on_pick(move |to, _, cx| say(&pick, format!("pick {to}"), cx))
+                .on_close(move |at, _, cx| say(&close, format!("close {at}"), cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    press("tab", cx);
+    hold("delete", 4, cx);
+    assert_eq!(said(&page, cx), ["close 1"]);
+    hold("right", 1, cx);
+    assert_eq!(said(&page, cx), ["close 1", "pick 2", "pick 2"]);
+}
+
+#[gpui_kit::test]
+fn a_held_arrow_goes_on_through_rows(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |_, page, cx| numbered("Trip", 0..6, &[], page, cx).into_any_element(),
+        cx,
+    );
+    press("tab", cx);
+    hold("down", 3, cx);
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["Trip 4"]);
+}
+
+#[gpui_kit::test]
+fn a_held_arrow_goes_on_along_a_slider(cx: &mut TestAppContext) {
+    let (sliders, cx) = sliders(cx);
+    press("tab", cx);
+    press("tab", cx);
+    hold("right", 3, cx);
+    assert_eq!(range(&sliders, cx), (40., 60.));
+}
+
+#[gpui_kit::test]
+fn an_escape_that_a_closed_field_does_not_need_goes_to_the_app(cx: &mut TestAppContext) {
+    actions!(test, [GoBack]);
+    let (_, cx) = journey(cx);
+    let back = Rc::new(RefCell::new(0));
+    let told = back.clone();
+    cx.update(|_, cx| {
+        cx.bind_keys([KeyBinding::new("escape", GoBack, Some("Root"))]);
+        cx.on_action(move |_: &GoBack, _| *told.borrow_mut() += 1);
+    });
+    for n in 1..=3 {
+        press("tab", cx);
+        press("enter", cx);
+        // Closes the list, and only the next one is for the app.
+        press("escape", cx);
+        assert_eq!(*back.borrow(), n - 1);
+        press("escape", cx);
+        assert_eq!(*back.borrow(), n);
+    }
 }

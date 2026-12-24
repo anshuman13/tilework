@@ -694,6 +694,10 @@ impl RenderOnce for DocTabs {
                 };
                 if let (Some(act), Some(to)) = (act, to) {
                     cx.stop_propagation();
+                    // A held one would close the tab that comes next.
+                    if e.is_held && matches!(key, "delete" | "backspace") {
+                        return;
+                    }
                     act(&to, window, cx);
                 }
             })

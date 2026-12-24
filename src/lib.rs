@@ -86,6 +86,7 @@ pub mod file_icon;
 mod file_picker;
 mod fonts;
 mod frame;
+mod held;
 mod highlight;
 mod hooks;
 mod icons;
@@ -156,9 +157,9 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     fonts::load(cx);
     days::init(cx);
     layer::init(cx);
+    held::init(cx);
     dialog::init(cx);
     overlay::init(cx);
-    palette::init(cx);
     reveal::init(cx);
     keys::init(cx);
     toolbar::init(cx);
