@@ -301,7 +301,7 @@ middle number and has a line that starts with "Breaking:".
 - The number of a `stat` stays on one line, in smaller letters where it has no room. It broke in the middle and read as a smaller
   number.
 
-## 0.1.0 - 2026-12-23
+## [0.1.0] - 2026-12-23
 
 ### Added
 
