@@ -1,4 +1,8 @@
-// Where the focus goes when a dialog, a palette or a popover closes.
+// Where the focus goes when a dialog, a palette or a popover closes, and which presses are not for it yet.
+use std::cell::Cell;
+use std::rc::Rc;
+
+use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 pub(crate) struct Layer {
@@ -7,6 +11,8 @@ pub(crate) struct Layer {
     back: Vec<FocusHandle>,
     // Not yet closed, and nothing has given the focus back.
     open: bool,
+    // A click began since it opened.
+    clicked: Rc<Cell<bool>>,
 }
 
 #[derive(Default)]
@@ -16,6 +22,28 @@ impl Global for Layers {}
 
 pub(crate) fn init(cx: &mut App) {
     cx.set_global(Layers::default());
+}
+
+// Drops the second press of a double click that opened a layer with its first one, wherever it lies. `clicked` is false
+// as the layer opens.
+pub(crate) fn rest_of_click(clicked: Rc<Cell<bool>>) -> impl IntoElement {
+    canvas(
+        |_, _, _| (),
+        move |_, (), window, _| {
+            window.on_mouse_event(move |e: &MouseDownEvent, phase, _, cx| {
+                if phase != DispatchPhase::Capture {
+                    return;
+                }
+                if e.click_count < 2 {
+                    clicked.set(true);
+                } else if !clicked.get() {
+                    cx.stop_propagation();
+                }
+            });
+        },
+    )
+    .absolute()
+    .size_0()
 }
 
 // The focus is on something in the last frame.
@@ -62,6 +90,7 @@ impl Layer {
             focus,
             back: vec![],
             open: false,
+            clicked: Rc::default(),
         }
     }
 
@@ -75,6 +104,7 @@ impl Layer {
     pub(crate) fn open(&mut self, window: &Window, cx: &mut Context<Self>) {
         let this = cx.weak_entity();
         self.open = true;
+        self.clicked.set(false);
         self.back = way_back(Some(&this), window, cx);
         if !cx.has_global::<Layers>() {
             return;
@@ -82,6 +112,11 @@ impl Layer {
         let layers = &mut cx.global_mut::<Layers>().0;
         layers.retain(|l| *l != this && l.upgrade().is_some());
         layers.push(this);
+    }
+
+    // Goes into it, before what closes it.
+    pub(crate) fn rest_of_click(&self) -> impl IntoElement + use<> {
+        rest_of_click(self.clicked.clone())
     }
 
     // The nearest one that is still drawn gets the focus.

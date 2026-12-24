@@ -199,7 +199,8 @@ impl RenderOnce for CommandPalette {
             state.update(cx, |state, cx| state.focus(window, cx));
             (state, focus, layer)
         });
-        let (state, focus, _) = open.read(cx).clone();
+        let (state, focus, layer) = open.read(cx).clone();
+        let rest_of_click = layer.read(cx).rest_of_click();
         let groups = grouped(self.commands);
         let mut list = base::Command::new(&state)
             .bordered(false)
@@ -263,7 +264,11 @@ impl RenderOnce for CommandPalette {
             // gpui-kit passes it on once the field is empty. It stops here, so that a dialog around this stays open.
             .on_action(move |_: &Cancel, window, cx| leave(window, cx))
             .occlude()
-            .on_mouse_down(MouseButton::Left, move |_, window, cx| beside(window, cx))
+            .on_mouse_down(MouseButton::Left, move |e, window, cx| {
+                if e.click_count < 2 {
+                    beside(window, cx);
+                }
+            })
             .flex()
             .items_start()
             .justify_center()
@@ -273,6 +278,7 @@ impl RenderOnce for CommandPalette {
             .text_size(tokens::TEXT_BODY)
             .text_color(c.fg)
             .bg(c.surf_bg.opacity(0.6))
+            .child(rest_of_click)
             .child(card)
             .focus_trap(self.id, &focus);
         deferred(anchored().position(point(Pixels::ZERO, Pixels::ZERO)).child(layer)).with_priority(LAYER)

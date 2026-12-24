@@ -237,6 +237,9 @@ middle number and has a line that starts with "Breaking:".
 - The list of a `Field::select`, `combobox` or `date` that is disabled while it is open closes. It could still be used.
 - Tab passes a disabled `Field::text`, `area` or `number`.
 - Disabled `Choices::segments` and `tabs` show no hover, and a screen reader is told that the cross of a `Tag` is disabled.
+- A double click on a button that opens a `Modal`, `kit::dialog`, `CommandPalette`, `popover` or menu leaves it open and presses
+  nothing in it. The second press closed it again, or answered a question whose button lay under the pointer. A double click
+  beside two dialogs closes only the upper one.
 - A `kit::dialog` or `Modal` opened from a `popover` that closes keeps the focus, so Escape closes it and Tab stays in it.
 - When a `Modal`, `kit::dialog`, `CommandPalette` or `popover` closes and the part that opened it is gone, the focus goes to what
   had it before that part.

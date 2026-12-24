@@ -18,9 +18,9 @@ use gpui_kit::prelude::*;
 use gpui_kit::test::{TestEventExt, TestQueryExt, TestWindowExt};
 use gpui_kit::{
     AnyElement, App, Bounds, ClickEvent, Context, DispatchPhase, Entity, ExternalPaths, FileDropEvent, FocusHandle,
-    Focusable, IntoElement, KeyBinding, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton, Pixels, Render, Role,
-    ScrollDelta, ScrollEvent, ScrollHandle, SharedString, TestAppContext, TouchPhase, VisualTestContext, Window,
-    actions, canvas, div, point, px, size,
+    Focusable, IntoElement, KeyBinding, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton, MouseDownEvent, MouseUpEvent,
+    Pixels, Render, Role, ScrollDelta, ScrollEvent, ScrollHandle, SharedString, TestAppContext, TouchPhase,
+    VisualTestContext, Window, actions, canvas, div, point, px, size,
 };
 use jiff::civil::{Weekday, date};
 use tilework_gpui::chart::{self, Series};
@@ -11402,4 +11402,236 @@ fn an_error_that_comes_with_the_focus_is_only_read_out_by_itself(cx: &mut TestAp
     cx.update(|window, _| window.activate_window());
     cx.run_until_parked();
     assert_eq!(name_at_focus(cx), "Size, kg, error: Too large");
+}
+
+// Presses at one place with these counts, as the system tells them.
+fn clicks(at: gpui_kit::Point<Pixels>, button: MouseButton, counts: &[usize], cx: &mut VisualTestContext) {
+    cx.simulate_mouse_move(at, None, Default::default());
+    for &click_count in counts {
+        cx.simulate_event(MouseDownEvent {
+            position: at,
+            modifiers: Default::default(),
+            button,
+            click_count,
+            first_mouse: false,
+        });
+        cx.run_until_parked();
+        cx.simulate_event(MouseUpEvent {
+            position: at,
+            modifiers: Default::default(),
+            button,
+            click_count,
+        });
+        cx.run_until_parked();
+    }
+}
+
+const LEFT: MouseButton = MouseButton::Left;
+// Beside the card of each kind.
+const FAR: (f32, f32) = (6., 500.);
+
+// A button over the whole page that opens a layer of the kind in `picked`.
+fn opens(state: &Page, page: &Entity<Page>) -> AnyElement {
+    let kind = state.picked.clone().unwrap_or_default();
+    let does = |word: &'static str, open: bool| {
+        let page = page.clone();
+        move |cx: &mut App| {
+            page.update(cx, |p, _| p.open = open);
+            say(&page, word, cx);
+        }
+    };
+    let (open, close, yes, inner) = (
+        does("open", true),
+        does("close", false),
+        does("yes", false),
+        does("inner", true),
+    );
+    if kind == "popover" {
+        return popover("over", Button::new("opener", "Opener"), move |_, _| "What to show")
+            .open(state.open)
+            .on_open_change(move |now, _, cx| if *now { open(cx) } else { close(cx) })
+            .into_any_element();
+    }
+    let modal = |close: Box<dyn Fn(&mut App)>| {
+        let inner = inner.clone();
+        Modal::new("over", "New trip", move |_, _, cx| close(cx)).child(
+            div()
+                .debug_selector(|| "inner".into())
+                .child(Button::new("inner", "Inner").on_click(move |_, _, cx| inner(cx))),
+        )
+    };
+    let over = state.open.then(|| match kind.as_str() {
+        "modal" => modal(Box::new(close)).into_any_element(),
+        "side" => modal(Box::new(close)).side().into_any_element(),
+        "held" => modal(Box::new(close)).held().into_any_element(),
+        "palette" => CommandPalette::new("over", move |_, cx| close(cx))
+            .command(Command::new("New", "", move |_, cx| yes(cx)))
+            .into_any_element(),
+        _ => kit::dialog(
+            "over",
+            "Leave?",
+            "Now.",
+            "Leave",
+            move |_, _, cx| yes(cx),
+            move |_, _, cx| close(cx),
+        )
+        .into_any_element(),
+    });
+    div()
+        .size_full()
+        .child(
+            div()
+                .id("opener")
+                .track_focus(&state.field)
+                .size_full()
+                .on_click(move |_, _, cx| open(cx)),
+        )
+        .children(over)
+        .into_any_element()
+}
+
+fn opener<'a>(kind: &str, cx: &'a mut TestAppContext) -> (Entity<Page>, &'a mut VisualTestContext) {
+    let (page, cx) = shown(opens, cx);
+    page.update(cx, |p, cx| {
+        p.picked = Some(kind.to_owned());
+        cx.notify();
+    });
+    cx.run_until_parked();
+    (page, cx)
+}
+
+#[gpui_kit::test]
+fn a_double_click_opens_each_layer_and_leaves_it_open(cx: &mut TestAppContext) {
+    for kind in ["modal", "side", "held", "question", "palette", "popover"] {
+        for counts in [&[1][..], &[1, 2], &[1, 2, 3]] {
+            let at = format!("{kind}, {counts:?}");
+            let (page, cx) = opener(kind, cx);
+            let far = point(px(FAR.0), px(FAR.1));
+            let button = if kind == "popover" {
+                point(px(20.), px(10.))
+            } else {
+                far
+            };
+            clicks(button, LEFT, counts, cx);
+            assert_eq!(said(&page, cx), ["open"], "{at}");
+            let (opener, own) = page.read_with(cx, |p, _| (p.field.clone(), p.focus.clone()));
+            let now = focus_now(cx);
+            assert!(now.is_some() && now != Some(opener) && now != Some(own), "{at}: focus");
+            if kind == "popover" {
+                assert_eq!(dialogs_open(cx), 1, "{at}");
+            }
+            // A click of its own beside the card, at once.
+            clicks(far, LEFT, &[1], cx);
+            let after: &[&str] = if kind == "held" { &["open"] } else { &["open", "close"] };
+            assert_eq!(said(&page, cx), after, "{at}");
+        }
+    }
+}
+
+fn dialogs_open(cx: &mut VisualTestContext) -> usize {
+    cx.simulate_accessibility_activation();
+    dialogs(cx).len()
+}
+
+#[gpui_kit::test]
+fn a_double_click_presses_no_button_of_the_layer_it_opens(cx: &mut TestAppContext) {
+    let (page, cx) = opener("question", cx);
+    clicks(point(px(FAR.0), px(FAR.1)), LEFT, &[1], cx);
+    let places = ["question-act", "question-cancel"].map(|part| cx.debug_bounds(part).unwrap().center());
+    press("escape", cx);
+    for (place, answer) in places.into_iter().zip(["yes", "close"]) {
+        page.update(cx, |p, _| p.said.clear());
+        clicks(place, LEFT, &[1, 2, 3], cx);
+        assert_eq!(said(&page, cx), ["open"], "{answer}");
+        clicks(place, LEFT, &[1], cx);
+        assert_eq!(said(&page, cx), ["open", answer]);
+    }
+}
+
+#[gpui_kit::test]
+fn a_double_click_in_an_open_layer_works_as_before(cx: &mut TestAppContext) {
+    let (page, cx) = opener("modal", cx);
+    clicks(point(px(FAR.0), px(FAR.1)), LEFT, &[1, 2], cx);
+    let inner = cx.debug_bounds("inner").unwrap();
+    let inner = point(inner.left() + px(12.), inner.center().y);
+    clicks(inner, LEFT, &[1, 2], cx);
+    assert_eq!(said(&page, cx), ["open", "inner", "inner"]);
+}
+
+#[gpui_kit::test]
+fn a_double_click_beside_two_dialogs_closes_one(cx: &mut TestAppContext) {
+    let draw: Draw = |state, page| {
+        let does = |word: &'static str| {
+            let page = page.clone();
+            move |_: &ClickEvent, _: &mut Window, cx: &mut App| say(&page, word, cx)
+        };
+        let gone = |word: &str| state.said.iter().any(|s| s == word);
+        let top = (!gone("top")).then(|| match state.picked.as_deref() {
+            Some("question") => {
+                kit::dialog("top", "Leave?", "Now.", "Leave", does("yes"), does("top")).into_any_element()
+            }
+            _ => Modal::new("top", "Top", does("top")).into_any_element(),
+        });
+        let under = (!gone("under")).then(|| Modal::new("under", "Under", does("under")));
+        div().children(under).children(top).into_any_element()
+    };
+    for kind in ["modal", "question"] {
+        let (page, cx) = shown(draw, cx);
+        page.update(cx, |p, cx| {
+            p.picked = Some(kind.to_owned());
+            cx.notify();
+        });
+        cx.run_until_parked();
+        let far = point(px(FAR.0), px(FAR.1));
+        clicks(far, LEFT, &[1, 2], cx);
+        assert_eq!(said(&page, cx), ["top"], "{kind}");
+        clicks(far, LEFT, &[1], cx);
+        assert_eq!(said(&page, cx), ["top", "under"], "{kind}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_double_click_opens_or_closes_a_menu_once(cx: &mut TestAppContext) {
+    let (page, cx) = shown(menu_buttons, cx);
+    cx.simulate_accessibility_activation();
+    for name in ["Newest", "Filter", "3 people", "More for Oslo"] {
+        for counts in [&[1, 2][..], &[1, 2, 3]] {
+            let at = cx.update(|window, cx| {
+                window.render_frame(cx);
+                window.find_by_label(name).bounds().center()
+            });
+            clicks(at, LEFT, counts, cx);
+            assert_eq!(menus_open(cx), 1, "{name}: {counts:?}");
+            clicks(at, LEFT, counts, cx);
+            assert_eq!(menus_open(cx), 0, "{name}: {counts:?}");
+        }
+    }
+    assert!(said(&page, cx).is_empty());
+}
+
+#[gpui_kit::test]
+fn a_double_click_opens_or_closes_a_popover_once(cx: &mut TestAppContext) {
+    let (page, cx) = opener("popover", cx);
+    let at = point(px(20.), px(10.));
+    clicks(at, LEFT, &[1, 2, 3], cx);
+    clicks(at, LEFT, &[1, 2, 3], cx);
+    assert_eq!(said(&page, cx), ["open", "close"]);
+}
+
+#[gpui_kit::test]
+fn a_double_right_click_leaves_the_menu_of_a_row_open(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let row = kit::row("oslo", &dark()).child("Oslo");
+            menu::on_right_click("oslo", row, Rc::new(trip_entries(page)))
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let at = point(px(20.), px(10.));
+    clicks(at, MouseButton::Right, &[1, 2], cx);
+    assert_eq!(menus_open(cx), 1);
+    clicks(point(px(700.), px(500.)), LEFT, &[1], cx);
+    assert_eq!(menus_open(cx), 0);
+    assert!(said(&page, cx).is_empty());
 }

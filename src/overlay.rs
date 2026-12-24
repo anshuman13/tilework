@@ -185,6 +185,7 @@ impl RenderOnce for Modal {
             Layer::opened(focus, window, cx)
         });
         let focus = layer.read(cx).focus.clone();
+        let rest_of_click = layer.read(cx).rest_of_click();
         let scroll = window.use_keyed_state(
             ElementId::from((ElementId::from(self.id.clone()), "scroll")),
             cx,
@@ -295,8 +296,11 @@ impl RenderOnce for Modal {
             .occlude()
             // The card stops its own clicks, and so does what opens from a field in it.
             .when_some(beside, |d, close| {
-                d.on_mouse_down(MouseButton::Left, move |_, window, cx| {
-                    close(&ClickEvent::default(), window, cx)
+                d.on_mouse_down(MouseButton::Left, move |e, window, cx| {
+                    // A double click closes one of two.
+                    if e.click_count < 2 {
+                        close(&ClickEvent::default(), window, cx);
+                    }
                 })
             })
             .flex()
@@ -314,6 +318,7 @@ impl RenderOnce for Modal {
             .font_weight(FontWeight::NORMAL)
             .whitespace_normal()
             .bg(c.surf_bg.opacity(0.6))
+            .child(rest_of_click)
             .child(card.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()))
             .focus_trap(self.id, &focus);
         deferred(anchored().position(point(Pixels::ZERO, Pixels::ZERO)).child(layer)).with_priority(LAYER)
@@ -436,6 +441,7 @@ impl RenderOnce for Popover {
                 layer.update(cx, |layer, cx| layer.closed(window, cx))
             });
         }
+        let rest_of_click = layer.read(cx).rest_of_click();
         let view = window.current_view();
         let toggle = {
             let (state, change) = (state.clone(), self.change);
@@ -475,10 +481,10 @@ impl RenderOnce for Popover {
             })
             .on_mouse_down(MouseButton::Left, {
                 let state = state.clone();
-                move |_, window, cx| {
+                move |e, window, cx| {
                     cx.stop_propagation();
-                    // Not twice before it is drawn again.
-                    if state.read(cx).is_open() == open {
+                    // Once for a double click, and not twice before it is drawn again.
+                    if e.click_count < 2 && state.read(cx).is_open() == open {
                         toggle(window, cx);
                     }
                 }
@@ -522,6 +528,7 @@ impl RenderOnce for Popover {
                 move |_: &Cancel, window, cx| dismiss(window, cx)
             })
             .max_h(window.viewport_size().height - MARGIN * 2.)
+            .child(rest_of_click)
             .child(beside(dismiss))
             .child(follow_focus(area, &scroll))
             .focus_trap("content", &focus);
@@ -540,7 +547,11 @@ pub(crate) fn beside(close: impl Fn(&mut Window, &mut App) + 'static) -> impl In
         },
         move |card, all, window, _| {
             window.on_mouse_event(move |e: &MouseDownEvent, phase, window, cx| {
-                if phase == DispatchPhase::Capture && !card.contains(&e.position) && all.is_hovered(window) {
+                if phase == DispatchPhase::Capture
+                    && e.click_count < 2
+                    && !card.contains(&e.position)
+                    && all.is_hovered(window)
+                {
                     // Last, so that a control that was pressed keeps the focus.
                     let close = close.clone();
                     window.defer(cx, move |window, cx| close(window, cx));

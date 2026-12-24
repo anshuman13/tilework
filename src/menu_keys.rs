@@ -1,4 +1,5 @@
 // The keys of an open menu that gpui-kit does not have: Tab, Home, End and letters.
+use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui_kit::base::actions::{Cancel, SelectDown, SelectUp};
@@ -7,6 +8,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::keys::tab_from;
+use crate::layer::rest_of_click;
 use crate::letters::{Letters, find};
 use crate::menu::{Entry, Room, fill};
 
@@ -46,6 +48,8 @@ struct Open {
     marked: Marked,
     pointer: Point<Pixels>,
     letters: Letters,
+    // A click began since it opened.
+    clicked: Rc<Cell<bool>>,
 }
 
 impl Open {
@@ -72,6 +76,7 @@ impl Open {
 #[derive(Clone)]
 pub(crate) struct MenuKeys {
     open: Entity<Open>,
+    clicked: Rc<Cell<bool>>,
     entries: Rc<Vec<Entry>>,
     max_h: Option<Pixels>,
     // The letters around the button, which are those of its menu.
@@ -87,9 +92,14 @@ impl MenuKeys {
         window: &mut Window,
         cx: &mut App,
     ) -> Self {
-        let open = window.use_keyed_state(ElementId::from((id.into(), "keys")), cx, |_, _| Open::default());
+        let open = window.use_keyed_state(ElementId::from((id.into(), "keys")), cx, |_, _| Open {
+            clicked: Rc::new(Cell::new(true)),
+            ..Open::default()
+        });
+        let clicked = open.read(cx).clicked.clone();
         Self {
             open,
+            clicked,
             entries,
             max_h,
             font: window.text_style().font(),
@@ -108,8 +118,10 @@ impl MenuKeys {
     // Fills a menu that opens.
     pub(crate) fn build(&self, menu: PopupMenu, window: &Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
         let this = cx.weak_entity();
+        self.clicked.set(false);
         self.open.update(cx, |open, _| {
             *open = Open {
+                clicked: self.clicked.clone(),
                 menu: Some(this),
                 pointer: window.mouse_position(),
                 ..Open::default()
@@ -177,7 +189,11 @@ impl MenuKeys {
 
     // Gives the keys to `part`, which is around the menu. Tab goes on from `button`, or without one from what had the
     // focus before.
-    pub(crate) fn on<E: InteractiveElement>(self, part: E, button: Option<FocusHandle>) -> E {
+    pub(crate) fn on<E: InteractiveElement + ParentElement + FluentBuilder>(
+        self,
+        part: E,
+        button: Option<FocusHandle>,
+    ) -> E {
         let leave = |keys: Self, button: Option<FocusHandle>| {
             move |window: &mut Window, cx: &mut App| {
                 if let Some(menu) = keys.menu(window, cx) {
@@ -200,6 +216,15 @@ impl MenuKeys {
                 keys.open.update(cx, |open, _| open.step(down, len, window));
             }
         };
+        let part = part.child(rest_of_click(self.clicked.clone()));
+        // The second press of a double click does not open again what the first one closed.
+        let part = part.when(button.is_some(), |d| {
+            d.capture_any_mouse_down(|e, _, cx| {
+                if e.click_count > 1 {
+                    cx.stop_propagation();
+                }
+            })
+        });
         let (next, back) = (leave(self.clone(), button.clone()), leave(self.clone(), button));
         let (up, down) = (step(self.clone(), false), step(self.clone(), true));
         part.on_action(move |_: &LeaveMenu, window, cx| next(window, cx))

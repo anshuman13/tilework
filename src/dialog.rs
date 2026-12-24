@@ -212,6 +212,7 @@ impl RenderOnce for Dialog {
         let (layer, cancel, act) = (held.layer.clone(), held.cancel.clone(), held.act.clone());
         let scroll = held.scroll.clone();
         let dialog = layer.read(cx).focus.clone();
+        let rest_of_click = layer.read(cx).rest_of_click();
         // The focus goes back first, so an answer may move it on.
         let then = |act: Act| -> Then {
             let layer = layer.clone();
@@ -321,6 +322,7 @@ impl RenderOnce for Dialog {
             .border_color(c.border_strong)
             .bg(c.surf_overlay)
             .shadow_lg()
+            .child(rest_of_click)
             .child(beside({
                 let no = no.clone();
                 move |window, cx| no(window, cx)
