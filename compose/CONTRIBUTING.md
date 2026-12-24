@@ -14,11 +14,11 @@ It runs everything a pull request is checked with.
 
 ## Rules
 
-- Colours come from `palette`, sizes from `Tokens`. To change one, edit the files in `tokens/` and run `./gradlew :tilework:generateTokens`.
+- Colours come from `palette`, sizes from `Tokens`. To change one, edit the files in `tokens/` and run `./gradlew :tilework:generateTokens`. The desktop library has the same `colours.json` and `shared-sizes.json`, so run its generator too.
 - Text that a component shows by itself is a field of `Strings`.
 - A new component has a page in `gallery`, and an example with a preview in `tilework/src/samples` that its documentation links to with `@sample`. Tests fail without them.
 - It also has a page in `docs/components`, listed in `index.json`. Write the text by hand, describe each parameter with `@param` in the code, and run `./gradlew :tilework:generateDocs`, which fills in the example and the API part.
-- A picture in such a page is named after a sample of the gallery: `images/button-sizes-light.png` is the sample "Sizes" on the page of `Button`. The app shows each `Part` of a sample on its own, and leaves out what stands in `DocsOnly`.
+- In such a page, each `###` has one paragraph, then a picture, then the code. A picture right above an example is drawn from that example, and the one under `## Example` is called `images/<page>-example-light.png`. Any other picture is named after a sample of the gallery: `images/button-variants-light.png` is the sample "Variants" on the page of `Button`. The app shows each `Part` of a sample on its own, and leaves out what stands in `DocsOnly`.
 - After a wanted change of the public API, run `./gradlew :tilework:apiDump` and commit `tilework/api/tilework.api`.
 - When a component looks different, run `./gradlew :gallery:recordRoborazziDebug` and commit the pictures.
 - `./gradlew detekt -Pformat` fixes the formatting.
@@ -38,8 +38,8 @@ The first writes all pages to `site/build` and fails on a broken link. The secon
 
 The Overview tab of a component comes from its page in `docs/components`:
 
-- The large picture is the first one on the page. `site/covers.ts` picks another one, or a part of it.
-- Each `###` under Variants that starts with a picture is a card, with the first sentence without code under it. Everything else there goes to the Code tab.
+- The large picture is the one of the example.
+- Each `###` under Variants with a picture is a card, with the first sentence without code under it. Everything else there goes to the Code tab.
 - "Use something else" has the first four lines of "When not to use" that link to another component.
 
 The Foundations pages take their Guidelines tab from `docs/foundations.md` and their colours and sizes from `tokens`. What stands under "In code" there goes to the Code tab. Their Overview tabs are in `site/foundations.ts`. Start is "Use it" in `README.md`, and the table in `docs/components.md` is what the search shows before you type.

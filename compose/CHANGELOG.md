@@ -6,9 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
-- Six ready themes in `Themes`: Rose (the default), Blue, Violet, Teal, Orange and Graphite. `TileworkTheme` takes one, and `Themes.of` makes your own from two accents.
+- Systematic names for colours and sizes, the same as in the desktop library: seven colours with six parts each, such as `textSuccess`, names for text, backgrounds and borders, and `space`, `height`, `radius` and `icon` sizes in `Tokens` by step.
+- Six ready themes in `Themes`: Violet (the default), Rose, Blue, Teal, Orange and Graphite. `TileworkTheme` takes one, and `Themes.of` makes your own from two accents.
 - A website of the docs in `site`, with an overview in seven groups and a search.
-- A page for every component in `docs/components`: when to use it, its variants, states and parameters.
+- A page for every component in `docs/components`: when to use it, a picture of its example, its variants, states and parameters.
 - The pages say how each component behaves with TalkBack and long text, and every example compiles as it stands.
 - `ButtonRow` for two or three buttons that share the width.
 - `MoreRow`, the same line with words of your own.
@@ -26,10 +27,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- Breaking: the colours are the violet and greys of the desktop library, from one file for both. The main button is violet in place of black or white.
+- `withAccent` and `Themes.of` also colour the main button, what is on and the chosen row. A pale accent takes dark text.
+- The `primary` of Material is `primary` in place of `accent`, so a plain Material button looks like a `Btn`.
+- `fill` is behind a neutral `Tag`, `Badge` and `SegmentedControl`, and `segment` is the chosen part of the last.
+- `errFill` is the fill of a button that deletes, with `onErr` on it.
 - The gallery app opens on a list of names in seven groups, and light or dark and the themes have a page of their own. Each component has one page that shows one part at a time.
 - Breaking: `ButtonVariant` is `Filled`, `Outlined` (the default), `Danger` and `Plain`. `Tinted` and `Gray` are gone: use `Outlined`.
 - Buttons are pills, and a medium one is 44dp high. Cancel is outlined in every dialog, and `FormSheet` fills its button once the form is ready.
-- What is chosen or on takes the text colour in place of the accent: `Switch`, `Tabs`, `NavBar`, `NavRail`, `IconBtn`, `ChoiceRow` and the outline of a field in use.
+- What is chosen or on takes the colour of the main button in place of the accent: `Switch`, `Tabs`, `NavBar`, `NavRail`, `IconBtn`, `ChoiceRow` and the outline of a field in use.
 - Breaking: `SerifTitle`, `SerifHeading`, the `serif` of `PageHeader` and `SectionHeader`, and the `icon` of `PageHeader` are gone. All titles look the same.
 - The buttons of a `PageHeader` stand beside the first line of its title. Titles are 20sp and semibold.
 - `ShowAll` is a muted line over the full width, with `start` to line it up with the rows.
@@ -120,5 +126,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `Strings` for the words that components show by themselves.
 - A gallery app and a sample app.
 
-[Unreleased]: https://github.com/anshuman13/tilework-compose/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/anshuman13/tilework/commits/main/compose
 [0.1.0]: https://github.com/anshuman13/tilework-compose/releases/tag/v0.1.0
