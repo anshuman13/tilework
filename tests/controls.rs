@@ -40,6 +40,7 @@ struct Page {
     focus: FocusHandle,
     field: FocusHandle,
     said: Vec<String>,
+    picked: Option<String>,
     open: bool,
     draw: Draw,
 }
@@ -73,6 +74,7 @@ fn shown(draw: Draw, cx: &mut TestAppContext) -> (Entity<Page>, &mut VisualTestC
                 focus,
                 field: cx.focus_handle(),
                 said: vec![],
+                picked: None,
                 open: false,
                 draw,
             })
@@ -3322,6 +3324,7 @@ fn listed(
                 focus: cx.focus_handle(),
                 field: cx.focus_handle(),
                 said: vec![],
+                picked: None,
                 open: false,
                 draw: |_, _| div().into_any_element(),
             });
@@ -8575,6 +8578,97 @@ fn a_step_that_was_clicked_has_the_focus_without_a_ring(cx: &mut TestAppContext)
     press("tab", cx);
     assert_eq!(focused_name(cx), "After");
     assert!(ringed(cx));
+}
+
+const MANY: [(&str, bool); 5] = [
+    ("Trip", false),
+    ("Nights", true),
+    ("Price", false),
+    ("Guests", true),
+    ("State", true),
+];
+
+// The columns in `said`, or all. Those of `MANY` with `true` go in a narrow table, and "State" does not sort.
+fn many_columns(state: &Page, page: &Entity<Page>) -> AnyElement {
+    let shown = |name: &str| state.said.is_empty() || state.said.iter().any(|said| said == name);
+    let columns = MANY
+        .into_iter()
+        .filter(|(name, _)| shown(name))
+        .map(|(name, wide_only)| {
+            let key = if name == "State" { "" } else { name };
+            let column = if name == "Trip" {
+                Column::first(name, key)
+            } else {
+                Column::new(name, key, px(80.))
+            };
+            if wide_only { column.wide_only() } else { column }
+        });
+    let columns: Vec<_> = columns.collect();
+    let row = |i: usize, _: &mut Window, _: &mut App| Row {
+        frame: kit::row(i, &dark()),
+        cells: vec![],
+    };
+    let page = page.clone();
+    let pick = move |to: &Sort, _: &mut Window, cx: &mut App| page.update(cx, |p, _| p.picked = Some(to.by.into()));
+    table::table("trips", columns, Sort::up("Trip"), pick, 1, row).into_any_element()
+}
+
+#[gpui_kit::test]
+fn the_focus_follows_the_column_of_a_heading(cx: &mut TestAppContext) {
+    let (page, cx) = shown(many_columns, cx);
+    cx.simulate_accessibility_activation();
+    for (name, narrow) in [
+        ("Trip", "Trip"),
+        ("Price", "Price"),
+        ("Nights", "Price"),
+        ("Guests", "Price"),
+    ] {
+        wide(900., cx);
+        tab_to(name, &page, cx);
+        wide(500., cx);
+        assert_eq!(focused_name(cx), narrow, "{name}");
+        assert!(ringed(cx), "{name}");
+        press("enter", cx);
+        assert_eq!(page.update(cx, |p, _| p.picked.take()), Some(narrow.to_owned()));
+        wide(900., cx);
+        assert_eq!(focused_name(cx), narrow, "{name}");
+    }
+    // The app takes columns away and brings them back.
+    tab_to("Guests", &page, cx);
+    now(&["Trip", "Guests"], &page, cx);
+    assert_eq!(focused_name(cx), "Guests");
+    now(&[], &page, cx);
+    assert_eq!(focused_name(cx), "Guests");
+    // "State" is as near and cannot have it.
+    now(&["Trip", "Price", "State"], &page, cx);
+    assert_eq!(focused_name(cx), "Price");
+    now(&["Trip", "State"], &page, cx);
+    assert_eq!(focused_name(cx), "Trip");
+}
+
+#[gpui_kit::test]
+fn a_heading_that_is_no_longer_cut_keeps_the_focus_until_tab(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            const COLUMNS: &[Column] = &[Column::first(LONG_TRIP, ""), Column::new("Days", "days", px(80.))];
+            let row = |i: usize, _: &mut Window, _: &mut App| Row {
+                frame: kit::row(i, &dark()),
+                cells: vec![],
+            };
+            table::table("trips", COLUMNS, Sort::up("days"), |_, _, _| {}, 1, row).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    wide(240., cx);
+    press("tab", cx);
+    assert_eq!(focus_of(cx).0, "Label");
+    wide(900., cx);
+    assert_eq!(focus_of(cx).0, "Label");
+    for _ in 0..2 {
+        press("tab", cx);
+        assert_eq!(focused_name(cx), "Days");
+    }
 }
 
 #[gpui_kit::test]

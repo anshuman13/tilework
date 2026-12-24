@@ -13,6 +13,7 @@ use gpui_kit::*;
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::in_view::card_rows;
+use crate::keys::kept_focus;
 use crate::kit::tab_stop;
 use crate::menu::{Entry, on_right_click};
 use crate::reveal::follow_focus_sideways;
@@ -227,8 +228,8 @@ type Draw = Box<dyn Fn(usize, &mut Window, &mut App) -> Row>;
 type Menu = Box<dyn Fn(usize) -> Option<(String, Vec<Entry>)>>;
 
 /// A table with headings that sort, made with `table`. Tab reaches those headings, and Enter or Space presses one. It
-/// scrolls sideways when its columns do not fit. A heading that is cut shows in full in a tooltip, under the pointer and on
-/// the focus from the keyboard.
+/// scrolls sideways when its columns do not fit. When a column with the focus goes, the nearest heading gets it. A
+/// heading that is cut shows in full in a tooltip, under the pointer and on the focus from the keyboard.
 #[derive(IntoElement)]
 pub struct Table {
     id: ElementId,
@@ -328,16 +329,59 @@ impl Table {
     }
 }
 
-// The heading at the place `i` among those that show, of the column `at`.
+// The key of a column, or its heading when it does not sort.
+type Name = (&'static str, SharedString);
+
+fn name(col: &Column) -> Name {
+    let label = if col.key.is_empty() {
+        col.label.clone()
+    } else {
+        "".into()
+    };
+    (col.key, label)
+}
+
+// The focus of each column. When the one that has it no longer shows, the nearest heading that `takes` it gets it.
+fn heading_focus(
+    id: &ElementId,
+    columns: &[Column],
+    takes: impl Fn(usize) -> bool,
+    shows: impl Fn(usize) -> bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Vec<FocusHandle> {
+    let kept = window.use_keyed_state((id.clone(), "focus"), cx, |_, _| Vec::<(Name, FocusHandle)>::new());
+    let before = kept.read(cx).clone();
+    let names: Vec<_> = columns.iter().map(name).collect();
+    let now = kept_focus(before.clone(), &names, cx);
+    let place = |focus: &FocusHandle| now.iter().position(|(_, at)| at == focus);
+    let had = before.iter().position(|(_, focus)| focus.is_focused(window));
+    if let Some(had) = had.filter(|had| !place(&before[*had].1).is_some_and(&shows)) {
+        let mut near: Vec<_> = (0..before.len()).collect();
+        // Of two that are as near, the one after it.
+        near.sort_by_key(|at| (at.abs_diff(had), at < &had));
+        let near = near.into_iter().filter_map(|at| place(&before[at].1));
+        if let Some(to) = near.chain(0..now.len()).find(|at| takes(*at)) {
+            // Before the headings are drawn, so that no frame is without the focus.
+            now[to].1.focus(window, cx);
+        }
+    }
+    let all = now.iter().map(|(_, focus)| focus.clone()).collect();
+    kept.update(cx, |kept, _| *kept = now);
+    all
+}
+
+// The heading at the place `i` among those that show, of the column `at`, with its focus if it can have it.
 fn heading(
     (i, at): (usize, usize),
     col: &Column,
     sort: Sort,
     pick: &Pick,
     fits: &Entity<Vec<Fit>>,
-    c: &Colors,
+    focus: Option<FocusHandle>,
     cx: &App,
 ) -> Stateful<Div> {
+    let c = &Theme::of(cx).c;
     let fit = fits.read(cx).get(at).copied().unwrap_or_default();
     let cut = Cut::default();
     let (seen, fits) = (cut.clone(), fits.clone());
@@ -371,10 +415,12 @@ fn heading(
     if col.key.is_empty() {
         let text = tip_if(text.child(label), col.label.clone(), cut);
         // The keys come to it only to read the rest.
-        let text = if fit.cut {
-            tab_stop(ringed(text).role(Role::Label).aria_value(col.label.clone()), c)
-        } else {
-            text
+        let text = match focus {
+            Some(focus) => {
+                let text = ringed(text).role(Role::Label).aria_value(col.label.clone());
+                tab_stop(text, c).track_focus(&focus)
+            }
+            None => text,
         };
         return cell.child(text);
     }
@@ -401,7 +447,8 @@ fn heading(
         .children(before)
         .child(label)
         .children(after);
-    cell.child(tab_stop(tip_if(button, col.label.clone(), cut), c))
+    let button = tab_stop(tip_if(button, col.label.clone(), cut), c);
+    cell.child(button.when_some(focus, |d, focus| d.track_focus(&focus)))
 }
 
 impl RenderOnce for Table {
@@ -417,16 +464,23 @@ impl RenderOnce for Table {
             fits.update(cx, |fits, _| *fits = vec![Fit::default(); columns.len()]);
         }
         let needs: Vec<_> = fits.read(cx).iter().map(|fit| fit.needs).collect();
-        let shown: Vec<_> = (0..columns.len())
-            .filter(|at| is_wide || !columns[*at].wide_only)
-            .collect();
+        let shows = |at: usize| is_wide || !columns[at].wide_only;
+        let shown: Vec<_> = (0..columns.len()).filter(|at| shows(*at)).collect();
+        let stops = columns.iter().zip(fits.read(cx));
+        let stops: Vec<_> = stops.map(|(col, fit)| !col.key.is_empty() || fit.cut).collect();
+        let focus = heading_focus(&self.id, &columns, |at| shows(at) && stops[at], shows, window, cx);
         let count = shown.len();
         let widths = shown.iter().map(|at| columns[*at].least(needs[*at]));
         // The gaps between them, the rows' padding and the card's border.
         let least = widths.fold(px(0.), |sum, w| sum + w + GAP) - GAP + (kit::ROW_PAD + tokens::LINE) * 2.;
         let places = shown.into_iter().enumerate();
         let head: Vec<_> = places
-            .map(|(i, at)| heading((i, at), &columns[at], self.sort, &self.pick, &fits, &c, cx))
+            .map(|(i, at)| {
+                let (stop, focus) = (stops[at], focus[at].clone());
+                // One that is no longer cut keeps the focus until the user moves it.
+                let focus = (stop || focus.is_focused(window)).then(|| focus.tab_index(0).tab_stop(stop));
+                heading((i, at), &columns[at], self.sort, &self.pick, &fits, focus, cx)
+            })
             .collect();
         let rows = card_rows(self.n, ROW_H, kit::ROW_PAD, true, &c, move |i, window, cx| {
             let row = draw(i, window, cx);
