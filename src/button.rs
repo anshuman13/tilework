@@ -213,6 +213,10 @@ impl Button {
         let split = !self.others.is_empty();
         let main = div()
             .id(self.id.clone())
+            .debug_selector({
+                let label = self.label.clone();
+                move || label.into()
+            })
             .role(Role::Button)
             .aria_label(self.label.clone())
             .flex()
@@ -486,6 +490,10 @@ impl RenderOnce for IconButton {
         let passed = self.disabled && self.tip.is_none();
         let button = div()
             .id(self.id.clone())
+            .debug_selector({
+                let label = self.label.clone();
+                move || label.into()
+            })
             .role(Role::Button)
             .aria_label(self.label.clone())
             .when_some(self.tip.clone(), |d, tip| d.aria_description(tip))

@@ -8,6 +8,7 @@ use std::rc::Rc;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::layer::Layer;
 use crate::overlay::beside;
@@ -128,6 +129,49 @@ pub fn dialog(
     }
 }
 
+// Has the keys scroll a text that nothing in it takes the focus for, while `on` says so.
+pub(crate) fn scroll_on_keys<E: InteractiveElement>(
+    el: E,
+    scroll: &ScrollHandle,
+    on: impl Fn(&Window) -> bool + 'static,
+) -> E {
+    let scroll = scroll.clone();
+    el.on_key_down(move |e, window, cx| {
+        let key = match e.keystroke.key.as_str() {
+            "up" => Scroll::Up,
+            "down" => Scroll::Down,
+            "pageup" => Scroll::PageUp,
+            "pagedown" => Scroll::PageDown,
+            "home" => Scroll::Start,
+            "end" => Scroll::End,
+            _ => return,
+        };
+        if !e.keystroke.modifiers.modified() && scroll.max_offset().y > Pixels::ZERO && on(window) {
+            scroll_by(key, &scroll, window);
+            cx.stop_propagation();
+        }
+    })
+}
+
+// A line at the end of a scroll area while more of it lies below. It stands in what follows the area after `gap`, in a card
+// with a padding of `SPACE_16`.
+pub(crate) fn more_below(scroll: &ScrollHandle, gap: Pixels, c: &Colors) -> impl IntoElement {
+    let (scroll, color) = (scroll.clone(), c.border);
+    canvas(
+        |_, _, _| (),
+        move |line, (), window, _| {
+            if scroll.offset().y - tokens::LINE > -scroll.max_offset().y {
+                window.paint_quad(fill(line, color));
+            }
+        },
+    )
+    .absolute()
+    .top(-gap)
+    .left(-tokens::SPACE_16)
+    .right(-tokens::SPACE_16)
+    .h(tokens::LINE)
+}
+
 fn scroll_by(key: Scroll, scroll: &ScrollHandle, window: &mut Window) {
     let (at, end) = (scroll.offset(), -scroll.max_offset().y);
     let page = (scroll.bounds().size.height - tokens::SPACE_24).max(tokens::SPACE_24);
@@ -185,6 +229,8 @@ impl RenderOnce for Dialog {
             (c.primary, c.on_primary)
         };
         let buttons = div()
+            .relative()
+            .child(more_below(&scroll, tokens::SPACE_6, &c))
             .flex()
             .flex_wrap()
             .flex_none()

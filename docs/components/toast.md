@@ -103,7 +103,7 @@ It is read out, and waits under the pointer or focus. F8 goes there and back, ev
 | `.push(toast, cx)` | Shows a toast for five seconds, or ten when it has an action, and longer while the pointer or the focus is on one. When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another that stays. When one goes while the focus is on it, the focus goes back to where it was. |
 | `.clear(cx)` | Takes all toasts away. |
 | `Toast` | One line of news for `Toasts`. |
-| `Toast::new(text)` | What happened, such as "Copied". |
+| `Toast::new(text)` | What happened, such as "Copied". A long text scrolls, also with the arrow keys from the buttons of the toast. |
 | `.tone(tone)` | Whether it worked. An error stays until the user closes it. |
 | `.action(label, act)` | A button such as Undo, which closes the toast too. |
 | `.stays()` | Stays until the user closes it. |

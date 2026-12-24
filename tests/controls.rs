@@ -7360,3 +7360,332 @@ fn two_sidebar_groups_with_one_name_open_apart(cx: &mut TestAppContext) {
     let rows = |name: &str, cx: &mut VisualTestContext| count("ListItem", name, cx);
     assert_eq!((rows("Oslo", cx), rows("Lom", cx)), (0, 1));
 }
+
+const SMALL: gpui_kit::Size<Pixels> = size(px(320.), px(240.));
+const REASON: &str = "The server did not take the trip, because a day in it has no place to stay. ";
+
+fn bounds_of(name: &'static str, cx: &mut VisualTestContext) -> Bounds<Pixels> {
+    cx.debug_bounds(name).unwrap_or_else(|| panic!("{name} is not drawn"))
+}
+
+fn in_window(b: Bounds<Pixels>, room: gpui_kit::Size<Pixels>) -> bool {
+    b.is_contained_within(&Bounds::new(point(px(0.), px(0.)), room))
+}
+
+fn wheel_at(at: gpui_kit::Point<Pixels>, by: f32, cx: &mut VisualTestContext) {
+    cx.simulate_event(ScrollEvent {
+        position: at,
+        delta: ScrollDelta::Pixels(point(px(0.), px(by))),
+        ..Default::default()
+    });
+    cx.run_until_parked();
+}
+
+fn long_popover(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let page = page.clone();
+    let boxes = move |_: &mut Window, _: &mut App| {
+        div().flex().flex_col().children((0..20u32).map(|i| {
+            let page = page.clone();
+            div().debug_selector(move || format!("City {i}")).child(
+                Checkbox::new(("box", i), format!("City {i}"), false)
+                    .on_change(move |_, _, cx| say(&page, format!("City {i}"), cx)),
+            )
+        }))
+    };
+    div()
+        .flex()
+        .child(popover("cities", Button::new("open", "Cities"), boxes))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn tab_and_the_wheel_reach_the_end_of_a_long_popover(cx: &mut TestAppContext) {
+    for wheels in [false, true] {
+        let (page, cx) = shown(long_popover, cx);
+        cx.simulate_resize(SMALL);
+        press("tab", cx);
+        press("enter", cx);
+        assert!(!in_window(bounds_of("City 19", cx), SMALL));
+        if wheels {
+            wheel_at(point(px(40.), px(120.)), -2000., cx);
+        } else {
+            for _ in 0..20 {
+                press("tab", cx);
+            }
+        }
+        let last = bounds_of("City 19", cx);
+        assert!(in_window(last, SMALL), "{last:?}");
+        cx.simulate_click(last.center(), Default::default());
+        cx.run_until_parked();
+        assert_eq!(said(&page, cx), ["City 19"]);
+        // A click beside it closes it, also once it has scrolled.
+        cx.simulate_click(point(px(310.), px(120.)), Default::default());
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("City 19").is_none());
+    }
+}
+
+#[gpui_kit::test]
+fn a_list_in_a_small_window_scrolls_in_a_popover_and_a_dialog(cx: &mut TestAppContext) {
+    fn rows() -> AnyElement {
+        let c = dark();
+        let rows = (0..20u32).map(|i| {
+            div()
+                .debug_selector(move || format!("Row {i}"))
+                .child(format!("Row {i}"))
+                .into_any_element()
+        });
+        kit::list(rows.collect(), px(12.), &c).into_any_element()
+    }
+    let over: Draw = |_, _| {
+        div()
+            .flex()
+            .child(popover("rows", Button::new("open", "Rows"), |_, _| rows()))
+            .into_any_element()
+    };
+    let dialog: Draw = |_, _| {
+        Modal::new("rows", "Rows", |_, _, _| {})
+            .child(rows())
+            .into_any_element()
+    };
+    for (draw, opens) in [(over, true), (dialog, false)] {
+        let (_, cx) = shown(draw, cx);
+        cx.simulate_resize(SMALL);
+        if opens {
+            press("tab", cx);
+            press("enter", cx);
+        }
+        wheel_at(point(px(40.), px(120.)), -2000., cx);
+        let last = bounds_of("Row 19", cx);
+        assert!(in_window(last, SMALL), "{opens} {last:?}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_dialog_with_long_words_keeps_its_buttons_and_room_for_its_content(cx: &mut TestAppContext) {
+    fn long(state: &Page, page: &Entity<Page>, side: bool) -> AnyElement {
+        let (save, close) = (page.clone(), page.clone());
+        let modal = Modal::new(
+            "trip",
+            if state.open { REASON.repeat(4) } else { "Trip".into() },
+            move |_, _, cx| say(&close, "close", cx),
+        );
+        let modal = if state.open {
+            modal
+        } else {
+            modal.text(REASON.repeat(12))
+        };
+        let modal = if side { modal.side() } else { modal };
+        let boxed = page.clone();
+        modal
+            .held()
+            .child(
+                div().debug_selector(|| "Keep a copy".into()).child(
+                    Checkbox::new("box", "Keep a copy", false).on_change(move |_, _, cx| say(&boxed, "box", cx)),
+                ),
+            )
+            .button(Button::new("save", "Save").on_click(move |_, _, cx| say(&save, "save", cx)))
+            .into_any_element()
+    }
+    let middle: Draw = |state, page| long(state, page, false);
+    let side: Draw = |state, page| long(state, page, true);
+    for draw in [middle, side] {
+        for room in [SMALL, size(px(800.), px(600.))] {
+            for title in [false, true] {
+                let (page, cx) = shown(draw, cx);
+                cx.simulate_resize(room);
+                page.update(cx, |p, cx| {
+                    p.open = title;
+                    cx.notify();
+                });
+                cx.run_until_parked();
+                for name in ["Save", "Close"] {
+                    let b = bounds_of(name, cx);
+                    assert!(in_window(b, room), "{name} is at {b:?}");
+                    cx.simulate_click(b.center(), Default::default());
+                    cx.run_until_parked();
+                }
+                assert_eq!(said(&page, cx), ["save", "close"]);
+                // Past Close.
+                press("tab", cx);
+                press("tab", cx);
+                let b = bounds_of("Keep a copy", cx);
+                assert!(b.size.height > px(12.) && in_window(b, room), "{title} {room:?} {b:?}");
+                assert!(b.bottom() <= bounds_of("Save", cx).top());
+                cx.simulate_click(b.center(), Default::default());
+                cx.run_until_parked();
+                assert_eq!(said(&page, cx).last().unwrap(), "box");
+            }
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn long_toasts_fit_in_a_small_window_and_close(cx: &mut TestAppContext) {
+    for many in [1, 3] {
+        let (news, cx) = news(cx);
+        cx.simulate_resize(SMALL);
+        for i in 0..many {
+            let toast = Toast::new(format!("{i} {}", REASON.repeat(14))).tone(Tone::Err);
+            tell(&news, toast, cx);
+        }
+        cx.run_until_parked();
+        for left in (0..many).rev() {
+            for key in 0..=left {
+                let card = bounds_of(["toast-0", "toast-1", "toast-2"][key], cx);
+                assert!(in_window(card, SMALL), "{card:?}");
+            }
+            let cross = bounds_of("Close", cx);
+            assert!(in_window(cross, SMALL), "{cross:?}");
+            cx.simulate_click(cross.center(), Default::default());
+            cx.run_until_parked();
+        }
+        let toasts = news.read_with(cx, |n, _| n.toasts.clone());
+        assert_eq!(held(&toasts, cx), "[]");
+    }
+}
+
+#[gpui_kit::test]
+fn the_wheel_and_the_keys_scroll_a_long_toast(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    cx.simulate_resize(SMALL);
+    tell(&news, Toast::new(REASON.repeat(14)).tone(Tone::Err), cx);
+    let card = bounds_of("toast-0", cx);
+    let start = bounds_of("toast-text-0", cx);
+    assert!(start.bottom() > card.bottom());
+    wheel_at(point(px(100.), card.center().y), -2000., cx);
+    assert!(bounds_of("toast-text-0", cx).bottom() <= card.bottom());
+    press("f8", cx);
+    press("home", cx);
+    assert_eq!(bounds_of("toast-text-0", cx), start);
+    press("end", cx);
+    assert!(bounds_of("toast-text-0", cx).bottom() <= card.bottom());
+}
+
+#[gpui_kit::test]
+fn the_keys_scroll_a_long_text_in_a_popover_and_a_dialog(cx: &mut TestAppContext) {
+    fn text() -> AnyElement {
+        let text = div().debug_selector(|| "text".into()).child(REASON.repeat(14));
+        text.into_any_element()
+    }
+    let over: Draw = |_, _| {
+        let why = popover("why", Button::new("open", "Why"), |_, _| {
+            div().w(px(200.)).child(text())
+        });
+        div().flex().child(why).into_any_element()
+    };
+    let dialog: Draw = |_, _| {
+        let modal = Modal::new("why", "Why", |_, _, _| {}).child(text());
+        modal.button(Button::new("ok", "OK")).into_any_element()
+    };
+    for (draw, opens) in [(over, true), (dialog, false)] {
+        let (_, cx) = shown(draw, cx);
+        cx.simulate_resize(SMALL);
+        if opens {
+            press("tab", cx);
+            press("enter", cx);
+        }
+        let start = bounds_of("text", cx);
+        assert!(!in_window(start, SMALL));
+        press("end", cx);
+        assert!(bounds_of("text", cx).bottom() < SMALL.height);
+        press("home", cx);
+        assert_eq!(bounds_of("text", cx), start);
+        if !opens {
+            // From a button too.
+            press("tab", cx);
+            press("tab", cx);
+            press("pagedown", cx);
+            assert!(bounds_of("text", cx).top() < start.top());
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn a_long_hover_card_stays_in_the_window_and_scrolls(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let rows = |_: &mut Window, _: &mut App| {
+                let row = |i| {
+                    div()
+                        .debug_selector(move || format!("Row {i}"))
+                        .child(format!("Row {i}"))
+                };
+                div().w(px(120.)).children((0..20).map(row))
+            };
+            let card = tilework_gpui::hover_card("who", div().size(px(28.)), rows);
+            div().flex().child(card).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_resize(SMALL);
+    cx.run_until_parked();
+    for x in [200., 10.] {
+        cx.simulate_mouse_move(point(px(x), px(20.)), None, Default::default());
+        cx.run_until_parked();
+    }
+    cx.executor().advance_clock(Duration::from_secs(1));
+    cx.run_until_parked();
+    let first = bounds_of("Row 0", cx);
+    assert!(in_window(first, SMALL) && !in_window(bounds_of("Row 19", cx), SMALL));
+    wheel_at(point(first.left() + px(10.), px(150.)), -2000., cx);
+    let last = bounds_of("Row 19", cx);
+    assert!(in_window(last, SMALL), "{last:?}");
+}
+
+struct Choosing(Cities);
+
+impl Render for Choosing {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let city = self.0.clone();
+        let content = move |_: &mut Window, _: &mut App| {
+            div().w(px(200.)).child(div().h(px(400.))).child(
+                div()
+                    .debug_selector(|| "city".into())
+                    .child(Field::select("City", &city)),
+            )
+        };
+        div().size_full().child(
+            div()
+                .flex()
+                .child(popover("trip", Button::new("open", "Trip"), content)),
+        )
+    }
+}
+
+#[gpui_kit::test]
+fn a_select_opens_over_a_popover_that_scrolled(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let city = select_state(["Oslo", "Bergen", "Bodo", "Hamar"], None, window, cx);
+            cx.new(|_| Choosing(city))
+        })
+    });
+    let (handle, view) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.simulate_resize(SMALL);
+    let button = bounds_of("Trip", cx).center();
+    cx.simulate_click(button, Default::default());
+    cx.run_until_parked();
+    wheel_at(point(px(100.), px(120.)), -2000., cx);
+    let field = bounds_of("city", cx);
+    assert!(in_window(field, SMALL), "{field:?}");
+    cx.simulate_click(point(field.center().x, field.bottom() - px(10.)), Default::default());
+    cx.run_until_parked();
+    let at = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find_by_label("Hamar").bounds()
+    });
+    // Not cut by the popover, which ends 8px over the edge of the window.
+    assert!(at.size.height > px(20.) && in_window(at, SMALL), "{at:?}");
+    cx.simulate_click(at.center(), Default::default());
+    cx.run_until_parked();
+    let chosen = view.read_with(cx, |v, cx| v.0.read(cx).selected_value().cloned());
+    assert_eq!(chosen.as_deref(), Some("Hamar"));
+    // The popover is still open.
+    assert!(cx.debug_bounds("city").is_some());
+}

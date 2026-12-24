@@ -56,7 +56,7 @@ The keyboard and a screen reader do not reach it.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `hover_card(id, trigger, content)` | More about something while the pointer rests on it. Say nothing here that is not said elsewhere: the keyboard does not reach it. |
+| `hover_card(id, trigger, content)` | More about something while the pointer rests on it. Say nothing here that is not said elsewhere: the keyboard does not reach it. It scrolls when it is higher than the window. |
 <!-- end -->
 
 </details>

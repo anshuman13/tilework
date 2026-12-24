@@ -169,6 +169,11 @@ middle number and has a line that starts with "Breaking:".
 - The digits line up in the columns of a `Table` at the right, `kit::end`, the times of a `Timeline` and the values of a chart.
   Those of a slider, a `Badge`, `Pagination` and the head and legend of a chart keep their width as they change.
 - The track of a `Field::slider` keeps its width at every value, so the handle no longer moves under the pointer.
+- A `popover`, a `hover_card`, a `Modal` and the toasts are never higher than the window. What does not fit scrolls with the
+  wheel, with Tab and, for a plain text, with the arrow keys. The buttons of a `Modal` and of a toast stay in reach. A title and
+  text that take over a fifth of the window's height scroll with the content of a `Modal`.
+- A `Modal` and a `kit::dialog` show a line over their buttons while there is more to scroll.
+- A `kit::list` or `kit::card` in a `Modal` keeps its full height and scrolls with the dialog. It was cut off before.
 
 ### Fixed
 

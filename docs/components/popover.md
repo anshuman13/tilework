@@ -46,7 +46,7 @@ let price = popover("price", Button::new("why", "4,200 in all"), |_, cx| {
 ## Keyboard
 
 - Enter or Space opens it, and the focus goes into it.
-- Tab and Shift Tab stay in it.
+- Tab and Shift Tab stay in it, and scroll a long one.
 - Escape closes it, and the focus goes back to the button.
 
 ## API
@@ -57,7 +57,7 @@ let price = popover("price", Button::new("why", "4,200 in all"), |_, cx| {
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `popover(id, trigger, content)` | Content that opens at a button and stays until Escape, a click beside it or another press of the button. The focus goes into it, Tab stays in it, and the focus goes back when it closes. |
+| `popover(id, trigger, content)` | Content that opens at a button and stays until Escape, a click beside it or another press of the button. The focus goes into it, Tab stays in it, and the focus goes back when it closes. It scrolls when it is higher than the window. |
 | `Popover` | What `popover` returns. Its style is that of the card. |
 | `.label(label)` | What a screen reader calls it. Without this it has the name of its `Button` or `IconButton`; give one to a popover at any other button. |
 | `.anchor(anchor)` | The corner of the card that stands at the button. At first it is the top left, so the card opens under the button. |

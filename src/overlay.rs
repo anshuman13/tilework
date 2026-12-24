@@ -11,7 +11,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::button::{Button, IconButton};
-use crate::dialog::Dismiss;
+use crate::dialog::{Dismiss, more_below, scroll_on_keys};
 use crate::hooks::hooks;
 use crate::layer::Layer;
 use crate::reveal::follow_focus;
@@ -21,6 +21,11 @@ use crate::tokens;
 const CONTEXT: &str = "Modal";
 // Under a question and under what opens from a field in it, which gpui-kit draws at 100.
 const LAYER: usize = 1;
+// The part of the window's height that the title and the text of a dialog take at most without scrolling.
+const HEAD_MOST: f32 = 0.2;
+
+// What gpui-kit keeps between the window and what opens at a button.
+const MARGIN: Pixels = tokens::SPACE_8;
 
 type Close = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -30,8 +35,9 @@ pub(crate) fn init(cx: &mut App) {
 }
 
 /// Content over the whole window, in the middle or as a panel at the `side`. Tab stays in it, and Escape, its close
-/// button or a click beside it closes it. Draw it for as long as it is open; the focus goes back when it is gone. A
-/// question with two answers is [`kit::dialog`](crate::kit::dialog).
+/// button or a click beside it closes it. What does not fit in the window scrolls, and the buttons stay. Draw it for as
+/// long as it is open; the focus goes back when it is gone. A question with two answers is
+/// [`kit::dialog`](crate::kit::dialog).
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -134,6 +140,34 @@ impl ParentElement for Modal {
     }
 }
 
+// Keeps a part that cuts what does not fit, such as a list, at its full height, so that the area around it scrolls.
+fn whole(mut part: AnyElement) -> AnyElement {
+    let keep = |style: &mut StyleRefinement| {
+        if style.overflow.y == Some(Overflow::Hidden) && style.flex_shrink.is_none() {
+            style.flex_shrink = Some(0.);
+        }
+    };
+    if let Some(part) = part.downcast_mut::<Div>() {
+        keep(part.style());
+    } else if let Some(part) = part.downcast_mut::<Stateful<Div>>() {
+        keep(part.style());
+    }
+    part
+}
+
+// How high this text gets in this width.
+fn height(text: &SharedString, size: Pixels, weight: FontWeight, room: Pixels, window: &Window) -> Pixels {
+    let mut style = window.text_style();
+    style.font_size = size.into();
+    style.font_weight = weight;
+    let line = style.line_height_in_pixels(window.rem_size());
+    let run = style.to_run(text.len());
+    let shaped = window
+        .text_system()
+        .shape_text(text.clone(), size, &[run], Some(room), None);
+    shaped.map_or(line, |lines| lines.iter().map(|l| l.size(line).height).sum())
+}
+
 impl RenderOnce for Modal {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
@@ -159,43 +193,59 @@ impl RenderOnce for Modal {
         let size = window.viewport_size();
         let side = self.side;
         let close = self.close;
-        let head = div()
+        let room = self.width.min(size.width) - tokens::SPACE_16 * 2. - tokens::H_CONTROL - tokens::SPACE_8;
+        let words = height(&self.title, tokens::TEXT_TITLE, FontWeight::MEDIUM, room, window)
+            + self.text.as_ref().map_or(Pixels::ZERO, |t| {
+                tokens::SPACE_4 + height(t, tokens::TEXT_BODY, FontWeight::NORMAL, room, window)
+            });
+        // Longer ones scroll with the content, or they leave it no room.
+        let stays = words <= size.height * HEAD_MOST;
+        let title = div()
             .flex()
-            .items_start()
-            .gap(tokens::SPACE_8)
+            .flex_col()
+            .min_w_0()
+            .gap(tokens::SPACE_4)
             .child(
                 div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w_0()
-                    .gap(tokens::SPACE_4)
-                    .child(
-                        div()
-                            .text_size(tokens::TEXT_TITLE)
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_color(c.fg_strong)
-                            .child(self.title.clone()),
-                    )
-                    .children(self.text.clone().map(|t| div().text_color(c.fg_muted).child(t))),
+                    .text_size(tokens::TEXT_TITLE)
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(c.fg_strong)
+                    .child(self.title.clone()),
             )
-            .child(IconButton::new("close", hooks().strings.close, "close").on_click({
-                let close = close.clone();
-                move |event, window, cx| close(event, window, cx)
-            }));
+            .children(self.text.clone().map(|t| div().text_color(c.fg_muted).child(t)));
+        let cross = IconButton::new("close", hooks().strings.close, "close").on_click({
+            let close = close.clone();
+            move |event, window, cx| close(event, window, cx)
+        });
+        let cross = scroll_on_keys(div().flex_none(), &scroll, |_| true).child(cross);
+        let (above, inside) = if stays {
+            (Some(title), None)
+        } else {
+            (None, Some(title))
+        };
         let body = div()
             .id("body")
             .flex()
             .flex_col()
             .flex_1()
             .min_h_0()
+            .min_w_0()
             .gap(tokens::SPACE_12)
             .overflow_y_scroll()
             .track_scroll(&scroll)
-            .children(self.body);
+            .children(inside.map(|d| d.flex_none()))
+            .children(self.body.into_iter().map(whole));
         let body = follow_focus(body, &scroll);
+        // The cross comes first for Tab and stands at the right.
+        let row = div().flex().flex_row_reverse().gap(tokens::SPACE_8).child(cross);
+        let content = match above {
+            Some(title) => vec![row.child(title.flex_1()).into_any_element(), body.into_any_element()],
+            None => vec![row.flex_1().min_h_0().child(body).into_any_element()],
+        };
         let foot = (!self.foot.is_empty()).then(|| {
-            div()
+            scroll_on_keys(div(), &scroll, |_| true)
+                .relative()
+                .child(more_below(&scroll, tokens::SPACE_16, &c))
                 .flex()
                 .flex_wrap()
                 .flex_none()
@@ -225,10 +275,10 @@ impl RenderOnce for Modal {
                 }
             })
             .occlude()
-            .child(head)
-            .child(body)
+            .children(content)
             .children(foot);
-        let layer = div()
+        let own = focus.clone();
+        let layer = scroll_on_keys(div(), &scroll, move |window| own.is_focused(window))
             .id(self.id.clone())
             .role(Role::Dialog)
             .aria_label(self.title)
@@ -270,7 +320,7 @@ impl RenderOnce for Modal {
 }
 
 /// Content that opens at a button and stays until Escape, a click beside it or another press of the button. The focus goes
-/// into it, Tab stays in it, and the focus goes back when it closes.
+/// into it, Tab stays in it, and the focus goes back when it closes. It scrolls when it is higher than the window.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -414,7 +464,7 @@ impl RenderOnce for Popover {
                 }
             }
         };
-        let popup = Popup::new(self.id, (self.trigger)(open))
+        let popup = Popup::new(self.id.clone(), (self.trigger)(open))
             .anchor(self.anchor)
             .offset(window.rem_size() * 0.25)
             .key_context("Popover")
@@ -437,7 +487,23 @@ impl RenderOnce for Popover {
         }
         let focus = state.read(cx).focus_handle(cx);
         let content = (self.content)(window, cx);
-        let card = v_flex()
+        let scroll = window.use_keyed_state(ElementId::from((self.id.clone(), "scroll")), cx, |_, _| {
+            ScrollHandle::new()
+        });
+        let scroll = scroll.read(cx).clone();
+        let area = v_flex()
+            .id("area")
+            .min_h_0()
+            .overflow_y_scroll()
+            .track_scroll(&scroll)
+            .popover_style(cx)
+            .rounded(tokens::R_MENU)
+            .p(tokens::SPACE_12)
+            .text_size(tokens::TEXT_SMALL)
+            .child(whole(content))
+            .refine_style(&self.style);
+        let own = focus.clone();
+        let card = scroll_on_keys(v_flex(), &scroll, move |window| own.is_focused(window))
             .id("content")
             .role(Role::Dialog)
             .when_some(self.label, |d, label| d.aria_label(label))
@@ -454,13 +520,9 @@ impl RenderOnce for Popover {
                 let dismiss = dismiss.clone();
                 move |_: &Cancel, window, cx| dismiss(window, cx)
             })
-            .popover_style(cx)
-            .rounded(tokens::R_MENU)
-            .p(tokens::SPACE_12)
-            .text_size(tokens::TEXT_SMALL)
+            .max_h(window.viewport_size().height - MARGIN * 2.)
             .child(beside(dismiss))
-            .child(content)
-            .refine_style(&self.style)
+            .child(follow_focus(area, &scroll))
             .focus_trap("content", &focus);
         popup.content(card)
     }
@@ -491,7 +553,7 @@ pub(crate) fn beside(close: impl Fn(&mut Window, &mut App) + 'static) -> impl In
 }
 
 /// More about something while the pointer rests on it. Say nothing here that is not said elsewhere: the keyboard does
-/// not reach it.
+/// not reach it. It scrolls when it is higher than the window.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -510,5 +572,11 @@ pub fn hover_card<E: IntoElement + 'static>(
         .rounded(tokens::R_MENU)
         .p(tokens::SPACE_12)
         .text_size(tokens::TEXT_SMALL)
-        .content(move |_, window, cx| content(window, cx))
+        .content(move |_, window, cx| {
+            div()
+                .id("area")
+                .max_h(window.viewport_size().height - (MARGIN + tokens::SPACE_12) * 2.)
+                .overflow_y_scroll()
+                .child(content(window, cx))
+        })
 }

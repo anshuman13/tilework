@@ -73,7 +73,7 @@ impl Render for Trips {
 
 ## Keyboard
 
-Tab stays inside, Escape closes, and the focus goes back.
+Tab stays inside, Escape closes, and the focus goes back. The arrow keys scroll a long text.
 
 ## API
 
@@ -83,7 +83,7 @@ Tab stays inside, Escape closes, and the focus goes back.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Modal` | Content over the whole window, in the middle or as a panel at the `side`. Tab stays in it, and Escape, its close button or a click beside it closes it. Draw it for as long as it is open; the focus goes back when it is gone. A question with two answers is `kit::dialog`. |
+| `Modal` | Content over the whole window, in the middle or as a panel at the `side`. Tab stays in it, and Escape, its close button or a click beside it closes it. What does not fit in the window scrolls, and the buttons stay. Draw it for as long as it is open; the focus goes back when it is gone. A question with two answers is `kit::dialog`. |
 | `Modal::new(id, title, close)` | A dialog with this title. `close` runs when the user closes it: stop drawing it then. Escape and a click beside it come as an empty `ClickEvent`. |
 | `.text(text)` | A line under the title that says what this is for. |
 | `.side()` | A panel over the full height at the right of the window. |

@@ -9,6 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::button::{Button, IconButton};
+use crate::dialog::scroll_on_keys;
 use crate::hooks::hooks;
 use crate::kit::{self, icon};
 use crate::layer;
@@ -247,7 +248,7 @@ impl fmt::Debug for Toast {
 }
 
 impl Toast {
-    /// What happened, such as "Copied".
+    /// What happened, such as "Copied". A long text scrolls, also with the arrow keys from the buttons of the toast.
     pub fn new(text: impl Into<SharedString>) -> Self {
         Self {
             text: text.into(),
@@ -289,6 +290,7 @@ struct Held {
     // The focus of its action and of its cross.
     action: FocusHandle,
     cross: FocusHandle,
+    scroll: ScrollHandle,
     watch: Vec<Subscription>,
 }
 
@@ -353,6 +355,7 @@ impl Toasts {
             due: false,
             action: cx.focus_handle(),
             cross: cx.focus_handle(),
+            scroll: ScrollHandle::new(),
             watch: vec![],
         };
         let stays = held.stays();
@@ -490,6 +493,10 @@ impl Render for Toasts {
                 });
             }
         };
+        // All of them fit in the window, and one alone takes at most half of it.
+        let share = self.held.len().max(2);
+        let room = window.viewport_size().height - tokens::SPACE_16 * 2. - tokens::SPACE_8 * (share - 1) as f32;
+        let most = (room / share as f32 - (tokens::SPACE_4 + tokens::LINE) * 2.).max(tokens::H_CONTROL);
         let cards = self.held.iter().map(|held| {
             let (key, toast) = (held.key, &held.toast);
             let action = toast.action.clone().map(|(label, act)| {
@@ -497,15 +504,25 @@ impl Render for Toasts {
                     .focus(&held.action)
                     .on_click(close(key, Some(act)))
             });
-            kit::note_card(&c)
+            // The keys scroll it from its buttons.
+            scroll_on_keys(kit::note_card(&c), &held.scroll, |_| true)
                 .id(("toast", key))
+                .debug_selector(move || format!("toast-{key}"))
                 .max_w_full()
                 .child(icon(toast.tone.icon(), tokens::ICON, toast.tone.color(&c)))
                 .child(
                     div()
+                        .id("words")
                         .min_w_0()
+                        .max_h(most)
+                        .overflow_y_scroll()
+                        .track_scroll(&held.scroll)
                         .text_color(c.fg)
-                        .child(LiveRegion::new("text", toast.text.clone())),
+                        .child(
+                            div()
+                                .debug_selector(move || format!("toast-text-{key}"))
+                                .child(LiveRegion::new("text", toast.text.clone())),
+                        ),
                 )
                 .children(action)
                 .child(
