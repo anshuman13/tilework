@@ -92,7 +92,7 @@ Tab reaches the control and the arrow keys choose. With `kit::seg_item`, Tab sto
 | `.disabled(disabled)` | Nothing can be chosen now. |
 | `.on_pick(pick)` | What a choice does, with its place in the list. |
 | `kit::segmented(items, c)` | A segmented control: a recessed track holding `seg_item`s. A screen reader finds a group and the place of each part. For a group with a name take `Choices::segments`. |
-| `kit::seg_item(id, label, on, c)` | One choice of a `segmented` control; the caller handles the click. Tab reaches it, and Enter or Space picks it. |
+| `kit::seg_item(id, label, on, c)` | One choice of a `segmented` control; the caller handles the click. A label longer than the control is cut. Tab reaches it, and Enter or Space picks it. |
 <!-- end -->
 
 </details>

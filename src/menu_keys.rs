@@ -8,7 +8,7 @@ use gpui_kit::*;
 
 use crate::keys::tab_from;
 use crate::letters::{Letters, find};
-use crate::menu::{Entry, fill};
+use crate::menu::{Entry, Room, fill};
 
 actions!(
     tilework,
@@ -74,6 +74,8 @@ pub(crate) struct MenuKeys {
     open: Entity<Open>,
     entries: Rc<Vec<Entry>>,
     max_h: Option<Pixels>,
+    // The letters around the button, which are those of its menu.
+    font: Font,
 }
 
 impl MenuKeys {
@@ -86,15 +88,21 @@ impl MenuKeys {
         cx: &mut App,
     ) -> Self {
         let open = window.use_keyed_state(ElementId::from((id.into(), "keys")), cx, |_, _| Open::default());
-        Self { open, entries, max_h }
+        Self {
+            open,
+            entries,
+            max_h,
+            font: window.text_style().font(),
+        }
     }
 
-    fn fill(&self, menu: PopupMenu) -> PopupMenu {
+    fn fill(&self, menu: PopupMenu, window: &Window) -> PopupMenu {
+        let room = Room::new(self.font.clone(), window);
         let menu = match self.max_h {
             Some(max_h) => menu.max_h(max_h).scrollable(true),
             None => menu,
         };
-        fill(menu, &self.entries)
+        fill(menu, &self.entries, &room, window)
     }
 
     // Fills a menu that opens.
@@ -107,7 +115,7 @@ impl MenuKeys {
                 ..Open::default()
             };
         });
-        self.fill(menu)
+        self.fill(menu, window)
     }
 
     // The menu, while it has the focus.
@@ -118,7 +126,9 @@ impl MenuKeys {
 
     fn mark(&self, menu: &Entity<PopupMenu>, to: usize, window: &mut Window, cx: &mut App) {
         // Marks none, and the arrows start at an end.
-        menu.update(cx, |menu, cx| menu.rebuild(window, cx, |menu, _, _| self.fill(menu)));
+        menu.update(cx, |menu, cx| {
+            menu.rebuild(window, cx, |menu, window, _| self.fill(menu, window))
+        });
         let focus = menu.focus_handle(cx);
         if to + 1 == self.entries.len() {
             focus.dispatch_action(&SelectUp, window, cx);

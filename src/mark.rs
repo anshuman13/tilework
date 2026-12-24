@@ -566,7 +566,8 @@ impl RenderOnce for Avatar {
     }
 }
 
-/// Avatars over each other, `most` of them and then how many more there are.
+/// Avatars over each other, at most `most` of them and then how many more there are. In a narrow place it shows as many as
+/// fit, and at least one.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -576,31 +577,138 @@ impl RenderOnce for Avatar {
 /// # }
 /// ```
 pub fn avatars(people: impl IntoIterator<Item = Avatar>, most: usize, c: &Colors) -> Div {
-    let people: Vec<_> = people.into_iter().collect();
-    let more = people.len().saturating_sub(most);
-    let (rim, bg) = (tokens::SPACE_2, c.surf_bg);
-    let ring = move |i: usize| {
-        div()
-            .flex_none()
-            .p(rim)
-            .rounded_full()
-            .bg(bg)
-            .when(i > 0, |d| d.ml(-tokens::SPACE_8))
+    let people = Pile {
+        people: people.into_iter().collect(),
+        most,
+        ground: c.surf_bg,
+        muted: c.fg_muted,
     };
-    div()
-        .flex()
-        .flex_none()
-        .items_center()
-        .children(people.into_iter().take(most).enumerate().map(|(i, a)| ring(i).child(a)))
-        .when(more > 0, |d| {
-            d.child(
-                div()
-                    .pl(tokens::SPACE_4)
-                    .text_size(tokens::TEXT_META)
-                    .text_color(c.fg_muted)
-                    .child(said(format!("+{more}"))),
-            )
-        })
+    div().flex().flex_none().max_w_full().items_center().child(people)
+}
+
+const RIM: Pixels = tokens::SPACE_2;
+const OVERLAP: Pixels = tokens::SPACE_8;
+
+// Avatars over each other, laid out once their room is known.
+struct Pile {
+    people: Vec<Avatar>,
+    most: usize,
+    ground: Hsla,
+    muted: Hsla,
+}
+
+impl Pile {
+    fn more(&self, shown: usize) -> Option<String> {
+        let more = self.people.len() - shown;
+        (more > 0).then(|| format!("+{more}"))
+    }
+
+    // How wide it is with each number of avatars that can show, from the fewest.
+    fn widths(&self, window: &Window) -> Vec<(usize, Pixels)> {
+        let most = self.most.min(self.people.len());
+        let width = |shown: usize| {
+            let sizes = self.people[..shown].iter().map(|a| a.size + RIM * 2.);
+            let faces = sizes.fold(Pixels::ZERO, |all, size| all + size) - OVERLAP * shown.saturating_sub(1) as f32;
+            let more = self.more(shown).map_or(Pixels::ZERO, |more| {
+                tokens::SPACE_4 + kit::line_width(more.into(), tokens::TEXT_META, window).ceil()
+            });
+            (shown, faces + more)
+        };
+        (most.min(1)..=most).map(width).collect()
+    }
+
+    fn row(&mut self, shown: usize) -> Div {
+        let more = self.more(shown);
+        let ground = self.ground;
+        let faces = self.people.drain(..).take(shown).enumerate().map(|(i, face)| {
+            div()
+                .flex_none()
+                .p(RIM)
+                .rounded_full()
+                .bg(ground)
+                .when(i > 0, |d| d.ml(-OVERLAP))
+                .child(face)
+        });
+        let row = div().flex().items_center().size_full().children(faces);
+        row.children(more.map(|more| {
+            div()
+                .flex_none()
+                .pl(tokens::SPACE_4)
+                .text_size(tokens::TEXT_META)
+                .text_color(self.muted)
+                .child(said(more))
+        }))
+    }
+}
+
+impl Element for Pile {
+    type RequestLayoutState = Vec<(usize, Pixels)>;
+    type PrepaintState = AnyElement;
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        window: &mut Window,
+        _: &mut App,
+    ) -> (LayoutId, Vec<(usize, Pixels)>) {
+        let widths = self.widths(window);
+        let (least, whole) = (widths[0].1, widths[widths.len() - 1].1);
+        let faces = self.people.iter().take(self.most).map(|a| a.size + RIM * 2.);
+        let line = window
+            .text_style()
+            .line_height
+            .to_pixels(tokens::TEXT_META.into(), window.rem_size());
+        let high = faces.fold(window.pixel_snap(line), Pixels::max);
+        let mut style = Style::default();
+        style.min_size.width = Pixels::ZERO.into();
+        let id = window.request_measured_layout(style, move |known, room, _, _| {
+            let wide = match room.width {
+                AvailableSpace::MinContent => least,
+                AvailableSpace::MaxContent => whole,
+                AvailableSpace::Definite(room) => whole.min(room),
+            };
+            size(known.width.unwrap_or(wide), known.height.unwrap_or(high))
+        });
+        (id, widths)
+    }
+
+    fn prepaint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        widths: &mut Vec<(usize, Pixels)>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> AnyElement {
+        let fits = |(_, wide): &&(usize, Pixels)| *wide <= bounds.size.width + tokens::LINE / 2.;
+        let (shown, _) = widths.iter().rev().find(fits).unwrap_or(&widths[0]);
+        let mut row = self.row(*shown).into_any_element();
+        row.prepaint_as_root(bounds.origin, bounds.size.map(AvailableSpace::Definite), window, cx);
+        row
+    }
+
+    fn paint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        _: Bounds<Pixels>,
+        _: &mut Vec<(usize, Pixels)>,
+        row: &mut AnyElement,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        row.paint(window, cx);
+    }
 }
 
 /// A line between things: across, with a text in it when it has one, or `upright` in a row.

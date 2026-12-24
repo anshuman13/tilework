@@ -8643,6 +8643,120 @@ fn a_long_chip_is_cut_and_shows_in_a_tooltip(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn a_cut_choice_of_a_select_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    let selects: Draw = |_, _| {
+        boxed(|name| {
+            let id = if name == LONG { "long" } else { "short" };
+            let entry = Entry::new(name, "", |_, _| ());
+            menu::select(id, name, Rc::new(vec![entry])).into_any_element()
+        })
+    };
+    only_the_long_one(selects, &[(20., 16.)], cx);
+    let (_, cx) = shown(selects, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    assert_eq!(count("Button", LONG, cx), 1);
+    assert!(!texts(cx).iter().any(|text| text == LONG));
+    // The keys show it too, until the menu opens.
+    for tips in [0, 1] {
+        press("tab", cx);
+        assert_eq!(tooltips(cx), tips);
+    }
+    press("enter", cx);
+    assert_eq!((menus_open(cx), tooltips(cx)), (1, 0));
+}
+
+fn long_menu(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let entry = |name: &'static str| {
+        let page = page.clone();
+        Entry::new(name, "", move |_, cx| say(&page, name, cx))
+    };
+    let entries = vec![
+        entry(LONG).keys("f2").group(LONG),
+        entry("Everything else, with a name as long as that of the first entry of this menu"),
+        entry("Copy"),
+    ];
+    menu::more("more", entries).into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_cut_entry_of_a_menu_works_as_the_others_do(cx: &mut TestAppContext) {
+    let (page, cx) = shown(long_menu, cx);
+    cx.simulate_resize(size(px(240.), px(400.)));
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    press("enter", cx);
+    // The name of the group is not told, as before.
+    assert_eq!(count("MenuItem", LONG, cx), 1);
+    assert!(!texts(cx).iter().any(|text| text.starts_with("Everything")));
+    let places = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            [LONG, "Copy"].map(|name| window.find_by_label(name).bounds())
+        })
+    };
+    let [long, copy] = places(cx);
+    assert_eq!(long.size, copy.size);
+    let middle = |b: Bounds<Pixels>| (f32::from(b.left()) + 40., f32::from(b.center().y));
+    let ((x, y), (_, below)) = (middle(long), middle(copy));
+    assert_eq!(rests(x, below, cx), 0);
+    assert_eq!(rests(x, y, cx), 1);
+    cx.simulate_click(point(px(x), px(y)), Default::default());
+    cx.run_until_parked();
+    // And with the keys.
+    press("enter", cx);
+    for key in ["home", "down", "enter"] {
+        press(key, cx);
+    }
+    let all = said(&page, cx);
+    assert_eq!(all[0], LONG);
+    assert!(all[1].starts_with("Everything else"), "{all:?}");
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_a_cut_label_once_and_in_full(cx: &mut TestAppContext) {
+    let labels: Draw = |_, _| {
+        let c = dark();
+        let part = |part: AnyElement| div().flex().child(part);
+        div()
+            .w(px(240.))
+            .child(part(kit::button("a", LONG, &c).into_any_element()))
+            .child(part(kit::primary("b", LONG, "add", &c).into_any_element()))
+            .child(kit::more_row("c", LONG, &c))
+            .child(menu::count("d", LONG.into(), "Who is here".into(), vec![], c.fg))
+            .child(kit::segmented([kit::seg_item("e", LONG, true, &c)], &c))
+            .into_any_element()
+    };
+    let (_, cx) = shown(labels, cx);
+    cx.simulate_accessibility_activation();
+    assert_eq!(count("Button", LONG, cx), 4);
+    assert_eq!(count("RadioButton", LONG, cx), 1);
+    assert!(!texts(cx).iter().any(|text| text == LONG));
+}
+
+#[gpui_kit::test]
+fn avatars_without_room_are_counted(cx: &mut TestAppContext) {
+    let people: Draw = |_, _| {
+        let people = (0..12).map(|i| tilework_gpui::Avatar::new(format!("Kim {i}")));
+        tilework_gpui::avatars(people, 10, &dark()).into_any_element()
+    };
+    let (_, cx) = shown(people, cx);
+    cx.simulate_accessibility_activation();
+    for wide in [800., 240., 120., 20.] {
+        cx.simulate_resize(size(px(wide), px(100.)));
+        cx.run_until_parked();
+        let faces = told("Image", cx).len();
+        assert_eq!(texts(cx), [format!("+{}", 12 - faces)], "{wide}");
+        match wide {
+            800. => assert_eq!(faces, 10),
+            20. => assert_eq!(faces, 1),
+            _ => assert!((2..10).contains(&faces), "{faces} at {wide}"),
+        }
+    }
+}
+
+#[gpui_kit::test]
 fn a_chip_with_a_tooltip_of_its_own_shows_one(cx: &mut TestAppContext) {
     let chips: Draw = |_, _| {
         boxed(|name| {

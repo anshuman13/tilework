@@ -14,10 +14,11 @@ use gpui_kit::*;
 use skrifa::instance::{LocationRef, Size as FontSize};
 use skrifa::{FontRef, MetadataProvider};
 use tilework_gpui::chart::{self, Series};
+use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Banner, Breadcrumbs, Button, Choices, Colors, Divider, Field, IconButton, Mode, Moment, Pagination, Tag, Theme,
-    Timeline, Toast, Toasts, Tone, kit, stat, status_bar, status_item, tokens, toolbar, window_bar,
+    Avatar, Banner, Breadcrumbs, Button, Choices, Colors, Divider, Field, IconButton, Mode, Moment, Pagination, Tag,
+    Theme, Timeline, Toast, Toasts, Tone, avatars, kit, stat, status_bar, status_item, tokens, toolbar, window_bar,
 };
 
 use super::components::{Draw, Page, Sample};
@@ -251,6 +252,69 @@ impl Render for Paged {
             .items_start()
             .underline()
             .child(place.child(row))
+    }
+}
+
+const LONG_TEXT: &str = "Harbour view and the walk along the river to the old mill, and back over the hills by bus";
+
+// One label in each control that has one, with the avatars last.
+fn full_controls(c: &Colors) -> AnyElement {
+    controls(LONG_TEXT, c)
+}
+
+fn short_controls(c: &Colors) -> AnyElement {
+    controls("Oslo", c)
+}
+
+fn controls(text: &'static str, c: &Colors) -> AnyElement {
+    let people = (0..12).map(|i| Avatar::new(format!("Kim Berg {i}")));
+    let own = kit::segmented(
+        [
+            kit::seg_item("own", text, true, c),
+            kit::seg_item("day", "Day", false, c),
+        ],
+        c,
+    );
+    let place = |part: AnyElement| div().flex().child(part);
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::SPACE_16)
+        .child(place(kit::button("button", text, c).into_any_element()))
+        .child(place(kit::primary("primary", text, "add", c).into_any_element()))
+        .child(kit::more_row("more", text, c))
+        .child(place(menu::select("select", text, Rc::default()).into_any_element()))
+        .child(place(
+            menu::count("count", text.into(), "Who is here".into(), vec![], c.fg_muted).into_any_element(),
+        ))
+        .child(place(own.into_any_element()))
+        .child(place(
+            Choices::segments("view", "View", [text, "Day"], 0).into_any_element(),
+        ))
+        .child(place(avatars(people, 12, c).into_any_element()))
+        .into_any_element()
+}
+
+/// A menu with a long text in each place, 8px inside the window.
+struct Opened(bool);
+
+impl Render for Opened {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let entries = vec![
+            Entry::new(LONG_TEXT, "edit", |_, _| ()).keys("f2").group(LONG_TEXT),
+            Entry::new(LONG_TEXT, "copy", |_, _| ()),
+            Entry::new("Copy", "copy", |_, _| ()).keys("f3"),
+            Entry::new(LONG_TEXT, "trash", |_, _| ()).danger().keys("f4"),
+        ];
+        let button = menu::more("more", entries.clone());
+        let head = div().flex().p(tokens::SPACE_8).when(self.0, |d| d.justify_end());
+        let row = div().h(px(100.)).w_full();
+        kit::root(&Theme::of(cx).c).items_start().underline().child(
+            div()
+                .w_full()
+                .child(head.child(button))
+                .child(menu::on_right_click("row", row, Rc::new(entries))),
+        )
     }
 }
 
@@ -491,7 +555,14 @@ fn full(part: fn(&Colors) -> AnyElement, wide: f32) -> Shot<Full> {
 
 #[test]
 fn rows_tools_and_choices_stand_in_a_narrow_pane() {
-    let parts = [full_rows, full_toolbar, full_choice, full_chips, full_moments];
+    let parts = [
+        full_rows,
+        full_toolbar,
+        full_choice,
+        full_chips,
+        full_moments,
+        full_controls,
+    ];
     for wide in (240..=640).step_by(20) {
         let wide = wide as f32;
         for (i, part) in parts.into_iter().enumerate() {
@@ -499,6 +570,76 @@ fn rows_tools_and_choices_stand_in_a_narrow_pane() {
                 let wrong = outside(window, px(0.), px(wide), false);
                 assert!(wrong.is_empty(), "{i} at {wide}: {}", wrong.join("\n"));
             });
+        }
+    }
+}
+
+#[test]
+fn a_long_label_leaves_room_for_what_follows_it() {
+    let end = |wide: f32, part| {
+        let texts = lines(&mut full(part, wide));
+        texts.into_iter().map(|line| *line.last().unwrap()).collect::<Vec<_>>()
+    };
+    for wide in (240..=640).step_by(20) {
+        let wide = wide as f32;
+        let ends = end(wide, full_controls);
+        // The arrow of the row and that of the select, with the space at their sides.
+        for (i, after) in [(2, 12. + 4. + 14.), (3, 12. + 4. + 10.)] {
+            let (left, right) = ends[i];
+            assert!(right <= wide - after + 1., "{i}: {left}..{right} at {wide}");
+            assert!(right - left > 120., "{i}: {left}..{right} at {wide}");
+        }
+        // The letters of each avatar, and how many more people there are.
+        let faces = lines(&mut full(full_controls, wide)).pop().unwrap().len();
+        let whole = 12. * 32. - 11. * 8.;
+        assert!(if wide < whole { faces < 12 } else { faces == 12 }, "{faces} at {wide}");
+        assert!(faces >= 8, "{faces} at {wide}");
+        // Short ones stand as in a wide pane.
+        assert_eq!(end(wide, short_controls)[..7], end(800., short_controls)[..7], "{wide}");
+    }
+}
+
+#[test]
+fn a_menu_with_long_texts_stands_in_a_narrow_window() {
+    let (from, below) = (f32::from(tokens::SPACE_8), 90.);
+    for wide in [240., 300., 420., 640.] {
+        let end = wide - from;
+        let ways = [
+            (false, MouseButton::Left, (20., 20.)),
+            (true, MouseButton::Left, (wide - 20., 20.)),
+            (false, MouseButton::Right, (20., below)),
+            (false, MouseButton::Right, (wide - 20., below)),
+        ];
+        for (right, button, (x, y)) in ways {
+            let room = size(px(wide), px(500.));
+            let letters = Arc::new(Letters::new());
+            let mut shot = Shot::open_with(letters, room, Mode::Light, move |_, _| Opened(right));
+            shot.act(|window, cx| {
+                let at = point(px(x), px(y));
+                window.pointer_move(at, None, cx);
+                window.pointer_down(at, button, cx);
+                window.pointer_up(at, button, cx);
+            });
+            let what = format!("{button:?} at {x} in {wide}");
+            shot.act(|window, _| {
+                let wrong = outside(window, px(from), px(end), false);
+                assert!(wrong.is_empty(), "{what}: {}", wrong.join("\n"));
+            });
+            // The name of the group, and the entries, of which three have a shortcut in smaller letters.
+            let texts: Vec<_> = lines(&mut shot).into_iter().flatten().collect();
+            let starts = texts.iter().map(|text| text.0).fold(wide, f32::min);
+            // The line of a label and that of its shortcut can come in any order.
+            let (labels, keys): (Vec<_>, Vec<_>) = texts.iter().copied().partition(|text| text.0 < starts + 1.);
+            let ([group, long, plain, copy, last], [keys, copy_keys, last_keys]) = (&labels[..], &keys[..]) else {
+                panic!("{what}: {texts:?}")
+            };
+            for (label, keys) in [(long, keys), (copy, copy_keys), (last, last_keys)] {
+                let whole = keys.1 - keys.0 > 8. && keys.1 <= end - 11.;
+                assert!(whole && label.1 <= keys.0 - 23., "{what}: {label:?} {keys:?}");
+            }
+            for label in [group, long, plain, last] {
+                assert!(label.1 - label.0 > 100. && label.1 <= end - 11., "{what}: {label:?}");
+            }
         }
     }
 }

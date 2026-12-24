@@ -244,6 +244,12 @@ middle number and has a line that starts with "Breaking:".
   another page. When the number goes, the focus goes to the page that shows.
 - The title of a `window_bar` ends in an ellipsis where it is too long and shows in full in a tooltip. It pushed the buttons out of
   view.
+- An open menu stays 8px inside a narrow window. A long label or group name is cut, the shortcut stays in view, and a cut label
+  shows in a tooltip under the pointer.
+- A long text in `kit::button`, `kit::primary`, `kit::more_row`, `menu::select`, `menu::count` or a segment ends in an ellipsis
+  where it ran out of a narrow pane. Icons and arrows stay. The name in `menu::select` then shows in a tooltip, under the
+  pointer and on the focus from the keyboard.
+- `avatars` shows as many as fit in a narrow place and counts the rest.
 - The value of `Field::text` and `Field::number` keeps at least 96px. A long plain text in `prefix` or `suffix` is cut and shows in
   full in a tooltip. It left no room for the value and ran out of the field.
 - The number of a `stat` stays on one line, in smaller letters where it has no room. It broke in the middle and read as a smaller

@@ -96,7 +96,8 @@ pub(crate) fn ring_inside(fill: Hsla, ink: Hsla) -> impl Fn(StyleRefinement) -> 
     }
 }
 
-/// The page's one primary action: a filled capsule. Tab reaches it, and Enter or Space presses it.
+/// The page's one primary action: a filled capsule. A label longer than its row is cut. Tab reaches it, and Enter or
+/// Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -156,8 +157,9 @@ fn primary_still(
         .text_color(c.on_primary)
         .text_size(tokens::TEXT_SMALL)
         .font_weight(FontWeight::MEDIUM)
+        .max_w_full()
         .child(icon(icon_name, px(14.), c.on_primary))
-        .child(label)
+        .child(div().min_w_0().truncate().child(label))
 }
 
 /// A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a
@@ -387,8 +389,8 @@ pub(crate) fn track(parts: impl IntoElement, c: &Colors) -> Div {
         .child(parts)
 }
 
-/// One choice of a [`segmented`](crate::kit::segmented) control; the caller handles the click. Tab reaches it, and Enter
-/// or Space picks it.
+/// One choice of a [`segmented`](crate::kit::segmented) control; the caller handles the click. A label longer than the
+/// control is cut. Tab reaches it, and Enter or Space picks it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -410,6 +412,7 @@ pub(crate) fn segment(id: impl Into<ElementId>, label: impl Into<SharedString>, 
         .aria_toggled(on.into())
         .aria_label(label.clone())
         .flex()
+        .max_w_full()
         .items_center()
         .h(px(24.))
         .px(tokens::SPACE_12)
@@ -426,10 +429,11 @@ pub(crate) fn segment(id: impl Into<ElementId>, label: impl Into<SharedString>, 
                 .font_weight(FontWeight::MEDIUM)
         })
         .when(!on, |d| d.text_color(c.fg_muted).hover(|d| d.text_color(c.fg_strong)))
-        .child(label)
+        .child(div().min_w_0().truncate().child(label))
 }
 
-/// A quiet bordered capsule for secondary actions in rows. Tab reaches it, and Enter or Space presses it.
+/// A quiet bordered capsule for secondary actions in rows. A label longer than its row is cut. Tab reaches it, and Enter
+/// or Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -461,10 +465,11 @@ pub(crate) fn capsule(id: impl Into<ElementId>, label: impl Into<SharedString>, 
         .text_size(tokens::TEXT_SMALL)
         .text_color(c.fg_strong)
         .whitespace_nowrap()
+        .max_w_full()
         .cursor_pointer()
         .hover(|d| d.bg(c.list_hover))
         .active(pressed(c.list_hover, c))
-        .child(label)
+        .child(div().min_w_0().truncate().child(label))
 }
 
 /// An entry for a gpui-kit menu, with its key at the right as you write it. The menu's rows are spaced 28px apart.

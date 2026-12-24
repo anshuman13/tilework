@@ -122,7 +122,7 @@ Tab or Escape closes it, and Home, End and letters move in it. Call `Theme::sync
 | `menu::RowMenu` | The menu button of a row, from `button` or `button_on`. |
 | `.of(name)` | The name of the row. The tooltip and a screen reader then say "More for Oslo", which tells the buttons of a list apart. |
 | `menu::on_right_click(key, row, entries)` | `row` with the menu on a right click. |
-| `menu::select(id, chosen, entries)` | A button that says what is chosen and opens the choices. The one called `chosen` has a tick. |
+| `menu::select(id, chosen, entries)` | A button that says what is chosen and opens the choices. The one called `chosen` has a tick. Where its name is cut, it shows in full in a tooltip. |
 | `menu::count(id, label, tip, entries, color)` | Muted text in a page's header that opens what it counts, such as the names behind "3 people". |
 | `menu::filter(id, entries)` | The filters of a page, at the right of its search field. It stays highlighted while one is on. |
 | `menu::filter_on(id, on, entries)` | The same for choices of which one always has the tick: `on` says whether they narrow or change what shows. |

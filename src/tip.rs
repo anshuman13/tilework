@@ -212,7 +212,12 @@ pub(crate) fn follow(state: Entity<Tipped>, control: Option<FocusHandle>, text: 
     follow_if(state, control, text, Rc::new(Cell::new(true)))
 }
 
-fn follow_if(state: Entity<Tipped>, control: Option<FocusHandle>, text: SharedString, cut: Cut) -> impl IntoElement {
+pub(crate) fn follow_if(
+    state: Entity<Tipped>,
+    control: Option<FocusHandle>,
+    text: SharedString,
+    cut: Cut,
+) -> impl IntoElement {
     let pressed = state.clone();
     canvas(
         move |bounds, window, cx| {

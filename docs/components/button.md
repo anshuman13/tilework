@@ -116,10 +116,10 @@ Tab reaches it, also while it loads, and passes a disabled one without a `tip`. 
 | `.loading(loading)` | Works on what was asked: it shows a turning ring, cannot be pressed again and keeps the focus. |
 | `.on_click(click)` | What a press does. |
 | `.others(entries)` | Splits the button: a part with an arrow at its end opens other ways to do the same. |
-| `kit::primary(id, label, icon_name, c)` | The page's one primary action: a filled capsule. Tab reaches it, and Enter or Space presses it. |
+| `kit::primary(id, label, icon_name, c)` | The page's one primary action: a filled capsule. A label longer than its row is cut. Tab reaches it, and Enter or Space presses it. |
 | `kit::primary_off(id, label, icon_name, c)` | The primary button while it cannot be used. Tab passes it. |
 | `kit::action(id, label, icon_name, c)` | A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a Back button, is cut. Tab reaches it, and Enter or Space presses it. |
-| `kit::button(id, label, c)` | A quiet bordered capsule for secondary actions in rows. Tab reaches it, and Enter or Space presses it. |
+| `kit::button(id, label, c)` | A quiet bordered capsule for secondary actions in rows. A label longer than its row is cut. Tab reaches it, and Enter or Space presses it. |
 <!-- end -->
 
 </details>

@@ -317,6 +317,17 @@ pub(crate) fn cut_first(text: SharedString) -> impl IntoElement {
     Line::new(text.clone(), px(0.), cut(text))
 }
 
+/// One line of text in a control with a name of its own, which asks for no width where there is none and tells `cut`
+/// whether it is cut. With a `tip` it then shows in full under the pointer.
+pub(crate) fn name_first(text: SharedString, cut: &Cut, tip: bool) -> impl IntoElement {
+    let shown = name_in(text.clone(), cut).when(tip, |d| d.child(full(text.clone())));
+    Line {
+        text,
+        least: px(0.),
+        shown: shown.size_full().into_any_element(),
+    }
+}
+
 // From the largest to the smallest.
 const NUMBER_SIZES: [Pixels; 6] = [
     tokens::TEXT_LARGE_TITLE,

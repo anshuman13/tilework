@@ -82,7 +82,7 @@ A screen reader says the whole name, which is also the tooltip.
 | `Avatar::new(name)` | The letters of this name, which is also the tooltip. |
 | `.picture(picture)` | A picture, such as a path or an `Arc<Image>`. The letters show until it loads, and if it fails to. |
 | `.small()` | As small as a pill, for a row of text. |
-| `avatars(people, most, c)` | Avatars over each other, `most` of them and then how many more there are. |
+| `avatars(people, most, c)` | Avatars over each other, at most `most` of them and then how many more there are. In a narrow place it shows as many as fit, and at least one. |
 <!-- end -->
 
 </details>

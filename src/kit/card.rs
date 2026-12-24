@@ -226,7 +226,7 @@ pub fn more_row(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &Co
         .cursor_pointer()
         .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
         .active(pressed(c.list_hover, c))
-        .child(label)
+        .child(div().min_w_0().truncate().child(label))
         .child(icon("chevron-down", px(12.), c.fg_muted));
     tab_stop(line, c)
 }

@@ -9,8 +9,8 @@ use gpui_kit::component::menu::{ContextMenuExt, DropdownMenu, PopupMenu, PopupMe
 use gpui_kit::component::{Icon, Selectable, Sizable, Theme as Base};
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    Anchor, AnyElement, App, ElementId, Hsla, Interactivity, Pixels, Rems, SharedString, StyleRefinement, Window,
-    canvas, div, fill as quad, px, rems, transparent_black,
+    Anchor, AnyElement, App, ElementId, Font, Hsla, Interactivity, Pixels, Rems, SharedString, StyleRefinement,
+    TruncateFrom, Window, canvas, div, fill as quad, px, rems, transparent_black,
 };
 
 use crate::colours::Colors;
@@ -19,7 +19,7 @@ use crate::mark::key_hint;
 use crate::menu_keys::MenuKeys;
 use crate::press::pressed;
 use crate::theme::Theme;
-use crate::tip::{Tipped, follow};
+use crate::tip::{Cut, Tipped, follow, follow_if};
 use crate::{icons, kit, tokens};
 
 type Act = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -29,6 +29,9 @@ const END: Rems = rems(0.5);
 const ICON_ROOM: Rems = rems(1.);
 // Between the edge of its menu and an entry.
 const EDGE: Rems = rems(0.25);
+// The most it makes a menu wide, and the size of its text.
+const MOST_W: Rems = rems(31.25);
+const TEXT: Rems = rems(0.875);
 
 /// One item of a menu and what it does.
 ///
@@ -127,39 +130,69 @@ fn icon(name: &str) -> Icon {
     Icon::empty().path(icons::path(name))
 }
 
-pub(crate) fn fill(menu: PopupMenu, entries: &[Entry]) -> PopupMenu {
+/// The room for a menu in its window.
+pub(crate) struct Room {
+    font: Font,
+    wide: Pixels,
+}
+
+impl Room {
+    pub(crate) fn new(font: Font, window: &Window) -> Self {
+        // gpui-kit keeps the same space at the sides when it places a menu.
+        let inside = window.viewport_size().width - tokens::SPACE_8 * 2.;
+        let wide = MOST_W.to_pixels(window.rem_size()).min(inside);
+        Self { font, wide }
+    }
+
+    // `text` with an ellipsis where it is too long for one line of a menu, with room for `icons` or not.
+    fn cut(&self, text: &SharedString, icons: bool, window: &Window) -> Option<SharedString> {
+        let rem = window.rem_size();
+        let icon = if icons { ICON_ROOM } else { rems(0.) };
+        let sides = rems((EDGE.0 + END.0) * 2. + icon.0).to_pixels(rem);
+        let line = SharedString::from(text.replace('\n', " "));
+        let mut wrapper = window
+            .text_system()
+            .line_wrapper(self.font.clone(), TEXT.to_pixels(rem));
+        // The letters are measured one by one, which can be a little off.
+        let room = self.wide - sides - tokens::LINE;
+        let (cut, _) = wrapper.truncate_line(line.clone(), room, "…", &[], TruncateFrom::End);
+        (cut != line).then_some(cut)
+    }
+}
+
+pub(crate) fn fill(menu: PopupMenu, entries: &[Entry], room: &Room, window: &Window) -> PopupMenu {
     let icons = entries.iter().any(|e| e.on || !e.icon.is_empty());
-    entries.iter().enumerate().fold(menu, |m, (i, e)| {
+    entries.iter().enumerate().fold(menu.max_w(room.wide), |m, (i, e)| {
         let m = if i > 0 && (e.apart || e.danger && !entries[i - 1].danger) {
             m.separator()
         } else {
             m
         };
         let m = match &e.group {
-            Some(name) => m.label(name.clone()),
+            // gpui-kit breaks a long one over more lines.
+            Some(name) => m.label(room.cut(name, icons, window).unwrap_or_else(|| name.clone())),
             None => m,
         };
         let act = e.act.clone();
-        let item = match e.keys {
-            Some(keys) => with_keys(e, keys, icons),
-            None => {
-                let item = PopupMenuItem::new(e.label.clone());
-                let item = if e.danger { item.danger() } else { item };
-                if e.icon.is_empty() {
-                    item
-                } else {
-                    item.icon(icon(e.icon))
-                }
+        let item = if e.keys.is_some() || room.cut(&e.label, icons, window).is_some() {
+            drawn(e, icons)
+        } else {
+            let item = PopupMenuItem::new(e.label.clone());
+            let item = if e.danger { item.danger() } else { item };
+            if e.icon.is_empty() {
+                item
+            } else {
+                item.icon(icon(e.icon))
             }
         };
         m.item(item.checked(e.on).on_click(move |_, window, cx| act(window, cx)))
     })
 }
 
-// gpui-kit shows only the keys of an action, so an entry with its own draws what is in it. `icons` says whether the menu
-// has room for them.
-fn with_keys(e: &Entry, keys: &'static str, icons: bool) -> PopupMenuItem {
-    let (label, keys, danger, name) = (e.label.clone(), keys, e.danger, e.icon);
+// gpui-kit shows only the keys of an action and has no tooltip for a label it cuts, so an entry with keys or a long label
+// draws what is in it. `icons` says whether the menu has room for them.
+fn drawn(e: &Entry, icons: bool) -> PopupMenuItem {
+    let (label, keys, danger, name) = (e.label.clone(), e.keys, e.danger, e.icon);
     let item = PopupMenuItem::element(move |_, cx| {
         let c = Theme::of(cx).c;
         div()
@@ -187,17 +220,16 @@ fn with_keys(e: &Entry, keys: &'static str, icons: bool) -> PopupMenuItem {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .truncate()
                     .when(danger, |d| d.text_color(c.err))
-                    .child(label.clone()),
+                    .child(kit::name_first(label.clone(), &Cut::default(), true)),
             )
-            .child(
+            .children(keys.map(|keys| {
                 div()
                     .flex_none()
                     .text_size(tokens::TEXT_META)
                     .text_color(c.fg_muted)
-                    .child(key_hint(keys)),
-            )
+                    .child(key_hint(keys))
+            }))
     })
     .accessibility_label(e.label.clone());
     if name.is_empty() {
@@ -386,7 +418,8 @@ impl RenderOnce for IconMenu {
     }
 }
 
-/// A button that says what is chosen and opens the choices. The one called `chosen` has a tick.
+/// A button that says what is chosen and opens the choices. The one called `chosen` has a tick. Where its name is cut, it
+/// shows in full in a tooltip.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -408,7 +441,9 @@ pub fn select(id: &'static str, chosen: &'static str, entries: Rc<Vec<Entry>>) -
         .collect();
     TextMenu {
         id: id.into(),
-        button: Button::new(id).label(chosen).dropdown_caret(true),
+        button: Button::new(id).dropdown_caret(true),
+        text: chosen.into(),
+        whole: true,
         hover: |c| c.list_hover,
         anchor: Anchor::TopRight,
         max_h: None,
@@ -463,6 +498,9 @@ impl RenderOnce for Opener {
 struct TextMenu {
     id: ElementId,
     button: Button,
+    text: SharedString,
+    // Whether a tooltip shows the text where it is cut. Else the button has one of its own.
+    whole: bool,
     // Its fill under the pointer.
     hover: fn(&Colors) -> Hsla,
     anchor: Anchor,
@@ -477,12 +515,24 @@ impl RenderOnce for TextMenu {
             cx.focus_handle()
         });
         let focus = focus.read(cx).clone();
+        let tip = window.use_keyed_state(ElementId::from((self.id.clone(), "tip")), cx, |_, cx| Tipped::new(cx));
         let keys = MenuKeys::new(self.id, self.entries, self.max_h, window, cx);
         let build = keys.clone();
-        let button = self.button.active(pressed((self.hover)(&c), &c)).track_focus(&focus);
-        keys.on(div(), Some(focus)).flex().child(
-            Opener(button).dropdown_menu_with_anchor(self.anchor, move |m, window, cx| build.build(m, window, cx)),
-        )
+        let (text, cut) = (self.text, Cut::default());
+        let button = self
+            .button
+            .accessibility_label(text.clone())
+            .child(kit::name_first(text.clone(), &cut, self.whole))
+            .active(pressed((self.hover)(&c), &c))
+            .track_focus(&focus);
+        keys.on(div(), Some(focus.clone()))
+            .flex()
+            .flex_none()
+            .max_w_full()
+            .child(
+                Opener(button).dropdown_menu_with_anchor(self.anchor, move |m, window, cx| build.build(m, window, cx)),
+            )
+            .when(self.whole, |d| d.child(follow_if(tip, Some(focus), text, cut)))
     }
 }
 
@@ -499,7 +549,6 @@ impl RenderOnce for TextMenu {
 /// ```
 pub fn count(id: &'static str, label: String, tip: String, entries: Vec<Entry>, color: Hsla) -> impl IntoElement {
     let button = Button::new(id)
-        .label(label)
         .ghost()
         .small()
         .px(tokens::SPACE_4)
@@ -508,6 +557,8 @@ pub fn count(id: &'static str, label: String, tip: String, entries: Vec<Entry>, 
     TextMenu {
         id: id.into(),
         button,
+        text: label.into(),
+        whole: false,
         hover: |c| c.list_focus_selected,
         anchor: Anchor::TopLeft,
         max_h: Some(px(420.)),
