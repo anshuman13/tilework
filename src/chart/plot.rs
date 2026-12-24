@@ -4,8 +4,8 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use super::Cursor;
-use super::axis::{Scale, between, dates, log_range, log_steps, range, steps};
-use super::series::{Series, Stroke, one_side, pointed};
+use super::axis::{Edge, Scale, between, dates, log_range, log_steps, range, steps};
+use super::series::{Series, Stroke, pointed};
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::tokens;
@@ -19,6 +19,12 @@ const GUTTER: Pixels = px(8.);
 const TRADE: Pixels = px(6.);
 const AREA: f32 = 0.18;
 const LINE: f32 = 2.;
+// Half an arrow at the edge, with its ring.
+const ARROW: Pixels = px(7.);
+// Between two arrows of a line at one edge, at least.
+const ARROWS: Pixels = px(16.);
+// How far from the edge a trade stands when its value is past it: below the arrow.
+const TRADE_IN: Pixels = px(16.);
 // The piece of a line in the legend.
 const KEY_W: Pixels = px(28.);
 const KEY_H: Pixels = px(8.);
@@ -196,6 +202,32 @@ fn triangle(at: Point<Pixels>, up: bool, c: &Colors, window: &mut Window) {
     }
 }
 
+// An arrow inside the edge that a line goes past, with a ring in the page's colour. `tip` is on the edge.
+fn arrow(tip: Point<Pixels>, edge: Edge, color: Hsla, c: &Colors, window: &mut Window) {
+    let way = if edge == Edge::Top { 1. } else { -1. };
+    let corner = |x: f32, y: f32| point(tip.x + px(x), tip.y + px(y * way));
+    let corners = [corner(-4., 7.), corner(0., 3.), corner(4., 7.)];
+    line(&corners, 6., c.surf_bg, window);
+    line(&corners, LINE, color, window);
+}
+
+// A line held between two heights: what lies past one is flat on it.
+fn held(points: &[Point<Pixels>], top: Pixels, bottom: Pixels) -> Vec<Point<Pixels>> {
+    let mut out: Vec<Point<Pixels>> = vec![];
+    for (i, b) in points.iter().enumerate() {
+        if let Some(a) = i.checked_sub(1).map(|i| points[i]) {
+            let edges = if a.y < b.y { [top, bottom] } else { [bottom, top] };
+            for y in edges {
+                if (a.y < y && y < b.y) || (b.y < y && y < a.y) {
+                    out.push(point(a.x + (b.x - a.x) * ((y - a.y) / (b.y - a.y)), y));
+                }
+            }
+        }
+        out.push(point(b.x, b.y.max(top).min(bottom)));
+    }
+    out
+}
+
 // `even` is for numbers that stand under each other.
 fn shape(text: String, font_size: Pixels, color: Hsla, even: bool, window: &Window) -> ShapedLine {
     let mut run = window.text_style().to_run(text.len());
@@ -230,17 +262,25 @@ pub(super) struct Frame {
 }
 
 impl Plot {
+    // The area between a line and `base`, on one side of it.
     fn area(&self, s: &Series, scale: &Scale, base: f64, up: bool, window: &mut Window) {
         if !s.points.iter().any(|p| if up { p.1 > base } else { p.1 < base }) {
             return;
         }
+        let (top, bottom) = (scale.plot.top(), scale.plot.bottom());
+        let base = scale.at(0., base).y.max(top).min(bottom);
+        let (top, bottom) = if up { (top, base) } else { (base, bottom) };
+        if top >= bottom {
+            return;
+        }
         let mut path = PathBuilder::fill();
         for run in s.runs().filter(|r| r.len() > 1) {
-            path.move_to(scale.at(run[0].0 as f64, base));
-            for (day, v) in one_side(run, base, up) {
-                path.line_to(scale.at(day, v));
+            let points: Vec<_> = run.iter().map(|p| scale.at(p.0 as f64, p.1)).collect();
+            path.move_to(point(points[0].x, base));
+            for p in held(&points, top, bottom) {
+                path.line_to(p);
             }
-            path.line_to(scale.at(run[run.len() - 1].0 as f64, base));
+            path.line_to(point(points[points.len() - 1].x, base));
             path.close();
         }
         // The first stop is at the bottom.
@@ -258,20 +298,52 @@ impl Plot {
     fn series(&self, s: &Series, stroke: Stroke, scale: &Scale, window: &mut Window) {
         let at = |p: &(i64, f64)| scale.at(p.0 as f64, p.1);
         let runs: Vec<_> = s.runs().collect();
-        for pair in runs.windows(2) {
-            let mut dash = PathBuilder::stroke(px(2.)).dash_array(&[px(4.), px(4.)]);
-            dash.move_to(at(&pair[0][pair[0].len() - 1]));
-            dash.line_to(at(&pair[1][0]));
-            if let Ok(path) = dash.build() {
-                window.paint_path(path, self.c.chart_grid);
+        // Room for the width of a line on the edge.
+        let mut seen = scale.plot.dilate(px(LINE / 2.));
+        seen.origin.x -= GUTTER;
+        seen.size.width += GUTTER * 2.;
+        window.with_content_mask(Some(ContentMask { bounds: seen }), |window| {
+            for pair in runs.windows(2) {
+                let mut dash = PathBuilder::stroke(px(2.)).dash_array(&[px(4.), px(4.)]);
+                dash.move_to(at(&pair[0][pair[0].len() - 1]));
+                dash.line_to(at(&pair[1][0]));
+                if let Ok(path) = dash.build() {
+                    window.paint_path(path, self.c.chart_grid);
+                }
             }
-        }
+            for run in runs.iter().filter(|r| r.len() > 1) {
+                stroked(&run.iter().map(at).collect::<Vec<_>>(), stroke, s.color, window);
+            }
+        });
         for run in runs {
-            match run {
-                [one] => dot(at(one), px(if s.points.len() == 1 { 4. } else { 2. }), s.color, window),
-                _ => stroked(&run.iter().map(at).collect::<Vec<_>>(), stroke, s.color, window),
+            if let [one] = run
+                && scale.past(one.1).is_none()
+            {
+                dot(at(one), px(if s.points.len() == 1 { 4. } else { 2. }), s.color, window);
             }
         }
+    }
+
+    // Where a line goes on past an edge: at the pointed day, and at the farthest value of each stretch out there.
+    fn arrows(&self, s: &Series, scale: &Scale) -> Vec<(Point<Pixels>, Edge)> {
+        let far = |v: f64| (v - scale.hi).max(scale.lo - v);
+        let stretches = s.points.chunk_by(|a, b| scale.past(a.1) == scale.past(b.1));
+        let farthest = stretches.filter_map(|part| part.iter().copied().max_by(|a, b| far(a.1).total_cmp(&far(b.1))));
+        let mut out: Vec<(Point<Pixels>, Edge)> = vec![];
+        for (day, v) in self.day.and_then(|day| s.at(day)).into_iter().chain(farthest) {
+            let Some(edge) = scale.past(v) else { continue };
+            let y = match edge {
+                Edge::Top => scale.plot.top(),
+                Edge::Foot => scale.plot.bottom(),
+            };
+            // Whole at the first and the last day too.
+            let (left, right) = (scale.plot.left() + ARROW, scale.plot.right() - ARROW);
+            let tip = point(scale.at(day as f64, v).x.min(right).max(left), y);
+            if out.iter().all(|(p, e)| *e != edge || (p.x - tip.x).abs() >= ARROWS) {
+                out.push((tip, edge));
+            }
+        }
+        out
     }
 }
 
@@ -332,10 +404,15 @@ impl Element for Plot {
         let (first, last) = (*self.days.first()?, *self.days.last()?);
         let points = self.series.iter().flat_map(|s| s.points.iter().map(|p| p.1));
         let shown: Vec<f64> = points.chain(self.baseline).collect();
-        let on_log = self.log.then(|| log_range(shown.iter().copied())).flatten();
+        let within = self.within.filter(|(lo, hi)| lo.is_finite() && hi.is_finite());
+        let on_log = match within {
+            _ if !self.log => None,
+            Some(ends) => between(ends, self.percent, true),
+            None => log_range(shown.iter().copied()),
+        };
         let log = on_log.is_some();
         let (lo, hi) = on_log
-            .or_else(|| self.within.and_then(|w| between(w, self.percent)))
+            .or_else(|| between(within?, self.percent, false))
             .or_else(|| range(shown, self.percent))?;
         let lines = if log {
             log_steps(lo, hi)
@@ -403,7 +480,7 @@ impl Element for Plot {
             let at = point(plot.right() + GUTTER, scale.at(0., *v).y - TEXT_H / 2.);
             let _ = text.paint(at, TEXT_H, TextAlign::Left, None, window, cx);
         }
-        if let Some(v) = self.baseline {
+        if let Some(v) = self.baseline.filter(|v| scale.past(*v).is_none()) {
             rule(v, window);
         }
         for (day, text) in &f.dates {
@@ -430,11 +507,16 @@ impl Element for Plot {
             let bounds = Bounds::new(point(x, plot.top()), size(px(1.), plot.size.height));
             window.paint_quad(fill(bounds, c.fg_muted));
             for s in &self.series {
-                if let Some((d, v)) = s.at(day) {
+                if let Some((d, v)) = s.at(day).filter(|p| scale.past(p.1).is_none()) {
                     let at = scale.at(d as f64, v);
                     dot(at, px(6.), c.surf_bg, window);
                     dot(at, px(4.), s.color, window);
                 }
+            }
+        }
+        for s in &self.series {
+            for (tip, edge) in self.arrows(s, &scale) {
+                arrow(tip, edge, s.color, &c, window);
             }
         }
         // Over the pointed day's dot, so a trade stays visible while it is read.
@@ -442,7 +524,13 @@ impl Element for Plot {
         if let Some(s) = self.series.first() {
             for (day, up) in &self.marks {
                 if let Some(p) = s.points.iter().find(|p| p.0 >= *day) {
-                    triangle(scale.at(p.0 as f64, p.1), *up, &c, window);
+                    let mut at = scale.at(p.0 as f64, p.1);
+                    match scale.past(p.1) {
+                        Some(Edge::Top) => at.y = plot.top() + TRADE_IN,
+                        Some(Edge::Foot) => at.y = plot.bottom() - TRADE_IN,
+                        None => {}
+                    }
+                    triangle(at, *up, &c, window);
                     trades.push(p.0);
                 }
             }
@@ -504,6 +592,18 @@ mod tests {
         // The gap between two on the flat part.
         let gap = whole[1][0].x - whole[0].last().unwrap().x;
         assert!((f32::from(gap) - PATTERN[1]).abs() < 0.05, "{gap}");
+    }
+
+    #[test]
+    fn an_area_is_cut_where_its_line_crosses_an_edge() {
+        let line = |points: &[(f32, f32)]| points.iter().map(|(x, y)| point(px(*x), px(*y))).collect::<Vec<_>>();
+        let of = |points: &[(f32, f32)]| held(&line(points), px(0.), px(10.));
+        assert_eq!(of(&[(0., 5.), (4., 15.)]), line(&[(0., 5.), (2., 10.), (4., 10.)]));
+        assert_eq!(
+            of(&[(0., 15.), (4., -5.)]),
+            line(&[(0., 10.), (1., 10.), (3., 0.), (4., 0.)])
+        );
+        assert_eq!(of(&[(0., 0.), (4., 10.)]), line(&[(0., 0.), (4., 10.)]));
     }
 
     #[test]

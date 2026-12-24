@@ -21,6 +21,7 @@ use gpui_kit::{
     ScrollEvent, ScrollHandle, SharedString, TestAppContext, VisualTestContext, Window, actions, div, point, px, size,
 };
 use jiff::civil::{Weekday, date};
+use tilework_gpui::chart::{self, Series};
 use tilework_gpui::kit::Tip;
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
@@ -7054,6 +7055,31 @@ fn cut_text_of_rows_and_facts_shows_in_a_tooltip(cx: &mut TestAppContext) {
     // Two facts with the same name.
     let names: Draw = |_, _| boxed(|name| facts([(name, "2"), (name, "3")], &dark()).into_any_element());
     only_the_long_one(names, &[(10., 8.), (10., 36.)], cx);
+}
+
+#[gpui_kit::test]
+fn a_cut_name_in_the_legend_of_a_chart_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    struct Two(Entity<chart::Cursor>);
+    impl Render for Two {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let line = |name| Series::new(name, dark().chart1, [("2026-03-02".to_owned(), 1.)]);
+            let lines = vec![line("Oslo"), line(LONG)];
+            let chart = chart::chart("chart", &self.0, lines, chart::number_text);
+            div().w(px(240.)).child(chart)
+        }
+    }
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let (_, cx) = cx.add_window_view(|_, cx| Two(chart::cursor(cx)));
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    // The name starts after the piece of its line, and the long one has a row of its own.
+    for (y, shown) in [(8., 0), (40., 1)] {
+        assert_eq!(rests(50., y, cx), shown, "{y}");
+        assert_eq!(rests(600., 400., cx), 0);
+    }
 }
 
 #[gpui_kit::test]

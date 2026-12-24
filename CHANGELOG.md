@@ -180,6 +180,10 @@ middle number and has a line that starts with "Breaking:".
 
 ### Fixed
 
+- A chart cuts a line at the ends of `within`, with an arrow where it goes past one. It was drawn over what stands around the
+  chart. A `baseline` past an end is not drawn.
+- `Chart::within` works on a `log` chart when both ends are above 0. With an end at or under 0 the scale is even.
+- The legend of a chart cuts a long name, with a tooltip, and keeps its value in view.
 - An `Accordion` keeps the open part and the focus with their title when parts come, go or move. They went to the part that took
   the place. A part that comes back is as the user left it.
 - `Accordion::one_at_a_time` shows one open part when two say that they start open, or when one that starts open comes later.

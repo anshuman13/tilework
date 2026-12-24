@@ -22,10 +22,14 @@ pub(super) fn range(values: impl IntoIterator<Item = f64>, percent: bool) -> Opt
     Some((lo - room - air, hi + room + air))
 }
 
-// The ends an app asked for, with room around equal ones. None when one is no number.
-pub(super) fn between((lo, hi): (f64, f64), percent: bool) -> Option<(f64, f64)> {
-    let ends = (lo.is_finite() && hi.is_finite()).then_some((lo, hi))?;
-    if lo < hi { Some(ends) } else { range([lo, hi], percent) }
+// The ends an app asked for, with room around equal ones. None when one is no number, or not above 0 on a log scale.
+pub(super) fn between((lo, hi): (f64, f64), percent: bool, log: bool) -> Option<(f64, f64)> {
+    let fits = |v: f64| v.is_finite() && (!log || v > 0.0);
+    match (fits(lo) && fits(hi)).then_some((lo, hi))? {
+        ends if lo < hi => Some(ends),
+        _ if log => log_range([lo, hi]),
+        _ => range([lo, hi], percent),
+    }
 }
 
 // `range` for a log scale, with the same air in its height; none when a value is not above 0.
@@ -100,6 +104,9 @@ pub(super) fn dates(first: i64, last: i64, n: usize) -> Vec<(i64, String)> {
     out
 }
 
+// How many heights of the plot a value is drawn away from it at most, so that each has a place: 0 has none on a log scale.
+const FAR: f64 = 100.0;
+
 // Where days and values lie in the plot.
 #[derive(Clone, Copy)]
 pub(super) struct Scale {
@@ -118,18 +125,38 @@ impl Scale {
         } else {
             0.5
         };
-        let height = |v: f64| if self.log { v.ln() } else { v };
+        let height = |v: f64| match self.log {
+            true if v <= 0.0 => f64::NEG_INFINITY,
+            true => v.ln(),
+            false => v,
+        };
         let y = (height(self.hi) - height(value)) / (height(self.hi) - height(self.lo));
+        let y = y.clamp(-FAR, FAR);
         point(
             self.plot.left() + self.plot.size.width * x as f32,
             self.plot.top() + self.plot.size.height * y as f32,
         )
     }
 
+    // The edge that a value lies past.
+    pub fn past(&self, value: f64) -> Option<Edge> {
+        if value > self.hi {
+            Some(Edge::Top)
+        } else {
+            (value < self.lo).then_some(Edge::Foot)
+        }
+    }
+
     pub fn day(&self, x: Pixels) -> f64 {
         let part = (x - self.plot.left()) / self.plot.size.width.max(px(1.));
         self.first as f64 + f64::from(part) * (self.last - self.first) as f64
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Edge {
+    Top,
+    Foot,
 }
 
 #[cfg(test)]
@@ -193,6 +220,34 @@ mod tests {
         assert!(hi / lo > 1.02);
         assert_eq!(log_range([0., 5.]), None);
         assert_eq!(log_range([]), None);
+    }
+
+    #[test]
+    fn the_ends_asked_for_hold_on_a_log_scale_when_both_are_above_0() {
+        assert_eq!(between((1., 100.), false, true), Some((1., 100.)));
+        assert_eq!(between((0., 100.), false, true), None);
+        assert_eq!(between((0., 100.), false, false), Some((0., 100.)));
+        assert_eq!(between((1., f64::NAN), false, true), None);
+        let (lo, hi) = between((5., 5.), false, true).unwrap();
+        assert!(lo > 0. && lo < 5. && hi > 5.);
+        let plot = Bounds::new(point(px(0.), px(0.)), size(px(100.), px(200.)));
+        let (first, last, lo, hi, log) = (0, 10, 1., 100., true);
+        let scale = Scale {
+            plot,
+            first,
+            last,
+            lo,
+            hi,
+            log,
+        };
+        assert!((f32::from(scale.at(0., 10.).y) - 100.).abs() < 0.01);
+        for v in [0., -5., f64::MIN_POSITIVE] {
+            assert_eq!(scale.past(v), Some(Edge::Foot));
+            let y = f32::from(scale.at(0., v).y);
+            assert!(y > 200. && y.is_finite(), "{v}: {y}");
+        }
+        assert_eq!(scale.past(180.), Some(Edge::Top));
+        assert_eq!((scale.past(1.), scale.past(100.)), (None, None));
     }
 
     #[test]

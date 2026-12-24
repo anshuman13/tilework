@@ -136,9 +136,9 @@ The arrow keys go between values, and with Shift at least a week.
 | `chart::chart(id, cursor, series, format)` | The chart of one or more series. `format` writes a value beside a line and in the legend, with the decimals it needs: `number_text`, `percent_text` or your own. |
 | `chart::Chart` | A line chart, made with `chart`. |
 | `.percent()` | The values are percentages of change: 0% is drawn, and the area lies between it and the line. |
-| `.baseline(value)` | A value that is always in view, with a line. |
-| `.within(lo, hi)` | The lowest and highest value it shows, whatever the values are: a share of a limit is read against the whole. Equal ends get room around them. |
-| `.log(on)` | Equal heights are equal percentages. Values at or under 0 keep the even scale. |
+| `.baseline(value)` | A value that is always in view, with a line. `within` can leave it out. |
+| `.within(lo, hi)` | The lowest and highest value it shows, whatever the values are: a share of a limit is read against the whole. A line that goes past an end is cut there, with an arrow, and the number of the day stays the true one. Equal ends get room around them. |
+| `.log(on)` | Equal heights are equal percentages. Values at or under 0 keep the even scale. With `within` its ends decide: when both are above 0 the scale is by percentage and a value at or under 0 is past the lower end, else it is even. |
 | `.marks(trades)` | Trades on the first series, by YYYY-MM-DD day: true points up for a buy, false down for a sell. One on a day without a value is on the next day that has one. |
 | `chart::Series` | A line of a chart: its name for the legend of two or more, its colour, and its points by day. |
 | `chart::Series::new(name, color, points)` | `points` are YYYY-MM-DD days with their values, in any order. Two that are more than a week apart, and more than one and a half times the usual distance, have a hole in the line between them. |

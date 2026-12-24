@@ -19,6 +19,7 @@ use series::{date, days, nearest, number, strokes, walk};
 
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::kit::cut_named;
 use crate::reveal::placed;
 use crate::said::{news, said};
 use crate::theme::Theme;
@@ -191,20 +192,22 @@ impl Chart {
         self
     }
 
-    /// A value that is always in view, with a line.
+    /// A value that is always in view, with a line. `within` can leave it out.
     pub fn baseline(mut self, value: f64) -> Self {
         self.baseline = Some(value);
         self
     }
 
-    /// The lowest and highest value it shows, whatever the values are: a share of a limit is read against the whole. Equal
-    /// ends get room around them.
+    /// The lowest and highest value it shows, whatever the values are: a share of a limit is read against the whole. A
+    /// line that goes past an end is cut there, with an arrow, and the number of the day stays the true one. Equal ends
+    /// get room around them.
     pub fn within(mut self, lo: f64, hi: f64) -> Self {
         self.within = Some((lo, hi));
         self
     }
 
-    /// Equal heights are equal percentages. Values at or under 0 keep the even scale.
+    /// Equal heights are equal percentages. Values at or under 0 keep the even scale. With `within` its ends decide: when
+    /// both are above 0 the scale is by percentage and a value at or under 0 is past the lower end, else it is even.
     pub fn log(mut self, on: bool) -> Self {
         self.log = on;
         self
@@ -358,19 +361,22 @@ fn ends(series: &[Series], format: fn(f64) -> String) -> String {
 
 // A piece of each line with its name and value, at the pointed day with its date, else at the end.
 fn legend(series: &[Series], strokes: &[Stroke], day: Option<i64>, format: fn(f64) -> String, c: &Colors) -> Div {
-    let items = series.iter().zip(strokes).map(|(s, stroke)| {
+    let items = series.iter().zip(strokes).enumerate().map(|(i, (s, stroke))| {
         let value = match day {
             Some(d) => s.at(d),
             None => s.points.last().copied(),
         };
         div()
+            .id(i)
             .flex()
             .items_center()
+            .max_w_full()
             .gap(tokens::SPACE_6)
             .child(plot::key(*stroke, s.color))
-            .child(s.name.clone())
+            .child(cut_named(s.name.clone()).min_w_0())
             .child(
                 div()
+                    .flex_none()
                     .text_color(c.fg_strong)
                     .child(value.map_or("-".into(), |p| format(p.1))),
             )

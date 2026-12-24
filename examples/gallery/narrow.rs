@@ -2,12 +2,17 @@
 
 use core::prelude::v1::test;
 use std::borrow::Cow;
+use std::cell::Cell;
+use std::rc::Rc;
 use std::sync::Arc;
 
+use gpui_kit::base::ElementExt;
 use gpui_kit::prelude::*;
+use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
 use skrifa::instance::{LocationRef, Size as FontSize};
 use skrifa::{FontRef, MetadataProvider};
+use tilework_gpui::chart::{self, Series};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Banner, Breadcrumbs, Button, Choices, Colors, Divider, IconButton, Mode, Moment, Tag, Theme, Timeline, Toast,
@@ -16,6 +21,7 @@ use tilework_gpui::{
 
 use super::components::{Draw, Page, Sample};
 use super::offscreen::Shot;
+use super::rings::{LINE, changed};
 use super::{Gallery, SMALLEST};
 
 // The list of pages and its line, and the sides of the page and of the ground of a sample.
@@ -260,6 +266,42 @@ impl Render for LongTable {
     }
 }
 
+/// A chart under some room, with a value for each day of its lines.
+struct Charted {
+    pointed: Entity<chart::Cursor>,
+    lines: Vec<Vec<f64>>,
+    within: (f64, f64),
+    log: bool,
+    marks: bool,
+    // A line under every text.
+    lined: bool,
+    bounds: Rc<Cell<Bounds<Pixels>>>,
+}
+
+impl Render for Charted {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let names = [LONG_NAME, "The way back over the hills, with a stop at the old mill"];
+        let lines = self.lines.iter().zip(names).zip([c.chart1, c.chart2]);
+        let lines = lines.map(|((values, name), color)| {
+            let day = |(i, v): (usize, &f64)| (format!("2026-03-{:02}", i + 1), *v);
+            Series::new(name, color, values.iter().enumerate().map(day))
+        });
+        let marks = [("2026-03-05", true), ("2026-03-08", false)].map(|(day, up)| (day.to_owned(), up));
+        let (lo, hi) = self.within;
+        let chart = chart::chart("chart", &self.pointed, lines.collect(), chart::number_text)
+            .within(lo, hi)
+            .log(self.log)
+            .marks(marks.into_iter().filter(|_| self.marks));
+        let bounds = self.bounds.clone();
+        let place = div().w_full().child(chart).on_prepaint(move |b, _, _| bounds.set(b));
+        kit::root(&c)
+            .items_start()
+            .when(self.lined, |d| d.underline())
+            .child(place.mt(px(100.)))
+    }
+}
+
 // The boxes and texts that show left of `from` or right of `to`, and those that are cut at a side.
 fn outside(window: &Window, from: Pixels, to: Pixels, scrolls: bool) -> Vec<String> {
     let scale = window.scale_factor();
@@ -410,6 +452,170 @@ fn the_title_of_a_moment_keeps_its_room() {
         let own = lines.iter().filter(|line| line.len() == 1).count();
         assert!(own > 0 || beside >= start + 160., "{lines:?} at {wide}");
         assert!(beside >= start + 160. - 1. || own >= 2, "{lines:?} at {wide}");
+    }
+}
+
+// How high the part of a chart with its lines is, and the dates under it.
+const PLOT_H: f32 = 180.;
+const DATES_H: f32 = 24.;
+
+// The chart with the pointer at the fifth of its nine days when it is `pointed`, and the top of its plot.
+fn charted(
+    wide: f32,
+    mode: Mode,
+    lines: &[Vec<f64>],
+    (within, log): ((f64, f64), bool),
+    (pointed, marks): (bool, bool),
+) -> (Shot<Charted>, f32) {
+    let bounds = Rc::new(Cell::default());
+    let (lines, kept) = (lines.to_vec(), bounds.clone());
+    let room = size(px(wide), px(500.));
+    let mut shot = Shot::open_with(Arc::new(Letters::new()), room, mode, move |_, cx| Charted {
+        pointed: chart::cursor(cx),
+        lines,
+        within,
+        log,
+        marks,
+        lined: false,
+        bounds,
+    });
+    // The day in the legend can take a line of its own.
+    let top = || f32::from(kept.get().bottom()) - DATES_H - PLOT_H;
+    if pointed {
+        // The values at the right take about 40.
+        let middle = point(px((wide - 40.) / 2.), px(top() + 90.));
+        shot.act(move |window, cx| window.pointer_move(middle, None, cx));
+        let day = shot
+            .cx
+            .read_entity(&shot.view, |c, cx| c.pointed.read(cx).day())
+            .unwrap();
+        assert!(chart::day_text(day).starts_with("5 "), "{}", chart::day_text(day));
+    }
+    let top = top();
+    (shot, top)
+}
+
+const HELD: ((f64, f64), bool) = ((1., 100.), false);
+const HELD_LOG: ((f64, f64), bool) = ((1., 100.), true);
+const CALM: [f64; 9] = [20., 30., 40., 50., 60., 50., 40., 30., 20.];
+
+#[test]
+fn a_chart_draws_nothing_outside_its_plot() {
+    let above = [20., 30., 40., 180., 180., 180., 40., 1e9, 20.].to_vec();
+    let below = [20., 30., 40., -80., -80., -80., 40., -1e9, 20.].to_vec();
+    let (calm, all) = (CALM.to_vec(), vec![180.; 9]);
+    let cases = [
+        vec![above.clone()],
+        vec![below.clone()],
+        vec![all],
+        vec![above.clone(), calm.clone()],
+        vec![calm.clone(), below.clone()],
+        vec![above, below],
+    ];
+    for mode in [Mode::Light, Mode::Dark] {
+        for scale in [HELD, HELD_LOG] {
+            for how in [(false, false), (true, false), (false, true), (true, true)] {
+                for (i, lines) in cases.iter().enumerate() {
+                    let same = vec![calm.clone(); lines.len()];
+                    let (mut inside, top) = charted(420., mode, &same, scale, how);
+                    let (mut shot, at) = charted(420., mode, lines, scale, how);
+                    assert_eq!(top, at);
+                    let (a, b) = (inside.picture(), shot.picture());
+                    // The numbers in the legend differ, but no text is drawn.
+                    let what = format!("{i} {mode:?} {scale:?} {how:?}");
+                    let [_, first, _, last] = changed(&a, &b).unwrap_or_else(|| panic!("{what}: nothing shows"));
+                    let (from, to) = ((top - 1.) * LINE as f32, (top + PLOT_H + 1.) * LINE as f32);
+                    let seen = first as f32 >= from.floor() && (last as f32) < to.ceil();
+                    assert!(seen, "{what}: {first}..{last}, not in {from}..{to}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn an_arrow_shows_where_a_line_goes_past_the_edge() {
+    let drawn = |value: f64, how| {
+        let (mut shot, top) = charted(420., Mode::Light, &[vec![value; 9]], HELD, how);
+        let color = Rgba::from(shot.cx.update(|cx| Theme::of(cx).c.chart1));
+        let color = [color.r, color.g, color.b].map(|v| v * 255.);
+        let picture = shot.picture();
+        let inked = |p: &image::Rgba<u8>| (0..3).all(|i| (f32::from(p[i]) - color[i]).abs() < 12.);
+        let rows = picture.enumerate_pixels().filter(|(_, _, p)| inked(p));
+        let rows: Vec<f32> = rows.map(|(_, y, _)| y as f32 / LINE as f32 - top).collect();
+        assert!(!rows.is_empty(), "{value} {how:?}: no arrow");
+        rows
+    };
+    for how in [(false, false), (true, false), (true, true)] {
+        assert!(drawn(180., how).iter().all(|y| (0. ..10.).contains(y)));
+        let foot = PLOT_H - 10.;
+        assert!(drawn(-80., how).iter().all(|y| (foot..PLOT_H).contains(y)));
+    }
+}
+
+#[test]
+fn a_log_chart_keeps_the_ends_it_was_given() {
+    let drawn = |values: &[f64], within, log| {
+        let (mut shot, _) = charted(420., Mode::Light, &[values.to_vec()], (within, log), (false, false));
+        shot.picture()
+    };
+    // The value lines and the line stand elsewhere on an even scale.
+    let log = drawn(&CALM, (1., 100.), true);
+    assert!(changed(&log, &drawn(&CALM, (1., 100.), false)).is_some());
+    assert!(changed(&log, &drawn(&CALM, (0.1, 1000.), true)).is_some());
+    // An end at 0 has no place on it.
+    let even = drawn(&CALM, (0., 100.), false);
+    assert_eq!(changed(&even, &drawn(&CALM, (0., 100.), true)), None);
+    // A value at 0 is past the lower end, and leaves the scale.
+    let mut zero = CALM;
+    zero[8] = 0.;
+    let [left, ..] = changed(&log, &drawn(&zero, (1., 100.), true)).unwrap();
+    assert!(left as f32 > 420. / 2. * LINE as f32, "{left}");
+}
+
+#[test]
+fn the_legend_of_a_chart_keeps_its_values_in_a_narrow_pane() {
+    let long = CALM.map(|v| v * 1000.).to_vec();
+    for wide in (240..=640).step_by(20) {
+        for how in [(false, false), (true, false)] {
+            let wide = wide as f32;
+            let scale = ((1., 100_000.), false);
+            let (mut shot, top) = charted(wide, Mode::Light, &[long.clone(), long.clone()], scale, how);
+            let view = shot.view.clone();
+            shot.act(move |_, cx| {
+                view.update(cx, |chart, cx| {
+                    chart.lined = true;
+                    cx.notify();
+                });
+            });
+            shot.act(|window, _| {
+                let wrong = outside(window, px(0.), px(wide), false);
+                assert!(wrong.is_empty(), "{wide}: {}", wrong.join("\n"));
+            });
+            let mut above = vec![];
+            shot.act(|window, _| {
+                let scale = window.scale_factor();
+                for text in window.painted_underlines() {
+                    let b = text.bounds;
+                    if b.top().as_f32() / scale < top - 4. {
+                        above.push((b.left().as_f32() / scale, b.size.width.as_f32() / scale));
+                    }
+                }
+            });
+            // Two names with their values, and the day.
+            assert_eq!(above.len(), if how.0 { 5 } else { 4 }, "{above:?} at {wide}");
+            for item in above[..4].chunks(2) {
+                let [(name, long), (value, short)] = item else {
+                    unreachable!()
+                };
+                assert!(*long > 100., "{above:?} at {wide}");
+                // "20,000" or "60,000" whole, after the name.
+                assert!(
+                    *short > 30. && *short < 60. && *value >= name + long,
+                    "{above:?} at {wide}"
+                );
+            }
+        }
     }
 }
 

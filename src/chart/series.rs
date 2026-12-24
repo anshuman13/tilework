@@ -197,20 +197,6 @@ fn gap(points: &[(i64, f64)]) -> i64 {
     WEEK.max(usual + usual / 2)
 }
 
-// A run's outline on one side of `base`: what lies on the other side is flat on it.
-pub(super) fn one_side(run: &[(i64, f64)], base: f64, up: bool) -> Vec<(f64, f64)> {
-    let mut out = vec![];
-    let mut before: Option<(f64, f64)> = None;
-    for (day, v) in run.iter().map(|p| (p.0 as f64, p.1)) {
-        if let Some((d, w)) = before.filter(|b| (b.1 - base) * (v - base) < 0.0) {
-            out.push((d + (day - d) * (base - w) / (v - w), base));
-        }
-        out.push((day, if up { v.max(base) } else { v.min(base) }));
-        before = Some((day, v));
-    }
-    out
-}
-
 #[cfg(test)]
 mod tests {
     // Over the test macro that gpui_kit exports.
@@ -367,12 +353,5 @@ mod tests {
         let one = series(&[("2026-03-02", 200.)]).read(None).unwrap();
         assert_eq!((one.value, one.change), (200., 0.));
         assert_eq!(series(&[]).read(None), None);
-    }
-
-    #[test]
-    fn the_area_around_zero_is_cut_where_the_line_crosses_it() {
-        let run = [(0, 2.), (4, -2.)];
-        assert_eq!(one_side(&run, 0., true), [(0., 2.), (2., 0.), (4., 0.)]);
-        assert_eq!(one_side(&run, 0., false), [(0., 0.), (2., 0.), (4., -2.)]);
     }
 }
