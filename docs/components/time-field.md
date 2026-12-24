@@ -113,8 +113,8 @@ Tab reaches the field once. The arrow keys move between the parts and change the
 | --- | --- |
 | `Field::time(label, state)` | A time of the day. The digits go to the hour and then to the minute, and the arrow keys change them. The state says whether it has seconds, or AM and PM. |
 | `.label_hidden()` | Leaves the label to the screen reader, where the page says already what the field is. |
-| `.help(text)` | A muted line under the field. An error takes its place. |
-| `.error(text)` | What is wrong, or `None`. It makes the frame red. |
+| `.help(text)` | A muted line under the field, which a screen reader says after the label. An error takes its place. |
+| `.error(text)` | What is wrong, or `None`. It makes the frame red. A screen reader says it as it comes, and with the field when the user comes back to it. |
 | `.required()` | Must be filled in. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |

@@ -91,8 +91,8 @@ Enter or a letter opens it. The arrow keys, Home, End and letters move, Enter ch
 | --- | --- |
 | `Field::select(label, state)` | One of a list that opens under the field. A state that is `searchable` has a search field in the list. Without it, letters find an entry whose value is a plain text. |
 | `.label_hidden()` | Leaves the label to the screen reader, where the page says already what the field is. |
-| `.help(text)` | A muted line under the field. An error takes its place. |
-| `.error(text)` | What is wrong, or `None`. It makes the frame red. |
+| `.help(text)` | A muted line under the field, which a screen reader says after the label. An error takes its place. |
+| `.error(text)` | What is wrong, or `None`. It makes the frame red. A screen reader says it as it comes, and with the field when the user comes back to it. |
 | `.required()` | Must be filled in. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |

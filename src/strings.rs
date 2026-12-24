@@ -98,6 +98,8 @@ pub struct Strings {
     pub upper: fn(&str) -> String,
     /// What a screen reader says of a field that must be filled in, after its label.
     pub required: &'static str,
+    /// What a screen reader says of the error of a field, after its label.
+    pub wrong: fn(&str) -> String,
     /// What a `FilePicker` for files says when it left folders out of a drop.
     pub only_files: &'static str,
     /// What one for folders says when it left files out.
@@ -169,6 +171,7 @@ pub(crate) const ENGLISH: Strings = Strings {
     lower: |label| format!("{label}, lower value"),
     upper: |label| format!("{label}, upper value"),
     required: "required",
+    wrong: |error| format!("error: {error}"),
     only_files: "Only files can be added, so folders were left out",
     only_folders: "Only folders can be added, so files were left out",
     one_file: "Only one file can be added, so the first was taken",

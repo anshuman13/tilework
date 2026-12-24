@@ -44,6 +44,8 @@ middle number and has a line that starts with "Breaking:".
 - `kit::tell` has a screen reader say a text when it changes, such as the number of results, once it stays the same for a moment.
 - `Entry::apart` starts a new part of a menu, and `menu::filter_on` lights the filter button when you say so.
 - A plain text `Field::suffix`, such as "kg", is in the name that a screen reader gets for the field.
+- A screen reader says the help or the error of a `Field` after its label, the error with the word from the new `Strings::wrong`.
+  While the user is at the field, a new error is only read out by itself. `Field::new` does not name its control.
 - A screen reader gets the names of the keys that `kbd` and `Entry::keys` show, such as "Command Shift F".
 - `StatusItem::tell` has a screen reader say the text of the item when it changes.
 - `in_view::follow_focus` has a scroll area of your own scroll to the control that Tab reaches.
@@ -99,8 +101,8 @@ middle number and has a line that starts with "Breaking:".
   given its number of rows and the place of each `kit::row` in view.
 - Breaking: `Strings` has `ahead`, `commands`, `copied`, `copy`, `day`, `done`, `find_command`, `key`, `lower`,
   `month_after`, `month_before`, `more_of`, `no_command`, `no_result`, `not_done`, `one_file`, `one_folder`, `only_files`,
-  `only_folders`, `page`, `path_more`, `resize`, `results`, `sorted_up`, `sorted_down`, `toasts`, `unsaved` and `upper`. Fill the rest
-  with `..Strings::default()`.
+  `only_folders`, `page`, `path_more`, `resize`, `results`, `sorted_up`, `sorted_down`, `toasts`, `unsaved`, `upper` and
+  `wrong`. Fill the rest with `..Strings::default()`.
 - Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
   are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it. The ones that end in
   `_off` stay out. The arrow keys reach the rows after any number of buttons.

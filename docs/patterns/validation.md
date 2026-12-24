@@ -105,5 +105,5 @@ impl Render for Booking {
 
 ## Accessibility
 
-- Errors are read out as they appear. Moving the focus says which field to correct.
+- Errors are read out as they appear, and with the field when the user comes back. `Field::new` has only the first.
 - In a long form, a `Banner` over it says how many fields are wrong, and is read out.

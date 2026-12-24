@@ -98,7 +98,7 @@ div()
 
 ## Accessibility
 
-Every field needs a label. `label_hidden` hides it but still reads it out. In `kit::field`, name the control yourself.
+Every field needs a label. `label_hidden` hides it but still reads it out, with the help or error after it. In `kit::field`, name the control yourself.
 
 ## API
 
@@ -111,8 +111,8 @@ Every field needs a label. `label_hidden` hides it but still reads it out. In `k
 | `Field::text(label, state)` | A line of text. A state that is `masked` makes it a password field. |
 | `Field::new(label, control)` | Any other control under a label, such as `Choices` or a row of `Checkbox`es. It shows by itself that it is disabled. |
 | `.label_hidden()` | Leaves the label to the screen reader, where the page says already what the field is. |
-| `.help(text)` | A muted line under the field. An error takes its place. |
-| `.error(text)` | What is wrong, or `None`. It makes the frame red. |
+| `.help(text)` | A muted line under the field, which a screen reader says after the label. An error takes its place. |
+| `.error(text)` | What is wrong, or `None`. It makes the frame red. A screen reader says it as it comes, and with the field when the user comes back to it. |
 | `.required()` | Must be filled in. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |

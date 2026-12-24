@@ -8,6 +8,7 @@ use gpui_kit::component::slider::{SliderState, SliderValue};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use crate::field::with_about;
 use crate::hooks::hooks;
 use crate::keys;
 use crate::theme::Theme;
@@ -35,6 +36,10 @@ impl Stops {
             Self([cx.focus_handle(), cx.focus_handle()])
         });
         stops.read(cx).clone()
+    }
+
+    pub(crate) fn has_keys(&self, window: &Window) -> bool {
+        self.0.iter().any(|stop| stop.is_focused(window))
     }
 
     pub(crate) fn first(&self) -> FocusHandle {
@@ -278,7 +283,8 @@ pub(crate) fn room(state: &Entity<SliderState>, window: &mut Window, cx: &mut Ap
 
 pub(crate) fn slider(
     state: &Entity<SliderState>,
-    name: SharedString,
+    name: &SharedString,
+    about: Option<&SharedString>,
     disabled: bool,
     window: &mut Window,
     cx: &mut App,
@@ -288,19 +294,16 @@ pub(crate) fn slider(
     let now = state.read(cx);
     let (value, on) = (now.value(), now.percentage());
     let handles = match value {
-        SliderValue::Single(_) => vec![(name, false)],
+        SliderValue::Single(_) => vec![(name.clone(), false)],
         SliderValue::Range(..) => {
             let words = hooks().strings;
-            vec![
-                ((words.lower)(&name).into(), true),
-                ((words.upper)(&name).into(), false),
-            ]
+            vec![((words.lower)(name).into(), true), ((words.upper)(name).into(), false)]
         }
     };
     let handles: Vec<_> = handles
         .into_iter()
         .zip(&stops.0)
-        .map(|((name, lower), focus)| handle(state, name, lower, focus, disabled, window, cx))
+        .map(|((name, lower), focus)| handle(state, with_about(&name, about), lower, focus, disabled, window, cx))
         .collect();
     let fill = div()
         .absolute()

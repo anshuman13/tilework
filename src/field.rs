@@ -29,7 +29,9 @@ use crate::tokens;
 // What the control gets from its field.
 struct Given {
     // The label, the unit, and that it must be filled in.
-    said: SharedString,
+    name: SharedString,
+    // The error, or the help.
+    about: Option<SharedString>,
     placeholder: Option<SharedString>,
     before: Option<AnyElement>,
     after: Option<AnyElement>,
@@ -37,6 +39,13 @@ struct Given {
     wrong: bool,
     // The colour of the frame.
     line: Hsla,
+}
+
+impl Given {
+    // The name of the control. gpui-kit takes no description for an input, so what is under the field is in its name.
+    fn said(&self) -> SharedString {
+        with_about(&self.name, self.about.as_ref())
+    }
 }
 
 type FindFocus = Box<dyn FnOnce(&mut Window, &mut App) -> FocusHandle>;
@@ -138,7 +147,7 @@ impl Field {
     pub fn text(label: impl Into<SharedString>, state: &Entity<InputState>) -> Self {
         let input = state.clone();
         Self::made(("field", state.entity_id()), label, true, move |given, _, cx| {
-            let (said, disabled) = (given.said, given.disabled);
+            let (said, disabled) = (given.said(), given.disabled);
             stop(&input, disabled, cx);
             let draw = move |before, after| {
                 let typed = Input::new(&input)
@@ -163,7 +172,7 @@ impl Field {
             Textarea::new(&input)
                 .appearance(false)
                 .small()
-                .aria_label(given.said)
+                .aria_label(given.said())
                 .disabled(given.disabled)
                 .into_any_element()
         })
@@ -174,7 +183,7 @@ impl Field {
     pub fn number(label: impl Into<SharedString>, state: &Entity<InputState>) -> Self {
         let input = state.clone();
         Self::made(("field", state.entity_id()), label, true, move |given, _, cx| {
-            let (said, disabled) = (given.said, given.disabled);
+            let (said, disabled) = (given.said(), given.disabled);
             stop(&input, disabled, cx);
             let draw = move |before, after| {
                 let typed = NumberInput::new(&input)
@@ -251,7 +260,7 @@ impl Field {
             div()
                 .id("code")
                 .role(Role::TextInput)
-                .aria_label(given.said)
+                .aria_label(given.said())
                 .when(!state.is_masked(), |d| d.aria_value(state.value().clone()))
                 .when(!given.disabled || focus.is_focused(window), |d| d.track_focus(&focus))
                 .child(boxes)
@@ -271,12 +280,12 @@ impl Field {
         let select = state.clone();
         Self::made(("field", state.entity_id()), label, true, move |given, window, cx| {
             let nothing = Nothing::default();
-            let said = given.said.clone();
+            let said = given.said();
             let list = Select::new(&select)
                 .id(("select", select.entity_id()))
                 .appearance(false)
                 .small()
-                .accessibility_label(given.said)
+                .accessibility_label(given.said())
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose.into()))
                 .search_placeholder(hooks().strings.search)
                 .empty(nothing.drawn())
@@ -310,6 +319,7 @@ impl Field {
         let combobox = state.clone();
         Self::made(("field", state.entity_id()), label, true, move |given, window, cx| {
             let nothing = Nothing::default();
+            let said = given.said();
             let list = Combobox::new(&combobox)
                 .appearance(false)
                 .small()
@@ -328,7 +338,7 @@ impl Field {
             with_results(list, nothing, &combobox, window, cx)
                 .id("combobox")
                 .role(Role::Group)
-                .aria_label(given.said)
+                .aria_label(said)
                 .when(kept, |d| d.track_focus(&focus.tab_index(0).tab_stop(false)))
                 .a11y_disabled(given.disabled)
                 .into_any_element()
@@ -341,12 +351,12 @@ impl Field {
     pub fn date(label: impl Into<SharedString>, state: &Entity<DatePickerState>) -> Self {
         let (date, open) = (state.clone(), state.clone());
         let mut field = Self::made(("field", state.entity_id()), label, true, move |given, window, cx| {
-            let name = given.said.clone();
+            let (name, said) = (given.name.clone(), given.said());
             let picker = DatePicker::new(&date)
                 .appearance(false)
                 .small()
                 .cleanable(true)
-                .accessibility_label(given.said)
+                .accessibility_label(said)
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose_date.into()))
                 .disabled(given.disabled)
                 .when(given.disabled, |d| d.opacity(tokens::OFF));
@@ -368,7 +378,7 @@ impl Field {
             div()
                 .id("time")
                 .role(Role::Group)
-                .aria_label(given.said)
+                .aria_label(given.said())
                 .text_size(tokens::TEXT_BODY)
                 .text_color(c.fg_strong)
                 .when(given.disabled, |d| d.opacity(tokens::OFF))
@@ -408,7 +418,14 @@ impl Field {
                 .gap(tokens::SPACE_12)
                 .h(tokens::H_CONTROL)
                 .when(given.disabled, |d| d.opacity(tokens::OFF))
-                .child(slider(&shown, given.said, given.disabled, window, cx))
+                .child(slider(
+                    &shown,
+                    &given.name,
+                    given.about.as_ref(),
+                    given.disabled,
+                    window,
+                    cx,
+                ))
                 .child(
                     div()
                         .flex_none()
@@ -422,7 +439,11 @@ impl Field {
                 )
                 .into_any_element()
         });
+        let both = stops.clone();
         field.find_focus = Some(Box::new(move |window, cx| Stops::of(&stops, window, cx).first()));
+        field.find_keys = Some(Box::new(move |window, cx| {
+            Stops::of(&both, window, cx).has_keys(window)
+        }));
         field
     }
 
@@ -432,13 +453,14 @@ impl Field {
         self
     }
 
-    /// A muted line under the field. An error takes its place.
+    /// A muted line under the field, which a screen reader says after the label. An error takes its place.
     pub fn help(mut self, text: impl Into<SharedString>) -> Self {
         self.help = Some(text.into());
         self
     }
 
-    /// What is wrong, or `None`. It makes the frame red.
+    /// What is wrong, or `None`. It makes the frame red. A screen reader says it as it comes, and with the field when the
+    /// user comes back to it.
     pub fn error(mut self, text: Option<impl Into<SharedString>>) -> Self {
         self.error = text.map(Into::into);
         self
@@ -606,6 +628,28 @@ fn watched(typed: impl IntoElement, input: &Entity<InputState>) -> AnyElement {
         .into_any_element()
 }
 
+pub(crate) fn with_about(name: &SharedString, about: Option<&SharedString>) -> SharedString {
+    about.map_or_else(|| name.clone(), |about| format!("{name}, {about}").into())
+}
+
+// The help or the error in the name of a field.
+#[derive(Clone, PartialEq)]
+struct About {
+    text: SharedString,
+    wrong: bool,
+}
+
+// What the name has now. `before` is what it had in the last frame, and `None` in the first. A screen reader says the name
+// again when it changes at the focus, and the error is read out by itself as it comes. So the name waits until the user is
+// elsewhere, and only drops an error that is no longer there.
+fn about(before: Option<Option<About>>, now: Option<About>, here: bool) -> Option<About> {
+    match before {
+        _ if !here => now,
+        Some(old) if old == now || old.as_ref().is_none_or(|old| !old.wrong) => old,
+        _ => now.filter(|now| !now.wrong),
+    }
+}
+
 impl RenderOnce for Field {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
@@ -630,8 +674,28 @@ impl RenderOnce for Field {
         } else {
             line
         };
+        let under = match (&self.error, &self.help) {
+            (Some(error), _) => Some(About {
+                text: (hooks().strings.wrong)(error).into(),
+                wrong: true,
+            }),
+            (None, Some(help)) => Some(About {
+                text: help.clone(),
+                wrong: false,
+            }),
+            _ => None,
+        };
+        let kept = window.use_keyed_state((self.id.clone(), "about"), cx, |_, _| None);
+        // Someone who comes back to the window comes back to the field too.
+        let here = focused && window.is_window_active();
+        let about = kept.update(cx, |kept, _| {
+            let about = about(kept.take(), under, here);
+            *kept = Some(about.clone());
+            about
+        });
         let given = Given {
-            said: name.join(", ").into(),
+            name: name.join(", ").into(),
+            about: about.map(|about| about.text),
             placeholder: self.placeholder,
             before: self.before,
             after: self.after,

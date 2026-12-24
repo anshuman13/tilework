@@ -97,8 +97,9 @@ without a label. These parts fall short:
 - A row of a `nav::tree` does not say its level, because gpui-kit makes the row and does not tell it.
 - An `in_view::list_in_view` is no list for a screen reader, which finds only the rows in view. It has no id to be known by.
 - The group of a `kit::segmented` has no name, because the call takes none. `Choices::segments` has one.
-- The open list of a `Field::select` or `Field::combobox` has no name, and the name of a combobox is on a group around it,
-  because gpui-kit takes none for them.
+- The open list of a `Field::select` or `Field::combobox` has no name, and the name of a combobox or a time is on a group
+  around it, because gpui-kit takes none for them.
+- A `Field::new` does not tell its label, help or error with the control in it. The error is read out as it comes.
 - A `kit::row` whose title is an element of your own has no name: add `aria_label`.
 
 ## Working on Tilework and an app at once

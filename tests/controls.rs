@@ -11156,3 +11156,250 @@ fn a_list_that_is_open_as_its_field_is_disabled_closes(cx: &mut TestAppContext) 
         assert_eq!(focused_name(cx), "After", "{name}");
     }
 }
+
+// One field of a kind, after a part that can have the focus.
+struct OneField {
+    focus: FocusHandle,
+    make: Box<dyn Fn() -> Field>,
+    required: bool,
+    hidden: bool,
+    help: Option<&'static str>,
+    error: Option<&'static str>,
+}
+
+impl Render for OneField {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let field = (self.make)().error(self.error);
+        let field = if self.required { field.required() } else { field };
+        let field = if self.hidden { field.label_hidden() } else { field };
+        let field = match self.help {
+            Some(help) => field.help(help),
+            None => field,
+        };
+        div()
+            .size_full()
+            .child(div().id("before").track_focus(&self.focus))
+            .child(field)
+    }
+}
+
+const KINDS: [&str; 9] = [
+    "text", "area", "number", "code", "select", "combobox", "date", "time", "slider",
+];
+
+fn one_field<'a>(kind: &'static str, cx: &'a mut TestAppContext) -> (Entity<OneField>, &'a mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let make: Box<dyn Fn() -> Field> = match kind {
+                "text" => {
+                    let state = cx.new(|cx| InputState::new(window, cx));
+                    Box::new(move || Field::text("Size", &state).suffix("kg"))
+                }
+                "area" => {
+                    let state = cx.new(|cx| TextareaState::new(window, cx));
+                    Box::new(move || Field::area("Size", &state))
+                }
+                "number" => {
+                    let state = cx.new(|cx| InputState::new(window, cx));
+                    Box::new(move || Field::number("Size", &state).suffix("kg"))
+                }
+                "code" => {
+                    let state = cx.new(|cx| OtpState::new(4, window, cx));
+                    Box::new(move || Field::code("Size", &state))
+                }
+                "select" => {
+                    let state = select_state(["Oslo", "Bergen"], None, window, cx);
+                    Box::new(move || Field::select("Size", &state))
+                }
+                "combobox" => {
+                    let list = SearchableVec::new(vec![SharedString::from("Oslo")]);
+                    let state = cx.new(|cx| ComboboxState::new(list, vec![], window, cx));
+                    Box::new(move || Field::combobox("Size", &state))
+                }
+                "date" => {
+                    let state = cx.new(|cx| DatePickerState::new(window, cx));
+                    Box::new(move || Field::date("Size", &state))
+                }
+                "time" => {
+                    let state = cx.new(|cx| TimeFieldState::new(window, cx));
+                    Box::new(move || Field::time("Size", &state))
+                }
+                _ => {
+                    let state = cx.new(|_| SliderState::new().default_value(20.0..60.0));
+                    Box::new(move || Field::slider("Size", &state))
+                }
+            };
+            let focus = cx.focus_handle();
+            focus.focus(window, cx);
+            cx.new(|_| OneField {
+                focus,
+                make,
+                required: false,
+                hidden: false,
+                help: None,
+                error: None,
+            })
+        })
+    });
+    let (handle, view) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    (view, cx)
+}
+
+// The name of the part with the focus, or of the group it is in.
+fn name_at_focus(cx: &mut VisualTestContext) -> String {
+    let tree = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.debug_a11y_tree_json().unwrap()
+    });
+    let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+    let nodes = tree["nodes"].as_object().unwrap();
+    let mut at = tree["gpui_focus"].as_str().unwrap();
+    loop {
+        if let Some(name) = nodes[at]["aria"]["label"].as_str() {
+            return name.to_owned();
+        }
+        let holds = |node: &serde_json::Value| {
+            let children = node["children"].as_array();
+            children.is_some_and(|all| all.iter().any(|child| child == at))
+        };
+        let around = nodes.iter().find(|(_, node)| holds(node));
+        at = around.expect("no name around the focus").0;
+    }
+}
+
+fn set_field(field: &Entity<OneField>, change: impl FnOnce(&mut OneField), cx: &mut VisualTestContext) {
+    field.update(cx, |field, cx| {
+        change(field);
+        cx.notify();
+    });
+    cx.run_until_parked();
+}
+
+fn leave(field: &Entity<OneField>, cx: &mut VisualTestContext) {
+    let before = field.read_with(cx, |field, _| field.focus.clone());
+    cx.update(|window, cx| before.focus(window, cx));
+    cx.run_until_parked();
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_the_help_or_the_error_with_each_kind_of_field(cx: &mut TestAppContext) {
+    let texts = [
+        (None, None, ""),
+        (Some("Without the box"), None, ", Without the box"),
+        (None, Some("Too large"), ", error: Too large"),
+        (Some("Without the box"), Some("Too large"), ", error: Too large"),
+    ];
+    for kind in KINDS {
+        let (field, cx) = one_field(kind, cx);
+        for (required, hidden) in [(false, false), (true, false), (true, true)] {
+            for (help, error, about) in texts {
+                leave(&field, cx);
+                let set = |f: &mut OneField| (f.required, f.hidden, f.help, f.error) = (required, hidden, help, error);
+                set_field(&field, set, cx);
+                let unit = if ["text", "number"].contains(&kind) { ", kg" } else { "" };
+                let must = if required { ", required" } else { "" };
+                let handles: &[&str] = if kind == "slider" {
+                    &[", lower value", ", upper value"]
+                } else {
+                    &[""]
+                };
+                for handle in handles {
+                    press("tab", cx);
+                    assert_eq!(name_at_focus(cx), format!("Size{unit}{must}{handle}{about}"), "{kind}");
+                }
+            }
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn an_error_is_read_out_once_each_time_it_comes_or_changes(cx: &mut TestAppContext) {
+    // What is read out by itself, with the part that says it.
+    fn news(cx: &mut VisualTestContext) -> Option<(String, String)> {
+        let node = nodes(cx).into_iter().find(|n| n["aria"]["role"] == "Status")?;
+        let text = node["aria"]["label"].as_str().unwrap().to_owned();
+        Some((node["accesskit_id"].to_string(), text))
+    }
+    let steps = [
+        None,
+        Some("Too large"),
+        Some("Too large"),
+        Some("Too small"),
+        None,
+        Some("Too small"),
+        None,
+    ];
+    for kind in KINDS {
+        for at_field in [false, true] {
+            let (field, cx) = one_field(kind, cx);
+            set_field(&field, |f| f.help = Some("Without the box"), cx);
+            if at_field {
+                press("tab", cx);
+            }
+            let mut last = news(cx);
+            let mut heard = vec![];
+            for error in steps {
+                set_field(&field, |f| f.error = error, cx);
+                let now = news(cx);
+                heard.extend(now.clone().filter(|_| now != last).map(|(_, text)| text));
+                last = now;
+                if at_field {
+                    // The name would be read out too if it changed.
+                    let name = name_at_focus(cx);
+                    assert!(name.ends_with(", Without the box"), "{kind}: {name}");
+                }
+            }
+            assert_eq!(heard, ["Too large", "Too small", "Too small"], "{kind}");
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn the_name_of_a_field_changes_once_while_the_user_corrects_it(cx: &mut TestAppContext) {
+    for kind in KINDS {
+        let (field, cx) = one_field(kind, cx);
+        set_field(&field, |f| f.error = Some("2 too many"), cx);
+        press("tab", cx);
+        assert!(name_at_focus(cx).ends_with(", error: 2 too many"), "{kind}");
+        set_field(&field, |f| f.error = Some("1 too many"), cx);
+        let name = name_at_focus(cx);
+        assert!(!name.contains("many"), "{kind}: {name}");
+        for error in [None, Some("1 too many"), Some("2 too many")] {
+            set_field(&field, |f| f.error = error, cx);
+            assert_eq!(name_at_focus(cx), name, "{kind}");
+        }
+        leave(&field, cx);
+        press("tab", cx);
+        assert!(name_at_focus(cx).ends_with(", error: 2 too many"), "{kind}");
+    }
+}
+
+#[gpui_kit::test]
+fn an_error_that_comes_with_the_focus_is_only_read_out_by_itself(cx: &mut TestAppContext) {
+    let (field, cx) = one_field("text", cx);
+    // As Save does.
+    cx.update(|window, cx| {
+        window.focus_next(cx);
+        field.update(cx, |field, cx| {
+            field.error = Some("Too large");
+            cx.notify();
+        });
+    });
+    cx.run_until_parked();
+    assert_eq!(name_at_focus(cx), "Size, kg");
+    assert_eq!(news_ids(cx).len(), 1);
+    // Back from another window.
+    cx.deactivate_window();
+    cx.run_until_parked();
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+    assert_eq!(name_at_focus(cx), "Size, kg, error: Too large");
+}
