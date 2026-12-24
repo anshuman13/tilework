@@ -1,28 +1,33 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "fs";
-import { join } from "path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { busy, extraMenus, repeated } from "./calm";
 import { brokenLinks } from "./links";
 import { COLOURS, components } from "./repo";
 import { TABS } from "./shell";
 
 const OUT = join(import.meta.dir, "build");
-const WIDTH = 360, GAP = 64;
+const WIDTH = 360,
+  GAP = 64;
 const file = (path: string) => join(OUT, path.endsWith("/") ? `${path}index.html` : path);
 
 // Names with a capital inside, such as ListRow. Others, such as Button, are plain words too.
-const NAMES = [...components().flatMap(c => c.names), ...Object.keys(COLOURS)].filter(name => /[a-z][A-Z]/.test(name));
+const NAMES = [...components().flatMap((c) => c.names), ...Object.keys(COLOURS)].filter((name) =>
+  /[a-z][A-Z]/.test(name),
+);
 
-const pages = new Map<string, string>(), text = new Map<string, string>();
+const pages = new Map<string, string>(),
+  text = new Map<string, string>();
 const problems = (check: (html: string, path: string) => string[]) =>
-  [...pages].flatMap(([path, html]) => check(html, path).map(problem => `${path} ${problem}`));
+  [...pages].flatMap(([path, html]) => check(html, path).map((problem) => `${path} ${problem}`));
 
 beforeAll(() => {
   const build = Bun.spawnSync(["bun", join(import.meta.dir, "build.ts")]);
   if (!build.success) throw new Error(build.stderr.toString());
   for (const name of readdirSync(OUT, { recursive: true }) as string[]) {
     if (!/\.(html|css|json)$/.test(name)) continue;
-    const path = `/${name.replace(/index\.html$/, "")}`, content = readFileSync(join(OUT, name), "utf8");
+    const path = `/${name.replace(/index\.html$/, "")}`,
+      content = readFileSync(join(OUT, name), "utf8");
     text.set(path, content);
     if (name.endsWith(".html")) pages.set(path, content);
   }
@@ -31,26 +36,32 @@ beforeAll(() => {
 describe("the site", () => {
   test("has calm overviews", () => {
     expect(pages.size).toBeGreaterThan(components().length * 3);
-    expect(problems((html, path) => {
-      if (/\/(guidelines|code)\/$/.test(path) || path === "/start/") return [];
-      const home = path === "/";
-      return busy(html, NAMES, { words: home || path === "/foundations/icons/", sections: home });
-    })).toEqual([]);
+    expect(
+      problems((html, path) => {
+        if (/\/(guidelines|code)\/$/.test(path) || path === "/start/") return [];
+        const home = path === "/";
+        return busy(html, NAMES, { words: home || path === "/foundations/icons/", sections: home });
+      }),
+    ).toEqual([]);
   });
 
   test("has no menus in a page beside its tabs", () => {
-    expect(problems(html => extraMenus(html) ? ["has one more menu"] : [])).toEqual([]);
+    expect(problems((html) => (extraMenus(html) ? ["has one more menu"] : []))).toEqual([]);
   });
 
   test("has no broken link", () => {
-    expect(brokenLinks(text, { has: path => existsSync(file(path)) })).toEqual([]);
+    expect(brokenLinks(text, { has: (path) => existsSync(file(path)) })).toEqual([]);
   });
 
   test("says nothing on two tabs", () => {
-    expect(problems((_, path) => {
-      if (!pages.has(`${path}code/`)) return [];
-      return repeated(Object.values(TABS).map(tab => pages.get(path + tab)!)).map(sentence => `repeats "${sentence}"`);
-    })).toEqual([]);
+    expect(
+      problems((_, path) => {
+        if (!pages.has(`${path}code/`)) return [];
+        return repeated(Object.values(TABS).map((tab) => pages.get(path + tab)!)).map(
+          (sentence) => `repeats "${sentence}"`,
+        );
+      }),
+    ).toEqual([]);
   });
 });
 
@@ -76,7 +87,7 @@ describe("in a browser as wide as a small phone", () => {
 
   // In a frame, because Chrome has no window as narrow as a phone.
   const measure = async (from: { src: string } | { srcdoc: string }): Promise<string[]> => {
-    const { screen, page, gaps } = await view.evaluate(`new Promise(done => {
+    const { screen, page, gaps } = (await view.evaluate(`new Promise(done => {
       const frame = Object.assign(document.createElement("iframe"), ${JSON.stringify(from)});
       frame.style.cssText = "width:${WIDTH}px;height:800px;border:0";
       frame.onload = done.bind(null, frame);
@@ -89,12 +100,12 @@ describe("in a browser as wide as a small phone", () => {
         gaps: [...contentDocument.querySelectorAll("main h2")].filter(h => !h.previousElementSibling.matches(".tabs2"))
           .map(h => Math.round(h.getBoundingClientRect().top - h.previousElementSibling.getBoundingClientRect().bottom)),
       };
-    })`) as { screen: number; page: number; gaps: number[] };
+    })`)) as { screen: number; page: number; gaps: number[] };
     if (screen !== WIDTH) throw new Error(`The page is shown ${screen}px wide`);
     return [
       page > WIDTH && `is ${page}px wide`,
-      gaps.some(gap => gap < GAP) && `has ${Math.min(...gaps)}px between two sections`,
-    ].filter(problem => problem !== false);
+      gaps.some((gap) => gap < GAP) && `has ${Math.min(...gaps)}px between two sections`,
+    ].filter((problem) => problem !== false);
   };
 
   test("every page fits and has room between its sections", async () => {
@@ -108,7 +119,9 @@ describe("in a browser as wide as a small phone", () => {
   test("a page that is too wide or too tight is found", async () => {
     const bad = (body: string) => measure({ srcdoc: `<!doctype html><main>${body}</main>` });
     expect(await bad(`<div style="width:500px">Wide</div>`)).toEqual([expect.stringMatching(/^is 50\dpx wide$/)]);
-    expect(await bad(`<p style="margin:0">One</p><h2 style="margin:20px 0">Two</h2>`)).toEqual(["has 20px between two sections"]);
+    expect(await bad(`<p style="margin:0">One</p><h2 style="margin:20px 0">Two</h2>`)).toEqual([
+      "has 20px between two sections",
+    ]);
   });
 });
 
@@ -136,7 +149,10 @@ describe("a busy page is found", () => {
   });
 
   test("a sentence on two tabs", () => {
-    const tabs = [page("<p>Give it one action at most.</p>"), page("<ul><li>Keep it short. Give it <code>one</code> action at most.</li></ul>")];
+    const tabs = [
+      page("<p>Give it one action at most.</p>"),
+      page("<ul><li>Keep it short. Give it <code>one</code> action at most.</li></ul>"),
+    ];
     expect(repeated(tabs)).toEqual(["Give it one action at most."]);
   });
 

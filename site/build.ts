@@ -1,5 +1,5 @@
-import { rmSync } from "fs";
-import { join } from "path";
+import { rmSync } from "node:fs";
+import { join } from "node:path";
 import { BASE, pictures } from "./markdown";
 import { keepMeasures } from "./png";
 import { routes } from "./routes";
@@ -16,9 +16,18 @@ for (const [path, file] of pictures) await Bun.write(join(OUT, path), Bun.file(f
 keepMeasures();
 
 const broken = new Set<string>();
-for (const [path, html] of text) if (/\/$|html$/.test(path)) for (const [, to] of html.matchAll(/ href="(\/[^"#?]*|#[^"]*)/g)) {
-  if (to.startsWith("#")) { if (!html.includes(`id="${to.slice(1)}"`)) broken.add(`${path} links to ${to}`); }
-  else if (!to.startsWith(`${BASE}/`) || !text.has(to.slice(BASE.length)) && !/\.(css|svg)$/.test(to)) broken.add(`${path} links to ${to}`);
+for (const [path, html] of text)
+  if (/\/$|html$/.test(path))
+    for (const [, to] of html.matchAll(/ href="(\/[^"#?]*|#[^"]*)/g)) {
+      if (to.startsWith("#")) {
+        if (!html.includes(`id="${to.slice(1)}"`)) broken.add(`${path} links to ${to}`);
+      } else if (!to.startsWith(`${BASE}/`) || (!text.has(to.slice(BASE.length)) && !/\.(css|svg)$/.test(to)))
+        broken.add(`${path} links to ${to}`);
+    }
+if (broken.size) {
+  console.error([...broken].join("\n"));
+  process.exit(1);
 }
-if (broken.size) { console.error([...broken].join("\n")); process.exit(1); }
-console.log(`${[...text.keys()].filter(x => x.endsWith("/")).length} pages and ${pictures.size} pictures in site/build, no broken links`);
+console.log(
+  `${[...text.keys()].filter((x) => x.endsWith("/")).length} pages and ${pictures.size} pictures in site/build, no broken links`,
+);

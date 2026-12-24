@@ -1,6 +1,6 @@
+import { FOUNDATIONS } from "./foundations";
 import { esc, slug } from "./markdown";
 import { type Component, GROUPS } from "./repo";
-import { FOUNDATIONS } from "./foundations";
 
 export type Link = { href: string; title: string };
 
@@ -14,22 +14,31 @@ export const foundationHref = (title: string) => `/foundations/${slug(title)}/`;
 
 export const GROUP_LINKS: Link[] = [
   { href: "/", title: "All" },
-  ...Object.keys(GROUPS).map(title => ({ href: groupHref(title), title })),
+  ...Object.keys(GROUPS).map((title) => ({ href: groupHref(title), title })),
 ];
-export const foundationLinks = (): Link[] => Object.keys(FOUNDATIONS).map(title => ({ href: foundationHref(title), title }));
-export const componentLinks = (all: Component[]): Link[] => all.map(c => ({ href: `/${c.id}/`, title: c.title }));
+export const foundationLinks = (): Link[] =>
+  Object.keys(FOUNDATIONS).map((title) => ({ href: foundationHref(title), title }));
+export const componentLinks = (all: Component[]): Link[] => all.map((c) => ({ href: `/${c.id}/`, title: c.title }));
 
-const links = (items: Link[], current: string) => items.map(({ href, title }) =>
-  `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${esc(title)}</a>`).join("");
+const links = (items: Link[], current: string) =>
+  items
+    .map(({ href, title }) => `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${esc(title)}</a>`)
+    .join("");
 
 const LOGO = `<svg viewBox="0 0 22 22" width="22" fill="currentColor" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect x="12" y="12" width="10" height="10" rx="3" fill="var(--accent)"/></svg>`;
 const SEARCH = `<svg viewBox="0 0 16 16" width="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>`;
 const HALF = `<svg viewBox="0 0 16 16" width="18" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>`;
 
-type Page = { title: string; top: "Start" | "Foundations" | "Components"; side?: Link[]; current?: string; body: string };
+type Page = {
+  title: string;
+  top: "Start" | "Foundations" | "Components";
+  side?: Link[];
+  current?: string;
+  body: string;
+};
 
 export const page = ({ title, top, side = [], current = "", body }: Page) => {
-  const main = links(TOP, TOP.find(link => link.title === top)!.href);
+  const main = links(TOP, TOP.find((link) => link.title === top)!.href);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -68,7 +77,10 @@ type Tabbed = { title: string; lead: string; top: Page["top"]; side: Link[]; hre
 
 /** One of the three tabs of a page. */
 export const tabbed = ({ title, lead, top, side, href, tab, body }: Tabbed) => {
-  const tabs = links(Object.entries(TABS).map(([name, path]) => ({ href: href + path, title: name })), href + TABS[tab]);
+  const tabs = links(
+    Object.entries(TABS).map(([name, path]) => ({ href: href + path, title: name })),
+    href + TABS[tab],
+  );
   return page({
     title: tab === "Overview" ? title : `${title} ${tab.toLowerCase()}`,
     top,

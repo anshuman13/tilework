@@ -1,118 +1,122 @@
 // Writes src/colours.rs from tokens/colours.json and src/sizes.rs from tokens/sizes.json: `bun tokens/generate.ts`.
 // With --check it only compares.
-import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
-type Theme = 'dark' | 'light';
+type Theme = "dark" | "light";
 // `names` are the systematic names, the same in both libraries, each with its use.
 type Role = { desktop?: string[]; names?: Record<string, string>; from: string } & Record<Theme, string>;
 
-const root = path.join(import.meta.dir, '..');
-const json = readFileSync(path.join(root, 'tokens/colours.json'));
-const { roles, contrast } = JSON.parse(json.toString('utf8')) as {
+const root = path.join(import.meta.dir, "..");
+const json = readFileSync(path.join(root, "tokens/colours.json"));
+const { roles, contrast } = JSON.parse(json.toString("utf8")) as {
   roles: Record<string, Role>;
   // `text` and `on` hold roles or systematic names. `on` is one ("page") or a wash ("own 16% over card", where own is the text's colour).
   contrast: { min: number; text: string[]; on: string[] }[];
 };
 
 const all = Object.entries(roles).flatMap(([key, role]) => {
-  for (const theme of ['dark', 'light'] as const)
+  for (const theme of ["dark", "light"] as const)
     if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(role[theme]))
       throw new Error(`${key}: ${theme} is no #rrggbb or #rrggbbaa colour in lower case`);
-  return [...(role.desktop ?? []), ...Object.keys(role.names ?? {})].map((name) => ({ name, dark: role.dark, light: role.light }));
+  return [...(role.desktop ?? []), ...Object.keys(role.names ?? {})].map((name) => ({
+    name,
+    dark: role.dark,
+    light: role.light,
+  }));
 });
 const twice = all.find((c, i) => all.findIndex((o) => o.name === c.name) !== i);
 if (twice) throw new Error(`two roles write the colour ${twice.name}`);
 
 // What each colour is for, as its documentation.
 const words: Record<string, string> = {
-  surf_bg: 'The window and the page.',
-  surf_sidebar: 'The list at the side of a window.',
-  surf_chrome: 'The bars around the page, such as a title bar.',
-  surf_panel: 'A panel beside the page.',
-  surf_overlay: 'Menus, dialogs and tooltips.',
-  surf_card: 'A card of rows or other content.',
-  segment_on: 'The chosen part of a segmented control.',
-  card: 'The track of a segmented control, and other quiet fills.',
-  card_hover: 'A row of a card under the pointer.',
-  field: 'A text field.',
-  list_hover: 'A row of a list or a quiet button under the pointer, and what is still loading.',
-  list_selected: 'The chosen row of a list.',
-  list_focus_selected: 'The chosen row while the list has the focus.',
-  border: 'Lines between rows and parts.',
-  border_card: 'The edge of a card.',
-  border_strong: 'The edge of a dialog or menu.',
-  control: 'A switch that is off.',
-  scroll_thumb: 'The handle of a scroll bar.',
-  selection: 'Behind selected text.',
-  fg: 'Text.',
-  fg_strong: 'Titles and other strong text.',
-  fg_muted: 'Secondary text and quiet icons.',
-  accent: 'Links and what is on.',
-  accent_2: 'The line that marks a chosen tab.',
-  focus: 'The ring around what has the focus.',
-  primary: 'The filled button of the main action.',
-  on_primary: 'Text on `primary`.',
-  knob: 'The knob of a switch that is on, and of a slider.',
-  accent_soft: 'A soft fill with the accent in it.',
-  ok: 'It worked, or is done.',
-  modified: 'It was changed.',
-  warn: 'It needs a look, or waits.',
-  err: 'It failed, or deletes something.',
-  err_fill: 'The filled button that deletes.',
-  on_err_fill: 'Text on `err_fill`.',
-  hue_violet: 'Violet, to tell kinds apart.',
-  hue_amber: 'Amber, to tell kinds apart.',
-  hue_teal: 'Teal, to tell kinds apart.',
-  hue_blue: 'Blue, to tell kinds apart.',
-  hue_magenta: 'Magenta, to tell kinds apart.',
-  hue_green: 'Green, to tell kinds apart.',
-  hue_sky: 'Sky, to tell kinds apart.',
-  hue_orange: 'Orange, to tell kinds apart.',
-  syn_keyword: 'Keywords in code.',
-  syn_string: 'Strings in code.',
-  syn_number: 'Numbers in code.',
-  syn_type: 'Types in code.',
-  syn_property: 'Properties in code.',
-  syn_definition: 'Definitions and labels in code.',
-  ansi0: 'Terminal black.',
-  ansi1: 'Terminal red.',
-  ansi2: 'Terminal green.',
-  ansi3: 'Terminal yellow.',
-  ansi4: 'Terminal blue.',
-  ansi5: 'Terminal magenta.',
-  ansi6: 'Terminal cyan.',
-  ansi7: 'Terminal white.',
-  ansi8: 'Terminal bright black.',
-  ansi9: 'Terminal bright red.',
-  ansi10: 'Terminal bright green.',
-  ansi11: 'Terminal bright yellow.',
-  ansi12: 'Terminal bright blue.',
-  ansi13: 'Terminal bright magenta.',
-  ansi14: 'Terminal bright cyan.',
-  ansi15: 'Terminal bright white.',
-  gain: 'A value that went up.',
-  loss: 'A value that went down.',
-  chart_grid: 'The lines behind a chart.',
-  chart1: 'The first line of a chart.',
-  chart2: 'The second line of a chart.',
-  chart3: 'The third line of a chart.',
-  chart4: 'The fourth line of a chart.',
-  chart5: 'The fifth line of a chart.',
-  chart6: 'The sixth line of a chart.',
-  heat_loss3: 'A large loss in a heat map.',
-  heat_loss2: 'A middling loss in a heat map.',
-  heat_loss1: 'A small loss in a heat map.',
-  heat0: 'No change in a heat map.',
-  heat_gain1: 'A small gain in a heat map.',
-  heat_gain2: 'A middling gain in a heat map.',
-  heat_gain3: 'A large gain in a heat map.',
-  heat_text: 'Text on the heat colours.',
+  surf_bg: "The window and the page.",
+  surf_sidebar: "The list at the side of a window.",
+  surf_chrome: "The bars around the page, such as a title bar.",
+  surf_panel: "A panel beside the page.",
+  surf_overlay: "Menus, dialogs and tooltips.",
+  surf_card: "A card of rows or other content.",
+  segment_on: "The chosen part of a segmented control.",
+  card: "The track of a segmented control, and other quiet fills.",
+  card_hover: "A row of a card under the pointer.",
+  field: "A text field.",
+  list_hover: "A row of a list or a quiet button under the pointer, and what is still loading.",
+  list_selected: "The chosen row of a list.",
+  list_focus_selected: "The chosen row while the list has the focus.",
+  border: "Lines between rows and parts.",
+  border_card: "The edge of a card.",
+  border_strong: "The edge of a dialog or menu.",
+  control: "A switch that is off.",
+  scroll_thumb: "The handle of a scroll bar.",
+  selection: "Behind selected text.",
+  fg: "Text.",
+  fg_strong: "Titles and other strong text.",
+  fg_muted: "Secondary text and quiet icons.",
+  accent: "Links and what is on.",
+  accent_2: "The line that marks a chosen tab.",
+  focus: "The ring around what has the focus.",
+  primary: "The filled button of the main action.",
+  on_primary: "Text on `primary`.",
+  knob: "The knob of a switch that is on, and of a slider.",
+  accent_soft: "A soft fill with the accent in it.",
+  ok: "It worked, or is done.",
+  modified: "It was changed.",
+  warn: "It needs a look, or waits.",
+  err: "It failed, or deletes something.",
+  err_fill: "The filled button that deletes.",
+  on_err_fill: "Text on `err_fill`.",
+  hue_violet: "Violet, to tell kinds apart.",
+  hue_amber: "Amber, to tell kinds apart.",
+  hue_teal: "Teal, to tell kinds apart.",
+  hue_blue: "Blue, to tell kinds apart.",
+  hue_magenta: "Magenta, to tell kinds apart.",
+  hue_green: "Green, to tell kinds apart.",
+  hue_sky: "Sky, to tell kinds apart.",
+  hue_orange: "Orange, to tell kinds apart.",
+  syn_keyword: "Keywords in code.",
+  syn_string: "Strings in code.",
+  syn_number: "Numbers in code.",
+  syn_type: "Types in code.",
+  syn_property: "Properties in code.",
+  syn_definition: "Definitions and labels in code.",
+  ansi0: "Terminal black.",
+  ansi1: "Terminal red.",
+  ansi2: "Terminal green.",
+  ansi3: "Terminal yellow.",
+  ansi4: "Terminal blue.",
+  ansi5: "Terminal magenta.",
+  ansi6: "Terminal cyan.",
+  ansi7: "Terminal white.",
+  ansi8: "Terminal bright black.",
+  ansi9: "Terminal bright red.",
+  ansi10: "Terminal bright green.",
+  ansi11: "Terminal bright yellow.",
+  ansi12: "Terminal bright blue.",
+  ansi13: "Terminal bright magenta.",
+  ansi14: "Terminal bright cyan.",
+  ansi15: "Terminal bright white.",
+  gain: "A value that went up.",
+  loss: "A value that went down.",
+  chart_grid: "The lines behind a chart.",
+  chart1: "The first line of a chart.",
+  chart2: "The second line of a chart.",
+  chart3: "The third line of a chart.",
+  chart4: "The fourth line of a chart.",
+  chart5: "The fifth line of a chart.",
+  chart6: "The sixth line of a chart.",
+  heat_loss3: "A large loss in a heat map.",
+  heat_loss2: "A middling loss in a heat map.",
+  heat_loss1: "A small loss in a heat map.",
+  heat0: "No change in a heat map.",
+  heat_gain1: "A small gain in a heat map.",
+  heat_gain2: "A middling gain in a heat map.",
+  heat_gain3: "A large gain in a heat map.",
+  heat_text: "Text on the heat colours.",
 };
 
 for (const role of Object.values(roles))
-  for (const [name, use] of Object.entries(role.names ?? {})) words[name] = use.replace(/\[(\w+)\]/g, '`$1`');
+  for (const [name, use] of Object.entries(role.names ?? {})) words[name] = use.replace(/\[(\w+)\]/g, "`$1`");
 
 for (const c of all) if (!words[c.name]) throw new Error(`no words for the colour ${c.name}`);
 
@@ -126,33 +130,35 @@ const names = (role: string) => {
 // A text role is measured by its first name (the focus ring shares the accent's role), a surface by all of its names.
 const pairs = contrast.flatMap(({ min, text, on }) =>
   text.flatMap((role) =>
-    names(role).slice(0, 1).flatMap((name) =>
-      on.flatMap((surface) => {
-        const m = /^(\w+)(?: (\d+)% over (\w+))?$/.exec(surface);
-        if (!m) throw new Error(`cannot read the surface "${surface}"`);
-        const [, top, percent = '100', base = top] = m;
-        return names(top === 'own' ? role : top).flatMap((t) =>
-          (base === top ? [t] : names(base)).map(
-            (b) =>
-              `    Pair { min: ${min.toFixed(1)}, text: "${name}", top: "${t}", percent: ${percent}, base: "${b}" },\n`,
-          ),
-        );
-      }),
-    ),
+    names(role)
+      .slice(0, 1)
+      .flatMap((name) =>
+        on.flatMap((surface) => {
+          const m = /^(\w+)(?: (\d+)% over (\w+))?$/.exec(surface);
+          if (!m) throw new Error(`cannot read the surface "${surface}"`);
+          const [, top, percent = "100", base = top] = m;
+          return names(top === "own" ? role : top).flatMap((t) =>
+            (base === top ? [t] : names(base)).map(
+              (b) =>
+                `    Pair { min: ${min.toFixed(1)}, text: "${name}", top: "${t}", percent: ${percent}, base: "${b}" },\n`,
+            ),
+          );
+        }),
+      ),
   ),
 );
 
-const value = (hex: string) => `${hex.length === 9 ? 'rgba' : 'rgb'}(0x${hex.slice(1)}).into()`;
+const value = (hex: string) => `${hex.length === 9 ? "rgba" : "rgb"}(0x${hex.slice(1)}).into()`;
 const theme = (t: Theme) => `/// The ${t} colours. Change some with \`Colors { accent: x, ..${t}() }\`.
 pub fn ${t}() -> Colors {
     Colors {
-${all.map((c) => `        ${c.name}: ${value(c[t])},\n`).join('')}    }
+${all.map((c) => `        ${c.name}: ${value(c[t])},\n`).join("")}    }
 }
 `;
 
 const text = `// Generated by \`bun tokens/generate.ts\` from tokens/colours.json. Do not edit.
-// sha256 ${createHash('sha256').update(json).digest('hex')}
-use gpui_kit::{Hsla, ${all.some((c) => c.dark.length > 7 || c.light.length > 7) ? 'rgb, rgba' : 'rgb'}};
+// sha256 ${createHash("sha256").update(json).digest("hex")}
+use gpui_kit::{Hsla, ${all.some((c) => c.dark.length > 7 || c.light.length > 7) ? "rgb, rgba" : "rgb"}};
 
 use crate::contrast::Pair;
 
@@ -160,47 +166,47 @@ use crate::contrast::Pair;
 /// \`Colors { accent: x, ..dark() }\`. Colours are added in minor versions, so do not name every one.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Colors {
-${all.map((c) => `    /// ${words[c.name]}\n    pub ${c.name}: Hsla,\n`).join('')}}
+${all.map((c) => `    /// ${words[c.name]}\n    pub ${c.name}: Hsla,\n`).join("")}}
 
-${theme('dark')}
-${theme('light')}
+${theme("dark")}
+${theme("light")}
 impl Colors {
     pub(crate) fn named(&self, name: &str) -> Hsla {
         match name {
-${all.map((c) => `            "${c.name}" => self.${c.name},\n`).join('')}            _ => unreachable!("no colour {name}"),
+${all.map((c) => `            "${c.name}" => self.${c.name},\n`).join("")}            _ => unreachable!("no colour {name}"),
         }
     }
 }
 
 #[rustfmt::skip]
 pub(crate) const PAIRS: &[Pair] = &[
-${pairs.join('')}];
+${pairs.join("")}];
 `;
 
-const sizesJson = readFileSync(path.join(root, 'tokens/sizes.json'));
-const { note, ...groups } = JSON.parse(sizesJson.toString('utf8')) as { note: string } & Record<
+const sizesJson = readFileSync(path.join(root, "tokens/sizes.json"));
+const { note, ...groups } = JSON.parse(sizesJson.toString("utf8")) as { note: string } & Record<
   string,
   Record<string, { desktop: number; use: string }>
 >;
 const sizes = `// Generated by \`bun tokens/generate.ts\` from tokens/sizes.json. Do not edit.
-// sha256 ${createHash('sha256').update(sizesJson).digest('hex')}
+// sha256 ${createHash("sha256").update(sizesJson).digest("hex")}
 use gpui_kit::{Pixels, px};
 
 ${Object.values(groups)
   .map((group) =>
     Object.entries(group)
       .map(([name, { desktop, use }]) => `/// ${use}\npub const ${name.toUpperCase()}: Pixels = px(${desktop}.);\n`)
-      .join(''),
+      .join(""),
   )
-  .join('\n')}`;
+  .join("\n")}`;
 
 for (const [file, content] of [
-  ['colours', text],
-  ['sizes', sizes],
+  ["colours", text],
+  ["sizes", sizes],
 ]) {
   const target = path.join(root, `src/${file}.rs`);
-  if (!process.argv.includes('--check')) writeFileSync(target, content);
-  else if (readFileSync(target, 'utf8') !== content) {
+  if (!process.argv.includes("--check")) writeFileSync(target, content);
+  else if (readFileSync(target, "utf8") !== content) {
     console.error(`src/${file}.rs is not what tokens/${file}.json gives: run bun tokens/generate.ts`);
     process.exitCode = 1;
   }
