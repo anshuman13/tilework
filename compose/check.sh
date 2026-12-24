@@ -1,5 +1,5 @@
 #!/bin/sh
-# Everything a pull request is checked with. Needs Bun, JAVA_HOME (17) and ANDROID_HOME;
+# Everything a change has to pass. Needs Bun, JAVA_HOME (17) and ANDROID_HOME;
 # where they are not set, it takes the ones Homebrew installs on a Mac.
 set -e
 brew=${HOMEBREW_PREFIX:-/opt/homebrew}
