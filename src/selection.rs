@@ -5,7 +5,8 @@ use gpui_kit::{Keystroke, Modifiers};
 
 /// The rows of a list that are picked, by their place. A click picks one row, ⌘ or Ctrl adds or drops one, and Shift
 /// picks all from the last one clicked. The keys have a row of their own: [`press`](Self::press) moves it and picks it.
-/// Call [`clear`](Self::clear) when the list gets other rows, and [`fit`](Self::fit) when it gets shorter.
+/// A place is one in the whole list, also when a page of it shows. Call [`moved`](Self::moved) when the rows get other places,
+/// [`fit`](Self::fit) when rows go from the end, and [`clear`](Self::clear) when the list shows other things.
 ///
 /// ```
 /// # use gpui_kit::Modifiers;
@@ -119,6 +120,33 @@ impl Selection {
         true
     }
 
+    /// Goes along with the rows when the list is sorted or filtered, or rows come or go. `went` has the new place of each old
+    /// row, in the old order, or `None` for one that is gone. A row that is gone is no longer picked, and if the keys were on
+    /// it, they go to the nearest one that is left.
+    ///
+    /// ```
+    /// # use gpui_kit::Modifiers;
+    /// # use tilework_gpui::Selection;
+    /// let old = ["Harbour", "Opera", "Museum"];
+    /// let mut photos = Selection::default();
+    /// photos.click(1, Modifiers::default());
+    ///
+    /// let new = ["Forest", "Harbour", "Museum", "Opera"];
+    /// photos.moved(old.iter().map(|name| new.iter().position(|other| other == name)));
+    /// assert_eq!(photos.iter().collect::<Vec<_>>(), [3]);
+    /// ```
+    pub fn moved(&mut self, went: impl IntoIterator<Item = Option<usize>>) {
+        let went: Vec<_> = went.into_iter().collect();
+        let to = |at: usize| went.get(at).copied().flatten();
+        self.picked = self.picked.iter().filter_map(|at| to(*at)).collect();
+        self.from = self.from.and_then(to);
+        // Of two as near, the one after it, which took its place.
+        let near = (0..went.len())
+            .filter(|at| went[*at].is_some())
+            .min_by_key(|at| (at.abs_diff(self.at), *at < self.at));
+        self.at = near.and_then(to).unwrap_or(0);
+    }
+
     /// Drops what is past the end of a list that now has `n` rows, and moves the keys to its last row if theirs is gone.
     pub fn fit(&mut self, n: usize) {
         self.picked.retain(|at| *at < n);
@@ -126,7 +154,7 @@ impl Selection {
         self.at = self.at.min(n.saturating_sub(1));
     }
 
-    /// The row the keys are on: the first one until a key or a click goes to another.
+    /// The row the keys are on: the first one until a key, a click or [`moved`](Self::moved) goes to another.
     pub fn at(&self) -> usize {
         self.at
     }
@@ -306,6 +334,67 @@ mod tests {
         assert_eq!(after(&one, "escape", 0), (vec![], 4, true));
         one.fit(0);
         assert!(one.is_empty() && one.at() == 0);
+    }
+
+    // Tells the selection how the rows went from `old` to `new`, each row being one letter.
+    fn moved(s: &Selection, old: &str, new: &str) -> Selection {
+        let mut s = s.clone();
+        s.moved(old.chars().map(|row| new.chars().position(|other| other == row)));
+        s
+    }
+
+    // The rows picked, the one the keys are on, and those picked after Shift and a click on the last row.
+    fn rows(s: &Selection, list: &str) -> (String, Option<char>, String) {
+        let name = |at: usize| list.chars().nth(at);
+        let all = |s: &Selection| s.iter().map(|at| name(at).unwrap()).collect::<String>();
+        let mut on = s.clone();
+        on.click(list.len().saturating_sub(1), Modifiers::shift());
+        let on = if list.is_empty() { String::new() } else { all(&on) };
+        (all(s), name(s.at()), on)
+    }
+
+    #[test]
+    fn picked_rows_stay_picked_when_the_list_changes() {
+        // b and d are picked, Shift starts from d, and the keys are on c.
+        let mut s = Selection::default();
+        s.click(1, Modifiers::default());
+        s.toggle(3);
+        press(&mut s, "up", 5);
+        for (what, new, picked, keys, on) in [
+            ("nothing", "abcde", "bd", 'c', "de"),
+            ("sorted", "edcba", "db", 'c', "dcba"),
+            ("shuffled", "cdaeb", "db", 'c', "daeb"),
+            ("filtered", "bcd", "bd", 'c', "d"),
+            ("a row at the top", "xabcde", "bd", 'c', "de"),
+            ("a picked row gone", "acde", "d", 'c', "de"),
+            ("another row gone", "bcde", "bd", 'c', "de"),
+            // Shift has nothing to start from, so it picks the row clicked.
+            ("the row of Shift gone", "abce", "b", 'c', "e"),
+            // The row after it took its place.
+            ("the row of the keys gone", "abde", "bd", 'd', "de"),
+            ("the next one gone too", "abe", "b", 'b', "e"),
+            ("sorted without it", "edba", "db", 'd', "dba"),
+            ("only the last left", "e", "", 'e', "e"),
+        ] {
+            let got = rows(&moved(&s, "abcde", new), new);
+            assert_eq!(got, (picked.into(), Some(keys), on.into()), "{what}");
+        }
+    }
+
+    #[test]
+    fn a_list_that_was_or_gets_empty_picks_none() {
+        let mut s = Selection::default();
+        s.click(2, Modifiers::default());
+        let none = moved(&s, "abc", "");
+        assert_eq!(none, Selection::default());
+        assert_eq!(moved(&none, "", "abc"), Selection::default());
+        // All rows are other ones.
+        assert_eq!(moved(&s, "abc", "xyz"), Selection::default());
+        // The list had got shorter without `fit`.
+        assert_eq!(
+            rows(&moved(&s, "ab", "ba"), "ba"),
+            (String::new(), Some('b'), "a".into())
+        );
     }
 
     #[test]

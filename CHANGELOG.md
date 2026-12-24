@@ -35,6 +35,7 @@ middle number and has a line that starts with "Breaking:".
 - `kit::setting`, a setting with its control at the right.
 - `Selection`, which rows are picked with a click, Shift and ⌘ or Ctrl, or with the arrow keys, Home, End, Space and Shift. ⌘A
   or Ctrl A picks all and Escape none. `fit` drops the rows that are gone when the list gets shorter.
+- `Selection::moved` keeps the same rows picked when the list is sorted or filtered, or rows come or go.
 - `code_block`, code with a copy button that says when it copied.
 - The sizes `SPACE_32`, `SPACE_40`, `SPACE_48` and `TEXT_HEADING`.
 - `Entry::keys` shows the shortcut of a menu entry in the system's signs, and `Entry::group` names the part that starts there.

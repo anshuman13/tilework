@@ -103,7 +103,7 @@ impl Render for Photos {
 
 ## Do and don't
 
-- Do keep the selection while the user scrolls, sorts or turns the page.
+- Do keep the selection while the user scrolls, sorts or turns the page. After a sort, call `Selection::moved`.
 - Do keep the rows that failed selected.
 - Don't let one click both open and select.
 - Don't select rows out of sight unasked. Offer "Select all 312".

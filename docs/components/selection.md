@@ -91,7 +91,8 @@ impl Render for Photos {
 ## Do and don't
 
 - Do say how many are picked.
-- Do call `clear` when the list is sorted or filtered, and `fit` when it gets shorter.
+- Do call `moved` when the list is sorted or filtered, or gets new rows.
+- Do call `clear` when the list shows other things, such as another album.
 
 ## Keyboard
 
@@ -110,12 +111,13 @@ Give each row `aria_selected`, and the one the keys are on `aria_active_descenda
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Selection` | The rows of a list that are picked, by their place. A click picks one row, ⌘ or Ctrl adds or drops one, and Shift picks all from the last one clicked. The keys have a row of their own: `press` moves it and picks it. Call `clear` when the list gets other rows, and `fit` when it gets shorter. |
+| `Selection` | The rows of a list that are picked, by their place. A click picks one row, ⌘ or Ctrl adds or drops one, and Shift picks all from the last one clicked. The keys have a row of their own: `press` moves it and picks it. A place is one in the whole list, also when a page of it shows. Call `moved` when the rows get other places, `fit` when rows go from the end, and `clear` when the list shows other things. |
 | `.click(at, keys)` | A click on the row at `at` with these keys held, which `ClickEvent::modifiers` tells. |
 | `.toggle(at)` | Adds the row, or drops it when it is picked: what its checkbox does. |
 | `.press(key, n)` | A key in a list of `n` rows, and whether it did something here. ↑, ↓, Home and End move to another row, Space picks that row or drops it, and Shift with one that moves picks all from the last one picked. ⌘A or Ctrl A picks all. Escape picks none, and is left for the dialog around the list when none is picked. |
+| `.moved(went)` | Goes along with the rows when the list is sorted or filtered, or rows come or go. `went` has the new place of each old row, in the old order, or `None` for one that is gone. A row that is gone is no longer picked, and if the keys were on it, they go to the nearest one that is left. |
 | `.fit(n)` | Drops what is past the end of a list that now has `n` rows, and moves the keys to its last row if theirs is gone. |
-| `.at()` | The row the keys are on: the first one until a key or a click goes to another. |
+| `.at()` | The row the keys are on: the first one until a key, a click or `moved` goes to another. |
 | `.all(n)` | Picks all of `n` rows. |
 | `.clear()` | Picks none. The keys stay on their row. |
 | `.has(at)` | Whether the row is picked. |
