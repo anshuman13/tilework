@@ -181,6 +181,9 @@ pub(crate) fn line_width(line: SharedString, size: Pixels, window: &Window) -> P
 // Buttons that leave the words beside them less room than this go below them.
 pub(crate) const WORDS_W: Pixels = px(160.);
 
+// The least room for a long name while others beside it can go.
+pub(crate) const NAME_W: Pixels = px(96.);
+
 /// The least width of a small text beside its buttons, in a part that is only as wide as its text.
 pub(crate) fn least_width(text: &str, window: &Window) -> Pixels {
     let lines = text

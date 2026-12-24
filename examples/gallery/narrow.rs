@@ -8,7 +8,9 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 use skrifa::instance::{LocationRef, Size as FontSize};
 use skrifa::{FontRef, MetadataProvider};
-use tilework_gpui::{Banner, Button, Mode, Theme, Toast, Toasts, Tone, kit, tokens};
+use tilework_gpui::{
+    Banner, Breadcrumbs, Button, Choices, Mode, Theme, Toast, Toasts, Tone, kit, status_bar, status_item, tokens,
+};
 
 use super::components::{Draw, Page, Sample};
 use super::offscreen::Shot;
@@ -100,6 +102,55 @@ impl Render for Crowded {
     }
 }
 
+/// What stands at the top and the foot of a pane, with more in it than the samples have.
+struct Pane;
+
+impl Render for Pane {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let head = kit::heading("Notebooks", Some("Where your notes are kept".into()), &c)
+            .child(kit::button("import", "Import notes", &c))
+            .child(kit::primary("new", "New notebook", "add", &c));
+        let section = kit::section("This week", &c)
+            .child(kit::button("all", "Show the archive", &c))
+            .child(kit::action("add", "Add", "add", &c));
+        let steps = ["Trips", "Norway", "Oslo", "Day 2", "Hotels"];
+        let path = steps
+            .into_iter()
+            .fold(Breadcrumbs::new("path"), |path, name| path.step(name, |_, _| ()));
+        let views = ["Day", "Week", "Month", "Quarter", "Year"];
+        let view = Choices::segments("view", "View", views, 1);
+        let bar = |name: &'static str| {
+            status_bar(&c)
+                .child(status_item("saved", "Saved 14:02", "check", &c))
+                .child(status_item("sync", "3 to send", "sync", &c).on_click(|_, _, _| ()))
+                .child(status_item("place", name, "", &c))
+                .child(div().flex_1())
+                .child(status_item("zoom", "100%", "", &c).on_click(|_, _, _| ()))
+        };
+        let text = "The hotels you save while you plan a trip show up here, the nearest one first.";
+        let parts = div().flex().flex_col().gap(tokens::SPACE_16).w_full();
+        let parts = parts
+            .child(head)
+            .child(section)
+            .child(path.here("Harbour view"))
+            .child(kit::list(
+                vec![kit::setting("Start with", None, view, &c).into_any_element()],
+                kit::ROW_PAD,
+                &c,
+            ))
+            .child(kit::empty_state(
+                "home",
+                "No hotels are saved for this trip yet",
+                text,
+                &c,
+            ))
+            .child(bar("Line 12, column 4"))
+            .child(bar("Harbour view and the walk along the river to the old mill"));
+        kit::root(&c).items_start().underline().child(parts)
+    }
+}
+
 // The boxes and texts that show left of `from` or right of `to`, and those that are cut at a side.
 fn outside(window: &Window, from: Pixels, to: Pixels, scrolls: bool) -> Vec<String> {
     let scale = window.scale_factor();
@@ -180,6 +231,18 @@ fn news_with_long_buttons_stands_in_a_narrow_window() {
                 toasts
             }))
         });
+        shot.act(|window, _| {
+            let wrong = outside(window, px(0.), px(wide), false);
+            assert!(wrong.is_empty(), "{wide}: {}", wrong.join("\n"));
+        });
+    }
+}
+
+#[test]
+fn heads_paths_and_bars_stand_in_a_narrow_pane() {
+    for wide in [240., 300., 420., 640.] {
+        let room = size(px(wide), px(900.));
+        let mut shot = Shot::open_with(Arc::new(Letters::new()), room, Mode::Light, |_, _| Pane);
         shot.act(|window, _| {
             let wrong = outside(window, px(0.), px(wide), false);
             assert!(wrong.is_empty(), "{wide}: {}", wrong.join("\n"));

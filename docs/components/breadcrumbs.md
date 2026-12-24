@@ -28,7 +28,7 @@ Breadcrumbs::new("path")
 
 ## Variants
 
-Without room for all, a long name is cut and a tooltip shows it whole.
+Without room for all, long names are cut and the steps in the middle go in a menu.
 
 ![A path in which the long name in the middle is cut](images/breadcrumbs-long-light.png)
 
@@ -61,7 +61,7 @@ Breadcrumbs::new("long")
 
 ## Keyboard
 
-Tab goes from step to step and Enter opens one.
+Tab goes from step to step, and to the menu of the others. Enter opens one.
 
 ## API
 
@@ -71,7 +71,7 @@ Tab goes from step to step and Enter opens one.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Breadcrumbs` | The way to this page, such as "Trips / Oslo / Hotel". Each step but the last goes back to its page. |
+| `Breadcrumbs` | The way to this page, such as "Trips / Oslo / Hotel". Each step but the last goes back to its page. Without room for all, the steps in the middle go in a menu. |
 | `Breadcrumbs::new(id)` | A path without steps yet. |
 | `.step(name, go)` | A page above this one, and how to go there. |
 | `.here(name)` | This page, last. |

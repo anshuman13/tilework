@@ -121,26 +121,35 @@ pub(crate) fn tip_now(el: Stateful<Div>, text: SharedString) -> Stateful<Div> {
 /// [`tip`] with the whole text of a name in `el`, only while the name is `cut`. Call it after `el` has the name.
 pub(crate) fn tip_if(el: Stateful<Div>, text: SharedString, cut: Cut) -> Stateful<Div> {
     let slot = Slot::default();
+    let el = pointed(el, text.clone(), cut.clone(), slot.clone());
+    by_keys(el, text, cut, slot)
+}
+
+/// [`tip_if`] for the focus only, where the app can give `el` a tooltip of its own for the pointer.
+pub(crate) fn tip_keys(el: Stateful<Div>, text: SharedString, cut: Cut) -> Stateful<Div> {
+    by_keys(el, text, cut, Slot::default())
+}
+
+fn by_keys(el: Stateful<Div>, text: SharedString, cut: Cut, slot: Slot) -> Stateful<Div> {
     let (asked, is_cut) = (slot.clone(), cut.clone());
-    pointed(el, text.clone(), cut.clone(), slot.clone())
-        .on_action(move |_: &FindTip, window, cx| {
-            let Some(state) = asked.get().filter(|_| is_cut.get()) else {
-                cx.propagate();
-                return;
-            };
-            state.update(cx, |state, cx| {
-                // Else the focus is on something else in the control.
-                if state.at.as_ref().is_some_and(|at| at.is_focused(window)) {
-                    state.show(cx);
-                }
-            });
-        })
-        .child(Follow {
-            slot,
-            text,
-            cut,
-            list: None,
-        })
+    el.on_action(move |_: &FindTip, window, cx| {
+        let Some(state) = asked.get().filter(|_| is_cut.get()) else {
+            cx.propagate();
+            return;
+        };
+        state.update(cx, |state, cx| {
+            // Else the focus is on something else in the control.
+            if state.at.as_ref().is_some_and(|at| at.is_focused(window)) {
+                state.show(cx);
+            }
+        });
+    })
+    .child(Follow {
+        slot,
+        text,
+        cut,
+        list: None,
+    })
 }
 
 /// [`tip_if`] for a row of a list that has the focus itself. `list` is that focus, for the row the keys are on.

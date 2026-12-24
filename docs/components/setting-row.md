@@ -91,7 +91,7 @@ Give the control the same name as the row.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::setting(name, help, control, c)` | A setting: its name, one muted line when the name does not say enough, and its control at the right. For a `list`; a `Switch` has its own text and goes in the list without it. |
+| `kit::setting(name, help, control, c)` | A setting: its name, one muted line when the name does not say enough, and its control at the right, or below in a narrow page. For a `list`; a `Switch` has its own text and goes in the list without it. |
 <!-- end -->
 
 </details>

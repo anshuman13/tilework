@@ -19,12 +19,12 @@ use crate::choice::{Choice, step};
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::keys;
-use crate::kit::{icon, name_in, tab_stop};
+use crate::kit::{full, icon, line_width, name_in, tab_stop};
 use crate::press::pressed;
 use crate::reveal::placed;
 use crate::said::{said, say_now, tell};
 use crate::theme::Theme;
-use crate::tip::{Cut, tip_row};
+use crate::tip::{Cut, tip_keys, tip_row};
 use crate::tokens;
 
 type Pick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
@@ -61,7 +61,7 @@ pub fn window_bar(title: impl Into<SharedString>, c: &Colors) -> TitleBar {
 }
 
 /// The line at the foot of a window: what is true of the whole of it now, in a few words. Its children are
-/// [`status_item`]s.
+/// [`status_item`]s. In a narrow window the longest is cut first.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -107,7 +107,7 @@ impl fmt::Debug for StatusItem {
 }
 
 /// A word in the [`status_bar`], after a codicon when `icon_name` is not empty. Add an `on_click` when it leads somewhere:
-/// then Tab reaches it, and Enter or Space presses it.
+/// then Tab reaches it, and Enter or Space presses it. It shows in full in a tooltip where it is cut.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -126,7 +126,7 @@ pub fn status_item(
     let item = div()
         .id(id)
         .flex()
-        .flex_none()
+        .flex_shrink(shrink(&label))
         .items_center()
         .gap(tokens::SPACE_4)
         // The border is for the ring of the focus.
@@ -143,6 +143,16 @@ pub fn status_item(
         pressed: false,
         tell: false,
     }
+}
+
+// The least room for an item that is cut.
+const ITEM_W: Pixels = px(32.);
+
+// How much of the missing room an item gives. Each letter more makes it so much larger that the longest item gives nearly
+// all, down to `ITEM_W`, and only then the next one.
+fn shrink(label: &str) -> f32 {
+    let letters = label.chars().count().clamp(4, 16) - 4;
+    std::iter::repeat_n(500., letters).product()
 }
 
 impl StatusItem {
@@ -176,26 +186,31 @@ impl InteractiveElement for StatusItem {
 impl StatefulInteractiveElement for StatusItem {}
 
 impl RenderOnce for StatusItem {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let Self {
             label,
-            item,
+            mut item,
             pressed: pressable,
             tell: tells,
         } = self;
+        let least = line_width(label.replace('\n', " ").into(), tokens::TEXT_META, window) + tokens::SPACE_4 * 2.;
+        let own = &mut item.style().min_size.width;
+        *own = own.or(Some(least.ceil().min(ITEM_W).into()));
         let item = item.when(tells, |d| d.child(tell("tell", label.clone())));
         if !pressable {
-            return item.child(said(label));
+            let text = div().min_w_0().truncate().child(said(label.clone()));
+            return item.child(text.child(full(label)));
         }
+        let cut = Cut::default();
         let item = item
             .role(Role::Button)
             .aria_label(label.clone())
             .cursor_pointer()
             .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
             .active(pressed(c.list_hover, &c))
-            .child(label);
-        tab_stop(item, &c)
+            .child(name_in(label.clone(), &cut).child(full(label.clone())));
+        tab_stop(tip_keys(item, label, cut), &c)
     }
 }
 

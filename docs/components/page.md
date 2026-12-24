@@ -84,7 +84,7 @@ A screen reader finds the titles of the page and its sections as headings. On a 
 | `kit::body()` | The column of a page under a held header. |
 | `kit::column()` | The centred column of a page that scrolls as a whole, its parts 32px apart. Pass it to `page`. |
 | `kit::title_bar(title, sub, c)` | A large title of at most two lines over an optional muted line; actions go on the right with `.child`, or below in a narrow page. A screen reader finds the title as a heading of level 1. |
-| `kit::heading(title, sub, c)` | The head of a page that has its own list beside it: what the page is, a line under it when there is something to tell, and its actions on the right with `.child`. A screen reader finds it as a heading of level 1. |
+| `kit::heading(title, sub, c)` | The head of a page that has its own list beside it: what the page is, a line under it when there is something to tell, and its actions on the right with `.child`, or below in a narrow page. A screen reader finds it as a heading of level 1. |
 <!-- end -->
 
 </details>

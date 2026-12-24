@@ -137,8 +137,8 @@ pub fn row(id: impl Into<ElementId>, c: &Colors) -> Stateful<Div> {
         .active(pressed(c.list_hover, c))
 }
 
-/// A setting: its name, one muted line when the name does not say enough, and its control at the right. For a
-/// [`list`]; a [`Switch`](crate::Switch) has its own text and goes in the list without it.
+/// A setting: its name, one muted line when the name does not say enough, and its control at the right, or below in a
+/// narrow page. For a [`list`]; a [`Switch`](crate::Switch) has its own text and goes in the list without it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -173,7 +173,7 @@ pub fn setting(name: impl Into<SharedString>, help: Option<String>, control: imp
                         .child(said(h))
                 })),
         )
-        .child(div().flex().flex_none().child(control))
+        .child(div().flex().flex_none().max_w_full().child(control))
 }
 
 /// A row that is not clickable itself, for rows with only a button in them.

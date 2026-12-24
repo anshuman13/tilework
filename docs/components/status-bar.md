@@ -38,7 +38,7 @@ let bar = status_bar(&c)
 ## Do and don't
 
 - Do keep each item to a few words, always in the same place.
-- Don't put more than about six in it.
+- Don't put more than about six in it. In a narrow window the longest is cut first.
 
 ## Accessibility
 
@@ -53,8 +53,8 @@ let bar = status_bar(&c)
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `status_bar(c)` | The line at the foot of a window: what is true of the whole of it now, in a few words. Its children are `status_item`s. |
-| `status_item(id, label, icon_name, c)` | A word in the `status_bar`, after a codicon when `icon_name` is not empty. Add an `on_click` when it leads somewhere: then Tab reaches it, and Enter or Space presses it. |
+| `status_bar(c)` | The line at the foot of a window: what is true of the whole of it now, in a few words. Its children are `status_item`s. In a narrow window the longest is cut first. |
+| `status_item(id, label, icon_name, c)` | A word in the `status_bar`, after a codicon when `icon_name` is not empty. Add an `on_click` when it leads somewhere: then Tab reaches it, and Enter or Space presses it. It shows in full in a tooltip where it is cut. |
 | `StatusItem` | A word in the `status_bar`, made with `status_item`. |
 | `.on_click(click)` | What a press does. |
 | `.tell()` | Has a screen reader say the text when it changes, once it stays the same for a moment. Without it a change is silent, which suits a clock or a zoom. |

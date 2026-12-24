@@ -579,6 +579,7 @@ impl RenderOnce for Choices {
             })
             .track_focus(&focus)
             .when(form != Form::Radio, |d| d.flex())
+            .when(form == Form::Segments, |d| d.flex_none().max_w_full())
             .when(form == Form::Tabs, |d| {
                 d.w_full()
                     .gap(tokens::SPACE_4)

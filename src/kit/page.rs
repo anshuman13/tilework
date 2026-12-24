@@ -10,6 +10,7 @@ use crate::colours::Colors;
 use crate::reveal::follow_focus;
 use crate::said::{heading as title_of, said};
 use crate::swipe::Swipe;
+use crate::theme::Theme;
 use crate::tokens;
 
 /// The widest a page's column gets.
@@ -263,7 +264,8 @@ pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors
 }
 
 /// The head of a page that has its own list beside it: what the page is, a line under it when there is
-/// something to tell, and its actions on the right with `.child`. A screen reader finds it as a heading of level 1.
+/// something to tell, and its actions on the right with `.child`, or below in a narrow page. A screen reader finds it as a
+/// heading of level 1.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -273,11 +275,13 @@ pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors
 /// # }
 /// ```
 pub fn heading(title: impl Into<SharedString>, sub: Option<String>, c: &Colors) -> Div {
-    div().flex().items_center().gap(tokens::SPACE_12).child(
+    div().flex().flex_wrap().items_center().gap(tokens::SPACE_12).child(
         div()
             .flex()
             .flex_col()
-            .flex_1()
+            // As in `title_bar`.
+            .flex_grow_1()
+            .flex_basis(WORDS_W)
             .min_w_0()
             .gap(tokens::SPACE_4)
             .child(
@@ -291,7 +295,7 @@ pub fn heading(title: impl Into<SharedString>, sub: Option<String>, c: &Colors) 
     )
 }
 
-/// A section: its label row over its body, 8px apart. A screen reader finds the label as a heading of level 2.
+/// A section: its label row over its body, 8px apart. Actions go on the right with `.child`, or below in a narrow page. A screen reader finds the label as a heading of level 2.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -301,27 +305,41 @@ pub fn heading(title: impl Into<SharedString>, sub: Option<String>, c: &Colors) 
 /// # }
 /// ```
 pub fn section(label: impl Into<SharedString>, c: &Colors) -> Div {
-    let label = label.into();
     div()
         .flex()
+        .flex_wrap()
         .items_center()
         .gap(tokens::SPACE_8)
         .min_h(px(24.))
         .text_size(tokens::TEXT_SMALL)
         .text_color(c.fg_muted)
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .text_size(tokens::TEXT_BODY)
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(c.fg_strong)
-                .overflow_hidden()
-                .text_ellipsis()
-                .whitespace_nowrap()
-                .child(title_of(label.clone(), 2))
-                .child(full(label)),
-        )
+        .child(SectionLabel(label.into()))
+}
+
+// The label takes the room beside the actions, which go below it where they would cut it to less than `WORDS_W`.
+#[derive(IntoElement)]
+struct SectionLabel(SharedString);
+
+impl RenderOnce for SectionLabel {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let mut style = window.text_style();
+        style.font_weight = FontWeight::SEMIBOLD;
+        let line = SharedString::from(self.0.replace('\n', " "));
+        let run = style.to_run(line.len());
+        let shaped = window.text_system().shape_line(line, tokens::TEXT_BODY, &[run], None);
+        div()
+            .flex_grow_1()
+            .flex_basis(shaped.width().ceil().min(WORDS_W))
+            .min_w_0()
+            .text_size(tokens::TEXT_BODY)
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_color(Theme::of(cx).c.fg_strong)
+            .overflow_hidden()
+            .text_ellipsis()
+            .whitespace_nowrap()
+            .child(title_of(self.0.clone(), 2))
+            .child(full(self.0))
+    }
 }
 
 /// A `section` label over its card or list.

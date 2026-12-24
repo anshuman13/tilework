@@ -332,6 +332,7 @@ struct IconMenu {
     name: SharedString,
     on: bool,
     small: bool,
+    anchor: Anchor,
     entries: Rc<Vec<Entry>>,
 }
 
@@ -343,6 +344,7 @@ impl IconMenu {
             name: name.into(),
             on: false,
             small: false,
+            anchor: Anchor::TopRight,
             entries: Rc::default(),
         }
     }
@@ -378,7 +380,7 @@ impl RenderOnce for IconMenu {
                         }
                     })
                     .map(Opener)
-                    .dropdown_menu_with_anchor(Anchor::TopRight, move |m, window, cx| build.build(m, window, cx)),
+                    .dropdown_menu_with_anchor(self.anchor, move |m, window, cx| build.build(m, window, cx)),
             )
             .child(follow(tip, Some(focus), name))
     }
@@ -527,6 +529,16 @@ pub fn more(id: &'static str, entries: Vec<Entry>) -> impl IntoElement {
     IconMenu {
         entries: Rc::new(entries),
         ..IconMenu::new(id, "ellipsis", hooks().strings.more)
+    }
+}
+
+// The steps of a path that have no room.
+pub(crate) fn steps(entries: Vec<Entry>) -> impl IntoElement {
+    IconMenu {
+        small: true,
+        anchor: Anchor::TopLeft,
+        entries: Rc::new(entries),
+        ..IconMenu::new("more", "ellipsis", hooks().strings.path_more)
     }
 }
 

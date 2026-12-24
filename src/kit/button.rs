@@ -357,7 +357,13 @@ pub fn segmented(items: impl IntoIterator<Item = Stateful<Div>>, c: &Colors) -> 
 }
 
 pub(crate) fn parts_row() -> Div {
-    div().flex().flex_grow_1().items_center().gap(px(2.))
+    div()
+        .flex()
+        .flex_wrap()
+        .flex_grow_1()
+        .min_w_0()
+        .items_center()
+        .gap(px(2.))
 }
 
 // Its look, around the `parts_row` of a control that is a group itself.
@@ -365,6 +371,8 @@ pub(crate) fn track(parts: impl IntoElement, c: &Colors) -> Div {
     div()
         .flex()
         .flex_none()
+        // Parts that don't fit side by side go on another line.
+        .max_w_full()
         .items_center()
         .p(px(2.))
         .rounded(px(9.))

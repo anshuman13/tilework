@@ -96,7 +96,7 @@ middle number and has a line that starts with "Breaking:".
   given its number of rows and the place of each `kit::row` in view.
 - Breaking: `Strings` has `ahead`, `commands`, `copied`, `copy`, `day`, `done`, `find_command`, `key`, `lower`,
   `month_after`, `month_before`, `more_of`, `no_command`, `no_result`, `not_done`, `one_file`, `one_folder`, `only_files`,
-  `only_folders`, `page`, `resize`, `results`, `sorted_up`, `sorted_down`, `toasts`, `unsaved` and `upper`. Fill the rest
+  `only_folders`, `page`, `path_more`, `resize`, `results`, `sorted_up`, `sorted_down`, `toasts`, `unsaved` and `upper`. Fill the rest
   with `..Strings::default()`.
 - Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
   are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it. The ones that end in
@@ -209,6 +209,13 @@ middle number and has a line that starts with "Breaking:".
   it less than 160px, and the cross stays at the upper right. The text had a letter or so on each line.
 - In a narrow place the text of a toast, a `kit::note`, a `kit::empty`, a `Checkbox` and a `Switch` wraps and no longer stands out
   at the side, and `kit::title_bar` and `kit::setting` shrink with it.
+- In a narrow place the actions of `kit::heading` and `kit::section` go below the title when they would squeeze it.
+- `Breadcrumbs` without room for all steps put the ones in the middle in a menu, named by the new `Strings::path_more`. This page
+  and the one above it stay. They ran out of view.
+- A `status_bar` without room cuts its longest item first and shows its text in a tooltip, under the pointer and on the focus from
+  the keyboard. The items at the right were pushed out of the window.
+- The parts of a segmented control that is wider than its place go on another line, also in a `kit::setting`.
+- A long title of `kit::empty_state` is centred, and a long text keeps its distance to the frame.
 
 ## [0.1.0] - 2026-12-23
 

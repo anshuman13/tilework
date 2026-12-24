@@ -25,10 +25,10 @@ use tilework_gpui::kit::Tip;
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Banner, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab, DocTabs, Field, FilePicker,
-    Hooks, IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Tag, Timeline, Toast, Toasts,
-    Tone, code_block, dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split, stat, status_bar,
-    status_item, tokens, toolbar,
+    Banner, Breadcrumbs, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab, DocTabs, Field,
+    FilePicker, Hooks, IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Tag, Timeline, Toast,
+    Toasts, Tone, code_block, dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split, stat,
+    status_bar, status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -7884,4 +7884,146 @@ fn a_note_and_a_failure_keep_their_text_readable_beside_their_buttons(cx: &mut T
             assert!(part.size.height <= px(most), "{part:?}");
         }
     }
+}
+
+const WAY: [&str; 5] = ["Trips", "Norway", "Oslo", "Day 2", "Hotels"];
+
+fn long_way(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let path = WAY.into_iter().fold(Breadcrumbs::new("path"), |path, name| {
+        let page = page.clone();
+        path.step(name, move |_, cx| say(&page, name, cx))
+    });
+    path.here("Harbour view").into_any_element()
+}
+
+fn steps_shown(cx: &mut VisualTestContext) -> Vec<String> {
+    let steps = named(cx).into_iter().filter(|(role, _)| role == "Link");
+    steps.map(|(_, name)| name).collect()
+}
+
+#[gpui_kit::test]
+fn a_long_path_folds_its_middle_into_a_menu(cx: &mut TestAppContext) {
+    let (page, cx) = shown(long_way, cx);
+    cx.simulate_accessibility_activation();
+    let mut before = usize::MAX;
+    for wide in (180..=800).rev().step_by(20) {
+        cx.simulate_resize(size(px(wide as f32), px(400.)));
+        cx.run_until_parked();
+        let steps = steps_shown(cx);
+        let more = count("Button", "More of the path", cx);
+        assert_eq!(more, usize::from(steps.len() < WAY.len()), "{wide}: {steps:?}");
+        assert!(steps.len() <= before, "{wide}: {steps:?}");
+        assert!(steps.contains(&"Hotels".to_owned()), "{wide}: {steps:?}");
+        assert_eq!(count("Label", "Harbour view", cx), 1, "{wide}");
+        before = steps.len();
+    }
+    assert_eq!(before, 1);
+    // The keys open the menu and go to a step in it.
+    for key in ["tab", "enter", "down", "down", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["Norway"]);
+    cx.simulate_resize(size(px(800.), px(400.)));
+    cx.run_until_parked();
+    assert_eq!(steps_shown(cx).len(), WAY.len());
+}
+
+#[gpui_kit::test]
+fn a_status_bar_cuts_its_longest_item_and_keeps_the_last_in_view(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let c = dark();
+            let item = |name: &'static str, label: &'static str| {
+                status_item(name, label, "check", &c)
+                    .on_click(|_, _, _| ())
+                    .debug_selector(move || name.into())
+            };
+            status_bar(&c)
+                .child(item("saved", "Saved 14:02"))
+                .child(item("place", LONG))
+                .child(div().flex_1())
+                .child(item("zoom", "100%"))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    cx.simulate_resize(size(px(1200.), px(400.)));
+    cx.run_until_parked();
+    let whole = ["saved", "zoom"].map(|name| bounds_of(name, cx).size.width);
+    for wide in [420., 300.] {
+        cx.simulate_resize(size(px(wide), px(400.)));
+        cx.run_until_parked();
+        assert_eq!(["saved", "zoom"].map(|name| bounds_of(name, cx).size.width), whole);
+        assert_eq!(bounds_of("zoom", cx).right(), px(wide) - tokens::SPACE_8);
+    }
+    let place = bounds_of("place", cx).center();
+    let (x, y) = (f32::from(place.x), f32::from(place.y));
+    assert_eq!(rests(x, y, cx), 1);
+    assert_eq!(rests(200., 300., cx), 0);
+    // The keys show the whole text of the one that is cut.
+    for tips in [0, 1, 0] {
+        press("tab", cx);
+        assert_eq!(tooltips(cx), tips);
+    }
+}
+
+#[gpui_kit::test]
+fn a_cut_status_text_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    let bar: Draw = |_, _| {
+        boxed(|name| {
+            let c = dark();
+            status_bar(&c)
+                .child(status_item("place", name, "", &c))
+                .into_any_element()
+        })
+    };
+    only_the_long_one(bar, &[(20., 11.)], cx);
+}
+
+#[gpui_kit::test]
+fn titles_keep_their_room_beside_two_actions(cx: &mut TestAppContext) {
+    let heads: Draw = |_, _| {
+        let c = dark();
+        let two = |head: gpui_kit::Div, names: [&'static str; 2]| {
+            head.children(names.map(|name| kit::button(name, name, &c).debug_selector(move || name.into())))
+        };
+        let views = ["Day", "Week", "Month", "Quarter", "Year"];
+        let view = Choices::segments("view", "View", views, 1);
+        let view = div().max_w_full().debug_selector(|| "view".into()).child(view);
+        div()
+            .child(two(
+                kit::heading("Notebooks", None, &c),
+                ["Import notes", "New notebook"],
+            ))
+            .child(two(kit::section("This week", &c), ["Show the archive", "Add a trip"]))
+            .child(kit::setting("Start with", None, view, &c))
+            .into_any_element()
+    };
+    let (_, cx) = shown(heads, cx);
+    for wide in [240., 300., 420.] {
+        let room = size(px(wide), px(500.));
+        cx.simulate_resize(room);
+        cx.run_until_parked();
+        for name in ["Import notes", "New notebook", "Show the archive", "Add a trip", "view"] {
+            let part = bounds_of(name, cx);
+            assert!(
+                part.left() >= px(0.) && part.right() <= px(wide),
+                "{wide}: {name} {}",
+                f32::from(part.right())
+            );
+        }
+        // Beside the title, or on a line of its own.
+        let import = bounds_of("Import notes", cx);
+        assert!(
+            import.left() == px(0.) || import.left() >= px(160.),
+            "{wide}: {import:?}"
+        );
+    }
+    // Side by side where there is room.
+    cx.simulate_resize(size(px(700.), px(500.)));
+    cx.run_until_parked();
+    assert_eq!(bounds_of("Import notes", cx).top(), bounds_of("New notebook", cx).top());
+    assert_eq!(bounds_of("view", cx).size.height, px(30.));
 }

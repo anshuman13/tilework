@@ -66,7 +66,7 @@ A screen reader finds the label as a heading. For a count that changes, add `kit
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::section(label, c)` | A section: its label row over its body, 8px apart. A screen reader finds the label as a heading of level 2. |
+| `kit::section(label, c)` | A section: its label row over its body, 8px apart. Actions go on the right with `.child`, or below in a narrow page. A screen reader finds the label as a heading of level 2. |
 | `kit::group(head, body)` | A `section` label over its card or list. |
 | `kit::tell(id, words)` | Has a screen reader say `words` when they change, such as the number of results while someone types. It draws nothing, is silent as the page opens, and waits until the words stay the same for a moment. Keep it on the page also when nothing is found. Put it beside the text that shows the same. |
 <!-- end -->

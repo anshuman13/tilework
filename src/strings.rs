@@ -52,6 +52,8 @@ pub struct Strings {
     pub page_after: &'static str,
     /// What a screen reader calls the way to a page.
     pub path: &'static str,
+    /// The button for the steps of that way that have no room.
+    pub path_more: &'static str,
     /// A select without a choice.
     pub choose: &'static str,
     /// A date field without a date.
@@ -138,6 +140,7 @@ pub(crate) const ENGLISH: Strings = Strings {
     page_before: "Previous page",
     page_after: "Next page",
     path: "Path",
+    path_more: "More of the path",
     choose: "Choose",
     choose_date: "Choose a date",
     day: |day| day.strftime("%A %-d %B %Y").to_string(),

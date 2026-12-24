@@ -2,6 +2,7 @@
 
 use std::cell::RefCell;
 use std::fmt;
+use std::ops::Range;
 use std::rc::Rc;
 
 use gpui_kit::base::A11yDisabledExt;
@@ -13,10 +14,12 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::button::{Button, IconButton};
+use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::keys::mark;
-use crate::kit::{self, icon};
+use crate::kit::{self, NAME_W, icon};
 use crate::letters::{Letters, find};
+use crate::menu::{self, Entry};
 use crate::press::pressed;
 use crate::reveal::placed;
 use crate::theme::Theme;
@@ -26,7 +29,8 @@ use crate::tokens;
 type Go = Rc<dyn Fn(&mut Window, &mut App)>;
 type Pick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
-/// The way to this page, such as "Trips / Oslo / Hotel". Each step but the last goes back to its page.
+/// The way to this page, such as "Trips / Oslo / Hotel". Each step but the last goes back to its page. Without room for all,
+/// the steps in the middle go in a menu.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -76,38 +80,44 @@ impl Breadcrumbs {
     }
 }
 
-// A name of up to this many letters stays whole; the longer ones share the room that is left.
+// A name of up to this many letters stays whole while steps can go in the menu; the longer ones share the room that is
+// left, down to `NAME_W`.
 const SHORT: usize = 16;
 
+// The room of one step.
+#[derive(Clone, Copy)]
+struct StepRoom {
+    whole: Pixels,
+    // With its name cut as far as it may be while other steps can go.
+    least: Pixels,
+}
+
+// An arrow and the space at both sides of it.
+fn arrow_w() -> Pixels {
+    tokens::ICON_SMALL + tokens::SPACE_2 * 2.
+}
+
+// The steps that go in the menu, and whether the others fit then. The ones in the middle go first, from the top down, and
+// then the first one. This page and the one above it stay.
+fn folded(steps: &[StepRoom], room: Pixels) -> (Range<usize>, bool) {
+    let fits = |gone: &Range<usize>| {
+        let kept = steps.iter().enumerate().filter(|(i, _)| !gone.contains(i));
+        let (n, wide) = kept.fold((0, Pixels::ZERO), |(n, wide), (_, step)| (n + 1, wide + step.least));
+        let (n, wide) = if gone.is_empty() {
+            (n, wide)
+        } else {
+            (n + 1, wide + tokens::H_PILL)
+        };
+        wide + arrow_w() * (n as f32 - 1.) <= room + tokens::LINE / 2.
+    };
+    let last = steps.len().saturating_sub(2);
+    let middle = (1..=last.max(1)).map(|to| 1..to);
+    let fold = middle.chain((last > 0).then_some(0..last)).find(|gone| fits(gone));
+    fold.map_or((0..last, false), |gone| (gone, true))
+}
+
 impl RenderOnce for Breadcrumbs {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let c = Theme::of(cx).c;
-        let steps = self.steps.into_iter().enumerate().flat_map(|(i, (name, go))| {
-            let slash = (i > 0).then(|| icon("chevron-right", tokens::ICON_SMALL, c.fg_muted).into_any_element());
-            let short = name.chars().count() <= SHORT;
-            let step = placed(div(), None)
-                .id(i)
-                .min_w_0()
-                .when(short, |d| d.flex_none())
-                .px(tokens::SPACE_4)
-                .rounded(tokens::R_ROW)
-                .border_1()
-                .border_color(transparent_black())
-                .aria_label(name.clone())
-                .child(kit::cut_named(name));
-            let step = match go {
-                Some(go) => step
-                    .role(Role::Link)
-                    .text_color(c.fg_muted)
-                    .tab_index(0)
-                    .cursor_pointer()
-                    .hover(move |d| d.text_color(c.fg_strong))
-                    .focus_visible(move |d| d.border_color(c.focus))
-                    .on_click(move |_, w, cx| go(w, cx)),
-                None => step.role(Role::Label).text_color(c.fg_strong),
-            };
-            slash.into_iter().chain([step.into_any_element()])
-        });
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         div()
             .id(self.id)
             .role(Role::Navigation)
@@ -116,9 +126,146 @@ impl RenderOnce for Breadcrumbs {
             .items_center()
             .min_w_0()
             .h(tokens::H_CONTROL)
-            .gap(tokens::SPACE_2)
             .text_size(tokens::TEXT_SMALL)
-            .children(steps)
+            .child(Path(self.steps))
+    }
+}
+
+// The steps, laid out once their room is known.
+struct Path(Vec<(SharedString, Option<Go>)>);
+
+impl Path {
+    fn step(i: usize, name: SharedString, go: Option<Go>, least: Option<Pixels>, c: &Colors) -> AnyElement {
+        let (strong, focus) = (c.fg_strong, c.focus);
+        let whole = least.is_some() && name.chars().count() <= SHORT;
+        let step = placed(div(), None)
+            .id(i)
+            .min_w(least.unwrap_or_default())
+            .when(whole, |d| d.flex_none())
+            .px(tokens::SPACE_4)
+            .rounded(tokens::R_ROW)
+            .border_1()
+            .border_color(transparent_black())
+            .aria_label(name.clone())
+            .child(kit::cut_named(name));
+        match go {
+            Some(go) => step
+                .role(Role::Link)
+                .text_color(c.fg_muted)
+                .tab_index(0)
+                .cursor_pointer()
+                .hover(move |d| d.text_color(strong))
+                .focus_visible(move |d| d.border_color(focus))
+                .on_click(move |_, w, cx| go(w, cx)),
+            None => step.role(Role::Label).text_color(strong),
+        }
+        .into_any_element()
+    }
+
+    fn row(&mut self, rooms: &[StepRoom], room: Pixels, c: &Colors) -> Div {
+        let (gone, fits) = folded(rooms, room);
+        let mut entries = vec![];
+        let mut parts = vec![];
+        for (i, (name, go)) in std::mem::take(&mut self.0).into_iter().enumerate() {
+            if gone.contains(&i) {
+                entries.push(Entry::new(name, "", move |w, cx| {
+                    if let Some(go) = &go {
+                        go(w, cx);
+                    }
+                }));
+                if i + 1 == gone.end {
+                    let more = menu::steps(std::mem::take(&mut entries));
+                    parts.push(div().flex_none().w(tokens::H_PILL).child(more).into_any_element());
+                }
+            } else {
+                parts.push(Self::step(i, name, go, fits.then_some(rooms[i].least), c));
+            }
+        }
+        let parts = parts.into_iter().enumerate().flat_map(|(i, part)| {
+            let arrow = (i > 0).then(|| icon("chevron-right", tokens::ICON_SMALL, c.fg_muted).into_any_element());
+            arrow.into_iter().chain([part])
+        });
+        div()
+            .flex()
+            .items_center()
+            .size_full()
+            .gap(tokens::SPACE_2)
+            .children(parts)
+    }
+}
+
+impl Element for Path {
+    type RequestLayoutState = Vec<StepRoom>;
+    type PrepaintState = AnyElement;
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        window: &mut Window,
+        _: &mut App,
+    ) -> (LayoutId, Vec<StepRoom>) {
+        let sides = (tokens::SPACE_4 + tokens::LINE) * 2.;
+        let rooms: Vec<_> = self
+            .0
+            .iter()
+            .map(|(name, _)| {
+                let line = name.replace('\n', " ").into();
+                let whole = kit::line_width(line, tokens::TEXT_SMALL, window).ceil() + sides;
+                let short = name.chars().count() <= SHORT;
+                let least = if short { whole } else { whole.min(NAME_W) };
+                StepRoom { whole, least }
+            })
+            .collect();
+        let arrows = arrow_w() * rooms.len().saturating_sub(1) as f32;
+        let whole = rooms.iter().fold(arrows, |wide, step| wide + step.whole);
+        let mut style = Style::default();
+        style.size.height = relative(1.).into();
+        style.min_size.width = Pixels::ZERO.into();
+        let id = window.request_measured_layout(style, move |known, room, _, _| {
+            let wide = match room.width {
+                AvailableSpace::MinContent => Pixels::ZERO,
+                _ => whole,
+            };
+            size(known.width.unwrap_or(wide), known.height.unwrap_or(tokens::H_CONTROL))
+        });
+        (id, rooms)
+    }
+
+    fn prepaint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        rooms: &mut Vec<StepRoom>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> AnyElement {
+        let c = Theme::of(cx).c;
+        let mut row = self.row(rooms, bounds.size.width, &c).into_any_element();
+        row.prepaint_as_root(bounds.origin, bounds.size.map(AvailableSpace::Definite), window, cx);
+        row
+    }
+
+    fn paint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        _: Bounds<Pixels>,
+        _: &mut Vec<StepRoom>,
+        row: &mut AnyElement,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        row.paint(window, cx);
     }
 }
 

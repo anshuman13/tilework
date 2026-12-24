@@ -56,7 +56,8 @@ pub fn empty_state(name: &str, title: impl Into<SharedString>, text: impl Into<S
         .justify_center()
         .gap(tokens::SPACE_6)
         .min_h(px(176.))
-        .px(tokens::SPACE_24)
+        .p(tokens::SPACE_24)
+        .text_center()
         .rounded(tokens::R_CARD)
         .border_1()
         .border_dashed()
@@ -71,7 +72,6 @@ pub fn empty_state(name: &str, title: impl Into<SharedString>, text: impl Into<S
         .child(
             div()
                 .max_w(px(320.))
-                .text_center()
                 .text_size(tokens::TEXT_SMALL)
                 .text_color(c.fg)
                 .child(said(text)),
