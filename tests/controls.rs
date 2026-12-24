@@ -4066,7 +4066,7 @@ thread_local! {
     static TABLE_SCROLL: ScrollHandle = ScrollHandle::new();
 }
 
-fn long_trip(i: usize, page: &Entity<Page>, cx: &App) -> gpui_kit::Stateful<gpui_kit::Div> {
+fn long_trip(i: usize, page: &Entity<Page>, cx: &App) -> kit::Stop {
     let c = dark();
     let id = SharedString::from(format!("trip {i}"));
     kit::stop(kit::row(id.clone(), &c).on_click(sayer(page, id.to_string())), &c, cx)
@@ -10272,4 +10272,336 @@ fn a_screen_reader_gets_a_cut_unit_once_and_in_full(cx: &mut TestAppContext) {
     }
     assert_eq!(names.iter().filter(|name| name.contains(LONG)).count(), 2, "{names:?}");
     assert!(!texts(cx).iter().any(|text| text.contains(LONG)));
+}
+
+thread_local! {
+    static TRIPS: ScrollHandle = ScrollHandle::new();
+    static BILLS: ScrollHandle = ScrollHandle::new();
+}
+
+// Rows whose ids are their numbers. A press says `name` and the number.
+fn by_number(name: &'static str, rows: &[usize], page: &Entity<Page>, cx: &App) -> Vec<kit::Stop> {
+    let c = dark();
+    let row = |i: &usize| {
+        let row = kit::row(*i, &c).child(format!("{name} {i}"));
+        kit::stop(row, &c, cx).on_click(sayer(page, format!("{name} {i}")))
+    };
+    rows.iter().map(row).collect()
+}
+
+fn by_number_table(name: &'static str, rows: Vec<usize>, page: &Entity<Page>) -> table::Table {
+    const COLUMNS: &[Column] = &[Column::first("Name", "")];
+    let to = page.clone();
+    table::table(
+        name,
+        COLUMNS,
+        Sort::up(""),
+        |_, _, _| {},
+        rows.len(),
+        move |i, _, cx| {
+            let row = kit::row(rows[i], &dark()).on_click(sayer(&to, format!("{name} {}", rows[i])));
+            Row {
+                frame: kit::stop(row, &dark(), cx),
+                cells: vec![div().child(rows[i].to_string()).into_any_element()],
+            }
+        },
+    )
+}
+
+// The trips are the ones in `picked`.
+fn two_lists(state: &Page, page: &Entity<Page>, cx: &App) -> AnyElement {
+    let list = |name, rows: &[usize], scroll: &'static std::thread::LocalKey<ScrollHandle>| {
+        keys::over(div(), name, Some(&scroll.with(Clone::clone))).children(by_number(name, rows, page, cx))
+    };
+    div()
+        .child(Button::new("before", "Before").on_click(sayer(page, "before")))
+        .child(list("trips", &kept_rows(state, 3), &TRIPS))
+        .child(list("bills", &[0, 1, 2], &BILLS))
+        .into_any_element()
+}
+
+fn two_tables(state: &Page, page: &Entity<Page>, _: &App) -> AnyElement {
+    let list = |name, rows, scroll: &'static std::thread::LocalKey<ScrollHandle>| {
+        let table = by_number_table(name, rows, page);
+        keys::over(div(), name, Some(&scroll.with(Clone::clone))).child(table)
+    };
+    div()
+        .child(Button::new("before", "Before").on_click(sayer(page, "before")))
+        .child(list("trips", kept_rows(state, 3), &TRIPS))
+        .child(list("bills", vec![0, 1, 2], &BILLS))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn two_lists_and_two_tables_with_the_same_ids_work_apart(cx: &mut TestAppContext) {
+    for draw in [two_lists, two_tables] {
+        let (page, cx) = listed(draw, cx);
+        goes(
+            &[
+                ("tab", "before"),
+                ("tab", "trips 0"),
+                ("down", "trips 1"),
+                ("down", "trips 2"),
+                ("down", "trips 2"),
+                ("tab", "bills 0"),
+                ("down", "bills 1"),
+                ("down", "bills 2"),
+                ("down", "bills 2"),
+                ("tab", "before"),
+                ("shift-tab", "bills 2"),
+                ("home", "bills 0"),
+                ("shift-tab", "trips 2"),
+                ("home", "trips 0"),
+                ("up", "trips 0"),
+                ("end", "trips 2"),
+                ("up", "trips 1"),
+                ("tab", "bills 0"),
+                ("end", "bills 2"),
+                ("shift-tab", "trips 1"),
+                ("shift-tab", "before"),
+            ],
+            &page,
+            cx,
+        );
+        close(cx);
+    }
+}
+
+#[gpui_kit::test]
+fn two_tables_with_the_same_ids_work_in_one_list(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |_, page, _| {
+            let tables = ["trips", "bills"].map(|name| by_number_table(name, vec![0, 1], page));
+            div()
+                .child(Button::new("before", "Before").on_click(sayer(page, "before")))
+                .child(keys::over(div(), "Money", None).children(tables))
+                .into_any_element()
+        },
+        cx,
+    );
+    goes(
+        &[
+            ("tab", "before"),
+            ("tab", "trips 0"),
+            ("down", "trips 1"),
+            ("down", "bills 0"),
+            ("down", "bills 1"),
+            ("down", "bills 1"),
+            ("tab", "before"),
+            ("shift-tab", "bills 1"),
+            ("home", "trips 0"),
+            ("end", "bills 1"),
+            ("up", "bills 0"),
+            ("up", "trips 1"),
+        ],
+        &page,
+        cx,
+    );
+}
+
+#[gpui_kit::test]
+fn lists_with_the_same_ids_work_apart_in_two_windows(cx: &mut TestAppContext) {
+    let draw = |_: &Page, page: &Entity<Page>, cx: &App| {
+        div()
+            .child(Button::new("before", "Before").on_click(sayer(page, "before")))
+            .child(keys::over(div(), "Trips", None).children(by_number("trips", &[0, 1, 2], page, cx)))
+            .into_any_element()
+    };
+    let (first, one) = listed(draw, cx);
+    let one = one.clone().into_mut();
+    let (second, two) = listed(draw, cx);
+    goes(
+        &[("tab", "before"), ("tab", "trips 0"), ("down", "trips 1")],
+        &first,
+        one,
+    );
+    let row = focus_now(one);
+    goes(
+        &[
+            ("tab", "before"),
+            ("tab", "trips 0"),
+            ("end", "trips 2"),
+            ("down", "trips 2"),
+        ],
+        &second,
+        two,
+    );
+    assert_ne!(focus_now(two), row);
+    assert_eq!(focus_now(one), row);
+    goes(&[("down", "trips 2"), ("home", "trips 0")], &first, one);
+    enter("trips 2", &second, two);
+    goes(
+        &[("tab", "before"), ("tab", "trips 2"), ("up", "trips 1")],
+        &second,
+        two,
+    );
+
+    // Each window finds its own row again.
+    for (page, cx, at) in [(&first, &mut *one, "trips 0"), (&second, &mut *two, "trips 1")] {
+        cx.update(|window, cx| keys::leave("Trips", window, cx));
+        goes(&[("tab", "before")], page, cx);
+        cx.update(|window, cx| keys::again("Trips", window, cx));
+        cx.run_until_parked();
+        enter(at, page, cx);
+    }
+    // One that closes leaves the other as it is.
+    close(two);
+    goes(&[("down", "trips 1"), ("down", "trips 2")], &first, one);
+}
+
+#[gpui_kit::test]
+fn an_app_finds_the_row_in_the_right_one_of_two_lists(cx: &mut TestAppContext) {
+    let go = |id: usize, scroll: &'static std::thread::LocalKey<ScrollHandle>, cx: &mut VisualTestContext| {
+        let scroll = scroll.with(Clone::clone);
+        cx.update(|window, cx| keys::go(id, &scroll, window, cx));
+        cx.run_until_parked();
+    };
+    for draw in [two_lists, two_tables] {
+        let (page, cx) = listed(draw, cx);
+        for (id, scroll, at) in [
+            (1, &BILLS, "bills 1"),
+            (1, &TRIPS, "trips 1"),
+            (0, &TRIPS, "trips 0"),
+            (0, &BILLS, "bills 0"),
+        ] {
+            go(id, scroll, cx);
+            enter(at, &page, cx);
+        }
+        // One that shows only in the next frame, although the other list has a row with this id already.
+        keep([0], &page, cx);
+        let trips = TRIPS.with(Clone::clone);
+        cx.update(|window, cx| keys::go(2_usize, &trips, window, cx));
+        keep([0, 1, 2], &page, cx);
+        enter("trips 2", &page, cx);
+
+        // Any other scroll finds a row that has its id for itself.
+        keep([0, 1, 2, 7], &page, cx);
+        cx.update(|window, cx| keys::go(7_usize, &ScrollHandle::new(), window, cx));
+        cx.run_until_parked();
+        enter("trips 7", &page, cx);
+
+        // Each list has the row it was left at.
+        go(1, &TRIPS, cx);
+        cx.update(|window, cx| keys::leave("trips", window, cx));
+        go(2, &BILLS, cx);
+        cx.update(|window, cx| keys::leave("bills", window, cx));
+        for (context, at) in [("trips", "trips 1"), ("bills", "bills 2"), ("trips", "trips 1")] {
+            cx.update(|window, cx| keys::again(context, window, cx));
+            cx.run_until_parked();
+            enter(at, &page, cx);
+        }
+        close(cx);
+    }
+}
+
+#[gpui_kit::test]
+fn a_row_keeps_the_focus_as_it_moves_beside_a_list_with_the_same_ids(cx: &mut TestAppContext) {
+    for draw in [two_lists, two_tables] {
+        let (page, cx) = listed(draw, cx);
+        goes(&[("tab", "before"), ("tab", "trips 0"), ("down", "trips 1")], &page, cx);
+        let row = focus_now(cx);
+        for order in [vec![0, 1, 2], vec![2, 1, 0], vec![1, 2, 0], vec![5, 4, 3, 1]] {
+            keep(order, &page, cx);
+            assert_eq!(focus_now(cx), row);
+            enter("trips 1", &page, cx);
+        }
+        // The one in its place gets the focus when it goes, also while the other list has a row with its id.
+        keep([5, 4, 3], &page, cx);
+        enter("trips 3", &page, cx);
+        goes(&[("tab", "bills 0"), ("down", "bills 1")], &page, cx);
+        close(cx);
+    }
+}
+
+#[gpui_kit::test]
+fn a_row_keeps_the_focus_as_it_moves_to_another_part_of_its_list(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |state, page, cx| {
+            let (soon, later) = if state.open {
+                (&[0][..], &[2, 1][..])
+            } else {
+                (&[0, 1][..], &[2][..])
+            };
+            let part = |id, rows| div().id(id).children(by_number("trips", rows, page, cx));
+            keys::over(div(), "Trips", None)
+                .child(part("soon", soon))
+                .child(part("later", later))
+                .into_any_element()
+        },
+        cx,
+    );
+    goes(&[("tab", "trips 0"), ("down", "trips 1")], &page, cx);
+    open_page(true, &page, cx);
+    enter("trips 1", &page, cx);
+    goes(&[("up", "trips 2"), ("up", "trips 0"), ("end", "trips 1")], &page, cx);
+}
+
+struct Rows(Entity<Page>);
+
+impl Render for Rows {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        keys::over(div(), "Trips", None).children(by_number("trips", &[0, 1, 2], &self.0, cx))
+    }
+}
+
+#[gpui_kit::test]
+fn a_page_in_a_new_view_finds_its_row_again(cx: &mut TestAppContext) {
+    thread_local! {
+        static VIEW: std::cell::RefCell<Option<Entity<Rows>>> = const { std::cell::RefCell::new(None) };
+    }
+    let (page, cx) = listed(
+        |state, page, _| {
+            let view = VIEW.with(|view| view.borrow().clone()).filter(|_| !state.open);
+            div()
+                .child(Button::new("before", "Before").on_click(sayer(page, "before")))
+                .children(view)
+                .into_any_element()
+        },
+        cx,
+    );
+    let anew = |cx: &mut VisualTestContext| {
+        let view = cx.update(|_, cx| cx.new(|_| Rows(page.clone())));
+        VIEW.with(|old| old.replace(Some(view)));
+    };
+    anew(cx);
+    open_page(false, &page, cx);
+    goes(&[("tab", "before"), ("tab", "trips 0"), ("down", "trips 1")], &page, cx);
+    // In the same frame.
+    anew(cx);
+    open_page(false, &page, cx);
+    enter("trips 1", &page, cx);
+    // After another page.
+    cx.update(|window, cx| keys::leave("Trips", window, cx));
+    open_page(true, &page, cx);
+    goes(&[("tab", "before")], &page, cx);
+    anew(cx);
+    cx.update(|window, cx| keys::again("Trips", window, cx));
+    open_page(false, &page, cx);
+    enter("trips 1", &page, cx);
+    // Tab finds it too.
+    goes(&[("tab", "before")], &page, cx);
+    open_page(true, &page, cx);
+    anew(cx);
+    open_page(false, &page, cx);
+    goes(&[("tab", "trips 1")], &page, cx);
+    VIEW.with(|view| view.replace(None));
+}
+
+#[gpui_kit::test]
+fn an_app_finds_a_row_that_is_in_no_list(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |state, page, cx| {
+            let rows = by_number("trips", &kept_rows(state, 3), page, cx);
+            div().children(rows).into_any_element()
+        },
+        cx,
+    );
+    for id in [1, 0, 2] {
+        cx.update(|window, cx| keys::go(id as usize, &ScrollHandle::new(), window, cx));
+        cx.run_until_parked();
+        enter(&format!("trips {id}"), &page, cx);
+    }
+    cx.update(|window, cx| keys::go(7_usize, &ScrollHandle::new(), window, cx));
+    keep([0, 7], &page, cx);
+    enter("trips 7", &page, cx);
 }

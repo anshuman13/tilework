@@ -8,6 +8,7 @@ use super::button::tab_stop;
 use super::text::icon;
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::keys::as_row;
 use crate::press::pressed;
 use crate::said::{heard, listed, said};
 use crate::tokens;
@@ -70,7 +71,7 @@ pub fn round_ends<E: Styled>(mut el: E, first: bool, last: bool) -> E {
 }
 
 pub(crate) fn round_row(row: &mut AnyElement, first: bool, last: bool) {
-    if let Some(row) = row.downcast_mut::<Stateful<Div>>() {
+    if let Some(row) = as_row(row) {
         let style = std::mem::take(row.style());
         *row.style() = round_ends(style, first, last);
     }
@@ -100,7 +101,7 @@ pub fn list(rows: Vec<AnyElement>, inset: Pixels, c: &Colors) -> Div {
     let mut above = false;
     for (i, mut r) in rows.into_iter().enumerate() {
         let mut on = false;
-        if let Some(r) = r.downcast_mut::<Stateful<Div>>() {
+        if let Some(r) = as_row(&mut r) {
             on = r.style().background.as_ref() == Some(&chosen);
             plain |= r.a11y_role().is_some_and(|role| role != Role::ListItem);
             ids.extend(r.interactivity().element_id.clone());

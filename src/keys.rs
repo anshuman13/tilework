@@ -4,10 +4,12 @@
 //! at one of them, goes on to the buttons inside it and then leaves. When the row with the focus goes, the row that took
 //! its place gets it.
 
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
+use std::fmt;
 use std::mem;
+use std::panic::Location;
 use std::rc::Rc;
 
 use gpui_kit::component::ElementExt;
@@ -47,8 +49,31 @@ const MARK_W: Pixels = px(2.);
 #[action(namespace = tilework, no_json, no_register)]
 struct Where;
 
-// Tells one call of `over` from another, with its page context. It is new each time the page is drawn.
-type Token = Rc<&'static str>;
+// One call of `over`. It is new each time the page is drawn.
+struct Own {
+    context: &'static str,
+    scroll: Option<ScrollHandle>,
+}
+
+type Token = Rc<Own>;
+
+// gpui does not say whether two handles are of one area, so this moves one and looks at the other.
+fn same_scroll(a: &ScrollHandle, b: &ScrollHandle) -> bool {
+    let (was, other) = (a.offset(), b.offset());
+    a.set_offset(was + point(px(1.), px(0.)));
+    let same = b.offset() != other;
+    a.set_offset(was);
+    same
+}
+
+// The ids are the same but for those of the views, which are new when an app makes its page anew.
+fn same_place(a: &[ElementId], b: &[ElementId]) -> bool {
+    let ids = |path: &'_ [ElementId]| -> Vec<ElementId> {
+        let ids = path.iter().filter(|id| !matches!(id, ElementId::View(_)));
+        ids.cloned().collect()
+    };
+    a.last() == b.last() && ids(a) == ids(b)
+}
 
 #[derive(Clone)]
 struct Row {
@@ -57,6 +82,76 @@ struct Row {
     last: Rc<Cell<u64>>,
     // The page context of the list it was in last.
     page: Rc<Cell<Option<&'static str>>>,
+    // The frame that laid it out last, by `Shown::frame`.
+    seen: Rc<Cell<u64>>,
+}
+
+impl Row {
+    fn new(is_stop: bool, cx: &App) -> Self {
+        Self {
+            focus: cx.focus_handle().tab_stop(is_stop),
+            last: Rc::default(),
+            page: Rc::default(),
+            seen: Rc::default(),
+        }
+    }
+}
+
+// A row by its window and its own id. Those of two lists can be the same, so `Kept` has the ids around it too.
+type Key = (WindowId, ElementId);
+
+// A row to come back to, with its own id.
+type Left = (ElementId, Row);
+
+struct Kept {
+    path: GlobalElementId,
+    row: Row,
+}
+
+impl Kept {
+    // What `leave` remembers of it.
+    fn left(&self) -> Option<Left> {
+        Some((self.path.last()?.clone(), self.row.clone()))
+    }
+}
+
+// Where the row is that `go` or `again` looks for.
+#[derive(Clone)]
+enum Place {
+    In(ScrollHandle),
+    On(&'static str),
+}
+
+// A row that is to get the focus once it is drawn. Until then `row` has it.
+#[derive(Clone)]
+struct Wanted {
+    id: ElementId,
+    row: Row,
+    place: Place,
+}
+
+impl Wanted {
+    fn find(&self, lists: &[List]) -> Option<FocusHandle> {
+        let has = |l: &List| l.rows.iter().find(|r| *r.id() == self.id).map(|r| r.row.focus.clone());
+        match &self.place {
+            Place::In(scroll) => {
+                let is_own = |l: &&List| l.own.scroll.as_ref().is_some_and(|own| same_scroll(own, scroll));
+                let own: Vec<_> = lists.iter().filter(is_own).collect();
+                if !own.is_empty() {
+                    return own.into_iter().find_map(has);
+                }
+                let mut all = lists.iter().flat_map(|l| &l.rows).filter(|r| *r.id() == self.id);
+                let only = all.next()?;
+                all.next().is_none().then(|| only.row.focus.clone())
+            }
+            Place::On(context) => {
+                let mut all = lists.iter().flat_map(|l| &l.rows);
+                all.find(|r| r.row.focus == self.row.focus)
+                    .map(|r| r.row.focus.clone())
+                    .or_else(|| lists.iter().filter(|l| l.own.context == *context).find_map(has))
+            }
+        }
+    }
 }
 
 // Where a row is in a `RowsInView` or a `LongList`, which draw only some of their rows.
@@ -91,7 +186,7 @@ pub(crate) fn in_part<E: InteractiveElement>(area: E, part: impl Fn() -> Part + 
 
 #[derive(Clone)]
 struct Drawn {
-    id: ElementId,
+    path: GlobalElementId,
     row: Row,
     // The chosen row of its list, such as the open page.
     on: bool,
@@ -100,6 +195,12 @@ struct Drawn {
     kept: bool,
     // The innermost first.
     parts: Vec<Part>,
+}
+
+impl Drawn {
+    fn id(&self) -> &ElementId {
+        self.path.last().expect("a row has an id")
+    }
 }
 
 #[derive(Clone)]
@@ -125,6 +226,7 @@ struct Shown {
     lists: Vec<List>,
     // What had the focus in the frame before, and the row it was in.
     had: Option<(FocusHandle, FocusHandle)>,
+    frame: u64,
 }
 
 #[derive(Clone, Default)]
@@ -148,7 +250,7 @@ impl Missing {
     fn find(row: &FocusHandle, lists: &[List]) -> Option<Self> {
         let place = |l: &List| l.rows.iter().position(|r| r.row.focus == *row);
         let (i, at) = lists.iter().enumerate().find_map(|(i, l)| Some((i, place(l)?)))?;
-        let same = |l: &&List| *l.own == *lists[i].own;
+        let same = |l: &&List| l.own.context == lists[i].own.context;
         Some(Self {
             list: lists[i].clone(),
             at,
@@ -160,20 +262,33 @@ impl Missing {
     // The row that took its place, or the last one. None when its list no longer shows, or when the row may only have
     // scrolled out of view.
     fn next(&self, lists: &[List]) -> Option<FocusHandle> {
-        let old: HashSet<_> = self.list.rows.iter().map(|r| &r.id).collect();
-        let same: Vec<_> = lists.iter().filter(|l| *l.own == *self.list.own).collect();
-        let shares = |l: &&&List| l.rows.iter().any(|r| old.contains(&r.id));
+        let old: HashSet<_> = self.list.rows.iter().map(|r| &r.path).collect();
+        let same: Vec<_> = lists
+            .iter()
+            .filter(|l| l.own.context == self.list.own.context)
+            .collect();
+        let shares = |l: &&&List| l.rows.iter().any(|r| old.contains(&r.path));
         let alike = || same.get(self.nth).filter(|_| same.len() == self.of);
         let rows = &same.iter().find(shares).or_else(alike)?.rows;
-        let now: HashMap<_, _> = rows.iter().enumerate().map(|(i, r)| (&r.id, i)).collect();
+        let now: HashMap<_, _> = rows.iter().enumerate().map(|(i, r)| (&r.path, i)).collect();
+        let gone = &self.list.rows[self.at];
+        // It stands in a view that was made anew.
+        if let Some(row) = rows.iter().find(|r| same_place(&r.path, &gone.path)) {
+            return Some(row.row.focus.clone());
+        }
         let (before, after) = (&self.list.rows[..self.at], &self.list.rows[self.at + 1..]);
-        if now.contains_key(&self.list.rows[self.at].id) || !self.has_gone(rows, &now) {
+        if !self.has_gone(rows, &now) {
             return None;
         }
-        let place = |r: &Drawn| now.get(&r.id).copied();
+        // It moved to another part of its list.
+        let mut moved = rows.iter().filter(|r| r.id() == gone.id() && !old.contains(&r.path));
+        if let (Some(row), None) = (moved.next(), moved.next()) {
+            return Some(row.row.focus.clone());
+        }
+        let place = |r: &Drawn| now.get(&r.path).copied();
         let to = match before.iter().rev().find_map(place) {
             Some(i) => i + 1,
-            None if after.iter().any(|r| now.contains_key(&r.id)) => 0,
+            None if after.iter().any(|r| now.contains_key(&r.path)) => 0,
             None => self.at,
         };
         rows.get(to).or(rows.last()).map(|r| r.row.focus.clone())
@@ -181,7 +296,7 @@ impl Missing {
 
     // A list that draws only some rows leaves out the ones out of view too. There the row has gone when the list got
     // shorter and draws all that is now between the rows that were around it.
-    fn has_gone(&self, rows: &[Drawn], now: &HashMap<&ElementId, usize>) -> bool {
+    fn has_gone(&self, rows: &[Drawn], now: &HashMap<&GlobalElementId, usize>) -> bool {
         let Some(part) = self.list.rows[self.at].parts.first() else {
             return true;
         };
@@ -190,7 +305,7 @@ impl Missing {
         }
         let beside = |r: &Drawn| {
             r.parts.first().filter(|p| Rc::ptr_eq(&p.own, &part.own))?;
-            let p = rows[*now.get(&r.id)?].parts.first()?;
+            let p = rows[*now.get(&r.path)?].parts.first()?;
             (!p.apart && p.n < part.n).then_some(p)
         };
         let before = self.list.rows[..self.at].iter().rev().find_map(beside);
@@ -206,6 +321,7 @@ impl Missing {
 
 // Home or End was pressed on the row `from` in the page `context`.
 struct ToEnd {
+    window: WindowId,
     last: bool,
     from: FocusHandle,
     context: &'static str,
@@ -214,54 +330,92 @@ struct ToEnd {
 
 #[derive(Default)]
 struct Rows {
-    // By the row's element id, so a row keeps the focus over a redraw.
-    kept: RefCell<HashMap<ElementId, Row>>,
+    // A row keeps its focus over a redraw, and while it is not drawn.
+    kept: RefCell<HashMap<Key, Vec<Kept>>>,
     shown: RefCell<HashMap<WindowId, Shown>>,
     clock: Cell<u64>,
     found: RefCell<Found>,
     // What had the focus as Tab was pressed, and its row.
     from: RefCell<Option<(FocusHandle, Option<FocusHandle>)>>,
-    // The focused row is to scroll into view at the next frame, in this page.
-    due: Cell<bool>,
+    // The focused row of this window is to scroll into view at the next frame, in this page.
+    due: Cell<Option<WindowId>>,
     scroll: RefCell<Option<ScrollHandle>>,
     // Goes on in `settle`, once a frame has drawn the row at that end.
     to_end: RefCell<Option<ToEnd>>,
     // The end whose row is drawn too, until it has scrolled into view: true for the last.
     end: Cell<Option<bool>>,
     // The row the arrows stood on last, by page context.
-    left: RefCell<HashMap<&'static str, FocusHandle>>,
+    left: RefCell<HashMap<(WindowId, &'static str), Left>>,
+    wanted: RefCell<HashMap<WindowId, Wanted>>,
 }
 
 impl Global for Rows {}
 
 impl Rows {
-    fn row(&self, id: ElementId, cx: &App) -> Row {
-        // A guess that is right for most rows, and spares a long list a second frame. `settle` has the last word.
-        let alone = || self.shown.borrow().values().all(|shown| shown.lists.is_empty());
-        let new = || Row {
-            focus: cx.focus_handle().tab_stop(alone()),
-            last: Rc::default(),
-            page: Rc::default(),
+    // The row that is laid out with these ids.
+    fn row(&self, path: &GlobalElementId, window: &Window, cx: &App) -> Option<Row> {
+        let own = window.window_handle().window_id();
+        let id = path.last()?;
+        let (frame, is_first) = match self.shown.borrow().get(&own) {
+            Some(shown) => (shown.frame, shown.lists.is_empty()),
+            None => (0, true),
         };
-        self.kept.borrow_mut().entry(id).or_insert_with(new).clone()
+        let mut kept = self.kept.borrow_mut();
+        let same = kept.entry((own, id.clone())).or_default();
+        let is_away = |k: &Kept| k.row.seen.get() != frame + 1 && !k.row.focus.is_rendered(window);
+        let at = same
+            .iter()
+            .position(|k| k.path == *path)
+            .or_else(|| same.iter().position(|k| is_away(k) && same_place(&k.path, path)));
+        let at = at.unwrap_or_else(|| {
+            // `settle` moves the focus when it is another row that `go` meant.
+            let wanted = self
+                .wanted
+                .borrow()
+                .get(&own)
+                .filter(|w| w.id == *id)
+                .map(|w| w.row.clone());
+            let wanted = wanted.filter(|row| same.iter().all(|k| k.row.focus != row.focus));
+            same.push(Kept {
+                path: path.clone(),
+                // A guess that is right for most rows, and spares a long list a second frame. `settle` has the last word.
+                row: wanted.unwrap_or_else(|| Row::new(is_first, cx)),
+            });
+            same.len() - 1
+        });
+        same[at].path = path.clone();
+        same[at].row.seen.set(frame + 1);
+        Some(same[at].row.clone())
+    }
+
+    fn count(&self) -> usize {
+        self.kept.borrow().values().map(Vec::len).sum()
     }
 
     fn has_too_many(&self) -> bool {
         let shown = self.shown.borrow();
         let drawn: usize = shown.values().flat_map(|s| &s.lists).map(|l| l.rows.len()).sum();
-        self.kept.borrow().len() > MAX_KEPT + drawn
+        self.count() > MAX_KEPT + drawn
     }
 
     // Leaves the rows whose focus is held outside of `kept` too, as by the last frame, `left` or a dialog, and those that
     // had the focus last: some of all, and one of each page for its stop of Tab.
     fn forget(&self) {
         let mut kept = self.kept.borrow_mut();
-        let mut all: Vec<_> = kept.drain().collect();
-        all.sort_by_key(|(_, row)| Reverse(row.last.get()));
+        let all = kept
+            .drain()
+            .flat_map(|(key, same)| same.into_iter().map(move |k| (key.clone(), k)));
+        let mut all: Vec<_> = all.collect();
+        all.sort_by_key(|(_, k)| Reverse(k.row.last.get()));
         let mut pages = HashSet::new();
-        for (n, (id, row)) in all.into_iter().enumerate() {
-            let is_newest = pages.insert(row.page.get());
-            let Row { focus, last, page } = row;
+        for (n, (key, Kept { path, row })) in all.into_iter().enumerate() {
+            let is_newest = pages.insert((key.0, row.page.get()));
+            let Row {
+                focus,
+                last,
+                page,
+                seen,
+            } = row;
             let focus = if last.get() > 0 && (is_newest || n < MAX_KEPT / 2) {
                 Some(focus)
             } else {
@@ -270,13 +424,31 @@ impl Rows {
                 weak.upgrade()
             };
             if let Some(focus) = focus {
-                kept.insert(id, Row { focus, last, page });
+                let row = Row {
+                    focus,
+                    last,
+                    page,
+                    seen,
+                };
+                kept.entry(key).or_default().push(Kept { path, row });
             }
         }
     }
 
-    fn is_row(&self, handle: &FocusHandle) -> bool {
-        self.kept.borrow().values().any(|row| row.focus == *handle)
+    // Drops what is left of windows that closed.
+    fn forget_windows(&self, open: &[WindowId]) {
+        self.shown.borrow_mut().retain(|id, _| open.contains(id));
+        self.kept.borrow_mut().retain(|(id, _), _| open.contains(id));
+        self.left.borrow_mut().retain(|(id, _), _| open.contains(id));
+        self.wanted.borrow_mut().retain(|id, _| open.contains(id));
+    }
+
+    // The row of this window whose own focus `handle` is, with its ids.
+    fn find<T>(&self, handle: &FocusHandle, window: &Window, get: impl Fn(&Kept) -> T) -> Option<T> {
+        let own = window.window_handle().window_id();
+        let kept = self.kept.borrow();
+        let mut all = kept.iter().filter(|((id, _), _)| *id == own).flat_map(|(_, same)| same);
+        all.find(|k| k.row.focus == *handle).map(get)
     }
 }
 
@@ -289,11 +461,12 @@ fn draw(drawn: Drawn, window: &mut Window, cx: &mut App) {
     let part = window.focused(cx).filter(|part| first && part.is_rendered(window));
     let had = part.map(|part| (around(&part, window, cx).row, part));
     let rows = cx.global::<Rows>();
-    let mut shown = rows.shown.borrow_mut();
-    if !shown.contains_key(&id) {
-        let open: Vec<_> = cx.windows().iter().map(AnyWindowHandle::window_id).collect();
-        shown.retain(|id, _| open.contains(id));
+    if !rows.shown.borrow().contains_key(&id) {
+        let open = cx.windows();
+        let open: Vec<_> = open.iter().map(AnyWindowHandle::window_id).chain([id]).collect();
+        rows.forget_windows(&open);
     }
+    let mut shown = rows.shown.borrow_mut();
     let here = shown.entry(id).or_default();
     if let Some((row, part)) = had {
         here.had = row.map(|row| (part, row));
@@ -353,11 +526,14 @@ fn settle(window: &mut Window, cx: &mut App) {
     let Some(rows) = cx.try_global::<Rows>() else { return };
     let id = window.window_handle().window_id();
     let (fresh, old, had) = match rows.shown.borrow_mut().get_mut(&id) {
-        Some(shown) if !shown.fresh.is_empty() => (
-            mem::take(&mut shown.fresh),
-            mem::take(&mut shown.lists),
-            shown.had.clone(),
-        ),
+        Some(shown) if !shown.fresh.is_empty() => {
+            shown.frame += 1;
+            (
+                mem::take(&mut shown.fresh),
+                mem::take(&mut shown.lists),
+                shown.had.clone(),
+            )
+        }
         _ => return,
     };
     let lost = window.focused(cx).filter(|part| !part.is_rendered(window));
@@ -367,7 +543,7 @@ fn settle(window: &mut Window, cx: &mut App) {
     });
     // A list can lay a row out twice in one frame, and the last time counts.
     let mut ids = HashSet::new();
-    let mut is_new = |row: &Drawn, window: &Window| row.row.focus.is_rendered(window) && ids.insert(row.id.clone());
+    let mut is_new = |row: &Drawn, window: &Window| row.row.focus.is_rendered(window) && ids.insert(row.path.clone());
     let mut drawn: Vec<_> = fresh.into_iter().rev().filter(|row| is_new(row, window)).collect();
     drawn.reverse();
     for mut row in old.into_iter().flat_map(|l| l.rows) {
@@ -386,7 +562,7 @@ fn settle(window: &mut Window, cx: &mut App) {
             continue;
         };
         row.parts = found.parts.iter().map(|part| part()).collect();
-        row.row.page.set(Some(*own));
+        row.row.page.set(Some(own.context));
         match lists.iter_mut().find(|l| Rc::ptr_eq(&l.own, &own)) {
             Some(list) => list.rows.push(row),
             None => lists.push(List { own, rows: vec![row] }),
@@ -401,7 +577,7 @@ fn settle(window: &mut Window, cx: &mut App) {
             });
         }
     }
-    let next = missing.and_then(|row| row.next(&lists));
+    let next = wanted(&lists, window, cx).or_else(|| missing.and_then(|row| row.next(&lists)));
     let here = next
         .clone()
         .or_else(|| window.focused(cx).and_then(|part| around(&part, window, cx).row));
@@ -426,7 +602,7 @@ fn settle(window: &mut Window, cx: &mut App) {
     if changed {
         window.refresh();
     }
-    let asked = rows.to_end.take();
+    let asked = rows.to_end.borrow_mut().take_if(|asked| asked.window == id);
     if let Some(row) = next {
         row.focus(window, cx);
     }
@@ -434,6 +610,27 @@ fn settle(window: &mut Window, cx: &mut App) {
         go_to_end(asked, window, cx);
     }
     forget(window, cx);
+}
+
+// The row that `go` or `again` looks for, when it is in the last frame.
+fn wanted(lists: &[List], window: &Window, cx: &App) -> Option<FocusHandle> {
+    let rows = cx.global::<Rows>();
+    let id = window.window_handle().window_id();
+    let wanted = rows.wanted.borrow().get(&id).cloned()?;
+    let now = window.focused(cx);
+    let is_due = now.as_ref() == Some(&wanted.row.focus);
+    let to = wanted.find(lists).filter(|_| is_due);
+    // A row in no list has the focus already.
+    let is_alone = wanted.row.page.get().is_none() && wanted.row.focus.is_rendered(window);
+    if to.is_some() || !is_due || is_alone {
+        rows.wanted.borrow_mut().remove(&id);
+    }
+    let to = to.filter(|to| Some(to) != now.as_ref())?;
+    if let Place::In(scroll) = wanted.place {
+        rows.due.set(Some(id));
+        rows.scroll.replace(Some(scroll));
+    }
+    Some(to)
 }
 
 fn go_to_end(asked: ToEnd, window: &mut Window, cx: &mut App) {
@@ -446,7 +643,7 @@ fn go_to_end(asked: ToEnd, window: &mut Window, cx: &mut App) {
         // A `LongList` that has scrolled no longer draws the row it came from.
         let list = lists.unwrap_or_default().iter().find(|l| match &own {
             Some(own) => Rc::ptr_eq(&l.own, own),
-            None => *l.own == asked.context,
+            None => l.own.context == asked.context,
         });
         list.filter(|_| !there || asked.from.contains_focused(window, cx))
             .and_then(|l| {
@@ -485,10 +682,14 @@ pub(crate) fn end_of_rows(event: &KeyDownEvent, window: &mut Window, cx: &mut Ap
 // The stop of the list that a row was in, when the row has the focus and is no longer drawn.
 fn instead(gone: &FocusHandle, window: &Window, cx: &App) -> Option<FocusHandle> {
     let rows = cx.global::<Rows>();
-    let page = rows.kept.borrow().values().find(|r| r.focus == *gone)?.page.get()?;
+    let (page, path) = rows.find(gone, window, |k| (k.row.page.get(), k.path.clone()))?;
+    let page = page?;
     let shown = rows.shown.borrow();
     let lists = &shown.get(&window.window_handle().window_id())?.lists;
-    let list = lists.iter().find(|l| *l.own == page)?;
+    let around = |path: &GlobalElementId| path.split_last().map(|(_, around)| around.to_vec());
+    let beside = |l: &&List| l.rows.iter().any(|r| around(&r.path) == around(&path));
+    let same = || lists.iter().filter(|l| l.own.context == page);
+    let list = same().find(beside).or_else(|| same().next())?;
     // A clone has the value of now.
     let mut stops = list.rows.iter().map(|r| r.row.focus.clone());
     stops.find(|row| row.tab_stop && row.is_rendered(window))
@@ -642,9 +843,12 @@ fn focus_row(
     cx: &mut App,
 ) {
     let rows = cx.global::<Rows>();
-    rows.due.set(true);
+    let id = window.window_handle().window_id();
+    rows.due.set(Some(id));
     rows.scroll.replace(scroll);
-    rows.left.borrow_mut().insert(context, row.clone());
+    if let Some(left) = rows.find(row, window, Kept::left).flatten() {
+        rows.left.borrow_mut().insert((id, context), left);
+    }
     row.focus(window, cx);
 }
 
@@ -655,6 +859,9 @@ fn focus_row(
 /// When the row with the focus goes, the one that took its place gets it, or the last one. In a long table or list a row
 /// can also be missing because it scrolled away. If that is not clear, the focus stays, and [`go`] moves it. A list of your
 /// own that builds only the rows in view does not tell: its row loses the focus when it scrolls away.
+///
+/// Rows of two lists can have the same ids, as long as each `page` has an id of its own. One without an id gets the
+/// `context` as its id.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -682,12 +889,16 @@ pub fn over_own<E: InteractiveElement>(page: E, context: &'static str, scroll: &
     arrows(page.track_focus(own), context, Some(scroll))
 }
 
-fn arrows<E: InteractiveElement>(page: E, context: &'static str, scroll: Option<&ScrollHandle>) -> E {
+fn arrows<E: InteractiveElement>(mut page: E, context: &'static str, scroll: Option<&ScrollHandle>) -> E {
     let mut keys = KeyContext::default();
     keys.add(context);
     keys.add(CONTEXT);
     let (next, prev, end) = (scroll.cloned(), scroll.cloned(), scroll.cloned());
-    let own = Token::new(context);
+    page.interactivity().element_id.get_or_insert_with(|| context.into());
+    let own = Token::new(Own {
+        context,
+        scroll: scroll.cloned(),
+    });
     let (same, told) = (own.clone(), own.clone());
     page.key_context(keys)
         .on_action(move |_: &NextRow, window, cx| step(true, context, next.as_ref(), &own, window, cx))
@@ -699,6 +910,7 @@ fn arrows<E: InteractiveElement>(page: E, context: &'static str, scroll: Option<
             let rows = cx.global::<Rows>();
             rows.end.set(Some(last));
             rows.to_end.replace(Some(ToEnd {
+                window: window.window_handle().window_id(),
                 last,
                 from,
                 context,
@@ -729,10 +941,15 @@ fn arrows<E: InteractiveElement>(page: E, context: &'static str, scroll: Option<
 /// ```
 pub fn leave(context: &'static str, window: &Window, cx: &App) {
     let Some(rows) = cx.try_global::<Rows>() else { return };
+    let row = window
+        .focused(cx)
+        .and_then(|part| rows.find(&part, window, Kept::left))
+        .flatten();
+    let page = (window.window_handle().window_id(), context);
     let mut left = rows.left.borrow_mut();
-    match window.focused(cx).filter(|part| rows.is_row(part)) {
-        Some(row) => left.insert(context, row),
-        None => left.remove(context),
+    match row {
+        Some(row) => left.insert(page, row),
+        None => left.remove(&page),
     };
 }
 
@@ -747,15 +964,19 @@ pub fn leave(context: &'static str, window: &Window, cx: &App) {
 /// # }
 /// ```
 pub fn again(context: &'static str, window: &mut Window, cx: &mut App) {
-    let row = cx
-        .try_global::<Rows>()
-        .and_then(|r| r.left.borrow().get(context).cloned());
-    if let Some(row) = row {
-        row.focus(window, cx);
-    }
+    let id = window.window_handle().window_id();
+    let Some(rows) = cx.try_global::<Rows>() else { return };
+    let Some((own, row)) = rows.left.borrow().get(&(id, context)).cloned() else {
+        return;
+    };
+    let focus = row.focus.clone();
+    let place = Place::On(context);
+    rows.wanted.borrow_mut().insert(id, Wanted { id: own, row, place });
+    focus.focus(window, cx);
 }
 
-/// Gives the focus to the row `id`, which shows from the next frame on, such as the first one behind "Show all".
+/// Gives the focus to the row `id`, which shows from the next frame on, such as the first one behind "Show all". It is the
+/// row in the list with this `scroll`, or when no list on screen has this scroll, the only one with this id.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -766,8 +987,42 @@ pub fn again(context: &'static str, window: &mut Window, cx: &mut App) {
 /// ```
 pub fn go(id: impl Into<ElementId>, scroll: &ScrollHandle, window: &mut Window, cx: &mut App) {
     let Some(rows) = cx.try_global::<Rows>() else { return };
-    let row = rows.row(id.into(), cx).focus;
-    rows.due.set(true);
+    let own = window.window_handle().window_id();
+    let mut wanted = Wanted {
+        id: id.into(),
+        row: Row::new(false, cx),
+        place: Place::In(scroll.clone()),
+    };
+    let shown = rows.shown.borrow();
+    let drawn = shown.get(&own).and_then(|shown| wanted.find(&shown.lists));
+    let drawn = drawn.and_then(|focus| rows.find(&focus, window, |k| k.row.clone()));
+    drop(shown);
+    let again = || {
+        let before = rows
+            .wanted
+            .borrow()
+            .get(&own)
+            .filter(|w| w.id == wanted.id)?
+            .row
+            .clone();
+        before.focus.is_focused(window).then_some(before)
+    };
+    // One that is out of view, or in no list.
+    let away = || {
+        let kept = rows.kept.borrow();
+        let same = kept.get(&(own, wanted.id.clone()))?;
+        let mut same = same
+            .iter()
+            .filter(|k| k.row.page.get().is_none() || !k.row.focus.is_rendered(window));
+        let only = same.next()?;
+        same.next().is_none().then(|| only.row.clone())
+    };
+    if let Some(row) = drawn.or_else(again).or_else(away) {
+        wanted.row = row;
+    }
+    let row = wanted.row.focus.clone();
+    rows.wanted.borrow_mut().insert(own, wanted);
+    rows.due.set(Some(own));
     rows.scroll.replace(Some(scroll.clone()));
     row.focus(window, cx);
 }
@@ -816,10 +1071,10 @@ pub(crate) fn on_row(id: &ElementId, window: &Window, cx: &App) -> bool {
     let Some(rows) = cx.try_global::<Rows>().filter(|_| window.last_input_was_keyboard()) else {
         return false;
     };
-    rows.kept
-        .borrow()
-        .get(id)
-        .is_some_and(|row| row.focus.is_focused(window))
+    let key = (window.window_handle().window_id(), id.clone());
+    let kept = rows.kept.borrow();
+    kept.get(&key)
+        .is_some_and(|same| same.iter().any(|k| k.row.focus.is_focused(window)))
 }
 
 /// Marks the row that a list's own cursor is on: filled, with a line at its left while the keys are in use. `focus` is what
@@ -857,6 +1112,181 @@ pub fn picked<E: Styled + ParentElement>(row: E, keys: bool, c: &Colors) -> E {
     }
 }
 
+/// A row that the arrows stop at, made with [`stop`] or [`stop_on`]. You style it
+/// and add to it as to the row it was made from. Also as `kit::Stop`.
+pub struct Stop {
+    row: Stateful<Div>,
+    // Whether it is the chosen one. None for a row that is no stop.
+    on: Option<bool>,
+    // Its focus, once it is laid out.
+    focus: Rc<OnceCell<FocusHandle>>,
+}
+
+impl fmt::Debug for Stop {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Stop")
+            .field("id", &Element::id(&self.row))
+            .field("on", &self.on)
+            .finish_non_exhaustive()
+    }
+}
+
+// A row of a table that the arrows pass.
+impl From<Stateful<Div>> for Stop {
+    fn from(row: Stateful<Div>) -> Self {
+        Self {
+            row,
+            on: None,
+            focus: Rc::default(),
+        }
+    }
+}
+
+// The row in `el`, for a card that changes its style.
+pub(crate) fn as_row(el: &mut AnyElement) -> Option<&mut Stateful<Div>> {
+    if el.downcast_mut::<Stop>().is_some() {
+        return el.downcast_mut::<Stop>().map(|stop| &mut stop.row);
+    }
+    el.downcast_mut()
+}
+
+impl Stop {
+    pub(crate) fn map_row(mut self, f: impl FnOnce(Stateful<Div>) -> Stateful<Div>) -> Self {
+        self.row = f(self.row);
+        self
+    }
+
+    // Gives the row its focus. Only here are the ids around it known.
+    fn find_focus(&mut self, path: &GlobalElementId, window: &Window, cx: &App) {
+        let Some(on) = self.on else { return };
+        let Some(this) = cx.try_global::<Rows>().and_then(|rows| rows.row(path, window, cx)) else {
+            return;
+        };
+        let _ = self.focus.set(this.focus.clone());
+        let (path, told) = (path.clone(), this.focus.clone());
+        let row = mem::replace(&mut self.row, div().id("row"));
+        self.row = placed(row, Some(this.focus.clone()))
+            .track_focus(&this.focus)
+            .on_action(move |_: &Where, _, cx| {
+                let mut found = cx.global::<Rows>().found.borrow_mut();
+                if found.list.is_none() {
+                    found.row.get_or_insert_with(|| told.clone());
+                }
+                drop(found);
+                cx.propagate();
+            })
+            .on_prepaint(move |b, window, cx| {
+                let focused = this.focus.is_focused(window);
+                let drawn = Drawn {
+                    path,
+                    row: this,
+                    on,
+                    at: b.origin,
+                    kept: false,
+                    parts: vec![],
+                };
+                draw(drawn, window, cx);
+                let own = window.window_handle().window_id();
+                if !focused {
+                    return;
+                }
+                let Some(rows) = cx.try_global::<Rows>().filter(|r| r.due.get() == Some(own)) else {
+                    return;
+                };
+                rows.due.set(None);
+                rows.end.set(None);
+                let scroll = rows.scroll.borrow().clone();
+                match scroll {
+                    Some(scroll) => into_view(&scroll, b, window, cx),
+                    None => window.request_autoscroll(b),
+                }
+            });
+    }
+}
+
+impl Styled for Stop {
+    fn style(&mut self) -> &mut StyleRefinement {
+        self.row.style()
+    }
+}
+
+impl InteractiveElement for Stop {
+    fn interactivity(&mut self) -> &mut Interactivity {
+        self.row.interactivity()
+    }
+}
+
+impl StatefulInteractiveElement for Stop {}
+
+impl ParentElement for Stop {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.row.extend(elements);
+    }
+}
+
+impl Element for Stop {
+    type RequestLayoutState = <Stateful<Div> as Element>::RequestLayoutState;
+    type PrepaintState = <Stateful<Div> as Element>::PrepaintState;
+
+    fn id(&self) -> Option<ElementId> {
+        Element::id(&self.row)
+    }
+
+    fn source_location(&self) -> Option<&'static Location<'static>> {
+        self.row.source_location()
+    }
+
+    fn a11y_role(&self) -> Option<Role> {
+        self.row.a11y_role()
+    }
+
+    fn write_a11y_info(&self, node: &mut accesskit::Node) {
+        self.row.write_a11y_info(node);
+    }
+
+    fn a11y_synthetic_children(&mut self, prepaint: &mut Self::PrepaintState, builder: &mut A11ySubtreeBuilder) {
+        Element::a11y_synthetic_children(&mut self.row, prepaint, builder);
+    }
+
+    fn request_layout(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, Self::RequestLayoutState) {
+        if let Some(id) = id {
+            self.find_focus(id, window, cx);
+        }
+        self.row.request_layout(id, inspector, window, cx)
+    }
+
+    fn prepaint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        layout: &mut Self::RequestLayoutState,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Self::PrepaintState {
+        self.row.prepaint(id, inspector, bounds, layout, window, cx)
+    }
+
+    fn paint(
+        &mut self,
+        id: Option<&GlobalElementId>,
+        inspector: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        layout: &mut Self::RequestLayoutState,
+        prepaint: &mut Self::PrepaintState,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.row.paint(id, inspector, bounds, layout, prepaint, window, cx);
+    }
+}
+
 /// Makes `row` one the arrows stop at. Tab goes from it to the buttons inside it. Also as `kit::stop`.
 ///
 /// ```
@@ -866,7 +1296,7 @@ pub fn picked<E: Styled + ParentElement>(row: E, keys: bool, c: &Colors) -> E {
 /// kit::stop(kit::row("oslo", c).child("Oslo"), c, cx).on_click(|_, _, _| println!("opened"))
 /// # }
 /// ```
-pub fn stop(row: Stateful<Div>, c: &Colors, cx: &App) -> Stateful<Div> {
+pub fn stop(row: Stateful<Div>, c: &Colors, cx: &App) -> Stop {
     stop_on(row, false, c, cx)
 }
 
@@ -880,54 +1310,25 @@ pub fn stop(row: Stateful<Div>, c: &Colors, cx: &App) -> Stateful<Div> {
 /// kit::stop_on(kit::row("oslo", c).child("Oslo"), open, c, cx).on_click(|_, _, _| println!("opened"))
 /// # }
 /// ```
-pub fn stop_on(mut row: Stateful<Div>, on: bool, c: &Colors, cx: &App) -> Stateful<Div> {
-    let Some(id) = row.interactivity().element_id.clone() else {
-        return row;
-    };
-    let Some(rows) = cx.try_global::<Rows>() else {
-        return row;
-    };
-    let this = rows.row(id.clone(), cx);
+pub fn stop_on(row: Stateful<Div>, on: bool, c: &Colors, cx: &App) -> Stop {
+    if !cx.has_global::<Rows>() {
+        return row.into();
+    }
     let bg = c.list_focus_selected;
-    let (here, told) = (this.focus.clone(), this.focus.clone());
-    placed(row, Some(this.focus.clone()))
-        .track_focus(&this.focus)
+    let focus: Rc<OnceCell<FocusHandle>> = Rc::default();
+    let here = focus.clone();
+    let row = row
         .tab_group()
         .tab_index(ORDER)
-        .on_action(move |_: &Where, _, cx| {
-            let mut found = cx.global::<Rows>().found.borrow_mut();
-            if found.list.is_none() {
-                found.row.get_or_insert_with(|| told.clone());
-            }
-            drop(found);
-            cx.propagate();
-        })
         .focus_visible(move |d| d.bg(bg))
-        .child(mark(c, move |window, _| here.is_focused(window)))
-        .on_prepaint(move |b, window, cx| {
-            let focused = this.focus.is_focused(window);
-            let drawn = Drawn {
-                id,
-                row: this,
-                on,
-                at: b.origin,
-                kept: false,
-                parts: vec![],
-            };
-            draw(drawn, window, cx);
-            if !focused {
-                return;
-            }
-            let Some(rows) = cx.try_global::<Rows>().filter(|r| r.due.take()) else {
-                return;
-            };
-            rows.end.set(None);
-            let scroll = rows.scroll.borrow().clone();
-            match scroll {
-                Some(scroll) => into_view(&scroll, b, window, cx),
-                None => window.request_autoscroll(b),
-            }
-        })
+        .child(mark(c, move |window, _| {
+            here.get().is_some_and(|f| f.is_focused(window))
+        }));
+    Stop {
+        row,
+        on: Some(on),
+        focus,
+    }
 }
 
 #[cfg(test)]
@@ -1083,7 +1484,7 @@ mod tests {
                 });
                 cx.run_until_parked();
                 cx.simulate_keystrokes(keys);
-                let kept = cx.update(|_, cx| cx.global::<Rows>().kept.borrow().len());
+                let kept = cx.update(|_, cx| cx.global::<Rows>().count());
                 assert!(kept <= MAX_KEPT + 100, "{kept}");
                 most = most.max(kept);
             }

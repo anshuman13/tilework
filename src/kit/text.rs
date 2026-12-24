@@ -8,6 +8,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::colours::Colors;
+use crate::keys::Stop;
 use crate::said::{apart, done_mark, said};
 use crate::tip::{Cut, shown_around};
 use crate::{icons, tokens};
@@ -39,6 +40,12 @@ pub trait Tip {
 impl Tip for Stateful<Div> {
     fn tip(self, text: impl Into<SharedString>) -> Self {
         crate::tip::tip(self, text.into())
+    }
+}
+
+impl Tip for Stop {
+    fn tip(self, text: impl Into<SharedString>) -> Self {
+        self.map_row(|row| row.tip(text))
     }
 }
 

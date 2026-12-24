@@ -2,7 +2,7 @@
 title: List row
 group: Layout
 summary: Shows one thing in a list: a title, a muted line and one value at the end.
-names: [kit::row, kit::still_row, kit::lines, kit::Title, kit::meta, kit::end, kit::stop, kit::stop_on, kit::at, kit::picked, keys::over, keys::over_own, keys::leave, keys::again, keys::go]
+names: [kit::row, kit::still_row, kit::lines, kit::Title, kit::meta, kit::end, kit::stop, kit::stop_on, kit::Stop, kit::at, kit::picked, keys::over, keys::over_own, keys::leave, keys::again, keys::go]
 also: [list item, item, cell]
 related: [card, long-list, table, menu]
 since: 0.1.0
@@ -116,13 +116,14 @@ Give a row without `kit::lines` an `aria_label`.
 | `kit::end(text, color)` | The time or number at the end of a row, in a column of one width so that the rows line up. |
 | `kit::stop(row, c, cx)` | Makes `row` one the arrows stop at. Tab goes from it to the buttons inside it. Also as `kit::stop`. |
 | `kit::stop_on(row, on, c, cx)` | `stop` for a list with a chosen row, such as the open item: Tab enters the list at the row that is `on`, until the user leaves it at another. Also as `kit::stop_on`. |
+| `kit::Stop` | A row that the arrows stop at, made with `stop` or `stop_on`. You style it and add to it as to the row it was made from. Also as `kit::Stop`. |
 | `kit::at(row, focus, c)` | Marks the row that a list's own cursor is on: filled, with a line at its left while the keys are in use. `focus` is what holds the keys of the list; without one the list has them as long as it shows, as a menu does. Also as `kit::at`. |
 | `kit::picked(row, keys, c)` | Marks the open row of a list that the arrows move through: as `at` while the list has the `keys`, else only filled. Also as `kit::picked`. |
 | `keys::over(page, context, scroll)` | The page's root: its key context, the arrows, Home and End. `scroll` is what its rows scroll in; without one they are in a `LongList`. Tab stops at one row: the one the user left, else the chosen one, else the first. |
 | `keys::over_own(page, context, scroll, own)` | `over` for one of two lists that show together: the keys stay in this one, which has the focus `own`. |
 | `keys::leave(context, window, cx)` | Remembers the focused row of the page `context`. Call it as the page opens an item, and `again` when the user comes back. |
 | `keys::again(context, window, cx)` | Gives the focus back to the row the user left on the page `context`: the one `leave` saw, or the last one the arrows stood on. |
-| `keys::go(id, scroll, window, cx)` | Gives the focus to the row `id`, which shows from the next frame on, such as the first one behind "Show all". |
+| `keys::go(id, scroll, window, cx)` | Gives the focus to the row `id`, which shows from the next frame on, such as the first one behind "Show all". It is the row in the list with this `scroll`, or when no list on screen has this scroll, the only one with this id. |
 <!-- end -->
 
 </details>

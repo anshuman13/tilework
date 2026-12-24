@@ -23,5 +23,5 @@ pub(crate) use text::{
 };
 
 pub use crate::dialog::dialog;
-pub use crate::keys::{at, picked, stop, stop_on};
+pub use crate::keys::{Stop, at, picked, stop, stop_on};
 pub use crate::said::tell;

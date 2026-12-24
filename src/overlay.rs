@@ -13,6 +13,7 @@ use gpui_kit::*;
 use crate::button::{Button, IconButton};
 use crate::dialog::{Dismiss, more_below, scroll_on_keys};
 use crate::hooks::hooks;
+use crate::keys::as_row;
 use crate::layer::Layer;
 use crate::reveal::follow_focus;
 use crate::theme::Theme;
@@ -149,7 +150,7 @@ fn whole(mut part: AnyElement) -> AnyElement {
     };
     if let Some(part) = part.downcast_mut::<Div>() {
         keep(part.style());
-    } else if let Some(part) = part.downcast_mut::<Stateful<Div>>() {
+    } else if let Some(part) = as_row(&mut part) {
         keep(part.style());
     }
     part

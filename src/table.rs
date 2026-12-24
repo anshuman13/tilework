@@ -13,7 +13,7 @@ use gpui_kit::*;
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::in_view::card_rows;
-use crate::keys::kept_focus;
+use crate::keys::{Stop, kept_focus};
 use crate::kit::tab_stop;
 use crate::menu::{Entry, on_right_click};
 use crate::reveal::follow_focus_sideways;
@@ -187,14 +187,14 @@ fn refit(fits: &Entity<Vec<Fit>>, at: usize, cx: &mut App, change: impl Fn(&mut 
 
 /// A row: its frame with an id and what a click does, and a cell for every column, also those a narrow table leaves
 /// out.
-pub struct Row {
-    /// The row, such as a `div` with an id and `on_click`; the table adds the cells and the height.
-    pub frame: Stateful<Div>,
+pub struct Row<F = Stateful<Div>> {
+    /// The row, such as a `div` with an id and `on_click`, or a [`kit::stop`]; the table adds the cells and the height.
+    pub frame: F,
     /// One for each column, in their order.
     pub cells: Vec<AnyElement>,
 }
 
-impl fmt::Debug for Row {
+impl<F> fmt::Debug for Row<F> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Row")
             .field("cells", &self.cells.len())
@@ -230,7 +230,7 @@ pub fn number(text: impl Into<SharedString>, color: Hsla, under: Option<String>,
 }
 
 type Pick = Rc<dyn Fn(&Sort, &mut Window, &mut App)>;
-type Draw = Box<dyn Fn(usize, &mut Window, &mut App) -> Row>;
+type Draw = Box<dyn Fn(usize, &mut Window, &mut App) -> Row<Stop>>;
 type Menu = Box<dyn Fn(usize) -> Option<(String, Vec<Entry>)>>;
 
 /// A table with headings that sort, made with `table`. Tab reaches those headings, and Enter or Space presses one. It
@@ -294,13 +294,13 @@ impl fmt::Debug for Table {
 /// )
 /// # }
 /// ```
-pub fn table(
+pub fn table<F: Into<Stop>>(
     id: impl Into<ElementId>,
     columns: impl Into<Rc<[Column]>>,
     sort: Sort,
     pick: impl Fn(&Sort, &mut Window, &mut App) + 'static,
     n: usize,
-    draw: impl Fn(usize, &mut Window, &mut App) -> Row + 'static,
+    draw: impl Fn(usize, &mut Window, &mut App) -> Row<F> + 'static,
 ) -> Table {
     Table {
         id: id.into(),
@@ -309,7 +309,11 @@ pub fn table(
         sort,
         pick: Rc::new(pick),
         n,
-        draw: Box::new(draw),
+        draw: Box::new(move |i, window, cx| {
+            let Row { frame, cells } = draw(i, window, cx);
+            let frame = frame.into();
+            Row { frame, cells }
+        }),
         menu: None,
         foot: None,
     }

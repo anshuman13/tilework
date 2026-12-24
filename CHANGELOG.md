@@ -107,6 +107,12 @@ middle number and has a line that starts with "Breaking:".
 - Breaking: the rows of a `keys::over` are one Tab stop, and so is a `Sidebar`. Tab enters at the row the user left, else at
   the chosen one, else at the first, goes on to the buttons inside that row and then leaves. The buttons of the other rows are
   reached from their own row, and no longer come before the list. Rows outside `keys::over` stay stops of their own.
+- Breaking: `kit::stop` and `stop_on` return a `kit::Stop`. You style it, add children and `on_click` as before, but a function
+  that returns it as `Stateful<Div>` has to name the new type, and one that returns a `table::Row` with it is a
+  `Row<kit::Stop>`.
+- Rows of two lists, tables or windows can have the same ids: the keys and Tab reach each of them. `keys::go` means the row in
+  the list with the given scroll, and `keys::leave` and `again` keep a row for each window. A page without an id gets the
+  `context` of its `keys::over` as its id.
 - Buttons, chips, page numbers and rows that open something show that they are pressed while the mouse button is down, and a
   press on a button in a row leaves the row as it is.
 - Breaking: a disabled `Button` with a `tip` is a Tab stop and shows the tooltip on the focus from the keyboard, so that the keys

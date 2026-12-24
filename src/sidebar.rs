@@ -348,7 +348,7 @@ impl RenderOnce for Sidebar {
                         });
                     })
                 } else {
-                    head
+                    head.into()
                 });
             }
             if open {
