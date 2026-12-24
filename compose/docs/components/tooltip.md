@@ -14,9 +14,11 @@ since: 0.1.0
 ## When not to use
 
 - For something people have to know, write it on the page.
-- For more than a few words, use a [`Popover`](popover.md).
+- For more than a few words, use a [popover](popover.md).
 
 ## Example
+
+![A pin that is held, with "Pin to the top" beside it](images/tooltip-example-light.png)
 
 <!-- code: TooltipSample -->
 ```kotlin
@@ -25,10 +27,6 @@ Tooltip("Pin to the top") {
 }
 ```
 <!-- end -->
-
-## Variants
-
-!["Add to favourites" above a star that is held](images/tooltip-hold-the-button-light.png)
 
 ## Do and don't
 

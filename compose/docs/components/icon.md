@@ -14,29 +14,40 @@ since: 0.1.0
 
 ## When not to use
 
-- For something that can be tapped, use an [`IconBtn`](icon-button.md).
-- For the state of a row, use a [`StatusDot`](status-dot.md) or a [`StateIcon`](status-dot.md).
-- For a person, use an [`Avatar`](avatar.md).
+- For something that can be tapped, use an [icon button](icon-button.md).
+- For the state of a row, use a [status dot](status-dot.md) or a [state icon](status-dot.md).
+- For a person, use an [avatar](avatar.md).
 
 ## Example
 
+![A calendar before a date, and a star in the accent colour](images/icon-example-light.png)
+
 <!-- code: TileworkIconSample -->
 ```kotlin
-TileworkIcon("star-full", desc = "Favourite", tint = palette.accent)
+Row(
+    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    TileworkIcon("calendar")
+    Text("Saturday 14 March")
+    TileworkIcon("star-full", desc = "Favourite", tint = palette.accent)
+}
 ```
 <!-- end -->
 
 ## Variants
 
-![26 of the icons](images/icon-some-of-the-icons-light.png)
+### Names
 
-The names are those of `Codicons`. Common ones are drawn with Lucide icons, so they are thin lines. An unknown name draws nothing.
+The names are those of `Codicons`, and [Foundations](../foundations.md#icons) says how to pick one. Common ones are drawn with Lucide icons, so they are thin lines. An unknown name draws nothing.
+
+![26 of the icons](images/icon-some-of-the-icons-light.png)
 
 ### Sizes
 
-![A calendar in three sizes](images/icon-sizes-light.png)
+Small beside small text, large when it stands alone. Set `size` to `Tokens.iconSm`, `Tokens.icon` or `Tokens.iconMd`.
 
-Small beside small text, large when it stands alone.
+![A calendar in three sizes](images/icon-sizes-light.png)
 
 ## Do and don't
 

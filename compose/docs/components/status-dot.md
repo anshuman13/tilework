@@ -15,50 +15,59 @@ since: 0.1.0
 
 ## When not to use
 
-- When the state has to be understood at first sight, use a [`Badge`](badge.md) with a word.
-- For a short load, use a [`Spinner`](spinner.md).
-- When you know how far it is, use [`Progress`](progress.md).
+- When the state has to be understood at first sight, use a [badge](badge.md) with a word.
+- For a short load, use a [spinner](spinner.md).
+- When you know how far it is, use a [progress bar](progress.md).
 
 ## Example
 
+![Three backups: up to date, copying and failed](images/status-dot-example-light.png)
+
 <!-- code: StatusDotSample -->
 ```kotlin
-ListRow("Backup", state = { StatusDot(DotState.Ok, desc = "Up to date") })
+Column {
+    ListRow("Photos", state = { StatusDot(DotState.Ok, desc = "Up to date") })
+    ListRow("Notes", state = { StatusDot(DotState.Running, desc = "Copying") })
+    ListRow("Music", state = { StatusDot(DotState.Bad, desc = "Not copied") })
+}
 ```
 <!-- end -->
 
 ## Variants
 
-![The eight states of a dot, each with its name](images/status-dot-states-light.png)
+### States
 
-### At the start of a row
+In the order of the picture: `Faint`, `Ok`, `Bad`, `Warn`, `Busy`, `Running`, `Unread` and `Idle`. The words are the ones TalkBack reads; it says nothing for `Idle`.
 
-![Rows with a mark for each state, and one without](images/status-dot-states-and-none-light.png)
+![The eight dots, each with its word](images/status-dot-states-light.png)
 
-A row without a mark keeps its place.
+### At the start
 
-Pass null to a `StateIcon` for that, so the texts of all rows line up.
+For work that runs, waits for someone, is done or has failed. Pass null to a `StateIcon` for a row without a mark, so the texts of all rows line up.
+
+![Five rows: needs you, failed, running, done and one without a mark](images/status-dot-at-the-start-light.png)
 
 <!-- code: StateIconSample -->
 ```kotlin
 Column {
-    ListRow("Upload photos", leading = { StateIcon(RowState.Running) })
-    ListRow("Print tickets", leading = { StateIcon(RowState.Done) })
+    ListRow("Pick a colour", leading = { StateIcon(RowState.Needs) })
+    ListRow("Send the invitations", leading = { StateIcon(RowState.Failed) })
+    ListRow("Upload the photos", leading = { StateIcon(RowState.Running) })
+    ListRow("Print the tickets", leading = { StateIcon(RowState.Done) })
+    ListRow("Pack the bags", leading = { StateIcon(null) })
 }
 ```
 <!-- end -->
 
 ### Long work
 
-![An open ring that turns](images/status-dot-long-work-light.png)
+For work that takes minutes. A `WorkArc` turns slowly, so it can stay on screen for long. For a mark of your own, `rememberBeat` changes once a second.
 
-Turns slowly, for work that takes minutes.
-
-A `WorkArc` can stay on screen for long. For a mark of your own, `rememberBeat` changes once a second.
+![A row with an open ring at its end](images/status-dot-long-work-light.png)
 
 <!-- code: WorkArcSample -->
 ```kotlin
-ListRow("Upload photos", state = { WorkArc() })
+ListRow("Making the album", "About ten minutes left", state = { WorkArc() })
 ```
 <!-- end -->
 

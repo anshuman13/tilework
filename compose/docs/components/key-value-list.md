@@ -13,22 +13,33 @@ since: 0.1.0
 
 ## When not to use
 
-- For several things with the same facts, use a [`Table`](table.md).
-- For facts that open or change something, use a [`SettingsRow`](list-row.md).
+- For several things with the same facts, use a [table](table.md).
+- For facts that open or change something, use a [settings row](list-row.md).
 
 ## Example
 
+![Leaves, arrives, seats and price of a train ticket](images/key-value-list-example-light.png)
+
 <!-- code: KeyValueListSample -->
 ```kotlin
-KeyValueList(listOf(KeyValueItem("Leaves", "9:12"), KeyValueItem("Seats", "41 and 42")))
+KeyValueList(
+    listOf(
+        KeyValueItem("Leaves", "9:12"),
+        KeyValueItem("Arrives", "12:40"),
+        KeyValueItem("Seats", "41 and 42"),
+        KeyValueItem("Price", "640 kr")
+    )
+)
 ```
 <!-- end -->
 
 ## Variants
 
-![Five facts, with a gain, a loss, a muted value and a long address](images/key-value-list-facts-light.png)
+### Tones and long values
 
-A long value wraps and leaves a third of the row to its name, or more when a word needs it.
+A gain is green, a loss is red, and "None" is muted. Set the `tone` of the item. A long value wraps and leaves a third of the row to its name, or more when a word needs it.
+
+![Five facts, with a gain, a loss, a muted value and a long address](images/key-value-list-facts-light.png)
 
 ## Do and don't
 

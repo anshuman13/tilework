@@ -15,46 +15,53 @@ since: 0.1.0
 
 ## When not to use
 
-- For an action people do now and then, use the `menu` of a [`ListRow`](list-row.md).
-- In something that scrolls sideways, use a [`Menu`](menu.md).
+- For an action people do now and then, use the `menu` of a [list row](list-row.md).
+- In something that scrolls sideways, use a [menu](menu.md).
 
 ## Example
 
+Draw what shows behind with a `SwipeLabel`, and give the row the fill of `rowFill`. In the pictures a finger holds the row halfway.
+
+![A row pulled to the left, with Delete in red behind it](images/swipe-row-example-light.png)
+
 <!-- code: SwipeRowSample -->
 ```kotlin
+val red = palette.errContainer
+val ink = palette.onErrContainer
 SwipeRow(
     onStart = null,
     onEnd = SwipeAction("Delete") {},
-    background = {
-        SwipeLabel(palette.errContainer, icon = "trash", text = "Delete", tint = palette.onErrContainer)
-    }
+    background = { SwipeLabel(red, icon = "trash", text = "Delete", tint = ink) }
 ) {
-    ListRow("Swipe to delete", modifier = Modifier.background(rowFill()))
+    ListRow("Shopping for the weekend", "4 items", modifier = Modifier.background(rowFill()))
 }
 ```
 <!-- end -->
 
 ## Variants
 
-![Green with a check on the left, red with a bin on the right](images/swipe-row-what-shows-behind-light.png)
-
-Draw what shows behind with a `SwipeLabel`, and give the row the fill of `rowFill`.
-
 ### More than one action
+
+For two actions on one side, picked by how far the row is dragged. A `DragSwipeRow` tells you the distance when the finger lets go.
+
+![A row pulled to the left, with Archive behind it](images/swipe-row-more-than-one-action-light.png)
 
 <!-- code: DragSwipeRowSample -->
 ```kotlin
-var word by remember { mutableStateOf("Drag to the left") }
+var state by remember { mutableStateOf("Not read") }
 val far = with(LocalDensity.current) { -Tokens.swipeAt.toPx() * 2 }
+val archive = { state = "Archived" }
+val delete = { state = "Deleted" }
 DragSwipeRow(
-    onRelease = { offset -> if (offset < far) word = "Deleted" else if (offset < 0) word = "Archived" },
-    actions = listOf(SwipeAction("Archive") { word = "Archived" }, SwipeAction("Delete") { word = "Deleted" }),
+    onRelease = { offset -> if (offset < far) delete() else if (offset < 0) archive() },
+    actions = listOf(SwipeAction("Archive", archive), SwipeAction("Delete", delete)),
     background = { _, offset ->
         val text = if (offset < far) "Delete" else "Archive"
-        SwipeLabel(palette.sunken, icon = "archive", text = text, tint = palette.fg)
+        val icon = if (offset < far) "trash" else "archive"
+        SwipeLabel(palette.sunken, icon = icon, text = text, tint = palette.fg)
     }
 ) {
-    ListRow(word, modifier = Modifier.background(rowFill()))
+    ListRow("News from the garden club", state, modifier = Modifier.background(rowFill()))
 }
 ```
 <!-- end -->

@@ -13,11 +13,13 @@ since: 0.1.0
 
 ## When not to use
 
-- When loading failed, use an [`ErrorState`](error-state.md).
-- While it still loads, use [`Loading`](spinner.md) or [`SkeletonRows`](skeleton.md).
+- When loading failed, use an [error state](error-state.md).
+- While it still loads, use a [spinner with its text](spinner.md) or a [skeleton](skeleton.md).
 - For an empty part of a page that has other things, leave the part out.
 
 ## Example
+
+![A note icon, "No notes yet", a hint and the button New note](images/empty-state-example-light.png)
 
 <!-- code: EmptyStateSample -->
 ```kotlin
@@ -29,15 +31,17 @@ EmptyState("No notes yet", hint = "Write one and it shows up here.", icon = "not
 
 ## Variants
 
-![An icon, a title, a hint and a button on a page](images/empty-state-on-a-page-light.png)
+### On a page
 
-Set `small` to false on a page. It then starts a third down the screen, in the same place on every page.
+For a page that is empty as a whole. Set `small` to false, and it starts a third down the screen, in the same place on every page.
+
+![An icon, a title, a hint and a filled button on a page](images/empty-state-on-a-page-light.png)
 
 ### In a list
 
-!["No notes yet" as one line in a list](images/empty-state-in-a-list-light.png)
+One line is enough in a part of a page.
 
-One line is enough.
+!["No notes yet" as one line](images/empty-state-in-a-list-light.png)
 
 ## Do and don't
 

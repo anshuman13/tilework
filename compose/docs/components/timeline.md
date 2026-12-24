@@ -14,38 +14,49 @@ since: 0.1.0
 
 ## When not to use
 
-- When the order does not matter, use a [`ListRow`](list-row.md).
-- For how far one task is, use [`Progress`](progress.md).
-- For the numbered steps of a task, use [`Steps`](steps.md).
+- When the order does not matter, use a [list row](list-row.md).
+- For how far one task is, use a [progress bar](progress.md).
+- For the numbered steps of a task, use [steps](steps.md).
 
 ## Example
+
+![A train, a lunch and a walk, each with its time](images/timeline-example-light.png)
 
 <!-- code: TimelineRowSample -->
 ```kotlin
 Column {
     TimelineRow("9:12", "Train leaves", icon = "rocket")
-    TimelineRow("12:40", "Lunch by the sea", meta = "Table for four", last = true)
+    TimelineRow("12:40", "Lunch by the sea", meta = "Table for four")
+    TimelineRow("15:00", "Walk to the lighthouse", last = true)
 }
 ```
 <!-- end -->
 
 ## Variants
 
+### Chosen event
+
+For a day where each event opens. Pass `onClick`, and `selected` for the one that is open.
+
 ![Three events on a line, with the second one chosen](images/timeline-a-day-light.png)
 
 ### Steps
 
+For something that runs, close under each other. A `RailRow` takes any content.
+
 ![Three steps: done, running with a ring around its dot, and not started](images/timeline-steps-light.png)
-
-For something that runs, close under each other.
-
-A `RailRow` takes any content.
 
 <!-- code: RailRowSample -->
 ```kotlin
+val line = Modifier.height(railRowH).wrapContentHeight()
 Column {
-    RailRow(palette.ok, ring = null, label = "Done") { Text("Photos copied") }
-    RailRow(palette.hueSky, ring = palette.hueSky, label = "Running") { Text("Making the album") }
+    RailRow(palette.ok, ring = null, label = "Done") { Text("Photos copied", line) }
+    RailRow(palette.hueSky, ring = palette.hueSky, label = "Running") {
+        Text("Making the album", line)
+    }
+    RailRow(palette.borderStrong, ring = null, label = "Not started") {
+        Text("Send it to Noor", line)
+    }
 }
 ```
 <!-- end -->

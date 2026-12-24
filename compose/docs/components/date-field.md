@@ -15,11 +15,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For a time, use a [`TimeField`](time-field.md).
-- For a day far away that people know by heart, such as a birthday, typing in a [`TextField`](text-field.md) is faster.
-- For "today", "tomorrow" and "next week", offer them in a [`Menu`](menu.md) first.
+- For a time, use a [time field](time-field.md).
+- For a day far away that people know by heart, such as a birthday, typing in a [text field](text-field.md) is faster.
+- For "today", "tomorrow" and "next week", offer them in a [menu](menu.md) first.
 
 ## Example
+
+![A field called Due with May 17, 2026](images/date-field-example-light.png)
 
 <!-- code: DateFieldSample -->
 ```kotlin
@@ -30,37 +32,89 @@ DateField(day, { day = it }, label = "Due", clearable = true)
 
 ## Variants
 
-### Day
-
-![The dialog with a month and a chosen day](images/date-field-day-light.png)
-
-The calendar opens on a tap.
-
 ### Period
 
-![The dialog with a chosen period](images/date-field-period-light.png)
+For a first and a last day that belong together, such as a trip.
 
-A first and a last day in one calendar.
+![A field called Trip with July 3 to July 12](images/date-field-period-light.png)
 
 <!-- code: DateRangeFieldSample -->
 ```kotlin
-var trip by remember {
-    mutableStateOf<ClosedRange<LocalDate>?>(LocalDate.of(2026, 7, 3)..LocalDate.of(2026, 7, 12))
-}
+val july = LocalDate.of(2026, 7, 3)..LocalDate.of(2026, 7, 12)
+var trip by remember { mutableStateOf<ClosedRange<LocalDate>?>(july) }
 DateRangeField(trip, { trip = it }, label = "Trip")
 ```
 <!-- end -->
 
-In the dialogs you name both buttons yourself, so the second one can also say "No date".
+### Calendar
+
+It opens on a tap on the field. Use it alone when a chip or a menu item asks for the day. You name both buttons yourself, so the second one can also say "No date".
+
+![The calendar of May 2026 with the 17th chosen](images/date-field-calendar-light.png)
+
+<!-- code: DateDialogSample -->
+```kotlin
+var day by remember { mutableStateOf<LocalDate?>(LocalDate.of(2026, 5, 17)) }
+var open by remember { mutableStateOf(true) }
+if (open) {
+    DateDialog(
+        initial = day ?: LocalDate.now(),
+        confirm = "Set",
+        dismiss = "No date",
+        onConfirm = {
+            day = it
+            open = false
+        },
+        onDismissButton = {
+            day = null
+            open = false
+        },
+        onDismiss = { open = false }
+    )
+}
+```
+<!-- end -->
+
+### Calendar for a period
+
+A tap chooses the first day and the next one the last. The main button stays off until both are picked.
+
+![The calendar of July 2026 with the 3rd to the 12th chosen](images/date-field-calendar-for-a-period-light.png)
+
+<!-- code: DateRangeDialogSample -->
+```kotlin
+val july = LocalDate.of(2026, 7, 3)..LocalDate.of(2026, 7, 12)
+var trip by remember { mutableStateOf<ClosedRange<LocalDate>?>(july) }
+var open by remember { mutableStateOf(true) }
+if (open) {
+    DateRangeDialog(
+        initial = trip,
+        confirm = "Set",
+        dismiss = "Cancel",
+        onConfirm = {
+            trip = it
+            open = false
+        },
+        onDismissButton = { open = false },
+        onDismiss = { open = false }
+    )
+}
+```
+<!-- end -->
 
 ## States
 
+### Day
+
+From top to bottom: filled, with an error, and off. With `clearable` the second button of the calendar is Clear in place of Cancel.
+
 ![Date fields with a day, with an error, and turned off](images/date-field-states-light.png)
 
-![Period fields with two days, empty with a hint, and turned off](images/date-field-periods-light.png)
+### Two days
 
-- With `clearable` the second button of the dialog is Clear in place of Cancel.
-- The main button for a period stays off until both days are picked.
+From top to bottom: filled, empty with a hint, and off.
+
+![Period fields with two days, empty with a hint, and turned off](images/date-field-periods-light.png)
 
 ## Do and don't
 

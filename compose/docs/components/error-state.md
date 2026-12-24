@@ -13,11 +13,15 @@ since: 0.1.0
 
 ## When not to use
 
-- When there are old rows, keep them and show a [`Banner`](banner.md).
+- When there are old rows, keep them and show a [banner](banner.md).
 - When a form could not be saved, keep what was typed and show a `Banner` or the `error` of the field.
-- When the next rows of a list failed, use `error` of [`LoadMore`](load-more.md).
+- When the next rows of a list failed, use `error` of [load more](load-more.md).
 
 ## Example
+
+Set `small` to false for a page that could not load as a whole. It then stands in the same place as an [empty state](empty-state.md).
+
+!["Notes could not load", the reason and the button Try again](images/error-state-example-light.png)
 
 <!-- code: ErrorStateSample -->
 ```kotlin
@@ -27,21 +31,11 @@ ErrorState("Notes could not load", detail = "There is no connection.", onRetry =
 
 ## Variants
 
-![An error on a page, with the reason and a button](images/error-state-on-a-page-light.png)
-
-### In a list
-
-![An error in a list, with a button to try again](images/error-state-in-a-list-light.png)
-
-For one part of a page.
-
 ### With details
 
+For an error that someone has to report. Pass the message of the system as `raw`, and it stays behind a tap.
+
 ![An error with a button to try again and the line "Show details"](images/error-state-with-the-raw-message-light.png)
-
-The message of the system stays behind a tap.
-
-Pass that message as `raw`, for someone who has to report it.
 
 ## Do and don't
 

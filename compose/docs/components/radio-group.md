@@ -15,17 +15,23 @@ since: 0.1.0
 
 ## When not to use
 
-- For more than about five choices, use a [`Select`](select.md).
-- For two to four short words that change what shows below, use a [`SegmentedControl`](segmented-control.md).
-- For yes or no, use a [`Checkbox`](checkbox.md) or a [`Switch`](switch.md).
+- For more than about five choices, use a [select](select.md).
+- For two to four short words that change what shows below, use a [segmented control](segmented-control.md).
+- For yes or no, use a [checkbox](checkbox.md) or a [switch](switch.md).
 
 ## Example
+
+![Water the plants: every day, every week or never, with every week chosen](images/radio-group-example-light.png)
 
 <!-- code: RadioGroupSample -->
 ```kotlin
 var chosen by remember { mutableStateOf("week") }
 RadioGroup(
-    items = listOf(Choice("day", "Every day"), Choice("week", "Every week", hint = "On Mondays")),
+    items = listOf(
+        Choice("day", "Every day"),
+        Choice("week", "Every week", hint = "On Mondays"),
+        Choice("never", "Never")
+    ),
     selected = chosen,
     onSelect = { chosen = it },
     label = "Water the plants"
@@ -37,11 +43,9 @@ RadioGroup(
 
 ### In a list
 
-![A list of languages with a check mark at the chosen one](images/radio-group-in-a-list-light.png)
+For a page or a sheet that is all choices. A `ChoiceRow` marks the chosen one with a check at the end.
 
-For a page or a sheet that is all choices.
-
-A `ChoiceRow` marks the chosen one with a check at the end.
+![Name, Date and Size with a check mark at Name](images/radio-group-in-a-list-light.png)
 
 <!-- code: ChoiceRowSample -->
 ```kotlin
@@ -50,17 +54,25 @@ Group {
     ChoiceRow("Name", checked = chosen == "Name", onClick = { chosen = "Name" })
     Hairline()
     ChoiceRow("Date", checked = chosen == "Date", onClick = { chosen = "Date" })
+    Hairline()
+    ChoiceRow("Size", checked = chosen == "Size", onClick = { chosen = "Size" })
 }
 ```
 <!-- end -->
 
 ## States
 
-![A group with a label and a hint, with Medium chosen](images/radio-group-with-a-label-light.png)
+### Error
 
-![A group with nothing chosen and an error below it](images/radio-group-with-an-error-light.png)
+Nothing is chosen at first when the choice has to be made on purpose. Pass null as `selected`, and an `error` when people go on without one.
 
-![A group with one choice off, and a group that is off as a whole](images/radio-group-one-off-all-off-light.png)
+![Three sizes with none chosen and "Pick a size" below](images/radio-group-with-an-error-light.png)
+
+### Off
+
+Turn off one choice with `enabled` of its `Choice`, and say why in its hint. The second group is off as a whole.
+
+![Post chosen and Courier off, and a group of two that is off](images/radio-group-one-off-all-off-light.png)
 
 ## Do and don't
 

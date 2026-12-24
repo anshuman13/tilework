@@ -15,11 +15,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For a word that only informs, use a [`Tag`](tag.md).
-- To switch between two to four views of the same thing, use a [`SegmentedControl`](segmented-control.md).
-- For an action, use a [`Button`](button.md).
+- For a word that only informs, use a [tag](tag.md).
+- To switch between two to four views of the same thing, use a [segmented control](segmented-control.md).
+- For an action, use a [button](button.md).
 
 ## Example
+
+![Home, Garden and Trips, with Garden chosen](images/chip-example-light.png)
 
 <!-- code: ChipRowSample -->
 ```kotlin
@@ -34,25 +36,65 @@ ChipRow {
 
 ## Variants
 
-![A row of filters, with the first one chosen](images/chip-filters-light.png)
+### Many
 
-A `ChipRow` scrolls sideways and fades at the edge when its chips do not fit.
+A row that does not fit scrolls sideways and fades at the edge. A `ChipRow` does this by itself.
+
+![Five filters that run over the edge of the screen](images/chip-filters-light.png)
 
 ### Facts
 
-![Chips with a calendar: tomorrow, yesterday in red, today in the warning colour and no date with a dashed outline](images/chip-facts-light.png)
+For a date or another value that a tap changes. `late` and `warn` colour the text, and `quiet` gives a value that is not set a dashed outline. With `onClick` set to null the chip only shows something.
 
-A date or another value that a tap changes.
+![Yesterday in red, Today in the warning colour and No date with a dashed outline](images/chip-facts-light.png)
 
-`late` and `warn` colour the text, and `quiet` gives a value that is not set a dashed outline. With `onClick` set to null the chip only shows something.
+<!-- code: ChipFactsSample -->
+```kotlin
+ChipRow {
+    Chip("Yesterday", onClick = {}, icon = "calendar", late = true)
+    Chip("Today", onClick = {}, icon = "calendar", warn = true)
+    Chip("No date", onClick = {}, icon = "calendar", quiet = true)
+}
+```
+<!-- end -->
 
 ### Kinds
 
-![Chips with a blue and a violet dot, and a chosen one with a cross](images/chip-tones-and-a-mark-at-the-end-light.png)
+A dot tells two kinds apart, such as two notebooks. Set its colour with `tone`.
 
-A dot tells two kinds apart, a cross takes one away.
+![Home with a blue dot and Garden with a violet one](images/chip-kinds-light.png)
 
-`tone` sets the colour of the dot. `trailingIcon` stands after the text; a tap on it is a tap on the chip.
+<!-- code: ChipToneSample -->
+```kotlin
+ChipRow {
+    Chip("Home", onClick = {}, tone = ChipTone.Blue)
+    Chip("Garden", onClick = {}, tone = ChipTone.Violet)
+}
+```
+<!-- end -->
+
+### To take away
+
+For picks that can be removed again. `trailingIcon` stands after the text, and a tap on it is a tap on the chip.
+
+![Noor and Sam, each with a cross](images/chip-to-take-away-light.png)
+
+<!-- code: ChipRemoveSample -->
+```kotlin
+var people by remember { mutableStateOf(listOf("Noor", "Sam")) }
+ChipRow {
+    people.forEach { name ->
+        Chip(
+            name,
+            onClick = { people = people - name },
+            on = true,
+            trailingIcon = "close",
+            trailingLabel = "Remove $name"
+        )
+    }
+}
+```
+<!-- end -->
 
 ## States
 

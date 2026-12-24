@@ -15,11 +15,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For something that applies at once, use a [`Switch`](switch.md).
-- For one pick out of a few, use a [`RadioGroup`](radio-group.md).
-- For several picks out of a long list, use a [`MultiCombobox`](combobox.md).
+- For something that applies at once, use a [switch](switch.md).
+- For one pick out of a few, use a [radio group](radio-group.md).
+- For several picks out of a long list, use a [combobox](combobox.md).
 
 ## Example
+
+![A ticked box called "Remind me" with a hint below](images/checkbox-example-light.png)
 
 <!-- code: CheckboxSample -->
 ```kotlin
@@ -32,32 +34,46 @@ Checkbox(checked, { checked = it }, label = "Remind me", hint = "One hour before
 
 ### All, some or none
 
-![A checkbox that is on for all, one with a dash for some and one that is off](images/checkbox-three-states-light.png)
+One box above a list ticks all of it, and shows a dash when only some are ticked. Use a `TriStateCheckbox` and pass null for the dash.
 
-One box above a list, with a dash for some.
-
-A `TriStateCheckbox` stands above a list of checkboxes.
+![All seeds with a dash, Beans ticked and Dill not](images/checkbox-all-some-or-none-light.png)
 
 <!-- code: TriStateCheckboxSample -->
 ```kotlin
-var done by remember { mutableStateOf(setOf("Beans")) }
 val all = setOf("Beans", "Dill")
+var done by remember { mutableStateOf(setOf("Beans")) }
 Column {
     TriStateCheckbox(
-        checked = if (done.size == all.size) true else if (done.isEmpty()) false else null,
+        checked = if (done.isEmpty()) false else if (done == all) true else null,
         onClick = { done = if (done == all) emptySet() else all },
         label = "All seeds"
     )
     all.forEach { seed ->
-        Checkbox(seed in done, { done = if (it) done + seed else done - seed }, label = seed)
+        val flip = { done = if (seed in done) done - seed else done + seed }
+        Checkbox(seed in done, { flip() }, label = seed)
     }
 }
 ```
 <!-- end -->
 
+### Small
+
+For a choice that matters less than the rest of the form. Set `size` to `ChoiceSize.Sm`; the row keeps its height.
+
+![A small box called "Print it too"](images/checkbox-small-light.png)
+
+<!-- code: SmallCheckboxSample -->
+```kotlin
+var print by remember { mutableStateOf(true) }
+Checkbox(print, { print = it }, label = "Print it too", size = ChoiceSize.Sm)
+```
+<!-- end -->
+
 ## States
 
-![Checkboxes that are on, off with a hint, off with an error, on and turned off, and small](images/checkbox-states-light.png)
+From top to bottom: ticked, not ticked with a hint, with an error, and off.
+
+![Checkboxes that are on, off with a hint, off with an error, and turned off](images/checkbox-states-light.png)
 
 ## Do and don't
 

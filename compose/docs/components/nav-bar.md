@@ -13,35 +13,46 @@ since: 0.1.0
 
 ## When not to use
 
-- For more than five pages, or pages that are rarely opened, use a [`SideDrawer`](side-drawer.md).
-- On a wide screen, use a [`NavRail`](nav-rail.md). It takes the same items.
-- For the views of one page, use [`Tabs`](tabs.md).
+- For more than five pages, or pages that are rarely opened, use a [side drawer](side-drawer.md).
+- On a wide screen, use a [navigation rail](nav-rail.md). It takes the same items.
+- For the views of one page, use [tabs](tabs.md).
 
 ## Example
+
+![A bar with Notes chosen, Week and Settings](images/nav-bar-example-light.png)
 
 <!-- code: NavBarSample -->
 ```kotlin
 var page by remember { mutableStateOf("Notes") }
+val pages = listOf("Notes" to "note", "Week" to "calendar", "Settings" to "gear")
 NavBar(
-    listOf(
-        RailItem("Notes", page == "Notes", { page = "Notes" }) { TileworkIcon("note") },
-        RailItem("Week", page == "Week", { page = "Week" }) { TileworkIcon("graph") }
-    )
+    pages.map { (name, icon) ->
+        RailItem(name, page == name, { page = name }) { TileworkIcon(icon) }
+    }
 )
 ```
 <!-- end -->
 
 ## Variants
 
-![A bar with Notes chosen, Calendar with a badge that says 3, and Settings](images/nav-bar-three-pages-light.png)
-
 ### With a badge
 
-`BadgedIcon` puts a `Badge` on the corner of an icon.
+For a page with something new in it. A `BadgedIcon` puts a `Badge` on the corner of the icon.
+
+![Messages with a 3 on the corner of its icon](images/nav-bar-with-a-badge-light.png)
 
 <!-- code: BadgedIconSample -->
 ```kotlin
-BadgedIcon(badge = { Badge("3", BadgeTone.New) }) { TileworkIcon("bell", desc = "3 new messages") }
+NavBar(
+    listOf(
+        RailItem("Notes", selected = true, onClick = {}) { TileworkIcon("note") },
+        RailItem("Messages", selected = false, onClick = {}) {
+            BadgedIcon(badge = { Badge("3", BadgeTone.New) }) {
+                TileworkIcon("mail", desc = "3 new messages")
+            }
+        }
+    )
+)
 ```
 <!-- end -->
 

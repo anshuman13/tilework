@@ -14,24 +14,27 @@ since: 0.1.0
 
 ## When not to use
 
-- For a problem that is still there, use a [`Banner`](banner.md).
-- For something that needs an answer, use a [`Dialog`](dialog.md).
+- For a problem that is still there, use a [banner](banner.md).
+- For something that needs an answer, use a [dialog](dialog.md).
 - For an error at a field, use the `error` of the field.
 
 ## Example
 
-An `AppScaffold` has a place for toasts. Without one, put a `Toast` in the page.
+An `AppScaffold` has a place for toasts. Without one, put a `Toast` in the page. A new toast takes the place of the one that shows.
+
+!["Note deleted" with Undo, below the button that deleted it](images/toast-example-light.png)
 
 <!-- code: ToastSample -->
 ```kotlin
 val snacks = remember { SnackState() }
 val show = rememberShowSnack(snacks)
 val scope = rememberCoroutineScope()
-Box(Modifier.fillMaxWidth()) {
-    Button("Delete", onClick = {
+Box(Modifier.fillMaxWidth().height(Tokens.scrollShort)) {
+    Button("Delete the note", onClick = {
         scope.launch {
             val result = show("Note deleted", "Undo", SNACK_MS)
-            if (result == SnackResult.ActionPerformed) show("Note is back", null, SNACK_MS)
+            val undo = result == SnackResult.ActionPerformed
+            if (undo) show("Note is back", null, SNACK_MS)
         }
     })
     Toast(snacks, Modifier.align(Alignment.BottomCenter))
@@ -43,21 +46,15 @@ Box(Modifier.fillMaxWidth()) {
 
 ### In the page
 
-![Two cards that stay in the page, one with Undo](images/toast-with-and-without-an-action-light.png)
+For news that stays until your app removes it. Use a `ToastCard`.
 
-Stays until your app removes it.
-
-Use a `ToastCard`.
+!["A new version is ready" with Restart](images/toast-in-the-page-light.png)
 
 <!-- code: ToastCardSample -->
 ```kotlin
 ToastCard("A new version is ready", action = "Restart", onAction = {})
 ```
 <!-- end -->
-
-## States
-
-- A new toast takes the place of the one that shows.
 
 ## Do and don't
 

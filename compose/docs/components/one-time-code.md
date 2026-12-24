@@ -13,11 +13,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For a password, use a [`TextField`](text-field.md) with `KeyboardType.Password`.
+- For a password, use a [text field](text-field.md) with `KeyboardType.Password`.
 - For a code with letters, use a `TextField`.
-- For a count, use a [`NumberField`](number-field.md).
+- For a count, use a [number field](number-field.md).
 
 ## Example
+
+![A code of six digits with the first three filled in](images/one-time-code-example-light.png)
 
 <!-- code: CodeFieldSample -->
 ```kotlin
@@ -28,9 +30,9 @@ CodeField(code, { code = it }, label = "Code from the message", onDone = { })
 
 ## States
 
-![A code that is half typed, a full one with an error, and a short one that is off](images/one-time-code-states-light.png)
+From top to bottom: half typed, with an error, and a short one that is off. `onDone` runs each time the last digit is in, so also after a correction. `length` sets the number of digits.
 
-- `onDone` runs each time the last digit is in, so also after a correction.
+![A code that is half typed, a full one with an error, and a short one that is off](images/one-time-code-states-light.png)
 
 ## Do and don't
 

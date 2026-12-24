@@ -14,29 +14,51 @@ since: 0.1.0
 
 ## When not to use
 
-- For a kind or a category, use a [`Tag`](tag.md).
-- For a state that a colour and a dot can show, use a [`StatusDot`](status-dot.md).
-- For something that can be tapped, use a [`Chip`](chip.md).
+- For a kind or a category, use a [tag](tag.md).
+- For a state that a colour and a dot can show, use a [status dot](status-dot.md).
+- For something that can be tapped, use a [chip](chip.md).
 
 ## Example
 
+![Two rows with a count at the end, 3 and 128](images/badge-example-light.png)
+
 <!-- code: BadgeSample -->
 ```kotlin
-Badge("3", BadgeTone.New)
+Column {
+    ListRow("Noor Lind", "On the train", state = { Badge("3", BadgeTone.New) })
+    ListRow("Garden club", "Plants for free", state = { Badge("128", BadgeTone.Quiet) })
+}
 ```
 <!-- end -->
 
 ## Variants
 
-![The seven tones](images/badge-tones-light.png)
+### Tones
 
-### Counts
+Grey is for a count, yellow waits for someone, green is done and red has failed. In the order of the picture: `Default`, `Quiet`, `Waiting`, `Done`, `Failed`, `New` and `Running`.
 
-![A count, a quiet count and a count on the corner of a bell](images/badge-counts-light.png)
+![Seven badges: two counts and five words](images/badge-tones-light.png)
 
-In a row, or on the corner of an icon.
+### On an icon
 
-`Quiet` is for a count that asks for nothing. To put one on an icon use a [`BadgedIcon`](nav-bar.md).
+For a count on the page that an icon opens. Use a [`BadgedIcon`](nav-bar.md).
+
+![Messages with a 3 on the corner of its icon](images/badge-on-an-icon-light.png)
+
+<!-- code: BadgedIconSample -->
+```kotlin
+NavBar(
+    listOf(
+        RailItem("Notes", selected = true, onClick = {}) { TileworkIcon("note") },
+        RailItem("Messages", selected = false, onClick = {}) {
+            BadgedIcon(badge = { Badge("3", BadgeTone.New) }) {
+                TileworkIcon("mail", desc = "3 new messages")
+            }
+        }
+    )
+)
+```
+<!-- end -->
 
 ## Do and don't
 

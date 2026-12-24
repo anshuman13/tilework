@@ -14,25 +14,39 @@ since: 0.1.0
 
 ## When not to use
 
-- For two to five main pages, use a [`NavBar`](nav-bar.md).
-- For picks and details about the page, use a [`Sheet`](sheet.md).
+- For two to five main pages, use a [navigation bar](nav-bar.md).
+- For picks and details about the page, use a [sheet](sheet.md).
 
 ## Example
+
+![An open drawer with three places, over a list](images/side-drawer-example-light.png)
 
 <!-- code: SideDrawerSample -->
 ```kotlin
 val drawer = rememberSideDrawer()
 val scope = rememberCoroutineScope()
+var place by remember { mutableStateOf("Garden") }
+fun open(name: String) {
+    place = name
+    scope.launch { drawer.close() }
+}
 BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
-SideDrawer(drawer, sheet = { ListRow("Garden", onClick = { scope.launch { drawer.close() } }) }) {
-    PageHeader("Notes", onMenu = { scope.launch { drawer.open() } })
+SideDrawer(
+    drawer,
+    sheet = {
+        listOf("All notes", "Garden", "Trips").forEach { name ->
+            ListRow(name, selected = name == place, onClick = { open(name) })
+        }
+    }
+) {
+    Column {
+        PageHeader(place, onMenu = { scope.launch { drawer.open() } })
+        ListRow("Seeds to order", "4 kinds", onClick = {})
+        ListRow("Bird box", "Changed today", onClick = {})
+    }
 }
 ```
 <!-- end -->
-
-## Variants
-
-![An open drawer with three rows over the page](images/side-drawer-open-light.png)
 
 ## Do and don't
 

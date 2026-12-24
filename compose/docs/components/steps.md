@@ -14,18 +14,22 @@ since: 0.2.0
 
 ## When not to use
 
-- For events with a time, use a [`TimelineRow`](timeline.md).
-- For how far one step is, use [`Progress`](progress.md).
-- For things that can be done in any order, use a list with a [`Checkbox`](checkbox.md) for each.
+- For events with a time, use a [timeline](timeline.md).
+- For how far one step is, use a [progress bar](progress.md).
+- For things that can be done in any order, use a list with a [checkbox](checkbox.md) for each.
 
 ## Example
+
+![Pick a bed is done, Order the seeds is open with a button, Plant them comes next](images/steps-example-light.png)
 
 <!-- code: StepsSample -->
 ```kotlin
 Steps(
     listOf(
         Step("Pick a bed", StepState.Done),
-        Step("Order the seeds", StepState.Current, meta = "Two shops have them") { Button("Order", onClick = {}) },
+        Step("Order the seeds", StepState.Current, meta = "Two shops have them") {
+            Button("Order", onClick = {})
+        },
         Step("Plant them")
     )
 )
@@ -34,7 +38,9 @@ Steps(
 
 ## States
 
-![Four steps: one done, one failed, the current one with a button and one that is not started](images/steps-states-light.png)
+From top to bottom: done, failed, current and not started.
+
+![Four steps, one in each state](images/steps-states-light.png)
 
 ## Do and don't
 

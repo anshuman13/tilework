@@ -13,11 +13,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For more than one field, use a [`FormSheet`](form-sheet.md).
-- For text in a page, use a [`TextField`](text-field.md).
-- For a text that can be wrong, use a [`FormSheet`](form-sheet.md). This one shows no error.
+- For more than one field, use a [form sheet](form-sheet.md).
+- For text in a page, use a [text field](text-field.md).
+- For a text that can be wrong, use a [form sheet](form-sheet.md). This one shows no error.
 
 ## Example
+
+!["Rename notebook" with Garden in the box, Cancel and Rename](images/text-dialog-example-light.png)
 
 <!-- code: TextDialogSample -->
 ```kotlin
@@ -40,7 +42,11 @@ if (open) {
 
 ## Variants
 
-!["Rename note" with a line of detail and the old name in the box](images/text-dialog-rename-light.png)
+### With a detail
+
+For one thing people should know before they type. Pass it as `detail`.
+
+!["Rename note" with "Others see it too." above the box](images/text-dialog-rename-light.png)
 
 ## Do and don't
 

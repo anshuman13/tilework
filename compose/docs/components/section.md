@@ -14,31 +14,81 @@ since: 0.1.0
 
 ## When not to use
 
-- For the title of a page, use a [`PageHeader`](page-header.md).
-- For a title in a text, use a [`Heading`](text.md).
-- For one text that opens, use an [`Accordion`](accordion.md).
+- For the title of a page, use a [page header](page-header.md).
+- For a title in a text, use a [heading](text.md).
+- For one text that opens, use an [accordion](accordion.md).
 
 ## Example
 
+![This week with a 2, above two tasks](images/section-example-light.png)
+
 <!-- code: SectionHeaderSample -->
 ```kotlin
-var open by remember { mutableStateOf(true) }
 Column {
-    SectionHeader("Done", count = "1", open = open, onToggle = { open = !open })
-    if (open) Group { ListRow("Paint for the hall", strike = true) }
+    SectionHeader("This week", count = "2")
+    ListRow("Order the seeds", "Before Friday", onClick = {})
+    ListRow("Paint the fence", "Two boards left", onClick = {})
 }
 ```
 <!-- end -->
 
 ## Variants
 
-![A plain header, one with a count and one with an icon and an add button](images/section-plain-with-a-count-with-an-action-light.png)
+### With an action
 
-### Folding and capitals
+For a group that people add to. Pass an `icon`, and a button as `action`.
 
-![An open and a closed group, and a header in capitals](images/section-folding-capitals-light.png)
+![Shared with, a plus at its end, above two people](images/section-with-an-action-light.png)
 
-A tap folds the group away.
+<!-- code: SectionActionSample -->
+```kotlin
+Column {
+    SectionHeader(
+        "Shared with",
+        icon = "person",
+        action = { IconBtn("add", label = "Add a person", onClick = {}) }
+    )
+    ListRow("Noor Lind", "Can edit")
+    ListRow("Sam Berg", "Can read")
+}
+```
+<!-- end -->
+
+### Folding
+
+For a group that is not always needed. A tap folds it away. Pass `open` and `onToggle`.
+
+![Finished is open with two rows, Archived is closed](images/section-folding-light.png)
+
+<!-- code: SectionFoldSample -->
+```kotlin
+var open by remember { mutableStateOf(true) }
+Column {
+    SectionHeader("Finished", count = "2", open = open, onToggle = { open = !open })
+    if (open) {
+        ListRow("Dig the bed", strike = true)
+        ListRow("Paint for the hall", strike = true)
+    }
+    SectionHeader("Archived", count = "8", open = false, onToggle = {})
+}
+```
+<!-- end -->
+
+### Capitals
+
+For a page where the headers have to stand out from short rows. Set `caps`.
+
+![LATER in small capitals above two rows](images/section-capitals-light.png)
+
+<!-- code: SectionCapsSample -->
+```kotlin
+Column {
+    SectionHeader("Later", caps = true)
+    ListRow("Build a bird box", onClick = {})
+    ListRow("Plant a pear tree", onClick = {})
+}
+```
+<!-- end -->
 
 ## Do and don't
 

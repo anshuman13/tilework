@@ -7,9 +7,15 @@ What every screen shares, whichever components it uses.
 ### Using colour
 
 - The accent is for links, the caret, a chosen `Chip` and the marks of your own app.
-- Everything else that is chosen or on takes the colour of the text.
+- `primary` is the main button and what is on, such as a switch. It has the same colour as the accent, or a shade of it.
 - A screen has one `ButtonVariant.Filled` button at most. Every other one is outlined.
 - Text is `fg` or `fgMuted`. `fgFaint` is for icons and things that are off, never for text.
+
+### Names
+
+- Seven colours have the same six parts: `success`, `textSuccess`, `backgroundSuccess`, `backgroundStrongSuccess`, `borderSuccess` and `borderStrongSuccess`.
+- The others are `primary`, `highlight`, `info`, `warning`, `danger` and `neutral`. The fill of info is `infoFill`, because `info` is its text.
+- Text on a fill is `onFill`, and `onPrimary` on `primary`.
 
 ### Status
 
@@ -18,9 +24,9 @@ What every screen shares, whichever components it uses.
 
 ### Themes
 
-- `Themes` has six ready themes: Rose, Blue, Violet, Teal, Orange and Graphite. Pass one to `TileworkTheme`.
+- `Themes` has six ready themes: Violet, Rose, Blue, Teal, Orange and Graphite. Pass one to `TileworkTheme`.
 - `Themes.of` makes your own from two accents: a dark one for light and a light one for dark.
-- `withAccent` sets your accent on a palette you changed yourself, with the soft surface that goes with it.
+- `withAccent` sets your accent on a palette you changed yourself, with the main button and the surfaces that go with it.
 - `ThemeMode.System` follows the phone.
 - Run `Contrast.check` on your own colours in a test.
 
@@ -42,6 +48,7 @@ What every screen shares, whichever components it uses.
 ### Space
 
 - Space comes from `Tokens`, never from a typed number.
+- `Tokens.spaceXxs` to `Tokens.spaceXxxl` are its steps. Heights, corners and icons have `Small`, `Medium` and `Large`.
 - Side margins are 16dp, `Tokens.listPad`.
 - Keep things that belong together 8dp apart, and groups 24dp.
 

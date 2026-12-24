@@ -14,12 +14,14 @@ since: 0.1.0
 
 ## When not to use
 
-- To ask before one action that cannot be undone, use [`ConfirmDialog`](confirm-dialog.md). It brings its own buttons.
-- To ask for one line of text, use [`TextDialog`](text-dialog.md).
-- For a list of choices, details or a longer form, use [`Sheet`](sheet.md) or [`FormSheet`](form-sheet.md).
-- To say that something is done, use a [`Toast`](toast.md). It does not stop anyone.
+- To ask before one action that cannot be undone, use a [confirm dialog](confirm-dialog.md). It brings its own buttons.
+- To ask for one line of text, use a [text dialog](text-dialog.md).
+- For a list of choices, details or a longer form, use a [sheet](sheet.md) or a [form sheet](form-sheet.md).
+- To say that something is done, use a [toast](toast.md). It does not stop anyone.
 
 ## Example
+
+![A question about sharing a list, with Not now and Share](images/dialog-example-light.png)
 
 <!-- code: DialogSample -->
 ```kotlin
@@ -41,15 +43,11 @@ if (open) {
 
 ## Variants
 
-![A dialog with an icon, a title, a line of detail and two buttons](images/dialog-plain-light.png)
-
 ### With a warning
 
-![A dialog with a warning icon and text of its own](images/dialog-with-a-warning-and-content-light.png)
+When an answer can lose something. `DialogTone.Warn` colours the icon, and `content` holds what goes below the detail.
 
-When an answer can lose something.
-
-`DialogTone.Warn` colours the icon. `content` holds what goes below the detail.
+!["Leave the list?" with a warning icon, Stay and Leave](images/dialog-with-a-warning-and-content-light.png)
 
 ## Do and don't
 

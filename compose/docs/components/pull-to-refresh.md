@@ -13,29 +13,30 @@ since: 0.1.0
 
 ## When not to use
 
-- For the first time a list is read, use [`Loading`](spinner.md) or [`SkeletonRows`](skeleton.md).
+- For the first time a list is read, use a [spinner with its text](spinner.md) or a [skeleton](skeleton.md).
 - For a list that is only on the phone. There is nothing to fetch.
 
 ## Example
 
+![Two messages with the spinner over them](images/pull-to-refresh-example-light.png)
+
 <!-- code: PullToRefreshSample -->
 ```kotlin
-var refreshing by remember { mutableStateOf(false) }
+val messages = listOf("Noor" to "The train is on time", "Sam" to "Bring the tent")
+var refreshing by remember { mutableStateOf(true) }
 LaunchedEffect(refreshing) {
-    delay(1_000) // Read the notes again here.
+    delay(2_000) // Read the messages again here.
     refreshing = false
 }
 PullToRefresh(refreshing, onRefresh = { refreshing = true }) {
     LazyColumn(Modifier.height(Tokens.scrollShort)) {
-        items(20) { ListRow("Note ${it + 1}") }
+        items(messages) { (name, text) -> ListRow(name, text) }
     }
 }
 ```
 <!-- end -->
 
 ## States
-
-![A list with the spinner over its first row](images/pull-to-refresh-refreshing-light.png)
 
 - The spinner stays until you set `refreshing` to false. Do that when reading fails too.
 

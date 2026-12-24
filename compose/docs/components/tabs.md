@@ -13,41 +13,53 @@ since: 0.1.0
 
 ## When not to use
 
-- To change how the same rows show, use a [`SegmentedControl`](segmented-control.md).
-- For the main pages of the app, use a [`NavBar`](nav-bar.md).
-- To filter a list, use chips in a [`ChipRow`](chip.md).
+- To change how the same rows show, use a [segmented control](segmented-control.md).
+- For the main pages of the app, use a [navigation bar](nav-bar.md).
+- To filter a list, use [chips](chip.md).
 
 ## Example
+
+![Open and Done above two tasks](images/tabs-example-light.png)
 
 <!-- code: TabsSample -->
 ```kotlin
 var tab by remember { mutableStateOf("open") }
 Column {
     Tabs(listOf(TabItem("open", "Open"), TabItem("done", "Done")), tab, { tab = it })
-    ListRow(if (tab == "open") "Seeds to order" else "Paint for the hall")
+    if (tab == "open") {
+        ListRow("Order the seeds", "Before Friday")
+        ListRow("Paint the fence", "Two boards left")
+    } else {
+        ListRow("Dig the bed", strike = true)
+    }
 }
 ```
 <!-- end -->
 
 ## Variants
 
-![Two tabs with the first one chosen](images/tabs-two-light.png)
-
 ### More than fit
+
+A long row scrolls sideways. It does not scroll to the chosen one by itself.
 
 ![Five tabs that run over the edge of the screen](images/tabs-more-than-fit-light.png)
 
-They scroll sideways.
-
-The `Tabs` do not scroll to the chosen one by themselves.
-
 ### Plain
 
-![Two tabs without lines, the chosen one in heavier text](images/tabs-plain-light.png)
+Without lines, for right under a page header. Set `plain`.
 
-Without lines, for right under a page header.
+![Two tabs without lines under the title Tasks](images/tabs-plain-light.png)
 
-Set `plain` to leave out the lines.
+<!-- code: TabsPlainSample -->
+```kotlin
+val items = listOf(TabItem("open", "Open"), TabItem("done", "Done"))
+var tab by remember { mutableStateOf("open") }
+Column {
+    PageHeader("Tasks")
+    Tabs(items, tab, { tab = it }, plain = true)
+}
+```
+<!-- end -->
 
 ## Do and don't
 

@@ -14,30 +14,53 @@ since: 0.1.0
 
 ## When not to use
 
-- For an action on a form or a detail page, use a [`Button`](button.md).
-- For a second action, use an [`IconBtn`](icon-button.md) in the [`PageHeader`](page-header.md).
+- For an action on a form or a detail page, use a [button](button.md).
+- For a second action, use an [icon button](icon-button.md) in the [page header](page-header.md).
 
 ## Example
 
+![A round button with a plus over the end of a list of notes](images/fab-example-light.png)
+
 <!-- code: FabSample -->
 ```kotlin
-Fab("add", label = "New note", onClick = {})
+Box {
+    Column {
+        ListRow("Garden plan", "Changed today")
+        ListRow("Shopping", "4 items")
+        ListRow("Trip to the coast", "Two nights")
+    }
+    Fab(
+        "add",
+        label = "New note",
+        onClick = {},
+        Modifier.align(Alignment.BottomEnd).padding(Tokens.listPad)
+    )
+}
 ```
 <!-- end -->
 
 ## Variants
 
-![A round button with a plus](images/fab-icon-alone-light.png)
-
 ### With words
 
-![Two long buttons with "New note", one with an icon and one without](images/fab-with-words-light.png)
+Use this one when the plus alone does not say what is added. The `icon` can be left out.
 
-When the plus alone does not say what is added.
+![A long button with a plus and "Plan a trip" over a list of trips](images/fab-with-words-light.png)
 
 <!-- code: ExtendedFabSample -->
 ```kotlin
-ExtendedFab("New note", onClick = {}, icon = "add")
+Box {
+    Column {
+        ListRow("Lisbon", "3 to 12 July")
+        ListRow("The lighthouse", "One day in August")
+    }
+    ExtendedFab(
+        "Plan a trip",
+        onClick = {},
+        Modifier.align(Alignment.BottomEnd).padding(Tokens.listPad),
+        icon = "add"
+    )
+}
 ```
 <!-- end -->
 

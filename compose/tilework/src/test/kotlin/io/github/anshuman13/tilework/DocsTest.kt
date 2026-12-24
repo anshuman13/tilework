@@ -70,6 +70,12 @@ class DocsTest {
         assertTrue("$slug has an em dash", '\u2014' !in text)
     }
 
+    @Test fun everyExampleHasItsPicture() = pages.forEach { (slug, text) ->
+        val above = Regex("""(?m)^(.*)\n\n<!-- code: """).findAll(text).map { it.groupValues[1] }.toList()
+        assertTrue("$slug: ${above.firstOrNull()}", above.first().endsWith("(images/$slug-example-light.png)"))
+        assertEquals("$slug: no picture above the code", emptyList<String>(), above.filterNot { it.startsWith("![") })
+    }
+
     @Test fun linksAndPicturesExist() {
         val used = pages.flatMap { (slug, text) ->
             Regex("""]\(([^)]+)\)""").findAll(text).map { slug to it.groupValues[1] }

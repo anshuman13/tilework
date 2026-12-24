@@ -14,10 +14,12 @@ since: 0.1.0
 
 ## When not to use
 
-- In a form that is saved with a button, use a [`Checkbox`](checkbox.md).
-- For a choice between two things that are not on and off, use a [`SegmentedControl`](segmented-control.md).
+- In a form that is saved with a button, use a [checkbox](checkbox.md).
+- For a choice between two things that are not on and off, use a [segmented control](segmented-control.md).
 
 ## Example
+
+![Quiet hours turned on, with its hours below](images/switch-example-light.png)
 
 <!-- code: SwitchSample -->
 ```kotlin
@@ -26,11 +28,47 @@ Switch(on, { on = it }, label = "Quiet hours", hint = "From 22:00 to 7:00")
 ```
 <!-- end -->
 
+## Variants
+
+### In settings
+
+In a list of settings the whole row is the switch. Give a `SettingsRow` or a `ListRow` a `Toggle`.
+
+![Language with its value, and quiet hours with a switch](images/switch-in-settings-light.png)
+
+<!-- code: SettingsRowSample -->
+```kotlin
+var quiet by remember { mutableStateOf(true) }
+Group {
+    SettingsRow("Language", value = "English", onClick = {})
+    Hairline()
+    SettingsRow(
+        "Quiet hours",
+        hint = "From 22:00 to 7:00",
+        toggle = Toggle(quiet) { quiet = it }
+    )
+}
+```
+<!-- end -->
+
+### Small
+
+For a setting that matters less than the ones around it. Set `size` to `ChoiceSize.Sm`; the row keeps its height.
+
+![A small switch called Sounds](images/switch-small-light.png)
+
+<!-- code: SmallSwitchSample -->
+```kotlin
+var sounds by remember { mutableStateOf(true) }
+Switch(sounds, { sounds = it }, label = "Sounds", size = ChoiceSize.Sm)
+```
+<!-- end -->
+
 ## States
 
-![Switches that are on, off with a hint, small, and turned off in both positions](images/switch-states-light.png)
+From top to bottom: on, not on with a hint, and two that cannot be changed. Say in the `hint` why one cannot be changed.
 
-- Say in the `hint` why one cannot be changed.
+![Switches that are on, not on with a hint, and faded in both positions](images/switch-states-light.png)
 
 ## Do and don't
 

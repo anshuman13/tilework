@@ -13,22 +13,29 @@ since: 0.1.0
 
 ## When not to use
 
-- For one level up, `onBack` of the [`PageHeader`](page-header.md) is enough.
-- To look around in all folders at once, use a [`Tree`](tree.md).
+- For one level up, `onBack` of the [page header](page-header.md) is enough.
+- To look around in all folders at once, use a [tree](tree.md).
 
 ## Example
 
+![Home, Trips and Coast](images/breadcrumbs-example-light.png)
+
 <!-- code: BreadcrumbsSample -->
 ```kotlin
-Breadcrumbs(listOf(TabItem("home", "Home"), TabItem("trips", "Trips"), TabItem("coast", "Coast")), onOpen = {})
+Breadcrumbs(
+    listOf(TabItem("home", "Home"), TabItem("trips", "Trips"), TabItem("coast", "Coast")),
+    onOpen = {}
+)
 ```
 <!-- end -->
 
 ## Variants
 
-![A way of two levels, and one of five that starts outside the screen](images/breadcrumbs-two-levels-and-many-light.png)
+### Many levels
 
 A long way starts scrolled to its end, so this page is always in view.
+
+![Five levels, with the first one cut off at the left edge](images/breadcrumbs-many-levels-light.png)
 
 ## Do and don't
 

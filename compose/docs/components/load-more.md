@@ -15,16 +15,19 @@ since: 0.1.0
 ## When not to use
 
 - For a list that is on the phone as a whole, show all of it in a `LazyColumn`.
-- When the first rows could not be read, use an [`ErrorState`](error-state.md).
+- When the first rows could not be read, use an [error state](error-state.md).
 
 ## Example
 
+![Three notes with the button Load more under them](images/load-more-example-light.png)
+
 <!-- code: LoadMoreSample -->
 ```kotlin
-var count by remember { mutableIntStateOf(2) }
+val notes = listOf("Garden plan", "Shopping", "Trip to the coast", "Bird box", "Bills")
+var count by remember { mutableIntStateOf(3) }
 Column {
-    repeat(count) { ListRow("Note ${it + 1}") }
-    LoadMore(onClick = { count += 2 })
+    notes.take(count).forEach { ListRow(it) }
+    if (count < notes.size) LoadMore(onClick = { count += 3 })
 }
 ```
 <!-- end -->
@@ -33,13 +36,13 @@ Column {
 
 ### Show all
 
-![The lines "Show all 24" and "Show 5 more"](images/load-more-a-shortened-list-light.png)
+Opens the rest of a shortened list that is already on the phone.
 
-Opens the rest of a shortened list.
+![Two notes with "Show all 5" under them](images/load-more-show-all-light.png)
 
 <!-- code: ShowAllSample -->
 ```kotlin
-val notes = List(12) { "Note ${it + 1}" }
+val notes = listOf("Garden plan", "Shopping", "Trip to the coast", "Bird box", "Bills")
 var all by remember { mutableStateOf(false) }
 Column {
     (if (all) notes else notes.take(2)).forEach { ListRow(it) }
@@ -48,22 +51,28 @@ Column {
 ```
 <!-- end -->
 
-`MoreRow` is the same line with words of your own.
+### Your own words
+
+The same line, for when "Show all" does not fit. Use a `MoreRow`.
+
+![Two steps with "Show 2 more steps" under them](images/load-more-your-own-words-light.png)
 
 <!-- code: MoreRowSample -->
 ```kotlin
 var open by remember { mutableStateOf(false) }
-val steps = listOf("Dig", "Plant", "Water", "Wait")
+val steps = listOf("Dig the bed", "Plant the beans", "Water them", "Wait")
 Column {
     steps.take(if (open) steps.size else 2).forEach { ListRow(it) }
-    if (!open) MoreRow("Show 2 more", onClick = { open = true })
+    if (!open) MoreRow("Show 2 more steps", onClick = { open = true })
 }
 ```
 <!-- end -->
 
 ## States
 
-![The button Load more, the spinner while it loads, and an error with a button to try again](images/load-more-the-end-of-a-list-light.png)
+From top to bottom: ready, loading and failed. Set `loading` or `error`.
+
+![The button Load more, the spinner, and an error with a button to try again](images/load-more-the-end-of-a-list-light.png)
 
 ## Do and don't
 

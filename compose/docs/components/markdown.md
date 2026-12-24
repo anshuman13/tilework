@@ -13,34 +13,47 @@ since: 0.1.0
 
 ## When not to use
 
-- For words you write in the app, use [`Text`](text.md) and [`Heading`](text.md).
-- For code alone, use a [`CodeBlock`](code-block.md).
+- For words you write in the app, use [text](text.md) and a [heading](text.md).
+- For code alone, use a [code block](code-block.md).
 
 ## Example
 
+![A packing list with a heading, a bold word and a link](images/markdown-example-light.png)
+
 <!-- code: MarkdownSample -->
 ```kotlin
-Markdown("## Packing\n\n- **Rain jacket**\n- Charger\n\nSee the [weather](https://example.com).")
+val note = """
+    ## Packing
+
+    - **Rain jacket**
+    - Charger
+
+    See the [weather](https://example.com) before you go.
+""".trimIndent()
+Markdown(note)
 ```
 <!-- end -->
 
 ## Variants
 
+### All it can draw
+
+Headings, lists, quotes, tables and code. A picture shows as a link, because loading it would tell its server that the text is read.
+
 ![Headings, lists, a quote, a table and code](images/markdown-every-part-light.png)
 
 ### For reading
 
-![A sentence in the larger style for long texts](images/markdown-reading-style-light.png)
+The style for an article. Set `reading`.
 
-Larger text for an article.
+![A sentence in the style for long texts](images/markdown-reading-style-light.png)
 
-Set `muted` for a text that matters less than the rest of the page.
+### Options
 
-A picture shows as a link, because loading it would tell its server that the text is read.
-
-Set `streaming` while the text still grows. It is then read at most ten times a second.
-
-`onLink` gets every tapped link, `codeIsLink` picks inline code that is a link, and `codeBlock` draws code your own way.
+- `muted` is for a text that matters less than the rest of the page.
+- `streaming` is for a text that still grows. It is then read at most ten times a second.
+- `onLink` gets every tapped link, and `codeIsLink` picks inline code that is a link.
+- `codeBlock` draws code your own way.
 
 ## Do and don't
 

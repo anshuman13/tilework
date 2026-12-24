@@ -13,23 +13,32 @@ since: 0.1.0
 
 ## When not to use
 
-- For a value against a limit, use a [`Meter`](meter.md).
-- For a list of facts, use a [`KeyValueList`](key-value-list.md).
-- For values over time, use a [`LineChart`](charts.md).
+- For a value against a limit, use a [meter](meter.md).
+- For a list of facts, use a [key-value list](key-value-list.md).
+- For values over time, use a [line chart](charts.md).
 
 ## Example
 
+`statChange` works out the change in percent and its tone.
+
+![8,420 steps, up 10.8%, and 1.5 litres of water with its goal](images/stat-tile-example-light.png)
+
 <!-- code: StatTileSample -->
 ```kotlin
-StatTile("Steps", "8,420", change = statChange(value = 8420.0, base = 7600.0), note = "since last week")
+Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp12)) {
+    StatTile("Steps", "8,420", change = statChange(value = 8420.0, base = 7600.0))
+    StatTile("Water", "1.5 l", note = "Goal 2 l")
+}
 ```
 <!-- end -->
 
 ## Variants
 
-![Four tiles: a gain, a loss, a note and a coloured number](images/stat-tile-changes-light.png)
+### Below the number
 
-`statChange` works out the change in percent and its tone. `tone` colours the number itself, for a balance that is a gain or a loss.
+From left to right: a gain, a loss, a note, and a number in the colour of a gain. `tone` colours the number itself, for a balance that is a gain or a loss.
+
+![Four tiles: steps, sleep, water and balance](images/stat-tile-changes-light.png)
 
 ## States
 

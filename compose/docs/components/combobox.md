@@ -14,30 +14,34 @@ since: 0.1.0
 
 ## When not to use
 
-- For fewer than about fifteen choices, use a [`Select`](select.md).
-- To search the page itself, use a [`SearchField`](search-field.md).
+- For fewer than about fifteen choices, use a [select](select.md).
+- To search the page itself, use a [search field](search-field.md).
 
 ## Example
+
+![A field called City with Lisbon in it](images/combobox-example-light.png)
 
 <!-- code: ComboboxSample -->
 ```kotlin
 val cities = listOf("Bergen", "Lisbon", "Oslo", "Porto", "Turku").map { Choice(it, it) }
-var chosen by remember { mutableStateOf<String?>(null) }
-Combobox(cities, chosen, { chosen = it }, label = "City", placeholder = "Choose a city")
+var chosen by remember { mutableStateOf<String?>("Lisbon") }
+Combobox(cities, chosen, { chosen = it }, label = "City")
 ```
 <!-- end -->
 
 ## Variants
 
+### Open list
+
+The list opens in a sheet with a search field above it. With one pick, a tap on a row closes it.
+
+![A sheet with a search field and a list of colours](images/combobox-open-list-light.png)
+
 ### Several picks
 
-![A field that says "3 chosen", and an empty one with a hint](images/combobox-several-picks-light.png)
+The field says how many are chosen. With `MultiCombobox` every tap applies at once, and Done closes the sheet.
 
-The field says how many are chosen.
-
-With one pick the field shows its name.
-
-With `MultiCombobox` every tap applies at once, and Done closes the sheet.
+![A field called Tags that says "2 chosen"](images/combobox-several-picks-light.png)
 
 <!-- code: MultiComboboxSample -->
 ```kotlin
@@ -48,6 +52,8 @@ MultiCombobox(tags, chosen, { chosen = it }, label = "Tags")
 <!-- end -->
 
 ## States
+
+From top to bottom: filled, with an error, and off.
 
 ![Comboboxes with a value, with an error, and turned off](images/combobox-one-pick-light.png)
 

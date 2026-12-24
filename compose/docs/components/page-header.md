@@ -14,11 +14,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For the name of a group of rows, use a [`SectionHeader`](section.md).
-- For a title inside a text, use a [`Heading`](text.md).
-- A [`Sheet`](sheet.md) and a [`FormSheet`](form-sheet.md) bring their own title.
+- For the name of a group of rows, use a [section header](section.md).
+- For a title inside a text, use a [heading](text.md).
+- A [sheet](sheet.md) and a [form sheet](form-sheet.md) bring their own title.
 
 ## Example
+
+![An arrow back, the title "Garden plan" and a share button](images/page-header-example-light.png)
 
 <!-- code: PageHeaderSample -->
 ```kotlin
@@ -30,21 +32,39 @@ PageHeader("Garden plan", onBack = {}) {
 
 ## Variants
 
-![A header with a back arrow, a line under the title and two actions](images/page-header-opened-page-light.png)
-
 ### Main page
 
-![A header with a menu button, the title Notes and a search button](images/page-header-top-page-light.png)
+A menu button takes the place of the arrow. Pass `onMenu`.
 
-A menu button takes the place of the arrow.
+![A menu button, the title Notes and a search button](images/page-header-main-page-light.png)
+
+<!-- code: PageHeaderMenuSample -->
+```kotlin
+PageHeader("Notes", onMenu = {}) {
+    IconBtn("search", label = "Search", onClick = {})
+}
+```
+<!-- end -->
+
+### Second line
+
+For one fact about the page, such as when it changed. Pass it as `subtitle`.
+
+!["Changed today" under the title "Garden plan"](images/page-header-second-line-light.png)
+
+<!-- code: PageHeaderSubtitleSample -->
+```kotlin
+PageHeader("Garden plan", onBack = {}, subtitle = { SlotText("Changed today") }) {
+    IconBtn("edit", label = "Edit", onClick = {})
+}
+```
+<!-- end -->
 
 ### With a cross
 
-![Two headers with a cross: one with "1 of 8" and a share button, one with a title](images/page-header-a-count-a-title-light.png)
+For a page that covers everything, such as a picture. A `CloseHeader` shows a count, or a title with `title` set to true.
 
-For a page that covers everything, such as a picture.
-
-A `CloseHeader` is closed again with its cross.
+![A cross, "1 of 8" and a share button](images/page-header-with-a-cross-light.png)
 
 <!-- code: CloseHeaderSample -->
 ```kotlin
@@ -54,9 +74,9 @@ CloseHeader("1 of 8", onClose = {}) { IconBtn("share", "Share", onClick = {}) }
 
 ## States
 
-![A header whose title takes two lines](images/page-header-long-title-light.png)
+A long title takes two lines at most, and a tap shows the rest.
 
-Two lines at most. A tap shows the rest.
+![A header whose title takes two lines](images/page-header-long-title-light.png)
 
 ## Do and don't
 

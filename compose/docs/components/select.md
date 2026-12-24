@@ -13,30 +13,28 @@ since: 0.1.0
 
 ## When not to use
 
-- For two to five choices that people should compare, use a [`RadioGroup`](radio-group.md).
-- For a list that is long enough to search, use a [`Combobox`](combobox.md).
-- For several picks, use a [`MultiCombobox`](combobox.md).
-- For a list of actions, use a [`Menu`](menu.md).
+- For two to five choices that people should compare, use a [radio group](radio-group.md).
+- For a list that is long enough to search, use a [combobox](combobox.md).
+- For several picks, use a [combobox](combobox.md).
+- For a list of actions, use a [menu](menu.md).
 
 ## Example
 
+![Notebook with Garden chosen, and the open menu below it](images/select-example-light.png)
+
 <!-- code: SelectSample -->
 ```kotlin
-var chosen by remember { mutableStateOf<String?>("garden") }
-Select(
-    items = listOf(Choice("home", "Home"), Choice("garden", "Garden"), Choice("trips", "Trips")),
-    selected = chosen,
-    onSelect = { chosen = it },
-    label = "Notebook"
-)
+val books = listOf("Home", "Garden", "Trips").map { Choice(it, it) }
+var chosen by remember { mutableStateOf<String?>("Garden") }
+Select(books, chosen, { chosen = it }, label = "Notebook")
 ```
 <!-- end -->
 
 ## States
 
-![Selects with a value and a hint, without a value, with an error, and turned off](images/select-states-light.png)
+From top to bottom: filled with a hint, without a value, with an error, and off. Without a value it says "Choose", or your own `placeholder`.
 
-- Without a value it says "Choose", or your own `placeholder`.
+![Selects with a value and a hint, without a value, with an error, and turned off](images/select-states-light.png)
 
 ## Do and don't
 

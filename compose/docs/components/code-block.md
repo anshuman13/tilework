@@ -13,22 +13,50 @@ since: 0.1.0
 
 ## When not to use
 
-- For a word of code in a sentence, use [`Text`](text.md) with a span in the `Mono` style.
-- For a whole text with code in it, use [`Markdown`](markdown.md). It draws its code blocks with this.
+- For a word of code in a sentence, use [text](text.md) with a span in the `Mono` style.
+- For a whole text with code in it, use [Markdown](markdown.md). It draws its code blocks with this.
 
 ## Example
 
+![Two lines of Kotlin with the language above and a copy button](images/code-block-example-light.png)
+
 <!-- code: CodeBlockSample -->
 ```kotlin
-CodeBlock("val seeds = listOf(\"beans\", \"dill\")", lang = "kotlin")
+val code = """
+    val seeds = listOf("beans", "dill")
+    seeds.forEach { plant(it) }
+""".trimIndent()
+CodeBlock(code, lang = "kotlin")
 ```
 <!-- end -->
 
 ## Variants
 
-![A block of Kotlin with its name above it, and a block without a name](images/code-block-with-a-language-without-light.png)
+### Colours
 
-`colored` takes the same text with syntax colours. `actions` puts your own icon buttons before the copy button.
+Pass the same text with your own syntax colours as `colored`.
+
+![A line of Kotlin with its words in colour](images/code-block-colours-light.png)
+
+<!-- code: CodeBlockColoredSample -->
+```kotlin
+val word = SpanStyle(color = palette.accentText)
+val text = SpanStyle(color = palette.ok)
+val code = buildAnnotatedString {
+    withStyle(word) { append("val") }
+    append(" seeds = listOf(")
+    withStyle(text) { append("\"beans\"") }
+    append(")")
+}
+CodeBlock(code.text, lang = "kotlin", colored = code)
+```
+<!-- end -->
+
+### Without a language
+
+For a command or plain text. A line that does not fit scrolls sideways. `actions` puts your own icon buttons before the copy button.
+
+![A long command that runs behind the copy button](images/code-block-without-a-language-light.png)
 
 ## Do and don't
 

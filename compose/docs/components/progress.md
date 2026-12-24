@@ -14,30 +14,40 @@ since: 0.1.0
 
 ## When not to use
 
-- When the end is not known, use a [`Spinner`](spinner.md), or a [`WorkArc`](status-dot.md) when it takes long.
-- For a value against a limit, such as storage, use a [`Meter`](meter.md).
+- When the end is not known, use a [spinner](spinner.md), or a [ring for long work](status-dot.md) when it takes long.
+- For a value against a limit, such as storage, use a [meter](meter.md).
 
 ## Example
 
+!["Uploading 3 of 8 pictures" above a bar that is a third full](images/progress-example-light.png)
+
 <!-- code: ProgressSample -->
 ```kotlin
-Progress(value = 3f, max = 8f)
+Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    Text("Uploading 3 of 8 pictures")
+    Progress(value = 3f, max = 8f)
+}
 ```
 <!-- end -->
 
 ## Variants
 
-![Bars at 35%, full in green, grey, thin, and empty](images/progress-tones-light.png)
+### Looks
+
+From top to bottom: running, done in green, paused in grey, thin, and not started. Set `tone` or `small`.
+
+![Five bars, each with a word above it](images/progress-tones-light.png)
 
 ### Ring
 
-![Rings at 0, 35, 80 and 100](images/progress-empty-to-full-light.png)
+For a small place, such as the end of a row. You choose the colour of a `PercentRing`.
 
-For a small place, such as the end of a row.
+![Storage with a ring at 35](images/progress-ring-light.png)
 
 <!-- code: PercentRingSample -->
 ```kotlin
-PercentRing(35, palette.ok, Modifier.semantics { contentDescription = "Storage: 35 percent used" })
+val used = Modifier.semantics { contentDescription = "35 percent used" }
+ListRow("Storage", "3.5 of 10 GB", state = { PercentRing(35, palette.ok, used) })
 ```
 <!-- end -->
 

@@ -13,31 +13,34 @@ since: 0.1.0
 
 ## When not to use
 
-- For a part of a page, use a [`Panel`](card.md) or a [`Group`](card.md).
+- For a part of a page, use a [panel](card.md) or a [group](card.md).
 
 ## Example
+
+![A page with the title Notes, three rows and a navigation bar](images/app-scaffold-example-light.png)
 
 <!-- code: AppScaffoldSample -->
 ```kotlin
 var page by remember { mutableStateOf("Notes") }
+val pages = listOf("Notes" to "note", "Week" to "calendar")
 AppScaffold(
     bottomBar = {
         NavBar(
-            listOf(
-                RailItem("Notes", page == "Notes", { page = "Notes" }) { TileworkIcon("note") },
-                RailItem("Week", page == "Week", { page = "Week" }) { TileworkIcon("graph") }
-            )
+            pages.map { (name, icon) ->
+                RailItem(name, page == name, { page = name }) { TileworkIcon(icon) }
+            }
         )
     }
 ) { inset ->
-    Column(Modifier.padding(inset)) { PageHeader(page) }
+    Column(Modifier.padding(inset)) {
+        PageHeader(page)
+        ListRow("Garden plan", "Changed today", onClick = {})
+        ListRow("Shopping", "4 items", onClick = {})
+        ListRow("Trip to the coast", "Two nights", onClick = {})
+    }
 }
 ```
 <!-- end -->
-
-## Variants
-
-![A page with a navigation bar](images/app-scaffold-with-a-bar-at-the-bottom-light.png)
 
 ## Do and don't
 

@@ -13,28 +13,38 @@ since: 0.1.0
 
 ## When not to use
 
-- For rows that open something, use a [`ListRow`](list-row.md).
-- For the facts of one thing, use a [`KeyValueList`](key-value-list.md).
+- For rows that open something, use a [list row](list-row.md).
+- For the facts of one thing, use a [key-value list](key-value-list.md).
 - For more columns than fit on a phone, show the most important ones and the rest on a page of its own.
 
 ## Example
 
+`weight` shares the width between the columns.
+
+![Three kinds of seed with their bed and the number of packs](images/table-example-light.png)
+
 <!-- code: TableSample -->
 ```kotlin
 Table(
-    columns = listOf(TableColumn("Seed", weight = 2f), TableColumn("Packs", align = ColumnAlign.End)),
-    rows = listOf(listOf("Beans", "3"), listOf("Dill", "1"))
+    columns = listOf(
+        TableColumn("Seed", weight = 2f),
+        TableColumn("Bed"),
+        TableColumn("Packs", align = ColumnAlign.End)
+    ),
+    rows = listOf(
+        listOf("Beans", "A", "3"),
+        listOf("Sweet pea", "B", "12"),
+        listOf("Kale", "A", "1")
+    )
 )
 ```
 <!-- end -->
 
-## Variants
-
-![Plants with their bed and count, with the counts at the end](images/table-rows-light.png)
-
-`weight` shares the width between the columns.
-
 ## States
+
+### Empty
+
+The headers stay, with one line under them. Write it in `empty`.
 
 ![The headers with "Nothing planted" under them](images/table-empty-light.png)
 

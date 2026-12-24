@@ -14,11 +14,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For news that passes, use a [`Toast`](toast.md).
-- When a list or page could not load, use an [`ErrorState`](error-state.md) in its place.
+- For news that passes, use a [toast](toast.md).
+- When a list or page could not load, use an [error state](error-state.md) in its place.
 - For a mistake in a form, use the `error` of the field.
 
 ## Example
+
+![A warning that the phone is offline, with "Try again" and a cross](images/banner-example-light.png)
 
 <!-- code: BannerSample -->
 ```kotlin
@@ -38,13 +40,11 @@ if (shown) {
 
 ## Variants
 
-![A warning that the phone is offline and news about an update, both with an action and a cross](images/banner-with-a-title-an-action-and-a-way-to-close-light.png)
-
 ### Statuses
 
-![Six banners, one for each status](images/banner-statuses-light.png)
+The colour and the icon say how serious it is. From top to bottom: `Neutral`, `Ok`, `Warn`, `Err` and `Info`. `Run` looks like `Info`.
 
-The colour and the icon say how serious it is.
+![Five banners, from a closed garden to a new version](images/banner-statuses-light.png)
 
 ## Do and don't
 

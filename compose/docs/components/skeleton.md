@@ -14,10 +14,12 @@ since: 0.1.0
 
 ## When not to use
 
-- When you do not know what comes, use [`Loading`](spinner.md).
+- When you do not know what comes, use a [spinner with its text](spinner.md).
 - For a button that works, change its text.
 
 ## Example
+
+![Three grey rows, each with a round shape before it](images/skeleton-example-light.png)
 
 <!-- code: SkeletonRowsSample -->
 ```kotlin
@@ -27,17 +29,18 @@ SkeletonRows(count = 3, leading = true)
 
 ## Variants
 
-![Grey rows, with and without a round shape before them](images/skeleton-rows-light.png)
+### Blocks
 
-### One block
+For a card or a picture. Give each `Skeleton` the size of what comes.
 
-![One grey block](images/skeleton-one-block-light.png)
-
-For a card or a picture.
+![A large grey block with a short line under it](images/skeleton-blocks-light.png)
 
 <!-- code: SkeletonSample -->
 ```kotlin
-Skeleton(Modifier.fillMaxWidth().height(Tokens.sp24))
+Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    Skeleton(Modifier.fillMaxWidth().height(Tokens.scrollShort))
+    Skeleton(Modifier.fillMaxWidth(0.6f).height(Tokens.sp8))
+}
 ```
 <!-- end -->
 

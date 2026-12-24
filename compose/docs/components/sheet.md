@@ -14,21 +14,25 @@ since: 0.1.0
 
 ## When not to use
 
-- For a form with a button that saves, use a [`FormSheet`](form-sheet.md).
-- For a short question, use a [`Dialog`](dialog.md).
-- For up to about eight actions, use a [`Menu`](menu.md).
-- For the page of one thing with its own buttons, use a [`PageSheet`](page-sheet.md).
+- For a form with a button that saves, use a [form sheet](form-sheet.md).
+- For a short question, use a [dialog](dialog.md).
+- For up to about eight actions, use a [menu](menu.md).
+- For the page of one thing with its own buttons, use a [page sheet](page-sheet.md).
 - For something people stay in for a while, open a page.
 
 ## Example
 
+Set `padded` to false for rows, since they bring their own space at the sides.
+
+![A sheet over a page, with three notebooks to move a note to](images/sheet-example-light.png)
+
 <!-- code: SheetSample -->
 ```kotlin
+val books = listOf("Home", "Garden", "Trips")
 var open by remember { mutableStateOf(true) }
-Button("Show the note", onClick = { open = true })
 if (open) {
-    Sheet(onDismiss = { open = false }, title = "Seeds to order", full = false) {
-        Text("Beans, dill and two kinds of kale.")
+    Sheet(onDismiss = { open = false }, title = "Move to", padded = false, full = false) {
+        books.forEach { ListRow(it, onClick = { open = false }) }
     }
 }
 ```
@@ -36,17 +40,11 @@ if (open) {
 
 ## Variants
 
-![A sheet with a title, a count and three rows](images/sheet-sheet-with-a-list-light.png)
-
-Set `padded` to false for rows, since they bring their own space at the sides.
-
 ### Second step
 
-![A sheet with a back arrow, a title and the button Done](images/sheet-sheet-with-a-back-arrow-and-an-action-light.png)
+Shows the next step in the same sheet, with an arrow back to the first one. Pass `onBack`, and a button at the end of the title as `action`.
 
-An arrow leads back to the first one.
-
-Pass `onBack` for the arrow.
+![A sheet with a back arrow, the title Colour and the button Done](images/sheet-sheet-with-a-back-arrow-and-an-action-light.png)
 
 ## Do and don't
 

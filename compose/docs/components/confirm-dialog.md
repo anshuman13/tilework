@@ -14,10 +14,12 @@ since: 0.1.0
 
 ## When not to use
 
-- For what can be undone, do it at once and offer Undo in a [`Toast`](toast.md).
-- For a question with other answers than yes and Cancel, use a [`Dialog`](dialog.md).
+- For what can be undone, do it at once and offer Undo in a [toast](toast.md).
+- For a question with other answers than yes and Cancel, use a [dialog](dialog.md).
 
 ## Example
+
+!["Delete the list?" with Cancel and a red Delete](images/confirm-dialog-example-light.png)
 
 <!-- code: ConfirmDialogSample -->
 ```kotlin
@@ -36,15 +38,11 @@ if (open) {
 
 ## Variants
 
-!["Delete this note?" with Cancel and a Delete button in red](images/confirm-dialog-danger-light.png)
-
 ### Nothing is lost
 
-!["Archive 12 notes?" with Cancel and a filled Archive button](images/confirm-dialog-nothing-is-lost-light.png)
+For an action that reaches many things and deletes none. Set `danger` to false, and the button is filled.
 
-For an action that reaches many things.
-
-Set `danger` to false.
+!["Archive 12 notes?" with Cancel and a filled Archive](images/confirm-dialog-nothing-is-lost-light.png)
 
 ## Do and don't
 

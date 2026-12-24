@@ -16,16 +16,23 @@ since: 0.1.0
 ## When not to use
 
 - For a list where every row is the same kind, plain rows on the page are easier to read.
-- For a message, use a [`Banner`](banner.md).
+- For a message, use a [banner](banner.md).
 
 ## Example
 
+![Two prices, with Yearly chosen](images/card-example-light.png)
+
 <!-- code: CardSample -->
 ```kotlin
-var chosen by remember { mutableStateOf(true) }
-Card(onClick = { chosen = !chosen }, selected = chosen) {
-    Heading("Weekend trip", role = HeadingRole.Headline)
-    Text("Two nights by the sea", role = TextRole.Meta)
+val prices = listOf("Monthly" to "49 kr each month", "Yearly" to "490 kr each year")
+var chosen by remember { mutableStateOf("Yearly") }
+Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    prices.forEach { (name, price) ->
+        Card({ chosen = name }, Modifier.fillMaxWidth(), selected = name == chosen) {
+            Heading(name, role = HeadingRole.Headline)
+            Text(price, role = TextRole.Meta)
+        }
+    }
 }
 ```
 <!-- end -->
@@ -34,9 +41,9 @@ Card(onClick = { chosen = !chosen }, selected = chosen) {
 
 ### Rows
 
-![Two rows in one card with a line between them](images/card-a-few-rows-light.png)
+For a few rows that belong together. Put them in a `Group` with a `Hairline` between them.
 
-A few rows that belong together.
+![Two rows in one card under the name Garden](images/card-rows-light.png)
 
 <!-- code: GroupSample -->
 ```kotlin
@@ -53,44 +60,45 @@ Column {
 
 ### Text and controls
 
-![A card with an outline around a text](images/card-panel-light.png)
+For what is not a row. A `Panel` cannot be tapped as a whole, so it can hold a button.
 
-For what is not a row.
+![A headline, a line of text and the button Read them](images/card-text-and-controls-light.png)
 
 <!-- code: PanelSample -->
 ```kotlin
-Panel {
+Panel(Modifier.fillMaxWidth()) {
     Heading("This week", role = HeadingRole.Headline)
     Text("Three notes, all in the garden.")
+    Button("Read them", onClick = {}, size = ButtonSize.Sm)
 }
 ```
 <!-- end -->
 
 ### Long list
 
-![Three weekdays as one card in a list](images/card-a-lazy-list-light.png)
+Looks like one card, and only draws what shows. Use `lazyGroup` in a `LazyColumn`.
 
-Looks like one card, and only draws what shows.
+![The days of the week as one card that goes on below](images/card-long-list-light.png)
 
 <!-- code: LazyGroupSample -->
 ```kotlin
-val notes = List(20) { "Note ${it + 1}" }
-LazyColumn(Modifier.height(Tokens.scrollTall)) {
-    item { SectionHeader("Notes", count = "${notes.size}") }
-    lazyGroup(notes, key = { it }) { note -> ListRow(note, onClick = {}) }
+val days = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+LazyColumn(Modifier.height(Tokens.scrollMid)) {
+    item { SectionHeader("Open hours") }
+    lazyGroup(days, key = { it }) { day -> ListRow(day, onClick = {}) }
 }
 ```
 <!-- end -->
 
 ### Flat
 
-![The same rows without a card](images/card-flat-light.png)
+The same rows without a card, for a page that is one list. Provide `LocalFlatGroups` with true around it.
 
-The same rows without a card.
-
-Provide `LocalFlatGroups` with true on a page where groups should lie flat.
+![Two rows on the page with a line between them](images/card-flat-light.png)
 
 ## States
+
+From top to bottom: plain, chosen and off.
 
 ![A plain card, a chosen one and one that is off](images/card-card-plain-chosen-off-light.png)
 

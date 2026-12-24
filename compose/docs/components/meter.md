@@ -13,10 +13,12 @@ since: 0.1.0
 
 ## When not to use
 
-- For a task that moves to its end, use [`Progress`](progress.md).
-- For a number without a limit, use a [`StatTile`](stat-tile.md).
+- For a task that moves to its end, use a [progress bar](progress.md).
+- For a number without a limit, use a [stat tile](stat-tile.md).
 
 ## Example
+
+![Storage at 82%, 8.2 of 10 GB](images/meter-example-light.png)
 
 <!-- code: MeterSample -->
 ```kotlin
@@ -26,10 +28,9 @@ Meter("Storage", value = 82.0, amount = "8.2 of 10 GB")
 
 ## States
 
-![A meter at 42%, one near its limit and one over it](images/meter-below-near-and-at-the-limit-light.png)
+From top to bottom: below the limit, near it, and over it. The bar takes the warning colour at 90% of the `limit`, and `near` moves that point. At the limit it takes the error colour. The small line on the second bar is the `mark`: where the value should be by now.
 
-- The bar takes the warning colour at 90% of the `limit`. `near` moves that point.
-- At the limit it takes the error colour.
+![A meter at 42%, one near its limit with a mark, and one over it](images/meter-below-near-and-at-the-limit-light.png)
 
 ## Do and don't
 

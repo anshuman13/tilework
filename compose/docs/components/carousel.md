@@ -14,20 +14,28 @@ since: 0.1.0
 ## When not to use
 
 - For things people have to compare, show them under each other.
-- For views with a name, use [`Tabs`](tabs.md).
+- For views with a name, use [tabs](tabs.md).
 
 ## Example
 
+![The first of three tips, with three dots under it](images/carousel-example-light.png)
+
 <!-- code: CarouselSample -->
 ```kotlin
-val tips = listOf("Pin a note to keep it on top.", "Swipe a note to delete it.")
-Carousel(tips.size) { page -> Panel { Text(tips[page]) } }
+val tips = listOf(
+    "Pin a note" to "It then stays on top of the list.",
+    "Swipe a note" to "To the left to delete it, to the right to finish it.",
+    "Share a list" to "Everyone you add can tick things off."
+)
+Carousel(tips.size) { page ->
+    val (title, text) = tips[page]
+    Panel(Modifier.fillMaxWidth()) {
+        Heading(title, role = HeadingRole.Headline)
+        Text(text, minLines = 2)
+    }
+}
 ```
 <!-- end -->
-
-## Variants
-
-![The first of three pages, with three dots under it](images/carousel-three-pages-light.png)
 
 ## Do and don't
 

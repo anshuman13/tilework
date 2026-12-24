@@ -16,19 +16,29 @@ since: 0.1.0
 
 - For a thing or a place, use an icon.
 - When the person does not matter for the task, leave it out.
-- For something to tap, use a [`ListRow`](list-row.md) with the avatar before the name.
+- For something to tap, use a [list row](list-row.md) with the avatar before the name.
 
 ## Example
 
+![Noor Lind and Sam Berg, each with their initials before the name](images/avatar-example-light.png)
+
 <!-- code: AvatarSample -->
 ```kotlin
-Avatar("Noor Lind")
+Column {
+    listOf("Noor Lind" to "Can edit", "Sam Berg" to "Can read").forEach { (name, role) ->
+        ListRow(name, role, leading = { Avatar(name, Modifier.clearAndSetSemantics {}) })
+    }
+}
 ```
 <!-- end -->
 
 ## Variants
 
-![Three people, and six people as three circles and "+3"](images/avatar-groups-light.png)
+### Group
+
+For the people who share something. An `AvatarGroup` counts the ones that do not fit in `max`.
+
+![Two people and "+3"](images/avatar-group-light.png)
 
 <!-- code: AvatarGroupSample -->
 ```kotlin
@@ -38,15 +48,15 @@ AvatarGroup(listOf("Noor Lind", "Sam Berg", "Kai Holm", "Ada Vik", "Bo Dahl"), m
 
 ### Sizes
 
+Small in a line, medium in a row, and large on a page about the person. Set `size`.
+
 ![Initials in three sizes](images/avatar-sizes-light.png)
 
-Small in a line, large on a page about the person.
+### Picture or initials
 
-### Picture or initial
+Without a picture it shows the initials, or one letter for one name. Pass a picture as `image`.
 
-![A round picture, and the initial of someone with one name](images/avatar-with-a-picture-one-name-light.png)
-
-Without a picture it shows the initials.
+![A round picture, and the letter S](images/avatar-with-a-picture-one-name-light.png)
 
 ## Do and don't
 

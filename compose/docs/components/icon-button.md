@@ -15,26 +15,31 @@ since: 0.1.0
 
 ## When not to use
 
-- When the icon alone is not clear, use a [`Button`](button.md) with an icon and a word.
-- For the third action and beyond in a row or header, use a [`MoreButton`](menu.md).
-- For the main action of a list, use a [`Fab`](fab.md).
+- When the icon alone is not clear, use a [button](button.md) with an icon and a word.
+- For the third action and beyond in a row or header, use a [menu behind three dots](menu.md).
+- For the main action of a list, use a [floating button](fab.md).
 
 ## Example
 
+![A pencil, a filled star that is chosen, and a bin](images/icon-button-example-light.png)
+
 <!-- code: IconBtnSample -->
 ```kotlin
-var pinned by remember { mutableStateOf(true) }
-IconBtn("pin", label = "Pin", onClick = { pinned = !pinned }, on = pinned)
+var liked by remember { mutableStateOf(true) }
+val star = if (liked) "star-full" else "star-empty"
+Row {
+    IconBtn("edit", label = "Edit", onClick = {})
+    IconBtn(star, label = "Favourite", onClick = { liked = !liked }, on = liked)
+    IconBtn("trash", label = "Delete", onClick = {})
+}
 ```
 <!-- end -->
 
 ## States
 
-![Three icon buttons: a plain one, a chosen one and one that is off](images/icon-button-plain-chosen-off-light.png)
+From left to right: plain, chosen and off. `on` marks the chosen one; change the icon as well when it has a filled form, such as `star-empty` and `star-full`. One that is off is faded and takes no taps.
 
-- `on` gives the icon the colour of the text.
-- Change the icon as well when there is a filled form of it, such as `star-empty` and `star-full`.
-- One that is off is faded and takes no taps.
+![A pencil, a filled star and a faded bin](images/icon-button-plain-chosen-off-light.png)
 
 ## Do and don't
 

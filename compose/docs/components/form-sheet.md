@@ -13,30 +13,35 @@ since: 0.1.0
 
 ## When not to use
 
-- For one line of text, use a [`TextDialog`](text-dialog.md).
-- For picks that apply at once, use a [`Sheet`](sheet.md).
+- For one line of text, use a [text dialog](text-dialog.md).
+- For picks that apply at once, use a [sheet](sheet.md).
 - For a form of many parts, use pages.
 
 ## Example
 
+Closing asks first when `changed` is true: "Discard changes?"
+
+![A form with a title, a text and the button Save](images/form-sheet-example-light.png)
+
 <!-- code: FormSheetSample -->
 ```kotlin
 var open by remember { mutableStateOf(true) }
-var title by remember { mutableStateOf("") }
+var title by remember { mutableStateOf("Garden plan") }
+var text by remember { mutableStateOf("Beans by the south wall.") }
 var tried by remember { mutableStateOf(false) }
-Button("New note", onClick = { open = true })
 if (open) {
     FormSheet(
         title = "New note",
         action = "Save",
         ready = true,
-        changed = title.isNotEmpty(),
+        changed = title.isNotEmpty() || text.isNotEmpty(),
         onAction = { if (title.isBlank()) tried = true else open = false },
         onDismiss = { open = false },
         padded = true
     ) {
-        val error = "Give the note a title".takeIf { tried && title.isBlank() }
-        TextField(title, { title = it }, label = "Title", singleLine = true, error = error)
+        val gap = "Give the note a title".takeIf { tried && title.isBlank() }
+        TextField(title, { title = it }, singleLine = true, label = "Title", error = gap)
+        TextField(text, { text = it }, minLines = 3, label = "Text")
     }
 }
 ```
@@ -44,11 +49,11 @@ if (open) {
 
 ## States
 
-![A form with two fields and the button Save](images/form-sheet-form-sheet-light.png)
+### Not ready
+
+The error stands at its field, and the button is a faded outline while `ready` is false.
 
 ![A form with an error at its field and a button that is off](images/form-sheet-not-ready-yet-light.png)
-
-Closing asks first when `changed` is true: "Discard changes?"
 
 ## Do and don't
 

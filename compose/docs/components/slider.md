@@ -14,10 +14,12 @@ since: 0.1.0
 
 ## When not to use
 
-- When the exact number matters, use a [`NumberField`](number-field.md).
-- For three or four fixed values, use a [`SegmentedControl`](segmented-control.md).
+- When the exact number matters, use a [number field](number-field.md).
+- For three or four fixed values, use a [segmented control](segmented-control.md).
 
 ## Example
+
+![The volume at 40%](images/slider-example-light.png)
 
 <!-- code: SliderSample -->
 ```kotlin
@@ -28,30 +30,49 @@ Slider(volume, { volume = it }, label = "Volume")
 
 ## Variants
 
-![A slider for the volume at 40%](images/slider-plain-light.png)
-
 ### With stops
 
-![A slider for people from 1 to 6, with a stop at each number](images/slider-with-stops-light.png)
+For a few whole numbers. `steps` is the number of stops between the ends, so 1 to 6 has 4. `format` writes the value beside the label.
 
-For a few whole numbers.
+![People at 3, with a stop at each number](images/slider-with-stops-light.png)
 
-`steps` is the number of stops between the ends, so 1 to 6 has 4. `format` writes the value beside the label.
+<!-- code: SliderStepsSample -->
+```kotlin
+var people by remember { mutableFloatStateOf(3f) }
+Slider(
+    people,
+    { people = it },
+    label = "People",
+    range = 1f..6f,
+    steps = 4,
+    format = { "${it.toInt()}" }
+)
+```
+<!-- end -->
 
-### With two handles
+### Two handles
 
-![A slider for a price from 200 to 650 kr](images/slider-a-range-light.png)
+For a lowest and a highest value on one line. A `RangeSlider` takes both as one range.
 
-A lowest and a highest value on one line.
+![Open from 8:00 to 18:00](images/slider-two-handles-light.png)
 
 <!-- code: RangeSliderSample -->
 ```kotlin
 var hours by remember { mutableStateOf(8f..18f) }
-RangeSlider(hours, { hours = it }, label = "Open", range = 0f..24f, steps = 23, format = { "${it.toInt()}:00" })
+RangeSlider(
+    hours,
+    { hours = it },
+    label = "Open",
+    range = 0f..24f,
+    steps = 23,
+    format = { "${it.toInt()}:00" }
+)
 ```
 <!-- end -->
 
 ## States
+
+From top to bottom: at the lowest value with a hint, at the highest, and off.
 
 ![Sliders at the lowest value, at the highest and turned off](images/slider-ends-and-off-light.png)
 

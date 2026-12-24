@@ -13,10 +13,12 @@ since: 0.1.0
 
 ## When not to use
 
-- To pick one of a list in a form, use a [`Combobox`](combobox.md). It has a search field inside.
-- To narrow a list by a few fixed things, use chips in a [`ChipRow`](chip.md).
+- To pick one of a list in a form, use a [combobox](combobox.md). It has a search field inside.
+- To narrow a list by a few fixed things, use [chips](chip.md).
 
 ## Example
+
+![A search field with "kale" and a cross to clear it](images/search-field-example-light.png)
 
 <!-- code: SearchFieldSample -->
 ```kotlin
@@ -29,25 +31,25 @@ SearchField(query, { query = it }, placeholder = "Search notes")
 
 ### Found words
 
-![Two rows with the words that were searched for marked](images/search-field-found-words-light.png)
+Mark the words that were searched for, so people see why a row is there. `highlight` marks them, in a row or a text.
 
-The words that were searched for are marked.
-
-`highlight` marks the words, in a row or a text.
+![A search for "plan" with that part marked in two rows](images/search-field-found-words-light.png)
 
 <!-- code: HighlightSample -->
 ```kotlin
 var query by remember { mutableStateOf("plan") }
 Column {
     SearchField(query, onValueChange = { query = it }, placeholder = "Search notes")
-    ListRow(highlight("Garden plan", query))
+    listOf("Garden plan", "Planting in March").forEach { ListRow(highlight(it, query)) }
 }
 ```
 <!-- end -->
 
 ## States
 
-![An empty search field, and one with a word and a cross to clear it](images/search-field-empty-and-filled-light.png)
+The empty field shows its placeholder. The cross that clears it comes with the first letter.
+
+![An empty search field, and one with a word and a cross](images/search-field-empty-and-filled-light.png)
 
 ## Do and don't
 

@@ -14,11 +14,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For a choice in a form, use a [`Select`](select.md).
-- For more than about eight items, use a [`Sheet`](sheet.md).
-- For text or controls, use a [`Popover`](popover.md).
+- For a choice in a form, use a [select](select.md).
+- For more than about eight items, use a [sheet](sheet.md).
+- For text or controls, use a [popover](popover.md).
 
 ## Example
+
+![A sort button with its open menu: Name with a check, Date and a red Delete all](images/menu-example-light.png)
 
 <!-- code: MenuSample -->
 ```kotlin
@@ -38,47 +40,41 @@ Box {
 
 ## Variants
 
-![A menu with a heading, a checked item, a value, a line and a red Delete](images/menu-menu-light.png)
-
-### Behind More
-
-![A menu of six lines, with More above the line and Delete below it](images/menu-from-a-list-light.png)
-
-Shows six at most, the rest behind More.
-
-`MenuEntries` makes the items from a list.
-
-<!-- code: MenuEntriesSample -->
-```kotlin
-MoreButton { dismiss ->
-    MenuEntries(
-        listOf(
-            MenuEntry("Rename", "edit", onClick = {}),
-            MenuEntry("Share", "share", onClick = {}),
-            MenuEntry("Delete", "trash", danger = true, onClick = {})
-        ),
-        dismiss
-    )
-}
-```
-<!-- end -->
-
 ### In a row
 
-![A row with the three dots at its end](images/menu-in-a-row-light.png)
+For the actions of one row. `MoreButton` brings the three dots and opens the menu. A `ListRow` also takes its actions in `menu`, and then opens it on a long press as well.
 
-Opens from three dots at the end.
+![The open menu of a note: Rename, Share and a red Delete](images/menu-in-a-row-light.png)
 
 <!-- code: MoreButtonSample -->
 ```kotlin
-MoreButton { dismiss ->
-    MenuItem("Rename", "edit", onClick = dismiss)
-    MenuItem("Delete", "trash", onClick = dismiss, danger = true)
-}
+ListRow("Garden plan", "Changed today", trailing = {
+    MoreButton(label = "More for Garden plan") { dismiss ->
+        MenuItem("Rename", "edit", onClick = dismiss)
+        MenuItem("Share", "share", onClick = dismiss)
+        MenuItem("Delete", "trash", onClick = dismiss, danger = true)
+    }
+})
 ```
 <!-- end -->
 
-A `ListRow` takes its actions in `menu`. It then shows the three dots and opens the menu on a long press as well.
+### Behind More
+
+For a list of actions that can get long. `MenuEntries` shows six lines at most, so the menu stays on the screen, and puts the rest behind More.
+
+![Four actions and More above a line, and Delete below it](images/menu-behind-more-light.png)
+
+<!-- code: MenuEntriesSample -->
+```kotlin
+val names = listOf("Rename", "Share", "Copy", "Move", "Print", "Archive", "Export")
+ListRow("Garden plan", "Changed today", trailing = {
+    MoreButton { dismiss ->
+        val delete = MenuEntry("Delete", danger = true, onClick = {})
+        MenuEntries(names.map { MenuEntry(it, onClick = {}) } + delete, dismiss)
+    }
+})
+```
+<!-- end -->
 
 ## Do and don't
 

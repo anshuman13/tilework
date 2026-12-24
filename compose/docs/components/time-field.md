@@ -14,11 +14,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For a day, use a [`DateField`](date-field.md).
-- For how long something takes, use a [`NumberField`](number-field.md) with minutes.
-- For many times after each other, a [`TextField`](text-field.md) is faster. The time is picked on the clock and cannot be typed.
+- For a day, use a [date field](date-field.md).
+- For how long something takes, use a [number field](number-field.md) with minutes.
+- For many times after each other, a [text field](text-field.md) is faster. The time is picked on the clock and cannot be typed.
 
 ## Example
+
+![A field called Wake up with 07:30](images/time-field-example-light.png)
 
 <!-- code: TimeFieldSample -->
 ```kotlin
@@ -31,9 +33,9 @@ TimeField(time, { time = it }, label = "Wake up")
 
 ### Clock
 
-![The dialog with a clock](images/time-field-time-light.png)
+It opens on a tap on the field, always with 24 hours. Use a `TimeDialog` alone when a chip or a menu item asks for the time.
 
-Opens on a tap, always with 24 hours.
+![A clock with 7 chosen and the time 07:30 above it](images/time-field-clock-light.png)
 
 <!-- code: TimeDialogSample -->
 ```kotlin
@@ -59,9 +61,9 @@ if (open) {
 
 ## States
 
-![Time fields with a time, with an error, and turned off](images/time-field-states-light.png)
+From top to bottom: filled, with an error, and off. A time cannot be taken away again. For that, use a `TimeDialog` with "No time" as its second button.
 
-- A time cannot be taken away again. For that, use a `TimeDialog` with "No time" as its second button.
+![Time fields with a time, with an error, and turned off](images/time-field-states-light.png)
 
 ## Do and don't
 

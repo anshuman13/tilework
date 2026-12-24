@@ -13,22 +13,35 @@ since: 0.1.0
 
 ## When not to use
 
-- For a group of rows, use a [`SectionHeader`](section.md) with `onToggle`.
+- For a group of rows, use a [section header](section.md) with `onToggle`.
 - For something everyone needs, show it.
-- For entries inside each other, use a [`Tree`](tree.md).
+- For entries inside each other, use a [tree](tree.md).
 
 ## Example
 
+![Two questions, with the answer of the first one open](images/accordion-example-light.png)
+
 <!-- code: AccordionSample -->
 ```kotlin
-var open by remember { mutableStateOf(true) }
-Accordion("Can I share a list?", open, onToggle = { open = !open }) {
-    Text("Yes, from the menu of the list.")
+var open by remember { mutableStateOf("share") }
+fun toggle(id: String) {
+    open = if (open == id) "" else id
+}
+Column {
+    Accordion("Can I share a list?", open == "share", onToggle = { toggle("share") }) {
+        Text("Yes, from the menu of the list.")
+    }
+    Hairline()
+    Accordion("Where are my notes kept?", open == "kept", onToggle = { toggle("kept") }) {
+        Text("On this phone.")
+    }
 }
 ```
 <!-- end -->
 
 ## States
+
+From top to bottom: open, closed with a hint, and off.
 
 ![One question that is open, one closed with a hint, and one that is off](images/accordion-open-closed-off-light.png)
 

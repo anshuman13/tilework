@@ -14,48 +14,96 @@ since: 0.1.0
 
 ## When not to use
 
-- For a whole number with a small range, use [`NumberField`](number-field.md).
-- For a day or a time, use [`DateField`](date-field.md) or [`TimeField`](time-field.md).
-- For one of a known list, use [`Select`](select.md), or [`Combobox`](combobox.md) when the list is long.
-- To search a list, use [`SearchField`](search-field.md).
-- For one line that is asked for by itself, such as a new name, use [`TextDialog`](text-dialog.md).
+- For a whole number with a small range, use a [number field](number-field.md).
+- For a day or a time, use a [date field](date-field.md) or a [time field](time-field.md).
+- For one of a known list, use a [select](select.md), or a [combobox](combobox.md) when the list is long.
+- To search a list, use a [search field](search-field.md).
+- For one line that is asked for by itself, such as a new name, use a [text dialog](text-dialog.md).
 
 ## Example
 
+Set `singleLine`, or Enter adds a line.
+
+![A field called Name with "Garden plan" in it and a hint below](images/text-field-example-light.png)
+
 <!-- code: TextFieldSample -->
 ```kotlin
-var name by remember { mutableStateOf("") }
-TextField(name, { name = it }, label = "Name", placeholder = "Garden plan", singleLine = true)
+var name by remember { mutableStateOf("Garden plan") }
+TextField(
+    name,
+    { name = it },
+    label = "Name",
+    hint = "Shown in the list",
+    singleLine = true
+)
 ```
 <!-- end -->
 
-Set `singleLine`, or Enter adds a line.
-
 ## Variants
 
-### Something at the ends
+### Icon and button
 
-![A password field with an icon before the text and a button after it](images/text-field-something-at-the-ends-light.png)
+An icon before the text says what belongs in the box, and a button after it acts on the text. Pass them as `leading` and `trailing`. A password is hidden when the keyboard type is `KeyboardType.Password`.
 
-An icon before, a button after.
+![A password with a lock before it and an eye after it](images/text-field-icon-and-button-light.png)
 
-`leading` and `trailing` hold an icon or an `IconBtn`. A password is hidden when the keyboard type is `KeyboardType.Password`.
+<!-- code: TextFieldEndsSample -->
+```kotlin
+var password by remember { mutableStateOf("sesame") }
+TextField(
+    password,
+    { password = it },
+    label = "Password",
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+    leading = { TileworkIcon("lock") },
+    trailing = { IconBtn("eye", label = "Show password", onClick = {}) }
+)
+```
+<!-- end -->
 
 ### Sizes
 
-![Three sizes, and a field with round ends](images/text-field-sizes-and-a-round-one-light.png)
+Take the small one only for a dense row, and the large one for a question that stands alone. `Sm` is 40dp high, `Md` 48dp and `Lg` 56dp.
 
-Small only for a dense row, round for a box that stands alone.
+![A small, a medium and a large field](images/text-field-sizes-light.png)
 
-`Sm` is 40dp high, `Md` 48dp and `Lg` 56dp. `pill` gives round ends.
+<!-- code: TextFieldSizesSample -->
+```kotlin
+Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    TextField("Two packs", {}, singleLine = true, size = FieldSize.Sm)
+    TextField("Garden plan", {}, singleLine = true)
+    TextField("What do you want to plant?", {}, singleLine = true, size = FieldSize.Lg)
+}
+```
+<!-- end -->
+
+### Round
+
+For a box that stands alone, such as the one under a chat. Set `pill`.
+
+![An empty field with round ends that says "Write to Noor"](images/text-field-round-light.png)
+
+<!-- code: TextFieldPillSample -->
+```kotlin
+var message by remember { mutableStateOf("") }
+TextField(message, { message = it }, placeholder = "Write to Noor", pill = true)
+```
+<!-- end -->
 
 ## States
 
+### Empty, filled, off
+
+The placeholder shows while the field is empty, and a hint stays below it. One that is off is faded and cannot be changed.
+
 ![An empty field, a filled one with a hint, and one that is off](images/text-field-empty-filled-off-light.png)
 
-![A field with an error below it](images/text-field-with-an-error-light.png)
+### Error
 
 The error takes the place of the hint, and the field keeps the focus when it comes or goes.
+
+![An email address with an error below it](images/text-field-with-an-error-light.png)
 
 ## Do and don't
 

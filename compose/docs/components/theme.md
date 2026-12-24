@@ -13,17 +13,33 @@ since: 0.1.0
 
 ## Example
 
+![A card with a link and a button in blue](images/theme-example-light.png)
+
 <!-- code: ThemesSample -->
 ```kotlin
 TileworkTheme(Themes.Blue) {
-    AppScaffold { inset ->
-        Link("Open the garden plan", onClick = {}, Modifier.padding(inset))
+    Panel(Modifier.fillMaxWidth()) {
+        Heading("Garden plan", role = HeadingRole.Headline)
+        Link("Read the guide", onClick = {})
+        Button("Open", onClick = {}, variant = ButtonVariant.Filled)
     }
 }
 ```
 <!-- end -->
 
-With your own accents:
+## Variants
+
+### Ready themes
+
+`Themes` has six: Violet, Rose, Blue, Teal, Orange and Graphite. An app that picks none gets Violet.
+
+![The six themes, each with a button in light and in dark](images/theme-six-themes-light.png)
+
+### Your own accent
+
+For the colour of your app. `Themes.of` makes a theme from two accents, a dark one for light and a light one for dark. To change more than the accent, start from `DarkColors` and `LightColors`; `withAccent` sets the accent with everything that belongs to it.
+
+![The same card in green](images/theme-your-own-accent-light.png)
 
 <!-- code: TileworkThemeSample -->
 ```kotlin
@@ -33,26 +49,22 @@ TileworkTheme(
     dark = DarkColors.withAccent(mint, inverse = pine),
     light = LightColors.withAccent(pine, inverse = mint)
 ) {
-    AppScaffold { inset ->
-        Link("Open the garden plan", onClick = {}, Modifier.padding(inset))
+    Panel(Modifier.fillMaxWidth()) {
+        Heading("Garden plan", role = HeadingRole.Headline)
+        Link("Read the guide", onClick = {})
+        Button("Open", onClick = {}, variant = ButtonVariant.Filled)
     }
 }
 ```
 <!-- end -->
 
-## Variants
+### Light and dark
 
-![A part of a page in the dark theme and one in the light theme](images/theme-both-palettes-in-one-page-light.png)
+`ThemeMode.System` follows the phone. Set `mode` to `Light` or `Dark` when people can choose in your app.
 
-### Colours
+![A part of a page in the light theme and one in the dark theme](images/theme-both-palettes-in-one-page-light.png)
 
-`Themes` has six ready themes: Rose, Blue, Violet, Teal, Orange and Graphite. An app that picks none gets Rose. `Themes.of` makes your own from two accents, a dark one for light and a light one for dark.
-
-To change more than the accent, start from `DarkColors` and `LightColors`. `withAccent` sets your own accent colour with everything that belongs to it.
-
-### Light, dark and words
-
-`ThemeMode.System` follows the phone.
+### Words
 
 The words that components show by themselves, such as Cancel, are fields of `Strings`. Pass a translated one for another language.
 
@@ -109,13 +121,13 @@ Six ready themes. They differ only in their accent, and all of them pass `Contra
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
-| `Rose` | `ThemeColors` | `none` | The theme of an app that picks none. |
-| `Blue` | `ThemeColors` | `none` | Blue links and marks. |
-| `Violet` | `ThemeColors` | `none` | Violet links and marks. |
-| `Teal` | `ThemeColors` | `none` | Teal links and marks. |
-| `Orange` | `ThemeColors` | `none` | Orange links and marks. |
-| `Graphite` | `ThemeColors` | `none` | Grey links and marks, for an app without a colour of its own. |
-| `all` | `List<ThemeColors>` | `none` | The six themes, `Rose` first. |
+| `Violet` | `ThemeColors` | `none` | The theme of an app that picks none. |
+| `Rose` | `ThemeColors` | `none` | Rose links, marks and main button. |
+| `Blue` | `ThemeColors` | `none` | Blue links, marks and main button. |
+| `Teal` | `ThemeColors` | `none` | Teal links, marks and main button. |
+| `Orange` | `ThemeColors` | `none` | Orange links, marks and main button. |
+| `Graphite` | `ThemeColors` | `none` | Grey links, marks and main button, for an app without a colour of its own. |
+| `all` | `List<ThemeColors>` | `none` | The six themes, `Violet` first. |
 | `of` | `fun(name: String, light: Color, dark: Color)` | `none` | Your own theme from two accents: a dark one for the `light` theme and a light one for the `dark` theme. |
 
 ### ThemeMode
@@ -197,7 +209,7 @@ val palette: TileworkColors @Composable get()
 
 ### withAccent
 
-This palette with your accent and a soft surface made from it. `inverse` is the accent on the snack, whose colours are those of the other palette: give the accent you use there.
+This palette with your accent in links and marks, on the main button, and in the soft and chosen surfaces. `inverse` is the accent on the snack, whose colours are those of the other palette: give the accent you use there.
 
 ```kotlin
 fun TileworkColors.withAccent(accent: Color, inverse: Color): TileworkColors

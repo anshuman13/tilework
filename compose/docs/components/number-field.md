@@ -13,26 +13,26 @@ since: 0.1.0
 
 ## When not to use
 
-- For a value where a rough choice is enough, use a [`Slider`](slider.md).
-- For a phone number, a postal code or an amount with decimals, use a [`TextField`](text-field.md) with the right keyboard.
-- For a code from a message, use a [`CodeField`](one-time-code.md).
+- For a value where a rough choice is enough, use a [slider](slider.md).
+- For a phone number, a postal code or an amount with decimals, use a [text field](text-field.md) with the right keyboard.
+- For a code from a message, use a [one-time code](one-time-code.md).
 
 ## Example
+
+![A field called Guests with a 4 and buttons for less and more](images/number-field-example-light.png)
 
 <!-- code: NumberFieldSample -->
 ```kotlin
 var guests by remember { mutableStateOf<Int?>(4) }
-NumberField(guests, { guests = it }, label = "Guests", range = 1..12)
+NumberField(guests, { guests = it }, label = "Guests", range = 1..12, hint = "At most 12")
 ```
 <!-- end -->
 
 ## States
 
-![Number fields with a value and a hint, empty, with an error, and turned off](images/number-field-states-light.png)
+From top to bottom: filled with a hint, empty, with an error, and off. A button turns off at the end of the `range`. A typed number outside it counts as the nearest end, so your app never gets a number it has to refuse. An empty field gives null, and a tap on either button then starts at 0, or at the end of the `range` nearest to it.
 
-- A button turns off at the end of the `range`.
-- A typed number outside it counts as the nearest end, so your app never gets a number it has to refuse.
-- An empty one gives null. A tap on either button then starts at 0, or at the end of the `range` nearest to it.
+![Number fields with a value and a hint, empty, with an error, and turned off](images/number-field-states-light.png)
 
 ## Do and don't
 

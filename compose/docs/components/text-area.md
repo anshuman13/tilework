@@ -13,36 +13,51 @@ since: 0.1.0
 
 ## When not to use
 
-- For a name, an address or another short text, use a [`TextField`](text-field.md) with `singleLine`.
-- For a note that is changed on the page that shows it, use an [`InlineField`](inline-field.md).
-- For text that is only read, use [`Text`](text.md) or [`Markdown`](markdown.md).
+- For a name, an address or another short text, use a [text field](text-field.md) with `singleLine`.
+- For a note that is changed on the page that shows it, use an [inline field](inline-field.md).
+- For text that is only read, use [text](text.md) or [Markdown](markdown.md).
 
 ## Example
 
-It is a `TextField` with `minLines`. This one also holds its caret, to insert text where someone is typing.
+It is a `TextField` with `minLines`, which sets the height at first. The box grows with the text until `maxLines`, and scrolls after that.
 
-<!-- code: TextFieldCaretSample -->
+![A box called Notes with two lines of text and room for a third](images/text-area-example-light.png)
+
+<!-- code: TextAreaSample -->
 ```kotlin
-var text by remember { mutableStateOf(TextFieldValue("Buy seeds")) }
-Column {
-    TextField(text, { text = it }, minLines = 2)
-    Button("Add the day", onClick = {
-        val at = text.selection.end
-        text = TextFieldValue(text.text.replaceRange(at, at, " Monday "), TextRange(at + " Monday ".length))
-    })
-}
+var note by remember { mutableStateOf("Water the tomatoes.\nAsk Noor about the fence.") }
+TextField(note, { note = it }, label = "Notes", minLines = 3)
 ```
 <!-- end -->
 
 ## Variants
 
-![A box with two lines of text and room for a third, under the label Notes](images/text-area-several-lines-with-a-label-of-its-own-light.png)
+### Text at the caret
 
-`minLines` sets the height at first. The box grows with the text until `maxLines`, and scrolls after that.
+To put text where someone is typing, keep a `TextFieldValue`, which knows the place of the caret. This version has no `label`, so a `FieldLabel` stands above it.
+
+![A box called Task with "Buy seeds on" and the button Add the day](images/text-area-text-at-the-caret-light.png)
+
+<!-- code: TextFieldCaretSample -->
+```kotlin
+var text by remember { mutableStateOf(TextFieldValue("Buy seeds on")) }
+Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    FieldLabel("Task")
+    TextField(text, { text = it }, minLines = 2)
+    Button("Add the day", onClick = {
+        val at = text.selection.end
+        val words = text.text.replaceRange(at, at, " Monday ")
+        text = TextFieldValue(words, TextRange(at + " Monday ".length))
+    })
+}
+```
+<!-- end -->
 
 ## States
 
-- The hint, the error and off look as in a [`TextField`](text-field.md).
+The same as in a [text field](text-field.md). In the picture: with a hint, with an error and off.
+
+![Three boxes: one with a hint, one with an error and one that is off](images/text-area-states-light.png)
 
 ## Do and don't
 

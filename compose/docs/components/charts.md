@@ -9,32 +9,35 @@ since: 0.1.0
 
 ## When to use
 
-| You want to show | Use |
-|---|---|
-| Values over days | `LineChart` |
-| The trend in a row of a list | `Sparkline` |
-| Named values beside each other | `BarChart` |
-| Two or more values for each name | `PairBars` |
-| Values over steps that are not days | `CurveChart` |
-| The parts of a whole | `ShareBar` |
-| Many values and how they changed | `Treemap` |
-| A sound while it is recorded | `LevelLine` |
+- `LineChart` for values over days.
+- `Sparkline` for the trend in a row of a list.
+- `BarChart` for named values beside each other.
+- `PairBars` for two or more values for each name.
+- `CurveChart` for values over steps that are not days.
+- `ShareBar` for the parts of a whole.
+- `Treemap` for many values and how they changed.
+- `LevelLine` for a sound while it is recorded.
 
 ## When not to use
 
-- For one number, use a [`StatTile`](stat-tile.md).
-- For exact values that people look up, use a [`Table`](table.md).
-- For a value against a limit, use a [`Meter`](meter.md).
+- For one number, use a [stat tile](stat-tile.md).
+- For exact values that people look up, use a [table](table.md).
+- For a value against a limit, use a [meter](meter.md).
 
 ## Example
 
+A touch on a `LineChart` shows the values of that day.
+
+![The temperature of a week as a line with the space under it filled](images/charts-example-light.png)
+
 <!-- code: LineChartSample -->
 ```kotlin
-val week = listOf(8.0, 9.5, 9.0, 11.0, 12.5).mapIndexed { i, value -> ChartPoint("2026-05-0${i + 1}", value) }
+val degrees = listOf(8.0, 9.5, 9.0, 11.0, 12.5, 12.0, 14.0)
+val week = degrees.mapIndexed { i, value -> ChartPoint("2026-05-0${i + 1}", value) }
 LineChart(
     series = listOf(ChartSeries("oslo", "Oslo", chartColor(0), week)),
     format = { "$it°" },
-    label = "Temperature in the first days of May, up from 8° to 12.5°",
+    label = "Temperature in the first week of May, up from 8° to 14°",
     area = true
 )
 ```
@@ -42,26 +45,26 @@ LineChart(
 
 ## Variants
 
-![A line over days with the space under it filled](images/charts-one-line-filled-light.png)
+### Several lines
 
-A touch on a `LineChart` shows the values of that day.
-
-### Lines
+For things over the same days. A `baseline` draws a dashed line, and `markers` put a triangle on a day.
 
 ![Two lines with a dashed baseline and triangles for two events](images/charts-two-lines-a-baseline-and-marks-light.png)
 
 ### Bars
 
-![Bars to the right for gains and to the left for losses](images/charts-gains-and-losses-light.png)
+For named values. Set `plain` when the sign means nothing, and all bars get one colour.
 
-Set `plain` on a `BarChart` when the sign means nothing.
-
-![Bars of one colour](images/charts-plain-can-be-tapped-light.png)
+![Notes written on Monday, Tuesday and Wednesday](images/charts-bars-light.png)
 
 <!-- code: BarChartSample -->
 ```kotlin
 BarChart(
-    rows = listOf(BarRow("mon", "Monday", 3.0), BarRow("tue", "Tuesday", 5.0)),
+    rows = listOf(
+        BarRow("mon", "Monday", 3.0),
+        BarRow("tue", "Tuesday", 5.0),
+        BarRow("wed", "Wednesday", 2.0)
+    ),
     format = { "${it.toInt()}" },
     label = "Notes written on each day",
     plain = true
@@ -69,14 +72,25 @@ BarChart(
 ```
 <!-- end -->
 
+### Gains and losses
+
+Gains go to the right, losses to the left. A `BarChart` does this without `plain`.
+
+![Food and home went up, travel went down](images/charts-gains-and-losses-light.png)
+
 ### Pairs
 
-![Two bars for each name](images/charts-two-values-light.png)
+For two values of each name.
+
+![Food and trips in April and May](images/charts-pairs-light.png)
 
 <!-- code: PairBarsSample -->
 ```kotlin
 PairBars(
-    rows = listOf(PairRow("food", "Food", listOf(310.0, 280.0)), PairRow("trips", "Trips", listOf(90.0, 160.0))),
+    rows = listOf(
+        PairRow("food", "Food", listOf(310.0, 280.0)),
+        PairRow("trips", "Trips", listOf(90.0, 160.0))
+    ),
     series = listOf(CurveLine("April", chartColor(0)), CurveLine("May", chartColor(1))),
     format = { "${it.toInt()}" },
     label = "Spending in April and May"
@@ -86,7 +100,9 @@ PairBars(
 
 ### Curves
 
-![A solid line with dots and a dashed line](images/charts-plan-and-what-happened-light.png)
+For other steps than days. The first line is solid with dots, the others are dashed. A null leaves a point out.
+
+![The pace of today and of the last run](images/charts-curves-light.png)
 
 <!-- code: CurveChartSample -->
 ```kotlin
@@ -94,9 +110,13 @@ CurveChart(
     points = listOf(
         CurvePoint("1 km", listOf(5.4, 5.8)),
         CurvePoint("2 km", listOf(5.2, 5.7)),
-        CurvePoint("3 km", listOf(5.3, null))
+        CurvePoint("3 km", listOf(5.3, 5.5)),
+        CurvePoint("4 km", listOf(null, 5.6))
     ),
-    lines = listOf(CurveLine("Today", chartColor(0)), CurveLine("Last run", chartColor(1))),
+    lines = listOf(
+        CurveLine("Today", chartColor(0)),
+        CurveLine("Last run", chartColor(1))
+    ),
     format = { "$it min" },
     label = "Pace for each kilometre"
 )
@@ -105,52 +125,83 @@ CurveChart(
 
 ### Parts of a whole
 
-![One bar split in four, with names and percentages under it](images/charts-four-parts-light.png)
+For up to six parts, with their names.
+
+![Storage split in photos, music and notes](images/charts-parts-of-a-whole-light.png)
 
 <!-- code: ShareBarSample -->
 ```kotlin
 ShareBar(
     label = "Storage",
-    rows = listOf(ShareSlice("photos", "Photos", 6.0, 0.75), ShareSlice("music", "Music", 2.0, 0.25)),
+    rows = listOf(
+        ShareSlice("photos", "Photos", 6.0, 0.6),
+        ShareSlice("music", "Music", 3.0, 0.3),
+        ShareSlice("notes", "Notes", 1.0, 0.1)
+    ),
     format = { "${it.toInt()} GB" }
 )
 ```
 <!-- end -->
 
-A `PartBar` is only the bar, for a page whose rows name the parts. TalkBack skips it.
+### Bar alone
 
-![A thin bar in three colours](images/charts-without-words-light.png)
+When the page names the parts. TalkBack skips a `PartBar`.
+
+![A line of text with a thin bar in three colours under it](images/charts-bar-alone-light.png)
 
 <!-- code: PartBarSample -->
 ```kotlin
-PartBar(listOf(BarPart(chartColor(0), 0.6f), BarPart(chartColor(1), 0.3f), BarPart(chartColor(2), 0.1f)))
+val parts = listOf(0.6f, 0.3f, 0.1f)
+Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    Text("6 of 10 GB are photos")
+    PartBar(parts.mapIndexed { i, share -> BarPart(chartColor(i), share) })
+}
 ```
 <!-- end -->
 
 ### Small lines
 
-![Three small lines: up, down and grey](images/charts-up-down-neither-light.png)
+For the trend in a list row. `up` sets the colour: true, false, or null for neither.
+
+![Steps with a green line that goes up, and Sleep with a red one that goes down](images/charts-small-lines-light.png)
 
 <!-- code: SparklineSample -->
 ```kotlin
-ListRow("Steps", state = { Sparkline(listOf(6.0, 7.5, 7.0, 8.4), up = true) }, fitState = true)
+Column {
+    ListRow(
+        "Steps",
+        "Up this week",
+        state = { Sparkline(listOf(6.0, 7.5, 7.0, 8.4), up = true) },
+        fitState = true
+    )
+    ListRow(
+        "Sleep",
+        "Down this week",
+        state = { Sparkline(listOf(7.8, 7.1, 7.3, 6.2), up = false) },
+        fitState = true
+    )
+}
 ```
 <!-- end -->
 
 ### Tiles
 
-![Tiles from a large loss to a large gain, with the legend under them](images/charts-every-step-light.png)
+Size is the value, colour the change. `step` goes from -3 to 3, and a `HeatLegend` explains it.
+
+![Five plants from a gain to a loss, with the legend under them](images/charts-tiles-light.png)
 
 <!-- code: TreemapSample -->
 ```kotlin
-Column {
+Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
     Treemap(
         tiles = listOf(
-            HeatTile("a", 60.0, "NRD", "+1.2%", 2, "Nordlys Energy"),
-            HeatTile("b", 30.0, "FJL", "-0.6%", -1, "Fjell Outdoor"),
-            HeatTile("c", 10.0, "HAV", "0.0%", 0, "Havn Shipping")
+            HeatTile("beans", 40.0, "Beans", "+3%", 3, "Beans, up 3 percent"),
+            HeatTile("kale", 25.0, "Kale", "+1%", 1, "Kale, up 1 percent"),
+            HeatTile("dill", 15.0, "Dill", "0%", 0, "Dill, the same"),
+            HeatTile("peas", 12.0, "Peas", "-1%", -1, "Peas, down 1 percent"),
+            HeatTile("corn", 8.0, "Corn", "-3%", -3, "Corn, down 3 percent")
         ),
-        label = "Shares by size and change today",
+        label = "Harvest by plant, and the change since last year",
         onOpen = {}
     )
     HeatLegend()
@@ -160,11 +211,13 @@ Column {
 
 ### Sound
 
-![A line of sound levels](images/charts-speech-light.png)
+For a voice while it is recorded. Add the newest level at the end of `levels`.
+
+![A line of sound levels](images/charts-sound-light.png)
 
 <!-- code: LevelLineSample -->
 ```kotlin
-val levels = remember { mutableStateListOf(0.1f, 0.4f, 0.8f, 0.5f, 0.2f) }
+val levels = remember { List(80) { (it * 7 % 10) / 10f } }
 LevelLine(levels = { levels }, Modifier.fillMaxWidth())
 ```
 <!-- end -->
@@ -173,21 +226,28 @@ LevelLine(levels = { levels }, Modifier.fillMaxWidth())
 
 `ChartTooltip`, `Axis`, `Legend` and `Swatch` give a chart of your own the same look.
 
-![A tooltip, an axis and a legend](images/charts-for-a-chart-you-draw-yourself-light.png)
+![A card with the temperature of two cities on 2 May](images/charts-your-own-chart-light.png)
 
 <!-- code: ChartTooltipSample -->
 ```kotlin
-ChartTooltip("2 May", listOf(TooltipRow("oslo", "9.5°", "Oslo", chartColor(0))))
+ChartTooltip(
+    "2 May",
+    listOf(
+        TooltipRow("oslo", "9.5°", "Oslo", chartColor(0)),
+        TooltipRow("turku", "7°", "Turku", chartColor(1))
+    ),
+    notes = listOf("Rain all day")
+)
 ```
 <!-- end -->
 
 ## States
 
-![The lines "Nothing to show" and "Loading"](images/charts-in-place-of-a-chart-light.png)
+### Empty and loading
 
-- A line, bar or curve chart without values says so by itself.
-- `ShareBar`, `Sparkline` and `Treemap` then show nothing. Put a `ChartEmpty` there.
-- `ChartLoading` stands in place of any chart while its values load.
+A line, bar or curve chart without values says so by itself. The other charts then show nothing, so put a `ChartEmpty` there. A `ChartLoading` stands in place of any chart while its values load.
+
+![The lines "Nothing to show" and "Loading"](images/charts-in-place-of-a-chart-light.png)
 
 ## Do and don't
 

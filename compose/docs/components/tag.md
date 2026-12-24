@@ -13,24 +13,28 @@ since: 0.1.0
 
 ## When not to use
 
-- For a count, use a [`Badge`](badge.md).
-- For something that can be tapped, use a [`Chip`](chip.md).
-- For a message with a sentence, use a [`Banner`](banner.md).
+- For a count, use a [badge](badge.md).
+- For something that can be tapped, use a [chip](chip.md).
+- For a message with a sentence, use a [banner](banner.md).
 
 ## Example
+
+![Draft in grey, Paid in green, Due soon in yellow and Failed in red](images/tag-example-light.png)
 
 <!-- code: TagSample -->
 ```kotlin
 Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
     Tag("Draft")
     Tag("Paid", Status.Ok)
+    Tag("Due soon", Status.Warn)
+    Tag("Failed", Status.Err)
 }
 ```
 <!-- end -->
 
 ## Variants
 
-![The six statuses](images/tag-statuses-light.png)
+### Your own mark
 
 For an icon or a text of your own in the same colours, take `Status.color()`, and `Status.container()` with `Status.onContainer()` on it.
 

@@ -10,38 +10,101 @@ since: 0.1.0
 ## When to use
 
 - For an action on this page: save, share, delete.
-- The small size goes in a card or a row.
-- The large size stands alone at the bottom of a page, over the full width.
-- Two or three can share the width, with the main one last.
-
-![The three sizes](images/button-sizes-light.png)
-
-![A large button over the full width](images/button-full-width-light.png)
-
-![Two buttons that share the width](images/button-side-by-side-light.png)
+- For the one thing people come to a page for, large and at the bottom.
 
 ## When not to use
 
-- To open another page or a web address, use a [`Link`](link.md) or a [`ListRow`](list-row.md).
-- For an action everyone knows by its icon, such as closing or searching, use an [`IconBtn`](icon-button.md).
-- For the main action of a list, such as adding a row, use a [`Fab`](fab.md).
-- For something that is on or off, use a [`Switch`](switch.md).
+- To open another page or a web address, use a [link](link.md) or a [list row](list-row.md).
+- For an action everyone knows by its icon, such as closing or searching, use an [icon button](icon-button.md).
+- For the main action of a list, such as adding a row, use a [floating button](fab.md).
+- For something that is on or off, use a [switch](switch.md).
 
 ## Example
 
+![Three buttons: Save filled, Share with an outline, and Delete in red](images/button-example-light.png)
+
 <!-- code: ButtonSample -->
 ```kotlin
-Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
     Button("Save", onClick = {}, variant = ButtonVariant.Filled)
-    Button("Share", onClick = {}, icon = "share")
-    Button("Delete list", onClick = {}, variant = ButtonVariant.Danger)
+    Button("Share", onClick = {})
+    Button("Delete", onClick = {}, variant = ButtonVariant.Danger)
 }
 ```
 <!-- end -->
 
-`Md` is 44dp high and fits most places. `Sm` is 32dp and `Lg` is 56dp. `fill` takes the full width.
+## Variants
 
-A `ButtonRow` puts two or three buttons over the width of a page.
+### Looks
+
+Pick the look by how much the action matters. Set it with `variant`.
+
+| Look | For |
+|---|---|
+| Filled | The main action, one on a screen |
+| Outlined | Every other action |
+| Danger | Deletes something |
+| Plain | Matters least |
+
+![The four looks: Filled, Outlined, Danger and Plain](images/button-variants-light.png)
+
+### With an icon
+
+For an action people look for often. Give its name in `icon`.
+
+![Add note with a plus, and Share with an arrow](images/button-with-an-icon-light.png)
+
+<!-- code: ButtonIconSample -->
+```kotlin
+Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    Button("Add note", onClick = {}, icon = "add", variant = ButtonVariant.Filled)
+    Button("Share", onClick = {}, icon = "share")
+}
+```
+<!-- end -->
+
+### Sizes
+
+Small for a card or a row, large for the bottom of a page. `Sm` is 32dp high, `Md` 44dp and `Lg` 56dp.
+
+![A small Reply, a medium Add note and a large Start the trip](images/button-sizes-light.png)
+
+<!-- code: ButtonSizesSample -->
+```kotlin
+Row(
+    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Button("Reply", onClick = {}, size = ButtonSize.Sm)
+    Button("Add note", onClick = {})
+    Button("Start the trip", onClick = {}, size = ButtonSize.Lg)
+}
+```
+<!-- end -->
+
+### Full width
+
+For the main action of a page, at the bottom. Set `fill` to take the full width.
+
+![A large button over the full width](images/button-full-width-light.png)
+
+<!-- code: ButtonFillSample -->
+```kotlin
+Button(
+    "Book the trip",
+    onClick = {},
+    variant = ButtonVariant.Filled,
+    size = ButtonSize.Lg,
+    fill = true
+)
+```
+<!-- end -->
+
+### Side by side
+
+Two or three actions can share the width, with the main one last. Put them in a `ButtonRow` and give each a `weight`.
+
+![Not now and Save, each half of the width](images/button-side-by-side-light.png)
 
 <!-- code: ButtonRowSample -->
 ```kotlin
@@ -52,26 +115,11 @@ ButtonRow {
 ```
 <!-- end -->
 
-## Variants
-
-![Buttons with an icon before the text](images/button-with-an-icon-light.png)
-
-### Looks
-
-![The four variants: Filled, Outlined, Danger and Plain](images/button-variants-light.png)
-
-| Look | For |
-|---|---|
-| Filled | The main action, one on a screen |
-| Outlined | Every other action |
-| Danger | Deletes something |
-| Plain | Matters least |
-
 ## States
 
-![The four variants turned off](images/button-off-light.png)
+A button that is off is faded and takes no taps. While its action runs, turn it off and change its text: "Saving…". In the picture all four looks are off.
 
-A button that is off is faded and takes no taps. While its action runs, turn it off and change its text: "Saving…".
+![Save, Share, Delete and Skip, all faded](images/button-off-light.png)
 
 ## Do and don't
 

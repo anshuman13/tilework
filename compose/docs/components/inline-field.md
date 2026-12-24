@@ -14,22 +14,27 @@ since: 0.2.0
 
 ## When not to use
 
-- In a form with several fields, use a [`TextField`](text-field.md). Its box shows where to tap.
-- To rename something from a list, use a [`TextDialog`](text-dialog.md).
+- In a form with several fields, use a [text field](text-field.md). Its box shows where to tap.
+- To rename something from a list, use a [text dialog](text-dialog.md).
 
 ## Example
+
+![The title "Garden plan" and an empty note that says "Write a note"](images/inline-field-example-light.png)
 
 <!-- code: InlineFieldSample -->
 ```kotlin
 var title by remember { mutableStateOf("Garden plan") }
-InlineField(title, onValueChange = { title = it }, label = "Title", style = Type.title, singleLine = true)
+var note by remember { mutableStateOf("") }
+Column {
+    InlineField(title, { title = it }, "Title", style = Type.title, singleLine = true)
+    InlineField(note, { note = it }, "Note", placeholder = "Write a note")
+}
 ```
 <!-- end -->
 
 ## States
 
-![A title that can be changed, and an empty note with its placeholder](images/inline-field-a-title-and-a-note-light.png)
-
+- An empty one shows its placeholder.
 - It has no error of its own. Text that can be wrong belongs in a `TextField`.
 - It cannot be turned off. Show a `Text` when it may not be changed.
 

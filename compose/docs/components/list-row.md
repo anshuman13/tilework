@@ -14,11 +14,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For facts that do nothing, use a [`KeyValueList`](key-value-list.md).
-- For values in columns, use a [`Table`](table.md).
-- For one pick out of a list, use a [`ChoiceRow`](radio-group.md).
+- For facts that do nothing, use a [key-value list](key-value-list.md).
+- For values in columns, use a [table](table.md).
+- For one pick out of a list, use a [choice row](radio-group.md).
 
 ## Example
+
+![A row with an icon, two lines, "Today" and three dots](images/list-row-example-light.png)
 
 <!-- code: ListRowSample -->
 ```kotlin
@@ -35,13 +37,17 @@ ListRow(
 
 ## Variants
 
-![Rows with a title alone, with an icon and an arrow, with a state, and with a picture and three dots](images/list-row-text-and-slots-light.png)
+### What it can hold
+
+From top to bottom: a title alone, with an icon and an arrow, with a state, and with a person and three dots. They go in `leading`, `trailing`, `state` and `menu`.
+
+![Four rows with more and more in them](images/list-row-text-and-slots-light.png)
 
 ### Settings
 
-![Settings with a value and an arrow, with switches, and with a button](images/list-row-value-switch-control-light.png)
+A setting has its value, a switch or a button at the end. Use a `SettingsRow`.
 
-A value, a switch or a button at the end.
+![Language with its value, and quiet hours with a switch](images/list-row-settings-light.png)
 
 <!-- code: SettingsRowSample -->
 ```kotlin
@@ -49,38 +55,49 @@ var quiet by remember { mutableStateOf(true) }
 Group {
     SettingsRow("Language", value = "English", onClick = {})
     Hairline()
-    SettingsRow("Quiet hours", hint = "From 22:00 to 7:00", toggle = Toggle(quiet) { quiet = it })
+    SettingsRow(
+        "Quiet hours",
+        hint = "From 22:00 to 7:00",
+        toggle = Toggle(quiet) { quiet = it }
+    )
+}
+```
+<!-- end -->
+
+### With an arrow
+
+The arrow says that the row opens a page. A `Chevron` can show a count before it.
+
+![Shopping with a 4 and an arrow, and Garden plan with an arrow](images/list-row-with-an-arrow-light.png)
+
+<!-- code: ChevronSample -->
+```kotlin
+Column {
+    ListRow("Shopping", trailing = { Chevron(count = "4") }, onClick = {})
+    ListRow("Garden plan", trailing = { Chevron() }, onClick = {})
 }
 ```
 <!-- end -->
 
 ### Looks
 
-![A chosen row, a finished one, a dense one and a compact one](images/list-row-looks-light.png)
+From top to bottom: chosen, finished, dense and compact. Set `selected`, `strike` with `muted`, `dense` or `compact`.
 
-Chosen, finished, dense and compact.
+![A chosen row, a finished one, a dense one and a compact one](images/list-row-looks-light.png)
 
 ### Switches and chips
 
+With `toggle` the whole row is the switch. `below` holds chips under the title.
+
 ![A row that is a switch, and one with a chip under its title](images/list-row-as-a-switch-and-with-chips-below-light.png)
-
-The whole row is the switch.
-
-### With an arrow
-
-<!-- code: ChevronSample -->
-```kotlin
-ListRow("Shopping", trailing = { Chevron(count = "4") }, onClick = {})
-```
-<!-- end -->
 
 ## States
 
+### Long texts
+
+Texts wrap unless you cut them. Set `clamp` only where a tap shows the whole title, and `oneLine` only for names such as file paths.
+
 ![A title that wraps, one cut after two lines and a file name on one line](images/list-row-long-texts-light.png)
-
-Texts wrap unless you cut them.
-
-Set `clamp` only where a tap shows the whole title, and `oneLine` only for names such as file paths.
 
 ## Do and don't
 

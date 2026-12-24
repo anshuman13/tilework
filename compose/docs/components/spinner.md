@@ -14,12 +14,14 @@ since: 0.1.0
 
 ## When not to use
 
-- When you know what the page will look like, use [`SkeletonRows`](skeleton.md).
-- When you know how far it is, use [`Progress`](progress.md).
-- For work that takes minutes, use a [`WorkArc`](status-dot.md).
-- For rows that are read again, keep the old ones and use [`PullToRefresh`](pull-to-refresh.md).
+- When you know what the page will look like, use a [skeleton](skeleton.md).
+- When you know how far it is, use a [progress bar](progress.md).
+- For work that takes minutes, use a [ring for long work](status-dot.md).
+- For rows that are read again, keep the old ones and use [pull to refresh](pull-to-refresh.md).
 
 ## Example
+
+![A spinner with "Loading notes" under it](images/spinner-example-light.png)
 
 <!-- code: LoadingSample -->
 ```kotlin
@@ -29,17 +31,21 @@ Loading("Loading notes")
 
 ## Variants
 
-![A spinner with "Loading notes" under it](images/spinner-with-its-text-light.png)
+### Small place
 
-### Alone
+For a short load in a row or beside a button. Put a word beside the `Spinner`.
 
-![A spinner alone](images/spinner-short-load-light.png)
-
-For a short load in a small place.
+![A spinner before "Saving the note"](images/spinner-small-place-light.png)
 
 <!-- code: SpinnerSample -->
 ```kotlin
-Spinner()
+Row(
+    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Spinner()
+    Text("Saving the note", role = TextRole.Meta)
+}
 ```
 <!-- end -->
 

@@ -13,27 +13,31 @@ since: 0.1.0
 
 ## When not to use
 
-- On a phone held upright, use a [`NavBar`](nav-bar.md).
-- For more than about seven pages, use a [`SideDrawer`](side-drawer.md).
+- On a phone held upright, use a [navigation bar](nav-bar.md).
+- For more than about seven pages, use a [side drawer](side-drawer.md).
 
 ## Example
+
+![A rail with three pages beside a list of notes](images/nav-rail-example-light.png)
 
 <!-- code: NavRailSample -->
 ```kotlin
 var page by remember { mutableStateOf("Notes") }
-NavRail(
-    listOf(
-        RailItem("Notes", page == "Notes", { page = "Notes" }) { TileworkIcon("note") },
-        RailItem("Week", page == "Week", { page = "Week" }) { TileworkIcon("graph") }
-    ),
-    Modifier.height(Tokens.scrollMid)
-)
+val pages = listOf("Notes" to "note", "Week" to "calendar", "Settings" to "gear")
+Row(Modifier.height(Tokens.scrollMid)) {
+    NavRail(
+        pages.map { (name, icon) ->
+            RailItem(name, page == name, { page = name }) { TileworkIcon(icon) }
+        }
+    )
+    Column {
+        PageHeader(page)
+        ListRow("Garden plan", "Changed today", onClick = {})
+        ListRow("Shopping", "4 items", onClick = {})
+    }
+}
 ```
 <!-- end -->
-
-## Variants
-
-![A rail with three pages under each other](images/nav-rail-three-pages-light.png)
 
 ## Do and don't
 

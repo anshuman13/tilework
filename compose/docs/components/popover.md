@@ -14,21 +14,23 @@ since: 0.1.0
 
 ## When not to use
 
-- For a list of actions, use a [`Menu`](menu.md).
-- For more than fits in the card, use a [`Sheet`](sheet.md).
-- For the name of an icon, use a [`Tooltip`](tooltip.md).
+- For a list of actions, use a [menu](menu.md).
+- For more than fits in the card, use a [sheet](sheet.md).
+- For the name of an icon, use a [tooltip](tooltip.md).
 
 ## Example
 
 Put it in one `Box` with the element it opens from.
 
+![The button "8,420 steps" with a card that explains the number](images/popover-example-light.png)
+
 <!-- code: PopoverSample -->
 ```kotlin
 var open by remember { mutableStateOf(true) }
 Box {
-    Button("Why is this empty?", onClick = { open = true })
+    Button("8,420 steps", onClick = { open = true })
     Popover(open, onDismiss = { open = false }) {
-        Text("Notes show up here once you pin them.")
+        Text("Counted by the phone in your pocket. Steps without it are missing.")
     }
 }
 ```
@@ -36,7 +38,24 @@ Box {
 
 ## Variants
 
-![A card with two lines under the button that opened it](images/popover-about-this-number-light.png)
+### With a control
+
+For one or two small settings that belong to a button.
+
+![The button View with a card that holds a switch](images/popover-with-a-control-light.png)
+
+<!-- code: PopoverControlSample -->
+```kotlin
+var open by remember { mutableStateOf(true) }
+var finished by remember { mutableStateOf(true) }
+Box {
+    Button("View", onClick = { open = true })
+    Popover(open, onDismiss = { open = false }) {
+        Switch(finished, { finished = it }, label = "Show finished")
+    }
+}
+```
+<!-- end -->
 
 ## Do and don't
 

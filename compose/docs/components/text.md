@@ -16,11 +16,13 @@ since: 0.1.0
 
 ## When not to use
 
-- For text with headings, lists or code, use [`Markdown`](markdown.md).
-- For words that open something, use a [`Link`](link.md).
-- For the name of a group of rows, use a [`SectionHeader`](section.md).
+- For text with headings, lists or code, use [Markdown](markdown.md).
+- For words that open something, use a [link](link.md).
+- For the name of a group of rows, use a [section header](section.md).
 
 ## Example
+
+![A task with a smaller line under it](images/text-example-light.png)
 
 <!-- code: TextSample -->
 ```kotlin
@@ -33,31 +35,40 @@ Column {
 
 ## Variants
 
-![The five roles, from body to reading](images/text-roles-light.png)
+### Roles
+
+Pick the role by what the text is for, and the size follows. Set it with `role`.
+
+![The five roles with their sizes: body, meta, caption, label and reading](images/text-roles-light.png)
 
 ### Tones
 
-![The four tones: default, muted, red and green](images/text-tones-light.png)
+From top to bottom: default, muted for less, red for what failed, and green for what is done. Set it with `tone`.
 
-Muted for less, red for failed, green for done.
+![Four lines in the four tones](images/text-tones-light.png)
 
 ### Headings
 
-![The four levels of a heading](images/text-levels-light.png)
+Four levels, by weight and size: `LargeTitle` for the first page of an app, `Title`, `Headline` and `Section`.
 
-Four levels, by weight and size.
+![The four levels under each other](images/text-headings-light.png)
 
 <!-- code: HeadingSample -->
 ```kotlin
-Heading("Garden plan")
+Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    Heading("Garden", role = HeadingRole.LargeTitle)
+    Heading("Plan for the south wall")
+    Heading("What to plant", role = HeadingRole.Headline)
+    Heading("Before the summer", role = HeadingRole.Section)
+}
 ```
 <!-- end -->
 
 ### Parts of a sentence
 
-![A sentence with bold and coloured words](images/text-with-spans-light.png)
+For a word in bold or in a colour. Build the text with spans.
 
-Bold or coloured words.
+!["Leaves at 9:12" with the time in bold](images/text-parts-of-a-sentence-light.png)
 
 <!-- code: TextSpansSample -->
 ```kotlin
@@ -72,21 +83,21 @@ Text(
 
 ### One line
 
-![A long name cut off at the end of its line](images/text-tap-to-unfold-light.png)
+For a name that may be cut at the end. A tap shows the rest.
 
-Cut at the end. A tap shows the rest.
+![A long name cut off at the end of its line](images/text-one-line-light.png)
 
 <!-- code: OneLineSample -->
 ```kotlin
-OneLine("A long name that is cut at the end of the line and opens when you tap it")
+OneLine("Everything we want to plant along the south wall before the summer")
 ```
 <!-- end -->
 
-### Icons and text in one colour
+### One colour
 
-`ContentColor` sets the colour that icons and `SlotText` inside it take.
+For an icon and a word that belong together. `ContentColor` sets the colour that icons and `SlotText` inside it take.
 
-![An icon and a word in the accent colour](images/text-icons-and-text-take-the-colour-light.png)
+![A heart and "Saved" in the accent colour](images/text-one-colour-light.png)
 
 <!-- code: ContentColorSample -->
 ```kotlin

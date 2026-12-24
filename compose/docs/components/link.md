@@ -13,26 +13,45 @@ since: 0.1.0
 
 ## When not to use
 
-- For an action such as saving, use a [`Button`](button.md).
-- For an entry in a list, use a [`ListRow`](list-row.md).
-- For a link inside a sentence, give [`Text`](text.md) an `AnnotatedString` with a link annotation.
+- For an action such as saving, use a [button](button.md).
+- For an entry in a list, use a [list row](list-row.md).
+- For a link inside a sentence, give [text](text.md) an `AnnotatedString` with a link annotation.
 
 ## Example
 
+![A sentence about tomatoes with "Read the guide" under it](images/link-example-light.png)
+
 <!-- code: LinkSample -->
 ```kotlin
-Link("Read the guide", onClick = {})
+Column {
+    Text("Tomatoes need six hours of sun.")
+    Link("Read the guide", onClick = {})
+}
 ```
 <!-- end -->
 
 ## Variants
 
-![Links in body size and caption size, and one that is off](images/link-roles-light.png)
+### Small
+
+For a link that matters less, such as under a form. Set `role` to `TextRole.Caption`.
+
+![A small line about messages with "Stop the messages" under it](images/link-small-light.png)
+
+<!-- code: LinkSmallSample -->
+```kotlin
+Column {
+    Text("You get one message a week.", role = TextRole.Caption)
+    Link("Stop the messages", onClick = {}, role = TextRole.Caption)
+}
+```
+<!-- end -->
 
 ## States
 
-- One that is off is faded and takes no taps.
-- When it never works here, leave it out.
+One that is off is faded and takes no taps. When it never works here, leave it out.
+
+![A link that is faded](images/link-off-light.png)
 
 ## Do and don't
 

@@ -13,31 +13,41 @@ since: 0.1.0
 
 ## When not to use
 
-- For a flat list, use [`ListRow`](list-row.md).
-- For more than about four levels, open each folder as a page with [`Breadcrumbs`](breadcrumbs.md).
+- For a flat list, use a [list row](list-row.md).
+- For more than about four levels, open each folder as a page with [breadcrumbs](breadcrumbs.md).
 
 ## Example
+
+An entry with children opens and closes. One without calls `onOpen`.
+
+![Trips is open with Coast chosen, and Home is closed](images/tree-example-light.png)
 
 <!-- code: TreeSample -->
 ```kotlin
 var open by remember { mutableStateOf(setOf("trips")) }
+var chosen by remember { mutableStateOf("coast") }
+val trips = listOf("Coast", "Lake").map { TreeNode(it.lowercase(), it, icon = "note") }
+val rooms = listOf("Hall", "Kitchen").map { TreeNode(it.lowercase(), it, icon = "note") }
 Tree(
     nodes = listOf(
-        TreeNode("trips", "Trips", listOf(TreeNode("coast", "Coast"), TreeNode("lake", "Lake"))),
-        TreeNode("home", "Home", listOf(TreeNode("hall", "Hall")))
+        TreeNode("trips", "Trips", trips, icon = "folder"),
+        TreeNode("home", "Home", rooms, icon = "folder")
     ),
     open = open,
     onOpenChange = { open = it },
-    onOpen = {}
+    onOpen = { chosen = it },
+    selected = chosen
 )
 ```
 <!-- end -->
 
 ## Variants
 
-![A folder that is open with a chosen note and a closed folder in it](images/tree-folders-light.png)
+### Several levels
 
-An entry with children opens and closes. One without calls `onOpen`.
+Each level stands a little further in. Keep to about four of them.
+
+![A folder with a chosen note and another open folder in it](images/tree-folders-light.png)
 
 ## Do and don't
 

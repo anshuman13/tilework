@@ -13,34 +13,36 @@ since: 0.2.0
 
 ## When not to use
 
-- For a list of picks or a few details, use a [`Sheet`](sheet.md).
-- For a form that is saved with a button, use a [`FormSheet`](form-sheet.md).
-- For something people stay in for a while, open a page with a [`PageHeader`](page-header.md).
+- For a list of picks or a few details, use a [sheet](sheet.md).
+- For a form that is saved with a button, use a [form sheet](form-sheet.md).
+- For something people stay in for a while, open a page with a [page header](page-header.md).
 
 ## Example
+
+Leave out `menu` or `buttons` when there is nothing to put in them.
+
+![A note over the page it came from, with a cross, a menu, three facts and two buttons](images/page-sheet-example-light.png)
 
 <!-- code: PageSheetSample -->
 ```kotlin
 var open by remember { mutableStateOf(true) }
-Button("Open the note", onClick = { open = true })
 if (open) {
     PageSheet(
         onDismiss = { open = false },
-        menu = { dismiss -> MenuItem("Delete", "trash", onClick = dismiss, danger = true) },
-        buttons = { Button("Share", onClick = {}, Modifier.weight(1f)) }
+        menu = { dismiss -> MenuItem("Delete", "trash", dismiss, danger = true) },
+        buttons = {
+            Button("Share", onClick = {}, Modifier.weight(1f))
+            Button("Edit", {}, Modifier.weight(1f), variant = ButtonVariant.Filled)
+        }
     ) {
         Heading("Garden plan", Modifier.padding(horizontal = Tokens.listPad))
         SettingsRow("Shared with", value = "Noor", onClick = {})
+        SettingsRow("Notebook", value = "Garden", onClick = {})
+        SettingsRow("Changed", value = "Today")
     }
 }
 ```
 <!-- end -->
-
-## Variants
-
-![A page over a list, with a cross, a menu, a heading, two facts and two buttons](images/page-sheet-page-of-one-thing-light.png)
-
-Leave out `menu` or `buttons` when there is nothing to put in them.
 
 ## Do and don't
 
