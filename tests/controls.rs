@@ -780,6 +780,238 @@ fn a_dialog_from_a_toast_gives_the_focus_back_to_the_page(cx: &mut TestAppContex
     assert!(has_focus(&news, |n| &n.page, cx));
 }
 
+const LAYERS: [&str; 5] = ["modal", "question", "palette", "popover", "popover in modal"];
+
+// A page with one of `LAYERS` open and toasts.
+struct Covered {
+    page: FocusHandle,
+    kind: &'static str,
+    open: bool,
+    undone: usize,
+    toasts: Entity<Toasts>,
+}
+
+impl Render for Covered {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let view = cx.entity();
+        let close = move |cx: &mut App| {
+            view.update(cx, |v, cx| {
+                v.open = false;
+                cx.notify();
+            });
+        };
+        let popover = |open: bool| {
+            let close = close.clone();
+            popover("over", Button::new("filters", "Filters"), |_, _| {
+                div().child(Button::new("one", "One")).child(Button::new("two", "Two"))
+            })
+            .open(open)
+            .on_open_change(move |open, _, cx| {
+                if !open {
+                    close(cx);
+                }
+            })
+        };
+        let modal = || {
+            let close = close.clone();
+            Modal::new("over", "New trip", move |_, _, cx| close(cx)).child(Button::new("one", "One"))
+        };
+        let (yes, no, leave) = (close.clone(), close.clone(), close.clone());
+        let over = match self.kind {
+            "popover" => Some(popover(self.open).into_any_element()),
+            _ if !self.open => None,
+            "modal" => Some(modal().into_any_element()),
+            "question" => {
+                let ask = kit::dialog(
+                    "over",
+                    "Leave?",
+                    "Now.",
+                    "Leave",
+                    move |_, _, cx| yes(cx),
+                    move |_, _, cx| no(cx),
+                );
+                Some(ask.into_any_element())
+            }
+            "palette" => {
+                let palette = CommandPalette::new("over", move |_, cx| leave(cx));
+                Some(palette.command(Command::new("New", "", |_, _| ())).into_any_element())
+            }
+            _ => Some(modal().child(popover(true)).into_any_element()),
+        };
+        div()
+            .size_full()
+            .child(div().id("page").track_focus(&self.page))
+            .child(Button::new("under", "Under"))
+            .children(over)
+            .child(self.toasts.clone())
+    }
+}
+
+fn covered<'a>(kind: &'static str, cx: &'a mut TestAppContext) -> (Entity<Covered>, &'a mut VisualTestContext) {
+    cx.update(|cx| {
+        if !cx.has_global::<tilework_gpui::Theme>() {
+            gpui_kit::init(cx);
+            tilework_gpui::init(cx);
+        }
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let page = cx.focus_handle();
+            page.focus(window, cx);
+            cx.new(|cx| Covered {
+                page,
+                kind,
+                open: false,
+                undone: 0,
+                toasts: cx.new(|_| Toasts::default()),
+            })
+        })
+    });
+    let (handle, view) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+    (view, cx)
+}
+
+fn open_layer(view: &Entity<Covered>, cx: &mut VisualTestContext) {
+    view.update(cx, |v, cx| {
+        v.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+}
+
+fn push_undo(view: &Entity<Covered>, cx: &mut VisualTestContext) {
+    let undo = view.downgrade();
+    let toast = Toast::new("Not saved, because the server did not answer. ".repeat(3))
+        .tone(Tone::Err)
+        .action("Undo", move |_, cx| undo.update(cx, |v, _| v.undone += 1).unwrap());
+    let toasts = view.read_with(cx, |v, _| v.toasts.clone());
+    toasts.update(cx, |t, cx| t.push(toast, cx));
+    cx.run_until_parked();
+}
+
+fn focus_now(cx: &mut VisualTestContext) -> Option<FocusHandle> {
+    cx.update(|window, cx| window.focused(cx))
+}
+
+fn toasts_of(view: &Entity<Covered>, cx: &VisualTestContext) -> String {
+    held(&view.read_with(cx, |v, _| v.toasts.clone()), cx)
+}
+
+// A place on the text, on the action and on the cross of the only toast, which is as wide as a toast gets.
+fn parts_of_toast(cx: &mut VisualTestContext) -> [gpui_kit::Point<Pixels>; 3] {
+    let room = cx.update(|window, _| window.viewport_size());
+    let right = room.width / 2. + px(300.);
+    [px(300.), px(60.), px(20.)].map(|from| point(right - from, room.height - px(40.)))
+}
+
+#[gpui_kit::test]
+fn a_press_on_a_toast_leaves_what_is_open_under_it(cx: &mut TestAppContext) {
+    for kind in LAYERS {
+        for toast_first in [true, false] {
+            for part in 0..3 {
+                let at = format!("{kind}, toast first: {toast_first}, part {part}");
+                let (view, cx) = covered(kind, cx);
+                if toast_first {
+                    push_undo(&view, cx);
+                }
+                open_layer(&view, cx);
+                let inside = focus_now(cx);
+                assert!(
+                    inside.is_some() && inside != Some(view.read_with(cx, |v, _| v.page.clone())),
+                    "{at}"
+                );
+                if !toast_first {
+                    push_undo(&view, cx);
+                }
+                let place = parts_of_toast(cx)[part];
+                cx.simulate_click(place, Default::default());
+                cx.run_until_parked();
+                assert!(view.read_with(cx, |v, _| v.open), "{at}: closed");
+                assert_eq!(toasts_of(&view, cx) == "[]", part > 0, "{at}");
+                assert_eq!(view.read_with(cx, |v, _| v.undone), usize::from(part == 1), "{at}");
+                assert_eq!(focus_now(cx), inside, "{at}: the focus moved");
+                // Beside both.
+                cx.simulate_click(point(px(4.), px(400.)), Default::default());
+                cx.run_until_parked();
+                assert!(!view.read_with(cx, |v, _| v.open), "{at}: open");
+            }
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn f8_goes_from_what_is_open_to_a_toast_and_back(cx: &mut TestAppContext) {
+    for kind in LAYERS {
+        let (view, cx) = covered(kind, cx);
+        open_layer(&view, cx);
+        let inside = focus_now(cx);
+        press("f8", cx);
+        assert_eq!(focus_now(cx), inside, "{kind}: no toast");
+        push_undo(&view, cx);
+        press("f8", cx);
+        let undo = focus_now(cx);
+        assert_ne!(undo, inside, "{kind}");
+        // Tab goes round the toast, and never to the page.
+        press("tab", cx);
+        let cross = focus_now(cx);
+        assert!(cross != undo && cross != inside, "{kind}");
+        press("tab", cx);
+        assert_eq!(focus_now(cx), undo, "{kind}");
+        press("shift-tab", cx);
+        assert_eq!(focus_now(cx), cross, "{kind}");
+        press("f8", cx);
+        assert_eq!(focus_now(cx), inside, "{kind}: back");
+        press("f8", cx);
+        press("enter", cx);
+        assert_eq!(view.read_with(cx, |v, _| (v.undone, v.open)), (1, true), "{kind}");
+        assert_eq!(toasts_of(&view, cx), "[]", "{kind}");
+        assert_eq!(focus_now(cx), inside, "{kind}: after Undo");
+    }
+}
+
+#[gpui_kit::test]
+fn the_focus_goes_to_the_page_when_the_dialog_went_before_the_toast(cx: &mut TestAppContext) {
+    for kind in LAYERS {
+        let (view, cx) = covered(kind, cx);
+        open_layer(&view, cx);
+        push_undo(&view, cx);
+        press("f8", cx);
+        view.update(cx, |v, cx| {
+            v.open = false;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        press("enter", cx);
+        assert_eq!(toasts_of(&view, cx), "[]", "{kind}");
+        assert_eq!(focus_now(cx), Some(view.read_with(cx, |v, _| v.page.clone())), "{kind}");
+    }
+}
+
+#[gpui_kit::test]
+fn f8_goes_from_the_page_to_the_newest_toast_and_leaves_tab_as_it_is(cx: &mut TestAppContext) {
+    let (view, cx) = covered("modal", cx);
+    let page = focus_now(cx);
+    push_undo(&view, cx);
+    let toasts = view.read_with(cx, |v, _| v.toasts.clone());
+    toasts.update(cx, |t, cx| t.push(Toast::new("Copied"), cx));
+    cx.run_until_parked();
+    press("f8", cx);
+    press("enter", cx);
+    let left = toasts_of(&view, cx);
+    assert!(left.contains("Not saved") && !left.contains("Copied"), "{left}");
+    assert_eq!(focus_now(cx), page);
+    press("f8", cx);
+    let undo = focus_now(cx);
+    press("tab", cx);
+    let cross = focus_now(cx);
+    press("tab", cx);
+    let after = focus_now(cx);
+    assert!(![&page, &undo, &cross].contains(&&after), "{after:?}");
+}
+
 #[gpui_kit::test]
 fn a_toast_that_goes_by_itself_leaves_the_focus(cx: &mut TestAppContext) {
     let (news, cx) = news(cx);

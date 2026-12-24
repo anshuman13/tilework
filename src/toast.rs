@@ -1,8 +1,9 @@
-// News: a banner in the page, and toasts over it.
+// News: a banner in the page, and toasts over it and over what is open.
 use std::fmt;
 use std::rc::Rc;
 use std::time::Duration;
 
+use gpui_kit::base::TOP_PRIORITY;
 use gpui_kit::component::live_region::LiveRegion;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -10,6 +11,7 @@ use gpui_kit::*;
 use crate::button::{Button, IconButton};
 use crate::hooks::hooks;
 use crate::kit::{self, icon};
+use crate::layer;
 use crate::theme::Theme;
 use crate::tokens;
 use crate::tone::Tone;
@@ -22,7 +24,8 @@ type Close = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 struct Back {
     // What has the focus in the banner or toast.
     own: Option<WeakFocusHandle>,
-    to: Option<WeakFocusHandle>,
+    // When that was in a dialog, what had it before the dialog follows, and so on.
+    to: Vec<WeakFocusHandle>,
 }
 
 impl Back {
@@ -36,9 +39,10 @@ impl Back {
             return false;
         }
         let gone = own == here;
-        let given = own.is_some() && self.to == here;
+        let given = own.is_some() && self.to.first() == here.as_ref();
         if !gone {
-            self.to = here;
+            let way = layer::way_back(None, window, cx);
+            self.to = way.iter().map(FocusHandle::downgrade).collect();
         }
         gone || given
     }
@@ -49,8 +53,8 @@ impl Back {
 
     // False when the old place is not drawn.
     fn give(&self, window: &mut Window, cx: &mut App) -> bool {
-        let to = self.to.as_ref().and_then(WeakFocusHandle::upgrade);
-        let to = to.filter(|to| to.is_rendered(window));
+        let mut to = self.to.iter().filter_map(WeakFocusHandle::upgrade);
+        let to = to.find(|to| to.is_rendered(window));
         if let Some(to) = &to {
             to.focus(window, cx);
         }
@@ -298,8 +302,9 @@ impl Held {
     }
 }
 
-/// The toasts of a window. Make one with `cx.new(|_| Toasts::default())`, draw it as the last child of the window's
-/// root, and `push` news to it from anywhere.
+/// The toasts of a window, over its dialogs and menus too. Make one with `cx.new(|_| Toasts::default())`, draw it as the
+/// last child of the window's root, and `push` news to it from anywhere. F8 moves the focus to the newest toast, also out of
+/// a dialog, and back.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -320,6 +325,7 @@ impl Held {
 /// ```
 #[derive(Default)]
 pub struct Toasts {
+    known: bool,
     held: Vec<Held>,
     next: usize,
     hovered: bool,
@@ -382,6 +388,20 @@ impl Toasts {
         cx.notify();
     }
 
+    // The buttons, in the order of Tab.
+    fn stops(&self) -> Vec<FocusHandle> {
+        let mut stops = vec![];
+        for held in &self.held {
+            stops.extend(held.toast.action.is_some().then(|| held.action.clone()));
+            stops.push(held.cross.clone());
+        }
+        stops
+    }
+
+    fn has_focus(&self, window: &Window) -> bool {
+        self.held.iter().any(|h| h.is_focused(window))
+    }
+
     fn over(&mut self, key: usize, cx: &mut Context<Self>) {
         if let Some(held) = self.held.iter_mut().find(|h| h.key == key) {
             held.due = true;
@@ -430,6 +450,13 @@ impl Toasts {
 impl Render for Toasts {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
+        if !self.known && cx.has_global::<All>() {
+            self.known = true;
+            let this = cx.weak_entity();
+            let all = &mut cx.global_mut::<All>().0;
+            all.retain(|t| t.upgrade().is_some());
+            all.push(this);
+        }
         for held in self.held.iter_mut().filter(|h| h.watch.is_empty()) {
             for handle in [&held.action, &held.cross] {
                 held.watch.extend([
@@ -487,7 +514,7 @@ impl Render for Toasts {
                         .on_click(close(key, None)),
                 )
         });
-        div()
+        let stack = div()
             .absolute()
             .bottom(tokens::SPACE_16)
             .left_0()
@@ -508,6 +535,125 @@ impl Render for Toasts {
                         .on_hover(cx.listener(|this, on: &bool, _, cx| this.hover(*on, cx)))
                         .children(cards),
                 )
-            })
+            });
+        (0..ROUNDS).fold(stack.into_any_element(), |el, _| Over(Some(el)).into_any_element())
     }
+}
+
+// Under tooltips, which its own buttons have too, and over all else.
+const LAYER: usize = TOP_PRIORITY;
+// GPUI finds what is under the pointer by the order of these rounds: a dialog is in the first, a popover in it in the second,
+// a menu in that one in the third and its submenu in the fourth. In the last round the priority counts.
+const ROUNDS: usize = 4;
+
+// gpui's `deferred`, but what cuts off the place it stands in, such as a scroll area, cuts it off too.
+struct Over(Option<AnyElement>);
+
+impl Element for Over {
+    type RequestLayoutState = ();
+    type PrepaintState = ();
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, ()) {
+        let id = self.0.as_mut().map(|el| el.request_layout(window, cx));
+        (
+            id.unwrap_or_else(|| window.request_layout(Style::default(), [], cx)),
+            (),
+        )
+    }
+
+    fn prepaint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        _: Bounds<Pixels>,
+        (): &mut (),
+        window: &mut Window,
+        _: &mut App,
+    ) {
+        if let Some(el) = self.0.take() {
+            window.defer_draw(el, window.element_offset(), LAYER, Some(window.content_mask()));
+        }
+    }
+
+    fn paint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        _: Bounds<Pixels>,
+        (): &mut (),
+        (): &mut (),
+        _: &mut Window,
+        _: &mut App,
+    ) {
+    }
+}
+
+#[derive(Default)]
+struct All(Vec<WeakEntity<Toasts>>);
+
+impl Global for All {}
+
+// Those that show a toast in this window.
+fn shown(window: &Window, cx: &App) -> Vec<Entity<Toasts>> {
+    let all = cx.global::<All>().0.iter().filter_map(WeakEntity::upgrade);
+    all.filter(|t| t.read(cx).held.iter().any(|h| h.cross.is_rendered(window)))
+        .collect()
+}
+
+pub(crate) fn init(cx: &mut App) {
+    cx.set_global(All::default());
+    cx.intercept_keystrokes(stay).detach();
+    cx.observe_keystrokes(go).detach();
+}
+
+// F8 goes to the newest toast and back, unless the app has it for something else.
+fn go(event: &KeystrokeEvent, window: &mut Window, cx: &mut App) {
+    if event.keystroke.key != "f8" || event.keystroke.modifiers.modified() || event.action.is_some() {
+        return;
+    }
+    let shown = shown(window, cx);
+    if let Some(toasts) = shown.iter().find(|t| t.read(cx).has_focus(window)) {
+        toasts.update(cx, |t, cx| {
+            if !t.back.give(window, cx) {
+                window.blur(cx);
+            }
+        });
+    } else if let Some(held) = shown.last().and_then(|t| t.read(cx).held.last()) {
+        let first = held.toast.action.as_ref().map_or(&held.cross, |_| &held.action);
+        first.clone().focus(window, cx);
+    }
+}
+
+// Tab goes round the toasts while a dialog is open, and not to the page under it.
+fn stay(event: &KeystrokeEvent, window: &mut Window, cx: &mut App) {
+    let held = event.keystroke.modifiers;
+    if event.keystroke.key != "tab" || held.control || held.alt || held.platform || !layer::any_open(window, cx) {
+        return;
+    }
+    let shown = shown(window, cx);
+    let Some(toasts) = shown.iter().find(|t| t.read(cx).has_focus(window)) else {
+        return;
+    };
+    let stops = toasts.read(cx).stops();
+    let Some(at) = stops.iter().position(|s| s.is_focused(window)) else {
+        return;
+    };
+    let by = if held.shift { stops.len() - 1 } else { 1 };
+    let to = stops[(at + by) % stops.len()].clone();
+    to.focus(window, cx);
+    cx.stop_propagation();
 }

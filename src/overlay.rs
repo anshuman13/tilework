@@ -467,8 +467,8 @@ impl RenderOnce for Popover {
 }
 
 // Runs `close` after a press beside the card this stands in. What opens from the card, such as the list of a select, lies
-// over the window and takes its own presses.
-fn beside(close: impl Fn(&mut Window, &mut App) + 'static) -> impl IntoElement {
+// over the window and takes its own presses, and so does a toast.
+pub(crate) fn beside(close: impl Fn(&mut Window, &mut App) + 'static) -> impl IntoElement {
     let close = Rc::new(close);
     canvas(
         |_, window, _| {
@@ -486,7 +486,8 @@ fn beside(close: impl Fn(&mut Window, &mut App) + 'static) -> impl IntoElement {
         },
     )
     .absolute()
-    .inset_0()
+    // Over the border of the card too.
+    .inset(-tokens::LINE)
 }
 
 /// More about something while the pointer rests on it. Say nothing here that is not said elsewhere: the keyboard does

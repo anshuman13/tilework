@@ -40,7 +40,7 @@ Tab stops once at a list, tree, toolbar or tabs, where arrows move, and passes a
 | Enter, Shift F10 | opens the row or presses the button; opens the row's right click menu |
 | Shift ↑ ↓ | picks the next row too, where rows can be picked; with Home or End, all up to there |
 | Space | presses the button, changes the check or picks the row |
-| Escape | picks none, or closes what is on top |
+| Escape, F8 | picks none, or closes what is on top; goes to the newest toast and back |
 
 ## Scrolling
 

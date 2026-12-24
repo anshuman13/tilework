@@ -89,7 +89,7 @@ toasts.push(Toast::new("Could not save the trip: Not connected").tone(Tone::Err)
 
 ## Accessibility
 
-It is read out, waits while the pointer or focus is on it, and gives the focus back. Ten seconds are too short for some, so offer Undo elsewhere too.
+It is read out, and waits under the pointer or focus. F8 goes there and back, even from a dialog. Ten seconds can be short, so offer Undo elsewhere.
 
 ## API
 
@@ -99,7 +99,7 @@ It is read out, waits while the pointer or focus is on it, and gives the focus b
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Toasts` | The toasts of a window. Make one with `cx.new(\|_\| Toasts::default())`, draw it as the last child of the window's root, and `push` news to it from anywhere. |
+| `Toasts` | The toasts of a window, over its dialogs and menus too. Make one with `cx.new(\|_\| Toasts::default())`, draw it as the last child of the window's root, and `push` news to it from anywhere. F8 moves the focus to the newest toast, also out of a dialog, and back. |
 | `.push(toast, cx)` | Shows a toast for five seconds, or ten when it has an action, and longer while the pointer or the focus is on one. When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another that stays. When one goes while the focus is on it, the focus goes back to where it was. |
 | `.clear(cx)` | Takes all toasts away. |
 | `Toast` | One line of news for `Toasts`. |

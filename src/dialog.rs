@@ -10,6 +10,7 @@ use gpui_kit::*;
 
 use crate::hooks::hooks;
 use crate::layer::Layer;
+use crate::overlay::beside;
 use crate::press::pressed_filled;
 use crate::theme::Theme;
 use crate::{kit, tokens};
@@ -202,10 +203,10 @@ impl RenderOnce for Dialog {
             .border_color(c.border_strong)
             .bg(c.surf_overlay)
             .shadow_lg()
-            .on_mouse_down_out({
+            .child(beside({
                 let no = no.clone();
-                move |_, window, cx| no(window, cx)
-            })
+                move |window, cx| no(window, cx)
+            }))
             .child(
                 div()
                     .text_size(tokens::TEXT_TITLE)
