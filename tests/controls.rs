@@ -25,10 +25,10 @@ use tilework_gpui::kit::Tip;
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Banner, Breadcrumbs, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab, DocTabs, Field,
-    FilePicker, Hooks, IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Tag, Timeline, Toast,
-    Toasts, Tone, code_block, dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split, stat,
-    status_bar, status_item, tokens, toolbar,
+    Accordion, Banner, Breadcrumbs, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab,
+    DocTabs, Field, FilePicker, Hooks, IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Tag,
+    Timeline, Toast, Toasts, Tone, code_block, dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split,
+    stat, status_bar, status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -8153,4 +8153,145 @@ fn titles_keep_their_room_beside_two_actions(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(bounds_of("Import notes", cx).top(), bounds_of("New notebook", cx).top());
     assert_eq!(bounds_of("view", cx).size.height, px(30.));
+}
+
+// Draws again with these words in `said`, which the parts of an accordion are made from.
+fn now(words: &[&str], page: &Entity<Page>, cx: &mut VisualTestContext) {
+    page.update(cx, |p, cx| {
+        p.said = words.iter().map(|word| (*word).to_owned()).collect();
+        cx.notify();
+    });
+    cx.run_until_parked();
+}
+
+// The titles of the open parts of an accordion, sorted.
+fn open_parts(cx: &mut VisualTestContext) -> Vec<String> {
+    let heads = nodes(cx).into_iter().filter(|n| n["aria"]["role"] == "Button");
+    let open = heads.filter(|n| n["aria"]["expanded"] == true);
+    let mut open: Vec<_> = open.map(|n| n["aria"]["label"].as_str().unwrap().to_owned()).collect();
+    open.sort();
+    open
+}
+
+// "+" starts open and "-" is disabled. What follows "#" is the id.
+fn questions(state: &Page) -> Accordion {
+    state.said.iter().fold(Accordion::new("help"), |all, word| {
+        let (title, id) = word.split_once('#').map_or((&**word, None), |(t, id)| (t, Some(id)));
+        let all = match title.split_at(1) {
+            ("+", title) => all.open_part(title.to_owned(), "Text"),
+            ("-", title) => all.disabled_part(title.to_owned()),
+            _ => all.part(title.to_owned(), "Text"),
+        };
+        match id {
+            Some(id) => all.part_id(id.to_owned()),
+            None => all,
+        }
+    })
+}
+
+fn asked<'a>(words: &[&str], one: bool, cx: &'a mut TestAppContext) -> (Entity<Page>, &'a mut VisualTestContext) {
+    let draw: Draw = if one {
+        |state, _| questions(state).one_at_a_time().into_any_element()
+    } else {
+        |state, _| questions(state).into_any_element()
+    };
+    let (page, cx) = shown(draw, cx);
+    cx.simulate_accessibility_activation();
+    now(words, &page, cx);
+    (page, cx)
+}
+
+#[gpui_kit::test]
+fn a_part_stays_open_with_the_focus_as_others_come_go_and_move(cx: &mut TestAppContext) {
+    let (page, cx) = asked(&["One", "Two"], false, cx);
+    press("tab", cx);
+    press("enter", cx);
+    let orders: [&[&str]; 5] = [
+        &["New", "One", "Two"],
+        &["One", "Two"],
+        &["Two", "New", "One"],
+        &["-New", "One"],
+        &["One"],
+    ];
+    for words in orders {
+        now(words, &page, cx);
+        assert_eq!(open_parts(cx), ["One"], "{words:?}");
+        assert_eq!(focused_name(cx), "One", "{words:?}");
+    }
+    // The keys still reach it.
+    now(&["Two", "One"], &page, cx);
+    press("enter", cx);
+    assert!(open_parts(cx).is_empty());
+}
+
+#[gpui_kit::test]
+fn a_part_starts_as_it_says_and_comes_back_as_it_was_left(cx: &mut TestAppContext) {
+    let (page, cx) = asked(&["One", "+Two"], false, cx);
+    assert_eq!(open_parts(cx), ["Two"]);
+    press("tab", cx);
+    press("enter", cx);
+    press("tab", cx);
+    press("enter", cx);
+    assert_eq!(open_parts(cx), ["One"]);
+    now(&["+Three", "-Four"], &page, cx);
+    assert_eq!(open_parts(cx), ["Three"]);
+    now(&["+Two", "One", "+Three", "+Four"], &page, cx);
+    assert_eq!(open_parts(cx), ["Four", "One", "Three"]);
+    // Closed while it is disabled, and then as it was.
+    now(&["-One", "+Two"], &page, cx);
+    assert!(open_parts(cx).is_empty());
+    now(&["One", "+Two"], &page, cx);
+    assert_eq!(open_parts(cx), ["One"]);
+}
+
+#[gpui_kit::test]
+fn two_parts_with_one_title_open_apart(cx: &mut TestAppContext) {
+    let (page, cx) = asked(&["Trip", "Trip"], false, cx);
+    assert_eq!(count("Button", "Trip", cx), 2);
+    press("tab", cx);
+    press("tab", cx);
+    press("enter", cx);
+    assert_eq!(open_parts(cx), ["Trip"]);
+    now(&["New", "Trip", "Trip"], &page, cx);
+    assert_eq!(open_parts(cx), ["Trip"]);
+    // It is still the lower one.
+    press("shift-tab", cx);
+    press("enter", cx);
+    assert_eq!(open_parts(cx), ["Trip", "Trip"]);
+}
+
+#[gpui_kit::test]
+fn a_part_with_an_id_stays_open_as_its_title_changes(cx: &mut TestAppContext) {
+    let (page, cx) = asked(&["Trip#oslo", "Trip#lom", "lom"], false, cx);
+    press("tab", cx);
+    press("tab", cx);
+    press("enter", cx);
+    now(&["Trip#lom", "lom"], &page, cx);
+    assert_eq!(open_parts(cx), ["Trip"]);
+    now(&["lom", "Trip#oslo", "2 trips#lom"], &page, cx);
+    assert_eq!(open_parts(cx), ["2 trips"]);
+    assert_eq!(focused_name(cx), "2 trips");
+}
+
+#[gpui_kit::test]
+fn one_at_a_time_leaves_at_most_one_open_as_parts_come_and_go(cx: &mut TestAppContext) {
+    let (page, cx) = asked(&["+One", "+Two"], true, cx);
+    assert_eq!(open_parts(cx), ["One"]);
+    press("tab", cx);
+    press("tab", cx);
+    press("enter", cx);
+    assert_eq!(open_parts(cx), ["Two"]);
+    // The one that stood open stays, also below one that comes open.
+    now(&["+New", "One", "Two"], &page, cx);
+    assert_eq!(open_parts(cx), ["Two"]);
+    // Another opens while it is gone, so it comes back closed.
+    now(&["One", "+Three"], &page, cx);
+    assert_eq!(open_parts(cx), ["Three"]);
+    now(&["Two", "One", "+Three"], &page, cx);
+    assert_eq!(open_parts(cx), ["Three"]);
+    // And open when nothing else did.
+    now(&["Two", "One"], &page, cx);
+    assert!(open_parts(cx).is_empty());
+    now(&["Two", "One", "Three"], &page, cx);
+    assert_eq!(open_parts(cx), ["Three"]);
 }

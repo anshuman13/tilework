@@ -67,6 +67,7 @@ middle number and has a line that starts with "Breaking:".
   them, if its value is a plain text. A letter opens a closed one. With a search field in the list, these keys belong to it.
 - The list of a select or combobox says "No results" when nothing fits, from `Strings::no_result`. A screen reader is told so
   once the typing pauses, or the number of results of a combobox over a `SearchableVec`.
+- `Accordion::part_id` gives a part an id, for a title that changes or that two parts have.
 - `tokens::even_digits` gives digits of one width, for numbers that stand under each other or change in place.
 
 ### Changed
@@ -179,6 +180,9 @@ middle number and has a line that starts with "Breaking:".
 
 ### Fixed
 
+- An `Accordion` keeps the open part and the focus with their title when parts come, go or move. They went to the part that took
+  the place. A part that comes back is as the user left it.
+- `Accordion::one_at_a_time` shows one open part when two say that they start open, or when one that starts open comes later.
 - A long heading of a `Table` stays in its column. It ends in an ellipsis and shows in full in a tooltip, under the pointer and
   on the focus from the keyboard. Tab also stops at a cut heading that does not sort. The arrow of the sorted column stays.
 - A value that is wider than its column of a `Table` widens the column. It lay over the column before it.

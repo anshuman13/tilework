@@ -1,9 +1,11 @@
 //! Ways through an app: the path to a page, the pages of a list, parts that open, and trees.
 
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::fmt;
 use std::ops::Range;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use gpui_kit::base::A11yDisabledExt;
 use gpui_kit::base::actions::{ExtendSelectionDown, ExtendSelectionUp, SelectDown, SelectLeft, SelectRight, SelectUp};
@@ -428,13 +430,15 @@ impl RenderOnce for Pagination {
 }
 
 struct Part {
+    id: Option<ElementId>,
     title: SharedString,
     body: AnyElement,
     open: bool,
     disabled: bool,
 }
 
-/// Titles that open what is under them, in a card. It keeps by itself which are open.
+/// Titles that open what is under them, in a card. It keeps by itself which are open, by their title or `part_id`, also
+/// while a part is gone.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -475,6 +479,7 @@ impl Accordion {
 
     fn put(mut self, title: impl Into<SharedString>, body: impl IntoElement, open: bool, disabled: bool) -> Self {
         self.parts.push(Part {
+            id: None,
             title: title.into(),
             body: body.into_any_element(),
             open,
@@ -498,6 +503,15 @@ impl Accordion {
         self.put(title, Empty, false, true)
     }
 
+    /// An id for the part before it, so that it stays open and keeps the focus. For a title that changes, or that two parts
+    /// have.
+    pub fn part_id(mut self, id: impl Into<ElementId>) -> Self {
+        if let Some(part) = self.parts.last_mut() {
+            part.id = Some(id.into());
+        }
+        self
+    }
+
     /// Opening a part closes the others.
     pub fn one_at_a_time(mut self) -> Self {
         self.one = true;
@@ -505,21 +519,49 @@ impl Accordion {
     }
 }
 
+// The id of each part: its own, else its title. Equal ones go by their order.
+fn part_ids(parts: &[Part]) -> Vec<ElementId> {
+    let mut seen = HashMap::new();
+    let ids = parts.iter().map(|part| {
+        let n: &mut u64 = seen
+            .entry((part.id.clone(), part.id.is_none().then(|| part.title.clone())))
+            .or_default();
+        *n += 1;
+        match &part.id {
+            Some(id) => ElementId::NamedChild(Arc::new(id.clone()), format!("part-{n}").into()),
+            None => ElementId::NamedInteger(part.title.clone(), *n),
+        }
+    });
+    ids.collect()
+}
+
+// Puts the parts that are new in `open`, as they say. With `one`, a part that stood open closes one that comes open.
+fn settle(open: &mut HashMap<ElementId, bool>, ids: &[ElementId], parts: &[Part], one: bool) {
+    let shown = || ids.iter().zip(parts).filter(|(_, part)| !part.disabled);
+    let stood = shown().find(|(id, _)| open.get(id) == Some(&true));
+    for (id, part) in shown() {
+        open.entry(id.clone()).or_insert(part.open);
+    }
+    if one && let Some((keep, _)) = stood.or_else(|| shown().find(|(id, _)| open[*id])) {
+        open.iter_mut().for_each(|(id, open)| *open = id == keep);
+    }
+}
+
 impl RenderOnce for Accordion {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let first: Vec<bool> = self.parts.iter().map(|p| p.open).collect();
-        let state = window.use_keyed_state(self.id.clone(), cx, |_, _| first.clone());
-        let open = state.read(cx).clone();
         let one = self.one;
         let n = self.parts.len();
-        let parts = self.parts.into_iter().enumerate().map(|(i, part)| {
-            // A part that came later starts as it says.
-            let on = open.get(i).copied().unwrap_or(part.open) && !part.disabled;
-            let (state, first) = (state.clone(), first.clone());
+        let ids = part_ids(&self.parts);
+        let state = window.use_keyed_state(self.id.clone(), cx, |_, _| HashMap::new());
+        state.update(cx, |open, _| settle(open, &ids, &self.parts, one));
+        let open = state.read(cx).clone();
+        let parts = self.parts.into_iter().zip(ids).enumerate().map(|(i, (part, id))| {
+            let on = !part.disabled && open.get(&id) == Some(&true);
+            let state = state.clone();
             let off = part.disabled;
             let head = div()
-                .id(("title", i))
+                .id(id.clone())
                 .role(Role::Button)
                 .aria_label(part.title.clone())
                 .aria_expanded(on)
@@ -546,11 +588,10 @@ impl RenderOnce for Accordion {
                         .focus_visible(move |d| d.border_color(c.focus))
                         .on_click(move |_, _, cx| {
                             state.update(cx, |open, cx| {
-                                open.extend(first.iter().skip(open.len()));
                                 if one {
-                                    open.fill(false);
+                                    open.values_mut().for_each(|open| *open = false);
                                 }
-                                open[i] = !on;
+                                open.insert(id.clone(), !on);
                                 cx.notify();
                             });
                         })
