@@ -113,7 +113,7 @@ publishing {
     }
 }
 
-// Signs only where the key is given, as in the release workflow.
+// Signs only where the key is given, for `release.sh`.
 signing {
     val key = providers.environmentVariable("SIGNING_KEY").orNull
     if (key != null) {

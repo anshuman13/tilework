@@ -46,7 +46,7 @@ The pages in `docs/foundations` and `docs/patterns` work the same way, without a
 
 1. Raise `version` in `Cargo.toml`. A breaking change raises the middle number, everything else the last one.
 2. In `CHANGELOG.md`, put what is under "Unreleased" under the new version with its date.
-3. Run `./check.sh`, commit, and push a tag such as `gpui-v0.2.0`. The release workflow makes the GitHub release.
+3. Run `./check.sh`, commit and push. Then run `./release.sh gpui` in the root folder, which checks, tags and makes the GitHub release.
 
-The crate is not on crates.io. To publish it, the owner removes `publish = false` from `Cargo.toml` and adds the secret
-`CARGO_REGISTRY_TOKEN` to the repository. The next tag then publishes too.
+The crate is not on crates.io. To publish it, the owner removes `publish = false` from `Cargo.toml` and runs
+`cargo publish --locked` after the release.
