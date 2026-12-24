@@ -69,6 +69,7 @@ middle number and has a line that starts with "Breaking:".
 - The list of a select or combobox says "No results" when nothing fits, from `Strings::no_result`. A screen reader is told so
   once the typing pauses, or the number of results of a combobox over a `SearchableVec`.
 - `Accordion::part_id` gives a part an id, for a title that changes or that two parts have.
+- `Hooks::word_order` sets the order of names in a table, for a language with letters such as Å or É.
 - `tokens::even_digits` gives digits of one width, for numbers that stand under each other or change in place.
 
 ### Changed
@@ -184,6 +185,8 @@ middle number and has a line that starts with "Breaking:".
   text that take over a fifth of the window's height scroll with the content of a `Modal`.
 - A `Modal` and a `kit::dialog` show a line over their buttons while there is more to scroll.
 - A `kit::list` or `kit::card` in a `Modal` keeps its full height and scrolls with the dialog. It was cut off before.
+- `Sort::words` compares digits in a name by their value, so "Day 2" comes before "Day 10". It was the other way round. Names that
+  differ only in capitals now have a fixed order, where they were equal.
 
 ### Fixed
 

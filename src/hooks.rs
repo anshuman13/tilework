@@ -1,6 +1,7 @@
 // What an app can answer for the components. Kept per thread and not in a global, since a tooltip and a day's text are
 // made without a `cx`; all drawing is on the thread that calls `init`.
 use std::cell::Cell;
+use std::cmp::Ordering;
 use std::fmt;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -55,6 +56,10 @@ pub struct Hooks {
     pub axis_date: fn(&str, DateForm) -> String,
     /// How a number is written, with the fewest and the most decimals. The default writes "1,234.5".
     pub number_text: fn(f64, usize, usize) -> String,
+    /// Which of two names comes first from A to Z, for [`Sort::words`](crate::table::Sort::words). The default compares digits
+    /// by their value, so "Day 2" is before "Day 10", and ignores capitals. Letters such as É and Å come after Z: where they
+    /// belong depends on the language, so give the order of yours. Yours compares the digits too.
+    pub word_order: fn(&str, &str) -> Ordering,
     /// The time now in milliseconds since 1970. Set it to draw the same picture every day.
     pub now_ms: fn() -> i64,
     /// An extra child for an element with this tooltip, so a test can find the element by it. The default adds none.
@@ -80,6 +85,7 @@ const DEFAULT: Hooks = Hooks {
     day_text,
     axis_date,
     number_text,
+    word_order,
     now_ms,
     tooltip_mark: |_| None,
     failure: crate::kit::plain,
@@ -149,6 +155,36 @@ fn number_text(n: f64, least: usize, most: usize) -> String {
         out.push_str(&frac);
     }
     out
+}
+
+fn word_order(a: &str, b: &str) -> Ordering {
+    let (a, b) = (a.to_lowercase(), b.to_lowercase());
+    let (mut a, mut b) = (a.as_str(), b.as_str());
+    loop {
+        let (a_text, b_text) = (after_digits(a), after_digits(b));
+        let order = if a_text.len() < a.len() && b_text.len() < b.len() {
+            // Without zeros in front the longer one is larger, so no number type has to hold them.
+            let x = a[..a.len() - a_text.len()].trim_start_matches('0');
+            let y = b[..b.len() - b_text.len()].trim_start_matches('0');
+            (a, b) = (a_text, b_text);
+            x.len().cmp(&y.len()).then_with(|| x.cmp(y))
+        } else {
+            let (mut x, mut y) = (a.chars(), b.chars());
+            let (first, second) = (x.next(), y.next());
+            if first.is_none() && second.is_none() {
+                return Ordering::Equal;
+            }
+            (a, b) = (x.as_str(), y.as_str());
+            first.cmp(&second)
+        };
+        if order.is_ne() {
+            return order;
+        }
+    }
+}
+
+fn after_digits(text: &str) -> &str {
+    text.trim_start_matches(|c: char| c.is_ascii_digit())
 }
 
 fn now_ms() -> i64 {

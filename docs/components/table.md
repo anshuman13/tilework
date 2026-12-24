@@ -99,7 +99,7 @@ Name the table with `label` and each row with `aria_label`.
 | `table::Sort::down(by)` | Starts at the largest number, or at Z. |
 | `table::Sort::up(by)` | Starts at the smallest number, or at A. |
 | `.numbers(a, b)` | Compares two numbers in this order. Unknown numbers come last in both orders. |
-| `.words(a, b)` | Compares two texts in this order, without regard to capitals. |
+| `.words(a, b)` | Compares two texts in this order, as `Hooks::word_order` does: "Day 2" is before "Day 10", and capitals count only between texts that are otherwise the same. |
 | `table::number(text, color, under, c)` | A number at the right of its column, with a muted one under it. The column gets wider when one of them does not fit. |
 | `tokens::even_digits()` | Digits of one width, for `font_features`: numbers that stand under each other line up, and one that changes keeps its width. |
 <!-- end -->

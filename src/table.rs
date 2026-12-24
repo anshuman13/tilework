@@ -36,6 +36,11 @@ const GAP: Pixels = tokens::SPACE_16;
 /// let mut prices = [Some(3.), None, Some(5.)];
 /// prices.sort_by(|a, b| sort.numbers(*a, *b));
 /// assert_eq!(prices, [Some(5.), Some(3.), None]);
+///
+/// let sort = Sort::up("name");
+/// let mut names = ["Day 10", "Oslo", "Day 2"];
+/// names.sort_by(|a, b| sort.words(a, b));
+/// assert_eq!(names, ["Day 2", "Day 10", "Oslo"]);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Sort {
@@ -77,9 +82,10 @@ impl Sort {
         }
     }
 
-    /// Compares two texts in this order, without regard to capitals.
+    /// Compares two texts in this order, as `Hooks::word_order` does: "Day 2" is before "Day 10", and capitals count only
+    /// between texts that are otherwise the same.
     pub fn words(self, a: &str, b: &str) -> Ordering {
-        let order = a.to_lowercase().cmp(&b.to_lowercase());
+        let order = (hooks().word_order)(a, b).then_with(|| a.cmp(b));
         if self.up { order } else { order.reverse() }
     }
 }
@@ -596,6 +602,7 @@ mod tests {
     use core::prelude::v1::test;
 
     use super::*;
+    use crate::hooks::{Hooks, set};
 
     const NAME: Column = Column::first("Name", "name");
     const DAY: Column = Column::new("Today", "day", px(72.));
@@ -618,6 +625,121 @@ mod tests {
         };
         assert_eq!(sorted(Sort::down("x")), [Some(3.), Some(1.), Some(-2.), None, None]);
         assert_eq!(sorted(Sort::up("x")), [Some(-2.), Some(1.), Some(3.), None, None]);
-        assert_eq!(Sort::up("x").words("apple", "Beta"), Ordering::Less);
+    }
+
+    // Sorts the names from both ends, and in both orders.
+    fn assert_order(names: &[&str]) {
+        let back: Vec<_> = names.iter().rev().copied().collect();
+        for (sort, expected) in [(Sort::up("x"), names), (Sort::down("x"), &back)] {
+            for start in [names, &back] {
+                let mut sorted = start.to_vec();
+                sorted.sort_by(|a, b| sort.words(a, b));
+                assert_eq!(sorted, expected);
+            }
+        }
+    }
+
+    #[test]
+    fn digits_in_a_name_sort_by_their_value() {
+        assert_order(&["", "2 nights", "10 nights", "apple", "Beta"]);
+        assert_order(&["Day", "Day 1", "Day 2", "Day 10", "Days 1"]);
+        assert_order(&["Room 2 east", "Room 2 west", "Room 10 east"]);
+        assert_order(&["1.2.10", "1.10.2", "1.10.11"]);
+        assert_order(&["#1", "1", "a#1", "a1", "aa"]);
+    }
+
+    #[test]
+    fn digits_too_long_for_a_number_sort_by_their_value() {
+        let nines = "9".repeat(400);
+        let one_more = format!("1{}", "0".repeat(400));
+        let zeros = format!("{}8", "0".repeat(500));
+        assert_order(&[
+            &zeros,
+            "9",
+            "18446744073709551615",
+            "18446744073709551616",
+            &nines,
+            &one_more,
+        ]);
+    }
+
+    #[test]
+    fn names_that_differ_in_capitals_or_zeros_keep_one_order() {
+        assert_order(&[
+            "Day 0", "Day 01", "Day 1", "day 1", "Day 002", "Day 02", "Day 2", "Day 010",
+        ]);
+        assert_order(&["OSLO", "Oslo", "oslo", "Oslo 1", "oslo 2"]);
+        assert_eq!(Sort::up("x").words("Oslo", "Oslo"), Ordering::Equal);
+    }
+
+    #[test]
+    fn the_order_holds_between_any_three_names() {
+        let parts = [
+            "",
+            "0",
+            "00",
+            "2",
+            "02",
+            "10",
+            "a",
+            "A",
+            "É",
+            "å",
+            " ",
+            "-",
+            "٣",
+            "99999999999999999999999",
+        ];
+        let mut names: Vec<String> = Vec::new();
+        for a in parts {
+            for b in parts {
+                names.extend(["", "b", "7"].map(|c| format!("{a}{b}{c}")));
+            }
+        }
+        names.sort();
+        names.dedup();
+        for sort in [Sort::up("x"), Sort::down("x")] {
+            let table: Vec<Vec<_>> = names
+                .iter()
+                .map(|a| names.iter().map(|b| sort.words(a, b)).collect())
+                .collect();
+            for a in 0..names.len() {
+                for b in 0..names.len() {
+                    assert_eq!(table[a][b], table[b][a].reverse(), "{:?} {:?}", names[a], names[b]);
+                    assert_eq!(table[a][b].is_eq(), a == b, "{:?} {:?}", names[a], names[b]);
+                    if table[a][b].is_lt() {
+                        for c in 0..names.len() {
+                            assert!(
+                                !table[b][c].is_lt() || table[a][c].is_lt(),
+                                "{:?} {:?} {:?}",
+                                names[a],
+                                names[b],
+                                names[c]
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn an_app_can_give_the_order_of_its_language() {
+        assert_order(&["Oslo", "Zoo", "Ålesund"]);
+        assert_order(&["Zoo", "Ålesund", "Ærø"]);
+        set(Hooks {
+            word_order: |a, b| {
+                let key = |s: &str| s.replace('Æ', "{").replace('Ø', "|").replace('Å', "}");
+                key(a).cmp(&key(b))
+            },
+            ..Hooks::default()
+        });
+        assert_order(&["Zoo", "Ærø", "Ålesund"]);
+        set(Hooks {
+            word_order: |_, _| Ordering::Equal,
+            ..Hooks::default()
+        });
+        assert_order(&["Oslo", "oslo"]);
+        set(Hooks::default());
     }
 }
