@@ -84,7 +84,7 @@ The arrow keys move and Enter runs. Escape clears the field, then closes. Tab st
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `CommandPalette` | Finds and runs any command of the app by typing a part of its name. Draw it with `children` for as long as it is open: it takes the focus, keeps Tab inside, gives the focus back when it is gone, and starts empty each time. |
+| `CommandPalette` | Finds and runs any command of the app by typing a part of its name. Draw it with `children` for as long as it is open: it takes the focus, keeps Tab inside, gives the focus back when it is gone, and starts empty each time. In a low window its list is shorter and scrolls. |
 | `CommandPalette::new(id, close)` | An empty palette. `close` runs when the user leaves it or picks a command: stop drawing it then. |
 | `.placeholder(text)` | What the field says before anything is typed. |
 | `.command(command)` | One more command. |

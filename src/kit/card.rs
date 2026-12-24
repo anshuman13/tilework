@@ -245,7 +245,8 @@ pub fn show_all(id: impl Into<ElementId>, n: usize, c: &Colors) -> Stateful<Div>
     more_row(id, (hooks().strings.show_all)(n), c)
 }
 
-/// A muted line under a card that goes to where the rest of its rows are. Tab reaches it, and Enter or Space opens it.
+/// A muted line under a card that goes to where the rest of its rows are. Tab reaches it, and Enter or Space opens it. A
+/// long text ends in an ellipsis.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -263,6 +264,7 @@ pub fn more_link(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &C
         .aria_label(label.clone())
         .flex()
         .flex_none()
+        .max_w_full()
         .items_center()
         .gap(tokens::SPACE_4)
         // The border is for the ring of the focus, and the link takes no more room with it.
@@ -275,7 +277,7 @@ pub fn more_link(id: impl Into<ElementId>, label: impl Into<SharedString>, c: &C
         .text_color(c.fg_muted)
         .cursor_pointer()
         .hover(move |d| d.text_color(strong))
-        .child(label)
+        .child(div().min_w_0().truncate().child(label))
         .child(icon("chevron-right", px(12.), c.fg_muted));
     tab_stop(link, c)
 }

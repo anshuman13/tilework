@@ -97,7 +97,7 @@ With `deletes`, Enter alone does nothing. Escape cancels, and the focus goes bac
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::dialog(id, title, text, act, yes, no)` | Asks before something is done. `act` names the button, `yes` runs when it is pressed and `no` when it is not; stop drawing the dialog in both. |
+| `kit::dialog(id, title, text, act, yes, no)` | Asks before something is done. `act` names the button, `yes` runs when it is pressed and `no` when it is not; stop drawing the dialog in both. A long name takes more lines. |
 | `dialog::Dialog` | A question over the whole window, made with `dialog`. Draw it with `children` for as long as the app asks. |
 | `.deletes()` | Deletes or drops what cannot be had back at once: the button is red and Enter alone does not press it. |
 <!-- end -->

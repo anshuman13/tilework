@@ -116,7 +116,8 @@ impl Command {
 }
 
 /// Finds and runs any command of the app by typing a part of its name. Draw it with `children` for as long as it is open:
-/// it takes the focus, keeps Tab inside, gives the focus back when it is gone, and starts empty each time.
+/// it takes the focus, keeps Tab inside, gives the focus back when it is gone, and starts empty each time. In a low window
+/// its list is shorter and scrolls.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -237,7 +238,12 @@ impl RenderOnce for CommandPalette {
             }
         });
         let size = window.viewport_size();
+        // High up, so that the list keeps its place while it gets shorter.
+        let top = size.height * 0.12;
+        // Of the field and the list together. The list gives way.
+        let list = Styled::max_h(list, size.height - top - tokens::SPACE_24 - tokens::LINE * 2.);
         let card = div()
+            .debug_selector(|| "palette-card".into())
             .w(WIDTH)
             .max_w(size.width - tokens::SPACE_24 * 2.)
             .rounded(tokens::R_DIALOG)
@@ -261,8 +267,7 @@ impl RenderOnce for CommandPalette {
             .flex()
             .items_start()
             .justify_center()
-            // High up, so that the list keeps its place while it gets shorter.
-            .pt(size.height * 0.12)
+            .pt(top)
             .w(size.width)
             .h(size.height)
             .text_size(tokens::TEXT_BODY)

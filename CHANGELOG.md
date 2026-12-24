@@ -247,6 +247,9 @@ middle number and has a line that starts with "Breaking:".
   view.
 - An open menu stays 8px inside a narrow window. A long label or group name is cut, the shortcut stays in view, and a cut label
   shows in a tooltip under the pointer.
+- `CommandPalette` stays inside a low window: its list gets shorter and scrolls, so the marked command is always in view.
+- A long name of the button in `kit::dialog` takes more lines in a narrow window. Its first words were out of view.
+- A long text in `kit::more_link` ends in an ellipsis and keeps its arrow.
 - A long text in `kit::button`, `kit::primary`, `kit::more_row`, `menu::select`, `menu::count` or a segment ends in an ellipsis
   where it ran out of a narrow pane. Icons and arrows stay. The name in `menu::select` then shows in a tooltip, under the
   pointer and on the focus from the keyboard.

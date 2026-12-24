@@ -17,8 +17,9 @@ use tilework_gpui::chart::{self, Series};
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Avatar, Banner, Breadcrumbs, Button, Choices, Colors, Divider, Field, IconButton, Mode, Moment, Pagination, Tag,
-    Theme, Timeline, Toast, Toasts, Tone, avatars, kit, stat, status_bar, status_item, tokens, toolbar, window_bar,
+    Avatar, Banner, Breadcrumbs, Button, Choices, Colors, Divider, Field, IconButton, Modal, Mode, Moment, Pagination,
+    Tag, Theme, Timeline, Toast, Toasts, Tone, avatars, kit, stat, status_bar, status_item, tokens, toolbar,
+    window_bar,
 };
 
 use super::components::{Draw, Page, Sample};
@@ -318,6 +319,45 @@ impl Render for Opened {
     }
 }
 
+// Alone and beside the title of a section, with a long and a short text.
+fn full_links(c: &Colors) -> AnyElement {
+    let link = |id: &'static str, text: &'static str| kit::more_link(id, text, c);
+    div()
+        .flex()
+        .flex_col()
+        .items_start()
+        .gap(tokens::SPACE_16)
+        .child(link("long", LONG_TEXT))
+        .child(link("short", "All trips"))
+        .child(kit::section("Trips", c).w_full().child(link("beside", LONG_TEXT)))
+        .child(div().w_full().child(link("plain", LONG_TEXT)))
+        .into_any_element()
+}
+
+/// A question or a dialog whose button has a long name.
+struct Asks {
+    modal: bool,
+    act: &'static str,
+}
+
+impl Render for Asks {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let part = if self.modal {
+            Modal::new("ask", "Delete the stop?", |_, _, _| ())
+                .child("Its bookings go with it.")
+                .button(Button::new("no", "Cancel"))
+                .button(Button::new("yes", self.act).danger())
+                .into_any_element()
+        } else {
+            let text = "Its bookings go with it.";
+            kit::dialog("ask", "Delete the stop?", text, self.act, |_, _, _| (), |_, _, _| ())
+                .deletes()
+                .into_any_element()
+        };
+        kit::root(&Theme::of(cx).c).items_start().underline().child(part)
+    }
+}
+
 fn full_moments(_: &Colors) -> AnyElement {
     Timeline::new([
         Moment::new("Kim moved the trip to the second week of May").when(LONG_WHEN),
@@ -562,6 +602,7 @@ fn rows_tools_and_choices_stand_in_a_narrow_pane() {
         full_chips,
         full_moments,
         full_controls,
+        full_links,
     ];
     for wide in (240..=640).step_by(20) {
         let wide = wide as f32;
@@ -596,6 +637,39 @@ fn a_long_label_leaves_room_for_what_follows_it() {
         assert!(faces >= 8, "{faces} at {wide}");
         // Short ones stand as in a wide pane.
         assert_eq!(end(wide, short_controls)[..7], end(800., short_controls)[..7], "{wide}");
+    }
+}
+
+#[test]
+fn a_long_link_keeps_its_arrow() {
+    // The arrow with its gap, and the side of the link.
+    let after = 12. + 4. + 4.;
+    for wide in (240..=640).step_by(20) {
+        let wide = wide as f32;
+        let texts: Vec<_> = lines(&mut full(full_links, wide)).into_iter().flatten().collect();
+        let [long, short, title, beside, plain] = texts[..] else {
+            panic!("{texts:?} at {wide}")
+        };
+        for (left, right) in [long, beside, plain] {
+            assert!(right <= wide - after + 1. && right - left > 180., "{texts:?} at {wide}");
+        }
+        assert!(short.1 - short.0 > 40. && title.0 == 0., "{texts:?} at {wide}");
+    }
+}
+
+#[test]
+fn a_question_with_a_long_button_stands_in_a_narrow_window() {
+    let act = "Delete Harbour view and the walk along the river";
+    for wide in (240..=640).step_by(20) {
+        let room = size(px(wide as f32), px(400.));
+        for modal in [false, true] {
+            let view = move |_: &mut Window, _: &mut Context<Asks>| Asks { modal, act };
+            let mut shot = Shot::open_with(Arc::new(Letters::new()), room, Mode::Light, view);
+            shot.act(|window, _| {
+                let wrong = outside(window, px(0.), room.width, false);
+                assert!(wrong.is_empty(), "{modal} at {wide}: {}", wrong.join("\n"));
+            });
+        }
     }
 }
 

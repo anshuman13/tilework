@@ -5870,6 +5870,79 @@ fn a_screen_reader_gets_the_results_of_a_command_palette(cx: &mut TestAppContext
     assert_eq!(news(cx), ["3 commands"]);
 }
 
+// A palette with more commands than a window is high. The last one has a long name and a shortcut.
+fn many_commands(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let command = |i: usize| {
+        let (page, name) = (page.clone(), command_name(i));
+        let command = Command::new(name.clone(), "file", move |_, cx| say(&page, name.clone(), cx));
+        match i {
+            0..15 => command.group("Trips"),
+            29 => command.group("Go to").keys("secondary-shift-n"),
+            _ => command.group("Go to"),
+        }
+    };
+    CommandPalette::new("many", |_, _| ())
+        .commands((0..30).map(command))
+        .into_any_element()
+}
+
+fn command_name(i: usize) -> String {
+    match i {
+        29 => "Show the harbour and the walk along the river".into(),
+        _ => format!("Command {i}"),
+    }
+}
+
+#[gpui_kit::test]
+fn a_command_palette_stands_in_a_small_window(cx: &mut TestAppContext) {
+    let row = |i: usize, cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            window.find_by_label(&command_name(i)).bounds()
+        })
+    };
+    for (wide, high) in [(800., 400.), (320., 240.), (240., 300.)] {
+        let (page, cx) = shown(many_commands, cx);
+        let room = size(px(wide), px(high));
+        cx.simulate_resize(room);
+        cx.simulate_accessibility_activation();
+        cx.run_until_parked();
+        let card = bounds_of("palette-card", cx);
+        assert!(in_window(card, room), "{card:?} in {room:?}");
+        assert!(card.bottom() <= room.height - tokens::SPACE_24, "{card:?} in {room:?}");
+        // Up from the first goes to the last, and down from there to the first again and through all.
+        let steps = std::iter::once(("up", 29)).chain((0..30).map(|i| ("down", i)));
+        for (key, i) in steps {
+            press(key, cx);
+            let b = row(i, cx);
+            assert!(b.size.height > px(20.), "{i}: {b:?}");
+            assert!(b.is_contained_within(&card), "{i} is at {b:?} in {card:?}");
+        }
+        press("enter", cx);
+        assert_eq!(said(&page, cx), [command_name(29)]);
+        // The list keeps its place while it gets shorter.
+        cx.simulate_input("command 1");
+        cx.run_until_parked();
+        assert_eq!(bounds_of("palette-card", cx).top(), card.top());
+        cx.simulate_input("2");
+        cx.run_until_parked();
+        let short = bounds_of("palette-card", cx);
+        assert!(short.top() == card.top() && short.bottom() < card.bottom(), "{short:?}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_command_palette_is_as_high_as_before_in_a_large_window(cx: &mut TestAppContext) {
+    let (_, cx) = shown(many_commands, cx);
+    for high in [500., 600., 1000.] {
+        cx.simulate_resize(size(px(800.), px(high)));
+        cx.run_until_parked();
+        let card = bounds_of("palette-card", cx);
+        assert_eq!(card.top(), px(high * 0.12));
+        assert_eq!(card.size.height, px(395.), "{high}");
+    }
+}
+
 fn trip_entries(page: &Entity<Page>) -> Vec<Entry> {
     let entry = |name: &'static str| {
         let page = page.clone();
@@ -7597,6 +7670,46 @@ fn a_long_question_keeps_its_buttons_in_a_small_window(cx: &mut TestAppContext) 
 }
 
 #[gpui_kit::test]
+fn a_long_name_of_a_button_stays_whole_in_a_question(cx: &mut TestAppContext) {
+    let question: Draw = |state, page| {
+        let page = page.clone();
+        let act = if state.open { "Delete" } else { LONG };
+        kit::dialog(
+            "ask",
+            "Delete it?",
+            "It is gone.",
+            act,
+            move |_, _, cx| say(&page, "yes", cx),
+            |_, _, _| (),
+        )
+        .deletes()
+        .into_any_element()
+    };
+    let (page, cx) = shown(question, cx);
+    cx.simulate_accessibility_activation();
+    for (wide, high) in [(240., 300.), (300., 300.), (320., 240.), (800., 400.)] {
+        let room = size(px(wide), px(high));
+        cx.simulate_resize(room);
+        for short in [false, true] {
+            page.update(cx, |p, cx| {
+                p.open = short;
+                cx.notify();
+            });
+            cx.run_until_parked();
+            let act = bounds_of("question-act", cx);
+            assert!(in_window(act, room), "{act:?} in {room:?}");
+            assert_eq!(act.size.height > tokens::H_CONTROL, !short, "{act:?} in {room:?}");
+            assert!(in_window(bounds_of("question-cancel", cx), room), "{room:?}");
+            assert_eq!(count("Button", if short { "Delete" } else { LONG }, cx), 1);
+            assert!(!texts(cx).iter().any(|text| text == LONG));
+            cx.simulate_click(act.center(), Default::default());
+            cx.run_until_parked();
+        }
+    }
+    assert_eq!(said(&page, cx).len(), 8);
+}
+
+#[gpui_kit::test]
 fn the_keys_and_the_wheel_scroll_a_long_question(cx: &mut TestAppContext) {
     let (page, cx) = shown(long_question, cx);
     cx.simulate_resize(size(px(320.), px(240.)));
@@ -8724,6 +8837,7 @@ fn a_screen_reader_gets_a_cut_label_once_and_in_full(cx: &mut TestAppContext) {
             .child(part(kit::button("a", LONG, &c).into_any_element()))
             .child(part(kit::primary("b", LONG, "add", &c).into_any_element()))
             .child(kit::more_row("c", LONG, &c))
+            .child(kit::section("Trips", &c).child(kit::more_link("f", LONG, &c)))
             .child(menu::count("d", LONG.into(), "Who is here".into(), vec![], c.fg))
             .child(kit::segmented([kit::seg_item("e", LONG, true, &c)], &c))
             .into_any_element()
@@ -8732,6 +8846,7 @@ fn a_screen_reader_gets_a_cut_label_once_and_in_full(cx: &mut TestAppContext) {
     cx.simulate_accessibility_activation();
     assert_eq!(count("Button", LONG, cx), 4);
     assert_eq!(count("RadioButton", LONG, cx), 1);
+    assert_eq!(count("Link", LONG, cx), 1);
     assert!(!texts(cx).iter().any(|text| text == LONG));
 }
 

@@ -93,7 +93,7 @@ impl Dialog {
 }
 
 /// Asks before something is done. `act` names the button, `yes` runs when it is pressed and `no` when it is not; stop
-/// drawing the dialog in both.
+/// drawing the dialog in both. A long name takes more lines.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -257,8 +257,11 @@ impl RenderOnce for Dialog {
                     .flex()
                     .flex_none()
                     .items_center()
-                    .h(tokens::H_CONTROL)
+                    // A long name takes more lines, because it says what will happen.
+                    .max_w_full()
+                    .min_h(tokens::H_CONTROL)
                     .px(tokens::SPACE_12)
+                    .py(tokens::SPACE_2)
                     .rounded(tokens::R_CONTROL)
                     .border_1()
                     .border_color(fill)
@@ -266,12 +269,11 @@ impl RenderOnce for Dialog {
                     .text_size(tokens::TEXT_SMALL)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(ink)
-                    .whitespace_nowrap()
                     .cursor_pointer()
                     .hover(|d| d.opacity(0.9))
                     .active(pressed_filled(fill, ink, &c))
                     .focus_visible(kit::ring_inside(fill, ink))
-                    .child(self.act)
+                    .child(div().min_w_0().child(self.act))
                     .on_click({
                         let yes = yes.clone();
                         move |_, window, cx| yes(window, cx)
