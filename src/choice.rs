@@ -423,6 +423,30 @@ impl Choices {
         self.pick = Some(Rc::new(pick));
         self
     }
+
+    // The choice at `i`. `here` is whether the keys are on it.
+    fn part(&self, i: usize, here: bool, ring: bool, c: &Colors) -> impl Element + use<> {
+        let item = &self.items[i];
+        let on = self.at == Some(i);
+        let off = self.disabled || item.disabled;
+        let part = match self.form {
+            Form::Radio => radio(i, item, on, ring, c),
+            Form::Tabs => tab(i, item, on, ring, c),
+            Form::Segments => kit::segment(i, item.label.clone(), on, c).when(ring, |d| d.border_color(c.focus)),
+        };
+        part.aria_label(kit::counted(&item.label, item.count))
+            .aria_position_in_set(i + 1)
+            .aria_size_of_set(self.items.len())
+            // The focus stays on the group.
+            .when(here, |d| d.aria_active_descendant())
+            .when(off, |d| d.cursor_default())
+            .when(item.disabled && !self.disabled, |d| d.opacity(tokens::OFF))
+            .when(!off, |d| d.cursor_pointer())
+            .when_some(self.pick.clone().filter(|_| !off), |d, pick| {
+                d.on_click(move |_, w, cx| pick(&i, w, cx))
+            })
+            .a11y_disabled(off)
+    }
 }
 
 fn radio(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<Div> {
@@ -442,6 +466,7 @@ fn radio(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful
         .id(id)
         .role(Role::RadioButton)
         .aria_toggled(on.into())
+        .when_some(item.help.clone(), |d, h| d.aria_description(h))
         .flex()
         .items_start()
         .gap(tokens::SPACE_8)
@@ -502,16 +527,8 @@ struct Kept {
 impl RenderOnce for Choices {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let Self {
-            id,
-            label,
-            form,
-            items,
-            at,
-            disabled,
-            pick,
-        } = self;
-        let kept = window.use_keyed_state(id.clone(), cx, |_, cx| Kept {
+        let (form, at, disabled) = (self.form, self.at, self.disabled);
+        let kept = window.use_keyed_state(self.id.clone(), cx, |_, cx| Kept {
             focus: cx.focus_handle(),
             scroll: ScrollHandle::new(),
             seen: Rc::default(),
@@ -521,36 +538,19 @@ impl RenderOnce for Choices {
         if let Some(at) = at.filter(|_| form == Form::Tabs && seen.replace(at) != at) {
             scroll.scroll_to_item(at);
         }
-        let ringed = !disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+        let focused = !disabled && focus.is_focused(window);
+        let keys = window.last_input_was_keyboard();
         // Without a choice the ring is on the first one.
-        let ring_at = at.or_else(|| items.iter().position(|i| !i.disabled));
-        let n = items.len();
-        let parts: Vec<_> = items
-            .iter()
-            .enumerate()
-            .map(|(i, item)| {
-                let (on, ring) = (at == Some(i), ringed && ring_at == Some(i));
-                let part = match form {
-                    Form::Radio => radio(i, item, on, ring, &c),
-                    Form::Tabs => tab(i, item, on, ring, &c),
-                    Form::Segments => {
-                        kit::segment(i, item.label.clone(), on, &c).when(ring, |d| d.border_color(c.focus))
-                    }
-                };
-                let off = disabled || item.disabled;
-                let part = part
-                    .aria_label(kit::counted(&item.label, item.count))
-                    .aria_position_in_set(i + 1)
-                    .aria_size_of_set(n)
-                    .when(off, |d| d.cursor_default())
-                    .when(item.disabled && !disabled, |d| d.opacity(tokens::OFF))
-                    .when(!off, |d| d.cursor_pointer());
-                match pick.clone() {
-                    Some(pick) if !off => part.on_click(move |_, w, cx| pick(&i, w, cx)),
-                    _ => part,
-                }
+        let ring_at = at.or_else(|| self.items.iter().position(|i| !i.disabled));
+        let parts: Vec<_> = (0..self.items.len())
+            .map(|i| {
+                let here = focused && ring_at == Some(i);
+                self.part(i, here, here && keys, &c)
             })
             .collect();
+        let Self {
+            id, label, items, pick, ..
+        } = self;
         let inside = match form {
             Form::Radio => vec![
                 div()
@@ -610,7 +610,31 @@ mod tests {
     // Over the test macro that gpui_kit exports.
     use core::prelude::v1::test;
 
+    use gpui_kit::accesskit::Node;
+
     use super::*;
+    use crate::dark;
+
+    // GPUI's print of the accessibility tree leaves this out.
+    #[test]
+    fn a_screen_reader_is_told_which_choices_are_disabled() {
+        let told = |choices: Choices| {
+            [0, 1, 2].map(|i| {
+                let mut node = Node::new(Role::Unknown);
+                choices.part(i, false, false, &dark()).write_a11y_info(&mut node);
+                node.is_disabled()
+            })
+        };
+        for form in [Form::Radio, Form::Segments, Form::Tabs] {
+            // Before and after an arrow key.
+            for at in [0, 2] {
+                let items = || [Choice::new("Day"), Choice::new("Week").disabled(true), "Month".into()];
+                let choices = || Choices::new(form, "range", "Range", items(), at);
+                assert_eq!(told(choices()), [false, true, false], "{form:?}");
+                assert_eq!(told(choices().disabled(true)), [true; 3], "{form:?}");
+            }
+        }
+    }
 
     #[test]
     fn keys_step_over_what_cannot_be_chosen_and_stop_at_the_ends() {

@@ -645,7 +645,8 @@ impl RenderOnce for DocTabs {
         if seen.replace(Some(at)) != Some(at) {
             scroll.scroll_to_item(at);
         }
-        let ringed = focus.is_focused(window) && window.last_input_was_keyboard();
+        let focused = focus.is_focused(window);
+        let ringed = focused && window.last_input_was_keyboard();
         let places: Vec<_> = tabs.iter().map(|t| Choice::new(t.label.clone())).collect();
         let n = tabs.len();
         let parts: Vec<_> = tabs
@@ -655,7 +656,9 @@ impl RenderOnce for DocTabs {
                 let on = i == at;
                 let part = doc_tab(i, tab, on.then(|| focus.clone()), ringed && on, close.clone(), &c)
                     .aria_position_in_set(i + 1)
-                    .aria_size_of_set(n);
+                    .aria_size_of_set(n)
+                    // The focus stays on the row of tabs.
+                    .when(focused && on, |d| d.aria_active_descendant());
                 match pick.clone() {
                     Some(pick) => part.on_click(move |_, window, cx| pick(&i, window, cx)),
                     None => part,

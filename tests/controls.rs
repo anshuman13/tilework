@@ -328,6 +328,97 @@ fn the_arrows_choose_in_a_group(cx: &mut TestAppContext) {
     assert_eq!(said(&page, cx), ["2", "0"]);
 }
 
+// The role and the name of the part that a screen reader takes for the focus while that stays on its group.
+fn active(cx: &mut VisualTestContext) -> Option<(String, String)> {
+    let tree = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.debug_a11y_tree_json().unwrap()
+    });
+    let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
+    let node = &tree["nodes"][tree["active_descendant_focus"].as_str()?]["aria"];
+    let text = |key: &str| node[key].as_str().unwrap().to_owned();
+    Some((text("role"), text("label")))
+}
+
+fn groups(state: &Page, page: &Entity<Page>) -> AnyElement {
+    let rooms = || {
+        [
+            Choice::new("Single").help("One bed"),
+            Choice::new("Family").help("Sold out").disabled(true),
+            Choice::new("Double"),
+        ]
+    };
+    let at = |group: &str| {
+        let last = state.said.iter().rev().find_map(|s| s.strip_prefix(group));
+        last.map_or(0, |at| at.parse().unwrap())
+    };
+    let pick = |group: &'static str| {
+        let page = page.clone();
+        move |to: &usize, _: &mut Window, cx: &mut App| say(&page, format!("{group}{to}"), cx)
+    };
+    let days = || [Choice::new("Day"), Choice::new("Week").disabled(true), "Month".into()];
+    let parts = [Choice::new("Plan"), Choice::new("Costs").disabled(true), "Notes".into()];
+    let trips = ["Oslo", "Bergen"].map(DocTab::new);
+    // The box around them can have the focus too.
+    div()
+        .id("box")
+        .role(Role::Group)
+        .aria_label("Box")
+        .track_focus(&state.field)
+        .child(Choices::radio("room", "Room", rooms(), at("room")).on_pick(pick("room")))
+        .child(Choices::segments("range", "Range", days(), at("range")).on_pick(pick("range")))
+        .child(Choices::tabs("parts", "Parts", parts, at("parts")).on_pick(pick("parts")))
+        .child(DocTabs::new("open", "Open trips", trips, at("open")).on_pick(pick("open")))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_follows_the_arrows_in_a_group(cx: &mut TestAppContext) {
+    let (page, cx) = shown(groups, cx);
+    cx.simulate_accessibility_activation();
+    assert_eq!(active(cx), None);
+    for (group, role, before, after) in [
+        (("RadioGroup", "Room"), "RadioButton", "Single", "Double"),
+        (("RadioGroup", "Range"), "RadioButton", "Day", "Month"),
+        (("TabList", "Parts"), "Tab", "Plan", "Notes"),
+        (("TabList", "Open trips"), "Tab", "Oslo", "Bergen"),
+    ] {
+        press("tab", cx);
+        for (key, name) in [(None, before), (Some("right"), after)] {
+            if let Some(key) = key {
+                press(key, cx);
+            }
+            assert_eq!(active(cx), Some((role.into(), name.into())));
+            assert_eq!(focus_of(cx), (group.0.into(), group.1.into()));
+        }
+    }
+    // No part is active while the focus is on what is around the groups.
+    page.update_in(cx, |p, window, cx| p.field.focus(window, cx));
+    cx.run_until_parked();
+    assert_eq!(focus_of(cx), ("Group".into(), "Box".into()));
+    assert_eq!(active(cx), None);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_is_told_the_help_of_a_choice_once(cx: &mut TestAppContext) {
+    let (_, cx) = shown(groups, cx);
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    for _ in 0..2 {
+        let help = described("RadioButton", ["Single", "Family"], cx);
+        assert_eq!(help, [Some("One bed".to_owned()), Some("Sold out".to_owned())]);
+        assert_eq!(described("RadioButton", ["Double", "Month"], cx), [None, None]);
+        for word in ["Single", "Family", "Sold out", "Week", "Costs", "Oslo"] {
+            let tells = |n: &serde_json::Value| {
+                let part = n["aria"].as_object().unwrap();
+                part.values().filter(|v| v.as_str() == Some(word)).count()
+            };
+            assert_eq!(nodes(cx).iter().map(tells).sum::<usize>(), 1, "{word}");
+        }
+        press("down", cx);
+    }
+}
+
 #[gpui_kit::test]
 fn delete_closes_the_document_that_shows(cx: &mut TestAppContext) {
     let (page, cx) = shown(

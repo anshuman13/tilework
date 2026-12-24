@@ -98,6 +98,8 @@ Tab reaches the group, and the arrow keys choose.
 
 The label of `radio` is only read out, so show one with `Field::new`.
 
+The arrow keys pass over a disabled choice, but a screen reader can still find it and its help.
+
 ## API
 
 <details>

@@ -141,6 +141,8 @@ middle number and has a line that starts with "Breaking:".
 - A screen reader says a `kit::note` when it appears, and Tab reaches its buttons.
 - A screen reader calls a number of `Pagination` "Page 2", from `Strings::page`.
 - A screen reader is told the counts of tabs and of the rows of a `Sidebar`, and which `DocTab` has changes that are not saved.
+- A screen reader is told which of the `Choices` are disabled, and the help of a radio button. It follows the arrow keys from one
+  choice or `DocTab` to the next, while the focus stays on the group.
 - `kit::search` has a cross that clears it once it has text.
 - The search field in the list of a select or combobox takes its text from `Strings::search`.
 - The error of a `FilePicker` has the mark that other fields have.
