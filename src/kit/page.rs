@@ -5,7 +5,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use super::button::icon_still;
-use super::text::{full, shortened};
+use super::text::{WORDS_W, full, shortened};
 use crate::colours::Colors;
 use crate::reveal::follow_focus;
 use crate::said::{heading as title_of, said};
@@ -244,7 +244,7 @@ pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors
             .flex_col()
             // An action that leaves the title less room goes below it.
             .flex_grow_1()
-            .flex_basis(px(160.))
+            .flex_basis(WORDS_W)
             .min_w_0()
             .gap(tokens::SPACE_2)
             .child(

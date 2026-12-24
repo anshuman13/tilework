@@ -1,9 +1,11 @@
 // News: a banner in the page, and toasts over it and over what is open.
+use std::cell::Cell;
 use std::fmt;
 use std::rc::Rc;
 use std::time::Duration;
 
 use gpui_kit::base::TOP_PRIORITY;
+use gpui_kit::component::ElementExt;
 use gpui_kit::component::live_region::LiveRegion;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -105,6 +107,53 @@ impl BannerFocus {
     }
 }
 
+// A sign, the words beside it, their buttons and a cross at the upper right.
+fn parts(
+    sign: impl IntoElement,
+    words: Div,
+    least: Pixels,
+    buttons: Vec<Button>,
+    cross: Option<IconButton>,
+) -> Vec<Div> {
+    let seen = Rc::new(Cell::new(Bounds::default()));
+    let told = seen.clone();
+    let beside = tokens::ICON + tokens::SPACE_8;
+    let sign = div()
+        .absolute()
+        .top_0()
+        .bottom_0()
+        .left(-beside)
+        .flex()
+        .items_center()
+        .child(sign);
+    let words = div()
+        .relative()
+        .flex()
+        .items_center()
+        .min_h(tokens::H_CONTROL)
+        .child(sign)
+        .child(words)
+        .on_prepaint(move |b, _, _| told.set(b));
+    let row = kit::with_buttons(words, least, buttons).flex_grow_1().ml(beside);
+    let cross = cross.map(|cross| {
+        let place = canvas(
+            move |b, window, cx| {
+                let words = seen.get();
+                // In one line with the words, unless the buttons are below them.
+                let below = (b.center().y - words.center().y).abs() > tokens::LINE;
+                let top = if below { words.top() } else { b.top() };
+                let mut cross = cross.into_any_element();
+                let room = b.size.map(AvailableSpace::Definite);
+                cross.prepaint_as_root(point(b.left(), top), room, window, cx);
+                cross
+            },
+            |_, mut cross, window, cx| cross.paint(window, cx),
+        );
+        div().flex_none().child(place.size(tokens::H_CONTROL))
+    });
+    [row].into_iter().chain(cross).collect()
+}
+
 /// Something the user must know about this page, in the page itself and over its full width. When it goes while the focus
 /// is on it, the focus goes back to where it was.
 ///
@@ -157,7 +206,7 @@ impl Banner {
         self
     }
 
-    /// A button at its end.
+    /// A button at its end, or below the text in a narrow place.
     pub fn button(mut self, button: Button) -> Self {
         self.buttons.push(button);
         self
@@ -189,6 +238,15 @@ impl RenderOnce for Banner {
                 .focus(&cross)
                 .on_click(move |event, w, cx| close(event, w, cx))
         });
+        let sign = icon(self.tone.icon(), tokens::ICON, color);
+        let words = div()
+            .debug_selector(|| "banner-words".into())
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w_0()
+            .child(title.text_color(c.fg_strong))
+            .children(self.text.map(|t| LiveRegion::new("text", t).text_color(c.fg)));
         div()
             .id(self.id)
             .flex()
@@ -202,18 +260,7 @@ impl RenderOnce for Banner {
             .rounded(tokens::R_CARD)
             .bg(color.opacity(tokens::TINT))
             .text_size(tokens::TEXT_SMALL)
-            .child(icon(self.tone.icon(), tokens::ICON, color))
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w_0()
-                    .child(title.text_color(c.fg_strong))
-                    .children(self.text.map(|t| LiveRegion::new("text", t).text_color(c.fg))),
-            )
-            .children(buttons)
-            .children(close)
+            .children(parts(sign, words, kit::WORDS_W, buttons, close))
     }
 }
 
@@ -504,32 +551,35 @@ impl Render for Toasts {
                     .focus(&held.action)
                     .on_click(close(key, Some(act)))
             });
+            let action = Vec::from_iter(action);
+            // The button may go below the text, unless that leaves too little of it in a low window.
+            let under = most - tokens::SPACE_8 - tokens::H_CONTROL;
+            let (most, least) = if action.is_empty() || under < tokens::ROW_H {
+                (most, Pixels::ZERO)
+            } else {
+                (under, kit::least_width(&toast.text, window))
+            };
+            let sign = icon(toast.tone.icon(), tokens::ICON, toast.tone.color(&c));
+            let words = div()
+                .id("words")
+                .max_h(most)
+                .overflow_y_scroll()
+                .track_scroll(&held.scroll)
+                .text_color(c.fg)
+                .child(
+                    div()
+                        .debug_selector(move || format!("toast-text-{key}"))
+                        .child(LiveRegion::new("text", toast.text.clone())),
+                );
+            let cross = IconButton::new("close", hooks().strings.close, "close")
+                .focus(&held.cross)
+                .on_click(close(key, None));
             // The keys scroll it from its buttons.
             scroll_on_keys(kit::note_card(&c), &held.scroll, |_| true)
                 .id(("toast", key))
                 .debug_selector(move || format!("toast-{key}"))
                 .max_w_full()
-                .child(icon(toast.tone.icon(), tokens::ICON, toast.tone.color(&c)))
-                .child(
-                    div()
-                        .id("words")
-                        .min_w_0()
-                        .max_h(most)
-                        .overflow_y_scroll()
-                        .track_scroll(&held.scroll)
-                        .text_color(c.fg)
-                        .child(
-                            div()
-                                .debug_selector(move || format!("toast-text-{key}"))
-                                .child(LiveRegion::new("text", toast.text.clone())),
-                        ),
-                )
-                .children(action)
-                .child(
-                    IconButton::new("close", hooks().strings.close, "close")
-                        .focus(&held.cross)
-                        .on_click(close(key, None)),
-                )
+                .children(parts(sign, div().min_w_0().child(words), least, action, Some(cross)))
         });
         let stack = div()
             .absolute()

@@ -7522,11 +7522,12 @@ fn a_dialog_with_long_words_keeps_its_buttons_and_room_for_its_content(cx: &mut 
 
 #[gpui_kit::test]
 fn long_toasts_fit_in_a_small_window_and_close(cx: &mut TestAppContext) {
-    for many in [1, 3] {
+    for (many, acts) in [(1, false), (3, false), (1, true), (3, true)] {
         let (news, cx) = news(cx);
         cx.simulate_resize(SMALL);
         for i in 0..many {
             let toast = Toast::new(format!("{i} {}", REASON.repeat(14))).tone(Tone::Err);
+            let toast = if acts { toast.action("Undo", |_, _| ()) } else { toast };
             tell(&news, toast, cx);
         }
         cx.run_until_parked();
@@ -7688,4 +7689,117 @@ fn a_select_opens_over_a_popover_that_scrolled(cx: &mut TestAppContext) {
     assert_eq!(chosen.as_deref(), Some("Hamar"));
     // The popover is still open.
     assert!(cx.debug_bounds("city").is_some());
+}
+
+// A banner with two buttons and a cross, which say what was pressed.
+fn offline(page: &Entity<Page>) -> Banner {
+    let say = |word: &'static str| {
+        let page = page.clone();
+        move |_: &ClickEvent, _: &mut Window, cx: &mut App| say(&page, word, cx)
+    };
+    Banner::new("offline", Tone::Warn, "You are offline")
+        .text("Changes are saved on this device.")
+        .button(Button::new("retry", "Try again").on_click(say("retry")))
+        .button(Button::new("work", "Work offline").on_click(say("work")))
+        .on_close(say("close"))
+}
+
+#[gpui_kit::test]
+fn a_banner_keeps_its_text_readable_beside_its_buttons(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |_, page| {
+            let banner = div().debug_selector(|| "banner".into()).child(offline(page));
+            banner.into_any_element()
+        },
+        cx,
+    );
+    for wide in (240..=640).step_by(10) {
+        cx.simulate_resize(size(px(wide as f32), px(500.)));
+        cx.run_until_parked();
+        let banner = bounds_of("banner", cx);
+        let words = bounds_of("banner-words", cx);
+        assert!(words.size.width >= px(160.), "{wide}: {words:?}");
+        assert!(banner.size.height < px(180.), "{wide}: {banner:?}");
+        let cross = bounds_of("Close", cx);
+        for (name, word) in [("Try again", "retry"), ("Work offline", "work"), ("Close", "close")] {
+            let button = bounds_of(name, cx);
+            assert!(button.is_contained_within(&banner), "{wide}: {name} {button:?}");
+            assert!(!button.intersects(&words), "{wide}: {name} {button:?}");
+            assert_eq!(cross.right(), banner.right() - tokens::SPACE_6);
+            cx.simulate_click(button.center(), Default::default());
+            cx.run_until_parked();
+            assert_eq!(said(&page, cx).last().unwrap(), word, "{wide}");
+        }
+        if bounds_of("Try again", cx).top() >= words.bottom() {
+            assert_eq!(cross.top(), banner.top() + tokens::SPACE_6, "{wide}");
+        } else {
+            assert_eq!(cross.center().y, banner.center().y, "{wide}");
+        }
+    }
+    // The text, both buttons and the cross stand in one line, in the order of Tab at each width.
+    assert_eq!(bounds_of("banner", cx).size.height, px(54.));
+    for wide in [640., 300.] {
+        cx.simulate_resize(size(px(wide), px(500.)));
+        page.update(cx, |p, _| p.said.clear());
+        cx.update(|window, cx| page.read(cx).focus.clone().focus(window, cx));
+        for key in ["tab", "enter", "tab", "enter", "tab", "enter"] {
+            press(key, cx);
+        }
+        assert_eq!(said(&page, cx), ["retry", "work", "close"]);
+    }
+}
+
+#[gpui_kit::test]
+fn a_toast_keeps_its_text_readable_beside_a_long_action(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    let room = |wide| size(px(wide), px(500.));
+    cx.simulate_resize(room(240.));
+    let text = "The trip to Oslo was moved to the archive";
+    tell(&news, Toast::new(text).action("Show the archive", |_, _| ()), cx);
+    let (card, words) = (bounds_of("toast-0", cx), bounds_of("toast-text-0", cx));
+    let (action, cross) = (bounds_of("Show the archive", cx), bounds_of("Close", cx));
+    assert!(in_window(card, room(240.)), "{card:?}");
+    assert!(words.size.width > px(120.), "{words:?}");
+    assert!(action.top() >= words.bottom() && action.is_contained_within(&card));
+    assert!(cross.bottom() <= action.top() && cross.is_contained_within(&card));
+    // Beside it with room for both, and the card is as wide as they are.
+    cx.simulate_resize(room(800.));
+    let (card, action) = (bounds_of("toast-0", cx), bounds_of("Show the archive", cx));
+    assert_eq!(action.center().y, card.center().y);
+    assert_eq!(card.size.height, px(38.));
+    assert_eq!(bounds_of("Close", cx).center().y, card.center().y);
+    assert_eq!(bounds_of("Close", cx).left(), action.right() + tokens::SPACE_8);
+    cx.simulate_click(action.center(), Default::default());
+    cx.run_until_parked();
+    let toasts = news.read_with(cx, |n, _| n.toasts.clone());
+    assert_eq!(held(&toasts, cx), "[]");
+}
+
+#[gpui_kit::test]
+fn a_note_and_a_failure_keep_their_text_readable_beside_their_buttons(cx: &mut TestAppContext) {
+    let note: Draw = |_, _| {
+        let c = dark();
+        let button = |name: &'static str| kit::button(name, name, &c).debug_selector(move || name.into());
+        let text = "The trip to Oslo was moved to the archive";
+        kit::note(text, c.fg, vec![button("Undo"), button("Show")], &c)
+            .debug_selector(|| "part".into())
+            .into_any_element()
+    };
+    let failed: Draw = |_, _| {
+        let c = dark();
+        let retry = kit::button("Show", "Try again", &c).debug_selector(|| "Show".into());
+        kit::failed("Could not load the trips: HTTP 500", Some(retry), &c)
+            .debug_selector(|| "part".into())
+            .into_any_element()
+    };
+    for (draw, narrow, wide) in [(note, 90., 38.), (failed, 90., 38.)] {
+        let (_, cx) = shown(draw, cx);
+        for (width, most) in [(240., narrow), (640., wide)] {
+            let room = size(px(width), px(500.));
+            cx.simulate_resize(room);
+            let (part, button) = (bounds_of("part", cx), bounds_of("Show", cx));
+            assert!(button.is_contained_within(&part), "{part:?} {button:?}");
+            assert!(part.size.height <= px(most), "{part:?}");
+        }
+    }
 }

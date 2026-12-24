@@ -8,7 +8,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 use skrifa::instance::{LocationRef, Size as FontSize};
 use skrifa::{FontRef, MetadataProvider};
-use tilework_gpui::{Mode, Theme, kit, tokens};
+use tilework_gpui::{Banner, Button, Mode, Theme, Toast, Toasts, Tone, kit, tokens};
 
 use super::components::{Draw, Page, Sample};
 use super::offscreen::Shot;
@@ -63,6 +63,40 @@ struct Lined(Entity<Gallery>);
 impl Render for Lined {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div().size_full().underline().child(self.0.clone())
+    }
+}
+
+/// News with more buttons than the samples have, in a window as narrow as a side panel.
+struct Crowded(Entity<Toasts>);
+
+impl Render for Crowded {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let offline = Banner::new("offline", Tone::Warn, "You are offline")
+            .text("Changes are saved on this device.")
+            .button(Button::new("retry", "Try again"))
+            .button(Button::new("work", "Work offline"))
+            .on_close(|_, _, _| {});
+        let new = Banner::new("new", Tone::Info, "The timetable changes on Sunday")
+            .button(Button::new("see", "Show the changes"))
+            .on_close(|_, _, _| {});
+        let retry = kit::button("again", "Try again", &c);
+        let undo = vec![
+            kit::button("undo", "Undo", &c),
+            kit::button("show", "Show the archive", &c),
+        ];
+        let note = kit::note("The trip was moved to the archive", c.fg, undo, &c);
+        let parts = div().flex().flex_col().gap(tokens::SPACE_16).w_full();
+        let parts = parts
+            .child(offline)
+            .child(new)
+            .child(kit::failed("Could not load the trips: HTTP 500", Some(retry), &c))
+            .child(div().relative().h(px(120.)).child(note));
+        kit::root(&c)
+            .items_start()
+            .underline()
+            .child(parts)
+            .child(self.0.clone())
     }
 }
 
@@ -132,6 +166,25 @@ fn every_sample_stands_in_its_place_in_the_smallest_window() {
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn news_with_long_buttons_stands_in_a_narrow_window() {
+    for wide in [240., 300., 420., 640.] {
+        let room = size(px(wide), px(700.));
+        let mut shot = Shot::open_with(Arc::new(Letters::new()), room, Mode::Light, |_, cx| {
+            Crowded(cx.new(|cx| {
+                let mut toasts = Toasts::default();
+                let toast = Toast::new("The trip to Oslo was moved to the archive");
+                toasts.push(toast.action("Show the archive", |_, _| ()), cx);
+                toasts
+            }))
+        });
+        shot.act(|window, _| {
+            let wrong = outside(window, px(0.), px(wide), false);
+            assert!(wrong.is_empty(), "{wide}: {}", wrong.join("\n"));
+        });
+    }
 }
 
 #[test]

@@ -8,7 +8,7 @@ use gpui_kit::*;
 
 use super::button::button;
 use super::card::{ROW_MIN, ROW_PAD, card, list};
-use super::text::{full, icon};
+use super::text::{WORDS_W, full, icon, least_width, with_buttons};
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::said::{framed, news, numbered, said};
@@ -138,29 +138,25 @@ impl RenderOnce for Failed {
             });
             framed(details, frame)
         });
+        let line = div()
+            .text_size(tokens::TEXT_SMALL)
+            .text_color(c.err)
+            .child(news(self.line));
+        let details = details.map(IntoElement::into_any_element);
+        let buttons = details
+            .into_iter()
+            .chain(self.retry.map(IntoElement::into_any_element))
+            .collect();
         div()
             .flex()
             .flex_col()
             .w_full()
             .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(tokens::SPACE_8)
+                with_buttons(line, WORDS_W, buttons)
                     .min_h(px(34.))
                     .pl(ROW_PAD)
                     .pr(tokens::SPACE_6)
-                    .py(tokens::SPACE_4)
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .text_size(tokens::TEXT_SMALL)
-                            .text_color(c.err)
-                            .child(news(self.line)),
-                    )
-                    .children(details)
-                    .children(self.retry),
+                    .py(tokens::SPACE_4),
             )
             .children(self.raw.filter(|_| shown).map(|raw| {
                 div()
@@ -307,6 +303,19 @@ impl RenderOnce for Noted {
     }
 }
 
+#[derive(IntoElement)]
+struct NoteRow {
+    note: Noted,
+    end: Vec<Stateful<Div>>,
+}
+
+impl RenderOnce for NoteRow {
+    fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
+        let least = least_width(&self.note.text, window);
+        with_buttons(div().child(self.note), least, self.end)
+    }
+}
+
 /// What an action did ("Copied", "Not saved: ..."), over the foot of the page, so nothing under the pointer moves. The
 /// last child of the page's root, outside its scroll; `end` holds Undo and the close button, which Tab reaches. A screen
 /// reader says it when it comes and when its text changes.
@@ -320,6 +329,10 @@ impl RenderOnce for Noted {
 /// ```
 #[track_caller]
 pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, c: &Colors) -> Div {
+    let note = Noted {
+        text: text.into(),
+        at: Location::caller(),
+    };
     div()
         .absolute()
         .bottom(px(20.))
@@ -328,16 +341,7 @@ pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, 
         .px(tokens::SPACE_16)
         .flex()
         .justify_center()
-        .child(
-            note_card(c)
-                .min_w_0()
-                .text_color(tone)
-                .child(div().min_w_0().child(Noted {
-                    text: text.into(),
-                    at: Location::caller(),
-                }))
-                .children(end),
-        )
+        .child(note_card(c).min_w_0().text_color(tone).child(NoteRow { note, end }))
 }
 
 // The widest a note or a toast gets.

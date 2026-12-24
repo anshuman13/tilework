@@ -168,13 +168,35 @@ fn full_if(text: SharedString, is_cut: IsCut) -> impl IntoElement {
 }
 
 fn too_wide(text: &SharedString, room: Pixels, window: &mut Window) -> bool {
+    let size = window.text_style().font_size.to_pixels(window.rem_size());
     // A line cannot be shaped with a break in it.
-    let line: SharedString = text.replace('\n', " ").into();
-    let style = window.text_style();
-    let size = style.font_size.to_pixels(window.rem_size());
-    let run = style.to_run(line.len());
-    let shaped = window.text_system().shape_line(line, size, &[run], None);
-    shaped.width() > room + px(0.5)
+    line_width(text.replace('\n', " ").into(), size, window) > room + px(0.5)
+}
+
+fn line_width(line: SharedString, size: Pixels, window: &Window) -> Pixels {
+    let run = window.text_style().to_run(line.len());
+    window.text_system().shape_line(line, size, &[run], None).width()
+}
+
+// Buttons that leave the words beside them less room than this go below them.
+pub(crate) const WORDS_W: Pixels = px(160.);
+
+/// The least width of a small text beside its buttons, in a part that is only as wide as its text.
+pub(crate) fn least_width(text: &str, window: &Window) -> Pixels {
+    let lines = text
+        .lines()
+        .map(|l| line_width(l.to_owned().into(), tokens::TEXT_SMALL, window));
+    lines.fold(px(0.), Pixels::max).ceil().min(WORDS_W)
+}
+
+/// Words with their buttons at the right, or below them where the words would get less than `least`.
+pub(crate) fn with_buttons<B: IntoElement>(words: Div, least: Pixels, buttons: Vec<B>) -> Div {
+    let row = div().flex().flex_wrap().items_center().min_w_0().gap(tokens::SPACE_8);
+    row.child(words.flex_grow_1().flex_basis(least).min_w_0())
+        .when(!buttons.is_empty(), |d| {
+            let row = div().flex().flex_wrap().items_center().max_w_full();
+            d.child(row.gap(tokens::SPACE_8).children(buttons))
+        })
 }
 
 /// The name in a row whose tooltip is made with `tip_if` or `tip_row`: one line, which tells `cut` whether it is cut.

@@ -76,7 +76,7 @@ let banners = [
 | `Banner` | Something the user must know about this page, in the page itself and over its full width. When it goes while the focus is on it, the focus goes back to where it was. |
 | `Banner::new(id, tone, title)` | A banner with one line of text. |
 | `.text(text)` | More under that line, such as what to do. |
-| `.button(button)` | A button at its end. |
+| `.button(button)` | A button at its end, or below the text in a narrow place. |
 | `.on_close(close)` | Adds a close button. |
 | `Tone` | What a mark, banner or toast is about, which gives it its colour and icon. |
 | `Tone::Neutral` | Nothing to act on. |
