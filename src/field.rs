@@ -11,13 +11,13 @@ use gpui_kit::component::input::{Input, InputState, NumberInput, Textarea, Texta
 use gpui_kit::component::live_region::LiveRegion;
 use gpui_kit::component::select::{SearchableVec, Select, SelectDelegate, SelectItem, SelectState};
 use gpui_kit::component::slider::SliderState;
-use gpui_kit::component::{Disableable, Icon, IconName, Sizable};
+use gpui_kit::component::{Disableable, Icon, IconName, Sizable, Size, StyleSized};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::days::{self, Days};
 use crate::hooks::hooks;
-use crate::kit::icon;
+use crate::kit::{NAME_W, cut_named, icon};
 use crate::results::{Nothing, with_results};
 use crate::said::{framed, numbered, plain, said};
 use crate::select_keys::with_keys;
@@ -138,14 +138,18 @@ impl Field {
     pub fn text(label: impl Into<SharedString>, state: &Entity<InputState>) -> Self {
         let input = state.clone();
         Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
-            let typed = Input::new(&input)
-                .appearance(false)
-                .small()
-                .aria_label(given.said)
-                .disabled(given.disabled)
-                .when_some(given.before, |i, el| i.prefix(el))
-                .when_some(given.after, |i, el| i.suffix(el));
-            watched(typed, &input)
+            let (said, disabled) = (given.said, given.disabled);
+            let draw = move |before, after| {
+                let typed = Input::new(&input)
+                    .appearance(false)
+                    .small()
+                    .aria_label(said)
+                    .disabled(disabled)
+                    .when_some(before, |i: Input, el: AnyElement| i.prefix(el))
+                    .when_some(after, |i: Input, el: AnyElement| i.suffix(el));
+                watched(typed, &input)
+            };
+            beside(given.before, given.after, Pixels::ZERO, INPUT_GAP, draw)
         })
         .focused_by(state)
     }
@@ -168,14 +172,18 @@ impl Field {
     pub fn number(label: impl Into<SharedString>, state: &Entity<InputState>) -> Self {
         let input = state.clone();
         Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
-            let typed = NumberInput::new(&input)
-                .appearance(false)
-                .small()
-                .accessibility_label(given.said)
-                .disabled(given.disabled)
-                .when_some(given.before, |i, el| i.prefix(el))
-                .when_some(given.after, |i, el| i.suffix(el));
-            watched(typed, &input)
+            let (said, disabled) = (given.said, given.disabled);
+            let draw = move |before, after| {
+                let typed = NumberInput::new(&input)
+                    .appearance(false)
+                    .small()
+                    .accessibility_label(said)
+                    .disabled(disabled)
+                    .when_some(before, |i: NumberInput, el: AnyElement| i.prefix(el))
+                    .when_some(after, |i: NumberInput, el: AnyElement| i.suffix(el));
+                watched(typed, &input)
+            };
+            beside(given.before, given.after, STEP_BUTTONS, Pixels::ZERO, draw)
         })
         .focused_by(state)
     }
@@ -431,18 +439,133 @@ impl Field {
         self
     }
 
-    /// Something before the text of a text or number field, such as an icon.
+    /// Something before the text of a text or number field, such as an icon. The value keeps 96px: a longer plain text
+    /// is cut and shows in full in a tooltip.
     pub fn prefix(mut self, el: impl IntoElement) -> Self {
         self.before = Some(el.into_any_element());
         self
     }
 
     /// Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label.
+    /// A long one is cut as in `prefix`.
     pub fn suffix(mut self, el: impl IntoElement) -> Self {
         let mut el = el.into_any_element();
         self.unit = plain(&mut el);
         self.after = Some(el);
         self
+    }
+}
+
+// Of a small input of gpui-kit: the line of its text, what is between its parts, and the two buttons of a number.
+const INPUT_LINE: Rems = Rems(1.25);
+const INPUT_GAP: Pixels = tokens::SPACE_4;
+const STEP_BUTTONS: Pixels = tokens::SPACE_48;
+
+// Draws an input with what stands before and after its value. gpui-kit never makes these narrower, so that a long text
+// would leave no room for the value. How much there is shows only once the field has its place.
+fn beside(
+    before: Option<AnyElement>,
+    after: Option<AnyElement>,
+    buttons: Pixels,
+    gap: Pixels,
+    draw: impl FnOnce(Option<AnyElement>, Option<AnyElement>) -> AnyElement + 'static,
+) -> AnyElement {
+    let (mut before, mut after) = (before.map(Beside::new), after.map(Beside::new));
+    if ![&before, &after]
+        .into_iter()
+        .any(|part| matches!(part, Some(Beside::Text(_))))
+    {
+        return draw(before.map(Beside::whole), after.map(Beside::whole));
+    }
+    canvas(
+        move |b, window, cx| {
+            let [first, last] = [&mut before, &mut after].map(|part| part.as_mut().map(|p| p.width(window, cx)));
+            let gaps = gap * first.iter().chain(&last).count() as f32;
+            let room = (b.size.width - buttons - Size::Small.input_px() * 2. - gaps - NAME_W).max(Pixels::ZERO);
+            let [first, last] = shares(
+                [&before, &after].map(|part| matches!(part, Some(Beside::Text(_)))),
+                [first, last].map(Option::unwrap_or_default),
+                room,
+            );
+            let before = before.map(|part| part.drawn(first));
+            let mut input = draw(before, after.map(|part| part.drawn(last)));
+            input.prepaint_as_root(b.origin, b.size.map(AvailableSpace::Definite), window, cx);
+            input
+        },
+        |_, mut input, window, cx| input.paint(window, cx),
+    )
+    .w_full()
+    .input_h(Size::Small)
+    .into_any_element()
+}
+
+// The widths of two parts that ask for `asked`. Only a text can be `cut`, and of two long ones each gets half of the room.
+fn shares(cut: [bool; 2], asked: [Pixels; 2], room: Pixels) -> [Pixels; 2] {
+    let [first, last] = asked;
+    let share = |own: Pixels, other: Pixels, other_cut: bool| {
+        let left = room - other;
+        own.min(if other_cut { left.max(room / 2.) } else { left })
+            .max(Pixels::ZERO)
+    };
+    [
+        if cut[0] { share(first, last, cut[1]) } else { first },
+        if cut[1] { share(last, first, cut[0]) } else { last },
+    ]
+}
+
+enum Beside {
+    Text(SharedString),
+    Drawn(AnyElement),
+}
+
+impl Beside {
+    fn new(mut el: AnyElement) -> Self {
+        plain(&mut el).map_or(Self::Drawn(el), Self::Text)
+    }
+
+    fn whole(self) -> AnyElement {
+        match self {
+            Self::Text(text) => text.into_any_element(),
+            Self::Drawn(el) => el,
+        }
+    }
+
+    fn width(&mut self, window: &mut Window, cx: &mut App) -> Pixels {
+        // With the text style of the input, since it is laid out outside of it.
+        let input = div()
+            .input_text_size(Size::Small)
+            .line_height(INPUT_LINE)
+            .text_color(gpui_kit::component::Theme::global(cx).foreground);
+        let all = size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
+        match self {
+            Self::Text(text) => {
+                let line = input.whitespace_nowrap().child(text.clone());
+                line.into_any_element().layout_as_root(all, window, cx).width.ceil()
+            }
+            Self::Drawn(el) => {
+                // An element can be laid out only once, so this is the one that shows.
+                let part = std::mem::replace(el, Empty.into_any_element());
+                let mut part = input.child(part).into_any_element();
+                let room = part.layout_as_root(all, window, cx);
+                let laid = canvas(
+                    move |b, window, cx| {
+                        part.prepaint_at(b.origin, window, cx);
+                        part
+                    },
+                    |_, mut part, window, cx| part.paint(window, cx),
+                );
+                *el = laid.w(room.width).h(room.height).into_any_element();
+                room.width
+            }
+        }
+    }
+
+    // In the width it got. The name of the field says the text, or leaves it out.
+    fn drawn(self, wide: Pixels) -> AnyElement {
+        match self {
+            Self::Text(text) => cut_named(text).w(wide).into_any_element(),
+            Self::Drawn(el) => el,
+        }
     }
 }
 

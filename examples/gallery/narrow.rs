@@ -7,6 +7,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui_kit::base::ElementExt;
+use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::*;
 use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
@@ -15,8 +16,8 @@ use skrifa::{FontRef, MetadataProvider};
 use tilework_gpui::chart::{self, Series};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Banner, Breadcrumbs, Button, Choices, Colors, Divider, IconButton, Mode, Moment, Pagination, Tag, Theme, Timeline,
-    Toast, Toasts, Tone, kit, status_bar, status_item, tokens, toolbar, window_bar,
+    Banner, Breadcrumbs, Button, Choices, Colors, Divider, Field, IconButton, Mode, Moment, Pagination, Tag, Theme,
+    Timeline, Toast, Toasts, Tone, kit, status_bar, status_item, tokens, toolbar, window_bar,
 };
 
 use super::components::{Draw, Page, Sample};
@@ -259,6 +260,63 @@ fn full_moments(_: &Colors) -> AnyElement {
         Moment::new("Paid").when("11:30"),
     ])
     .into_any_element()
+}
+
+const SHOP: &str = "https://www.example.com/shops/";
+const SHOP_END: &str = ".example.com and all its pages";
+
+/// A field with something before and after a long value.
+struct Beside {
+    state: Entity<InputState>,
+    number: bool,
+    before: Option<fn(&Colors) -> AnyElement>,
+    after: Option<fn(&Colors) -> AnyElement>,
+}
+
+impl Render for Beside {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let state = &self.state;
+        let field = if self.number {
+            Field::number("Page", state)
+        } else {
+            Field::text("Page", state)
+        };
+        let field = match self.before {
+            Some(draw) => field.prefix(draw(&c)),
+            None => field,
+        };
+        let field = match self.after {
+            Some(draw) => field.suffix(draw(&c)),
+            None => field,
+        };
+        kit::root(&c)
+            .items_start()
+            .underline()
+            .child(div().w_full().child(field))
+    }
+}
+
+type Side = Option<fn(&Colors) -> AnyElement>;
+
+const TEXT_BEFORE: Side = Some(|_| SHOP.into_any_element());
+const TEXT_AFTER: Side = Some(|_| SHOP_END.into_any_element());
+const UNIT: Side = Some(|_| "kg".into_any_element());
+const GLOBE: Side = Some(|c| kit::icon("globe", tokens::ICON, c.fg_muted).into_any_element());
+
+fn fields(wide: f32, number: bool, before: Side, after: Side) -> Shot<Beside> {
+    let room = size(px(wide), px(100.));
+    let value = if number {
+        "123456789012345678901234567890"
+    } else {
+        "harbour-view-and-the-walk-along-the-river-to-the-old-mill"
+    };
+    Shot::open_with(Arc::new(Letters::new()), room, Mode::Light, move |window, cx| Beside {
+        state: cx.new(|cx| InputState::new(window, cx).default_value(value)),
+        number,
+        before,
+        after,
+    })
 }
 
 const LONG_COLUMNS: &[Column] = &[
@@ -548,6 +606,54 @@ fn the_title_of_a_row_keeps_its_room() {
             // "Oslo" is whole.
             let least = if row == 1 { 29. } else { 96. };
             assert!(room >= least - 1., "{room} for the title of row {row} at {wide}");
+        }
+    }
+}
+
+#[test]
+fn the_value_of_a_field_keeps_its_room() {
+    // What stands before and after, and how many units are among them.
+    let cases: [(Side, Side, usize); 8] = [
+        (None, None, 0),
+        (GLOBE, UNIT, 1),
+        (TEXT_BEFORE, None, 0),
+        (None, TEXT_AFTER, 0),
+        (TEXT_BEFORE, TEXT_AFTER, 0),
+        (TEXT_BEFORE, UNIT, 1),
+        (GLOBE, TEXT_AFTER, 0),
+        (UNIT, GLOBE, 1),
+    ];
+    for wide in (240..=640).step_by(20) {
+        let wide = wide as f32;
+        for number in [false, true] {
+            for (i, (before, after, units)) in cases.into_iter().enumerate() {
+                let what = format!("{i} at {wide}, number {number}");
+                let mut shot = fields(wide, number, before, after);
+                let state = shot.cx.read_entity(&shot.view, |f, _| f.state.clone());
+                let value = shot.cx.read_entity(&state, |s, _| s.input_bounds());
+                let (left, right) = (f32::from(value.left()), f32::from(value.right()));
+                assert!(right - left >= 95.5, "{what}: {left}..{right}");
+                let mut unit = 0;
+                shot.act(|window, _| {
+                    // The value scrolls in its place, and the rest is whole or has an ellipsis.
+                    let wrong = outside(window, px(0.), px(wide), true);
+                    assert!(wrong.is_empty(), "{what}: {}", wrong.join("\n"));
+                    let scale = window.scale_factor();
+                    for text in window.painted_underlines() {
+                        let from = text.bounds.left().as_f32() / scale;
+                        let to = from + text.bounds.size.width.as_f32() / scale;
+                        // The label stands above.
+                        let label = text.bounds.bottom().as_f32() / scale < f32::from(value.top());
+                        if label || from >= left - 0.5 && from < right || from < left && to > right {
+                            continue;
+                        }
+                        assert!(to <= left + 0.5 || from >= right - 0.5, "{what}: {from}..{to}");
+                        // "kg" is about 16 wide.
+                        unit += usize::from((14. ..18.).contains(&(to - from)));
+                    }
+                });
+                assert!(unit >= units, "{what}: the unit is cut");
+            }
         }
     }
 }

@@ -96,8 +96,8 @@ Enter makes a new line, so give a button that saves.
 | `.required()` | Must be filled in. |
 | `.disabled(disabled)` | Cannot be changed now. |
 | `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
-| `.prefix(el)` | Something before the text of a text or number field, such as an icon. |
-| `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. |
+| `.prefix(el)` | Something before the text of a text or number field, such as an icon. The value keeps 96px: a longer plain text is cut and shows in full in a tooltip. |
+| `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. A long one is cut as in `prefix`. |
 <!-- end -->
 
 </details>

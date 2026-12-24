@@ -242,6 +242,8 @@ middle number and has a line that starts with "Breaking:".
   view. With 100 pages or more both buttons now also stay in place as the page changes.
 - The title of a `window_bar` ends in an ellipsis where it is too long and shows in full in a tooltip. It pushed the buttons out of
   view.
+- The value of `Field::text` and `Field::number` keeps at least 96px. A long plain text in `prefix` or `suffix` is cut and shows in
+  full in a tooltip. It left no room for the value and ran out of the field.
 
 ## [0.1.0] - 2026-12-23
 

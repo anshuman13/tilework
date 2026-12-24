@@ -8966,3 +8966,62 @@ fn a_window_moves_by_its_cut_title(cx: &mut TestAppContext) {
     cx.simulate_mouse_down(at, MouseButton::Left, Default::default());
     cx.simulate_mouse_move(point(px(103.), px(117.)), Some(MouseButton::Left), Default::default());
 }
+
+// A text and a number field with this before and after their values, each in a box of 240 by 100.
+struct Between([Entity<InputState>; 2], &'static str);
+
+impl Render for Between {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let [text, number] = &self.0;
+        let fields = [Field::text("Text", text), Field::number("Number", number)];
+        let fields = fields.map(|field| field.label_hidden().prefix(self.1).suffix(self.1));
+        div()
+            .size_full()
+            .children(fields.map(|field| div().w(px(240.)).h(px(100.)).child(field)))
+    }
+}
+
+fn between<'a>(side: &'static str, cx: &'a mut TestAppContext) -> &'a mut VisualTestContext {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |window, cx| {
+            let states = [(); 2].map(|()| cx.new(|cx| InputState::new(window, cx).default_value("31")));
+            cx.new(|_| Between(states, side))
+        })
+    });
+    let (handle, _) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    cx
+}
+
+#[gpui_kit::test]
+fn a_cut_text_beside_a_value_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    for (side, tips) in [("kg", 0), (LONG, 1)] {
+        let cx = between(side, cx);
+        // Before and after the value of the text field, and then of the number.
+        for (x, y) in [(15., 14.), (222., 14.), (40., 114.), (198., 114.)] {
+            assert_eq!(rests(x, y, cx), tips, "{side} at {x}, {y}");
+            assert_eq!(rests(600., 400., cx), 0, "{side} beside {x}, {y}");
+        }
+        // Over the value.
+        assert_eq!(rests(120., 14., cx), 0, "{side}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_a_cut_unit_once_and_in_full(cx: &mut TestAppContext) {
+    let cx = between(LONG, cx);
+    let names: Vec<_> = named(cx).into_iter().map(|(_, name)| name).collect();
+    for field in ["Text", "Number"] {
+        let name = format!("{field}, {LONG}");
+        assert_eq!(names.iter().filter(|n| **n == name).count(), 1, "{names:?}");
+    }
+    assert_eq!(names.iter().filter(|name| name.contains(LONG)).count(), 2, "{names:?}");
+    assert!(!texts(cx).iter().any(|text| text.contains(LONG)));
+}
