@@ -1,0 +1,101 @@
+---
+title: Icon
+group: Content
+summary: Draws a small, familiar picture beside a word.
+names: [kit::icon, kit::tile, file_icon::icon, file_icon::kind_of, file_icon::folder_color]
+also: [glyph, symbol, octicon, file type]
+related: [icon-button, avatar]
+since: 0.1.0
+---
+
+## Example
+
+The name is that of a codicon, and a wrong one draws nothing.
+
+![A grey calendar before the word Friday](images/icon-example-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: example -->
+```rust
+div()
+    .flex()
+    .items_center()
+    .gap(tokens::SPACE_6)
+    .child(kit::icon("calendar", tokens::ICON, c.fg_muted))
+    .child("Friday")
+```
+<!-- end -->
+
+</details>
+
+## Variants
+
+![A row that starts with a book on a teal tile](images/icon-tile-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: tile -->
+```rust
+let row = kit::row("guidebook", &c)
+    .child(kit::tile("book", c.hue_teal))
+    .child(kit::lines("Guidebook", None, &c));
+```
+<!-- end -->
+
+</details>
+
+![A folder, a Rust file and a picture, each with its own icon](images/icon-files-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: files -->
+```rust
+let icons = [
+    file_icon::icon("docs", true, false),
+    file_icon::icon("main.rs", false, false),
+    file_icon::icon("photo.png", false, false),
+];
+```
+<!-- end -->
+
+</details>
+
+## When to use
+
+- Before the text of a row or button
+- A tile, for the kind of thing a row is
+
+## When not to use
+
+- An icon button, for an action
+- No icon, as decoration
+
+## Do and don't
+
+- Do take the size from the tokens: `ICON` or `ICON_SMALL`.
+- Do use the same icon for the same thing everywhere.
+
+## Accessibility
+
+Icons are not read out, so the word beside one must say the same.
+
+## API
+
+<details>
+<summary>API</summary>
+
+<!-- api -->
+| Name | What it does |
+| --- | --- |
+| `kit::icon(name, size, color)` | A codicon by its name, such as "check". File icons are in `file_icon`. |
+| `kit::tile(name, tone)` | A small square icon tile leading a row. |
+| `file_icon::icon(name, dir, open)` | The 16px icon for a file, or a folder (open or shut). |
+| `file_icon::kind_of(name)` | The icon of a file by its name or path, without drawing it. |
+| `file_icon::folder_color(name)` | The colour of a folder by its name, as 0xrrggbb. |
+<!-- end -->
+
+</details>

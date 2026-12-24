@@ -1,0 +1,415 @@
+// A page as one list of unlike rows (heads, fields, card rows) that builds only the rows in view, for the pages whose
+// rows grow with use. Rows are told apart by their keys, so the scroll position holds when others come or go.
+use std::cell::{Cell, RefCell};
+use std::fmt;
+use std::ops::Range;
+use std::rc::Rc;
+
+use gpui_kit::component::ElementExt;
+use gpui_kit::*;
+
+use crate::colours::Colors;
+use crate::reveal::follow_focus;
+use crate::said::placed_in_list;
+use crate::{keys, kit, tokens};
+
+/// Where a page is scrolled to: its offset, or for a long list the row at the top and how far into it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(scroll: &ScrollHandle) {
+/// let top = in_view::Top::of(scroll);
+/// // When the page is shown again:
+/// top.put(scroll);
+/// # }
+/// ```
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Top {
+    /// The row at the top of a [`LongList`](crate::in_view::LongList), 0 for a plain scroll.
+    pub row: usize,
+    /// The sideways offset of a plain scroll.
+    pub x: Pixels,
+    /// The offset of a plain scroll, or how far into the row.
+    pub y: Pixels,
+}
+
+impl Top {
+    /// The place of a plain scroll.
+    pub fn of(scroll: &ScrollHandle) -> Self {
+        let at = scroll.offset();
+        Self {
+            row: 0,
+            x: at.x,
+            y: at.y,
+        }
+    }
+
+    /// Moves a plain scroll there.
+    pub fn put(self, scroll: &ScrollHandle) {
+        scroll.set_offset(point(self.x, self.y));
+    }
+}
+
+// Rows this far out of view are measured too, so a fast scroll does not stop at rows without a height.
+const OVERDRAW: Pixels = px(800.);
+const EDGE: Pixels = px(8.);
+// What stays in view above a part of a row that was scrolled to.
+const ABOVE_PART: Pixels = px(80.);
+
+/// A long page of rows of any height. Keep one in the state of the page, call `set` on each frame, then draw `view`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(list: &in_view::LongList) -> impl IntoElement {
+/// let names = ["Oslo", "Bergen", "Trondheim"];
+/// let rows = names.map(|name| (name.to_owned(), None));
+/// list.set(rows.into(), None);
+/// list.view(move |i, _, _| in_view::in_column(names[i], px(0.)).into_any_element())
+/// # }
+/// ```
+pub struct LongList {
+    state: ListState,
+    keys: RefCell<Vec<String>>,
+    due: Cell<bool>,
+    part_due: Rc<Cell<bool>>,
+    // Where Back returns to, once the rows are in.
+    want: Cell<Option<Top>>,
+}
+
+impl Default for LongList {
+    fn default() -> Self {
+        Self {
+            state: ListState::new(0, ListAlignment::Top, OVERDRAW),
+            keys: RefCell::default(),
+            due: Cell::new(false),
+            part_due: Rc::default(),
+            want: Cell::default(),
+        }
+    }
+}
+
+impl fmt::Debug for LongList {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("LongList")
+            .field("rows", &self.keys.borrow().len())
+            .finish_non_exhaustive()
+    }
+}
+
+// The run of old rows to replace and how many new rows take its place: all but the shared start and end.
+fn changed(old: &[String], new: &[String]) -> Option<(Range<usize>, usize)> {
+    let start = old.iter().zip(new).take_while(|(a, b)| a == b).count();
+    if start == old.len() && start == new.len() {
+        return None;
+    }
+    let (old_left, new_left) = (&old[start..], &new[start..]);
+    let end = old_left
+        .iter()
+        .rev()
+        .zip(new_left.iter().rev())
+        .take_while(|(a, b)| a == b)
+        .count();
+    Some((start..old.len() - end, new_left.len() - end))
+}
+
+// Where the row at the top of the view went, or the next one that is still there: the list itself would go to the first
+// replaced row.
+fn kept_top(old: &[String], new: &[String], top: ListOffset) -> Option<ListOffset> {
+    old.iter().enumerate().skip(top.item_ix).find_map(|(i, key)| {
+        let item_ix = new.iter().position(|k| k == key)?;
+        let offset_in_item = if i == top.item_ix { top.offset_in_item } else { px(0.) };
+        Some(ListOffset {
+            item_ix,
+            offset_in_item,
+        })
+    })
+}
+
+// The place of a row in the last frame. One with a field is drawn out of view too.
+fn part(state: &ListState, own: Rc<()>, i: usize, n: usize) -> keys::Part {
+    let bottom = state.viewport_bounds().bottom();
+    let shows = |i| state.bounds_for_item(i).is_some_and(|b| b.top() < bottom);
+    keys::Part {
+        own,
+        i,
+        n,
+        apart: !shows(i),
+        first: state.logical_scroll_top().item_ix == 0,
+        last: shows(n - 1),
+    }
+}
+
+impl LongList {
+    /// Scrolls the cursor's row into view at the next `set`.
+    pub fn ask(&self) {
+        self.due.set(true);
+    }
+
+    /// Scrolls to the marked part of a row the next time it is laid out.
+    pub fn ask_part(&self) {
+        self.part_due.set(true);
+    }
+
+    /// `el` is a part of a row, for a row that is longer than the view.
+    pub fn mark<E: ParentElement>(&self, el: E) -> E {
+        let (state, due) = (self.state.clone(), self.part_due.clone());
+        el.on_prepaint(move |b, window, cx| {
+            if !due.take() {
+                return;
+            }
+            // The list holds its state while it lays its rows out.
+            window.defer(cx, move |window, _| {
+                let view = state.viewport_bounds();
+                if b.top() < view.top() || b.bottom() > view.bottom() {
+                    state.scroll_by(b.top() - view.top() - ABOVE_PART);
+                    window.refresh();
+                }
+            });
+        })
+    }
+
+    /// Back to the start, where a page's add and search fields are.
+    pub fn top(&self) {
+        self.due.set(false);
+        self.part_due.set(false);
+        self.want.set(None);
+        self.state.scroll_to(ListOffset::default());
+    }
+
+    /// The place it is scrolled to, for `put`.
+    pub fn at(&self) -> Top {
+        self.want.get().unwrap_or_else(|| {
+            let top = self.state.logical_scroll_top();
+            Top {
+                row: top.item_ix,
+                y: top.offset_in_item,
+                ..Top::default()
+            }
+        })
+    }
+
+    /// Shows the list from there at the next `set`, instead of from the cursor.
+    pub fn put(&self, top: Top) {
+        self.due.set(false);
+        self.want.set(Some(top));
+    }
+
+    /// The page's rows for this frame. A row with a field brings its focus handle: it is drawn out of view too while it
+    /// has the focus, so the keys still reach the page.
+    pub fn set(&self, rows: Vec<(String, Option<FocusHandle>)>, cursor: Option<usize>) {
+        // A row that gets a field is another row to the list, which reads the handle only from new rows.
+        let (keys, mut handles): (Vec<String>, Vec<_>) = rows
+            .into_iter()
+            .map(|(key, field)| (if field.is_some() { format!("{key} field") } else { key }, field))
+            .unzip();
+        let cursor = cursor.filter(|i| *i < keys.len());
+        let old = self.keys.replace(keys);
+        let keys = self.keys.borrow();
+        // Whether the cursor's row was in view before the change; new rows have no height until they are drawn.
+        let seen = cursor.is_some_and(|i| {
+            let row = old.iter().position(|k| *k == keys[i]);
+            row.is_some_and(|i| self.in_view(i))
+        });
+        if let Some((range, n)) = changed(&old, &keys) {
+            let top = self.state.logical_scroll_top();
+            let new = range.start..range.start + n;
+            self.state.splice_focusable(range.clone(), handles.drain(new));
+            let at_start = top.item_ix == 0 && top.offset_in_item == px(0.);
+            if old.is_empty() || (at_start && range.contains(&0)) {
+                // The list counts a place in no rows as after the new ones, and a list at its start stays there when
+                // its first rows load.
+                self.state.scroll_to(ListOffset::default());
+            } else if range.contains(&top.item_ix)
+                && let Some(top) = kept_top(&old, &keys, top)
+            {
+                self.state.scroll_to(top);
+            }
+        }
+        if self.due.take()
+            && let Some(i) = cursor
+        {
+            self.reveal(i, seen);
+        }
+        if let Some(top) = self.want.take() {
+            self.state.scroll_to(ListOffset {
+                item_ix: top.row,
+                offset_in_item: top.y,
+            });
+        }
+    }
+
+    fn in_view(&self, i: usize) -> bool {
+        let view = self.state.viewport_bounds();
+        let row = self.state.bounds_for_item(i);
+        row.is_some_and(|r| r.top() >= view.top() && r.bottom() <= view.bottom())
+    }
+
+    fn reveal(&self, i: usize, seen: bool) {
+        let view = self.state.viewport_bounds();
+        let Some(row) = self.state.bounds_for_item(i) else {
+            // Above the view, or never drawn: the list starts at it.
+            if !seen {
+                self.state.scroll_to(ListOffset {
+                    item_ix: i,
+                    offset_in_item: px(0.),
+                });
+            }
+            return;
+        };
+        if row.bottom() > view.bottom() {
+            self.state
+                .scroll_by((row.bottom() - view.bottom() + EDGE).min(row.top() - view.top()));
+        } else if row.top() < view.top() {
+            self.state.scroll_by(row.top() - view.top() - EDGE);
+        }
+    }
+
+    /// The list to draw; `row` draws the row at an index of the last `set`. A screen reader is given the number of rows, and
+    /// the place of each [`kit::row`](crate::kit::row) in view. Name the list with `aria_label`.
+    pub fn view(&self, mut row: impl FnMut(usize, &mut Window, &mut App) -> AnyElement + 'static) -> Stateful<Div> {
+        let scroll = self.state.clone();
+        let n = self.keys.borrow().len();
+        // A list hears nothing of the focus itself, so each row has it scroll to a control that Tab reaches.
+        let own = Rc::new(());
+        let row = move |i: usize, window: &mut Window, cx: &mut App| {
+            let row = row(i, window, cx);
+            let (scroll, own) = (scroll.clone(), own.clone());
+            let area = follow_focus(div(), &scroll);
+            let area = keys::in_part(area, move || part(&scroll, own.clone(), i, n));
+            placed_in_list(area, row, i, n).into_any_element()
+        };
+        let scroll = self.state.clone();
+        div()
+            // The rows at the ends are not there to go to until it is scrolled. Then `keys::over` goes on.
+            .on_key_down(move |e, window, cx| match keys::end_of_rows(e, window, cx) {
+                Some(true) => scroll.scroll_to_end(),
+                Some(false) => scroll.scroll_to(ListOffset::default()),
+                None => {}
+            })
+            // Its own as long as the page keeps it.
+            .id(("long-list", Rc::as_ptr(&self.part_due).addr()))
+            .role(Role::List)
+            .aria_size_of_set(n)
+            .size_full()
+            .child(list(self.state.clone(), row).size_full())
+    }
+}
+
+/// A row in the page's centred column, `above` below the one before it. The outer block takes the list's width, which a
+/// flex row does not.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// in_view::in_column("A row", tokens::SPACE_8)
+/// # }
+/// ```
+pub fn in_column(row: impl IntoElement, above: Pixels) -> Div {
+    div().child(
+        div()
+            .w_full()
+            .max_w(kit::COLUMN_W)
+            .mx_auto()
+            .px(px(32.))
+            .pt(above)
+            .child(row),
+    )
+}
+
+/// One row of a [`kit::list`](crate::kit::list) card, drawn on its own: the sides, the top or bottom edge of the first
+/// and last row, and a separator from `inset` over the others.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// let row = kit::row("oslo", c).child("Oslo").into_any_element();
+/// in_view::card_row(row, true, false, Some(kit::ROW_PAD), c)
+/// # }
+/// ```
+pub fn card_row(mut row: AnyElement, first: bool, last: bool, inset: Option<Pixels>, c: &Colors) -> Div {
+    kit::round_row(&mut row, first, last);
+    let mut part = div()
+        .border_l_1()
+        .border_r_1()
+        .border_color(c.border_card)
+        .bg(c.surf_card);
+    if first {
+        part = part.border_t_1().rounded_t(tokens::R_CARD);
+    } else if let Some(inset) = inset {
+        part = part.child(div().ml(inset).h(px(1.)).bg(c.border));
+    }
+    if last {
+        part = part.border_b_1().rounded_b(tokens::R_CARD);
+    }
+    part.child(row)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ListOffset, LongList, changed, kept_top, px};
+
+    fn keys(s: &str) -> Vec<String> {
+        s.chars().map(String::from).collect()
+    }
+
+    #[test]
+    fn replaces_only_the_rows_between_the_shared_ends() {
+        let at = |a: &str, b: &str| changed(&keys(a), &keys(b));
+        assert_eq!(at("abcd", "abcd"), None);
+        assert_eq!(at("", "abc"), Some((0..0, 3)));
+        assert_eq!(at("abcd", "abd"), Some((2..3, 0)));
+        assert_eq!(at("abd", "abcd"), Some((2..2, 1)));
+        assert_eq!(at("abcd", "axyd"), Some((1..3, 2)));
+        assert_eq!(at("aaa", "aa"), Some((2..3, 0)));
+        assert_eq!(at("abc", ""), Some((0..3, 0)));
+    }
+
+    #[test]
+    fn a_page_opened_at_its_top_shows_its_first_row() {
+        let list = LongList::default();
+        list.top();
+        list.set(vec![("page".into(), None), ("series".into(), None)], None);
+        assert_eq!(list.at().row, 0);
+    }
+
+    #[test]
+    fn a_list_at_its_start_stays_there_when_its_rows_load() {
+        let list = LongList::default();
+        for rows in ["xc", "abc"] {
+            list.set(keys(rows).into_iter().map(|k| (k, None)).collect(), None);
+            assert_eq!(list.at().row, 0, "{rows}");
+        }
+    }
+
+    #[test]
+    fn a_cursor_or_place_outside_the_rows_does_not_panic() {
+        let list = LongList::default();
+        for (rows, cursor) in [("abc", 7), ("ab", 2), ("", 0)] {
+            list.ask();
+            list.set(keys(rows).into_iter().map(|k| (k, None)).collect(), Some(cursor));
+            list.put(super::Top {
+                row: 9,
+                ..Default::default()
+            });
+            list.set(vec![], Some(cursor));
+        }
+    }
+
+    #[test]
+    fn the_row_at_the_top_stays_there_when_rows_around_it_change() {
+        let at = |a: &str, b: &str, i: usize| {
+            let top = ListOffset {
+                item_ix: i,
+                offset_in_item: px(7.),
+            };
+            kept_top(&keys(a), &keys(b), top).map(|t| (t.item_ix, t.offset_in_item))
+        };
+        assert_eq!(at("abcde", "acdbe", 2), Some((1, px(7.))));
+        assert_eq!(at("abcde", "axxde", 1), Some((3, px(0.))));
+        assert_eq!(at("abc", "xyz", 1), None);
+    }
+}

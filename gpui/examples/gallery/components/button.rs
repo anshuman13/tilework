@@ -1,0 +1,71 @@
+use gpui_kit::*;
+use tilework_gpui::prelude::*;
+
+use super::Sample;
+
+pub const SAMPLES: &[Sample] = &[
+    Sample::still("example", example).centred(),
+    Sample::still("kinds", kinds).centred(),
+    Sample::still("states", states).centred(),
+    Sample::still("do", good).centred(),
+    Sample::still("dont", bad).centred(),
+];
+
+fn example(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: example
+    div()
+        .flex()
+        .gap(tokens::SPACE_8)
+        .child(Button::new("cancel", "Cancel"))
+        .child(
+            Button::new("save", "Save")
+                .primary()
+                .on_click(|_, _, _| println!("saved")),
+        )
+        // docs: end
+        .into_any_element()
+}
+
+fn kinds(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: kinds
+    div()
+        .flex()
+        .flex_wrap()
+        .justify_center()
+        .gap(tokens::SPACE_8)
+        .child(Button::new("save", "Save").primary())
+        .child(Button::new("share", "Copy link"))
+        .child(Button::new("edit", "Edit").quiet())
+        .child(Button::new("delete", "Delete").danger())
+        // docs: end
+        .into_any_element()
+}
+
+fn states(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: states
+    div()
+        .flex()
+        .gap(tokens::SPACE_8)
+        .child(Button::new("off", "Save").primary().disabled(true))
+        .child(Button::new("saving", "Saving…").primary().loading(true))
+        // docs: end
+        .into_any_element()
+}
+
+fn good(_: &mut Window, _: &mut App) -> AnyElement {
+    div()
+        .flex()
+        .gap(tokens::SPACE_8)
+        .child(Button::new("cancel", "Cancel"))
+        .child(Button::new("save", "Save trip").primary())
+        .into_any_element()
+}
+
+fn bad(_: &mut Window, _: &mut App) -> AnyElement {
+    div()
+        .flex()
+        .gap(tokens::SPACE_8)
+        .child(Button::new("ok", "OK").primary())
+        .child(Button::new("yes", "Yes").primary())
+        .into_any_element()
+}

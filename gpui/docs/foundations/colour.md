@@ -1,0 +1,64 @@
+---
+title: Colour
+group: Foundations
+summary: Mostly grey. Violet for what you can press, and three colours for status.
+also: [color, palette, tokens, contrast]
+related: [theming, status, charts, surfaces]
+since: 0.2.0
+---
+
+## Layers
+
+![Four colours: the window, the page, a card and what is chosen](images/colour-layers-light.png)
+
+## Text
+
+![Four colours: titles, text, descriptions and links](images/colour-words-light.png)
+
+## Status
+
+![Four colours: done in green, soon in amber, failed in red, and the main action in violet](images/colour-status-light.png)
+
+## All colours
+
+Take a colour from `Theme::of(cx).c` by what it is for, and it is right in light and dark.
+
+### Surfaces
+
+![Fourteen surfaces, each with its colour, its name and where it is used](images/colour-surfaces-light.png)
+
+### Text
+
+![Six text colours, from strong to muted, with what each is for](images/colour-text-light.png)
+
+### Actions and states
+
+![The main button, the chosen tab, and the colours for done, soon, changed and failed](images/colour-states-light.png)
+
+A filled button gets another shade while it is pressed. Others get a line inside their edge.
+
+### Lines and controls
+
+![Colours of borders, rings, the scroll bar and the switch](images/colour-lines-light.png)
+
+### Kinds of things
+
+![Eight hues: blue, sky, teal, green, amber, orange, magenta and violet](images/colour-hues-light.png)
+
+### Charts
+
+Take the six in this order, and join the rest as "Other".
+
+![Six colours of lines, gain, loss and the grid](images/colour-charts-light.png)
+
+### Heat maps
+
+![Three reds for a loss, grey for no change, three greens for a gain, and the text on them](images/colour-heat-light.png)
+
+### Code
+
+![Six colours for words of code](images/colour-code-light.png)
+
+### Terminal
+
+![The sixteen colours of a terminal](images/colour-terminal-light.png)

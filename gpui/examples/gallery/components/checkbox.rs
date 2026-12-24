@@ -1,0 +1,86 @@
+use gpui_kit::*;
+use tilework_gpui::prelude::*;
+
+use super::Sample;
+
+pub const SAMPLES: &[Sample] = &[
+    Sample::view("example", |_, cx| cx.new(|_| Share { copy: true }).into()).centred(),
+    Sample::view("some", |_, cx| cx.new(|_| Packing { packed: [true, false] }).into()).centred(),
+    Sample::still("task", task).narrow(),
+    Sample::still("states", states).centred(),
+];
+
+// docs: example
+struct Share {
+    copy: bool,
+}
+
+impl Render for Share {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        Checkbox::new("copy", "Send me a copy", self.copy).on_change(cx.listener(|share, on, _, cx| {
+            share.copy = *on;
+            cx.notify();
+        }))
+    }
+}
+// docs: end
+
+// docs: some
+struct Packing {
+    packed: [bool; 2],
+}
+
+impl Render for Packing {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // `None` when some are on and some are not.
+        let [first, second] = self.packed;
+        let all = (first == second).then_some(first);
+        let every = cx.listener(|list, on, _, cx| {
+            list.packed = [*on; 2];
+            cx.notify();
+        });
+        let things = ["Passport", "Tickets"];
+        let boxes = things.into_iter().enumerate().map(|(i, name)| {
+            Checkbox::new(name, name, self.packed[i]).on_change(cx.listener(move |list, on, _, cx| {
+                list.packed[i] = *on;
+                cx.notify();
+            }))
+        });
+        div()
+            .flex()
+            .flex_col()
+            .gap(tokens::SPACE_4)
+            .child(Checkbox::new("all", "Everything", all).on_change(every))
+            .child(div().flex().flex_col().pl(tokens::SPACE_24).children(boxes))
+    }
+}
+// docs: end
+
+fn states(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: states
+    div()
+        .flex()
+        .gap(tokens::SPACE_16)
+        .child(Checkbox::new("off", "Off", false))
+        .child(Checkbox::new("wrong", "Wrong", false).invalid(true))
+        .child(Checkbox::new("fixed", "Disabled", true).disabled(true))
+        // docs: end
+        .into_any_element()
+}
+
+fn task(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    // docs: task
+    let rows = [("Book the train", true), ("Call the hotel", false)].map(|(name, done)| {
+        kit::row(name, &c)
+            .role(Role::CheckBox)
+            .aria_label(name)
+            .aria_toggled(done.into())
+            .child(kit::check(done, &c))
+            .child(kit::lines(name, None, &c))
+            .into_any_element()
+    });
+    kit::list(rows.into(), kit::LEAD_INSET, &c)
+        // docs: end
+        .into_any_element()
+}

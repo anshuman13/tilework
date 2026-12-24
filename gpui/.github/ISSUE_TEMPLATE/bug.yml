@@ -1,0 +1,23 @@
+name: Something is wrong
+description: A component looks wrong, does the wrong thing or panics
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should happen
+      description: A picture helps when it is about the look.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: The least code that shows it
+      render: rust
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: tilework-gpui 0.1.0, macOS 27
+    validations:
+      required: true

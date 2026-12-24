@@ -1,0 +1,63 @@
+---
+title: Your own colours
+group: Foundations
+summary: Give an app its own colours and check that they are readable.
+also: [theme, dark mode, custom colors, brand]
+related: [colour, button, accessibility]
+since: 0.2.0
+---
+
+## Another accent
+
+The main button, chosen rows and tabs, the focus ring and selected text follow it.
+
+<details>
+<summary>Code</summary>
+
+<!-- code: accent -->
+```rust
+// The accent for dark, then the one for light.
+let teal = Palettes::accents(rgb(0x00bfa6).into(), rgb(0x0b574b).into());
+Theme::set(teal, cx);
+```
+<!-- end -->
+
+</details>
+
+## Check it
+
+![Four lines, each with a pair of colours and the contrast they reach and need](images/theming-check-light.png)
+
+Test that `contrast::check` returns an empty list for both palettes.
+
+<details>
+<summary>Code</summary>
+
+<!-- code: check -->
+```rust
+// The accent for dark, then the one for light. This grey is too close to both pages.
+let grey = Palettes::accents(rgb(0x777777).into(), rgb(0x777777).into());
+let rows = contrast::check(&grey.light).into_iter().take(4).map(|low| {
+    kit::still_row(SharedString::from(low.to_string()))
+        .child(kit::icon("warning", tokens::ICON, c.warn))
+        .child(div().flex_1().min_w_0().child(low.to_string()))
+        .into_any_element()
+});
+kit::list(rows.collect(), kit::ROW_PAD, &c)
+```
+<!-- end -->
+
+</details>
+
+## More than the accent
+
+Start from `dark()` and `light()`, and replace the fields that differ.
+
+## Light, dark or as the system
+
+Call `Theme::follow_system`, or `Theme::follow` and `Theme::sync_components` when people can choose.
+
+## Do and don't
+
+- Do take a light step of your colour for dark, and a dark one for light.
+- Don't choose red, amber or green as the accent. They show status.
