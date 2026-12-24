@@ -1175,26 +1175,17 @@ fn the_focus_goes_back_after_the_cross_of_a_banner(cx: &mut TestAppContext) {
 
 #[gpui_kit::test]
 fn a_toast_goes_by_itself_after_hovered_ones_were_cleared(cx: &mut TestAppContext) {
-    let (toasts, cx) = toasts(cx);
-    toasts.update(cx, |t, cx| t.push(Toast::new("Copied"), cx));
+    let (news, cx) = news(cx);
+    tell(&news, Toast::new("Copied"), cx);
+    move_to(bounds_of("toast-0", cx).center(), cx);
+    pass(6, cx);
+    assert_eq!(shown_toasts(&news, cx), ["Copied"], "the pointer is on the toast");
+    news.update(cx, |n, cx| n.toasts.update(cx, |t, cx| t.clear(cx)));
     cx.run_until_parked();
-    let size = cx.update(|window, _| window.viewport_size());
-    let on_it = point(size.width / 2., size.height - px(32.));
-    cx.simulate_mouse_move(on_it, None, Default::default());
-    cx.run_until_parked();
-    cx.executor().advance_clock(Duration::from_secs(6));
-    cx.run_until_parked();
-    let held = toasts.read_with(cx, |t, _| format!("{t:?}"));
-    assert!(held.contains("Copied"), "the pointer is not on the toast: {held}");
-    toasts.update(cx, |t, cx| t.clear(cx));
-    cx.run_until_parked();
-    cx.simulate_mouse_move(point(px(1.), px(1.)), None, Default::default());
-    toasts.update(cx, |t, cx| t.push(Toast::new("Saved"), cx));
-    cx.run_until_parked();
-    cx.executor().advance_clock(Duration::from_secs(6));
-    cx.run_until_parked();
-    let left = toasts.read_with(cx, |t, _| format!("{t:?}"));
-    assert!(!left.contains("Saved"), "{left}");
+    move_to(AWAY, cx);
+    tell(&news, Toast::new("Saved"), cx);
+    pass(6, cx);
+    assert_eq!(shown_toasts(&news, cx), [""; 0]);
 }
 
 #[gpui_kit::test]
@@ -8649,6 +8640,222 @@ fn a_dialog_with_long_words_keeps_its_buttons_and_room_for_its_content(cx: &mut 
             }
         }
     }
+}
+
+// A toast that stays or not, with an Undo that says its name to the list.
+fn undoes(name: &'static str, stays: bool, undone: &Rc<RefCell<Vec<&'static str>>>) -> Toast {
+    let undone = undone.clone();
+    let toast = Toast::new(name).action("Undo", move |_, _| undone.borrow_mut().push(name));
+    if stays { toast.stays() } else { toast }
+}
+
+fn shown_toasts(news: &Entity<News>, cx: &VisualTestContext) -> Vec<String> {
+    let all = held(&news.read_with(cx, |n, _| n.toasts.clone()), cx);
+    let names = all.split("text: \"").skip(1);
+    names.map(|t| t.split('"').next().unwrap().to_owned()).collect()
+}
+
+fn move_to(at: gpui_kit::Point<Pixels>, cx: &mut VisualTestContext) {
+    cx.simulate_mouse_move(at, None, Default::default());
+    cx.run_until_parked();
+}
+
+fn pass(seconds: u64, cx: &mut VisualTestContext) {
+    cx.executor().advance_clock(Duration::from_secs(seconds));
+    cx.run_until_parked();
+}
+
+const AWAY: gpui_kit::Point<Pixels> = gpui_kit::Point { x: px(1.), y: px(1.) };
+const MORE: [&str; 4] = ["One", "Two", "Three", "Four"];
+
+#[gpui_kit::test]
+fn undo_stays_under_the_pointer_when_toasts_come(cx: &mut TestAppContext) {
+    for stays in [false, true] {
+        for before in 1..=3 {
+            for many in 1..=4 {
+                let at = format!("stays: {stays}, before: {before}, new: {many}");
+                let (news, cx) = news(cx);
+                let undone = Rc::default();
+                for name in &["Oslo", "Bergen", "Molde"][..before] {
+                    tell(&news, undoes(name, stays, &undone), cx);
+                }
+                // The Undo drawn last is that of the newest.
+                let (card, undo) = (bounds_of("toast-0", cx), bounds_of("Undo", cx).center());
+                move_to(undo, cx);
+                for name in &MORE[..many] {
+                    tell(&news, undoes(name, stays, &undone), cx);
+                    pass(3, cx);
+                }
+                assert_eq!(bounds_of("toast-0", cx), card, "{at}");
+                assert_eq!(shown_toasts(&news, cx).len(), before, "{at}");
+                cx.simulate_mouse_down(undo, MouseButton::Left, Default::default());
+                tell(&news, Toast::new("Five"), cx);
+                cx.simulate_mouse_up(undo, MouseButton::Left, Default::default());
+                assert_eq!(*undone.borrow(), [["Oslo", "Bergen", "Molde"][before - 1]], "{at}");
+            }
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn toasts_stay_while_the_pointer_goes_from_one_to_the_next(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    let undone = Rc::default();
+    for name in ["Oslo", "Bergen"] {
+        tell(&news, undoes(name, false, &undone), cx);
+    }
+    let (upper, lower) = (bounds_of("toast-0", cx), bounds_of("toast-1", cx));
+    move_to(upper.center(), cx);
+    tell(&news, undoes("Molde", false, &undone), cx);
+    let gap = point(upper.center().x, (upper.bottom() + lower.top()) / 2.);
+    let undo = bounds_of("Undo", cx).center();
+    for at in [gap, undo] {
+        move_to(at, cx);
+        assert_eq!(shown_toasts(&news, cx), ["Oslo", "Bergen"]);
+    }
+    // The hand moves a little during the press.
+    cx.simulate_mouse_down(undo, MouseButton::Left, Default::default());
+    cx.simulate_mouse_move(undo + point(px(1.), px(1.)), MouseButton::Left, Default::default());
+    cx.run_until_parked();
+    assert_eq!(bounds_of("toast-1", cx), lower);
+    cx.simulate_mouse_up(undo, MouseButton::Left, Default::default());
+    assert_eq!(*undone.borrow(), ["Bergen"]);
+}
+
+#[gpui_kit::test]
+fn the_focus_stays_on_a_toast_when_others_come(cx: &mut TestAppContext) {
+    for tone in [Tone::Neutral, Tone::Err] {
+        for on_cross in [false, true] {
+            let (news, cx) = news(cx);
+            let undone = Rc::default();
+            tell(&news, undoes("Oslo", false, &undone), cx);
+            press("tab", cx);
+            if on_cross {
+                press("tab", cx);
+            }
+            let focus = focus_now(cx);
+            for name in MORE {
+                tell(&news, Toast::new(name).tone(tone), cx);
+                pass(3, cx);
+            }
+            assert_eq!(focus_now(cx), focus, "{tone:?}");
+            assert_eq!(shown_toasts(&news, cx), ["Oslo"], "{tone:?}");
+            press("enter", cx);
+            assert_eq!(undone.borrow().len(), usize::from(!on_cross), "{tone:?}");
+            assert!(has_focus(&news, |n| &n.page, cx), "{tone:?}");
+            assert_eq!(shown_toasts(&news, cx), MORE[..3], "{tone:?}");
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn toasts_that_waited_show_for_their_full_time(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    tell(&news, Toast::new("Copied"), cx);
+    move_to(bounds_of("toast-0", cx).center(), cx);
+    for name in MORE {
+        tell(&news, Toast::new(name), cx);
+    }
+    pass(20, cx);
+    assert_eq!(shown_toasts(&news, cx), ["Copied"]);
+    move_to(AWAY, cx);
+    assert_eq!(shown_toasts(&news, cx), MORE[..3]);
+    // Behind the one that still waits.
+    tell(&news, Toast::new("Five"), cx);
+    pass(4, cx);
+    assert_eq!(shown_toasts(&news, cx), MORE[..3]);
+    pass(2, cx);
+    assert_eq!(shown_toasts(&news, cx), ["Four", "Five"]);
+    pass(3, cx);
+    assert_eq!(shown_toasts(&news, cx), ["Four", "Five"]);
+    pass(3, cx);
+    assert_eq!(shown_toasts(&news, cx), [""; 0]);
+}
+
+#[gpui_kit::test]
+fn every_error_that_waited_shows(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    let error = |name| Toast::new(name).tone(Tone::Err);
+    for name in ["Oslo", "Bergen", "Molde"] {
+        tell(&news, error(name), cx);
+    }
+    move_to(bounds_of("toast-1", cx).center(), cx);
+    pass(6, cx);
+    for name in MORE {
+        tell(&news, error(name), cx);
+    }
+    tell(&news, Toast::new("Copied"), cx);
+    assert_eq!(shown_toasts(&news, cx), ["Oslo", "Bergen", "Molde"]);
+    move_to(AWAY, cx);
+    assert_eq!(shown_toasts(&news, cx), MORE[..3]);
+    pass(4, cx);
+    assert_eq!(shown_toasts(&news, cx), MORE[..3]);
+    pass(2, cx);
+    assert_eq!(shown_toasts(&news, cx), ["Two", "Three", "Four", "Copied"]);
+    pass(6, cx);
+    assert_eq!(shown_toasts(&news, cx), ["Two", "Three", "Four"]);
+}
+
+#[gpui_kit::test]
+fn toasts_closed_under_the_pointer_make_room_when_all_are_gone(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    let undone = Rc::default();
+    for name in ["Oslo", "Bergen"] {
+        tell(&news, undoes(name, false, &undone), cx);
+    }
+    let cross = bounds_of("Close", cx).center();
+    move_to(cross, cx);
+    for name in MORE {
+        tell(&news, undoes(name, false, &undone), cx);
+    }
+    for left in [&["Oslo"][..], &MORE[..3]] {
+        cx.simulate_click(cross, Default::default());
+        cx.run_until_parked();
+        assert_eq!(shown_toasts(&news, cx), left);
+    }
+    // The pointer did not move and is on the new ones, which stay.
+    let card = bounds_of("toast-2", cx);
+    pass(20, cx);
+    tell(&news, undoes("Five", false, &undone), cx);
+    assert_eq!(shown_toasts(&news, cx), MORE[..3]);
+    assert_eq!(bounds_of("toast-2", cx), card);
+    move_to(AWAY, cx);
+    assert_eq!(shown_toasts(&news, cx), ["Four", "Five"]);
+    pass(11, cx);
+    assert_eq!(shown_toasts(&news, cx), [""; 0]);
+}
+
+#[gpui_kit::test]
+fn clear_takes_the_toasts_that_wait(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    tell(&news, Toast::new("Copied"), cx);
+    move_to(bounds_of("toast-0", cx).center(), cx);
+    tell(&news, Toast::new("Not saved").tone(Tone::Err), cx);
+    news.update(cx, |n, cx| n.toasts.update(cx, |t, cx| t.clear(cx)));
+    cx.run_until_parked();
+    move_to(AWAY, cx);
+    pass(6, cx);
+    assert_eq!(shown_toasts(&news, cx), [""; 0]);
+    tell(&news, Toast::new("Moved"), cx);
+    assert_eq!(shown_toasts(&news, cx), ["Moved"]);
+}
+
+#[gpui_kit::test]
+fn a_toast_that_waits_is_read_out_once(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    cx.simulate_accessibility_activation();
+    tell(&news, Toast::new("Copied"), cx);
+    move_to(bounds_of("toast-0", cx).center(), cx);
+    let before = news_ids(cx);
+    tell(&news, undoes("Oslo", false, &Rc::default()), cx);
+    assert!(cx.debug_bounds("toast-1").is_none());
+    let waits = news_ids(cx);
+    assert_eq!((before.len(), waits.len()), (1, 2));
+    pass(6, cx);
+    move_to(AWAY, cx);
+    assert!(cx.debug_bounds("toast-1").is_some());
+    let shows = news_ids(cx);
+    assert!(shows.len() == 1 && !before.contains(&shows[0]) && waits.contains(&shows[0]));
 }
 
 #[gpui_kit::test]

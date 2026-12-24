@@ -1,5 +1,6 @@
 // News: a banner in the page, and toasts over it and over what is open.
 use std::cell::Cell;
+use std::collections::VecDeque;
 use std::fmt;
 use std::rc::Rc;
 use std::time::Duration;
@@ -333,7 +334,7 @@ const MOST: usize = 3;
 struct Held {
     key: usize,
     toast: Toast,
-    // Its time is over, and it goes when the pointer and the focus have left.
+    // Its time is over. It goes when the pointer and the focus have left, or if it stays, when one that waits needs the place.
     due: bool,
     // Whether the last input before its first draw came from the keys. It then has a place for the hint, which stays when the
     // pointer moves, so that its buttons don't move away from it.
@@ -381,7 +382,10 @@ impl Held {
 pub struct Toasts {
     known: bool,
     held: Vec<Held>,
+    // Came while the user was at one of `held`, or behind others that wait.
+    waiting: VecDeque<Held>,
     next: usize,
+    // As gpui last told it. It says nothing when the last one goes and another takes its place before the next draw.
     hovered: bool,
     // The toast that has the focus.
     focused: Option<usize>,
@@ -395,9 +399,10 @@ impl fmt::Debug for Toasts {
 }
 
 impl Toasts {
-    /// Shows a toast for five seconds, or ten when it has an action, and longer while the pointer or the focus is on one.
-    /// When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another
-    /// that stays. When one goes while the focus is on it, the focus goes back to where it was.
+    /// Shows a toast for five seconds, or ten when it has an action. While the pointer or the focus is on one, all stay
+    /// where they are, and a new one is read out but shows only after that, for its full time. When there are more than
+    /// three, the oldest that goes by itself makes room. One that stays goes only for another that stays. When one goes
+    /// while the focus is on it, the focus goes back to where it was.
     pub fn push(&mut self, toast: Toast, cx: &mut Context<Self>) {
         let key = self.next;
         self.next += 1;
@@ -411,37 +416,70 @@ impl Toasts {
             scroll: ScrollHandle::new(),
             watch: vec![],
         };
-        let stays = held.stays();
-        let time = if held.toast.action.is_some() {
-            STAY_WITH_ACTION
-        } else {
-            STAY
-        };
+        if self.is_in_use() || !self.waiting.is_empty() {
+            self.waiting.push_back(held);
+            cx.notify();
+            return;
+        }
         if self.held.len() >= MOST {
             let goes = self.held.iter().position(|h| !h.stays());
             // Beside three that stay, a new one that goes by itself is one more for its time.
-            if let Some(ix) = goes.or(stays.then_some(0)) {
+            if let Some(ix) = goes.or(held.stays().then_some(0)) {
                 self.close(self.held[ix].key, cx);
             }
         }
-        self.held.push(held);
-        if !stays {
-            cx.spawn(async move |this, cx| {
-                cx.background_executor().timer(time).await;
-                // The window may be gone.
-                let _ = this.update(cx, |this, cx| this.over(key, cx));
-            })
-            .detach();
-        }
-        cx.notify();
+        self.show(held, cx);
     }
 
     /// Takes all toasts away.
     pub fn clear(&mut self, cx: &mut Context<Self>) {
         self.held.clear();
-        self.hovered = false;
+        self.waiting.clear();
         self.focused = None;
         cx.notify();
+    }
+
+    // Its time starts now.
+    fn show(&mut self, held: Held, cx: &mut Context<Self>) {
+        let key = held.key;
+        let time = if held.toast.action.is_some() {
+            STAY_WITH_ACTION
+        } else {
+            STAY
+        };
+        self.held.push(held);
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(time).await;
+            // The window may be gone.
+            let _ = this.update(cx, |this, cx| this.over(key, cx));
+        })
+        .detach();
+        cx.notify();
+    }
+
+    // Those that wait come as there is room, and none takes the place of one that has not had its time.
+    fn show_waiting(&mut self, cx: &mut Context<Self>) {
+        while let Some(next) = self.waiting.front() {
+            if self.held.len() >= MOST {
+                if self.held.iter().any(|h| !h.stays()) {
+                    return;
+                }
+                if next.stays() {
+                    if !self.held[0].due {
+                        return;
+                    }
+                    self.held.remove(0);
+                }
+            }
+            if let Some(next) = self.waiting.pop_front() {
+                self.show(next, cx);
+            }
+        }
+    }
+
+    // Whether the pointer or the focus is on one that has been drawn.
+    fn is_in_use(&self) -> bool {
+        self.focused.is_some() || self.hovered && self.held.iter().any(|h| h.by_key.is_some())
     }
 
     // The buttons, in the order of Tab.
@@ -467,8 +505,6 @@ impl Toasts {
 
     fn close(&mut self, key: usize, cx: &mut Context<Self>) {
         self.held.retain(|h| h.key != key);
-        // Nothing tells that the pointer left when the last one goes from under it.
-        self.hovered &= !self.held.is_empty();
         self.focused = self.focused.filter(|focused| *focused != key);
         self.let_go(cx);
     }
@@ -494,10 +530,11 @@ impl Toasts {
         }
     }
 
-    // Those whose time is over go, unless the user is at one of them.
+    // Those whose time is over go and those that wait come, unless the user is at one of them.
     fn let_go(&mut self, cx: &mut Context<Self>) {
-        if !self.hovered && self.focused.is_none() {
-            self.held.retain(|h| !h.due);
+        if !self.is_in_use() {
+            self.held.retain(|h| h.stays() || !h.due);
+            self.show_waiting(cx);
         }
         cx.notify();
     }
@@ -529,6 +566,8 @@ impl Render for Toasts {
         ) {
             cx.defer_in(window, Self::give_back);
         }
+        // Nothing tells that the pointer left when the last one goes from under it.
+        self.hovered &= !self.held.is_empty();
         let by_key = window.last_input_was_keyboard();
         for held in &mut self.held {
             held.by_key.get_or_insert(by_key);
@@ -615,6 +654,22 @@ impl Render for Toasts {
                 .max_w_full()
                 .children(parts(sign, words, least, action, Some(cross)))
         });
+        // Read out at once. The ids are those of its card, so that it is not read out again when that shows.
+        let waiting = self.waiting.iter().map(|held| {
+            let text = LiveRegion::new("text", held.toast.text.clone());
+            div()
+                .id(("toast", held.key))
+                .absolute()
+                .size_0()
+                .overflow_hidden()
+                .child(div().id("words").child(text))
+        });
+        // Over the cards and the gaps, since a card hides the pointer from what is behind it. Presses go through.
+        let over = div()
+            .id("over")
+            .absolute()
+            .inset_0()
+            .on_hover(cx.listener(|this, on: &bool, _, cx| this.hover(*on, cx)));
         let stack = div()
             .absolute()
             .bottom(tokens::SPACE_16)
@@ -635,8 +690,10 @@ impl Render for Toasts {
                         .max_w(kit::NOTE_W)
                         .items_center()
                         .gap(tokens::SPACE_8)
-                        .on_hover(cx.listener(|this, on: &bool, _, cx| this.hover(*on, cx)))
-                        .children(cards),
+                        .relative()
+                        .children(cards)
+                        .children(waiting)
+                        .child(over),
                 )
             });
         (0..ROUNDS).fold(stack.into_any_element(), |el, _| Over(Some(el)).into_any_element())
