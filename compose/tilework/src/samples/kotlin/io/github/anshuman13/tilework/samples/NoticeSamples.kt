@@ -1,5 +1,7 @@
 package io.github.anshuman13.tilework.samples
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -69,7 +71,10 @@ private fun LoadingPreview() = Framed { LoadingSample() }
 
 @Composable
 internal fun SkeletonSample() {
-    Skeleton(Modifier.fillMaxWidth().height(Tokens.sp24))
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+        Skeleton(Modifier.fillMaxWidth().height(Tokens.scrollShort))
+        Skeleton(Modifier.fillMaxWidth(0.6f).height(Tokens.sp8))
+    }
 }
 
 @PreviewLightDark

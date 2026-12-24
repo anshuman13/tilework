@@ -1,32 +1,40 @@
 package io.github.anshuman13.tilework.samples
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ButtonRow
+import io.github.anshuman13.tilework.ButtonSize
 import io.github.anshuman13.tilework.ButtonVariant
 import io.github.anshuman13.tilework.Chip
 import io.github.anshuman13.tilework.ChipRow
+import io.github.anshuman13.tilework.ChipTone
 import io.github.anshuman13.tilework.ExtendedFab
 import io.github.anshuman13.tilework.Fab
 import io.github.anshuman13.tilework.IconBtn
+import io.github.anshuman13.tilework.ListRow
+import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.palette
 
 @Composable
 internal fun ButtonSample() {
-    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
         Button("Save", onClick = {}, variant = ButtonVariant.Filled)
-        Button("Share", onClick = {}, icon = "share")
-        Button("Delete list", onClick = {}, variant = ButtonVariant.Danger)
+        Button("Share", onClick = {})
+        Button("Delete", onClick = {}, variant = ButtonVariant.Danger)
     }
 }
 
@@ -36,7 +44,14 @@ private fun ButtonPreview() = Framed { ButtonSample() }
 
 @Composable
 internal fun TileworkIconSample() {
-    TileworkIcon("star-full", desc = "Favourite", tint = palette.accent)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TileworkIcon("calendar")
+        Text("Saturday 14 March")
+        TileworkIcon("star-full", desc = "Favourite", tint = palette.accent)
+    }
 }
 
 @PreviewLightDark
@@ -45,8 +60,13 @@ private fun TileworkIconPreview() = Framed { TileworkIconSample() }
 
 @Composable
 internal fun IconBtnSample() {
-    var pinned by remember { mutableStateOf(true) }
-    IconBtn("pin", label = "Pin", onClick = { pinned = !pinned }, on = pinned)
+    var liked by remember { mutableStateOf(true) }
+    val star = if (liked) "star-full" else "star-empty"
+    Row {
+        IconBtn("edit", label = "Edit", onClick = {})
+        IconBtn(star, label = "Favourite", onClick = { liked = !liked }, on = liked)
+        IconBtn("trash", label = "Delete", onClick = {})
+    }
 }
 
 @PreviewLightDark
@@ -69,7 +89,19 @@ private fun ChipRowPreview() = Framed { ChipRowSample() }
 
 @Composable
 internal fun FabSample() {
-    Fab("add", label = "New note", onClick = {})
+    Box {
+        Column {
+            ListRow("Garden plan", "Changed today")
+            ListRow("Shopping", "4 items")
+            ListRow("Trip to the coast", "Two nights")
+        }
+        Fab(
+            "add",
+            label = "New note",
+            onClick = {},
+            Modifier.align(Alignment.BottomEnd).padding(Tokens.listPad)
+        )
+    }
 }
 
 @PreviewLightDark
@@ -78,7 +110,18 @@ private fun FabPreview() = Framed { FabSample() }
 
 @Composable
 internal fun ExtendedFabSample() {
-    ExtendedFab("New note", onClick = {}, icon = "add")
+    Box {
+        Column {
+            ListRow("Lisbon", "3 to 12 July")
+            ListRow("The lighthouse", "One day in August")
+        }
+        ExtendedFab(
+            "Plan a trip",
+            onClick = {},
+            Modifier.align(Alignment.BottomEnd).padding(Tokens.listPad),
+            icon = "add"
+        )
+    }
 }
 
 @PreviewLightDark
@@ -96,3 +139,91 @@ internal fun ButtonRowSample() {
 @PreviewLightDark
 @Composable
 private fun ButtonRowPreview() = Framed { ButtonRowSample() }
+
+@Composable
+internal fun ButtonIconSample() {
+    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+        Button("Add note", onClick = {}, icon = "add", variant = ButtonVariant.Filled)
+        Button("Share", onClick = {}, icon = "share")
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ButtonIconPreview() = Framed { ButtonIconSample() }
+
+@Composable
+internal fun ButtonSizesSample() {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Button("Reply", onClick = {}, size = ButtonSize.Sm)
+        Button("Add note", onClick = {})
+        Button("Start the trip", onClick = {}, size = ButtonSize.Lg)
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ButtonSizesPreview() = Framed { ButtonSizesSample() }
+
+@Composable
+internal fun ButtonFillSample() {
+    Button(
+        "Book the trip",
+        onClick = {},
+        variant = ButtonVariant.Filled,
+        size = ButtonSize.Lg,
+        fill = true
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun ButtonFillPreview() = Framed { ButtonFillSample() }
+
+@Composable
+internal fun ChipToneSample() {
+    ChipRow {
+        Chip("Home", onClick = {}, tone = ChipTone.Blue)
+        Chip("Garden", onClick = {}, tone = ChipTone.Violet)
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ChipTonePreview() = Framed { ChipToneSample() }
+
+@Composable
+internal fun ChipFactsSample() {
+    ChipRow {
+        Chip("Yesterday", onClick = {}, icon = "calendar", late = true)
+        Chip("Today", onClick = {}, icon = "calendar", warn = true)
+        Chip("No date", onClick = {}, icon = "calendar", quiet = true)
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ChipFactsPreview() = Framed { ChipFactsSample() }
+
+@Composable
+internal fun ChipRemoveSample() {
+    var people by remember { mutableStateOf(listOf("Noor", "Sam")) }
+    ChipRow {
+        people.forEach { name ->
+            Chip(
+                name,
+                onClick = { people = people - name },
+                on = true,
+                trailingIcon = "close",
+                trailingLabel = "Remove $name"
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ChipRemovePreview() = Framed { ChipRemoveSample() }

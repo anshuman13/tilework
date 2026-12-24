@@ -2,6 +2,7 @@ package io.github.anshuman13.tilework.samples
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +23,7 @@ import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.FormSheet
 import io.github.anshuman13.tilework.Heading
 import io.github.anshuman13.tilework.IconBtn
+import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.Menu
 import io.github.anshuman13.tilework.MenuEntries
 import io.github.anshuman13.tilework.MenuEntry
@@ -37,6 +39,7 @@ import io.github.anshuman13.tilework.Sheet
 import io.github.anshuman13.tilework.SnackHost
 import io.github.anshuman13.tilework.SnackResult
 import io.github.anshuman13.tilework.SnackState
+import io.github.anshuman13.tilework.Switch
 import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TextDialog
 import io.github.anshuman13.tilework.TextField
@@ -52,11 +55,11 @@ import java.time.LocalTime
 
 @Composable
 internal fun SheetSample() {
+    val books = listOf("Home", "Garden", "Trips")
     var open by remember { mutableStateOf(true) }
-    Button("Show the note", onClick = { open = true })
     if (open) {
-        Sheet(onDismiss = { open = false }, title = "Seeds to order", full = false) {
-            Text("Beans, dill and two kinds of kale.")
+        Sheet(onDismiss = { open = false }, title = "Move to", padded = false, full = false) {
+            books.forEach { ListRow(it, onClick = { open = false }) }
         }
     }
 }
@@ -68,21 +71,22 @@ private fun SheetPreview() = Framed { SheetSample() }
 @Composable
 internal fun FormSheetSample() {
     var open by remember { mutableStateOf(true) }
-    var title by remember { mutableStateOf("") }
+    var title by remember { mutableStateOf("Garden plan") }
+    var text by remember { mutableStateOf("Beans by the south wall.") }
     var tried by remember { mutableStateOf(false) }
-    Button("New note", onClick = { open = true })
     if (open) {
         FormSheet(
             title = "New note",
             action = "Save",
             ready = true,
-            changed = title.isNotEmpty(),
+            changed = title.isNotEmpty() || text.isNotEmpty(),
             onAction = { if (title.isBlank()) tried = true else open = false },
             onDismiss = { open = false },
             padded = true
         ) {
-            val error = "Give the note a title".takeIf { tried && title.isBlank() }
-            TextField(title, { title = it }, label = "Title", singleLine = true, error = error)
+            val gap = "Give the note a title".takeIf { tried && title.isBlank() }
+            TextField(title, { title = it }, singleLine = true, label = "Title", error = gap)
+            TextField(text, { text = it }, minLines = 3, label = "Text")
         }
     }
 }
@@ -112,10 +116,13 @@ private fun MenuPreview() = Framed { MenuSample() }
 
 @Composable
 internal fun MoreButtonSample() {
-    MoreButton { dismiss ->
-        MenuItem("Rename", "edit", onClick = dismiss)
-        MenuItem("Delete", "trash", onClick = dismiss, danger = true)
-    }
+    ListRow("Garden plan", "Changed today", trailing = {
+        MoreButton(label = "More for Garden plan") { dismiss ->
+            MenuItem("Rename", "edit", onClick = dismiss)
+            MenuItem("Share", "share", onClick = dismiss)
+            MenuItem("Delete", "trash", onClick = dismiss, danger = true)
+        }
+    })
 }
 
 @PreviewLightDark
@@ -126,9 +133,9 @@ private fun MoreButtonPreview() = Framed { MoreButtonSample() }
 internal fun PopoverSample() {
     var open by remember { mutableStateOf(true) }
     Box {
-        Button("Why is this empty?", onClick = { open = true })
+        Button("8,420 steps", onClick = { open = true })
         Popover(open, onDismiss = { open = false }) {
-            Text("Notes show up here once you pin them.")
+            Text("Counted by the phone in your pocket. Steps without it are missing.")
         }
     }
 }
@@ -237,7 +244,8 @@ private fun DateDialogPreview() = Framed { DateDialogSample() }
 
 @Composable
 internal fun DateRangeDialogSample() {
-    var trip by remember { mutableStateOf<ClosedRange<LocalDate>?>(null) }
+    val july = LocalDate.of(2026, 7, 3)..LocalDate.of(2026, 7, 12)
+    var trip by remember { mutableStateOf<ClosedRange<LocalDate>?>(july) }
     var open by remember { mutableStateOf(true) }
     if (open) {
         DateRangeDialog(
@@ -288,11 +296,12 @@ internal fun ToastSample() {
     val snacks = remember { SnackState() }
     val show = rememberShowSnack(snacks)
     val scope = rememberCoroutineScope()
-    Box(Modifier.fillMaxWidth()) {
-        Button("Delete", onClick = {
+    Box(Modifier.fillMaxWidth().height(Tokens.scrollShort)) {
+        Button("Delete the note", onClick = {
             scope.launch {
                 val result = show("Note deleted", "Undo", SNACK_MS)
-                if (result == SnackResult.ActionPerformed) show("Note is back", null, SNACK_MS)
+                val undo = result == SnackResult.ActionPerformed
+                if (undo) show("Note is back", null, SNACK_MS)
             }
         })
         Toast(snacks, Modifier.align(Alignment.BottomCenter))
@@ -326,16 +335,13 @@ private fun ToastCardPreview() = Framed { ToastCardSample() }
 
 @Composable
 internal fun MenuEntriesSample() {
-    MoreButton { dismiss ->
-        MenuEntries(
-            listOf(
-                MenuEntry("Rename", "edit", onClick = {}),
-                MenuEntry("Share", "share", onClick = {}),
-                MenuEntry("Delete", "trash", danger = true, onClick = {})
-            ),
-            dismiss
-        )
-    }
+    val names = listOf("Rename", "Share", "Copy", "Move", "Print", "Archive", "Export")
+    ListRow("Garden plan", "Changed today", trailing = {
+        MoreButton { dismiss ->
+            val delete = MenuEntry("Delete", danger = true, onClick = {})
+            MenuEntries(names.map { MenuEntry(it, onClick = {}) } + delete, dismiss)
+        }
+    })
 }
 
 @PreviewLightDark
@@ -345,15 +351,19 @@ private fun MenuEntriesPreview() = Framed { MenuEntriesSample() }
 @Composable
 internal fun PageSheetSample() {
     var open by remember { mutableStateOf(true) }
-    Button("Open the note", onClick = { open = true })
     if (open) {
         PageSheet(
             onDismiss = { open = false },
-            menu = { dismiss -> MenuItem("Delete", "trash", onClick = dismiss, danger = true) },
-            buttons = { Button("Share", onClick = {}, Modifier.weight(1f)) }
+            menu = { dismiss -> MenuItem("Delete", "trash", dismiss, danger = true) },
+            buttons = {
+                Button("Share", onClick = {}, Modifier.weight(1f))
+                Button("Edit", {}, Modifier.weight(1f), variant = ButtonVariant.Filled)
+            }
         ) {
             Heading("Garden plan", Modifier.padding(horizontal = Tokens.listPad))
             SettingsRow("Shared with", value = "Noor", onClick = {})
+            SettingsRow("Notebook", value = "Garden", onClick = {})
+            SettingsRow("Changed", value = "Today")
         }
     }
 }
@@ -361,3 +371,19 @@ internal fun PageSheetSample() {
 @PreviewLightDark
 @Composable
 private fun PageSheetPreview() = Framed { PageSheetSample() }
+
+@Composable
+internal fun PopoverControlSample() {
+    var open by remember { mutableStateOf(true) }
+    var finished by remember { mutableStateOf(true) }
+    Box {
+        Button("View", onClick = { open = true })
+        Popover(open, onDismiss = { open = false }) {
+            Switch(finished, { finished = it }, label = "Show finished")
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PopoverControlPreview() = Framed { PopoverControlSample() }

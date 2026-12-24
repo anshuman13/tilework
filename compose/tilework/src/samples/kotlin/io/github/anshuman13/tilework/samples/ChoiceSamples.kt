@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.anshuman13.tilework.Checkbox
 import io.github.anshuman13.tilework.Choice
+import io.github.anshuman13.tilework.ChoiceSize
 import io.github.anshuman13.tilework.RadioGroup
 import io.github.anshuman13.tilework.RangeSlider
 import io.github.anshuman13.tilework.SegmentedControl
@@ -29,16 +30,17 @@ private fun CheckboxPreview() = Framed { CheckboxSample() }
 
 @Composable
 internal fun TriStateCheckboxSample() {
-    var done by remember { mutableStateOf(setOf("Beans")) }
     val all = setOf("Beans", "Dill")
+    var done by remember { mutableStateOf(setOf("Beans")) }
     Column {
         TriStateCheckbox(
-            checked = if (done.size == all.size) true else if (done.isEmpty()) false else null,
+            checked = if (done.isEmpty()) false else if (done == all) true else null,
             onClick = { done = if (done == all) emptySet() else all },
             label = "All seeds"
         )
         all.forEach { seed ->
-            Checkbox(seed in done, { done = if (it) done + seed else done - seed }, label = seed)
+            val flip = { done = if (seed in done) done - seed else done + seed }
+            Checkbox(seed in done, { flip() }, label = seed)
         }
     }
 }
@@ -61,7 +63,11 @@ private fun SwitchPreview() = Framed { SwitchSample() }
 internal fun RadioGroupSample() {
     var chosen by remember { mutableStateOf("week") }
     RadioGroup(
-        items = listOf(Choice("day", "Every day"), Choice("week", "Every week", hint = "On Mondays")),
+        items = listOf(
+            Choice("day", "Every day"),
+            Choice("week", "Every week", hint = "On Mondays"),
+            Choice("never", "Never")
+        ),
         selected = chosen,
         onSelect = { chosen = it },
         label = "Water the plants"
@@ -74,12 +80,9 @@ private fun RadioGroupPreview() = Framed { RadioGroupSample() }
 
 @Composable
 internal fun SegmentedControlSample() {
+    val spans = listOf(Choice("day", "Day"), Choice("week", "Week"), Choice("month", "Month"))
     var chosen by remember { mutableStateOf("week") }
-    SegmentedControl(
-        items = listOf(Choice("day", "Day"), Choice("week", "Week"), Choice("month", "Month")),
-        selected = chosen,
-        onSelect = { chosen = it }
-    )
+    SegmentedControl(spans, selected = chosen, onSelect = { chosen = it })
 }
 
 @PreviewLightDark
@@ -99,9 +102,53 @@ private fun SliderPreview() = Framed { SliderSample() }
 @Composable
 internal fun RangeSliderSample() {
     var hours by remember { mutableStateOf(8f..18f) }
-    RangeSlider(hours, { hours = it }, label = "Open", range = 0f..24f, steps = 23, format = { "${it.toInt()}:00" })
+    RangeSlider(
+        hours,
+        { hours = it },
+        label = "Open",
+        range = 0f..24f,
+        steps = 23,
+        format = { "${it.toInt()}:00" }
+    )
 }
 
 @PreviewLightDark
 @Composable
 private fun RangeSliderPreview() = Framed { RangeSliderSample() }
+
+@Composable
+internal fun SmallSwitchSample() {
+    var sounds by remember { mutableStateOf(true) }
+    Switch(sounds, { sounds = it }, label = "Sounds", size = ChoiceSize.Sm)
+}
+
+@PreviewLightDark
+@Composable
+private fun SmallSwitchPreview() = Framed { SmallSwitchSample() }
+
+@Composable
+internal fun SmallCheckboxSample() {
+    var print by remember { mutableStateOf(true) }
+    Checkbox(print, { print = it }, label = "Print it too", size = ChoiceSize.Sm)
+}
+
+@PreviewLightDark
+@Composable
+private fun SmallCheckboxPreview() = Framed { SmallCheckboxSample() }
+
+@Composable
+internal fun SliderStepsSample() {
+    var people by remember { mutableFloatStateOf(3f) }
+    Slider(
+        people,
+        { people = it },
+        label = "People",
+        range = 1f..6f,
+        steps = 4,
+        format = { "${it.toInt()}" }
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun SliderStepsPreview() = Framed { SliderStepsSample() }

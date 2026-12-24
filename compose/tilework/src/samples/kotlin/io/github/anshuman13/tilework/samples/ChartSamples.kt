@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,11 +45,12 @@ private val WEEK = listOf(8.0, 9.5, 9.0, 11.0, 12.5).mapIndexed { i, value -> Ch
 
 @Composable
 internal fun LineChartSample() {
-    val week = listOf(8.0, 9.5, 9.0, 11.0, 12.5).mapIndexed { i, value -> ChartPoint("2026-05-0${i + 1}", value) }
+    val degrees = listOf(8.0, 9.5, 9.0, 11.0, 12.5, 12.0, 14.0)
+    val week = degrees.mapIndexed { i, value -> ChartPoint("2026-05-0${i + 1}", value) }
     LineChart(
         series = listOf(ChartSeries("oslo", "Oslo", chartColor(0), week)),
         format = { "$it°" },
-        label = "Temperature in the first days of May, up from 8° to 12.5°",
+        label = "Temperature in the first week of May, up from 8° to 14°",
         area = true
     )
 }
@@ -62,7 +62,11 @@ private fun LineChartPreview() = Framed { LineChartSample() }
 @Composable
 internal fun BarChartSample() {
     BarChart(
-        rows = listOf(BarRow("mon", "Monday", 3.0), BarRow("tue", "Tuesday", 5.0)),
+        rows = listOf(
+            BarRow("mon", "Monday", 3.0),
+            BarRow("tue", "Tuesday", 5.0),
+            BarRow("wed", "Wednesday", 2.0)
+        ),
         format = { "${it.toInt()}" },
         label = "Notes written on each day",
         plain = true
@@ -76,7 +80,10 @@ private fun BarChartPreview() = Framed { BarChartSample() }
 @Composable
 internal fun PairBarsSample() {
     PairBars(
-        rows = listOf(PairRow("food", "Food", listOf(310.0, 280.0)), PairRow("trips", "Trips", listOf(90.0, 160.0))),
+        rows = listOf(
+            PairRow("food", "Food", listOf(310.0, 280.0)),
+            PairRow("trips", "Trips", listOf(90.0, 160.0))
+        ),
         series = listOf(CurveLine("April", chartColor(0)), CurveLine("May", chartColor(1))),
         format = { "${it.toInt()}" },
         label = "Spending in April and May"
@@ -93,9 +100,13 @@ internal fun CurveChartSample() {
         points = listOf(
             CurvePoint("1 km", listOf(5.4, 5.8)),
             CurvePoint("2 km", listOf(5.2, 5.7)),
-            CurvePoint("3 km", listOf(5.3, null))
+            CurvePoint("3 km", listOf(5.3, 5.5)),
+            CurvePoint("4 km", listOf(null, 5.6))
         ),
-        lines = listOf(CurveLine("Today", chartColor(0)), CurveLine("Last run", chartColor(1))),
+        lines = listOf(
+            CurveLine("Today", chartColor(0)),
+            CurveLine("Last run", chartColor(1))
+        ),
         format = { "$it min" },
         label = "Pace for each kilometre"
     )
@@ -109,7 +120,11 @@ private fun CurveChartPreview() = Framed { CurveChartSample() }
 internal fun ShareBarSample() {
     ShareBar(
         label = "Storage",
-        rows = listOf(ShareSlice("photos", "Photos", 6.0, 0.75), ShareSlice("music", "Music", 2.0, 0.25)),
+        rows = listOf(
+            ShareSlice("photos", "Photos", 6.0, 0.6),
+            ShareSlice("music", "Music", 3.0, 0.3),
+            ShareSlice("notes", "Notes", 1.0, 0.1)
+        ),
         format = { "${it.toInt()} GB" }
     )
 }
@@ -120,7 +135,20 @@ private fun ShareBarPreview() = Framed { ShareBarSample() }
 
 @Composable
 internal fun SparklineSample() {
-    ListRow("Steps", state = { Sparkline(listOf(6.0, 7.5, 7.0, 8.4), up = true) }, fitState = true)
+    Column {
+        ListRow(
+            "Steps",
+            "Up this week",
+            state = { Sparkline(listOf(6.0, 7.5, 7.0, 8.4), up = true) },
+            fitState = true
+        )
+        ListRow(
+            "Sleep",
+            "Down this week",
+            state = { Sparkline(listOf(7.8, 7.1, 7.3, 6.2), up = false) },
+            fitState = true
+        )
+    }
 }
 
 @PreviewLightDark
@@ -129,14 +157,16 @@ private fun SparklinePreview() = Framed { SparklineSample() }
 
 @Composable
 internal fun TreemapSample() {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
         Treemap(
             tiles = listOf(
-                HeatTile("a", 60.0, "NRD", "+1.2%", 2, "Nordlys Energy"),
-                HeatTile("b", 30.0, "FJL", "-0.6%", -1, "Fjell Outdoor"),
-                HeatTile("c", 10.0, "HAV", "0.0%", 0, "Havn Shipping")
+                HeatTile("beans", 40.0, "Beans", "+3%", 3, "Beans, up 3 percent"),
+                HeatTile("kale", 25.0, "Kale", "+1%", 1, "Kale, up 1 percent"),
+                HeatTile("dill", 15.0, "Dill", "0%", 0, "Dill, the same"),
+                HeatTile("peas", 12.0, "Peas", "-1%", -1, "Peas, down 1 percent"),
+                HeatTile("corn", 8.0, "Corn", "-3%", -3, "Corn, down 3 percent")
             ),
-            label = "Shares by size and change today",
+            label = "Harvest by plant, and the change since last year",
             onOpen = {}
         )
         HeatLegend()
@@ -149,7 +179,7 @@ private fun TreemapPreview() = Framed { TreemapSample() }
 
 @Composable
 internal fun LevelLineSample() {
-    val levels = remember { mutableStateListOf(0.1f, 0.4f, 0.8f, 0.5f, 0.2f) }
+    val levels = remember { List(80) { (it * 7 % 10) / 10f } }
     LevelLine(levels = { levels }, Modifier.fillMaxWidth())
 }
 
@@ -173,7 +203,10 @@ private fun LegendPreview() = Framed { LegendSample() }
 
 @Composable
 internal fun SwatchSample() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
+    ) {
         Swatch(chartColor(0))
         Text("Oslo", role = TextRole.Caption)
     }
@@ -197,7 +230,14 @@ private fun AxisPreview() = Framed { AxisSample() }
 
 @Composable
 internal fun ChartTooltipSample() {
-    ChartTooltip("2 May", listOf(TooltipRow("oslo", "9.5°", "Oslo", chartColor(0))))
+    ChartTooltip(
+        "2 May",
+        listOf(
+            TooltipRow("oslo", "9.5°", "Oslo", chartColor(0)),
+            TooltipRow("turku", "7°", "Turku", chartColor(1))
+        ),
+        notes = listOf("Rain all day")
+    )
 }
 
 @PreviewLightDark
@@ -224,7 +264,11 @@ private fun ChartLoadingPreview() = Framed { ChartLoadingSample() }
 
 @Composable
 internal fun PartBarSample() {
-    PartBar(listOf(BarPart(chartColor(0), 0.6f), BarPart(chartColor(1), 0.3f), BarPart(chartColor(2), 0.1f)))
+    val parts = listOf(0.6f, 0.3f, 0.1f)
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+        Text("6 of 10 GB are photos")
+        PartBar(parts.mapIndexed { i, share -> BarPart(chartColor(i), share) })
+    }
 }
 
 @PreviewLightDark

@@ -1,7 +1,8 @@
 package io.github.anshuman13.tilework.samples
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -10,19 +11,23 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import io.github.anshuman13.tilework.AppScaffold
+import io.github.anshuman13.tilework.Button
+import io.github.anshuman13.tilework.ButtonVariant
 import io.github.anshuman13.tilework.CodeBlock
 import io.github.anshuman13.tilework.ContentColor
 import io.github.anshuman13.tilework.Heading
+import io.github.anshuman13.tilework.HeadingRole
 import io.github.anshuman13.tilework.Link
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.Markdown
 import io.github.anshuman13.tilework.OneLine
+import io.github.anshuman13.tilework.Panel
 import io.github.anshuman13.tilework.RowLabel
 import io.github.anshuman13.tilework.SlotText
 import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TextRole
 import io.github.anshuman13.tilework.TileworkTheme
+import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.colors.LightColors
 import io.github.anshuman13.tilework.colors.Themes
@@ -37,8 +42,10 @@ internal fun TileworkThemeSample() {
         dark = DarkColors.withAccent(mint, inverse = pine),
         light = LightColors.withAccent(pine, inverse = mint)
     ) {
-        AppScaffold { inset ->
-            Link("Open the garden plan", onClick = {}, Modifier.padding(inset))
+        Panel(Modifier.fillMaxWidth()) {
+            Heading("Garden plan", role = HeadingRole.Headline)
+            Link("Read the guide", onClick = {})
+            Button("Open", onClick = {}, variant = ButtonVariant.Filled)
         }
     }
 }
@@ -50,8 +57,10 @@ private fun TileworkThemePreview() = Framed { TileworkThemeSample() }
 @Composable
 internal fun ThemesSample() {
     TileworkTheme(Themes.Blue) {
-        AppScaffold { inset ->
-            Link("Open the garden plan", onClick = {}, Modifier.padding(inset))
+        Panel(Modifier.fillMaxWidth()) {
+            Heading("Garden plan", role = HeadingRole.Headline)
+            Link("Read the guide", onClick = {})
+            Button("Open", onClick = {}, variant = ButtonVariant.Filled)
         }
     }
 }
@@ -97,7 +106,12 @@ private fun SlotTextPreview() = Framed { SlotTextSample() }
 
 @Composable
 internal fun HeadingSample() {
-    Heading("Garden plan")
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+        Heading("Garden", role = HeadingRole.LargeTitle)
+        Heading("Plan for the south wall")
+        Heading("What to plant", role = HeadingRole.Headline)
+        Heading("Before the summer", role = HeadingRole.Section)
+    }
 }
 
 @PreviewLightDark
@@ -106,7 +120,10 @@ private fun HeadingPreview() = Framed { HeadingSample() }
 
 @Composable
 internal fun LinkSample() {
-    Link("Read the guide", onClick = {})
+    Column {
+        Text("Tomatoes need six hours of sun.")
+        Link("Read the guide", onClick = {})
+    }
 }
 
 @PreviewLightDark
@@ -115,7 +132,7 @@ private fun LinkPreview() = Framed { LinkSample() }
 
 @Composable
 internal fun OneLineSample() {
-    OneLine("A long name that is cut at the end of the line and opens when you tap it")
+    OneLine("Everything we want to plant along the south wall before the summer")
 }
 
 @PreviewLightDark
@@ -133,7 +150,15 @@ private fun RowLabelPreview() = Framed { RowLabelSample() }
 
 @Composable
 internal fun MarkdownSample() {
-    Markdown("## Packing\n\n- **Rain jacket**\n- Charger\n\nSee the [weather](https://example.com).")
+    val note = """
+        ## Packing
+
+        - **Rain jacket**
+        - Charger
+
+        See the [weather](https://example.com) before you go.
+    """.trimIndent()
+    Markdown(note)
 }
 
 @PreviewLightDark
@@ -142,9 +167,42 @@ private fun MarkdownPreview() = Framed { MarkdownSample() }
 
 @Composable
 internal fun CodeBlockSample() {
-    CodeBlock("val seeds = listOf(\"beans\", \"dill\")", lang = "kotlin")
+    val code = """
+        val seeds = listOf("beans", "dill")
+        seeds.forEach { plant(it) }
+    """.trimIndent()
+    CodeBlock(code, lang = "kotlin")
 }
 
 @PreviewLightDark
 @Composable
 private fun CodeBlockPreview() = Framed { CodeBlockSample() }
+
+@Composable
+internal fun LinkSmallSample() {
+    Column {
+        Text("You get one message a week.", role = TextRole.Caption)
+        Link("Stop the messages", onClick = {}, role = TextRole.Caption)
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LinkSmallPreview() = Framed { LinkSmallSample() }
+
+@Composable
+internal fun CodeBlockColoredSample() {
+    val word = SpanStyle(color = palette.accentText)
+    val text = SpanStyle(color = palette.ok)
+    val code = buildAnnotatedString {
+        withStyle(word) { append("val") }
+        append(" seeds = listOf(")
+        withStyle(text) { append("\"beans\"") }
+        append(")")
+    }
+    CodeBlock(code.text, lang = "kotlin", colored = code)
+}
+
+@PreviewLightDark
+@Composable
+private fun CodeBlockColoredPreview() = Framed { CodeBlockColoredSample() }
