@@ -381,6 +381,29 @@ fn after_tab(event: &KeystrokeEvent, window: &mut Window, cx: &mut App) {
     cx.stop_propagation();
 }
 
+// A focus for each of `names`: the one it had in `before`, also in another place, or a new one.
+pub(crate) fn kept_focus<N: Clone + PartialEq>(
+    before: Vec<(N, FocusHandle)>,
+    names: &[N],
+    cx: &App,
+) -> Vec<(N, FocusHandle)> {
+    let mut before: Vec<_> = before.into_iter().map(Some).collect();
+    let same = |old: &mut Option<(N, FocusHandle)>, name: &N| old.take_if(|(old, _)| old == name);
+    // Two can have one name, so those that did not move come first.
+    let still: Vec<_> = names
+        .iter()
+        .enumerate()
+        .map(|(i, name)| before.get_mut(i).and_then(|old| same(old, name)))
+        .collect();
+    let all = still.into_iter().zip(names);
+    all.map(|(still, name)| {
+        still
+            .or_else(|| before.iter_mut().find_map(|old| same(old, name)))
+            .unwrap_or_else(|| (name.clone(), cx.focus_handle()))
+    })
+    .collect()
+}
+
 pub(crate) fn init(cx: &mut App) {
     cx.set_global(Rows::default());
     cx.intercept_keystrokes(before_tab).detach();

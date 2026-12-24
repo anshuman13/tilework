@@ -61,7 +61,7 @@ Breadcrumbs::new("long")
 
 ## Keyboard
 
-Tab goes from step to step, and to the menu of the others. Enter opens one.
+Tab goes from step to step, and to the menu of the others. Enter opens one, and Tab then goes on from this page's step.
 
 ## API
 

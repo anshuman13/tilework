@@ -8383,6 +8383,200 @@ fn a_long_path_folds_its_middle_into_a_menu(cx: &mut TestAppContext) {
     assert_eq!(steps_shown(cx).len(), WAY.len());
 }
 
+// The path in `said` between two buttons. A step opens its page, and with `open` the app then moves the focus to a field.
+fn open_way(state: &Page, page: &Entity<Page>) -> AnyElement {
+    let (here, above) = state.said.split_last().unwrap();
+    let path = above
+        .iter()
+        .enumerate()
+        .fold(Breadcrumbs::new("path"), |path, (i, name)| {
+            let (page, leave, field) = (page.clone(), state.open, state.field.clone());
+            path.step(name.clone(), move |window, cx| {
+                page.update(cx, |p, cx| {
+                    p.said.truncate(i + 1);
+                    cx.notify();
+                });
+                if leave {
+                    field.focus(window, cx);
+                }
+            })
+        });
+    let field = div().id("field").role(Role::Button).aria_label("Field");
+    div()
+        .child(Button::new("before", "Before"))
+        .child(path.here(here.clone()))
+        .child(Button::new("after", "After"))
+        .child(field.track_focus(&state.field).size_4())
+        .into_any_element()
+}
+
+const FULL_WAY: [&str; 6] = ["Trips", "Norway", "Oslo", "Day 2", "Hotels", "Harbour view"];
+
+fn way(width: f32, cx: &mut TestAppContext) -> (Entity<Page>, &mut VisualTestContext) {
+    let start: Draw = |state, page| match state.said.is_empty() {
+        true => div().into_any_element(),
+        false => open_way(state, page),
+    };
+    let (page, cx) = shown(start, cx);
+    cx.simulate_accessibility_activation();
+    wide(width, cx);
+    now(&FULL_WAY, &page, cx);
+    (page, cx)
+}
+
+// Whether a part shows the ring of the focus.
+fn ringed(cx: &mut VisualTestContext) -> bool {
+    cx.update(|window, cx| {
+        window.render_frame(cx);
+        let color = tilework_gpui::Theme::of(cx).c.focus;
+        let quads = window.painted_quads();
+        quads.iter().any(|q| q.border_color == color)
+    })
+}
+
+#[gpui_kit::test]
+fn the_focus_stays_on_a_step_that_was_opened(cx: &mut TestAppContext) {
+    let (page, cx) = way(800., cx);
+    for key in ["enter", "space"] {
+        for (i, name) in FULL_WAY[..5].iter().enumerate() {
+            for (next, after) in [
+                ("tab", "After"),
+                ("shift-tab", if i == 0 { "Before" } else { FULL_WAY[i - 1] }),
+            ] {
+                now(&FULL_WAY, &page, cx);
+                tab_to(name, &page, cx);
+                press(key, cx);
+                assert_eq!(said(&page, cx), FULL_WAY[..=i], "{key}");
+                assert_eq!(focus_of(cx), ("Label".into(), (*name).into()), "{key}");
+                assert!(ringed(cx), "{key}, {name}");
+                press(next, cx);
+                assert_eq!(focused_name(cx), after, "{key}, {name}, {next}");
+            }
+        }
+    }
+    // The page that shows is no stop of Tab.
+    now(&["Trips", "Oslo"], &page, cx);
+    tab_to("Trips", &page, cx);
+    press("tab", cx);
+    assert_eq!(focused_name(cx), "After");
+}
+
+#[gpui_kit::test]
+fn the_focus_goes_to_a_step_that_was_opened_from_the_menu(cx: &mut TestAppContext) {
+    let (page, cx) = way(240., cx);
+    let steps = steps_shown(cx);
+    let folded: Vec<_> = FULL_WAY[..5]
+        .iter()
+        .filter(|name| !steps.contains(&(**name).to_owned()))
+        .collect();
+    assert!(folded.len() > 2, "{steps:?}");
+    // Some of the paths that open still have a menu.
+    let mut menus = 0;
+    // What opens the menu. Enter chooses in it.
+    for key in ["enter", "space"] {
+        for (i, name) in folded.iter().enumerate() {
+            now(&FULL_WAY, &page, cx);
+            tab_to("More of the path", &page, cx);
+            press(key, cx);
+            for _ in 0..=i {
+                press("down", cx);
+            }
+            press("enter", cx);
+            assert_eq!(said(&page, cx).last().unwrap(), **name);
+            assert_eq!(focus_of(cx), ("Label".into(), (**name).into()), "{key}");
+            assert!(ringed(cx), "{key}, {name}");
+            menus += count("Button", "More of the path", cx);
+            press("tab", cx);
+            assert_eq!(focused_name(cx), "After", "{key}, {name}");
+        }
+    }
+    assert!(menus > 0);
+    // Closed without a choice, the menu keeps the focus.
+    now(&FULL_WAY, &page, cx);
+    tab_to("More of the path", &page, cx);
+    press("enter", cx);
+    press("escape", cx);
+    now(
+        &["Trips", "Norway", "Oslo", "Day 2", "Hotels", "Bryggen house"],
+        &page,
+        cx,
+    );
+    assert_eq!(focused_name(cx), "More of the path");
+}
+
+#[gpui_kit::test]
+fn the_focus_of_a_step_that_folds_goes_to_the_menu_and_back(cx: &mut TestAppContext) {
+    let (page, cx) = way(800., cx);
+    for name in &FULL_WAY[..5] {
+        wide(800., cx);
+        tab_to(name, &page, cx);
+        wide(240., cx);
+        let stays = steps_shown(cx).contains(&(*name).to_owned());
+        assert_eq!(focused_name(cx), if stays { name } else { "More of the path" });
+        // The button of the menu draws its own.
+        assert_eq!(ringed(cx), stays, "{name}");
+        wide(800., cx);
+        assert_eq!(focused_name(cx), *name);
+    }
+    // The user came to the menu, open or not: the first step that was in it.
+    for open in [false, true] {
+        wide(240., cx);
+        let steps = steps_shown(cx);
+        let first = FULL_WAY
+            .iter()
+            .find(|name| !steps.contains(&(**name).to_owned()))
+            .unwrap();
+        tab_to("More of the path", &page, cx);
+        if open {
+            press("enter", cx);
+        }
+        wide(800., cx);
+        assert_eq!(focused_name(cx), *first, "{open}");
+    }
+    // The app shows another page.
+    tab_to("Oslo", &page, cx);
+    now(&["Trips", "Oslo", "Museum"], &page, cx);
+    assert_eq!(focus_of(cx), ("Link".into(), "Oslo".into()));
+    now(&["Trips", "Bergen"], &page, cx);
+    assert_eq!(focus_of(cx), ("Label".into(), "Bergen".into()));
+}
+
+#[gpui_kit::test]
+fn an_app_can_move_the_focus_from_a_step(cx: &mut TestAppContext) {
+    let (page, cx) = way(800., cx);
+    page.update(cx, |p, _| p.open = true);
+    for name in &FULL_WAY[..5] {
+        now(&FULL_WAY, &page, cx);
+        tab_to(name, &page, cx);
+        press("enter", cx);
+        assert_eq!(said(&page, cx).last().unwrap(), name);
+        assert_eq!(focused_name(cx), "Field");
+    }
+    wide(240., cx);
+    now(&FULL_WAY, &page, cx);
+    tab_to("More of the path", &page, cx);
+    for key in ["enter", "down", "enter"] {
+        press(key, cx);
+    }
+    assert!(said(&page, cx).len() < FULL_WAY.len());
+    assert_eq!(focused_name(cx), "Field");
+}
+
+#[gpui_kit::test]
+fn a_step_that_was_clicked_has_the_focus_without_a_ring(cx: &mut TestAppContext) {
+    let (page, cx) = way(800., cx);
+    // On "Trips", under the button.
+    let y = tokens::H_CONTROL * 1.5;
+    cx.simulate_click(point(px(12.), y), Default::default());
+    cx.run_until_parked();
+    assert_eq!(said(&page, cx), ["Trips"]);
+    assert_eq!(focused_name(cx), "Trips");
+    assert!(!ringed(cx));
+    press("tab", cx);
+    assert_eq!(focused_name(cx), "After");
+    assert!(ringed(cx));
+}
+
 #[gpui_kit::test]
 fn a_status_bar_cuts_its_longest_item_and_keeps_the_last_in_view(cx: &mut TestAppContext) {
     let (_, cx) = shown(

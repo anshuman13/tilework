@@ -9,8 +9,8 @@ use gpui_kit::component::menu::{ContextMenuExt, DropdownMenu, PopupMenu, PopupMe
 use gpui_kit::component::{Icon, Selectable, Sizable, Theme as Base};
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    Anchor, AnyElement, App, ElementId, Font, Hsla, Interactivity, Pixels, Rems, SharedString, StyleRefinement,
-    TruncateFrom, Window, canvas, div, fill as quad, px, rems, transparent_black,
+    Anchor, AnyElement, App, ElementId, FocusHandle, Font, Hsla, Interactivity, Pixels, Rems, SharedString,
+    StyleRefinement, TruncateFrom, Window, canvas, div, fill as quad, px, rems, transparent_black,
 };
 
 use crate::colours::Colors;
@@ -365,6 +365,8 @@ struct IconMenu {
     on: bool,
     small: bool,
     anchor: Anchor,
+    // The one of a caller that follows it.
+    focus: Option<FocusHandle>,
     entries: Rc<Vec<Entry>>,
 }
 
@@ -377,6 +379,7 @@ impl IconMenu {
             on: false,
             small: false,
             anchor: Anchor::TopRight,
+            focus: None,
             entries: Rc::default(),
         }
     }
@@ -386,8 +389,8 @@ impl RenderOnce for IconMenu {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let Self { id, name, entries, .. } = self;
-        let focus = window.use_keyed_state(ElementId::from((id.clone(), "focus")), cx, |_, cx| cx.focus_handle());
-        let focus = focus.read(cx).clone();
+        let own = window.use_keyed_state(ElementId::from((id.clone(), "focus")), cx, |_, cx| cx.focus_handle());
+        let focus = self.focus.unwrap_or_else(|| own.read(cx).clone());
         let tip = window.use_keyed_state(ElementId::from((id.clone(), "tip")), cx, |_, cx| Tipped::new(cx));
         let shown = tip.read(cx).shown();
         let keys = MenuKeys::new(id.clone(), entries, None, window, cx);
@@ -584,8 +587,9 @@ pub fn more(id: &'static str, entries: Vec<Entry>) -> impl IntoElement {
 }
 
 // The steps of a path that have no room.
-pub(crate) fn steps(entries: Vec<Entry>) -> impl IntoElement {
+pub(crate) fn steps(entries: Vec<Entry>, focus: FocusHandle) -> impl IntoElement {
     IconMenu {
+        focus: Some(focus),
         small: true,
         anchor: Anchor::TopLeft,
         entries: Rc::new(entries),

@@ -18,7 +18,7 @@ use gpui_kit::*;
 use crate::button::{Button, IconButton};
 use crate::colours::Colors;
 use crate::hooks::hooks;
-use crate::keys::mark;
+use crate::keys::{kept_focus, mark};
 use crate::kit::{self, NAME_W, icon};
 use crate::letters::{Letters, find};
 use crate::menu::{self, Entry};
@@ -133,12 +133,87 @@ impl RenderOnce for Breadcrumbs {
     }
 }
 
+// The focus in a path, which stays when a step is opened or has no room.
+#[derive(Clone)]
+struct PathFocus {
+    steps: Vec<(SharedString, FocusHandle)>,
+    // Those in the menu.
+    gone: Range<usize>,
+    // Around the button of the menu and the open menu.
+    menu: FocusHandle,
+    button: FocusHandle,
+    // The step that had the focus when it went in the menu.
+    folded: Option<FocusHandle>,
+    // Whether a step was chosen in the menu and its page has yet to open.
+    chosen: bool,
+}
+
+impl PathFocus {
+    fn new(cx: &App) -> Self {
+        Self {
+            steps: vec![],
+            gone: 0..0,
+            menu: cx.focus_handle(),
+            button: cx.focus_handle(),
+            folded: None,
+            chosen: false,
+        }
+    }
+
+    // Goes on with these steps, of which `gone` are in the menu. Says what gets the focus of a part that goes.
+    fn go_on(&mut self, names: &[SharedString], gone: Range<usize>, window: &Window, cx: &App) -> Option<FocusHandle> {
+        let before = std::mem::take(&mut self.steps);
+        let opened = !before.iter().map(|(name, _)| name).eq(names);
+        let was_gone = std::mem::replace(&mut self.gone, gone.clone());
+        self.steps = kept_focus(before.clone(), names, cx);
+        let place = |focus: &FocusHandle| self.steps.iter().position(|(_, step)| step == focus);
+        let shows = |focus: &FocusHandle| place(focus).is_some_and(|i| !gone.contains(&i));
+        let here = self.steps.last().map(|(_, focus)| focus.clone());
+
+        if let Some((_, had)) = before.iter().find(|(_, focus)| focus.is_focused(window)) {
+            self.chosen = false;
+            self.folded = place(had).filter(|i| gone.contains(i)).map(|_| had.clone());
+            return if self.folded.is_some() {
+                Some(self.button.clone())
+            } else if shows(had) {
+                None
+            } else {
+                here
+            };
+        }
+        let on_button = self.button.is_focused(window);
+        if !on_button && !self.menu.contains_focused(window, cx) {
+            (self.chosen, self.folded) = (false, None);
+            return None;
+        }
+        self.chosen &= on_button;
+        if self.chosen && opened {
+            (self.chosen, self.folded) = (false, None);
+            return here;
+        }
+        if !gone.is_empty() {
+            return None;
+        }
+        let first = before.into_iter().skip(was_gone.start).take(was_gone.len());
+        let first = first.map(|(_, focus)| focus);
+        self.folded.take().into_iter().chain(first).find(shows).or(here)
+    }
+}
+
 // The steps, laid out once their room is known.
 struct Path(Vec<(SharedString, Option<Go>)>);
 
 impl Path {
-    fn step(i: usize, name: SharedString, go: Option<Go>, least: Option<Pixels>, c: &Colors) -> AnyElement {
-        let (strong, focus) = (c.fg_strong, c.focus);
+    // `has` says whether the step has the focus now.
+    fn step(
+        i: usize,
+        (name, go): (SharedString, Option<Go>),
+        least: Option<Pixels>,
+        (focus, has): (FocusHandle, bool),
+        c: &Colors,
+    ) -> AnyElement {
+        let (strong, ring) = (c.fg_strong, c.focus);
+        let link = go.is_some();
         let whole = least.is_some() && name.chars().count() <= SHORT;
         let step = placed(div(), None)
             .id(i)
@@ -149,38 +224,55 @@ impl Path {
             .border_1()
             .border_color(transparent_black())
             .aria_label(name.clone())
+            // This page's step only keeps the focus it got as a link, and Tab goes on from there.
+            .when(link || has, |d| {
+                d.track_focus(&focus.tab_index(0).tab_stop(link))
+                    .focus_visible(move |d| d.border_color(ring))
+            })
             .child(kit::cut_named(name));
         match go {
             Some(go) => step
                 .role(Role::Link)
                 .text_color(c.fg_muted)
-                .tab_index(0)
                 .cursor_pointer()
                 .hover(move |d| d.text_color(strong))
-                .focus_visible(move |d| d.border_color(focus))
                 .on_click(move |_, w, cx| go(w, cx)),
             None => step.role(Role::Label).text_color(strong),
         }
         .into_any_element()
     }
 
-    fn row(&mut self, rooms: &[StepRoom], room: Pixels, c: &Colors) -> Div {
+    fn row(&mut self, rooms: &[StepRoom], room: Pixels, window: &mut Window, cx: &mut App) -> Div {
+        let c = &Theme::of(cx).c.clone();
         let (gone, fits) = folded(rooms, room);
+        let names: Vec<_> = self.0.iter().map(|(name, _)| name.clone()).collect();
+        let kept = window.use_keyed_state("focus", cx, |_, cx| PathFocus::new(cx));
+        let mut now = kept.read(cx).clone();
+        if let Some(focus) = now.go_on(&names, gone.clone(), window, cx) {
+            // Before the row is drawn, so that no frame is without the focus.
+            focus.focus(window, cx);
+        }
+        kept.update(cx, |kept, _| kept.clone_from(&now));
         let mut entries = vec![];
         let mut parts = vec![];
-        for (i, (name, go)) in std::mem::take(&mut self.0).into_iter().enumerate() {
+        for (i, (step, (_, focus))) in std::mem::take(&mut self.0).into_iter().zip(now.steps).enumerate() {
             if gone.contains(&i) {
+                let (name, go) = step;
+                let kept = kept.clone();
                 entries.push(Entry::new(name, "", move |w, cx| {
+                    kept.update(cx, |kept, _| kept.chosen = true);
                     if let Some(go) = &go {
                         go(w, cx);
                     }
                 }));
                 if i + 1 == gone.end {
-                    let more = menu::steps(std::mem::take(&mut entries));
-                    parts.push(div().flex_none().w(tokens::H_PILL).child(more).into_any_element());
+                    let more = menu::steps(std::mem::take(&mut entries), now.button.clone());
+                    let more = div().track_focus(&now.menu).flex_none().w(tokens::H_PILL).child(more);
+                    parts.push(more.into_any_element());
                 }
             } else {
-                parts.push(Self::step(i, name, go, fits.then_some(rooms[i].least), c));
+                let has = focus.is_focused(window);
+                parts.push(Self::step(i, step, fits.then_some(rooms[i].least), (focus, has), c));
             }
         }
         let parts = parts.into_iter().enumerate().flat_map(|(i, part)| {
@@ -251,8 +343,7 @@ impl Element for Path {
         window: &mut Window,
         cx: &mut App,
     ) -> AnyElement {
-        let c = Theme::of(cx).c;
-        let mut row = self.row(rooms, bounds.size.width, &c).into_any_element();
+        let mut row = self.row(rooms, bounds.size.width, window, cx).into_any_element();
         row.prepaint_as_root(bounds.origin, bounds.size.map(AvailableSpace::Definite), window, cx);
         row
     }
