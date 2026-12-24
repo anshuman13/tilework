@@ -1,5 +1,7 @@
 // The track and the handles of a slider. gpui-kit's own slider gives the keys, the name and the value to its last handle
 // only, so this puts its parts together with a Tab stop for each. The state, dragging and the events stay gpui-kit's.
+use std::collections::HashSet;
+
 use gpui_kit::accesskit::ActionData;
 use gpui_kit::base::{LayoutDirection, LogicalStyledExt, SliderIndicator, SliderThumb, SliderTrack};
 use gpui_kit::component::slider::{SliderState, SliderValue};
@@ -15,6 +17,12 @@ const BAR: Pixels = tokens::SPACE_6;
 const HANDLE: Pixels = tokens::SPACE_16;
 // How many steps Page Up and Page Down go.
 const PAGE: f32 = 10.;
+// How many values are written to find the longest text: these over the whole track, and these next to each end. The first
+// is a prime, so that values between two round numbers are among them.
+const OVER_ALL: usize = 997;
+const BY_AN_END: usize = 100;
+// The step of a slider that stops anywhere: two decimals are written.
+const FINEST: f32 = 0.01;
 
 // The focus of the only or lower handle, and of the upper one.
 #[derive(Clone)]
@@ -176,6 +184,96 @@ fn handle(
                     }
                 })
         })
+}
+
+// The value as it stands beside the track.
+pub(crate) fn written(value: SliderValue) -> String {
+    let write = |n: f32| (hooks().number_text)(f64::from(n), 0, 2);
+    match value {
+        SliderValue::Single(n) => write(n),
+        SliderValue::Range(from, to) => format!("{} - {}", write(from), write(to)),
+    }
+}
+
+// Values that a slider can stop at: all of them, or enough to have one of the longest.
+fn stops_at(state: &SliderState) -> Vec<f32> {
+    let (min, max, step) = (state.min_value(), state.max_value(), state.step_value());
+    let step = if step > 0. && step.is_finite() { step } else { FINEST };
+    let last = ((max - min) / step).ceil().max(0.) as usize;
+    let steps: Vec<_> = if last <= OVER_ALL {
+        (0..=last).collect()
+    } else {
+        let over_all = |i: usize| (last as f64 / OVER_ALL as f64 * i as f64) as usize;
+        let by_an_end = (0..BY_AN_END).flat_map(|i| [i, last - i]);
+        (0..OVER_ALL).map(over_all).chain(by_an_end).collect()
+    };
+    let stop = |i: usize| (min + i as f32 * step).min(max).max(min);
+    steps.into_iter().map(stop).collect()
+}
+
+fn width(text: String, font: &Font, window: &Window) -> Pixels {
+    let run = TextRun {
+        len: text.len(),
+        font: font.clone(),
+        color: transparent_black(),
+        background_color: None,
+        underline: None,
+        strikethrough: None,
+    };
+    let line = window
+        .text_system()
+        .shape_line(text.into(), tokens::TEXT_SMALL, &[run], None);
+    line.width().ceil()
+}
+
+// What the room of the text was measured for.
+#[derive(PartialEq)]
+struct Measured {
+    ends: [f32; 3],
+    two: bool,
+    font: Font,
+    write: usize,
+}
+
+// The room of the longest text that a slider can show, so that its track keeps its width.
+pub(crate) fn room(state: &Entity<SliderState>, window: &mut Window, cx: &mut App) -> Pixels {
+    let mut font = window.text_style().font();
+    font.features = tokens::even_digits();
+    let now = state.read(cx);
+    let (value, two) = (now.value(), now.value().is_range());
+    let measured = Measured {
+        ends: [now.min_value(), now.max_value(), now.step_value()],
+        two,
+        font: font.clone(),
+        write: hooks().number_text as usize,
+    };
+    let kept = window.use_keyed_state(("slider-room", state.entity_id()), cx, |_, _| None);
+    let known = match kept.read(cx) {
+        Some((of, room)) if *of == measured => Some(*room),
+        _ => None,
+    };
+    let room = known.unwrap_or_else(|| {
+        // Texts that differ only in their digits are as wide as each other.
+        let texts: HashSet<_> = stops_at(state.read(cx))
+            .into_iter()
+            .map(|n| {
+                let value = if two {
+                    SliderValue::Range(n, n)
+                } else {
+                    SliderValue::Single(n)
+                };
+                written(value).replace(|c: char| c.is_ascii_digit(), "0")
+            })
+            .collect();
+        let widths = texts.into_iter().map(|text| width(text, &font, window));
+        widths.fold(px(0.), Pixels::max)
+    });
+    // An app can set a value between two steps or past an end.
+    let room = room.max(width(written(value), &font, window));
+    if known != Some(room) {
+        kept.update(cx, |kept, _| *kept = Some((measured, room)));
+    }
+    room
 }
 
 pub(crate) fn slider(

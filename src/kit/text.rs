@@ -285,7 +285,10 @@ pub fn meta(text: impl Into<SharedString>, color: Hsla) -> Div {
 /// # }
 /// ```
 pub fn end(text: impl Into<SharedString>, color: Hsla) -> Div {
-    meta(text, color).w(END_W).text_right()
+    meta(text, color)
+        .w(END_W)
+        .text_right()
+        .font_features(tokens::even_digits())
 }
 
 /// A tinted capsule: status, counts, schedules.

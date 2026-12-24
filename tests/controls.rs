@@ -10,7 +10,7 @@ use gpui_kit::component::combobox::{ComboboxEvent, ComboboxState};
 use gpui_kit::component::date_picker::{DatePickerEvent, DatePickerState};
 use gpui_kit::component::input::{InputState, OtpState};
 use gpui_kit::component::select::{SearchableVec, SelectEvent, SelectItem, SelectState};
-use gpui_kit::component::slider::{SliderEvent, SliderState};
+use gpui_kit::component::slider::{SliderEvent, SliderState, SliderValue};
 use gpui_kit::component::time_field::TimePrecision;
 use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::prelude::*;
@@ -26,9 +26,9 @@ use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Banner, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab, DocTabs, Field, FilePicker,
-    IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Tag, Timeline, Toast, Toasts, Tone,
-    code_block, dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split, stat, status_bar, status_item,
-    tokens, toolbar,
+    Hooks, IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Tag, Timeline, Toast, Toasts,
+    Tone, code_block, dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split, stat, status_bar,
+    status_item, tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -6249,6 +6249,117 @@ fn range(sliders: &Entity<Sliders>, cx: &VisualTestContext) -> (f32, f32) {
         let value = t.price.read(cx).value();
         (value.start(), value.end())
     })
+}
+
+// Sliders whose texts are of many lengths.
+struct Lengths(Vec<Entity<SliderState>>);
+
+impl Render for Lengths {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let fields = self.0.iter().map(|state| Field::slider("Amount", state));
+        div().flex().flex_col().children(fields)
+    }
+}
+
+// The width of the track of each slider at each of its values.
+fn track_widths(
+    hooks: Hooks,
+    sliders: Vec<(SliderState, Vec<SliderValue>)>,
+    cx: &mut TestAppContext,
+) -> Vec<Vec<Pixels>> {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init_with(hooks, cx);
+    });
+    let (states, values): (Vec<_>, Vec<_>) = sliders.into_iter().unzip();
+    let (page, cx) = cx.add_window_view(|_, cx| {
+        let states = states.into_iter().map(|state| cx.new(|_| state));
+        Lengths(states.collect())
+    });
+    let states = page.read_with(cx, |page, _| page.0.clone());
+    let widths = states.iter().zip(values).enumerate().map(|(i, (state, values))| {
+        let at_each = values.into_iter().map(|value| {
+            cx.update(|window, cx| {
+                state.update(cx, |state, cx| state.set_value(value, window, cx));
+                window.render_frame(cx);
+                window.find_all("slider-bar-container")[i].bounds().size.width
+            })
+        });
+        at_each.collect()
+    });
+    widths.collect()
+}
+
+fn singles(values: &[f32]) -> Vec<SliderValue> {
+    values.iter().map(|n| SliderValue::from(*n)).collect()
+}
+
+fn pairs(values: &[(f32, f32)]) -> Vec<SliderValue> {
+    values.iter().map(|pair| SliderValue::from(*pair)).collect()
+}
+
+fn one_width(widths: &[Pixels]) -> Pixels {
+    assert!(widths.iter().all(|w| *w == widths[0]), "{widths:?}");
+    widths[0]
+}
+
+#[gpui_kit::test]
+fn the_track_of_a_slider_keeps_its_width_at_every_value(cx: &mut TestAppContext) {
+    let slider = |min, max, step| SliderState::new().min(min).max(max).step(step);
+    let every: Vec<_> = (0..=100).map(|n| n as f32).collect();
+    let sliders = vec![
+        (slider(0., 100., 1.), singles(&every)),
+        (slider(-100., 5., 5.), singles(&[5., 0., -5., -100.])),
+        (slider(0., 1., 0.05), singles(&[0., 1., 0.5, 0.05])),
+        // Stops anywhere, and one with more steps than are written.
+        (slider(0., 1000., 0.), singles(&[0., 1000., 9.5, 999.99, 123.45])),
+        (slider(-5., 100_000., 0.5), singles(&[0., -5., 99_999.5, 100_000.])),
+        (
+            slider(0., 3000., 100.).default_value(0.0..0.0),
+            pairs(&[(0., 0.), (0., 900.), (900., 1000.), (3000., 3000.)]),
+        ),
+        (
+            slider(-10., 10., 0.5).default_value(0.0..0.0),
+            pairs(&[(0., 0.), (-10., 10.), (-9.5, -9.5), (10., 10.)]),
+        ),
+    ];
+    let widths = track_widths(Hooks::default(), sliders, cx);
+    let widths: Vec<_> = widths.iter().map(|widths| one_width(widths)).collect();
+    // The longest text of the first is "100", of the second "−100" and of the sixth "3,000 - 3,000".
+    let letter = widths[0] - widths[1];
+    assert!(letter > px(0.));
+    // The room is in whole pixels.
+    assert!((widths[0] - widths[5] - letter * 10.).abs() <= px(3.), "{widths:?}");
+}
+
+#[gpui_kit::test]
+fn the_track_of_a_slider_keeps_its_width_with_the_text_of_the_app(cx: &mut TestAppContext) {
+    let hooks = Hooks {
+        number_text: |n, _, _| match n {
+            0. => "none at all".to_owned(),
+            50. => "just about half of it".to_owned(),
+            _ => format!("{n} %"),
+        },
+        ..Hooks::default()
+    };
+    let sliders = vec![
+        (SliderState::new(), singles(&[0., 1., 50., 99., 100.])),
+        (
+            SliderState::new().default_value(0.0..0.0),
+            pairs(&[(0., 0.), (0., 50.), (50., 50.), (99., 100.)]),
+        ),
+    ];
+    for widths in track_widths(hooks, sliders, cx) {
+        one_width(&widths);
+    }
+}
+
+// An app may set a value that no step stops at. It fits, and the track does not change again after it.
+#[gpui_kit::test]
+fn a_slider_makes_room_for_a_value_between_its_steps(cx: &mut TestAppContext) {
+    let slider = SliderState::new().step(5.).default_value(12.25);
+    let widths = track_widths(Hooks::default(), vec![(slider, singles(&[12.25, 15., 100.]))], cx);
+    one_width(&widths[0]);
 }
 
 #[gpui_kit::test]

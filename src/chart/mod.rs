@@ -381,6 +381,7 @@ fn legend(series: &[Series], strokes: &[Stroke], day: Option<i64>, format: fn(f6
         .gap(tokens::SPACE_16)
         .text_size(tokens::TEXT_SMALL)
         .text_color(c.fg_muted)
+        .font_features(tokens::even_digits())
         .children(items)
         .children(day.map(day_text))
 }
@@ -405,6 +406,7 @@ pub fn head(
         .flex()
         .flex_col()
         .gap(tokens::SPACE_2)
+        .font_features(tokens::even_digits())
         .child(
             div()
                 .text_size(tokens::TEXT_LARGE_TITLE)

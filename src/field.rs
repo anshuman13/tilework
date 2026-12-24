@@ -8,7 +8,7 @@ use gpui_kit::component::date_picker::{DatePicker, DatePickerState};
 use gpui_kit::component::input::{Input, InputState, NumberInput, Textarea, TextareaState};
 use gpui_kit::component::live_region::LiveRegion;
 use gpui_kit::component::select::{SearchableVec, Select, SelectDelegate, SelectItem, SelectState};
-use gpui_kit::component::slider::{SliderState, SliderValue};
+use gpui_kit::component::slider::SliderState;
 use gpui_kit::component::{Disableable, Icon, IconName, Sizable};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -19,7 +19,7 @@ use crate::kit::icon;
 use crate::results::{Nothing, with_results};
 use crate::said::{plain, said};
 use crate::select_keys::with_keys;
-use crate::slider::{Stops, slider};
+use crate::slider::{Stops, room, slider, written};
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -354,16 +354,13 @@ impl Field {
     }
 
     /// A number between two ends, or two of them, by dragging or with the keys. Tab stops at each handle.
-    /// `number_text` writes it.
+    /// `number_text` writes it, and the track keeps its width at every value.
     pub fn slider(label: impl Into<SharedString>, state: &Entity<SliderState>) -> Self {
         let (shown, stops) = (state.clone(), state.clone());
         let mut field = Self::made(("field", state.entity_id()), label, false, move |given, window, cx| {
             let c = Theme::of(cx).c;
-            let write = |n: f32| (hooks().number_text)(f64::from(n), 0, 2);
-            let text = match shown.read(cx).value() {
-                SliderValue::Single(n) => write(n),
-                SliderValue::Range(from, to) => format!("{} - {}", write(from), write(to)),
-            };
+            let text = written(shown.read(cx).value());
+            let room = room(&shown, window, cx);
             div()
                 .flex()
                 .items_center()
@@ -374,8 +371,12 @@ impl Field {
                 .child(
                     div()
                         .flex_none()
+                        .w(room)
+                        .text_right()
+                        .whitespace_nowrap()
                         .text_size(tokens::TEXT_SMALL)
                         .text_color(c.fg_muted)
+                        .font_features(tokens::even_digits())
                         .child(text),
                 )
                 .into_any_element()

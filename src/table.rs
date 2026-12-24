@@ -115,7 +115,7 @@ impl Column {
         }
     }
 
-    /// A column of a fixed width, with its values at the right.
+    /// A column of a fixed width, with its values at the right and digits of one width.
     pub const fn new(label: &'static str, key: &'static str, width: Pixels) -> Self {
         Self {
             label: SharedString::new_static(label),
@@ -183,6 +183,7 @@ pub fn number(text: impl Into<SharedString>, color: Hsla, under: Option<String>,
         .flex_col()
         .items_end()
         .whitespace_nowrap()
+        .font_features(tokens::even_digits())
         .child(div().text_color(color).child(said(text)))
         .children(under.map(|u| {
             div()
@@ -373,7 +374,9 @@ impl RenderOnce for Table {
                         Role::Cell
                     };
                     let place = col.cell().id(("cell", at)).role(role).aria_column_index(at);
-                    place.child(say_plain(cell))
+                    place
+                        .when(col.width.is_some(), |d| d.font_features(tokens::even_digits()))
+                        .child(say_plain(cell))
                 });
             let row = row
                 .frame

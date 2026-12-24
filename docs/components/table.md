@@ -2,7 +2,7 @@
 title: Table
 group: Content
 summary: Shows many things in columns, to compare and sort.
-names: [table::table, table::Table, table::Column, table::Row, table::Sort, table::number]
+names: [table::table, table::Table, table::Column, table::Row, table::Sort, table::number, tokens::even_digits]
 also: [data table, data grid, columns, sorting]
 related: [list-row, long-list, charts, pagination]
 since: 0.1.0
@@ -90,7 +90,7 @@ Name the table with `label` and each row with `aria_label`.
 | `.foot(el)` | A last line in the card, such as "Show all 40". |
 | `table::Column` | A column of a table. A key that is empty makes a heading that does not sort. |
 | `table::Column::first(label, key)` | The first column, with text at the left, which takes the room that is left and at least 96px. |
-| `table::Column::new(label, key, width)` | A column of a fixed width, with its values at the right. |
+| `table::Column::new(label, key, width)` | A column of a fixed width, with its values at the right and digits of one width. |
 | `.label(text)` | Another heading, for one that is known only when the app runs, such as a translated one. |
 | `.wide_only()` | Left out of a narrow table. |
 | `table::Row` | A row: its frame with an id and what a click does, and a cell for every column, also those a narrow table leaves out. |
@@ -100,6 +100,7 @@ Name the table with `label` and each row with `aria_label`.
 | `.numbers(a, b)` | Compares two numbers in this order. Unknown numbers come last in both orders. |
 | `.words(a, b)` | Compares two texts in this order, without regard to capitals. |
 | `table::number(text, color, under, c)` | A number at the right of its column, with a muted one under it. |
+| `tokens::even_digits()` | Digits of one width, for `font_features`: numbers that stand under each other line up, and one that changes keeps its width. |
 <!-- end -->
 
 </details>

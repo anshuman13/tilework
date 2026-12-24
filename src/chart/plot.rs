@@ -196,9 +196,13 @@ fn triangle(at: Point<Pixels>, up: bool, c: &Colors, window: &mut Window) {
     }
 }
 
-fn shape(text: String, font_size: Pixels, color: Hsla, window: &Window) -> ShapedLine {
+// `even` is for numbers that stand under each other.
+fn shape(text: String, font_size: Pixels, color: Hsla, even: bool, window: &Window) -> ShapedLine {
     let mut run = window.text_style().to_run(text.len());
     run.color = color;
+    if even {
+        run.font.features = tokens::even_digits();
+    }
     window.text_system().shape_line(text.into(), font_size, &[run], None)
 }
 
@@ -338,11 +342,14 @@ impl Element for Plot {
         } else {
             steps(lo, hi, self.percent)
         };
-        let text = |t: String| shape(t, tokens::TEXT_META, self.c.fg_muted, window);
-        let values: Vec<_> = lines.into_iter().map(|v| (v, text((self.format)(v)))).collect();
+        let text = |t: String, even| shape(t, tokens::TEXT_META, self.c.fg_muted, even, window);
+        let values: Vec<_> = lines.into_iter().map(|v| (v, text((self.format)(v), true))).collect();
         let gutter = values.iter().map(|(_, t)| t.width()).fold(px(0.), Pixels::max) + GUTTER;
         let n = if bounds.size.width >= WIDE { 5 } else { 3 };
-        let dates = dates(first, last, n).into_iter().map(|(d, t)| (d, text(t))).collect();
+        let dates = dates(first, last, n)
+            .into_iter()
+            .map(|(d, t)| (d, text(t, false)))
+            .collect();
         let plot = size(
             (bounds.size.width - gutter).max(px(0.)),
             (bounds.size.height - DATES_H).max(px(0.)),
@@ -374,7 +381,13 @@ impl Element for Plot {
     ) {
         let c = self.c;
         let Some(f) = frame.take() else {
-            let text = shape(hooks().strings.no_values.into(), tokens::TEXT_SMALL, c.fg_muted, window);
+            let text = shape(
+                hooks().strings.no_values.into(),
+                tokens::TEXT_SMALL,
+                c.fg_muted,
+                false,
+                window,
+            );
             let at = point(bounds.center().x - text.width() / 2., bounds.center().y - TEXT_H / 2.);
             let _ = text.paint(at, TEXT_H, TextAlign::Left, None, window, cx);
             return;

@@ -105,7 +105,7 @@ Tab stops at each handle. The arrow keys move it by a step, Page Up and Page Dow
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Field::slider(label, state)` | A number between two ends, or two of them, by dragging or with the keys. Tab stops at each handle. `number_text` writes it. |
+| `Field::slider(label, state)` | A number between two ends, or two of them, by dragging or with the keys. Tab stops at each handle. `number_text` writes it, and the track keeps its width at every value. |
 | `.label_hidden()` | Leaves the label to the screen reader, where the page says already what the field is. |
 | `.help(text)` | A muted line under the field. An error takes its place. |
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. |

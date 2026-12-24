@@ -175,6 +175,7 @@ impl RenderOnce for Timeline {
                         .flex_none()
                         .text_size(tokens::TEXT_SMALL)
                         .text_color(c.fg_muted)
+                        .font_features(tokens::even_digits())
                         .child(said(when))
                 }));
             let body = div()

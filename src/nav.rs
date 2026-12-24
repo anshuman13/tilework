@@ -258,6 +258,7 @@ impl RenderOnce for Pagination {
             .items_center()
             .gap(tokens::SPACE_2)
             .text_size(tokens::TEXT_SMALL)
+            .font_features(tokens::even_digits())
             .child(
                 IconButton::new("before", words.page_before, "chevron-left")
                     .disabled(off || at == 0)

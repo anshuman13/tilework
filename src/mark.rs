@@ -277,6 +277,7 @@ impl RenderOnce for Badge {
             Some(n) => kit::pill(count_text(n), color)
                 .min_w(tokens::H_PILL)
                 .justify_center()
+                .font_features(tokens::even_digits())
                 .into_any_element(),
             None => div()
                 .id(apart("dot", cx))

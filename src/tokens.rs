@@ -1,6 +1,6 @@
 //! Sizes, spaces, radii and font names. Take them from here instead of typing a number.
 
-use gpui_kit::{Pixels, px};
+use gpui_kit::{FontFeatures, Pixels, px};
 
 /// Times, counts and other meta text.
 pub const TEXT_META: Pixels = px(12.);
@@ -32,6 +32,12 @@ pub const FONT_CODE: &str = "Consolas";
 /// Font of code: the one the system has.
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub const FONT_CODE: &str = "DejaVu Sans Mono";
+
+/// Digits of one width, for `font_features`: numbers that stand under each other line up, and one that changes keeps its
+/// width.
+pub fn even_digits() -> FontFeatures {
+    FontFeatures([("tnum".to_owned(), 1)].to_vec().into())
+}
 
 /// Between two parts of one mark.
 pub const SPACE_2: Pixels = px(2.);

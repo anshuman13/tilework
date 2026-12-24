@@ -44,6 +44,7 @@ div()
 
 - Do try space first to make something stand out, then the strong colour, then weight.
 - Do align numbers right, with the same number of decimals.
+- Do give numbers under each other `tokens::even_digits`, as a table does.
 - Don't set text in capitals.
 
 ## All text styles

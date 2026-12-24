@@ -65,6 +65,7 @@ middle number and has a line that starts with "Breaking:".
   them, if its value is a plain text. A letter opens a closed one. With a search field in the list, these keys belong to it.
 - The list of a select or combobox says "No results" when nothing fits, from `Strings::no_result`. A screen reader is told so
   once the typing pauses, or the number of results of a combobox over a `SearchableVec`.
+- `tokens::even_digits` gives digits of one width, for numbers that stand under each other or change in place.
 
 ### Changed
 
@@ -165,6 +166,9 @@ middle number and has a line that starts with "Breaking:".
   knob, just inside the edge. The ring on the edge hardly showed on the accent.
 - The gallery shows the advice of each page, the code of each sample and a list of what is on the page.
 - The window of the gallery is at least 620 by 480, and every page fits in it.
+- The digits line up in the columns of a `Table` at the right, `kit::end`, the times of a `Timeline` and the values of a chart.
+  Those of a slider, a `Badge`, `Pagination` and the head and legend of a chart keep their width as they change.
+- The track of a `Field::slider` keeps its width at every value, so the handle no longer moves under the pointer.
 
 ### Fixed
 
