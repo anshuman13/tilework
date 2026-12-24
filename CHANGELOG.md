@@ -100,6 +100,8 @@ middle number and has a line that starts with "Breaking:".
   reach the reason. The arrow keys of a `toolbar` stop at it too. It still cannot be pressed, and one without a `tip` stays out.
 - The lines of a chart with two or more differ in their strokes as well as their colours, and its legend shows a piece of each
   line.
+- A chart draws the line of weekly, monthly or yearly values, which were dots with pale dashes between them. A hole is now
+  longer than a week and than one and a half times the usual distance between the points of the line.
 - The arrow keys stay in the list of their own `keys::over`, and move on from a button inside a row.
 - The rows of a `Sidebar` are larger and darker. A closed group looks like a row, the name of an open one is small and muted, and
   the arrow of a group that folds shows under the pointer and on the focus from the keyboard. The line over the foot is gone.

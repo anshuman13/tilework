@@ -31,9 +31,9 @@ actions!(
         DayBefore,
         /// Points at the next day.
         DayAfter,
-        /// Points about a week back.
+        /// Points about a week back, or at the value before when that is further.
         WeekBefore,
-        /// Points about a week on.
+        /// Points about a week on, or at the next value when that is further.
         WeekAfter,
         /// Points at no day.
         Leave
@@ -533,6 +533,17 @@ mod tests {
         for words in ["Words", ends.as_str(), pointed.as_str()] {
             assert!(tree.contains(&format!("{words:?}")), "no {words}: {tree}");
         }
+    }
+
+    #[test]
+    fn a_monthly_line_beside_a_daily_one_has_a_value_each_day() {
+        let line = |name: &'static str, points: Vec<(String, f64)>| Series::new(name, hsla(0., 0., 0., 1.), points);
+        let months = (1..=6).map(|m| (format!("2026-{m:02}-01"), f64::from(m)));
+        let days = (1..=31).map(|d| (format!("2026-03-{d:02}"), f64::from(d) * 100.));
+        let lines = [line("Budget", months.collect()), line("Spent", days.collect())];
+        let told = |day| values_at(&lines, number(day).unwrap(), |v| v.to_string());
+        assert_eq!(told("2026-03-20"), "Budget 3, Spent 2000");
+        assert_eq!(told("2026-03-31"), "Budget 3, Spent 3100");
     }
 
     // A place that is no number panics in the path of a debug build.

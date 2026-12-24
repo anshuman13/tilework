@@ -1,8 +1,8 @@
 use gpui_kit::{Hsla, SharedString};
 use jiff::civil::Date;
 
-// More days than this between two points is a hole in the line.
-pub(super) const GAP: i64 = 7;
+// So many days between two points are never a hole in the line.
+const WEEK: i64 = 7;
 const EPOCH: Date = jiff::civil::date(1970, 1, 1);
 
 // The day a YYYY-MM-DD names, as days since 1970.
@@ -77,6 +77,8 @@ pub struct Series {
     pub(super) color: Hsla,
     pub(super) stroke: Option<Stroke>,
     pub(super) points: Vec<(i64, f64)>,
+    // More days than this between two points is a hole in the line.
+    gap: i64,
 }
 
 /// What a series says at the pointed day, or at its end without one, for the number over a chart.
@@ -94,7 +96,8 @@ pub struct Reading {
 }
 
 impl Series {
-    /// `points` are YYYY-MM-DD days with their values, in any order.
+    /// `points` are YYYY-MM-DD days with their values, in any order. Two that are more than a
+    /// week apart, and more than one and a half times the usual distance, have a hole in the line between them.
     pub fn new(name: impl Into<SharedString>, color: Hsla, points: impl IntoIterator<Item = (String, f64)>) -> Self {
         let mut points: Vec<(i64, f64)> = points
             .into_iter()
@@ -107,6 +110,7 @@ impl Series {
             name: name.into(),
             color,
             stroke: None,
+            gap: gap(&points),
             points,
         }
     }
@@ -136,7 +140,12 @@ impl Series {
     // The point on `day`, or the last one before it when the series has no value that day.
     pub(super) fn at(&self, day: i64) -> Option<(i64, f64)> {
         let i = self.points.partition_point(|p| p.0 <= day).checked_sub(1)?;
-        Some(self.points[i]).filter(|p| day - p.0 <= GAP)
+        Some(self.points[i]).filter(|p| day - p.0 <= self.gap)
+    }
+
+    // The points in runs without a hole.
+    pub(super) fn runs(&self) -> impl Iterator<Item = &[(i64, f64)]> {
+        self.points.chunk_by(|a, b| b.0 - a.0 <= self.gap)
     }
 }
 
@@ -179,9 +188,13 @@ pub(super) fn pointed(days: &[i64], trades: &[i64], at: f64, reach: f64) -> Opti
         .or_else(|| nearest(days, at).map(|i| days[i]))
 }
 
-// The points in runs without a hole.
-pub(super) fn runs(points: &[(i64, f64)]) -> impl Iterator<Item = &[(i64, f64)]> {
-    points.chunk_by(|a, b| b.0 - a.0 <= GAP)
+// The longest distance between two points that is no hole: half more than the usual one, the median. Of two in the
+// middle the shorter counts, so that three points can have a hole. Two points have nothing to compare and none.
+fn gap(points: &[(i64, f64)]) -> i64 {
+    let mut apart: Vec<i64> = points.windows(2).map(|w| w[1].0 - w[0].0).collect();
+    apart.sort_unstable();
+    let usual = apart.get(apart.len().saturating_sub(1) / 2).copied().unwrap_or(0);
+    WEEK.max(usual + usual / 2)
 }
 
 // A run's outline on one side of `base`: what lies on the other side is flat on it.
@@ -204,6 +217,7 @@ mod tests {
     use core::prelude::v1::test;
 
     use gpui_kit::hsla;
+    use jiff::ToSpan;
 
     use super::*;
 
@@ -269,19 +283,74 @@ mod tests {
         assert_eq!(walk(&[], None, 1), None);
     }
 
+    // How long each run is of a line with a value of 1 on these days.
+    fn runs(days: impl IntoIterator<Item = Date>) -> Vec<usize> {
+        let points = days.into_iter().map(|d| (d.to_string(), 1.));
+        let line = Series::new("", hsla(0., 0., 0., 1.), points);
+        line.runs().map(<[_]>::len).collect()
+    }
+
+    // `n` days from the last of January 2023 on, `step` apart, without the ones at `out`.
+    fn every(step: jiff::Span, n: i64, out: std::ops::Range<i64>) -> impl Iterator<Item = Date> {
+        let from = jiff::civil::date(2023, 1, 31);
+        (0..n)
+            .filter(move |i| !out.contains(i))
+            .map(move |i| from + step.checked_mul(i).unwrap())
+    }
+
     #[test]
-    fn more_than_a_week_without_data_is_a_hole() {
-        let s = series(&[
-            ("2026-03-02", 1.),
-            ("2026-03-09", 2.),
-            ("2026-03-17", 3.),
-            ("2026-03-18", 4.),
-        ]);
-        let lens: Vec<usize> = runs(&s.points).map(<[_]>::len).collect();
-        assert_eq!(lens, [2, 2]);
+    fn a_hole_is_longer_than_the_points_are_usually_apart() {
+        for (name, step) in [
+            ("days", 1.day()),
+            ("weeks", 1.week()),
+            ("months", 1.month()),
+            ("years", 1.year()),
+        ] {
+            assert_eq!(runs(every(step, 26, 0..0)), [26], "{name}");
+        }
+        // Six days without a value are none, a week is one.
+        assert_eq!(runs(every(1.day(), 30, 10..16)), [24]);
+        assert_eq!(runs(every(1.day(), 30, 10..17)), [10, 13]);
+        assert_eq!(runs(every(1.week(), 12, 5..6)), [5, 6]);
+        assert_eq!(runs(every(1.year(), 12, 5..6)), [5, 6]);
+        // Each month of a year, February with its short distance too.
+        for out in 1..11 {
+            assert_eq!(
+                runs(every(1.month(), 12, out..out + 1)),
+                [out as usize, 11 - out as usize]
+            );
+        }
+    }
+
+    #[test]
+    fn a_few_points_have_a_hole_only_beside_a_shorter_distance() {
+        assert_eq!(runs([]), [0; 0]);
+        assert_eq!(runs(every(1.month(), 1, 0..0)), [1]);
+        assert_eq!(runs(every(1.month(), 2, 0..0)), [2]);
+        assert_eq!(runs(every(1.year(), 2, 0..0)), [2]);
+        assert_eq!(runs(every(1.month(), 4, 1..2)), [1, 2]);
+        assert_eq!(runs(every(1.month(), 4, 2..3)), [2, 1]);
+    }
+
+    #[test]
+    fn a_value_holds_until_the_next_point_or_a_hole() {
         let day = |d| number(d).unwrap();
-        assert_eq!(s.at(day("2026-03-16")), Some((day("2026-03-09"), 2.)));
-        assert_eq!(s.at(day("2026-03-01")), None);
+        let at = |s: &Series, d| s.at(day(d)).map(|p| p.1);
+        let days = series(&[("2026-03-01", 1.), ("2026-03-02", 2.), ("2026-03-20", 3.)]);
+        assert_eq!(at(&days, "2026-02-28"), None);
+        assert_eq!(at(&days, "2026-03-09"), Some(2.));
+        assert_eq!(at(&days, "2026-03-10"), None);
+        let months = series(&[
+            ("2026-01-01", 1.),
+            ("2026-02-01", 2.),
+            ("2026-03-01", 3.),
+            ("2026-06-01", 6.),
+        ]);
+        assert_eq!(at(&months, "2026-01-31"), Some(1.));
+        assert_eq!(at(&months, "2026-02-28"), Some(2.));
+        assert_eq!(at(&months, "2026-03-31"), Some(3.));
+        assert_eq!(at(&months, "2026-05-31"), None);
+        assert_eq!(at(&months, "2026-06-30"), Some(6.));
     }
 
     #[test]

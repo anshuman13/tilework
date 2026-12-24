@@ -5,7 +5,7 @@ use gpui_kit::*;
 
 use super::Cursor;
 use super::axis::{Scale, between, dates, log_range, log_steps, range, steps};
-use super::series::{GAP, Series, Stroke, one_side, pointed, runs};
+use super::series::{Series, Stroke, one_side, pointed};
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::tokens;
@@ -231,7 +231,7 @@ impl Plot {
             return;
         }
         let mut path = PathBuilder::fill();
-        for run in runs(&s.points).filter(|r| r.len() > 1) {
+        for run in s.runs().filter(|r| r.len() > 1) {
             path.move_to(scale.at(run[0].0 as f64, base));
             for (day, v) in one_side(run, base, up) {
                 path.line_to(scale.at(day, v));
@@ -253,15 +253,16 @@ impl Plot {
 
     fn series(&self, s: &Series, stroke: Stroke, scale: &Scale, window: &mut Window) {
         let at = |p: &(i64, f64)| scale.at(p.0 as f64, p.1);
-        for pair in s.points.windows(2).filter(|w| w[1].0 - w[0].0 > GAP) {
+        let runs: Vec<_> = s.runs().collect();
+        for pair in runs.windows(2) {
             let mut dash = PathBuilder::stroke(px(2.)).dash_array(&[px(4.), px(4.)]);
-            dash.move_to(at(&pair[0]));
-            dash.line_to(at(&pair[1]));
+            dash.move_to(at(&pair[0][pair[0].len() - 1]));
+            dash.line_to(at(&pair[1][0]));
             if let Ok(path) = dash.build() {
                 window.paint_path(path, self.c.chart_grid);
             }
         }
-        for run in runs(&s.points) {
+        for run in runs {
             match run {
                 [one] => dot(at(one), px(if s.points.len() == 1 { 4. } else { 2. }), s.color, window),
                 _ => stroked(&run.iter().map(at).collect::<Vec<_>>(), stroke, s.color, window),

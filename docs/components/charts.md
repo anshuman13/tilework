@@ -118,7 +118,7 @@ let chart = chart::chart("price", &self.pointed, vec![line], chart::number_text)
 
 ## Keyboard
 
-The arrow keys go from day to day, and with Shift by a week.
+The arrow keys go between values, and with Shift at least a week.
 
 ## Accessibility
 
@@ -141,7 +141,7 @@ The arrow keys go from day to day, and with Shift by a week.
 | `.log(on)` | Equal heights are equal percentages. Values at or under 0 keep the even scale. |
 | `.marks(trades)` | Trades on the first series, by YYYY-MM-DD day: true points up for a buy, false down for a sell. |
 | `chart::Series` | A line of a chart: its name for the legend of two or more, its colour, and its points by day. |
-| `chart::Series::new(name, color, points)` | `points` are YYYY-MM-DD days with their values, in any order. |
+| `chart::Series::new(name, color, points)` | `points` are YYYY-MM-DD days with their values, in any order. Two that are more than a week apart, and more than one and a half times the usual distance, have a hole in the line between them. |
 | `.stroke(stroke)` | How the line is drawn. Without it a line alone is solid, and each of several has a stroke of its own. |
 | `.read(day)` | The value and change on the day of `Cursor::day`, or at the end without one. |
 | `chart::Stroke` | How a line of a chart is drawn, so that it is known without its colour. |
