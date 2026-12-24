@@ -55,5 +55,5 @@ One change in each commit, with a subject of 50 characters or fewer that says wh
 ## Release
 
 1. Set the version in `gradle.properties`, give the part in `CHANGELOG.md` that number and date, and commit.
-2. Push a tag with the same number, such as `v0.1.0`. The release workflow makes the GitHub release.
+2. Push a tag with the same number, such as `compose-v0.1.0`. The release workflow makes the GitHub release.
 3. It also uploads to Maven Central when the repository has the secrets `CENTRAL_TOKEN` (the user token as base64 of `name:password`), `SIGNING_KEY` and `SIGNING_PASSWORD`. The upload then waits in the Central Portal until you publish it.
