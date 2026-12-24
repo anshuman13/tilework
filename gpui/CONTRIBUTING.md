@@ -21,8 +21,9 @@ cargo run --example gallery -- --narrow button shots   # the same from top to fo
 
 Each component has a page in `docs/components`, and `index.json` holds their order. Write the text there. The samples are in
 `examples/gallery/components`, and the command above draws their pictures and copies their code between the
-`<!-- code: name -->` and `<!-- end -->` of the page. The table under `<!-- api -->` comes from the documentation of the names in
-the page's front matter. Its `also` line has what other design systems call the part, so that people find the page by it, and
+`<!-- code: name -->` and `<!-- end -->` of the page. Put a `### Name` and one short text over each picture of a
+variant or a state. The tables under `<!-- api -->`, one for each type, come from the documentation of the names in the page's
+front matter. Its `also` line has what other design systems call the part, so that people find the page by it, and
 `related` has the pages it links to at the end of Guidelines or, without them, of Overview. A sample is as wide as the page, or
 in the middle with `Sample::centred` or, for a field, `Sample::narrow`. A test says when a page is too long or its parts are out
 of order. Look at the pictures before you commit them.
@@ -36,7 +37,7 @@ The pages in `docs/foundations` and `docs/patterns` work the same way, without a
 - Colours come from the theme and sizes from `tokens`. The words a component shows by itself come from `Strings`.
 - An icon button has a label.
 - A public item has documentation, and a component has an example in it and a page in the gallery. Tests check most of this.
-- To change a colour, edit `tokens/colours.json` and run `bun tokens/generate.ts`.
+- To change a colour or a shared size, edit `tokens/colours.json` or `tokens/sizes.json` and run `bun tokens/generate.ts`. The phone library has the same files, so run its generator too.
 - A font or icon from elsewhere needs a line in `NOTICES`.
 - One change per commit, with an imperative subject of 50 characters or fewer.
 - A change that others will notice has a line in `CHANGELOG.md`.

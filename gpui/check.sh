@@ -20,7 +20,7 @@ cargo package --locked --allow-dirty
 if command -v bun >/dev/null; then
     bun tokens/generate.ts --check
 else
-    echo "skipped: bun is not here to compare src/colours.rs with tokens/colours.json"
+    echo "skipped: bun is not here to compare src/colours.rs and src/sizes.rs with the files in tokens/"
 fi
 if command -v cargo-deny >/dev/null; then
     cargo deny check

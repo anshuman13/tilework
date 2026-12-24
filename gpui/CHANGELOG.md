@@ -7,6 +7,8 @@ middle number and has a line that starts with "Breaking:".
 
 ### Added
 
+- Systematic names for colours and sizes, the same as in the phone library: seven colours with six parts each, such as
+  `text_success`, names for text, backgrounds and borders, and `SPACE_*`, `HEIGHT_*`, `RADIUS_*` and `ICON_*` by step.
 - `Modal::focus` puts the focus in a field as the dialog opens.
 - `Field::time`, a time of the day.
 - `FilePicker` takes files from a drop or from the system's dialog.
@@ -77,6 +79,8 @@ middle number and has a line that starts with "Breaking:".
 
 ### Changed
 
+- The colours come from one file for both libraries, desktop and phone. In the light theme the terminal colours 0, 8 and 15
+  are darker, so that all sixteen differ.
 - Breaking: `kit::page` returns a `kit::Page`. You style it and add children as before, but a function that returns it as
   `Stateful<Div>` has to name the new type.
 - Breaking: `nav::tree` returns a `nav::Tree`. You size and style it as before, but a function that returns it as gpui-kit's
@@ -312,5 +316,5 @@ middle number and has a line that starts with "Breaking:".
 - The features `charts`, `fonts` and `file-icons`, on by default.
 - A gallery with every component: `cargo run --example gallery`.
 
-[Unreleased]: https://github.com/anshuman13/tilework-gpui/compare/v0.1.0...main
+[Unreleased]: https://github.com/anshuman13/tilework/commits/main/gpui
 [0.1.0]: https://github.com/anshuman13/tilework-gpui/releases/tag/v0.1.0
