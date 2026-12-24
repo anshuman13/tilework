@@ -5,7 +5,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use super::button::icon_still;
-use super::text::shortened;
+use super::text::{full, shortened};
 use crate::colours::Colors;
 use crate::reveal::follow_focus;
 use crate::said::{heading as title_of, said};
@@ -301,6 +301,7 @@ pub fn heading(title: impl Into<SharedString>, sub: Option<String>, c: &Colors) 
 /// # }
 /// ```
 pub fn section(label: impl Into<SharedString>, c: &Colors) -> Div {
+    let label = label.into();
     div()
         .flex()
         .items_center()
@@ -318,7 +319,8 @@ pub fn section(label: impl Into<SharedString>, c: &Colors) -> Div {
                 .overflow_hidden()
                 .text_ellipsis()
                 .whitespace_nowrap()
-                .child(title_of(label, 2)),
+                .child(title_of(label.clone(), 2))
+                .child(full(label)),
         )
 }
 

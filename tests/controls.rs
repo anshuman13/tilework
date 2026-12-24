@@ -5904,3 +5904,252 @@ fn a_combobox_tells_no_number_of_entries_it_does_not_know(cx: &mut TestAppContex
     pause(800, cx);
     assert!(heard(cx).is_empty(), "{:?}", heard(cx));
 }
+
+const LONG: &str = "Everything to do and to see in Oslo in the first four days of May";
+
+// How many tooltips show once the pointer has rested here.
+fn rests(x: f32, y: f32, cx: &mut VisualTestContext) -> usize {
+    cx.simulate_mouse_move(point(px(x), px(y)), None, Default::default());
+    cx.executor().advance_clock(Duration::from_secs(1));
+    tooltips(cx)
+}
+
+// Each part in a box of 240 by 100, first with short names and then with long ones.
+fn boxed(draw: impl Fn(&'static str) -> AnyElement) -> AnyElement {
+    let part = |(id, name)| div().id(id).w(px(240.)).h(px(100.)).child(draw(name));
+    div()
+        .children([("short", "Oslo"), ("long", LONG)].map(part))
+        .into_any_element()
+}
+
+fn only_the_long_one(draw: Draw, spots: &[(f32, f32)], cx: &mut TestAppContext) {
+    let (_, cx) = shown(draw, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    for (x, y) in spots {
+        assert_eq!(rests(*x, *y, cx), 0, "short at {x}, {y}");
+        assert_eq!(rests(*x, *y + 100., cx), 1, "long at {x}, {y}");
+        assert_eq!(rests(600., 400., cx), 0, "beside {x}, {y}");
+    }
+}
+
+#[gpui_kit::test]
+fn a_cut_name_of_a_sidebar_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    // The heading of a group, and a row under it.
+    let head = f32::from(tokens::SPACE_12 + tokens::H_NAV / 2.);
+    let spots = [(40., head), (40., head + f32::from(tokens::H_NAV + tokens::SPACE_2))];
+    let fixed: Draw = |_, _| {
+        boxed(|name| {
+            Sidebar::new(name, "Pages")
+                .group(name, [SideItem::new("row", name).icon("globe").count(3)])
+                .into_any_element()
+        })
+    };
+    only_the_long_one(fixed, &spots, cx);
+}
+
+#[gpui_kit::test]
+fn a_cut_name_of_a_sidebar_that_folds_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    let head = f32::from(tokens::SPACE_12 + tokens::H_NAV / 2.);
+    let folds: Draw = |_, _| {
+        boxed(|name| {
+            Sidebar::new(name, "Pages")
+                .folds()
+                .group(name, [SideItem::new("row", "Map")])
+                .into_any_element()
+        })
+    };
+    only_the_long_one(folds, &[(40., head)], cx);
+}
+
+#[gpui_kit::test]
+fn a_cut_name_of_a_document_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    let tabs: Draw = |_, _| {
+        boxed(|name| {
+            DocTabs::new("open", "Open trips", [DocTab::new(name).unsaved(true)], 0)
+                .on_close(|_, _, _| {})
+                .into_any_element()
+        })
+    };
+    only_the_long_one(tabs, &[(30., 15.)], cx);
+}
+
+#[gpui_kit::test]
+fn cut_text_of_rows_and_facts_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    let lines: Draw = |_, _| boxed(|name| kit::lines(name, Some(name.into()), &dark()).into_any_element());
+    only_the_long_one(lines, &[(10., 10.), (10., 30.)], cx);
+    let meta: Draw = |_, _| boxed(|name| div().flex().child(kit::meta(name, dark().fg_muted)).into_any_element());
+    only_the_long_one(meta, &[(10., 8.)], cx);
+    let end: Draw = |_, _| boxed(|name| div().flex().child(kit::end(name, dark().fg_muted)).into_any_element());
+    only_the_long_one(end, &[(60., 8.)], cx);
+    // Two facts with the same name.
+    let names: Draw = |_, _| boxed(|name| facts([(name, "2"), (name, "3")], &dark()).into_any_element());
+    only_the_long_one(names, &[(10., 8.), (10., 36.)], cx);
+}
+
+#[gpui_kit::test]
+fn cut_labels_and_titles_show_in_a_tooltip(cx: &mut TestAppContext) {
+    let section: Draw = |_, _| boxed(|name| kit::section(name, &dark()).into_any_element());
+    only_the_long_one(section, &[(10., 12.)], cx);
+    let cut: Draw = |_, _| boxed(|name| kit::cut(name).into_any_element());
+    only_the_long_one(cut, &[(10., 8.)], cx);
+    let changed: Draw = |_, _| {
+        boxed(|name| {
+            let c = dark();
+            kit::changed(
+                name,
+                kit::button("mine", "Mine", &c),
+                kit::button("theirs", "Theirs", &c),
+                &c,
+            )
+            .into_any_element()
+        })
+    };
+    only_the_long_one(changed, &[(20., 12.)], cx);
+}
+
+#[gpui_kit::test]
+fn a_row_with_a_tooltip_of_its_own_shows_one(cx: &mut TestAppContext) {
+    let rows: Draw = |_, _| {
+        boxed(|name| {
+            let row = kit::row("trip", &dark()).tab_index(0).tip("Four days in May");
+            row.child(kit::lines(name, None, &dark())).into_any_element()
+        })
+    };
+    let (_, cx) = shown(rows, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    // That of the row, over a title that is whole, and then the title that is cut.
+    assert_eq!(rests(30., 20., cx), 1);
+    assert_eq!(rests(30., 120., cx), 1);
+    // The keys come to the long row, with the pointer over its title.
+    press("tab", cx);
+    press("tab", cx);
+    assert_eq!(tooltips(cx), 1);
+    assert_eq!(rests(32., 121., cx), 1);
+}
+
+#[gpui_kit::test]
+fn the_keys_show_a_cut_name_in_a_sidebar(cx: &mut TestAppContext) {
+    let wide: Draw = |_, _| {
+        let row = |id: &'static str, name: &'static str| SideItem::new(id, name).on_click(|_, _, _| {});
+        Sidebar::new("pages", "Pages")
+            .folds()
+            .group("Norway", [row("map", "Map").on(true), row("long", LONG)])
+            .group(LONG, [])
+            .into_any_element()
+    };
+    let steps = [
+        ("tab", 0),
+        ("down", 1),
+        ("escape", 0),
+        ("down", 1),
+        ("up", 1),
+        ("enter", 0),
+        ("up", 0),
+    ];
+    walk(wide, &steps, cx);
+}
+
+#[gpui_kit::test]
+fn the_keys_show_a_cut_name_of_a_document(cx: &mut TestAppContext) {
+    let tabs: Draw = |state, page| {
+        // The first goes when it is closed, and a long one takes its place.
+        let names = ["Oslo", LONG, "Bergen", "Rome"];
+        let at = state.said.last().map_or(0, |at| at.parse().unwrap());
+        let (picked, closed) = (page.clone(), page.clone());
+        let names = names.into_iter().skip(usize::from(state.open)).map(DocTab::new);
+        let tabs = DocTabs::new("open", "Open trips", names, at)
+            .on_pick(move |at, _, cx| say(&picked, at.to_string(), cx))
+            .on_close(move |_, _, cx| {
+                closed.update(cx, |p, cx| {
+                    p.open = true;
+                    cx.notify();
+                });
+            });
+        div()
+            .child(tabs)
+            .child(Button::new("after", "After"))
+            .into_any_element()
+    };
+    let steps = [
+        ("tab", 0),
+        ("right", 1),
+        ("escape", 0),
+        ("right", 0),
+        ("left", 1),
+        ("left", 0),
+        ("delete", 1),
+        ("tab", 0),
+    ];
+    walk(tabs, &steps, cx);
+}
+
+#[gpui_kit::test]
+fn a_click_on_a_cut_document_shows_no_tooltip(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| DocTabs::new("open", "Open trips", [DocTab::new(LONG)], 0).into_any_element(),
+        cx,
+    );
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    assert_eq!(tooltips(cx), 1);
+    // The pointer brings no second one.
+    assert_eq!(rests(30., 15., cx), 1);
+    cx.simulate_click(point(px(30.), px(15.)), Default::default());
+    assert_eq!(tooltips(cx), 0);
+}
+
+#[gpui_kit::test]
+fn a_cut_name_of_a_tree_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    let item = |name: &'static str| TreeItem::new(name, name);
+    let (_, cx) = files(vec![item("Oslo"), item(LONG), item("Bergen")], cx);
+    cx.update(|window, _| window.activate_window());
+    // The tree starts under a button.
+    let row = |i: f32| f32::from(tokens::H_CONTROL + tokens::H_TREE * (i + 0.5));
+    for (i, tips) in [(0., 0), (1., 1), (2., 0)] {
+        assert_eq!(rests(60., row(i), cx), tips, "row {i}");
+    }
+    let steps = [
+        ("tab", 0),
+        ("tab", 0),
+        ("down", 1),
+        ("escape", 0),
+        ("down", 0),
+        ("up", 1),
+    ];
+    for (i, (key, tips)) in steps.into_iter().enumerate() {
+        press(key, cx);
+        assert_eq!(tooltips(cx), tips, "after {key}, step {i}");
+    }
+    // The pointer on the same row brings no second one.
+    assert_eq!(rests(60., row(1.), cx), 1);
+    press("tab", cx);
+    assert_eq!(tooltips(cx), 0);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_a_cut_name_once(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let c = dark();
+            let row = kit::row("row", &c).child(kit::lines("Trip", Some(LONG.into()), &c));
+            div()
+                .w(px(240.))
+                .child(Sidebar::new("pages", "Pages").group("", [SideItem::new("side", LONG)]))
+                .child(DocTabs::new("open", "Open trips", [DocTab::new(LONG)], 0))
+                .child(row)
+                .child(facts([(LONG, "2")], &c))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let mut roles: Vec<_> = named(cx).into_iter().filter(|(_, name)| name == LONG).collect();
+    roles.sort();
+    let once = |role: &str| (role.to_owned(), LONG.to_owned());
+    assert_eq!(roles, [once("ListItem"), once("Tab")]);
+    // The muted line and the name of the fact.
+    assert_eq!(texts(cx).iter().filter(|text| *text == LONG).count(), 2);
+}

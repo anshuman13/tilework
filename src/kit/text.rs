@@ -1,7 +1,5 @@
 // Text of rows and the small marks in them.
-use std::cell::Cell;
 use std::fmt;
-use std::rc::Rc;
 
 use gpui_kit::component::ElementExt;
 use gpui_kit::component::tooltip::Tooltip;
@@ -9,7 +7,8 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::colours::Colors;
-use crate::said::{done_mark, said};
+use crate::said::{apart, done_mark, said};
+use crate::tip::{Cut, shown_around};
 use crate::{icons, tokens};
 
 /// The column of a time or a number at the end of a row.
@@ -119,23 +118,73 @@ pub(super) fn shortened(
     id: impl Into<ElementId>,
     text: SharedString,
     shown: impl IntoElement,
-    is_cut: fn(&SharedString, Pixels, &mut Window) -> bool,
+    is_cut: IsCut,
 ) -> Stateful<Div> {
-    let cut = Rc::new(Cell::new(false));
-    let (seen, full, measured) = (cut.clone(), text.clone(), text);
     div()
         .id(id)
         .overflow_hidden()
         .text_ellipsis()
-        .tooltip(move |window, cx| {
-            if seen.get() {
-                Tooltip::new(full.clone()).build(window, cx)
-            } else {
-                cx.new(|_| EmptyView).into()
-            }
-        })
         .child(shown)
-        .on_prepaint(move |b, window, _| cut.set(is_cut(&measured, b.size.width, window)))
+        .child(full_if(text, is_cut))
+}
+
+type IsCut = fn(&SharedString, Pixels, &mut Window) -> bool;
+
+/// Shows the whole `text` under the pointer where one line of it is cut. The last child of the part that cuts it.
+pub(crate) fn full(text: impl Into<SharedString>) -> impl IntoElement {
+    full_if(text.into(), too_wide)
+}
+
+// Has a tooltip only where the text is cut, so that it never hides the one of a row around it.
+fn full_if(text: SharedString, is_cut: IsCut) -> impl IntoElement {
+    canvas(
+        move |b, window, cx| {
+            if !is_cut(&text, b.size.width, window) {
+                return None;
+            }
+            let id = apart(format!("cut {text}"), cx);
+            let over = div().id(id).size_full().tooltip(move |window, cx| {
+                // One is enough.
+                if shown_around(b, cx) {
+                    cx.new(|_| EmptyView).into()
+                } else {
+                    Tooltip::new(text.clone()).build(window, cx)
+                }
+            });
+            let mut over = over.into_any_element();
+            over.prepaint_as_root(b.origin, b.size.map(AvailableSpace::Definite), window, cx);
+            Some(over)
+        },
+        |_, over, window, cx| {
+            if let Some(mut over) = over {
+                over.paint(window, cx);
+            }
+        },
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_full()
+}
+
+fn too_wide(text: &SharedString, room: Pixels, window: &mut Window) -> bool {
+    // A line cannot be shaped with a break in it.
+    let line: SharedString = text.replace('\n', " ").into();
+    let style = window.text_style();
+    let size = style.font_size.to_pixels(window.rem_size());
+    let run = style.to_run(line.len());
+    let shaped = window.text_system().shape_line(line, size, &[run], None);
+    shaped.width() > room + px(0.5)
+}
+
+/// The name in a row whose tooltip is made with `tip_if` or `tip_row`: one line, which tells `cut` whether it is cut.
+pub(crate) fn name_in(text: SharedString, cut: &Cut) -> Div {
+    let (seen, measured) = (cut.clone(), text.clone());
+    div()
+        .min_w_0()
+        .truncate()
+        .child(text)
+        .on_prepaint(move |b, window, _| seen.set(too_wide(&measured, b.size.width, window)))
 }
 
 /// One line of text with an ellipsis where it is too long, and then the full text in a tooltip.
@@ -158,20 +207,11 @@ pub(crate) fn cut_named(text: SharedString) -> Stateful<Div> {
 }
 
 fn cut_as(text: SharedString, shown: impl IntoElement) -> Stateful<Div> {
-    let too_wide = |text: &SharedString, room: Pixels, window: &mut Window| {
-        // A line cannot be shaped with a break in it.
-        let line: SharedString = text.replace('\n', " ").into();
-        let style = window.text_style();
-        let size = style.font_size.to_pixels(window.rem_size());
-        let run = style.to_run(line.len());
-        let shaped = window.text_system().shape_line(line, size, &[run], None);
-        shaped.width() > room + px(0.5)
-    };
     shortened(ElementId::Name(text.clone()), text, shown, too_wide).whitespace_nowrap()
 }
 
-/// A title over a muted line, filling the row. A [`row`](crate::kit::row) without an `aria_label` takes a plain title as
-/// its name.
+/// A title over a muted line, filling the row. Plain text shows in full in a tooltip where it is cut. A
+/// [`row`](crate::kit::row) without an `aria_label` takes a plain title as its name.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -207,11 +247,12 @@ pub fn lines(title: impl Into<Title>, meta: Option<String>, c: &Colors) -> Div {
                 .overflow_hidden()
                 .text_ellipsis()
                 .whitespace_nowrap()
-                .child(said(m))
+                .child(said(m.clone()))
+                .child(full(m))
         }))
 }
 
-/// Trailing muted text in a row, which leaves the title most of the width.
+/// Trailing muted text in a row, which leaves the title most of the width. It shows in full in a tooltip where it is cut.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -221,6 +262,7 @@ pub fn lines(title: impl Into<Title>, meta: Option<String>, c: &Colors) -> Div {
 /// # }
 /// ```
 pub fn meta(text: impl Into<SharedString>, color: Hsla) -> Div {
+    let text = text.into();
     div()
         .flex_none()
         .max_w(relative(0.4))
@@ -229,7 +271,8 @@ pub fn meta(text: impl Into<SharedString>, color: Hsla) -> Div {
         .whitespace_nowrap()
         .text_size(tokens::TEXT_SMALL)
         .text_color(color)
-        .child(said(text))
+        .child(said(text.clone()))
+        .child(full(text))
 }
 
 /// The time or number at the end of a row, in a column of one width so that the rows line up.

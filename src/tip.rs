@@ -1,5 +1,5 @@
 // The tooltip of a control, which shows on the focus from the keyboard too.
-use std::cell::OnceCell;
+use std::cell::{Cell, OnceCell};
 use std::rc::Rc;
 
 use gpui_kit::base::{TOP_PRIORITY, TooltipPositioner};
@@ -17,6 +17,24 @@ actions!(
     ]
 );
 
+/// Whether a text was too long for its place when it was last laid out.
+pub(crate) type Cut = Rc<Cell<bool>>;
+
+// The tooltip that the focus shows. Only one part has the focus.
+#[derive(Default)]
+struct ByFocus(Option<WeakEntity<Tipped>>);
+
+impl Global for ByFocus {}
+
+// Whether the focus shows the tooltip of a control around `part`.
+pub(crate) fn shown_around(part: Bounds<Pixels>, cx: &App) -> bool {
+    let by_focus = cx.try_global::<ByFocus>().and_then(|by| by.0.as_ref()?.upgrade());
+    by_focus.is_some_and(|state| {
+        let state = state.read(cx);
+        state.shown && state.bounds.contains(&part.center())
+    })
+}
+
 // Whether the focus shows the tooltip of a control.
 pub(crate) struct Tipped {
     // Never has the focus. It stands in the control, and so tells whether the focus is on something around it.
@@ -24,6 +42,8 @@ pub(crate) struct Tipped {
     // What had the focus at the last frame, if that was the control or something around it.
     at: Option<FocusHandle>,
     shown: bool,
+    // Where the control stands.
+    bounds: Bounds<Pixels>,
     keys: Option<Subscription>,
 }
 
@@ -33,6 +53,7 @@ impl Tipped {
             inside: cx.focus_handle(),
             at: None,
             shown: false,
+            bounds: Bounds::default(),
             keys: None,
         }
     }
@@ -62,6 +83,7 @@ impl Tipped {
             }
         }));
         self.shown = true;
+        cx.set_global(ByFocus(Some(cx.weak_entity())));
         cx.notify();
     }
 
@@ -77,19 +99,20 @@ type Slot = Rc<OnceCell<Entity<Tipped>>>;
 
 // Shows `text` under the pointer, and while the focus came to `el` from the keyboard. `el` can get its focus after this.
 pub(crate) fn tip(el: Stateful<Div>, text: SharedString) -> Stateful<Div> {
+    let el = el.children((hooks().tooltip_mark)(&text));
+    tip_if(el, text, Rc::new(Cell::new(true)))
+}
+
+/// [`tip`] with the whole text of a name in `el`, only while the name is `cut`. Call it after `el` has the name.
+pub(crate) fn tip_if(el: Stateful<Div>, text: SharedString, cut: Cut) -> Stateful<Div> {
     let slot = Slot::default();
-    let (pointed, asked, full) = (slot.clone(), slot.clone(), text.clone());
-    el.children((hooks().tooltip_mark)(&text))
-        .tooltip(move |window, cx| {
-            // One is enough.
-            if pointed.get().is_some_and(|state| state.read(cx).shown) {
-                cx.new(|_| EmptyView).into()
-            } else {
-                Tooltip::new(full.clone()).build(window, cx)
-            }
-        })
+    let (asked, is_cut) = (slot.clone(), cut.clone());
+    pointed(el, text.clone(), cut.clone(), slot.clone())
         .on_action(move |_: &FindTip, window, cx| {
-            let Some(state) = asked.get() else { return };
+            let Some(state) = asked.get().filter(|_| is_cut.get()) else {
+                cx.propagate();
+                return;
+            };
             state.update(cx, |state, cx| {
                 // Else the focus is on something else in the control.
                 if state.at.as_ref().is_some_and(|at| at.is_focused(window)) {
@@ -97,25 +120,66 @@ pub(crate) fn tip(el: Stateful<Div>, text: SharedString) -> Stateful<Div> {
                 }
             });
         })
-        .child(Follow { slot, text })
+        .child(Follow {
+            slot,
+            text,
+            cut,
+            list: None,
+        })
+}
+
+/// [`tip_if`] for a row of a list that has the focus itself. `list` is that focus, for the row the keys are on.
+pub(crate) fn tip_row<E>(row: E, text: SharedString, cut: Cut, list: Option<FocusHandle>) -> E
+where
+    E: StatefulInteractiveElement + ParentElement,
+{
+    let slot = Slot::default();
+    let row = pointed(row, text.clone(), cut.clone(), slot.clone());
+    match list {
+        Some(_) => row.child(Follow { slot, text, cut, list }),
+        None => row,
+    }
+}
+
+fn pointed<E: StatefulInteractiveElement>(el: E, text: SharedString, cut: Cut, slot: Slot) -> E {
+    el.tooltip(move |window, cx| {
+        // One is enough.
+        let by_focus = slot.get().is_some_and(|state| state.read(cx).shown);
+        if by_focus || !cut.get() {
+            cx.new(|_| EmptyView).into()
+        } else {
+            Tooltip::new(text.clone()).build(window, cx)
+        }
+    })
 }
 
 #[derive(IntoElement)]
 struct Follow {
     slot: Slot,
     text: SharedString,
+    cut: Cut,
+    list: Option<FocusHandle>,
 }
 
 impl RenderOnce for Follow {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let state = window.use_keyed_state("tip", cx, |_, cx| Tipped::new(cx));
+        // Another row can take this place in a list, and then its name shows.
+        let id = match &self.list {
+            Some(_) => ElementId::Name(format!("tip {}", self.text).into()),
+            None => "tip".into(),
+        };
+        let state = window.use_keyed_state(id, cx, |_, cx| Tipped::new(cx));
         self.slot.get_or_init(|| state.clone());
-        follow(state, None, self.text)
+        follow_if(state, self.list, self.text, self.cut)
     }
 }
 
 // A part over a control that shows its tooltip. `control` is the focus of the control where the caller knows it.
 pub(crate) fn follow(state: Entity<Tipped>, control: Option<FocusHandle>, text: SharedString) -> impl IntoElement {
+    follow_if(state, control, text, Rc::new(Cell::new(true)))
+}
+
+fn follow_if(state: Entity<Tipped>, control: Option<FocusHandle>, text: SharedString, cut: Cut) -> impl IntoElement {
     let pressed = state.clone();
     canvas(
         move |bounds, window, cx| {
@@ -127,16 +191,17 @@ pub(crate) fn follow(state: Entity<Tipped>, control: Option<FocusHandle>, text: 
             };
             let at = window.focused(cx).filter(|_| here);
             let moved = state.read(cx).at != at;
-            if moved {
-                state.update(cx, |state, _| state.at = at.clone());
-            }
+            state.update(cx, |state, _| {
+                state.bounds = bounds;
+                state.at.clone_from(&at);
+            });
             let active = window.is_window_active();
-            if state.read(cx).shown && (moved || !active) {
+            if state.read(cx).shown && (moved || !active || !cut.get()) {
                 state.update(cx, |state, cx| state.hide(cx));
             }
             if let Some(at) = at.filter(|_| moved && active && window.last_input_was_keyboard()) {
                 window.defer(cx, move |window, cx| match control {
-                    Some(_) if at.is_focused(window) => state.update(cx, |state, cx| state.show(cx)),
+                    Some(_) if cut.get() && at.is_focused(window) => state.update(cx, |state, cx| state.show(cx)),
                     Some(_) => {}
                     None => at.dispatch_action(&FindTip, window, cx),
                 });

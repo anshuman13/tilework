@@ -17,7 +17,7 @@ pub use text::*;
 
 pub(crate) use button::{capsule, parts_row, ring_inside, segment, tab_stop, track};
 pub(crate) use state::{NOTE_W, plain};
-pub(crate) use text::{counted, cut_named};
+pub(crate) use text::{counted, cut_named, full, name_in};
 
 pub use crate::dialog::dialog;
 pub use crate::keys::{at, picked, stop, stop_on};

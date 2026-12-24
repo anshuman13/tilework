@@ -12,6 +12,7 @@ use crate::kit::{self, Tip, icon};
 use crate::press::pressed;
 use crate::reveal::{follow_focus, into_view};
 use crate::theme::Theme;
+use crate::tip::{Cut, tip_if};
 use crate::tokens;
 
 type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -24,7 +25,8 @@ const WIDTH: Pixels = px(240.);
 // A row with only its icon, and the space at both sides of it.
 const NARROW: Pixels = px(52.);
 
-/// A row of a [`Sidebar`], which can also be used alone in its foot.
+/// A row of a [`Sidebar`], which can also be used alone in its foot. A name that is cut shows in full in a tooltip, under the
+/// pointer and on the focus from the keyboard.
 #[derive(Clone, IntoElement)]
 #[must_use]
 pub struct SideItem {
@@ -122,22 +124,17 @@ impl SideItem {
         let row = if narrow {
             row.justify_center().tip(self.label)
         } else {
-            row.child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .overflow_hidden()
-                    .text_ellipsis()
-                    .whitespace_nowrap()
-                    .child(self.label),
-            )
-            .children(self.count.map(|n| {
-                div()
-                    .flex_none()
-                    .text_size(tokens::TEXT_META)
-                    .text_color(color)
-                    .child(if n > 99 { "99+".to_owned() } else { n.to_string() })
-            }))
+            let cut = Cut::default();
+            let row = row
+                .child(kit::name_in(self.label.clone(), &cut).flex_1())
+                .children(self.count.map(|n| {
+                    div()
+                        .flex_none()
+                        .text_size(tokens::TEXT_META)
+                        .text_color(color)
+                        .child(if n > 99 { "99+".to_owned() } else { n.to_string() })
+                }));
+            tip_if(row, self.label, cut)
         };
         let row = kit::stop_on(row, on, &c, cx).when_some(to, |d, scroll| {
             d.on_prepaint(move |b, window, cx| into_view(&scroll, b, window, cx))
@@ -301,6 +298,7 @@ impl RenderOnce for Sidebar {
                     d.child(div().flex_none().h(tokens::LINE).my(tokens::SPACE_6).bg(c.border))
                 });
             } else if !title.is_empty() {
+                let cut = Cut::default();
                 let head = div()
                     .id(SharedString::from(format!("{}-{title}", self.id)))
                     .flex()
@@ -312,7 +310,8 @@ impl RenderOnce for Sidebar {
                     .rounded(tokens::R_CONTROL)
                     .text_size(size)
                     .text_color(color)
-                    .child(div().flex_1().child(title.clone()));
+                    .child(kit::name_in(title.clone(), &cut).flex_1());
+                let head = tip_if(head, title.clone(), cut);
                 rows = rows.child(if self.folds {
                     let turned = turned.clone();
                     let name = if open { "chevron-down" } else { "chevron-right" };

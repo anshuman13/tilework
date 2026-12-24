@@ -18,11 +18,12 @@ use crate::choice::{Choice, step};
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::keys;
-use crate::kit::{icon, tab_stop};
+use crate::kit::{icon, name_in, tab_stop};
 use crate::press::pressed;
 use crate::reveal::placed;
 use crate::said::{said, tell};
 use crate::theme::Theme;
+use crate::tip::{Cut, tip_row};
 use crate::tokens;
 
 type Pick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
@@ -399,7 +400,8 @@ impl RenderOnce for Split {
     }
 }
 
-/// A document that is open, in [`DocTabs`].
+/// A document that is open, in [`DocTabs`]. A name that is cut shows in full in a tooltip, under the pointer and on the focus
+/// from the keyboard.
 #[derive(Clone, Debug)]
 #[must_use]
 pub struct DocTab {
@@ -505,8 +507,18 @@ struct Kept {
 
 const TAB_GROUP: &str = "doc-tab";
 
-fn doc_tab(i: usize, tab: DocTab, on: bool, ring: bool, close: Option<Pick>, c: &Colors) -> Stateful<Div> {
+// `keys` is the focus of the tabs, for the tab that shows.
+fn doc_tab(
+    i: usize,
+    tab: DocTab,
+    keys: Option<FocusHandle>,
+    ring: bool,
+    close: Option<Pick>,
+    c: &Colors,
+) -> Stateful<Div> {
     let c = *c;
+    let on = keys.is_some();
+    let cut = Cut::default();
     let dot = tab.unsaved.then(|| {
         div()
             .absolute()
@@ -547,7 +559,7 @@ fn doc_tab(i: usize, tab: DocTab, on: bool, ring: bool, close: Option<Pick>, c: 
                     }),
             )
     });
-    div()
+    let part = div()
         .id(i)
         .group(TAB_GROUP)
         .role(Role::Tab)
@@ -579,14 +591,7 @@ fn doc_tab(i: usize, tab: DocTab, on: bool, ring: bool, close: Option<Pick>, c: 
             }
         })
         .children(tab.icon.map(|name| icon(&name, tokens::ICON, c.fg_muted)))
-        .child(
-            div()
-                .min_w_0()
-                .overflow_hidden()
-                .text_ellipsis()
-                .whitespace_nowrap()
-                .child(tab.label),
-        )
+        .child(name_in(tab.label.clone(), &cut))
         .children(end)
         // The chosen tab has no line under it, so it is one with the page.
         .child(
@@ -615,7 +620,8 @@ fn doc_tab(i: usize, tab: DocTab, on: bool, ring: bool, close: Option<Pick>, c: 
         .when_some(close, |d, close| {
             d.aria_keyshortcuts("Delete")
                 .on_mouse_down(MouseButton::Middle, move |_, window, cx| close(&i, window, cx))
-        })
+        });
+    tip_row(part, tab.label, cut, keys)
 }
 
 impl RenderOnce for DocTabs {
@@ -647,7 +653,7 @@ impl RenderOnce for DocTabs {
             .enumerate()
             .map(|(i, tab)| {
                 let on = i == at;
-                let part = doc_tab(i, tab, on, ringed && on, close.clone(), &c)
+                let part = doc_tab(i, tab, on.then(|| focus.clone()), ringed && on, close.clone(), &c)
                     .aria_position_in_set(i + 1)
                     .aria_size_of_set(n);
                 match pick.clone() {

@@ -7,7 +7,7 @@ use gpui_kit::*;
 
 use super::button::button;
 use super::card::{ROW_MIN, ROW_PAD, card, list};
-use super::text::icon;
+use super::text::{full, icon};
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::said::{news, said};
@@ -274,7 +274,8 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
                 .min_w(px(240.))
                 .text_color(c.warn)
                 .truncate()
-                .child(news(line)),
+                .child(news(line.clone()))
+                .child(full(line)),
         )
         .child(div().flex().flex_none().gap(tokens::SPACE_8).children([mine, theirs]))
 }

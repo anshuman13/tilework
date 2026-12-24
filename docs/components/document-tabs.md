@@ -98,7 +98,7 @@ DocTabs::new("changed", "Open trips", tabs, 0)
 
 ## Keyboard
 
-Tab enters them, the arrow keys move and Delete closes the one that shows. Bind ⌘W too.
+Tab enters them, the arrow keys move and Delete closes the one that shows. A name that is cut shows in a tooltip. Bind ⌘W too.
 
 ## API
 
@@ -112,7 +112,7 @@ Tab enters them, the arrow keys move and Delete closes the one that shows. Bind 
 | `DocTabs::new(id, label, tabs, at)` | Tabs of which the one at `at` shows. `label` is what a screen reader calls them. |
 | `.on_pick(pick)` | What a press on a tab does, with its place. |
 | `.on_close(close)` | Adds a close button to each tab, and the Delete key for the one that shows. Ask first when its document has changes that would be lost. |
-| `DocTab` | A document that is open, in `DocTabs`. |
+| `DocTab` | A document that is open, in `DocTabs`. A name that is cut shows in full in a tooltip, under the pointer and on the focus from the keyboard. |
 | `DocTab::new(label)` | A tab with the name of its document. |
 | `.icon(name)` | A codicon before the name. |
 | `.unsaved(unsaved)` | Whether it has changes that are not saved: a dot takes the place of its close button until the pointer is over it, and a screen reader says it. |

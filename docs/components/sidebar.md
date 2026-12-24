@@ -115,7 +115,7 @@ let side = Sidebar::new("slim", "Pages").narrow(true).group(
 
 ## Keyboard
 
-Tab enters it at the open page, the arrow keys move and Enter opens. In a narrow one they also show the name.
+Tab enters it at the open page, the arrow keys move and Enter opens. They also show a name that is cut, and each name in a narrow one.
 
 ## API
 
@@ -134,7 +134,7 @@ Tab enters it at the open page, the arrow keys move and Enter opens. In a narrow
 | `.narrow(narrow)` | Only the icons, with the text in a tooltip under the pointer and on the focus from the keyboard. Head and foot are left out. |
 | `.width(width)` | Wider or narrower than 240px. In a `split` it is `relative(1.)`. |
 | `.track_scroll(scroll)` | The scroll of its rows, for an app that moves it. |
-| `SideItem` | A row of a `Sidebar`, which can also be used alone in its foot. |
+| `SideItem` | A row of a `Sidebar`, which can also be used alone in its foot. A name that is cut shows in full in a tooltip, under the pointer and on the focus from the keyboard. |
 | `SideItem::new(id, label)` | A row with this text. Its id is its own in the whole window. |
 | `.icon(name)` | A codicon before the text. Give all rows of a group one, or none. |
 | `.count(n)` | How many things wait there. 0 shows nothing. A screen reader says it after the text. |

@@ -39,7 +39,7 @@ facts(hotel, &c)
 
 ## Do and don't
 
-- Do keep the names short. Long ones are cut.
+- Do keep the names short. Long ones are cut, and show in full only under the pointer.
 - Do leave out what is not known.
 
 ## API
@@ -50,7 +50,7 @@ facts(hotel, &c)
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `facts(rows, c)` | Names and what they are, in two columns: "Size" and "2.1 MB". A long value goes over more lines. |
+| `facts(rows, c)` | Names and what they are, in two columns: "Size" and "2.1 MB". A long value goes over more lines, and a long name is cut and shows in full in a tooltip. |
 <!-- end -->
 
 </details>

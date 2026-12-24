@@ -745,7 +745,8 @@ fn signs(keys: &str) -> SharedString {
     text.join(" ").into()
 }
 
-/// Names and what they are, in two columns: "Size" and "2.1 MB". A long value goes over more lines.
+/// Names and what they are, in two columns: "Size" and "2.1 MB". A long value goes over more lines, and a
+/// long name is cut and shows in full in a tooltip.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -760,6 +761,7 @@ where
     V: IntoElement,
 {
     let rows = rows.into_iter().map(|(name, value)| {
+        let name = name.into();
         div()
             .flex()
             .gap(tokens::SPACE_16)
@@ -769,7 +771,8 @@ where
                     .w(kit::END_W)
                     .text_color(c.fg_muted)
                     .truncate()
-                    .child(said(name)),
+                    .child(said(name.clone()))
+                    .child(kit::full(name)),
             )
             .child(
                 div()

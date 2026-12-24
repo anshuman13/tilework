@@ -95,7 +95,7 @@ Tab stops at the tree once. The up and down arrows, Home and End move, and typed
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `nav::tree(state, icon_of)` | A tree of rows with an icon each. The state is gpui-kit's, and it tells the app what is chosen. Tab stops at it once. ↑ and ↓ move in it, → and ← open and close a folder, Home and End go to the ends, and letters go to the next row whose name starts with them. `icon_of` gives the codicon of an item, with whether it is open. Give it a height. |
+| `nav::tree(state, icon_of)` | A tree of rows with an icon each. The state is gpui-kit's, and it tells the app what is chosen. Tab stops at it once. ↑ and ↓ move in it, → and ← open and close a folder, Home and End go to the ends, and letters go to the next row whose name starts with them. A name that is cut shows in full in a tooltip, under the pointer and on the row the keys are on. `icon_of` gives the codicon of an item, with whether it is open. Give it a height. |
 | `nav::Tree` | Folders and what is in them, made with `tree`. |
 | `.label(label)` | What a screen reader calls the tree, such as "Files". |
 | `.context_menu(build)` | A menu for a right click on a row, as gpui-kit's tree has it. |

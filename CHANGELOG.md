@@ -112,6 +112,9 @@ middle number and has a line that starts with "Breaking:".
 - A `Button` keeps its place in the Tab order while it loads, and a screen reader is told its `tip`.
 - The tooltip of a `Button`, an `IconButton`, the rows of a narrow `Sidebar`, `menu::more`, `menu::filter`, the menu button of a
   row and any part with `kit::Tip` shows on the focus from the keyboard too. Escape, a press or leaving hides it.
+- A name that is cut shows in full in a tooltip in the rows and headings of a `Sidebar`, `DocTabs` and `nav::tree`, under the
+  pointer and on the focus from the keyboard. Under the pointer it does so too in the muted line of `kit::lines`, `kit::meta`,
+  `kit::end`, `kit::section`, `kit::changed` and the names of `facts`.
 - `Toasts` drops an error or a toast that `stays` only for another that stays, and a toast waits while the focus is on its buttons.
 - A toast with an action stands for ten seconds, so that the keys can reach it.
 - Tab reaches `Field::code`. A screen reader is told the names of `Field::code` and `Field::combobox`.
@@ -152,6 +155,8 @@ middle number and has a line that starts with "Breaking:".
 
 ### Fixed
 
+- A long heading of a group in a `Sidebar` ends in an ellipsis.
+- A `kit::row` with a tooltip of its own shows it over a title that is not cut too.
 - The boxes of `Field::code` are red with an error, and faded as the other fields when disabled.
 - A disabled text field was faded twice and could hardly be read, and a disabled slider was not faded.
 - The letters of an avatar stood on nothing in a dark popover.

@@ -1,6 +1,6 @@
 //! Ways through an app: the path to a page, the pages of a list, parts that open, and trees.
 
-use std::cell::Cell;
+use std::cell::RefCell;
 use std::fmt;
 use std::rc::Rc;
 
@@ -20,7 +20,7 @@ use crate::letters::{Letters, find};
 use crate::press::pressed;
 use crate::reveal::placed;
 use crate::theme::Theme;
-use crate::tip::tip_stop;
+use crate::tip::{Cut, tip_row, tip_stop};
 use crate::tokens;
 
 type Go = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -428,7 +428,8 @@ impl RenderOnce for Accordion {
 
 /// A tree of rows with an icon each. The state is gpui-kit's, and it tells the app what is chosen. Tab stops at it once.
 /// ↑ and ↓ move in it, → and ← open and close a folder, Home and End go to the ends, and letters go to the next row whose
-/// name starts with them. `icon_of` gives the codicon of an item, with whether it is open. Give it a height.
+/// name starts with them. A name that is cut shows in full in a tooltip, under the pointer and on the row the keys are on.
+/// `icon_of` gives the codicon of an item, with whether it is open. Give it a height.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -441,8 +442,8 @@ impl RenderOnce for Accordion {
 /// # }
 /// ```
 pub fn tree(state: &Entity<TreeState>, icon_of: impl Fn(&TreeItem, bool) -> &'static str + 'static) -> Tree {
-    let at = Rc::new(Cell::new(None));
-    let marked = at.clone();
+    let at = Rc::new(RefCell::new(None));
+    let marked: At = at.clone();
     let kit = KitTree::new(state, move |i, entry, chosen, window, cx| {
         let c = Theme::of(cx).c;
         let item = entry.item();
@@ -452,8 +453,14 @@ pub fn tree(state: &Entity<TreeState>, icon_of: impl Fn(&TreeItem, bool) -> &'st
             (true, false) => icon("chevron-right", tokens::ICON_SMALL, c.fg_muted).into_any_element(),
             _ => div().flex_none().size(tokens::ICON_SMALL).into_any_element(),
         };
-        let here = marked.get() == Some(i);
-        ListItem::new(i)
+        let keys = marked
+            .borrow()
+            .clone()
+            .filter(|(at, _)| *at == i)
+            .map(|(_, focus)| focus);
+        let here = keys.is_some();
+        let cut = Cut::default();
+        let row = ListItem::new(i)
             .accessibility_label(item.label.clone())
             .h(tokens::H_TREE)
             .py(Pixels::ZERO)
@@ -474,8 +481,10 @@ pub fn tree(state: &Entity<TreeState>, icon_of: impl Fn(&TreeItem, bool) -> &'st
                     .when(entry.is_disabled(), |d| d.opacity(tokens::OFF))
                     .child(arrow)
                     .child(icon(icon_of(item, open), tokens::ICON, c.fg_muted))
-                    .child(div().flex_1().min_w_0().truncate().child(item.label.clone())),
-            )
+                    .child(kit::name_in(item.label.clone(), &cut).flex_1()),
+            );
+        // The focus stays on the tree.
+        tip_row(row, item.label.clone(), cut, keys)
     });
     Tree {
         state: state.clone(),
@@ -486,6 +495,9 @@ pub fn tree(state: &Entity<TreeState>, icon_of: impl Fn(&TreeItem, bool) -> &'st
     }
 }
 
+// The row that shows the focus, and the focus of the tree, for the rows as they are drawn.
+type At = Rc<RefCell<Option<(usize, FocusHandle)>>>;
+
 /// Folders and what is in them, made with [`tree`].
 #[derive(IntoElement)]
 #[must_use]
@@ -494,8 +506,7 @@ pub struct Tree {
     kit: KitTree,
     style: StyleRefinement,
     label: Option<SharedString>,
-    // The row that shows the focus, for the rows as they are drawn.
-    at: Rc<Cell<Option<usize>>>,
+    at: At,
 }
 
 impl fmt::Debug for Tree {
@@ -615,7 +626,7 @@ impl RenderOnce for Tree {
             .then(|| entries(tree).next().map(|(i, _)| i))
             .flatten();
         let here = tree.selected_index().or(start).filter(|_| focused);
-        at.set(here);
+        at.replace(here.map(|here| (here, focus.clone())));
         if let Some(here) = here.filter(|_| came) {
             state.update(cx, |state, _| state.scroll_to_item(here, ScrollStrategy::Nearest));
         }
