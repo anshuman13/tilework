@@ -1,6 +1,7 @@
 package io.github.anshuman13.tilework.gallery
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,12 +42,13 @@ import io.github.anshuman13.tilework.StepState
 import io.github.anshuman13.tilework.Steps
 import io.github.anshuman13.tilework.Tag
 import io.github.anshuman13.tilework.Text
+import io.github.anshuman13.tilework.TextRole
 import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Toast
 import io.github.anshuman13.tilework.ToastCard
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.WorkArc
-import io.github.anshuman13.tilework.label
+import io.github.anshuman13.tilework.dotWord
 import io.github.anshuman13.tilework.palette
 import io.github.anshuman13.tilework.rememberShowSnack
 import kotlinx.coroutines.launch
@@ -72,15 +74,7 @@ val feedbackPages = listOf(
     },
     Page("Banner", "Banner") {
         Samples("Statuses") {
-            Status.entries.forEach {
-                val named = "This is how ${it.name} looks."
-                val text = BANNERS[it]
-                if (text == null) {
-                    DocsOnly { Banner(named, status = it) }
-                } else {
-                    Part(it.name) { Banner(words(text, named), status = it) }
-                }
-            }
+            BANNERS.forEach { (status, text) -> Part(status.name) { Banner(text, status = status) } }
         }
         Samples("With a title, an action and a way to close") {
             Part("With a title, an action and a way to close") {
@@ -136,11 +130,11 @@ val feedbackPages = listOf(
     },
     Page("Progress", "Progress", "PercentRing") {
         Samples("Tones", gap = Tokens.sp6) {
-            Part("Part of the way") { Progress(0.35f) }
-            Part("Done") { Progress(1f, tone = ProgressTone.Ok) }
-            Part("Neutral") { Progress(3f, max = 8f, tone = ProgressTone.Neutral) }
-            Part("Small") { Progress(0.6f, small = true) }
-            DocsOnly { Progress(0f) }
+            Part("Part of the way") { Named("Uploading") { Progress(0.35f) } }
+            Part("Done") { Named("Saved") { Progress(1f, tone = ProgressTone.Ok) } }
+            Part("Neutral") { Named("Paused") { Progress(3f, max = 8f, tone = ProgressTone.Neutral) } }
+            Part("Small") { Named("Copying") { Progress(0.6f, small = true) } }
+            DocsOnly { Named("Waiting") { Progress(0f) } }
         }
         Samples("Empty to full", side = true) {
             DocsOnly { PercentRing(0, palette.ok) }
@@ -167,7 +161,7 @@ val feedbackPages = listOf(
     },
     Page("Badge", "Badge", "BadgedIcon") {
         Samples("Tones", side = true) {
-            BADGES.forEach { (tone, text) -> Part(tone.name) { Badge(words(text, tone.name), tone) } }
+            BADGES.forEach { (tone, text) -> Part(tone.name) { Badge(text, tone) } }
             DocsOnly { Badge("Running", BadgeTone.Running) }
         }
         Samples("Counts", side = true) {
@@ -183,8 +177,7 @@ val feedbackPages = listOf(
     Page("Tag", "Tag") {
         Samples("Statuses", side = true) {
             TAGS.forEach { (status, text) ->
-                if (status == Status.Info) DocsOnly { Tag("Run", Status.Run) }
-                Part(status.name) { Tag(words(text, status.name), status) }
+                Part(status.name) { Tag(text, status) }
             }
         }
     },
@@ -197,7 +190,7 @@ val feedbackPages = listOf(
         Samples("States, and none", wide = true) {
             ROWS.forEach { (state, title) ->
                 Part("In a row: ${state.name}") {
-                    ListRow(words(title, state.label()), leading = { StateIcon(state) })
+                    ListRow(title, leading = { StateIcon(state) })
                 }
             }
             DocsOnly { ListRow("No state", leading = { StateIcon(null) }) }
@@ -215,7 +208,7 @@ private val BADGES = listOf(
     BadgeTone.New to "2 new",
 )
 
-private val BANNERS = mapOf(
+private val BANNERS = listOf(
     Status.Neutral to "The garden is closed in winter.",
     Status.Ok to "All notes are saved.",
     Status.Warn to "The storage is nearly full.",
@@ -239,12 +232,20 @@ private val ROWS = listOf(
 )
 
 @Composable
+private fun Named(word: String, bar: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
+        DocsOnly { Text(word, role = TextRole.Meta) }
+        bar()
+    }
+}
+
+@Composable
 private fun Dot(state: DotState) = Row(
     horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
     verticalAlignment = Alignment.CenterVertically
 ) {
     StatusDot(state)
-    DocsOnly { Text(state.name) }
+    DocsOnly { Text(dotWord(state) ?: "Nothing new") }
 }
 
 @Composable

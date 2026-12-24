@@ -102,11 +102,9 @@ val navigationPages = listOf(
         }
     },
     Page("Breadcrumbs", "Breadcrumbs") {
-        Samples("Two levels and many", wide = true) {
-            Part("Two levels") { Breadcrumbs(listOf(TabItem("a", "Home"), TabItem("b", "Bills")), {}) }
-            Part("Many levels") {
-                Breadcrumbs(listOf("Home", "Recipes", "Summer", "Salads", "Tomato").map { TabItem(it, it) }, {})
-            }
+        Sample("Two levels", wide = true) { Breadcrumbs(listOf(TabItem("a", "Home"), TabItem("b", "Bills")), {}) }
+        Sample("Many levels", wide = true) {
+            Breadcrumbs(listOf("Home", "Recipes", "Summer", "Salads", "Tomato").map { TabItem(it, it) }, {})
         }
     },
 )

@@ -77,9 +77,8 @@ val inputPages = listOf(
             )
         }
         Samples("Sizes and a round one") {
-            Part("Small") { TextField(words("Garden plan", "Sm"), {}, singleLine = true, size = FieldSize.Sm) }
-            DocsOnly { TextField("Md", {}, singleLine = true) }
-            Part("Large") { TextField(words("Garden plan", "Lg"), {}, singleLine = true, size = FieldSize.Lg) }
+            Part("Small") { TextField("Garden plan", {}, singleLine = true, size = FieldSize.Sm) }
+            Part("Large") { TextField("Garden plan", {}, singleLine = true, size = FieldSize.Lg) }
             Part("Round") { TextField("", {}, placeholder = "Write a message", pill = true) }
         }
     },
@@ -88,6 +87,17 @@ val inputPages = listOf(
             Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp2)) {
                 FieldLabel("Notes")
                 TextField("Water the tomatoes.\nAsk Noor about the fence.", {}, minLines = 3)
+            }
+        }
+        Fields("States") {
+            Part("With a hint") {
+                TextField("Water the tomatoes.", {}, label = "Notes", hint = "Noor sees them too", minLines = 2)
+            }
+            Part("With an error") {
+                TextField("", {}, label = "Message", error = "Write what it is about", minLines = 2)
+            }
+            Part("Off") {
+                TextField("Paint for the hall.", {}, label = "Notes of last year", enabled = false, minLines = 2)
             }
         }
     },
@@ -106,7 +116,7 @@ val inputPages = listOf(
             }
             Part("Empty") { NumberField(null, {}, "Tables", placeholder = "0") }
             Part("With an error") { NumberField(0, {}, "Chairs", error = "Set at least one") }
-            Part("Off") { NumberField(2, {}, words("Lamps", "Off"), enabled = false) }
+            Part("Off") { NumberField(2, {}, "Lamps", enabled = false) }
         }
     },
     Page("Search field", "SearchField") {
@@ -128,7 +138,7 @@ val inputPages = listOf(
                 CodeField("482913", {}, "Code from the message", error = "This code is too old")
             }
             Part("Four digits, off") {
-                CodeField("1234", {}, words("Code from the message", "Off"), length = 4, enabled = false)
+                CodeField("1234", {}, "Code from the door", length = 4, enabled = false)
             }
         }
     },
@@ -140,16 +150,11 @@ val inputPages = listOf(
                 Checkbox(false, {}, "Repeat every week", hint = "Starts on the first day you pick")
             }
             Part("With an error") { Checkbox(false, {}, "I have read the rules", error = "Tick this to go on") }
-            Part("Off") { Checkbox(true, {}, words("Share with Noor", "Off and chosen"), enabled = false) }
-            Part("Small") { Checkbox(false, {}, words("Print it too", "Small"), size = ChoiceSize.Sm) }
+            Part("Off") { Checkbox(true, {}, "Share with Noor", enabled = false) }
         }
+        Sample("Small") { Checkbox(false, {}, "Print it too", size = ChoiceSize.Sm) }
         Samples("Three states") {
-            DocsOnly { TriStateCheckbox(true, {}, "All lists") }
-            Part("Some of them") { TriStateCheckbox(null, {}, words("All lists", "Some lists"), hint = "2 of 5") }
-            DocsOnly {
-                TriStateCheckbox(false, {}, "No lists")
-                TriStateCheckbox(null, {}, "Off", enabled = false)
-            }
+            Part("Some of them") { TriStateCheckbox(null, {}, "All lists", hint = "2 of 5") }
         }
     },
     Page("Radio group", "RadioGroup", "ChoiceRow") {
@@ -181,10 +186,12 @@ val inputPages = listOf(
             var on by held(true)
             Part("On") { Switch(on, { on = it }, "Notifications") }
             Part("With a hint") { Switch(false, {}, "Quiet hours", hint = "From 22:00 to 07:00") }
-            Part("Small") { Switch(true, {}, words("Sounds", "Small"), size = ChoiceSize.Sm) }
-            Part("Off limits") { Switch(true, {}, words("Backup", "On and off limits"), enabled = false) }
-            DocsOnly { Switch(false, {}, "Off limits", enabled = false) }
+            Part("Off limits") {
+                Switch(true, {}, "Backup", hint = "Set by the owner of the phone", enabled = false)
+            }
+            DocsOnly { Switch(false, {}, "Location", hint = "Turned off for all apps", enabled = false) }
         }
+        Sample("Small") { Switch(true, {}, "Sounds", size = ChoiceSize.Sm) }
     },
     Page("Segmented control", "SegmentedControl") {
         Samples("Two, three and four", side = true) {
@@ -211,7 +218,7 @@ val inputPages = listOf(
             Part("Late") { Chip("Yesterday", {}, late = true, icon = "calendar") }
             Part("Warning") { Chip("Today", {}, warn = true, icon = "calendar") }
             Part("Quiet") { Chip("No date", {}, quiet = true, icon = "calendar") }
-            Part("Not tappable") { Chip(words("Shared", "Not tappable"), null) }
+            Part("Not tappable") { Chip("Shared", null) }
         }
         Samples("Tones and a mark at the end", side = true) {
             Part("Blue") { Chip("Home", {}, tone = ChipTone.Blue) }
@@ -239,6 +246,7 @@ val inputPages = listOf(
             Part("With an error") { Combobox(COLOURS, null, {}, "Colour", error = "Pick a colour") }
             Part("Off") { Combobox(COLOURS, null, {}, "Colour", enabled = false) }
         }
+        DocsOnly { Sample("Open list") { Combobox(COLOURS, "Blue", {}, "Colour") } }
         Fields("Several picks") {
             var picks by held(setOf("Red", "Green", "Blue"))
             Part("Several picks") { MultiCombobox(COLOURS, picks, { picks = it }, "Colours") }
@@ -257,9 +265,9 @@ val inputPages = listOf(
             Slider(value, { value = it }, "People", range = 1f..6f, steps = 4, format = { "${it.toInt()}" })
         }
         Fields("Ends and off") {
-            Part("At the start, with a hint") { Slider(0f, {}, words("Light", "Empty"), hint = "Nothing yet") }
-            DocsOnly { Slider(1f, {}, "Full") }
-            Part("Off") { Slider(0.6f, {}, words("Heat", "Off"), enabled = false) }
+            Part("At the start, with a hint") { Slider(0f, {}, "Light", hint = "Nothing yet") }
+            DocsOnly { Slider(1f, {}, "Volume") }
+            Part("Off") { Slider(0.6f, {}, "Heat", enabled = false) }
         }
         Sample("A range") {
             var value by held(200f..650f)
@@ -289,7 +297,7 @@ val inputPages = listOf(
             var time by held<LocalTime?>(LocalTime.of(9, 30))
             Part("Filled") { TimeField(time, { time = it }, "Start") }
             Part("With an error") { TimeField(null, {}, "End", error = "Pick a time") }
-            Part("Off") { TimeField(LocalTime.NOON, {}, words("Lunch", "Off"), enabled = false) }
+            Part("Off") { TimeField(LocalTime.NOON, {}, "Lunch", enabled = false) }
         }
         Opener("Time", "The dialog") { close ->
             TimeDialog("Start", 9, 30, "Set", "Cancel", { _, _ -> close() }, close, close)

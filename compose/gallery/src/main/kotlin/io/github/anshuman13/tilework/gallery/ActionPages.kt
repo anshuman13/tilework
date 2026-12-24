@@ -32,15 +32,13 @@ val actionPages = listOf(
             }
         }
         DocsOnly {
-            Sample("Sizes") { Side { ButtonSize.entries.forEach { Button(it.name, {}, size = it) } } }
-            Sample("With an icon") {
-                Side {
-                    Button("Add note", {}, icon = "add", variant = ButtonVariant.Filled)
-                    Button("Delete", {}, icon = "trash", variant = ButtonVariant.Danger)
-                }
-            }
             Sample("Off") {
-                Side { ButtonVariant.entries.forEach { Button(it.name, {}, variant = it, enabled = false) } }
+                Side {
+                    Button("Save", {}, variant = ButtonVariant.Filled, enabled = false)
+                    Button("Share", {}, enabled = false)
+                    Button("Delete", {}, variant = ButtonVariant.Danger, enabled = false)
+                    Button("Skip", {}, variant = ButtonVariant.Plain, enabled = false)
+                }
             }
         }
     },
@@ -63,7 +61,7 @@ val actionPages = listOf(
         Samples("Roles") {
             Part("Body") { Link("Read the guide", {}) }
             Part("Caption") { Link("Privacy", {}, role = TextRole.Caption) }
-            Part("Off") { Link("Not yet", {}, enabled = false) }
         }
+        Sample("Off") { Link("Read the guide", {}, enabled = false) }
     },
 )

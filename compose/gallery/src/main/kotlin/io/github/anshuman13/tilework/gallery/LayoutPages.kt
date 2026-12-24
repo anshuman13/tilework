@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import io.github.anshuman13.tilework.Accordion
 import io.github.anshuman13.tilework.AppScaffold
 import io.github.anshuman13.tilework.Button
+import io.github.anshuman13.tilework.ButtonSize
 import io.github.anshuman13.tilework.ButtonVariant
 import io.github.anshuman13.tilework.Card
 import io.github.anshuman13.tilework.Divider
@@ -34,6 +35,7 @@ import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.LocalFlatGroups
 import io.github.anshuman13.tilework.NavBar
+import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.Panel
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SnackFloor
@@ -68,6 +70,21 @@ val layoutPages = listOf(
                 }
             }
         }
+        Sample("Six themes") {
+            Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+                ACCENTS.forEach { theme ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+                        listOf(ThemeMode.Light, ThemeMode.Dark).forEach { mode ->
+                            TileworkTheme(theme, mode) {
+                                Box(Modifier.weight(1f).background(palette.bg).padding(Tokens.sp4)) {
+                                    Button(theme.name, {}, variant = ButtonVariant.Filled, size = ButtonSize.Sm)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
         Sample("Both palettes in one page") {
             listOf(ThemeMode.Light, ThemeMode.Dark).forEach { mode ->
                 TileworkTheme(mode = mode) {
@@ -76,7 +93,7 @@ val layoutPages = listOf(
                         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(mode.name)
+                        Text("Garden plan", Modifier.weight(1f))
                         Button("Save", {}, variant = ButtonVariant.Filled)
                     }
                 }
@@ -92,7 +109,11 @@ val layoutPages = listOf(
                     remember { SnackFloor() },
                     bottomBar = { NavBar(items) }
                 ) { inset ->
-                    Text("The page", Modifier.fillMaxWidth().padding(inset).padding(Tokens.listPad))
+                    Column(Modifier.padding(inset)) {
+                        PageHeader("Notes")
+                        ListRow("Garden plan", "Changed today", onClick = {})
+                        ListRow("Shopping", onClick = {})
+                    }
                 }
             }
         }
@@ -109,7 +130,7 @@ val layoutPages = listOf(
             var open by held(true)
             Part("Open") { SectionHeader("Finished", count = "3", open = open, onToggle = { open = !open }) }
             Part("Folded") { SectionHeader("Archived", open = false, onToggle = {}) }
-            Part("Capitals") { SectionHeader(words("Later", "Capitals"), caps = true) }
+            Part("Capitals") { SectionHeader("Later", caps = true) }
         }
     },
     Page("Card", "Card", "Panel", "Group", "Hairline") {
@@ -119,7 +140,7 @@ val layoutPages = listOf(
             Part("Off") { Card({}, Modifier.fillMaxWidth(), enabled = false) { CardText("For ever", "Sold out") } }
         }
         Sample("Panel", "Panel, not tappable") {
-            Panel(Modifier.fillMaxWidth()) { Text("Text and controls that belong together") }
+            Panel(Modifier.fillMaxWidth()) { Text("Three notes, all in the garden.") }
         }
         Sample("A few rows", wide = true) {
             Group {

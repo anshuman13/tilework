@@ -141,10 +141,11 @@ private fun SmallCharts() {
     }
     Sample("Every step", "Treemap with its legend") {
         Treemap(
-            listOf(-3, -2, -1, 0, 1, 2, 3).map {
-                HeatTile("$it", 10.0 + it, "Item ${it + 4}", "$it%", it, "Item ${it + 4}, changed $it%")
+            listOf("Corn", "Peas", "Beets", "Dill", "Kale", "Leek", "Beans").mapIndexed { i, plant ->
+                val step = i - 3
+                HeatTile(plant, 10.0 + step, plant, "$step%", step, "$plant, changed $step%")
             },
-            "Seven items",
+            "Harvest by plant",
             {}
         )
         HeatLegend()

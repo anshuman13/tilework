@@ -13,7 +13,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -70,6 +74,7 @@ import io.github.anshuman13.tilework.palette
 import io.github.anshuman13.tilework.railRowH
 import io.github.anshuman13.tilework.rowFill
 import io.github.anshuman13.tilework.statChange
+import io.github.anshuman13.tilework.textStyle
 
 private const val LONG = "Everything we want to plant along the south wall before the summer starts"
 
@@ -79,11 +84,11 @@ private val FILES = listOf(
         "Home",
         listOf(
             TreeNode("plan", "Garden plan", icon = "file"),
-            TreeNode("bills", "Bills", listOf(TreeNode("may", "May")))
+            TreeNode("bills", "Bills", listOf(TreeNode("may", "May", icon = "file")), "folder")
         ),
         "folder"
     ),
-    TreeNode("trips", "Trips", listOf(TreeNode("coast", "Coast")), "folder"),
+    TreeNode("trips", "Trips", listOf(TreeNode("coast", "Coast", icon = "file")), "folder"),
     TreeNode("todo", "To do", icon = "file"),
 )
 
@@ -141,16 +146,16 @@ val contentPages = listOf(
         Samples("Looks", wide = true) {
             Part("Chosen") {
                 ListRow(
-                    words("Garden plan", "Chosen"),
+                    "Garden plan",
                     "Shows in the page beside it",
                     selected = true,
                     onClick = {}
                 )
             }
             Part("Finished") { ListRow("Bought the seeds", strike = true, muted = true, onClick = {}) }
-            Part("Dense") { ListRow(words("Garden plan", "Dense row"), dense = true, onClick = {}) }
+            Part("Dense") { ListRow("Seeds to order", dense = true, onClick = {}) }
             Part("Compact") {
-                ListRow(words("Garden plan", "Compact row"), "With a second line", compact = true, onClick = {})
+                ListRow("Shopping", "4 items", compact = true, onClick = {})
             }
         }
         Samples("Long texts", wide = true) {
@@ -205,12 +210,6 @@ val contentPages = listOf(
                 background = { side, _ -> SwipeBack(side == SwipeSide.Start) }
             ) { ListRow(last, modifier = Modifier.background(rowFill()), onClick = {}) }
         }
-        DocsOnly {
-            Sample("What shows behind", wide = true) {
-                Box(Modifier.fillMaxWidth().height(Tokens.touch)) { SwipeBack(true) }
-                Box(Modifier.fillMaxWidth().height(Tokens.touch)) { SwipeBack(false) }
-            }
-        }
     },
     Page("Pull to refresh", "PullToRefresh") {
         Sample("Refreshing", wide = true) {
@@ -244,7 +243,7 @@ val contentPages = listOf(
             Part("Large") { Avatar("Noor Lind", size = AvatarSize.Lg) }
         }
         Samples("With a picture, one name", side = true) {
-            Part("With a picture") { Avatar("Sam Berg", image = ColorPainter(palette.hueTeal)) }
+            Part("With a picture") { Avatar("Sam Berg", image = Portrait(palette.hueTeal, palette.raised)) }
             Part("One name") { Avatar("Sam") }
         }
         Samples("Groups") {
@@ -317,15 +316,15 @@ val contentPages = listOf(
     Page("Text", "Text", "Heading", "OneLine", "ContentColor", "SlotText") {
         Samples("Roles") {
             TextRole.entries.dropLast(1).forEach {
-                Part(it.name) { Text(words("Water the tomatoes", it.name), role = it) }
+                Part(it.name) { Text(words("Water the tomatoes", it.size()), role = it) }
             }
-            DocsOnly { Text("Reading", role = TextRole.Reading) }
+            DocsOnly { Text(TextRole.Reading.size(), role = TextRole.Reading) }
         }
         Samples("Tones") {
-            DocsOnly { Text("Default") }
-            TextTone.entries.drop(1).forEach {
-                Part(it.name) { Text(words("Water the tomatoes", it.name), tone = it) }
-            }
+            DocsOnly { Text("Garden plan") }
+            Part("Muted") { Text("Changed today", tone = TextTone.Muted) }
+            Part("Danger") { Text("The backup failed", tone = TextTone.Danger) }
+            Part("Ok") { Text("All notes are saved", tone = TextTone.Ok) }
         }
         Sample("With spans", "With a coloured word") {
             Text(
@@ -337,10 +336,10 @@ val contentPages = listOf(
             )
         }
         Samples("Levels") {
-            Part("Large title") { Heading(words("Garden plan", "LargeTitle"), role = HeadingRole.LargeTitle) }
-            Part("Title") { Heading(words("Garden plan", "Title"), role = HeadingRole.Title) }
-            Part("Headline") { Heading(words("Garden plan", "Headline"), role = HeadingRole.Headline) }
-            Part("Section") { Heading(words("Garden plan", "Section"), role = HeadingRole.Section) }
+            Part("Large title") { Heading("Garden plan", role = HeadingRole.LargeTitle) }
+            Part("Title") { Heading("Garden plan", role = HeadingRole.Title) }
+            Part("Headline") { Heading("Garden plan", role = HeadingRole.Headline) }
+            Part("Section") { Heading("Garden plan", role = HeadingRole.Section) }
         }
         Sample("Tap to unfold") { OneLine(LONG) }
         Sample("Icons and text take the colour") {
@@ -360,11 +359,9 @@ val contentPages = listOf(
         Sample("Reading style") { Markdown("The garden was quiet when we came back.", reading = true) }
     },
     Page("Code block", "CodeBlock") {
-        Samples("With a language, without") {
-            Part("With a language") { CodeBlock("fun water(pots: Int) = pots * 2", lang = "kotlin") }
-            Part("A long line") {
-                CodeBlock("a line that is much too long to fit on a phone, so it scrolls to the side")
-            }
+        Sample("With a language") { CodeBlock("fun water(pots: Int) = pots * 2", lang = "kotlin") }
+        Sample("Without a language") {
+            CodeBlock("copy photos/summer/coast to the album of the garden club")
         }
     },
     Page("Icon", "TileworkIcon") {
@@ -376,9 +373,28 @@ val contentPages = listOf(
         Sample("Some of the icons") { Side { ICONS.forEach { TileworkIcon(it, size = Tokens.iconMd) } } }
     },
     Page("Carousel", "Carousel") {
-        Sample("Three pages") { Carousel(3) { i -> Panel(Modifier.fillMaxWidth()) { Text("Page ${i + 1}") } } }
+        Sample("Three pages") { Carousel(TIPS.size) { i -> Panel(Modifier.fillMaxWidth()) { Text(TIPS[i]) } } }
     },
 )
+
+private val TIPS = listOf("Pin a note to keep it on top.", "Swipe a note to delete it.", "Share a list with a friend.")
+
+private fun TextRole.size() = "$name, ${textStyle(this).fontSize.value.toInt()} sp"
+
+/** A head and shoulders in place of a photo. */
+private class Portrait(private val back: Color, private val person: Color) : Painter() {
+    override val intrinsicSize = Size.Unspecified
+
+    override fun DrawScope.onDraw() {
+        drawRect(back)
+        drawCircle(person, size.width * HEAD, Offset(size.width / 2, size.height * FACE))
+        drawCircle(person, size.width * BODY, Offset(size.width / 2, size.height * 1.05f))
+    }
+}
+
+private const val HEAD = 0.18f
+private const val FACE = 0.38f
+private const val BODY = 0.38f
 
 @Composable
 private fun SwipeBack(start: Boolean) = if (start) {

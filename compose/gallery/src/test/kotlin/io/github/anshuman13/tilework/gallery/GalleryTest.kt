@@ -134,14 +134,14 @@ class GalleryTest {
     @Test fun themeStaysPicked() {
         open()
         tap(rule.onNodeWithContentDescription("Theme"))
-        rule.onNodeWithText("Rose").assertIsSelected()
+        rule.onNodeWithText("Violet").assertIsSelected()
         tap(rule.onNodeWithText("Teal"))
         tap(rule.onNodeWithText("Dark"))
         tap(rule.onNodeWithContentDescription("Back"))
         rule.onNodeWithText("Tilework").assertIsDisplayed()
         tap(rule.onNodeWithContentDescription("Theme"))
         rule.onNodeWithText("Teal").assertIsSelected()
-        rule.onNodeWithText("Rose").assertIsNotSelected()
+        rule.onNodeWithText("Violet").assertIsNotSelected()
         rule.onNodeWithText("Dark").assertIsSelected()
     }
 
