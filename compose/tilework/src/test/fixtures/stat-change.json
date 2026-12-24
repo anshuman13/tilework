@@ -1,0 +1,10 @@
+{
+  "about": "StatTile change: value and base (null when missing) to the signed percent text and tone; tone is flat when the rounded percent is zero",
+  "cases": [
+    { "value": 110, "base": 100, "text": "+10.0%", "tone": "gain" },
+    { "value": 90, "base": 100, "text": "-10.0%", "tone": "loss" },
+    { "value": 100.06, "base": 100, "text": "+0.1%", "tone": "gain" },
+    { "value": 120, "base": null, "text": "", "tone": "none" },
+    { "value": 0, "base": 0, "text": "", "tone": "none" }
+  ]
+}

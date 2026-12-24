@@ -1,0 +1,112 @@
+package io.github.anshuman13.tilework.gallery
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.github.anshuman13.tilework.Badge
+import io.github.anshuman13.tilework.BadgeTone
+import io.github.anshuman13.tilework.BadgedIcon
+import io.github.anshuman13.tilework.Breadcrumbs
+import io.github.anshuman13.tilework.Button
+import io.github.anshuman13.tilework.CloseHeader
+import io.github.anshuman13.tilework.IconBtn
+import io.github.anshuman13.tilework.ListRow
+import io.github.anshuman13.tilework.NavBar
+import io.github.anshuman13.tilework.NavRail
+import io.github.anshuman13.tilework.PageHeader
+import io.github.anshuman13.tilework.RailItem
+import io.github.anshuman13.tilework.SideDrawer
+import io.github.anshuman13.tilework.SlotText
+import io.github.anshuman13.tilework.TabItem
+import io.github.anshuman13.tilework.Tabs
+import io.github.anshuman13.tilework.TileworkIcon
+import io.github.anshuman13.tilework.rememberSideDrawer
+import kotlinx.coroutines.launch
+
+val FRAME = 320.dp
+
+@Composable
+fun mainPages(): List<RailItem> {
+    var at by held("Notes")
+    return listOf("Notes" to "note", "Calendar" to "calendar", "Settings" to "gear").map { (name, icon) ->
+        RailItem(name, at == name, { at = name }) {
+            if (name == "Calendar") {
+                BadgedIcon({ Badge("3", BadgeTone.New) }) { TileworkIcon(icon) }
+            } else {
+                TileworkIcon(icon)
+            }
+        }
+    }
+}
+
+val navigationPages = listOf(
+    Page("Page header", "PageHeader", "CloseHeader") {
+        Sample("Top page", wide = true) { PageHeader("Notes", onMenu = {}) { IconBtn("search", "Search", {}) } }
+        Sample("Opened page", wide = true) {
+            PageHeader("Garden plan", onBack = {}, subtitle = { SlotText("Changed today") }) {
+                IconBtn("edit", "Edit", {})
+                IconBtn("trash", "Delete", {})
+            }
+        }
+        Sample("Long title", wide = true) {
+            PageHeader("Everything we want to plant along the south wall before the summer starts", onBack = {})
+        }
+        Samples("A count, a title", wide = true) {
+            Part("To close, with a count") { CloseHeader("1 of 8", {}) { IconBtn("share", "Share", {}) } }
+            Part("To close, with a title") { CloseHeader("Garden plan", {}, title = true) }
+        }
+    },
+    Page("Navigation bar", "NavBar") { Sample("Three pages", wide = true) { NavBar(mainPages()) } },
+    Page("Navigation rail", "NavRail") {
+        Sample("Three pages", wide = true) { Box(Modifier.height(FRAME)) { NavRail(mainPages()) } }
+    },
+    Page("Side drawer", "SideDrawer") {
+        Sample("Open", wide = true) {
+            val drawer = rememberSideDrawer()
+            val scope = rememberCoroutineScope()
+            LaunchedEffect(Unit) { drawer.open() }
+            Box(Modifier.fillMaxWidth().height(FRAME)) {
+                SideDrawer(drawer, {
+                    ListRow("All notes", selected = true, onClick = { scope.launch { drawer.close() } })
+                    ListRow("Shared", onClick = {})
+                    ListRow("Archive", onClick = {})
+                }) {
+                    Box(Modifier.fillMaxSize(), Alignment.Center) { Button("Open", { scope.launch { drawer.open() } }) }
+                }
+            }
+        }
+    },
+    Page("Tabs", "Tabs") {
+        val short = listOf(TabItem("a", "Open"), TabItem("b", "Done"))
+        val long = listOf("Overview", "Ingredients", "Method", "Nutrition", "Comments").map { TabItem(it, it) }
+        Sample("Two", wide = true) {
+            var at by held<String>("a")
+            Tabs(short, at, { at = it })
+        }
+        Sample("Plain", wide = true) {
+            var at by held<String>("a")
+            Tabs(short, at, { at = it }, plain = true)
+        }
+        Sample("More than fit", wide = true) {
+            var at by held("Method")
+            Tabs(long, at, { at = it })
+        }
+    },
+    Page("Breadcrumbs", "Breadcrumbs") {
+        Samples("Two levels and many", wide = true) {
+            Part("Two levels") { Breadcrumbs(listOf(TabItem("a", "Home"), TabItem("b", "Bills")), {}) }
+            Part("Many levels") {
+                Breadcrumbs(listOf("Home", "Recipes", "Summer", "Salads", "Tomato").map { TabItem(it, it) }, {})
+            }
+        }
+    },
+)

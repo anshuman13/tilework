@@ -1,0 +1,27 @@
+{
+  "note": "Lucide 1.95.0 icons that are drawn as thin lines under the name of a codicon: path data in a 24 x 24 box. Circles and rectangles are written as paths. filled icons are drawn solid.",
+  "icons": {
+    "add": { "lucide": "plus", "d": "M5 12h14M12 5v14" },
+    "plus": { "lucide": "plus", "d": "M5 12h14M12 5v14" },
+    "search": { "lucide": "search", "d": "M21 21l-4.34-4.34M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" },
+    "layout-sidebar-left": { "lucide": "panel-left", "d": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2ZM9 3v18" },
+    "layout-sidebar-left-off": { "lucide": "panel-left", "d": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2ZM9 3v18" },
+    "terminal": { "lucide": "terminal", "d": "M12 19h8M4 17l6-6-6-6" },
+    "globe": { "lucide": "globe", "d": "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" },
+    "folder": { "lucide": "folder", "d": "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" },
+    "ellipsis": { "lucide": "ellipsis", "filled": true, "d": "M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z" },
+    "kebab-horizontal": { "lucide": "ellipsis", "filled": true, "d": "M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z" },
+    "kebab-vertical": { "lucide": "ellipsis-vertical", "filled": true, "d": "M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z" },
+    "clock": { "lucide": "clock", "d": "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM12 6v6l4 2" },
+    "mic": { "lucide": "mic", "d": "M12 19v3M19 10v2a7 7 0 0 1-14 0v-2M12 2h0a3 3 0 0 1 3 3v7a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3v-7a3 3 0 0 1 3 -3Z" },
+    "arrow-up": { "lucide": "arrow-up", "d": "M5 12l7-7 7 7M12 19V5" },
+    "debug-stop": { "lucide": "square", "filled": true, "d": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z" },
+    "copy": { "lucide": "copy", "d": "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2ZM4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" },
+    "refresh": { "lucide": "rotate-cw", "d": "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5" },
+    "debug-restart": { "lucide": "rotate-cw", "d": "M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5" },
+    "close": { "lucide": "x", "d": "M18 6 6 18M6 6l12 12" },
+    "menu": { "lucide": "menu", "d": "M4 5h16M4 12h16M4 19h16" },
+    "flag": { "lucide": "flag", "d": "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" },
+    "flag-filled": { "lucide": "flag", "filled": true, "d": "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" }
+  }
+}
