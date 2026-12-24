@@ -127,6 +127,20 @@ fn kept_top(old: &[String], new: &[String], top: ListOffset) -> Option<ListOffse
     })
 }
 
+// The place of a row in the last frame. One with a field is drawn out of view too.
+fn part(state: &ListState, own: Rc<()>, i: usize, n: usize) -> keys::Part {
+    let bottom = state.viewport_bounds().bottom();
+    let shows = |i| state.bounds_for_item(i).is_some_and(|b| b.top() < bottom);
+    keys::Part {
+        own,
+        i,
+        n,
+        apart: !shows(i),
+        first: state.logical_scroll_top().item_ix == 0,
+        last: shows(n - 1),
+    }
+}
+
 impl LongList {
     /// Scrolls the cursor's row into view at the next `set`.
     pub fn ask(&self) {
@@ -258,9 +272,13 @@ impl LongList {
         let scroll = self.state.clone();
         let n = self.keys.borrow().len();
         // A list hears nothing of the focus itself, so each row has it scroll to a control that Tab reaches.
+        let own = Rc::new(());
         let row = move |i: usize, window: &mut Window, cx: &mut App| {
             let row = row(i, window, cx);
-            placed_in_list(follow_focus(div(), &scroll), row, i, n).into_any_element()
+            let (scroll, own) = (scroll.clone(), own.clone());
+            let area = follow_focus(div(), &scroll);
+            let area = keys::in_part(area, move || part(&scroll, own.clone(), i, n));
+            placed_in_list(area, row, i, n).into_any_element()
         };
         let scroll = self.state.clone();
         div()

@@ -3518,14 +3518,15 @@ fn tab_finds_a_list_whose_stop_was_filtered_out(cx: &mut TestAppContext) {
         &page,
         cx,
     );
-    // The focused row goes, and Tab still finds the list.
+    // The focused row goes, and the next one has the focus at once.
     press("up", cx);
     page.update(cx, |p, cx| {
         p.open = true;
         cx.notify();
     });
     cx.run_until_parked();
-    goes(&[("tab", "trip 9"), ("tab", "filter")], &page, cx);
+    enter("trip 9", &page, cx);
+    goes(&[("tab", "filter")], &page, cx);
 }
 
 #[gpui_kit::test]
@@ -3782,6 +3783,481 @@ fn tab_finds_a_long_list_that_scrolled_its_stop_away(cx: &mut TestAppContext) {
     scroll(0, cx);
     press("tab", cx);
     assert_eq!(opened(&long, cx), 2);
+}
+
+// The rows of `kept_rows`, by their numbers.
+fn keep(rows: impl IntoIterator<Item = usize>, page: &Entity<Page>, cx: &mut VisualTestContext) {
+    let rows: Vec<_> = rows.into_iter().map(|i| i.to_string()).collect();
+    page.update(cx, |p, cx| {
+        p.picked = Some(rows.join(" "));
+        cx.notify();
+    });
+    cx.run_until_parked();
+}
+
+fn kept_rows(state: &Page, first: usize) -> Vec<usize> {
+    match &state.picked {
+        Some(rows) => rows.split_whitespace().map(|i| i.parse().unwrap()).collect(),
+        None => (0..first).collect(),
+    }
+}
+
+// Five rows with two buttons each, between two other buttons. `open` takes them away.
+fn shrinking(state: &Page, page: &Entity<Page>, cx: &App) -> AnyElement {
+    let rows = kept_rows(state, 5);
+    div()
+        .child(Button::new("before", "Before").on_click(sayer(page, "before")))
+        .when(!state.open, |d| {
+            d.child(numbered("trip", rows, &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], page, cx))
+        })
+        .child(Button::new("after", "After").on_click(sayer(page, "after")))
+        .into_any_element()
+}
+
+// Before the next window, whose rows have the same ids.
+fn close(cx: &mut VisualTestContext) {
+    cx.update(|window, _| window.remove_window());
+    cx.run_until_parked();
+}
+
+fn enter(at: &str, page: &Entity<Page>, cx: &mut VisualTestContext) {
+    let before = said(page, cx).len();
+    press("enter", cx);
+    assert_eq!(said(page, cx)[before..], [at]);
+}
+
+#[gpui_kit::test]
+fn the_next_row_gets_the_focus_of_a_row_that_goes(cx: &mut TestAppContext) {
+    // The row that goes, the one that gets the focus, and the ones above and below it.
+    for (gone, to, up, down) in [(0, 1, 1, 2), (2, 3, 1, 4), (4, 3, 2, 3)] {
+        for button in [false, true] {
+            for (key, at) in [
+                (None, format!("trip {to}")),
+                (Some("up"), format!("trip {up}")),
+                (Some("down"), format!("trip {down}")),
+                (Some("home"), format!("trip {}", usize::from(gone == 0))),
+                (Some("end"), format!("trip {}", if gone == 4 { 3 } else { 4 })),
+                (Some("tab"), format!("edit trip {to}")),
+                (Some("shift-tab"), "after".to_owned()),
+            ] {
+                let (page, cx) = listed(shrinking, cx);
+                goes(&[("tab", "before"), ("tab", "after"), ("tab", "trip 0")], &page, cx);
+                for _ in 0..gone {
+                    press("down", cx);
+                }
+                if button {
+                    goes(&[("tab", &format!("edit trip {gone}"))], &page, cx);
+                }
+                keep((0..5).filter(|i| *i != gone), &page, cx);
+                match key {
+                    Some(key) => goes(&[(key, &at)], &page, cx),
+                    None => enter(&at, &page, cx),
+                }
+                close(cx);
+            }
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn tab_works_after_the_only_row_goes(cx: &mut TestAppContext) {
+    for button in [false, true] {
+        let (page, cx) = listed(shrinking, cx);
+        keep([0], &page, cx);
+        goes(&[("tab", "before"), ("shift-tab", "trip 0")], &page, cx);
+        if button {
+            goes(&[("tab", "edit trip 0")], &page, cx);
+        }
+        keep([], &page, cx);
+        goes(&[("tab", "before"), ("tab", "after")], &page, cx);
+        // Rows that come later leave the focus.
+        keep([3, 4], &page, cx);
+        enter("after", &page, cx);
+        goes(&[("tab", "trip 3"), ("down", "trip 4")], &page, cx);
+        close(cx);
+    }
+}
+
+#[gpui_kit::test]
+fn a_filter_gives_the_focus_to_a_row_that_is_left(cx: &mut TestAppContext) {
+    // Some that were there, a new one in its place, and only others.
+    for (left, to) in [
+        (vec![0, 4], 4),
+        (vec![0, 1], 1),
+        (vec![0, 1, 7, 3], 7),
+        (vec![5, 6, 7, 8], 7),
+        (vec![8, 9], 9),
+    ] {
+        let (page, cx) = listed(shrinking, cx);
+        goes(
+            &[
+                ("tab", "before"),
+                ("shift-tab", "trip 0"),
+                ("down", "trip 1"),
+                ("down", "trip 2"),
+            ],
+            &page,
+            cx,
+        );
+        keep(left.clone(), &page, cx);
+        enter(&format!("trip {to}"), &page, cx);
+        goes(
+            &[
+                ("tab", &format!("edit trip {to}")),
+                ("home", &format!("trip {}", left[0])),
+            ],
+            &page,
+            cx,
+        );
+        close(cx);
+    }
+}
+
+#[gpui_kit::test]
+fn a_row_that_goes_without_the_focus_moves_nothing(cx: &mut TestAppContext) {
+    let (page, cx) = listed(shrinking, cx);
+    keep(0..4, &page, cx);
+    assert!(focus_now(cx).is_none());
+    goes(&[("tab", "before")], &page, cx);
+    keep(1..4, &page, cx);
+    enter("before", &page, cx);
+    goes(&[("shift-tab", "trip 1"), ("down", "trip 2")], &page, cx);
+    keep([2, 3], &page, cx);
+    enter("trip 2", &page, cx);
+    goes(&[("tab", "edit trip 2")], &page, cx);
+    keep([2], &page, cx);
+    enter("edit trip 2", &page, cx);
+}
+
+#[gpui_kit::test]
+fn an_app_that_moves_the_focus_as_a_row_goes_keeps_it_there(cx: &mut TestAppContext) {
+    let start = |cx: &mut VisualTestContext, page: &Entity<Page>| {
+        goes(
+            &[("tab", "before"), ("shift-tab", "trip 0"), ("down", "trip 1")],
+            page,
+            cx,
+        );
+    };
+    // To a row that shows, and to one that shows only in the next frame.
+    for to in [4, 7] {
+        let (page, cx) = listed(shrinking, cx);
+        start(cx, &page);
+        cx.update(|window, cx| {
+            keys::go(
+                SharedString::from(format!("trip {to}")),
+                &ScrollHandle::new(),
+                window,
+                cx,
+            );
+            page.update(cx, |p, cx| {
+                p.picked = Some("0 2 3 4 7".into());
+                cx.notify();
+            });
+        });
+        cx.run_until_parked();
+        enter(&format!("trip {to}"), &page, cx);
+        close(cx);
+    }
+    // To nothing.
+    let (page, cx) = listed(shrinking, cx);
+    start(cx, &page);
+    cx.update(|window, cx| window.blur(cx));
+    keep([0, 2, 3], &page, cx);
+    assert!(focus_now(cx).is_none());
+}
+
+#[gpui_kit::test]
+fn a_page_that_opens_an_item_finds_its_row_again(cx: &mut TestAppContext) {
+    let (page, cx) = listed(shrinking, cx);
+    goes(
+        &[("tab", "before"), ("shift-tab", "trip 0"), ("down", "trip 1")],
+        &page,
+        cx,
+    );
+    let row = focus_now(cx);
+    let open = |open: bool, cx: &mut VisualTestContext| {
+        page.update(cx, |p, cx| {
+            p.open = open;
+            cx.notify();
+        });
+        cx.run_until_parked();
+    };
+    cx.update(|window, cx| keys::leave("trip", window, cx));
+    open(true, cx);
+    assert_eq!(focus_now(cx), row);
+    goes(&[("tab", "before")], &page, cx);
+    cx.update(|window, cx| keys::again("trip", window, cx));
+    open(false, cx);
+    assert_eq!(focus_now(cx), row);
+    enter("trip 1", &page, cx);
+}
+
+#[gpui_kit::test]
+fn a_list_that_closes_gives_its_focus_to_no_other_list(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |state, page, cx| {
+            let list = |from: usize| {
+                let c = dark();
+                let rows = [from, from + 1].map(|i| {
+                    let row = kit::row(i, &c)
+                        .child(i.to_string())
+                        .on_click(sayer(page, i.to_string()));
+                    kit::stop(row, &c, cx)
+                });
+                keys::over(div(), "Trips", None).children(rows)
+            };
+            div()
+                .when(!state.open, |d| d.child(list(0)))
+                .child(list(10))
+                .into_any_element()
+        },
+        cx,
+    );
+    goes(&[("tab", "0"), ("down", "1")], &page, cx);
+    let row = focus_now(cx);
+    page.update(cx, |p, cx| {
+        p.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert_eq!(focus_now(cx), row);
+}
+
+#[gpui_kit::test]
+fn the_menu_of_a_row_can_remove_it(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |state, page, cx| {
+            let c = dark();
+            let all = kept_rows(state, 4);
+            let rows: Vec<_> = all
+                .iter()
+                .map(|&i| {
+                    let name = format!("trip {i}");
+                    let (to, left) = (page.clone(), all.iter().filter(|n| **n != i));
+                    let left: Vec<_> = left.map(ToString::to_string).collect();
+                    let entry = Entry::new("Archive", "archive", move |_, cx| {
+                        to.update(cx, |p, cx| {
+                            p.picked = Some(left.join(" "));
+                            cx.notify();
+                        });
+                    });
+                    let row = kit::row(SharedString::from(name.clone()), &c)
+                        .child(menu::button(&name, Rc::new(vec![entry])).of(name.clone()))
+                        .on_click(sayer(page, name));
+                    kit::stop(row, &c, cx)
+                })
+                .collect();
+            keys::over(div(), "Trips", None).children(rows).into_any_element()
+        },
+        cx,
+    );
+    cx.update(|window, _| window.activate_window());
+    goes(&[("tab", "trip 0"), ("down", "trip 1")], &page, cx);
+    for key in ["tab", "enter", "down", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(page.read_with(cx, |p, _| p.picked.clone()).as_deref(), Some("0 2 3"));
+    enter("trip 2", &page, cx);
+    goes(&[("up", "trip 0")], &page, cx);
+}
+
+thread_local! {
+    static LONG_ROWS: in_view::LongList = in_view::LongList::default();
+    static TABLE_SCROLL: ScrollHandle = ScrollHandle::new();
+}
+
+fn long_trip(i: usize, page: &Entity<Page>, cx: &App) -> gpui_kit::Stateful<gpui_kit::Div> {
+    let c = dark();
+    let id = SharedString::from(format!("trip {i}"));
+    kit::stop(kit::row(id.clone(), &c).on_click(sayer(page, id.to_string())), &c, cx)
+}
+
+fn long_table(state: &Page, page: &Entity<Page>, _: &App) -> AnyElement {
+    const COLUMNS: &[Column] = &[Column::first("Trip", "")];
+    let (rows, to) = (kept_rows(state, 500), page.clone());
+    let n = rows.len();
+    let row = move |i: usize, _: &mut Window, cx: &mut App| Row {
+        frame: long_trip(rows[i], &to, cx),
+        cells: vec![div().child(rows[i].to_string()).into_any_element()],
+    };
+    let trips = table::table("trips", COLUMNS, Sort::up(""), |_, _, _| {}, n, row);
+    let scroll = TABLE_SCROLL.with(Clone::clone);
+    let rows = kit::page("rows", div().child(trips)).track_scroll(&scroll);
+    div()
+        .size_full()
+        .child(keys::over(rows, "Rows", Some(&scroll)))
+        .into_any_element()
+}
+
+fn long_rows(state: &Page, page: &Entity<Page>, _: &App) -> AnyElement {
+    let (rows, to) = (kept_rows(state, 500), page.clone());
+    let list = LONG_ROWS.with(|list| {
+        list.set(rows.iter().map(|i| (i.to_string(), None)).collect(), None);
+        list.view(move |i, _, cx| long_trip(rows[i], &to, cx).h(px(40.)).into_any_element())
+    });
+    keys::over(div().id("page"), "Rows", None)
+        .h(px(400.))
+        .child(list)
+        .into_any_element()
+}
+
+fn scroll_long(row: usize, page: &Entity<Page>, cx: &mut VisualTestContext) {
+    LONG_ROWS.with(|list| {
+        list.put(in_view::Top {
+            row,
+            ..Default::default()
+        });
+    });
+    TABLE_SCROLL.with(|scroll| scroll.set_offset(point(px(0.), px(-53.) * row as f32)));
+    page.update(cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+}
+
+#[gpui_kit::test]
+fn a_row_that_scrolled_out_of_view_keeps_the_focus(cx: &mut TestAppContext) {
+    for draw in [long_table, long_rows] {
+        let (page, cx) = listed(draw, cx);
+        scroll_long(0, &page, cx);
+        goes(&[("tab", "trip 0"), ("down", "trip 1"), ("down", "trip 2")], &page, cx);
+        let row = focus_now(cx);
+        // By one row more each time, until it is far away, and then back.
+        for to in (1..12).chain([200, 480, 5, 0]) {
+            scroll_long(to, &page, cx);
+            assert_eq!(focus_now(cx), row, "{to}");
+        }
+        enter("trip 2", &page, cx);
+        // Also when others go or come in the same frame.
+        for rows in [0..450, 0..500] {
+            page.update(cx, |p, _| {
+                p.picked = Some(rows.map(|i| i.to_string()).collect::<Vec<_>>().join(" "));
+            });
+            scroll_long(200, &page, cx);
+            assert_eq!(focus_now(cx), row);
+            scroll_long(0, &page, cx);
+            enter("trip 2", &page, cx);
+        }
+        // Every second row, so that the row is further up than what shows.
+        for _ in 0..38 {
+            press("down", cx);
+        }
+        enter("trip 40", &page, cx);
+        let row = focus_now(cx);
+        keep((0..500).filter(|i| i % 2 == 0), &page, cx);
+        assert_eq!(focus_now(cx), row);
+        // Sorted the other way round.
+        keep((0..250).rev(), &page, cx);
+        assert_eq!(focus_now(cx), row);
+        close(cx);
+    }
+}
+
+#[gpui_kit::test]
+fn the_next_row_of_a_long_list_gets_the_focus(cx: &mut TestAppContext) {
+    for draw in [long_table, long_rows] {
+        let (page, cx) = listed(draw, cx);
+        scroll_long(0, &page, cx);
+        goes(&[("tab", "trip 0")], &page, cx);
+        keep(1..500, &page, cx);
+        enter("trip 1", &page, cx);
+        goes(&[("down", "trip 2"), ("down", "trip 3")], &page, cx);
+        keep((1..500).filter(|i| *i != 3), &page, cx);
+        enter("trip 4", &page, cx);
+        goes(&[("up", "trip 2"), ("end", "trip 499")], &page, cx);
+        keep((1..499).filter(|i| *i != 3), &page, cx);
+        enter("trip 498", &page, cx);
+        goes(&[("up", "trip 497")], &page, cx);
+        // All that is left shows.
+        keep([1, 2, 5], &page, cx);
+        enter("trip 5", &page, cx);
+        goes(&[("up", "trip 2")], &page, cx);
+        keep([7, 8, 9], &page, cx);
+        enter("trip 8", &page, cx);
+        close(cx);
+    }
+}
+
+// Days of one trip each. All rows of a day always show, but not all days.
+fn long_days(state: &Page, page: &Entity<Page>, _: &App) -> AnyElement {
+    let (rows, to) = (kept_rows(state, 100), page.clone());
+    let days = vec![px(40.); rows.len()];
+    let blocks = in_view::blocks_in_view(days, px(20.), move |day, _, _| {
+        let (trip, to) = (rows[day], to.clone());
+        let row = move |_, _: &mut Window, cx: &mut App| long_trip(trip, &to, cx).h(px(40.)).into_any_element();
+        in_view::rows_in_view(1, px(40.), row).into_any_element()
+    });
+    let scroll = TABLE_SCROLL.with(Clone::clone);
+    let rows = kit::page("rows", div().child(blocks)).track_scroll(&scroll).h(px(500.));
+    keys::over(rows, "Rows", Some(&scroll)).into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_row_in_a_group_that_scrolled_out_of_view_keeps_the_focus(cx: &mut TestAppContext) {
+    let (page, cx) = listed(long_days, cx);
+    scroll_long(0, &page, cx);
+    goes(&[("tab", "trip 0"), ("down", "trip 1")], &page, cx);
+    let row = focus_now(cx);
+    for to in [4, 8, 9, 12, 16, 40] {
+        scroll_long(to, &page, cx);
+        assert_eq!(focus_now(cx), row, "{to}");
+    }
+    scroll_long(0, &page, cx);
+    enter("trip 1", &page, cx);
+}
+
+#[gpui_kit::test]
+fn a_question_can_remove_the_row_it_came_from(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |state, page, cx| {
+            let ask = |open: bool, gone: bool| {
+                let page = page.clone();
+                move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
+                    page.update(cx, |p, cx| {
+                        p.open = open;
+                        if gone {
+                            p.picked = Some("0 2 3".into());
+                        }
+                        cx.notify();
+                    });
+                }
+            };
+            let c = dark();
+            let rows: Vec<_> = kept_rows(state, 4)
+                .into_iter()
+                .map(|i| {
+                    let name = SharedString::from(format!("trip {i}"));
+                    let row = kit::row(name.clone(), &c)
+                        .child(Button::new(("delete", i), "Delete").on_click(ask(true, false)))
+                        .on_click(sayer(page, name.to_string()));
+                    kit::stop(row, &c, cx)
+                })
+                .collect();
+            div()
+                .child(keys::over(div(), "Trips", None).children(rows))
+                .when(state.open, |d| {
+                    d.child(kit::dialog(
+                        "delete",
+                        "Delete this trip?",
+                        "It goes.",
+                        "Delete trip",
+                        ask(false, true),
+                        ask(false, false),
+                    ))
+                })
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    goes(&[("tab", "trip 0"), ("down", "trip 1")], &page, cx);
+    for key in ["tab", "enter", "tab"] {
+        press(key, cx);
+    }
+    while focused_name(cx) != "Delete trip" {
+        press("tab", cx);
+    }
+    press("enter", cx);
+    assert!(!page.read_with(cx, |p, _| p.open));
+    enter("trip 2", &page, cx);
 }
 
 #[gpui_kit::test]

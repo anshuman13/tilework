@@ -3,6 +3,7 @@
 
 use std::fmt;
 use std::ops::Range;
+use std::rc::Rc;
 
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -264,16 +265,27 @@ impl Element for RowsInView {
         let end = end.map(|last| if last { self.n - 1 } else { 0 });
         let end = end.filter(|i| !range.contains(i) && Some(*i) != keep);
         let (first, last) = (end.filter(|i| *i < range.start), end.filter(|i| *i >= range.end));
+        let own = Rc::new(());
+        let part = |i| keys::Part {
+            own: own.clone(),
+            i,
+            n: self.n,
+            apart: !range.contains(&i),
+            first: range.start == 0,
+            last: range.end == self.n,
+        };
         first
             .into_iter()
-            .chain(range)
+            .chain(range.clone())
             .chain(keep)
             .chain(last)
             .map(|i| {
                 let row = (self.draw)(i, window, cx);
                 let top = (self.top)(i);
                 let (w, h) = (bounds.size.width, (self.top)(i + 1) - top);
-                let mut row = div().flex().flex_col().w(w).h(h).child(row).into_any_element();
+                let row = div().flex().flex_col().w(w).h(h).child(row);
+                let part = part(i);
+                let mut row = keys::in_part(row, move || part.clone()).into_any_element();
                 let at = point(bounds.left(), bounds.top() + top);
                 row.prepaint_as_root(at, size(w.into(), h.into()), window, cx);
                 row

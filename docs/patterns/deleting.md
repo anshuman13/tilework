@@ -124,6 +124,6 @@ impl Render for Trip {
 
 ## Accessibility
 
-- Move the focus to the next row, or from the last to the one before it, with `keys::go` for a `kit::stop`.
+- A row of `keys::over` that goes gives its focus to the next one. In your own list, move it yourself.
 - After Undo, the toast gives the focus back.
 - Offer Undo with ⌘Z or Ctrl+Z as well.

@@ -1,7 +1,8 @@
 //! The arrow keys over the rows of a page that keeps no cursor of its own. A page calls [`over`] on its root and
 //! [`kit::stop`](crate::kit::stop) on each row that opens something: ↑ and ↓ move the focus between the rows on screen,
 //! Home and End go to the first and the last, Enter clicks the focused one, and it scrolls into view. Tab enters the rows
-//! at one of them, goes on to the buttons inside it and then leaves.
+//! at one of them, goes on to the buttons inside it and then leaves. When the row with the focus goes, the row that took
+//! its place gets it.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -57,6 +58,37 @@ struct Row {
     page: Rc<Cell<Option<&'static str>>>,
 }
 
+// Where a row is in a `RowsInView` or a `LongList`, which draw only some of their rows.
+#[derive(Clone)]
+pub(crate) struct Part {
+    // One for all the rows it draws in a frame.
+    pub(crate) own: Rc<()>,
+    pub(crate) i: usize,
+    pub(crate) n: usize,
+    // Drawn although it is out of view, so the rows between it and the others may be missing.
+    pub(crate) apart: bool,
+    // Whether the first and the last row are drawn, with all from there to the ones in view.
+    pub(crate) first: bool,
+    pub(crate) last: bool,
+}
+
+// A `LongList` cannot answer while it lays its rows out, so this is called after the frame.
+type AskPart = Rc<dyn Fn() -> Part>;
+
+// Has the rows inside `area` know their place in a list that draws only some.
+pub(crate) fn in_part<E: InteractiveElement>(area: E, part: impl Fn() -> Part + 'static) -> E {
+    let part: AskPart = Rc::new(part);
+    area.on_action(move |_: &Where, _, cx| {
+        let mut found = cx.global::<Rows>().found.borrow_mut();
+        if found.list.is_none() {
+            found.parts.push(part.clone());
+        }
+        drop(found);
+        cx.propagate();
+    })
+}
+
+#[derive(Clone)]
 struct Drawn {
     id: ElementId,
     row: Row,
@@ -65,8 +97,11 @@ struct Drawn {
     at: Point<Pixels>,
     // From an earlier frame, in a part of the page that was not drawn anew.
     kept: bool,
+    // The innermost first.
+    parts: Vec<Part>,
 }
 
+#[derive(Clone)]
 struct List {
     own: Token,
     rows: Vec<Drawn>,
@@ -87,12 +122,85 @@ struct Shown {
     // The rows of the last frame that `settle` has not put in lists yet.
     fresh: Vec<Drawn>,
     lists: Vec<List>,
+    // What had the focus in the frame before, and the row it was in.
+    had: Option<(FocusHandle, FocusHandle)>,
 }
 
 #[derive(Clone, Default)]
 struct Found {
     row: Option<FocusHandle>,
     list: Option<Token>,
+    parts: Vec<AskPart>,
+}
+
+// A row that had the focus and is not in the last frame.
+struct Missing {
+    // Its list as it was, and its place there.
+    list: List,
+    at: usize,
+    // Which of the lists with the same page context it was, and how many there were.
+    nth: usize,
+    of: usize,
+}
+
+impl Missing {
+    fn find(row: &FocusHandle, lists: &[List]) -> Option<Self> {
+        let place = |l: &List| l.rows.iter().position(|r| r.row.focus == *row);
+        let (i, at) = lists.iter().enumerate().find_map(|(i, l)| Some((i, place(l)?)))?;
+        let same = |l: &&List| *l.own == *lists[i].own;
+        Some(Self {
+            list: lists[i].clone(),
+            at,
+            nth: lists[..i].iter().filter(same).count(),
+            of: lists.iter().filter(same).count(),
+        })
+    }
+
+    // The row that took its place, or the last one. None when its list no longer shows, or when the row may only have
+    // scrolled out of view.
+    fn next(&self, lists: &[List]) -> Option<FocusHandle> {
+        let old: HashSet<_> = self.list.rows.iter().map(|r| &r.id).collect();
+        let same: Vec<_> = lists.iter().filter(|l| *l.own == *self.list.own).collect();
+        let shares = |l: &&&List| l.rows.iter().any(|r| old.contains(&r.id));
+        let alike = || same.get(self.nth).filter(|_| same.len() == self.of);
+        let rows = &same.iter().find(shares).or_else(alike)?.rows;
+        let now: HashMap<_, _> = rows.iter().enumerate().map(|(i, r)| (&r.id, i)).collect();
+        let (before, after) = (&self.list.rows[..self.at], &self.list.rows[self.at + 1..]);
+        if now.contains_key(&self.list.rows[self.at].id) || !self.has_gone(rows, &now) {
+            return None;
+        }
+        let place = |r: &Drawn| now.get(&r.id).copied();
+        let to = match before.iter().rev().find_map(place) {
+            Some(i) => i + 1,
+            None if after.iter().any(|r| now.contains_key(&r.id)) => 0,
+            None => self.at,
+        };
+        rows.get(to).or(rows.last()).map(|r| r.row.focus.clone())
+    }
+
+    // A list that draws only some rows leaves out the ones out of view too. There the row has gone when the list got
+    // shorter and draws all that is now between the rows that were around it.
+    fn has_gone(&self, rows: &[Drawn], now: &HashMap<&ElementId, usize>) -> bool {
+        let Some(part) = self.list.rows[self.at].parts.first() else {
+            return true;
+        };
+        if rows.iter().flat_map(|r| &r.parts).all(|p| p.first && p.last) {
+            return true;
+        }
+        let beside = |r: &Drawn| {
+            r.parts.first().filter(|p| Rc::ptr_eq(&p.own, &part.own))?;
+            let p = rows[*now.get(&r.id)?].parts.first()?;
+            (!p.apart && p.n < part.n).then_some(p)
+        };
+        let before = self.list.rows[..self.at].iter().rev().find_map(beside);
+        let after = self.list.rows[self.at + 1..].iter().find_map(beside);
+        match (before, after) {
+            (Some(b), Some(a)) => Rc::ptr_eq(&b.own, &a.own) && b.i <= a.i,
+            (Some(b), None) => b.last,
+            (None, Some(a)) => a.first,
+            (None, None) => false,
+        }
+    }
 }
 
 // Home or End was pressed on the row `from` in the page `context`.
@@ -147,17 +255,24 @@ impl Rows {
 }
 
 // Keeps a row that is drawn in this frame for `settle`.
-fn draw(drawn: Drawn, window: &Window, cx: &mut App) {
-    let Some(rows) = cx.try_global::<Rows>() else { return };
-    let mut shown = rows.shown.borrow_mut();
+fn draw(drawn: Drawn, window: &mut Window, cx: &mut App) {
     let id = window.window_handle().window_id();
+    let Some(rows) = cx.try_global::<Rows>() else { return };
+    let first = rows.shown.borrow().get(&id).is_none_or(|shown| shown.fresh.is_empty());
+    // The window still has the frame before.
+    let part = window.focused(cx).filter(|part| first && part.is_rendered(window));
+    let had = part.map(|part| (around(&part, window, cx).row, part));
+    let rows = cx.global::<Rows>();
+    let mut shown = rows.shown.borrow_mut();
     if !shown.contains_key(&id) {
         let open: Vec<_> = cx.windows().iter().map(AnyWindowHandle::window_id).collect();
         shown.retain(|id, _| open.contains(id));
     }
-    let fresh = &mut shown.entry(id).or_default().fresh;
-    let first = fresh.is_empty();
-    fresh.push(drawn);
+    let here = shown.entry(id).or_default();
+    if let Some((row, part)) = had {
+        here.had = row.map(|row| (part, row));
+    }
+    here.fresh.push(drawn);
     drop(shown);
     if first {
         window.defer(cx, settle);
@@ -186,14 +301,23 @@ pub(crate) fn same_row(a: &FocusHandle, b: &FocusHandle, window: &mut Window, cx
 }
 
 // Puts the rows of the last frame in their lists, and leaves each list one stop of Tab: the row that had the focus last,
-// else the chosen one, else the first.
+// else the chosen one, else the first. When the row with the focus has gone, the one in its place gets it.
 fn settle(window: &mut Window, cx: &mut App) {
     let Some(rows) = cx.try_global::<Rows>() else { return };
     let id = window.window_handle().window_id();
-    let (fresh, old) = match rows.shown.borrow_mut().get_mut(&id) {
-        Some(shown) if !shown.fresh.is_empty() => (mem::take(&mut shown.fresh), mem::take(&mut shown.lists)),
+    let (fresh, old, had) = match rows.shown.borrow_mut().get_mut(&id) {
+        Some(shown) if !shown.fresh.is_empty() => (
+            mem::take(&mut shown.fresh),
+            mem::take(&mut shown.lists),
+            shown.had.clone(),
+        ),
         _ => return,
     };
+    let lost = window.focused(cx).filter(|part| !part.is_rendered(window));
+    let missing = lost.and_then(|part| {
+        let row = had.filter(|(had, _)| *had == part).map_or(part, |(_, row)| row);
+        Missing::find(&row, &old)
+    });
     // A list can lay a row out twice in one frame, and the last time counts.
     let mut ids = HashSet::new();
     let mut is_new = |row: &Drawn, window: &Window| row.row.focus.is_rendered(window) && ids.insert(row.id.clone());
@@ -208,19 +332,19 @@ fn settle(window: &mut Window, cx: &mut App) {
 
     let mut changed = false;
     let mut lists: Vec<List> = vec![];
-    for row in drawn {
-        let Some(own) = around(&row.row.focus, window, cx).list else {
+    for mut row in drawn {
+        let found = around(&row.row.focus, window, cx);
+        let Some(own) = found.list else {
             changed |= set_stop(&row.row.focus, true);
             continue;
         };
+        row.parts = found.parts.iter().map(|part| part()).collect();
         row.row.page.set(Some(*own));
         match lists.iter_mut().find(|l| Rc::ptr_eq(&l.own, &own)) {
             Some(list) => list.rows.push(row),
             None => lists.push(List { own, rows: vec![row] }),
         }
     }
-    let here = window.focused(cx).and_then(|part| around(&part, window, cx).row);
-    let rows = cx.global::<Rows>();
     for list in &mut lists {
         if list.rows.iter().any(|r| r.kept) && list.rows.iter().any(|r| !r.kept) {
             let place = |r: &Drawn| (f32::from(r.at.y), f32::from(r.at.x));
@@ -229,6 +353,13 @@ fn settle(window: &mut Window, cx: &mut App) {
                 top.total_cmp(&y).then(left.total_cmp(&x))
             });
         }
+    }
+    let next = missing.and_then(|row| row.next(&lists));
+    let here = next
+        .clone()
+        .or_else(|| window.focused(cx).and_then(|part| around(&part, window, cx).row));
+    let rows = cx.global::<Rows>();
+    for list in &lists {
         if let Some(row) = list.rows.iter().find(|r| Some(&r.row.focus) == here.as_ref()) {
             rows.clock.set(rows.clock.get() + 1);
             row.row.last.set(rows.clock.get());
@@ -249,6 +380,9 @@ fn settle(window: &mut Window, cx: &mut App) {
         window.refresh();
     }
     let asked = rows.to_end.take();
+    if let Some(row) = next {
+        row.focus(window, cx);
+    }
     if let Some(asked) = asked {
         go_to_end(asked, window, cx);
     }
@@ -469,6 +603,10 @@ fn focus_row(
 /// The page's root: its key context, the arrows, Home and End. `scroll` is what its rows scroll in; without one they are
 /// in a [`LongList`](crate::in_view::LongList). Tab stops at one row: the one the user left, else the chosen one, else the
 /// first.
+///
+/// When the row with the focus goes, the one that took its place gets it, or the last one. In a long table or list a row
+/// can also be missing because it scrolled away. If that is not clear, the focus stays, and [`go`] moves it. A list of your
+/// own that builds only the rows in view does not tell: its row loses the focus when it scrolls away.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -726,6 +864,7 @@ pub fn stop_on(mut row: Stateful<Div>, on: bool, c: &Colors, cx: &App) -> Statef
                 on,
                 at: b.origin,
                 kept: false,
+                parts: vec![],
             };
             draw(drawn, window, cx);
             if !focused {
