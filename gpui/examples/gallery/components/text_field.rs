@@ -7,6 +7,7 @@ use super::Sample;
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |window, cx| cx.new(|cx| Form::new(window, cx)).into()).narrow(),
     Sample::still("parts", parts).narrow(),
+    Sample::still("password", password).narrow(),
     Sample::still("states", states).narrow(),
 ];
 
@@ -47,6 +48,17 @@ fn states(window: &mut Window, cx: &mut App) -> AnyElement {
         .child(Field::text("Name", &name).required())
         .child(Field::text("Email", &email).error(Some("This is not a whole address")))
         .child(Field::text("Kind", &kind).disabled(true))
+        // docs: end
+        .into_any_element()
+}
+
+fn password(window: &mut Window, cx: &mut App) -> AnyElement {
+    // docs: password
+    let secret = window.use_keyed_state("secret", cx, |window, cx| {
+        InputState::new(window, cx).masked(true).default_value("night train")
+    });
+    Field::text("Password", &secret)
+        .help("At least 10 characters")
         // docs: end
         .into_any_element()
 }

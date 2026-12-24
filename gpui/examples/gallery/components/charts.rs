@@ -8,7 +8,7 @@ use super::{Act, Sample};
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(Price::new).into()),
     Sample::view("percent", |_, cx| Other::view(Other::percent, cx)),
-    Sample::still("spark", spark).centred(),
+    Sample::still("spark", spark),
     Sample::view("pointed", |_, cx| Other::view(Other::head, cx)).after(&[Act::Hover(300., 150.)], 0.),
 ];
 
@@ -46,7 +46,8 @@ impl Render for Price {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let line = Series::new("Price", c.chart1, self.days.clone());
-        chart::chart("price", &self.pointed, vec![line], chart::number_text)
+        let chart = chart::chart("price", &self.pointed, vec![line], chart::number_text);
+        kit::group(kit::section("Price of a night, past year", &c), chart)
     }
 }
 // docs: end
@@ -108,11 +109,14 @@ fn spark(_: &mut Window, cx: &mut App) -> AnyElement {
     let values = |days: &[(String, f64)]| days.iter().map(|d| d.1).collect::<Vec<_>>();
     let (up, down) = (values(&up), values(&down));
     // docs: spark
-    div()
-        .flex()
-        .gap(tokens::SPACE_24)
-        .child(chart::spark(&up, Some(true), &c))
-        .child(chart::spark(&down, Some(false), &c))
+    let rows = [("Oslo", "1,300", &up, true), ("Bergen", "1,000", &down, false)].map(|(name, price, days, up)| {
+        kit::row(name, &c)
+            .child(kit::lines(name, Some("A night, past year".into()), &c))
+            .child(chart::spark(days, Some(up), &c))
+            .child(kit::end(price, c.fg_strong))
+            .into_any_element()
+    });
+    kit::list(rows.into(), kit::ROW_PAD, &c)
         // docs: end
         .into_any_element()
 }

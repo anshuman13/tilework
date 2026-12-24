@@ -11,9 +11,9 @@ pub const SAMPLES: &[Sample] = &[
 fn example(_: &mut Window, _: &mut App) -> AnyElement {
     // docs: example
     Timeline::new([
-        Moment::new("Kim moved the trip to May").when("14:02"),
-        Moment::new("Alex booked the hotel").when("11:30"),
-        Moment::new("Trip made").when("Monday"),
+        Moment::new("Kim moved the trip to May").when("14:02").icon("calendar"),
+        Moment::new("Alex booked the hotel").when("11:30").icon("home"),
+        Moment::new("Trip made").when("Monday").icon("add"),
     ])
     // docs: end
     .into_any_element()

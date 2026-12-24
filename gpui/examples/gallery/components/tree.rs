@@ -2,9 +2,11 @@ use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::*;
 use tilework_gpui::nav;
 
-use super::Sample;
+use super::{Act, Sample};
 pub const SAMPLES: &[Sample] = &[
-    Sample::view("example", |_, cx| cx.new(Files::new).into()).centred(),
+    Sample::view("example", |_, cx| cx.new(Files::new).into())
+        .after(&[Act::Click(120., 60.)], 0.)
+        .centred(),
     Sample::still("states", states).centred(),
 ];
 

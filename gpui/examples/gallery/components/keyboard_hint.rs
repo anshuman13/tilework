@@ -4,22 +4,32 @@ use tilework_gpui::prelude::*;
 
 use super::Sample;
 pub const SAMPLES: &[Sample] = &[
-    Sample::still("example", example).centred(),
-    Sample::still("list", list).narrow(),
+    Sample::still("example", example).narrow(),
+    Sample::still("beside", beside).centred(),
 ];
 
-fn example(_: &mut Window, cx: &mut App) -> AnyElement {
+fn beside(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
-    // docs: example
-    kbd("secondary-shift-f", &c)
+    // docs: beside
+    div()
+        .flex()
+        .items_center()
+        .gap(tokens::SPACE_8)
+        .child("Search in all trips with")
+        .child(kbd("secondary-shift-f", &c))
         // docs: end
         .into_any_element()
 }
 
-fn list(_: &mut Window, cx: &mut App) -> AnyElement {
+fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
-    // docs: list
-    let rows = [("New trip", "secondary-n"), ("Go to today", "g t")].map(|(name, keys)| {
+    // docs: example
+    let rows = [
+        ("New trip", "secondary-n"),
+        ("Search in all trips", "secondary-shift-f"),
+        ("Go to today", "g t"),
+    ]
+    .map(|(name, keys)| {
         kit::still_row(name)
             .child(kit::lines(name, None, &c))
             .child(kbd(keys, &c))

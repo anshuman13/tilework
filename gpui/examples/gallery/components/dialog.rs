@@ -6,7 +6,10 @@ use super::{Act, Sample};
 
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |window, cx| cx.new(|cx| Trips::new(window, cx)).into())
-        .after(&[Act::Click(30., 14.)], 300.)
+        .after(&[Act::Click(30., 14.)], 400.)
+        .centred(),
+    Sample::view("answers", |_, cx| cx.new(|_| Leaving { asks: false }).into())
+        .after(&[Act::Click(30., 14.)], 340.)
         .centred(),
 ];
 
@@ -43,6 +46,32 @@ impl Render for Trips {
                 .button(Button::new("make", "Make trip").primary().on_click(close()))
         });
         div().flex().child(new).children(dialog)
+    }
+}
+// docs: end
+
+// docs: answers
+struct Leaving {
+    asks: bool,
+}
+
+impl Render for Leaving {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let set = |asks: bool| {
+            cx.listener(move |leaving, _: &ClickEvent, _, cx| {
+                leaving.asks = asks;
+                cx.notify();
+            })
+        };
+        let dialog = self.asks.then(|| {
+            Modal::new("leave", "Save the changes to Oslo?", set(false))
+                .text("You moved the hotel and the museum to Saturday.")
+                .button(Button::new("stay", "Cancel").on_click(set(false)))
+                .button(Button::new("drop", "Don't save").on_click(set(false)))
+                .button(Button::new("keep", "Save").primary().on_click(set(false)))
+        });
+        let close = Button::new("close", "Close the trip").on_click(set(true));
+        div().flex().child(close).children(dialog)
     }
 }
 // docs: end

@@ -24,7 +24,12 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     });
     let page = div().id("days").h(px(180.)).overflow_y_scroll().child(days);
     // docs: end
-    page.into_any_element()
+    framed(page, &c).into_any_element()
+}
+
+// The edge of the window that the list scrolls in.
+fn framed(page: impl IntoElement, c: &Colors) -> Div {
+    div().px(tokens::SPACE_16).border_1().border_color(c.border).child(page)
 }
 
 // docs: unlike
@@ -49,7 +54,7 @@ impl Render for Diary {
             let row = in_view::card_row(row, i == 0, i + 1 == N, Some(kit::ROW_PAD), &c);
             in_view::in_column(row, px(0.)).into_any_element()
         });
-        div().h(px(180.)).child(rows)
+        framed(div().h(px(180.)).child(rows), &c)
     }
 }
 // docs: end

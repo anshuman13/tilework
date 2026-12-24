@@ -107,6 +107,13 @@ impl Gallery {
             _ => {}
         })
         .detach();
+        cx.observe_global::<reader::Asked>(|g, cx| {
+            let slug = &cx.global::<reader::Asked>().0;
+            if let Some(at) = g.docs.iter().position(|p| p.slug == slug) {
+                g.open(at, cx);
+            }
+        })
+        .detach();
         Self {
             at: 0,
             tab: 0,
@@ -296,32 +303,52 @@ impl Gallery {
             let first = i == 0 && tab.name == page.tabs[0].name;
             out = out.child(self.section(page, parts, first, window, cx));
         }
-        if self.tab == page.last_read() {
-            out = out.child(self.related(page, cx));
-        }
+        out = out.child(self.turn(cx));
         out.text_color(c.fg)
     }
 
-    // The pages to read next, in one quiet line.
-    fn related(&self, page: &components::Page, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let links = page.related.iter().filter_map(|slug| {
-            let at = self.docs.iter().position(|p| p.slug == slug)?;
-            let link = Link::new(("related", at), self.docs[at].title.clone());
-            Some(link.on_click(cx.listener(move |g, _, _, cx| g.open(at, cx))))
-        });
+    // The pages before and after this one, in the order of the list.
+    fn turn(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let c = Theme::of(cx).c;
+        let card = |back: bool, at: Option<usize>| {
+            let half = div().flex_1().min_w_0();
+            let Some((at, page)) = at.and_then(|at| Some((at, self.docs.get(at)?))) else {
+                return half;
+            };
+            let (id, word, arrow) = if back {
+                ("previous-page", "Previous", "chevron-left")
+            } else {
+                ("next-page", "Next", "chevron-right")
+            };
+            let link = Link::new((id, at), page.title.clone()).on_click(cx.listener(move |g, _, _, cx| g.open(at, cx)));
+            let arrow = kit::icon(arrow, tokens::ICON_SMALL, c.accent);
+            let line = div().flex().max_w_full().items_center().gap(tokens::SPACE_4);
+            let line = if back {
+                line.child(arrow).child(div().min_w_0().child(link))
+            } else {
+                line.child(div().min_w_0().child(link)).child(arrow)
+            };
+            half.child(
+                kit::card(&c)
+                    .id(id)
+                    .gap(tokens::SPACE_4)
+                    .p(tokens::SPACE_16)
+                    .when(!back, |d| d.items_end())
+                    .cursor_pointer()
+                    .hover(|d| d.bg(c.list_hover))
+                    .on_click(cx.listener(move |g, _, _, cx| g.open(at, cx)))
+                    .child(div().text_size(tokens::TEXT_SMALL).text_color(c.fg_muted).child(word))
+                    .child(line.font_weight(FontWeight::SEMIBOLD)),
+            )
+        };
         div()
-            .id("related-pages")
+            .id("turn")
             .role(Role::Navigation)
-            .aria_label("Related pages")
+            .aria_label("Previous and next page")
             .flex()
-            .flex_wrap()
-            .items_center()
-            .gap_x(tokens::SPACE_12)
-            .gap_y(tokens::SPACE_4)
-            .text_size(tokens::TEXT_SMALL)
-            .text_color(Theme::of(cx).c.fg_muted)
-            .child("Related")
-            .children(links)
+            .gap(tokens::SPACE_16)
+            .child(card(true, self.at.checked_sub(1)))
+            .child(card(false, Some(self.at + 1)))
     }
 
     fn section(
@@ -371,7 +398,7 @@ impl Gallery {
                 Part::List(lines) => reader::list(page, &id, lines),
                 Part::Advice(lines) => reader::advice(page, &id, lines, cx),
                 Part::Code(code) => reader::code(page, &id, code, cx),
-                Part::Api(rows) => reader::api(page, rows, cx),
+                Part::Api(rows) => reader::api(page, &id, rows, cx),
                 Part::Sample(name, code) => {
                     let stage = self.stage(page, name, code.as_deref(), least, window, cx);
                     least = LATER_H;
@@ -599,12 +626,14 @@ mod tests {
     }
 
     #[gpui_kit::test]
-    fn a_related_page_opens_from_its_link(cx: &mut TestAppContext) {
+    fn the_next_page_opens_from_its_link(cx: &mut TestAppContext) {
         let (gallery, cx) = open(cx);
-        gallery.update(cx, |g, cx| {
+        let (slug, title) = gallery.update(cx, |g, cx| {
             g.at = g.docs.iter().position(|p| p.slug == "dialog").unwrap();
-            g.tab = g.docs[g.at].last_read();
+            g.tab = 1;
             cx.notify();
+            let next = &g.docs[g.at + 1];
+            (next.slug, next.title.clone())
         });
         cx.run_until_parked();
         cx.update(|window, _| window.activate_window());
@@ -618,27 +647,34 @@ mod tests {
             });
             let tree: serde_json::Value = serde_json::from_str(&tree).unwrap();
             let node = &tree["nodes"][tree["gpui_focus"].as_str().unwrap_or_default()]["aria"];
-            node["role"] == "Link" && node["label"] == "Popover"
+            node["role"] == "Link" && node["label"] == title.as_str()
         });
-        assert!(on_link, "no link to Popover");
+        assert!(on_link, "no link to {title}");
         cx.simulate_keystrokes("enter");
         // A press is done when the key is let go.
         let keystroke = Keystroke::parse("enter").unwrap();
         cx.simulate_event(KeyUpEvent { keystroke });
-        assert_eq!(shown(&gallery, cx), "popover");
+        assert_eq!(shown(&gallery, cx), slug);
         assert_eq!(gallery.read_with(cx, |g, _| g.tab), 0);
     }
 
     #[gpui_kit::test]
-    fn tab_brings_the_last_related_page_into_view(cx: &mut TestAppContext) {
+    fn a_link_in_a_text_opens_its_page(cx: &mut TestAppContext) {
+        let (gallery, cx) = open(cx);
+        cx.update(|_, cx| cx.set_global(reader::Asked("sheet".to_owned())));
+        cx.run_until_parked();
+        assert_eq!(shown(&gallery, cx), "sheet");
+    }
+
+    #[gpui_kit::test]
+    fn tab_brings_the_next_page_into_view(cx: &mut TestAppContext) {
         let (gallery, cx) = open(cx);
         cx.simulate_resize(size(px(1280.), px(600.)));
         let last = gallery.update(cx, |g, cx| {
             g.at = g.docs.iter().position(|p| p.slug == "table").unwrap();
-            g.tab = g.docs[g.at].last_read();
+            g.tab = 1;
             cx.notify();
-            let slug = g.docs[g.at].related.last().unwrap();
-            g.docs.iter().find(|p| p.slug == slug).unwrap().title.clone()
+            g.docs[g.at + 1].title.clone()
         });
         cx.run_until_parked();
         cx.update(|window, _| window.activate_window());
@@ -658,8 +694,12 @@ mod tests {
             node["role"] == "Link" && node["label"] == last.as_str()
         });
         assert!(on_link, "no link to {last}");
-        // The link stands over the padding of the page.
-        assert!(below() <= tokens::SPACE_48, "{} below", below());
+        // The link stands over the padding of its card and of the page.
+        assert!(
+            below() <= tokens::SPACE_48 + tokens::SPACE_16 + tokens::LINE,
+            "{} below",
+            below()
+        );
     }
 
     #[test]

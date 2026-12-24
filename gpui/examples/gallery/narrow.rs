@@ -35,10 +35,11 @@ const GROUND_PAD: Pixels = tokens::SPACE_24;
 const BESIDE: Pixels = px(200.);
 
 // What is wider than its place on purpose, and scrolls sideways: all tabs, a line of code, all columns.
-const SCROLLS: [(&str, &str); 4] = [
+const SCROLLS: [(&str, &str); 5] = [
     ("tabs", "many"),
     ("code-block", "example"),
     ("code-block", "wide"),
+    ("table", "example"),
     ("tables", "example"),
 ];
 // A page with code between its texts.

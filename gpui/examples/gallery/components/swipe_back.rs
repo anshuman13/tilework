@@ -38,12 +38,23 @@ impl Render for Root {
         let edge = cx.try_global::<Swipe>().and_then(Swipe::edge);
         // Before the first swipe, for the picture, one arrow shows.
         let arrow = edge.or(self.said.is_empty().then_some(true));
+        let plan = [("Friday", "Night train at 23:03"), ("Saturday", "Opera at 18:00")].map(|(day, what)| {
+            kit::still_row(day)
+                .child(kit::lines(day, Some(what.into()), &c))
+                .into_any_element()
+        });
+        let trip = kit::group(
+            kit::heading("Oslo", Some(self.said.into()).filter(|s: &String| !s.is_empty()), &c),
+            kit::list(plan.into(), kit::ROW_PAD, &c),
+        );
         div()
             .relative()
-            .h(px(120.))
+            .h(px(200.))
+            .border_1()
+            .border_color(c.border)
             // Before the page, so that it hears a scroll first.
             .child(listen.absolute().inset_0())
-            .child(div().py(tokens::SPACE_24).text_center().child(self.said))
+            .child(div().p(tokens::SPACE_24).pl(px(64.)).child(trip))
             .children(arrow.map(|back| kit::swipe_arrow(back, &c)))
     }
 }

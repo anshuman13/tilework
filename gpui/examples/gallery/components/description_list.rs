@@ -12,6 +12,10 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
         ("Address", "Example Street 12, Oslo"),
         ("Check in", "From 15:00"),
         ("Breakfast", "7:00 to 10:00"),
+        (
+            "Getting there",
+            "Take tram 12 from the station to the harbour, then walk for five minutes along the water.",
+        ),
     ];
     facts(hotel, &c)
         // docs: end

@@ -4,7 +4,7 @@ use tilework_gpui::prelude::*;
 
 use super::{Act, Sample};
 pub const SAMPLES: &[Sample] = &[Sample::view("example", |_, cx| cx.new(Photos::new).into()).after(
-    &[Act::Click(80., 60.), Act::ShiftClick(80., 140.), Act::Hover(80., 190.)],
+    &[Act::Click(80., 60.), Act::ShiftClick(80., 140.), Act::Hover(300., 0.)],
     0.,
 )];
 
@@ -66,7 +66,10 @@ impl Render for Photos {
                     cx.notify();
                 }
             }));
-        kit::group(kit::section(count, &c), list)
+        let head = kit::section(count, &c).when(!self.picked.is_empty(), |head| {
+            head.child(kit::action("share", "Share", "send", &c).on_click(|_, _, _| println!("shared")))
+        });
+        kit::group(head, list)
     }
 }
 // docs: end

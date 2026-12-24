@@ -10,10 +10,22 @@ use super::components::Page;
 // Lines that are read stand further apart than those of a list.
 const LINE: Pixels = px(22.);
 
+/// The page a link of a page asks for.
+#[derive(Default)]
+pub struct Asked(pub String);
+
+impl Global for Asked {}
+
 fn markdown(id: String, text: &str) -> Div {
-    div()
-        .line_height(LINE)
-        .child(TextView::markdown(SharedString::from(id), text.to_owned()).selectable(true))
+    // The text view knows no keys, so they are drawn as code.
+    let text = text.replace("<kbd>", "`").replace("</kbd>", "`");
+    let text = TextView::markdown(SharedString::from(id), text)
+        .selectable(true)
+        .on_link_click(|url, _, _, cx| match url.strip_suffix(".md") {
+            Some(page) => cx.set_global(Asked(page.rsplit('/').next().unwrap_or(page).to_owned())),
+            None => cx.open_url(url),
+        });
+    div().line_height(LINE).child(text)
 }
 
 // What a heading of `docs` says in the gallery, where its tab says the rest.
@@ -36,7 +48,11 @@ pub fn heading(title: &str, c: &Colors) -> Div {
 
 pub fn text(page: &Page, id: &str, text: &str, c: &Colors) -> AnyElement {
     if let Some(title) = text.strip_prefix("### ") {
-        return heading(title, c).pt(tokens::SPACE_24).into_any_element();
+        // Under the heading of its part.
+        return heading(title, c)
+            .text_size(tokens::TEXT_BODY)
+            .pt(tokens::SPACE_16)
+            .into_any_element();
     }
     markdown(format!("{}-{id}", page.slug), text)
         .text_color(c.fg_muted)
@@ -98,7 +114,7 @@ pub fn code(page: &Page, id: &str, code: &str, cx: &App) -> AnyElement {
 }
 
 /// Each name over what it does.
-pub fn api(page: &Page, rows: &[(String, String)], cx: &App) -> AnyElement {
+pub fn api(page: &Page, id: &str, rows: &[(String, String)], cx: &App) -> AnyElement {
     let c = Theme::of(cx).c;
     let rows = rows.iter().enumerate().map(|(i, (name, does))| {
         div()
@@ -114,7 +130,7 @@ pub fn api(page: &Page, rows: &[(String, String)], cx: &App) -> AnyElement {
                     .text_color(c.fg_strong)
                     .child(name.clone()),
             )
-            .child(markdown(format!("{}-api-{i}", page.slug), does).text_color(c.fg_muted))
+            .child(markdown(format!("{}-{id}-{i}", page.slug), does).text_color(c.fg_muted))
             .into_any_element()
     });
     kit::list(rows.collect(), kit::ROW_PAD, &c).into_any_element()

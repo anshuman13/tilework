@@ -56,14 +56,24 @@ impl Render for Packing {
 }
 // docs: end
 
-fn states(_: &mut Window, _: &mut App) -> AnyElement {
+fn states(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
     // docs: states
+    let wrong = div()
+        .child(Checkbox::new("terms", "I accept the terms", false).invalid(true))
+        .child(
+            div()
+                .text_size(tokens::TEXT_SMALL)
+                .text_color(c.err)
+                .child("Accept the terms to book"),
+        );
     div()
         .flex()
-        .gap(tokens::SPACE_16)
-        .child(Checkbox::new("off", "Off", false))
-        .child(Checkbox::new("wrong", "Wrong", false).invalid(true))
-        .child(Checkbox::new("fixed", "Disabled", true).disabled(true))
+        .flex_col()
+        .gap(tokens::SPACE_12)
+        .child(Checkbox::new("off", "Send me a copy", false))
+        .child(wrong)
+        .child(Checkbox::new("fixed", "Breakfast, which is included", true).disabled(true))
         // docs: end
         .into_any_element()
 }

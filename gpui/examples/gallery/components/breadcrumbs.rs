@@ -1,10 +1,13 @@
 use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
-use super::Sample;
+use super::{Act, Sample};
 pub const SAMPLES: &[Sample] = &[
     Sample::still("example", example).centred(),
     Sample::still("long", long).narrow(),
+    Sample::still("menu", menu)
+        .after(&[Act::Click(10., 10.)], 150.)
+        .narrow(),
 ];
 
 fn example(_: &mut Window, _: &mut App) -> AnyElement {
@@ -25,4 +28,21 @@ fn long(_: &mut Window, _: &mut App) -> AnyElement {
         .here("Hotel")
         // docs: end
         .into_any_element()
+}
+
+fn menu(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: menu
+    [
+        "Norway",
+        "Oslo in the winter",
+        "Places to stay",
+        "Hotels at the harbour",
+    ]
+    .into_iter()
+    .fold(Breadcrumbs::new("deep"), |path, name| {
+        path.step(name, move |_, _| println!("to {name}"))
+    })
+    .here("Harbour House")
+    // docs: end
+    .into_any_element()
 }

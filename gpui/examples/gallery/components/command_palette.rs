@@ -6,6 +6,25 @@ pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Trips { finds: false }).into())
         .after(&[Act::Click(30., 14.)], 440.)
         .centred(),
+    Sample::view("typed", |_, cx| cx.new(|_| Trips { finds: false }).into())
+        .after(
+            &[Act::Click(30., 14.), Act::Key("p"), Act::Key("r"), Act::Key("i")],
+            290.,
+        )
+        .centred(),
+    Sample::view("nothing", |_, cx| cx.new(|_| Trips { finds: false }).into())
+        .after(
+            &[
+                Act::Click(30., 14.),
+                Act::Key("f"),
+                Act::Key("e"),
+                Act::Key("r"),
+                Act::Key("r"),
+                Act::Key("y"),
+            ],
+            290.,
+        )
+        .centred(),
 ];
 
 // docs: example

@@ -8,7 +8,9 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: example
     let text = "Trips you plan show up here, the next one first.";
+    let plan = Button::new("plan", "Plan a trip").primary().icon("add");
     kit::empty_state("calendar", "No trips yet", text, &c)
+        .child(div().pt(tokens::SPACE_8).child(plan))
         // docs: end
         .into_any_element()
 }

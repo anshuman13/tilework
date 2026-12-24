@@ -9,7 +9,9 @@ pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |window, cx| cx.new(|cx| Trip::new(window, cx)).into())
         .after(&[Act::Click(100., 40.)], 355.)
         .narrow(),
-    Sample::still("range", range).narrow(),
+    Sample::still("range", range)
+        .after(&[Act::Click(100., 40.)], 355.)
+        .narrow(),
     Sample::still("states", states).narrow(),
 ];
 
@@ -39,7 +41,11 @@ impl Render for Trip {
 
 fn range(window: &mut Window, cx: &mut App) -> AnyElement {
     // docs: range
-    let stay = window.use_keyed_state("stay", cx, DatePickerState::range);
+    let stay = window.use_keyed_state("stay", cx, |window, cx| {
+        let mut state = DatePickerState::range(window, cx).date_format("%-d %b %Y");
+        state.set_date((date(2027, 5, 14), date(2027, 5, 18)), window, cx);
+        state
+    });
     Field::date("Stay", &stay)
         .placeholder("From and to")
         // docs: end

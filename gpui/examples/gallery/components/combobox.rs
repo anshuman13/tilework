@@ -1,3 +1,4 @@
+use gpui_kit::component::IndexPath;
 use gpui_kit::component::combobox::ComboboxState;
 use gpui_kit::component::select::SearchableVec;
 use gpui_kit::*;
@@ -7,8 +8,9 @@ use super::{Act, Sample};
 
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |window, cx| cx.new(|cx| Trip::new(window, cx)).into())
-        .after(&[Act::Click(200., 40.)], 220.)
+        .after(&[Act::Click(200., 40.)], 250.)
         .narrow(),
+    Sample::still("one", one).narrow(),
     Sample::still("states", states).narrow(),
 ];
 
@@ -21,11 +23,13 @@ struct Trip {
 
 impl Trip {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let cities = ["Oslo", "Bergen", "Trondheim"];
+        let cities = ["Oslo", "Bergen", "Trondheim", "Tromsø"];
         let cities = SearchableVec::new(cities.map(SharedString::from).to_vec());
         Self {
             stops: cx.new(|cx| {
-                ComboboxState::new(cities, vec![], window, cx)
+                // Oslo and Trondheim are chosen already.
+                let chosen = vec![IndexPath::new(0), IndexPath::new(2)];
+                ComboboxState::new(cities, chosen, window, cx)
                     .multiple(true)
                     .searchable(true)
             }),
@@ -39,6 +43,17 @@ impl Render for Trip {
     }
 }
 // docs: end
+
+fn one(window: &mut Window, cx: &mut App) -> AnyElement {
+    // docs: one
+    let city = window.use_keyed_state("city", cx, |window, cx| {
+        let cities = SearchableVec::new(["Oslo", "Bergen", "Tromsø"].map(SharedString::from).to_vec());
+        ComboboxState::new(cities, vec![IndexPath::new(1)], window, cx).searchable(true)
+    });
+    Field::combobox("Starts in", &city)
+        // docs: end
+        .into_any_element()
+}
 
 fn states(window: &mut Window, cx: &mut App) -> AnyElement {
     let list = || SearchableVec::new(vec![SharedString::from("Oslo"), "Bergen".into()]);

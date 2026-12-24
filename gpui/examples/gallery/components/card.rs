@@ -1,5 +1,6 @@
 use gpui_kit::*;
 use tilework_gpui::prelude::*;
+use tilework_gpui::stat;
 
 use super::Sample;
 pub const SAMPLES: &[Sample] = &[
@@ -10,11 +11,13 @@ pub const SAMPLES: &[Sample] = &[
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: example
+    let left = Some(("800 left of 5,000".into(), Tone::Ok));
     kit::card(&c)
+        .items_start()
         .p(tokens::SPACE_16)
-        .gap(tokens::SPACE_8)
-        .child(div().text_color(c.fg_strong).child("Weather in Oslo"))
-        .child("Snow in the morning, clear after noon.")
+        .gap(tokens::SPACE_12)
+        .child(stat("Spent in Oslo", "4,200", left, &c))
+        .child(Button::new("bills", "See the bills"))
         // docs: end
         .into_any_element()
 }

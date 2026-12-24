@@ -2,7 +2,8 @@
 //! the code. A comment in a page says what stands between it and the next `<!-- end -->`:
 //!
 //! - `<!-- code: kinds -->`: the lines of the page's sample file between `// docs: kinds` and `// docs: end`.
-//! - `<!-- api -->`: what the component's names do, from their documentation.
+//! - `<!-- api -->`: what the component's names do, from their documentation: a heading and a table for each type, and
+//!   one table for the functions.
 
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -17,6 +18,7 @@ const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 const END: &str = "<!-- end -->";
 const OVERVIEW: &str = "Overview";
 const GUIDELINES: &str = "Guidelines";
+const API: &str = "API";
 
 type Pages = &'static [(&'static str, &'static [Sample])];
 
@@ -41,6 +43,7 @@ pub struct Page {
     /// What other design systems call it.
     pub also: Vec<String>,
     /// The slugs of the pages to read next.
+    #[cfg(test)]
     pub related: Vec<String>,
     text: String,
     /// What the page says, to draw it in the gallery.
@@ -105,7 +108,15 @@ fn parts(slug: &str, text: &str) -> Vec<Part> {
                     let (name, does) = l.strip_prefix("| `")?.split_once("` | ")?;
                     Some((name.to_owned(), does.trim_end_matches(" |").replace("\\|", "|")))
                 };
-                out.push(Part::Api(inside.filter_map(row).collect()));
+                for line in inside {
+                    match (row(line), out.last_mut()) {
+                        (Some(row), Some(Part::Api(rows))) => rows.push(row),
+                        (Some(row), _) => out.push(Part::Api(vec![row])),
+                        // The name of a type, and what it is.
+                        _ if !line.is_empty() && !line.starts_with('|') => out.push(Part::Text(line.to_owned())),
+                        _ => {}
+                    }
+                }
             }
         } else {
             // The lines up to the next empty one.
@@ -140,7 +151,7 @@ fn tab_of<'a>(kind: &str, heading: &'a str) -> &'a str {
         ("foundations", h) if h.starts_with("All ") => h,
         ("foundations", _) => OVERVIEW,
         (_, "When to use" | "When not to use" | "Do and don't" | "Keyboard" | "Accessibility") => GUIDELINES,
-        (_, "API") => "API",
+        (_, API) => API,
         _ => OVERVIEW,
     }
 }
@@ -233,15 +244,11 @@ impl Page {
             summary: field("summary").to_owned(),
             names: list("names"),
             also: list("also"),
+            #[cfg(test)]
             related: list("related"),
             tabs: tabs(kind, parts(slug, &text)).into(),
             text: text.clone(),
         }
-    }
-
-    /// The tab that ends with the links to other pages.
-    pub fn last_read(&self) -> usize {
-        self.tabs.iter().position(|t| t.name == GUIDELINES).unwrap_or(0)
     }
 
     // How well the page fits `words`, which are in lower case. Less is better.
@@ -404,30 +411,82 @@ fn maker(name: &str) -> Option<&str> {
     own.starts_with(char::is_uppercase).then_some(of)
 }
 
+// What only some ways to make a type use: the type, its function, and the names of which a page has one.
+const ONLY: [(&str, &str, &[&str]); 5] = [
+    (
+        "Field",
+        ".placeholder(",
+        &["Field::select", "Field::combobox", "Field::date"],
+    ),
+    ("Field", ".prefix(", &["Field::text", "Field::number"]),
+    ("Field", ".suffix(", &["Field::text", "Field::number"]),
+    ("Choice", ".help(", &["Choices::radio"]),
+    ("Choice", ".count(", &["Choices::tabs"]),
+];
+
 fn api(names: &[String]) -> String {
     let sources = sources();
-    let mut out = String::from("| Name | What it does |\n| --- | --- |\n");
-    for (i, name) in names.iter().enumerate() {
-        let rows = match maker(name) {
-            // One way to make a type that makes several things: that function, and once what all of them have.
-            Some(of) => {
-                let last = names.get(i + 1).and_then(|n| maker(n)) != Some(of);
-                let made = format!("{name}(");
-                let wanted = |what: &str| what.starts_with(&made) || (last && what.starts_with('.'));
-                rows(of, &sources)
-                    .into_iter()
-                    .filter(|(what, _)| wanted(what))
-                    .collect()
-            }
-            None => rows(name, &sources),
-        };
-        assert!(!rows.is_empty(), "nothing public is called {name}");
-        for (what, does) in rows {
-            assert!(!does.is_empty(), "{what} has no documentation");
-            writeln!(out, "| `{what}` | {does} |").unwrap();
+    let has = |name: &&str| names.iter().any(|n| n == name);
+    let mut types: Vec<(&str, String)> = vec![];
+    let mut functions = vec![];
+    for name in names {
+        let of = maker(name).unwrap_or(name);
+        if types.iter().any(|(path, _)| *path == of) {
+            continue;
         }
+        let mut found = rows(of, &sources);
+        assert!(!found.is_empty(), "nothing public is called {name}");
+        for (what, does) in &found {
+            assert!(!does.is_empty(), "{what} has no documentation");
+        }
+        if found[0].0 != of {
+            functions.append(&mut found);
+            continue;
+        }
+        let about = found.remove(0).1.replace("\\|", "|");
+        // One way to make a type that makes several things: that function, and what all of them have.
+        let made = names.iter().filter(|n| maker(n) == Some(of));
+        let made: Vec<_> = made.map(|n| format!("{n}(")).collect();
+        let place = |what: &str| made.iter().position(|m| what.starts_with(m)).unwrap_or(made.len());
+        found.retain(|(what, _)| made.is_empty() || what.starts_with('.') || place(what) < made.len());
+        found.retain(|(what, _)| {
+            let only = ONLY
+                .iter()
+                .find(|(path, does, _)| *path == of && what.starts_with(does));
+            only.is_none_or(|(.., makers)| makers.iter().any(&has))
+        });
+        found.sort_by_key(|(what, _)| place(what));
+        types.push((of, format!("{about}\n\n{}", api_table(&found))));
     }
-    out.trim_end().to_owned()
+    if !functions.is_empty() {
+        // First on a page that is about them.
+        let at = if maker(&names[0]).is_none() && types.first().is_none_or(|(of, _)| *of != names[0]) {
+            0
+        } else {
+            types.len()
+        };
+        types.insert(at, ("Functions", api_table(&functions)));
+    }
+    if let [("Functions", table)] = &types[..] {
+        return table.trim_end().to_owned();
+    }
+    let parts: Vec<_> = types
+        .iter()
+        .map(|(name, text)| format!("### {name}\n\n{}", text.trim_end()))
+        .collect();
+    parts.join("\n\n")
+}
+
+// Nothing without rows, for a type that has only a name.
+fn api_table(rows: &[(String, String)]) -> String {
+    if rows.is_empty() {
+        return String::new();
+    }
+    let mut out = String::from("| Name | What it does |\n| --- | --- |\n");
+    for (what, does) in rows {
+        writeln!(out, "| `{what}` | {does} |").unwrap();
+    }
+    out
 }
 
 // What `path` offers: itself, and the functions or cases of a type.
@@ -740,6 +799,43 @@ mod tests {
         }
     }
 
+    // The names over the pictures, and the text that has to stand between the two.
+    #[test]
+    fn every_picture_of_a_variant_has_a_name_and_a_text() {
+        for page in Page::all().into_iter().filter(|p| p.kind == "components") {
+            for part in ["Variants", "States"] {
+                let Some((_, text)) = page.text.split_once(&format!("\n## {part}\n")) else {
+                    continue;
+                };
+                let text = text.split("\n## ").next().unwrap();
+                for named in text.split("\n### ").skip(1) {
+                    let (name, rest) = named.split_once('\n').unwrap();
+                    assert!((1..=5).contains(&words(name)), "{}: {name}", page.slug);
+                    let said = rest.trim_start();
+                    assert!(!said.starts_with("!["), "{}: {name} has no text", page.slug);
+                    assert_eq!(rest.matches("\n![").count(), 1, "{}: {name}", page.slug);
+                }
+                let before = text.split("\n### ").next().unwrap();
+                assert!(!before.contains("!["), "{}: a picture without a name", page.slug);
+            }
+        }
+    }
+
+    // A link to a page that is not there would open nothing.
+    #[test]
+    fn the_links_lead_to_pages() {
+        let pages = Page::all();
+        for page in &pages {
+            for link in page.text.split("](").skip(1).filter_map(|l| l.split_once(".md)")) {
+                let slug = link.0;
+                if !slug.contains(['(', ')', '/', '\n', ' ']) {
+                    let found = pages.iter().any(|p| p.kind == page.kind && p.slug == slug);
+                    assert!(found, "{}: no page is called {slug}", page.slug);
+                }
+            }
+        }
+    }
+
     // What of a page is in another place than on the other pages.
     fn out_of_place(page: &Page) -> Vec<String> {
         let mut found = vec![];
@@ -781,9 +877,12 @@ mod tests {
             }
         };
         let foundation = page.kind == "foundations";
+        // It names its variants and links to what to use instead, so it says more than a guide.
+        let component = page.kind == "components";
         let mut all = words(&page.title) + words(&page.summary);
-        let (mut usage, mut advice, mut access) = (0, 0, 0);
-        for tab in page.tabs.iter() {
+        let (mut usage, mut advice, mut keys, mut access) = (0, 0, 0, 0);
+        // The API is as long as the code makes it.
+        for tab in page.tabs.iter().filter(|t| t.name != API) {
             let overview = tab.name == OVERVIEW;
             let (mut samples, mut said, mut heading) = (0, 0, "");
             for part in &tab.parts {
@@ -813,8 +912,8 @@ mod tests {
                                 Some(rows) => most("rows of a table", rows, if foundation { 6 } else { 0 }),
                                 None => {
                                     said += sentences(text);
-                                    most("sentences under a heading", said, 1);
-                                    most("words under a heading", words(text), 20);
+                                    most("sentences under a heading", said, if component { 3 } else { 1 });
+                                    most("words under a heading", words(text), if component { 45 } else { 20 });
                                 }
                             }
                         }
@@ -824,11 +923,7 @@ mod tests {
                         all += list.iter().map(|l| words(l)).sum::<usize>();
                         if overview {
                             // The rules of a guide.
-                            most(
-                                "lines of a list",
-                                list.len(),
-                                if page.kind == "components" { 0 } else { 3 },
-                            );
+                            most("lines of a list", list.len(), if component { 0 } else { 3 });
                             for line in list {
                                 most("words in a line", words(line), 20);
                             }
@@ -844,18 +939,24 @@ mod tests {
                 match heading {
                     "When to use" | "When not to use" => usage += lines,
                     "Do and don't" => advice += lines,
-                    "Keyboard" | "Accessibility" => access += lines,
+                    "Keyboard" => keys += lines,
+                    "Accessibility" => access += lines,
                     _ => {}
                 }
             }
             if overview {
-                most("samples", samples, 4);
+                most("samples", samples, if component { 5 } else { 4 });
             }
         }
-        most("lines of when to use it", usage, 4);
+        most("lines of when to use it", usage, if component { 5 } else { 4 });
         most("lines of do and don't", advice, 4);
-        most("lines on accessibility", access, 3);
-        most("words", all, if page.kind == "components" { 120 } else { 150 });
+        if component {
+            most("keys", keys, 6);
+            most("lines on accessibility", access, 3);
+        } else {
+            most("lines on the keys and accessibility", keys + access, 3);
+        }
+        most("words", all, if component { 260 } else { 150 });
         found
     }
 

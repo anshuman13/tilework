@@ -13,5 +13,15 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
         .child(div().flex_1())
         .child(status_item("zoom", "100%", "", &c).on_click(|_, _, _| println!("zoom")));
     // docs: end
-    div().border_1().border_color(c.border).child(bar).into_any_element()
+    let days = ["Friday", "Saturday"].map(|day| kit::row(day, &c).child(kit::lines(day, None, &c)).into_any_element());
+    div()
+        .border_1()
+        .border_color(c.border)
+        .child(
+            div()
+                .p(tokens::SPACE_16)
+                .child(kit::list(days.into(), kit::ROW_PAD, &c)),
+        )
+        .child(bar)
+        .into_any_element()
 }

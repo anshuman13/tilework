@@ -23,15 +23,24 @@ fn example(_: &mut Window, cx: &mut App) -> AnyElement {
 fn sizes(_: &mut Window, _: &mut App) -> AnyElement {
     // docs: sizes
     let spinners = [
-        Spinner::new().size(tokens::ICON_SMALL),
-        Spinner::new(),
-        Spinner::new().size(tokens::SPACE_24),
+        ("ICON_SMALL", tokens::ICON_SMALL),
+        ("ICON", tokens::ICON),
+        ("SPACE_24", tokens::SPACE_24),
     ];
+    let spinners = spinners.map(|(name, size)| {
+        div()
+            .flex()
+            .items_center()
+            .gap(tokens::SPACE_8)
+            .child(Spinner::new().size(size))
+            .child(name)
+    });
     // docs: end
     div()
         .flex()
+        .flex_wrap()
         .items_center()
-        .gap(tokens::SPACE_16)
+        .gap(tokens::SPACE_24)
         .children(spinners)
         .into_any_element()
 }

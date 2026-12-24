@@ -1,4 +1,5 @@
 use gpui_kit::*;
+use tilework_gpui::menu::Entry;
 use tilework_gpui::prelude::*;
 
 use super::Sample;
@@ -6,6 +7,8 @@ use super::Sample;
 pub const SAMPLES: &[Sample] = &[
     Sample::still("example", example).centred(),
     Sample::still("kinds", kinds).centred(),
+    Sample::still("icon", icon).centred(),
+    Sample::still("split", split).centred(),
     Sample::still("states", states).centred(),
     Sample::still("do", good).centred(),
     Sample::still("dont", bad).centred(),
@@ -39,6 +42,31 @@ fn kinds(_: &mut Window, _: &mut App) -> AnyElement {
         .child(Button::new("delete", "Delete").danger())
         // docs: end
         .into_any_element()
+}
+
+fn icon(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: icon
+    div()
+        .flex()
+        .gap(tokens::SPACE_8)
+        .child(Button::new("plan", "Plan a trip").primary().icon("add"))
+        .child(Button::new("print", "Export").icon("file-pdf"))
+        // docs: end
+        .into_any_element()
+}
+
+fn split(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: split
+    let others = vec![
+        Entry::new("Hold for a day", "history", |_, _| println!("held")),
+        Entry::new("Ask for a price", "mail", |_, _| println!("asked")),
+    ];
+    let book = Button::new("book", "Book now")
+        .primary()
+        .on_click(|_, _, _| println!("booked"))
+        .others(others);
+    // docs: end
+    div().flex().child(book).into_any_element()
 }
 
 fn states(_: &mut Window, _: &mut App) -> AnyElement {
