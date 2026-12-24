@@ -18,7 +18,7 @@ use crate::tokens;
 type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 const CONTEXT: &str = "Sidebar";
-// The heading of a group that folds, whose arrow shows under the pointer.
+// The heading of a group that folds, whose arrow shows under the pointer and on the focus from the keyboard.
 const HEAD: &str = "sidebar-head";
 /// How wide a [`Sidebar`] is by itself.
 const WIDTH: Pixels = px(240.);
@@ -299,8 +299,10 @@ impl RenderOnce for Sidebar {
                 });
             } else if !title.is_empty() {
                 let cut = Cut::default();
+                let id = ElementId::from(SharedString::from(format!("{}-{title}", self.id)));
+                let by_key = keys::on_row(&id, window, cx);
                 let head = div()
-                    .id(SharedString::from(format!("{}-{title}", self.id)))
+                    .id(id)
                     .flex()
                     .flex_none()
                     .items_center()
@@ -327,7 +329,7 @@ impl RenderOnce for Sidebar {
                         .child(
                             div()
                                 .flex_none()
-                                .opacity(0.)
+                                .opacity(if by_key { 1. } else { 0. })
                                 .group_hover(HEAD, |d| d.opacity(1.))
                                 .child(icon(name, tokens::ICON, c.fg_muted)),
                         );

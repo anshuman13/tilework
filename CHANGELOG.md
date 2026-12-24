@@ -102,7 +102,7 @@ middle number and has a line that starts with "Breaking:".
   line.
 - The arrow keys stay in the list of their own `keys::over`, and move on from a button inside a row.
 - The rows of a `Sidebar` are larger and darker. A closed group looks like a row, the name of an open one is small and muted, and
-  the arrow of a group that folds shows under the pointer. The line over the foot is gone.
+  the arrow of a group that folds shows under the pointer and on the focus from the keyboard. The line over the foot is gone.
 - jiff 1, the version gpui-kit has.
 - The focused row has a line at its left, and stands out more in dark.
 - Fields have a stronger outline, and the search field shows when it has the keys.

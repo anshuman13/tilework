@@ -3562,6 +3562,23 @@ fn a_closed_group_opens_when_a_row_in_it_is_chosen(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn enter_folds_a_sidebar_group_and_keeps_the_focus(cx: &mut TestAppContext) {
+    let (_, cx) = places(3, false, None, cx);
+    let shows = |cx: &mut VisualTestContext| named(cx).iter().any(|(_, name)| name == "Place 3");
+    press("tab", cx);
+    for _ in 0..4 {
+        press("up", cx);
+    }
+    let focus = cx.update(|window, cx| window.focused(cx));
+    assert!(focus.is_some() && shows(cx));
+    for open in [false, true] {
+        press("enter", cx);
+        assert_eq!(shows(cx), open);
+        assert_eq!(cx.update(|window, cx| window.focused(cx)), focus);
+    }
+}
+
+#[gpui_kit::test]
 fn a_sidebar_scrolls_to_the_row_that_tab_reaches(cx: &mut TestAppContext) {
     let (_, last) = first_and_last();
     let (places, cx) = places(28, false, None, cx);

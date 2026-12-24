@@ -115,7 +115,7 @@ let side = Sidebar::new("slim", "Pages").narrow(true).group(
 
 ## Keyboard
 
-Tab enters it at the open page, the arrow keys move and Enter opens. They also show a name that is cut, and each name in a narrow one.
+Tab enters it at the open page, the arrow keys move and Enter opens a page or group. They also show a name that is cut, and each name in a narrow one.
 
 ## API
 

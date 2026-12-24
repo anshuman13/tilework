@@ -1,6 +1,6 @@
 //! Whether the focus shows, found in pictures drawn off screen: each part that has a fill, in light and dark and with each
-//! accent. Also whether an entry of a menu looks the same with keys as without, and whether the lines of a chart are drawn as
-//! its legend shows them.
+//! accent. Also whether the arrow of a sidebar group shows with it, whether an entry of a menu looks the same with keys as
+//! without, and whether the lines of a chart are drawn as its legend shows them.
 
 use core::prelude::v1::test;
 use std::cell::RefCell;
@@ -15,7 +15,9 @@ use gpui_kit::*;
 use image::RgbaImage;
 use tilework_gpui::chart::{self, Series, Stroke};
 use tilework_gpui::menu::{self, Entry};
-use tilework_gpui::{Button, Field, IconButton, Mode, Pagination, Palettes, Theme, contrast, kit, nav, tokens};
+use tilework_gpui::{
+    Button, Field, IconButton, Mode, Pagination, Palettes, SideItem, Sidebar, Theme, contrast, kit, nav, tokens,
+};
 
 use super::offscreen::Shot;
 use super::{ACCENTS, palettes};
@@ -545,5 +547,61 @@ fn the_lines_of_a_chart_differ_without_their_colours() {
                 assert_ne!(a, b, "{mode:?}");
             }
         }
+    }
+}
+
+// A sidebar with one closed group.
+struct Groups;
+
+impl Render for Groups {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let side = Sidebar::new("places", "Places")
+            .folds()
+            .group("Norway", [SideItem::new("oslo", "Oslo")]);
+        kit::root(&Theme::of(cx).c).child(side)
+    }
+}
+
+// How wide a sidebar is by itself.
+const WIDE: Pixels = px(240.);
+
+// The place of the arrow of the first heading, as pixels that are not the colour around them.
+fn arrow(picture: &RgbaImage) -> Vec<(u32, u32)> {
+    let at = |p: Pixels| f32::from(p) as u32 * LINE;
+    let right = at(WIDE - tokens::LINE - tokens::SPACE_12 - tokens::SPACE_8);
+    let (left, top) = (right - at(tokens::ICON), at(tokens::SPACE_12) + 2 * LINE);
+    let bottom = at(tokens::SPACE_12 + tokens::H_NAV) - 2 * LINE;
+    let beside = picture.get_pixel(left - 2 * LINE, (top + bottom) / 2);
+    let spots = (left..right).flat_map(|x| (top..bottom).map(move |y| (x, y)));
+    spots.filter(|(x, y)| picture.get_pixel(*x, *y) != beside).collect()
+}
+
+#[test]
+fn the_focus_shows_the_arrow_of_a_sidebar_group() {
+    for mode in [Mode::Light, Mode::Dark] {
+        let mut shot = Shot::open(size(px(400.), px(200.)), mode, |_, _| Groups);
+        assert_eq!(arrow(&shot.picture()), [], "{mode:?}, at rest");
+        tab(&mut shot);
+        let closed = arrow(&shot.picture());
+        assert!(!closed.is_empty(), "{mode:?}, closed");
+        let enter = |shot: &mut Shot<Groups>| {
+            shot.act(|window, cx| {
+                window.dispatch_keystroke(Keystroke::parse("enter").unwrap(), cx);
+                let keystroke = Keystroke::parse("enter").unwrap();
+                window.dispatch_event(KeyUpEvent { keystroke }.to_platform_input(), cx);
+            });
+        };
+        enter(&mut shot);
+        let open = arrow(&shot.picture());
+        assert!(!open.is_empty() && open != closed, "{mode:?}, open");
+        enter(&mut shot);
+        assert_eq!(arrow(&shot.picture()), closed, "{mode:?}, closed again");
+        shot.act(|window, cx| {
+            let at = point(px(320.), px(150.));
+            window.pointer_move(at, None, cx);
+            window.pointer_down(at, MouseButton::Left, cx);
+            window.pointer_up(at, MouseButton::Left, cx);
+        });
+        assert_eq!(arrow(&shot.picture()), [], "{mode:?}, after a click elsewhere");
     }
 }

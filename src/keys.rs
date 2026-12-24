@@ -507,6 +507,17 @@ pub(crate) fn mark<F: Fn(&Window, &App) -> bool + 'static>(c: &Colors, has_keys:
     .w(MARK_W)
 }
 
+// Whether the row of a `stop` with this id has the focus from the keyboard, for a part of it that shows only then.
+pub(crate) fn on_row(id: &ElementId, window: &Window, cx: &App) -> bool {
+    let Some(rows) = cx.try_global::<Rows>().filter(|_| window.last_input_was_keyboard()) else {
+        return false;
+    };
+    rows.kept
+        .borrow()
+        .get(id)
+        .is_some_and(|row| row.focus.is_focused(window))
+}
+
 /// Marks the row that a list's own cursor is on: filled, with a line at its left while the keys are in use. `focus` is what
 /// holds the keys of the list; without one the list has them as long as it shows, as a menu does. Also as `kit::at`.
 ///
