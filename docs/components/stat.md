@@ -71,7 +71,7 @@ Say in words what the colour means, such as "over budget".
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `stat(label, value, change, c)` | A number that a page is about: what it counts, the number, and how it changed when that is known. |
+| `stat(label, value, change, c)` | A number that a page is about: what it counts, the number, and how it changed when that is known. The number stays on one line, in smaller letters where it has no room. |
 <!-- end -->
 
 </details>

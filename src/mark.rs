@@ -795,7 +795,8 @@ where
         .children(rows)
 }
 
-/// A number that a page is about: what it counts, the number, and how it changed when that is known.
+/// A number that a page is about: what it counts, the number, and how it changed when that is known. The number stays on
+/// one line, in smaller letters where it has no room.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -818,12 +819,9 @@ pub fn stat(
         .text_size(tokens::TEXT_SMALL)
         .child(div().text_color(c.fg_muted).child(said(label)))
         .child(
-            div()
-                .text_size(tokens::TEXT_LARGE_TITLE)
-                .line_height(relative(1.2))
+            kit::large_number(value.into())
                 .font_weight(FontWeight::MEDIUM)
-                .text_color(c.fg_strong)
-                .child(said(value)),
+                .text_color(c.fg_strong),
         )
         .children(change.map(|(text, tone)| div().text_color(tone.color(c)).child(said(text))))
 }

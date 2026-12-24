@@ -244,6 +244,8 @@ middle number and has a line that starts with "Breaking:".
   view.
 - The value of `Field::text` and `Field::number` keeps at least 96px. A long plain text in `prefix` or `suffix` is cut and shows in
   full in a tooltip. It left no room for the value and ran out of the field.
+- The number of a `stat` stays on one line, in smaller letters where it has no room. It broke in the middle and read as a smaller
+  number.
 
 ## [0.1.0] - 2026-12-23
 

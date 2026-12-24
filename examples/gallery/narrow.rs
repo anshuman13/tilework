@@ -17,7 +17,7 @@ use tilework_gpui::chart::{self, Series};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Banner, Breadcrumbs, Button, Choices, Colors, Divider, Field, IconButton, Mode, Moment, Pagination, Tag, Theme,
-    Timeline, Toast, Toasts, Tone, kit, status_bar, status_item, tokens, toolbar, window_bar,
+    Timeline, Toast, Toasts, Tone, kit, stat, status_bar, status_item, tokens, toolbar, window_bar,
 };
 
 use super::components::{Draw, Page, Sample};
@@ -654,6 +654,43 @@ fn the_value_of_a_field_keeps_its_room() {
                 });
                 assert!(unit >= units, "{what}: the unit is cut");
             }
+        }
+    }
+}
+
+fn full_stats(c: &Colors) -> AnyElement {
+    let change = |text: &str| Some((text.to_owned(), Tone::Neutral));
+    let row = |first: &'static str, second: &'static str| {
+        div()
+            .flex()
+            .gap(tokens::SPACE_24)
+            .child(stat("Oslo", first, change("6 more"), c).flex_1())
+            .child(stat("Bergen", second, None, c).flex_1())
+    };
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::SPACE_16)
+        .child(row("1,234,567,890.00", "9,876,543,210.00"))
+        .child(row("8,200", "1,234,567,890.00"))
+        .child(row("8,200", "4,700"))
+        .into_any_element()
+}
+
+#[test]
+fn a_large_number_of_a_stat_stays_on_one_line_in_its_place() {
+    let gap = f32::from(tokens::SPACE_24);
+    for wide in (240..=640).step_by(10) {
+        let wide = wide as f32;
+        let half = (wide - gap) / 2.;
+        let lines = lines(&mut full(full_stats, wide));
+        let texts: Vec<_> = lines.into_iter().flatten().collect();
+        // Two names, two numbers and one change in each of three rows.
+        assert_eq!(texts.len(), 15, "{texts:?} at {wide}");
+        for (left, right) in texts {
+            let from = if left < half { 0. } else { half + gap };
+            let inside = (left - from).abs() < 1. && right <= from + half + 0.5;
+            assert!(inside, "{left}..{right} at {wide}");
         }
     }
 }

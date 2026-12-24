@@ -18,7 +18,7 @@ pub use text::*;
 pub(crate) use button::{capsule, parts_row, ring_inside, segment, tab_stop, track};
 pub(crate) use state::{NOTE_W, plain};
 pub(crate) use text::{
-    NAME_W, WORDS_W, counted, cut_first, cut_named, full, least_width, line_width, name_in, with_buttons,
+    NAME_W, WORDS_W, counted, cut_first, cut_named, full, large_number, least_width, line_width, name_in, with_buttons,
 };
 
 pub use crate::dialog::dialog;

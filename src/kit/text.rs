@@ -317,6 +317,51 @@ pub(crate) fn cut_first(text: SharedString) -> impl IntoElement {
     Line::new(text.clone(), px(0.), cut(text))
 }
 
+// From the largest to the smallest.
+const NUMBER_SIZES: [Pixels; 6] = [
+    tokens::TEXT_LARGE_TITLE,
+    tokens::TEXT_HEADING,
+    tokens::TEXT_TITLE,
+    tokens::TEXT_BODY,
+    tokens::TEXT_SMALL,
+    tokens::TEXT_META,
+];
+const NUMBER_LINE: f32 = 1.2;
+
+/// A large number on one line, in smaller letters where it has no room: half of it would read as another number. It is as
+/// high in all sizes, so that what stands under it lines up with its neighbours.
+pub(crate) fn large_number(text: SharedString) -> Div {
+    let shown = text.clone();
+    let shown = canvas(
+        move |b, window, cx| {
+            let line: SharedString = shown.replace('\n', " ").into();
+            let fits = |size: &Pixels| line_width(line.clone(), *size, window) <= b.size.width + px(0.5);
+            let size = NUMBER_SIZES.into_iter().find(fits);
+            let number = div()
+                .flex()
+                .flex_col()
+                .justify_end()
+                .size_full()
+                .text_size(size.unwrap_or(tokens::TEXT_META))
+                // What is too long for the smallest letters goes over more lines.
+                .when(size.is_some(), |d| d.whitespace_nowrap())
+                .child(said(shown));
+            let mut number = number.into_any_element();
+            number.prepaint_as_root(b.origin, b.size.map(AvailableSpace::Definite), window, cx);
+            number
+        },
+        |_, mut number, window, cx| number.paint(window, cx),
+    );
+    div()
+        .text_size(NUMBER_SIZES[0])
+        .line_height(relative(NUMBER_LINE))
+        .child(Line {
+            text,
+            least: px(0.),
+            shown: shown.size_full().into_any_element(),
+        })
+}
+
 // `cut` in a part whose own name says the text.
 pub(crate) fn cut_named(text: SharedString) -> Stateful<Div> {
     cut_as(text.clone(), text)
