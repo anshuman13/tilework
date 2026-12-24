@@ -10,8 +10,12 @@ use gpui_kit::*;
 // The first pixels tell a swipe from a scroll, and this many in all make it act.
 const TELL: Pixels = px(12.);
 const ACT: Pixels = px(80.);
+// A centred text that fits still moves by the width of its caret.
+const CARET: Pixels = px(2.);
 
 /// The gesture under way, a global of the app: `cx.default_global::<Swipe>()`.
+///
+/// Put what listens before the page: a code block keeps a sideways scroll from what is painted after it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -31,7 +35,7 @@ const ACT: Pixels = px(80.);
 ///         });
 ///     },
 /// );
-/// div().size_full().child(listen.absolute().inset_0())
+/// div().relative().size_full().child(listen.absolute().inset_0()).child("The page")
 /// # }
 /// ```
 #[derive(Debug, Default)]
@@ -138,7 +142,7 @@ impl Swipe {
     // As `over` for text that does not tell its width: it keeps the gesture once it moved sideways.
     fn over_text(&mut self, id: EntityId, x: Pixels) {
         match self.text {
-            Some((seen, from)) if seen == id && from != x => self.take(),
+            Some((seen, from)) if seen == id && (from - x).abs() > CARET => self.take(),
             Some(_) => {}
             None => self.text = Some((id, x)),
         }
@@ -147,13 +151,18 @@ impl Swipe {
 
 /// Watches a code editor, which scrolls a long line sideways by itself.
 pub fn watch_editor(view: &Entity<EditorState>) -> impl IntoElement + use<> {
+    watch_text(view, |view| view.scroll_offset().x)
+}
+
+// Watches a text that scrolls by itself. `at` tells its sideways position.
+pub(crate) fn watch_text<T: 'static>(view: &Entity<T>, at: fn(&T) -> Pixels) -> impl IntoElement + use<T> {
     let view = view.clone();
     canvas(
         |_, _, _| (),
         move |bounds, (), window, _| {
             window.on_mouse_event(move |ev: &ScrollEvent, phase, _, cx| {
                 if phase == DispatchPhase::Capture && bounds.contains(&ev.position) {
-                    let x = view.read(cx).scroll_offset().x;
+                    let x = at(view.read(cx));
                     cx.default_global::<Swipe>().over_text(view.entity_id(), x);
                 }
             });

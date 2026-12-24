@@ -22,6 +22,7 @@ use crate::results::{Nothing, with_results};
 use crate::said::{framed, numbered, plain, said};
 use crate::select_keys::with_keys;
 use crate::slider::{Stops, room, slider, written};
+use crate::swipe::watch_text;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -137,14 +138,14 @@ impl Field {
     pub fn text(label: impl Into<SharedString>, state: &Entity<InputState>) -> Self {
         let input = state.clone();
         Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
-            Input::new(&input)
+            let typed = Input::new(&input)
                 .appearance(false)
                 .small()
                 .aria_label(given.said)
                 .disabled(given.disabled)
                 .when_some(given.before, |i, el| i.prefix(el))
-                .when_some(given.after, |i, el| i.suffix(el))
-                .into_any_element()
+                .when_some(given.after, |i, el| i.suffix(el));
+            watched(typed, &input)
         })
         .focused_by(state)
     }
@@ -167,14 +168,14 @@ impl Field {
     pub fn number(label: impl Into<SharedString>, state: &Entity<InputState>) -> Self {
         let input = state.clone();
         Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
-            NumberInput::new(&input)
+            let typed = NumberInput::new(&input)
                 .appearance(false)
                 .small()
                 .accessibility_label(given.said)
                 .disabled(given.disabled)
                 .when_some(given.before, |i, el| i.prefix(el))
-                .when_some(given.after, |i, el| i.suffix(el))
-                .into_any_element()
+                .when_some(given.after, |i, el| i.suffix(el));
+            watched(typed, &input)
         })
         .focused_by(state)
     }
@@ -443,6 +444,15 @@ impl Field {
         self.after = Some(el);
         self
     }
+}
+
+// A long value scrolls sideways, so a swipe over it stays on the page.
+fn watched(typed: impl IntoElement, input: &Entity<InputState>) -> AnyElement {
+    div()
+        .relative()
+        .child(typed)
+        .child(watch_text(input, |input| input.scroll_offset().x))
+        .into_any_element()
 }
 
 impl RenderOnce for Field {

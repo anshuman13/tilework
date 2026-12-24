@@ -13,7 +13,7 @@ use gpui_kit::{
 };
 
 use crate::colours::Colors;
-use crate::tokens;
+use crate::{kit, tokens};
 
 const EDGE: Pixels = px(8.);
 // What shows of the tab beside the chosen one, so that a press on it goes on.
@@ -250,8 +250,8 @@ impl TabRow {
 
     // For the element whose first children are the tabs.
     pub(crate) fn scrolls(&self, row: Stateful<Div>) -> Stateful<Div> {
-        row.w_full()
-            .track_scroll(&self.scroll)
+        kit::sideways(row, &self.scroll)
+            .w_full()
             .overflow_x_scroll()
             .restrict_scroll_to_axis()
     }

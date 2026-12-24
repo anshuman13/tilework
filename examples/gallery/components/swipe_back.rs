@@ -19,12 +19,12 @@ impl Render for Root {
             move |_, (), window, _| {
                 window.on_mouse_event(move |event: &ScrollEvent, phase, _, cx| {
                     let swipe = cx.default_global::<Swipe>();
-                    if phase == DispatchPhase::Capture {
-                        // Before what is under the pointer sees it.
+                    let went = if phase == DispatchPhase::Capture {
                         swipe.feed(event.delta, event.touch_phase);
-                        return;
-                    }
-                    let went = swipe.finish();
+                        None
+                    } else {
+                        swipe.finish()
+                    };
                     let _ = root.update(cx, |root, cx| {
                         if let Some(back) = went {
                             root.said = if back { "Went back" } else { "Went forward" };
@@ -41,8 +41,9 @@ impl Render for Root {
         div()
             .relative()
             .h(px(120.))
-            .child(div().py(tokens::SPACE_24).text_center().child(self.said))
+            // Before the page, so that it hears a scroll first.
             .child(listen.absolute().inset_0())
+            .child(div().py(tokens::SPACE_24).text_center().child(self.said))
             .children(arrow.map(|back| kit::swipe_arrow(back, &c)))
     }
 }

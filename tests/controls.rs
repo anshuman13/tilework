@@ -16,14 +16,16 @@ use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::prelude::*;
 use gpui_kit::test::{TestEventExt, TestQueryExt, TestWindowExt};
 use gpui_kit::{
-    AnyElement, App, Bounds, ClickEvent, Context, Entity, ExternalPaths, FileDropEvent, FocusHandle, Focusable,
-    IntoElement, KeyBinding, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton, Pixels, Render, Role, ScrollDelta,
-    ScrollEvent, ScrollHandle, SharedString, TestAppContext, VisualTestContext, Window, actions, div, point, px, size,
+    AnyElement, App, Bounds, ClickEvent, Context, DispatchPhase, Entity, ExternalPaths, FileDropEvent, FocusHandle,
+    Focusable, IntoElement, KeyBinding, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton, Pixels, Render, Role,
+    ScrollDelta, ScrollEvent, ScrollHandle, SharedString, TestAppContext, TouchPhase, VisualTestContext, Window,
+    actions, canvas, div, point, px, size,
 };
 use jiff::civil::{Weekday, date};
 use tilework_gpui::chart::{self, Series};
 use tilework_gpui::kit::Tip;
 use tilework_gpui::menu::{self, Entry};
+use tilework_gpui::swipe::Swipe;
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Accordion, Banner, Breadcrumbs, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab,
@@ -8686,5 +8688,197 @@ fn a_plain_wheel_moves_document_tabs_and_scrolls_the_page_over_others(cx: &mut T
             scroll_tabs(point(px(0.), px(-10.)), cx);
             assert_eq!(page(cx), px(-10.));
         }
+    }
+}
+
+// A part over a page that scrolls, in a window that goes back and forward with a swipe.
+type Part = fn(&mut Window, &mut App) -> AnyElement;
+
+struct Swiped {
+    part: Part,
+    page: ScrollHandle,
+    went: Option<bool>,
+}
+
+impl Render for Swiped {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let root = cx.entity().downgrade();
+        let listen = canvas(
+            |_, _, _| (),
+            move |_, (), window, _| {
+                window.on_mouse_event(move |event: &ScrollEvent, phase, _, cx| {
+                    let swipe = cx.default_global::<Swipe>();
+                    if phase == DispatchPhase::Capture {
+                        swipe.feed(event.delta, event.touch_phase);
+                    } else if let Some(back) = swipe.finish() {
+                        let _ = root.update(cx, |root, _| root.went = Some(back));
+                    }
+                });
+            },
+        );
+        let page = div()
+            .id("page")
+            .size_full()
+            .overflow_y_scroll()
+            .restrict_scroll_to_axis()
+            .track_scroll(&self.page)
+            .child(div().w(WIDE).child((self.part)(window, cx)))
+            .child(div().h(px(3000.)));
+        div()
+            .relative()
+            .size_full()
+            .child(listen.absolute().inset_0())
+            .child(page)
+    }
+}
+
+fn swiped(part: Part, cx: &mut TestAppContext) -> (Entity<Swiped>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |_, cx| {
+            cx.new(|_| Swiped {
+                part,
+                page: ScrollHandle::new(),
+                went: None,
+            })
+        })
+    });
+    let (handle, root) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    (root, cx)
+}
+
+// Two fingers that move three times by `by` and lift. True when the page went back, false when it went forward.
+fn swipe(by: gpui_kit::Point<Pixels>, root: &Entity<Swiped>, cx: &mut VisualTestContext) -> Option<bool> {
+    let none = point(px(0.), px(0.));
+    let moved = (by, TouchPhase::Moved);
+    for (by, touch_phase) in [
+        (none, TouchPhase::Started),
+        moved,
+        moved,
+        moved,
+        (none, TouchPhase::Ended),
+    ] {
+        cx.simulate_event(ScrollEvent {
+            position: point(px(100.), px(20.)),
+            delta: ScrollDelta::Pixels(by),
+            touch_phase,
+            ..Default::default()
+        });
+        cx.run_until_parked();
+    }
+    root.update(cx, |root, _| root.went.take())
+}
+
+// Where a swipe to the right and one to the left go, after the part was scrolled to its start and then by `x`.
+fn ways(x: f32, root: &Entity<Swiped>, cx: &mut VisualTestContext) -> [Option<bool>; 2] {
+    [40., -40.].map(|by| {
+        for x in [5000., x] {
+            scroll_tabs(point(px(x), px(0.)), cx);
+        }
+        swipe(point(px(by), px(0.)), root, cx)
+    })
+}
+
+const BACK: Option<bool> = Some(true);
+const FORWARD: Option<bool> = Some(false);
+
+fn trips(n: usize) -> impl Iterator<Item = String> {
+    (0..n).map(|i| format!("Journey {i}"))
+}
+
+fn page_tabs(n: usize) -> AnyElement {
+    Choices::tabs("tabs", "Trips", trips(n), 0).into_any_element()
+}
+
+fn doc_tabs(n: usize) -> AnyElement {
+    DocTabs::new("tabs", "Trips", trips(n).map(DocTab::new), 0).into_any_element()
+}
+
+fn code_of(times: usize) -> AnyElement {
+    code_block("code", "let trip = 1; ".repeat(times), "rust", &dark()).into_any_element()
+}
+
+fn table_of(columns: &'static [Column]) -> AnyElement {
+    let row = |i, _: &mut Window, _: &mut App| Row {
+        frame: kit::row(i, &dark()),
+        cells: vec![],
+    };
+    table::table("trips", columns, Sort::up("name"), |_, _, _| {}, 1, row).into_any_element()
+}
+
+fn wide_table(_: &mut Window, _: &mut App) -> AnyElement {
+    const COLUMNS: &[Column] = &[
+        Column::first("Trip", "name"),
+        Column::new("Price", "price", px(200.)),
+        Column::new("Nights", "nights", px(200.)),
+    ];
+    table_of(COLUMNS)
+}
+
+fn small_table(_: &mut Window, _: &mut App) -> AnyElement {
+    const COLUMNS: &[Column] = &[Column::first("Trip", "name")];
+    table_of(COLUMNS)
+}
+
+fn words(times: usize, window: &mut Window, cx: &mut App) -> Entity<InputState> {
+    window.use_keyed_state("words", cx, |window, cx| {
+        InputState::new(window, cx).default_value("snow ".repeat(times))
+    })
+}
+
+fn text_of(times: usize, window: &mut Window, cx: &mut App) -> AnyElement {
+    Field::text("Name", &words(times, window, cx))
+        .label_hidden()
+        .into_any_element()
+}
+
+fn number_of(times: usize, window: &mut Window, cx: &mut App) -> AnyElement {
+    Field::number("Name", &words(times, window, cx))
+        .label_hidden()
+        .into_any_element()
+}
+
+fn search_of(times: usize, window: &mut Window, cx: &mut App) -> AnyElement {
+    kit::search(&words(times, window, cx), &dark()).into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_swipe_leaves_the_page_only_where_a_part_has_no_more_to_show(cx: &mut TestAppContext) {
+    let parts: [(&str, Part, Part); 7] = [
+        ("tabs", |_, _| page_tabs(9), |_, _| page_tabs(2)),
+        ("documents", |_, _| doc_tabs(9), |_, _| doc_tabs(1)),
+        ("code", |_, _| code_of(9), |_, _| code_of(1)),
+        ("table", wide_table, small_table),
+        ("text", |w, cx| text_of(40, w, cx), |w, cx| text_of(1, w, cx)),
+        ("number", |w, cx| number_of(40, w, cx), |w, cx| number_of(1, w, cx)),
+        ("search", |w, cx| search_of(40, w, cx), |w, cx| search_of(1, w, cx)),
+    ];
+    for (name, wide, fits) in parts {
+        let (root, cx) = swiped(wide, cx);
+        assert_eq!(ways(0., &root, cx), [BACK, None], "{name} at the start");
+        assert_eq!(ways(-130., &root, cx), [None, None], "{name} in the middle");
+        assert_eq!(ways(-5000., &root, cx), [None, FORWARD], "{name} at the end");
+        let (root, cx) = swiped(fits, cx);
+        assert_eq!(ways(0., &root, cx), [BACK, FORWARD], "{name} that fit");
+    }
+}
+
+#[gpui_kit::test]
+fn an_upright_swipe_over_tabs_goes_nowhere(cx: &mut TestAppContext) {
+    let tabs: [(Part, f32); 3] = [
+        (|_, _| page_tabs(9), -120.),
+        // They move first.
+        (|_, _| doc_tabs(9), 0.),
+        (|_, _| doc_tabs(1), -120.),
+    ];
+    for (i, (part, page)) in tabs.into_iter().enumerate() {
+        let (root, cx) = swiped(part, cx);
+        assert_eq!(swipe(point(px(0.), px(-40.)), &root, cx), None, "{i}");
+        assert_eq!(root.read_with(cx, |r, _| r.page.offset().y), px(page), "{i}");
     }
 }

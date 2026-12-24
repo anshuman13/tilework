@@ -6,6 +6,7 @@ use gpui_kit::*;
 use super::text::icon;
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::swipe::watch_text;
 use crate::tokens;
 
 const R_FIELD: Pixels = px(10.);
@@ -67,11 +68,16 @@ pub fn search(input: &Entity<InputState>, c: &Colors) -> Div {
         .child(typed_in(input, c.focus))
         .child(icon("search", px(14.), c.fg_muted))
         .child(
-            div().flex_1().min_w_0().child(
-                Input::new(input)
-                    .appearance(false)
-                    .cleanable(true)
-                    .aria_label(hooks().strings.search),
-            ),
+            div()
+                .relative()
+                .flex_1()
+                .min_w_0()
+                .child(
+                    Input::new(input)
+                        .appearance(false)
+                        .cleanable(true)
+                        .aria_label(hooks().strings.search),
+                )
+                .child(watch_text(input, |input| input.scroll_offset().x)),
         )
 }

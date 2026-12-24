@@ -138,6 +138,9 @@ middle number and has a line that starts with "Breaking:".
 - `Choices::tabs` and `DocTabs` keep the chosen tab in view when their width or their tabs change, with a piece of the next tab
   beside it, and stay where the user scrolled them otherwise. A shade shows at the side where more tabs are. A plain wheel moves
   `DocTabs` too, and over `Choices::tabs` it scrolls the page.
+- A sideways swipe over `Choices::tabs`, `DocTabs`, `Field::text`, `Field::number` or `kit::search` moves what does not fit, and
+  goes back or forward only from its end. Put what feeds `Swipe` before the page, as the example now does: a swipe over a
+  `code_block` went nowhere from its end otherwise.
 - A screen reader finds `kit::title_bar` and `kit::heading` as headings of level 1, and `kit::section` as one of level 2.
 - A screen reader finds the text of rows, cards, settings, facts, numbers, marks and bars, which GPUI leaves out as plain strings.
   It finds `kit::loading` as "Loading".
