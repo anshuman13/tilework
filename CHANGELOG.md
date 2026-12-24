@@ -86,8 +86,8 @@ middle number and has a line that starts with "Breaking:".
   function that returns it as `List` has to name the new type, and gpui's own methods of `List` are gone. A screen reader is
   given its number of rows and the place of each `kit::row` in view.
 - Breaking: `Strings` has `ahead`, `commands`, `copy`, `day`, `done`, `find_command`, `key`, `lower`, `month_after`,
-  `month_before`, `more_of`, `no_command`, `no_result`, `not_done`, `page`, `resize`, `results`, `sorted_up`, `sorted_down`,
-  `unsaved` and `upper`. Fill the rest with `..Strings::default()`.
+  `month_before`, `more_of`, `no_command`, `no_result`, `not_done`, `one_file`, `one_folder`, `only_files`, `only_folders`,
+  `page`, `resize`, `results`, `sorted_up`, `sorted_down`, `unsaved` and `upper`. Fill the rest with `..Strings::default()`.
 - Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
   are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it. The ones that end in
   `_off` stay out. The arrow keys reach the rows after any number of buttons.
@@ -142,6 +142,8 @@ middle number and has a line that starts with "Breaking:".
 - `kit::search` has a cross that clears it once it has text.
 - The search field in the list of a select or combobox takes its text from `Strings::search`.
 - The error of a `FilePicker` has the mark that other fields have.
+- A `FilePicker` says when it left out a part of a drop: a folder among files, files among folders, or all but the first when it
+  takes one. A screen reader is told that and the help. A press while the system's dialog is open does not ask for another one.
 - `kit::section` starts where its card does, and its label is as dark as a title.
 - In light the page is white, and only the sidebar, the bars and panels are grey.
 - The parts of a `kit::column` stand 32px apart.
@@ -155,6 +157,7 @@ middle number and has a line that starts with "Breaking:".
 
 ### Fixed
 
+- The lines of a `FilePicker` wrap in a narrow box. They ran over its edges.
 - A long heading of a group in a `Sidebar` ends in an ellipsis.
 - A `kit::row` with a tooltip of its own shows it over a title that is not cut too.
 - The boxes of `Field::code` are red with an error, and faded as the other fields when disabled.

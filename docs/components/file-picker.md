@@ -28,6 +28,8 @@ FilePicker::new("tickets", "Choose tickets or drop them here")
 
 ## States
 
+The box also says when a drop has a folder or too many files.
+
 ![A box with an error mark and the reason in red, and a faded one](images/file-picker-states-light.png)
 
 <details>
@@ -75,9 +77,9 @@ Tab reaches the box, and Enter opens the system's dialog.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `FilePicker` | Takes files from a drop or from the system's dialog, and hands their paths to `on_pick`. The app reads the files and shows which ones it has. |
+| `FilePicker` | Takes files from a drop or from the system's dialog, and hands their paths to `on_pick`. The app reads the files and shows which ones it has. The box says when a part of a drop was left out. |
 | `FilePicker::new(id, label)` | Takes one file. The label says what for, and that it can be dropped. |
-| `.help(text)` | A muted line under the label, such as which files fit. An error takes its place. |
+| `.help(text)` | A muted line under the label, such as which files fit. An error or what a drop left out takes its place. |
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. |
 | `.many()` | Takes several at once. |
 | `.folders()` | Takes folders, and no files. |

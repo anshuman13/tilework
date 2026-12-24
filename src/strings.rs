@@ -86,6 +86,14 @@ pub struct Strings {
     pub upper: fn(&str) -> String,
     /// What a screen reader says of a field that must be filled in, after its label.
     pub required: &'static str,
+    /// What a `FilePicker` for files says when it left folders out of a drop.
+    pub only_files: &'static str,
+    /// What one for folders says when it left files out.
+    pub only_folders: &'static str,
+    /// What a `FilePicker` for one file says when it took the first of several.
+    pub one_file: &'static str,
+    /// The same of one for a folder.
+    pub one_folder: &'static str,
     /// What a screen reader calls a key of a shortcut. It gets the name GPUI has for the key, such as "f", "pageup" or
     /// ",", and for the others "command", "option", "control", "shift" and "function" on a Mac, or "windows", "alt",
     /// "control", "shift" and "function" elsewhere. Hand a key you don't name to `Strings::default().key`.
@@ -140,6 +148,10 @@ pub(crate) const ENGLISH: Strings = Strings {
     lower: |label| format!("{label}, lower value"),
     upper: |label| format!("{label}, upper value"),
     required: "required",
+    only_files: "Only files can be added, so folders were left out",
+    only_folders: "Only folders can be added, so files were left out",
+    one_file: "Only one file can be added, so the first was taken",
+    one_folder: "Only one folder can be added, so the first was taken",
     key: english_key,
 };
 

@@ -16,9 +16,9 @@ use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::prelude::*;
 use gpui_kit::test::{TestEventExt, TestQueryExt, TestWindowExt};
 use gpui_kit::{
-    AnyElement, App, Bounds, ClickEvent, Context, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent,
-    KeyUpEvent, Keystroke, MouseButton, Pixels, Render, Role, ScrollDelta, ScrollEvent, ScrollHandle, SharedString,
-    TestAppContext, VisualTestContext, Window, div, point, px, size,
+    AnyElement, App, Bounds, ClickEvent, Context, Entity, ExternalPaths, FileDropEvent, FocusHandle, Focusable,
+    IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton, Pixels, Render, Role, ScrollDelta, ScrollEvent,
+    ScrollHandle, SharedString, TestAppContext, VisualTestContext, Window, div, point, px, size,
 };
 use jiff::civil::{Weekday, date};
 use tilework_gpui::kit::Tip;
@@ -1971,6 +1971,115 @@ fn tab_reaches_retry_and_details(cx: &mut TestAppContext) {
     }
     assert_eq!(said(&page, cx), ["retry"]);
     assert!(texts(cx).contains(&"HTTP 500".to_owned()));
+}
+
+// The words of an error in the box, and what the button tells beside its name.
+fn picker_says(cx: &mut VisualTestContext) -> (Option<String>, Option<String>) {
+    let nodes = nodes(cx);
+    let with = |role: &str| nodes.iter().find(|n| n["aria"]["role"] == role);
+    let text = |node: Option<&serde_json::Value>, key: &str| node?["aria"][key].as_str().map(str::to_owned);
+    (text(with("Status"), "label"), text(with("Button"), "description"))
+}
+
+fn drop_on_picker(names: &[&str], cx: &mut VisualTestContext) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let paths = ExternalPaths(names.iter().map(|name| root.join(name)).collect());
+    let position = point(px(40.), px(20.));
+    cx.simulate_event(FileDropEvent::Entered { position, paths });
+    cx.simulate_event(FileDropEvent::Submit { position });
+    cx.run_until_parked();
+}
+
+fn picker(state: &Page, page: &Entity<Page>, make: fn(FilePicker) -> FilePicker) -> AnyElement {
+    let page = page.clone();
+    make(FilePicker::new("tickets", "Tickets").help("PDF, up to 10 MB"))
+        .error(state.open.then_some("Not a PDF"))
+        .on_pick(move |paths, _, cx| {
+            let names: Vec<_> = paths.iter().map(|p| p.file_name().unwrap().to_string_lossy()).collect();
+            say(&page, names.join(" "), cx);
+        })
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_file_picker_says_what_it_left_out_of_a_drop(cx: &mut TestAppContext) {
+    let one: Draw = |state, page| picker(state, page, |p| p);
+    let many: Draw = |state, page| picker(state, page, FilePicker::many);
+    let folder: Draw = |state, page| picker(state, page, FilePicker::folders);
+    let words = tilework_gpui::Strings::default();
+    type Names = &'static [&'static str];
+    // What is dropped, what `on_pick` gets, the words, and a drop that fits.
+    type Case = (Draw, Names, Names, &'static str, &'static str);
+    let cases: [Case; 6] = [
+        (one, &["src"], &[], words.only_files, "NOTICES"),
+        (
+            one,
+            &["README.md", "NOTICES"],
+            &["README.md"],
+            words.one_file,
+            "NOTICES",
+        ),
+        (one, &["src", "README.md"], &["README.md"], words.only_files, "NOTICES"),
+        (
+            many,
+            &["src", "README.md", "NOTICES"],
+            &["README.md NOTICES"],
+            words.only_files,
+            "NOTICES",
+        ),
+        (folder, &["README.md"], &[], words.only_folders, "src"),
+        (folder, &["src", "docs"], &["src"], words.one_folder, "docs"),
+    ];
+    let help = Some("PDF, up to 10 MB".to_owned());
+    for (draw, dropped, taken, text, fits) in cases {
+        let (page, cx) = shown(draw, cx);
+        cx.simulate_accessibility_activation();
+        assert_eq!(picker_says(cx), (None, help.clone()));
+        drop_on_picker(dropped, cx);
+        assert_eq!(said(&page, cx), taken);
+        let left = Some(text.to_owned());
+        assert_eq!(picker_says(cx), (left.clone(), left));
+        drop_on_picker(&[fits], cx);
+        assert_eq!(said(&page, cx).last().unwrap(), fits);
+        assert_eq!(picker_says(cx), (None, help.clone()));
+    }
+}
+
+#[gpui_kit::test]
+fn the_error_of_the_app_comes_before_what_a_drop_left_out(cx: &mut TestAppContext) {
+    let (page, cx) = shown(|state, page| picker(state, page, |p| p), cx);
+    cx.simulate_accessibility_activation();
+    drop_on_picker(&["src"], cx);
+    page.update(cx, |p, cx| {
+        p.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    let error = Some("Not a PDF".to_owned());
+    assert_eq!(picker_says(cx), (error.clone(), error));
+}
+
+#[gpui_kit::test]
+fn a_file_picker_opens_one_dialog_at_a_time(cx: &mut TestAppContext) {
+    let (page, cx) = shown(|state, page| picker(state, page, |p| p), cx);
+    cx.simulate_accessibility_activation();
+    drop_on_picker(&["src"], cx);
+    press("tab", cx);
+    for _ in 0..2 {
+        press("enter", cx);
+        press("enter", cx);
+        assert!(cx.did_prompt_for_paths());
+        cx.simulate_path_prompt_response(|_| None);
+        assert!(!cx.did_prompt_for_paths());
+        cx.run_until_parked();
+    }
+    // Cancel changes nothing, and a choice takes the words away.
+    assert!(picker_says(cx).0.is_some());
+    press("enter", cx);
+    cx.simulate_path_prompt_response(|_| Some(vec!["ticket.pdf".into()]));
+    cx.run_until_parked();
+    assert_eq!(said(&page, cx), ["ticket.pdf"]);
+    assert_eq!(picker_says(cx).0, None);
 }
 
 struct Trips(FocusHandle, Vec<String>);
