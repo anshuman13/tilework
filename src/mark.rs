@@ -684,6 +684,11 @@ const OS: OperatingSystem = OperatingSystem::Linux;
 /// # }
 /// ```
 pub fn kbd(keys: &str, c: &Colors) -> Div {
+    keycap(c).child(key_hint(keys))
+}
+
+/// The frame around the signs of keys.
+pub(crate) fn keycap(c: &Colors) -> Div {
     div()
         .flex()
         .flex_none()
@@ -697,7 +702,6 @@ pub fn kbd(keys: &str, c: &Colors) -> Div {
         .border_color(c.border_card)
         .text_size(tokens::TEXT_META)
         .text_color(c.fg_muted)
-        .child(key_hint(keys))
 }
 
 /// The signs of these keys, which a screen reader gets as names.
@@ -738,7 +742,7 @@ fn key_names(keys: &str, os: OperatingSystem) -> String {
     strokes.join(", ")
 }
 
-fn signs(keys: &str) -> SharedString {
+pub(crate) fn signs(keys: &str) -> SharedString {
     let text: Vec<String> = keys
         .split_whitespace()
         .map(|k| Keystroke::parse_with_os(k, OS).map_or_else(|_| k.to_owned(), |k| Kbd::format(&k)))

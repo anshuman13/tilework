@@ -59,6 +59,8 @@ middle number and has a line that starts with "Breaking:".
   that draws only the rows in view. With the focus outside the rows the page gets these keys.
 - F8 moves the focus to the newest toast, also out of an open dialog, and back. Tab stays on the toasts while a dialog is open. An
   app that binds F8 itself keeps it.
+- A screen reader finds the toasts as "Notifications (F8)", with the word from the new `Strings::toasts`. The newest toast shows
+  F8 too when it comes after a key press. Both leave the key out once the app binds F8.
 - Home and End go to the ends of a `nav::tree`, and typed letters go to the next row whose name starts with them.
 - Home and End go to the ends of an open menu, and typed letters go to the next entry whose label starts with them.
 - Home and End go to the ends of the open list of a `Field::select`, and typed letters go to the next entry that starts with
@@ -94,8 +96,8 @@ middle number and has a line that starts with "Breaking:".
   given its number of rows and the place of each `kit::row` in view.
 - Breaking: `Strings` has `ahead`, `commands`, `copied`, `copy`, `day`, `done`, `find_command`, `key`, `lower`,
   `month_after`, `month_before`, `more_of`, `no_command`, `no_result`, `not_done`, `one_file`, `one_folder`, `only_files`,
-  `only_folders`, `page`, `resize`, `results`, `sorted_up`, `sorted_down`, `unsaved` and `upper`. Fill the rest with
-  `..Strings::default()`.
+  `only_folders`, `page`, `resize`, `results`, `sorted_up`, `sorted_down`, `toasts`, `unsaved` and `upper`. Fill the rest
+  with `..Strings::default()`.
 - Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
   are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it. The ones that end in
   `_off` stay out. The arrow keys reach the rows after any number of buttons.

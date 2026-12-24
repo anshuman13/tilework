@@ -15,6 +15,7 @@ use crate::dialog::scroll_on_keys;
 use crate::hooks::hooks;
 use crate::kit::{self, icon};
 use crate::layer;
+use crate::mark::{keycap, signs};
 use crate::theme::Theme;
 use crate::tokens;
 use crate::tone::Tone;
@@ -334,6 +335,9 @@ struct Held {
     toast: Toast,
     // Its time is over, and it goes when the pointer and the focus have left.
     due: bool,
+    // Whether the last input before its first draw came from the keys. It then has a place for the hint, which stays when the
+    // pointer moves, so that its buttons don't move away from it.
+    by_key: Option<bool>,
     // The focus of its action and of its cross.
     action: FocusHandle,
     cross: FocusHandle,
@@ -353,7 +357,8 @@ impl Held {
 
 /// The toasts of a window, over its dialogs and menus too. Make one with `cx.new(|_| Toasts::default())`, draw it as the
 /// last child of the window's root, and `push` news to it from anywhere. F8 moves the focus to the newest toast, also out of
-/// a dialog, and back.
+/// a dialog, and back. A screen reader finds them as "Notifications (F8)", and the newest shows F8 when it comes after a key
+/// press. Both leave the key out once the app binds F8 to something else.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -400,6 +405,7 @@ impl Toasts {
             key,
             toast,
             due: false,
+            by_key: None,
             action: cx.focus_handle(),
             cross: cx.focus_handle(),
             scroll: ScrollHandle::new(),
@@ -523,6 +529,16 @@ impl Render for Toasts {
         ) {
             cx.defer_in(window, Self::give_back);
         }
+        let by_key = window.last_input_was_keyboard();
+        for held in &mut self.held {
+            held.by_key.get_or_insert(by_key);
+        }
+        let key = (!is_taken(cx)).then(|| signs(KEY));
+        let name = hooks().strings.toasts;
+        let name = key
+            .as_ref()
+            .map_or_else(|| name.into(), |key| format!("{name} ({key})"));
+        let newest = self.held.last().map(|h| h.key);
         let toasts = cx.weak_entity();
         // Not a listener: the action may push a toast, which needs the toasts free.
         let close = |key: usize, act: Option<Act>| {
@@ -545,6 +561,9 @@ impl Render for Toasts {
         let room = window.viewport_size().height - tokens::SPACE_16 * 2. - tokens::SPACE_8 * (share - 1) as f32;
         let most = (room / share as f32 - (tokens::SPACE_4 + tokens::LINE) * 2.).max(tokens::H_CONTROL);
         let cards = self.held.iter().map(|held| {
+            let hint = key
+                .clone()
+                .filter(|_| newest == Some(held.key) && held.by_key == Some(true));
             let (key, toast) = (held.key, &held.toast);
             let action = toast.action.clone().map(|(label, act)| {
                 Button::new("action", label)
@@ -557,7 +576,8 @@ impl Render for Toasts {
             let (most, least) = if action.is_empty() || under < tokens::ROW_H {
                 (most, Pixels::ZERO)
             } else {
-                (under, kit::least_width(&toast.text, window))
+                let hint = hint.as_ref().map_or(Pixels::ZERO, |hint| hint_width(hint, window));
+                (under, kit::least_width(&toast.text, window) + hint)
             };
             let sign = icon(toast.tone.icon(), tokens::ICON, toast.tone.color(&c));
             let words = div()
@@ -571,6 +591,20 @@ impl Render for Toasts {
                         .debug_selector(move || format!("toast-text-{key}"))
                         .child(LiveRegion::new("text", toast.text.clone())),
                 );
+            // A plain string, which a screen reader does not get: the name of the place says it.
+            let hint = hint.map(|hint| {
+                keycap(&c)
+                    .debug_selector(|| "toast-key".into())
+                    .when(!by_key, Styled::invisible)
+                    .child(hint)
+            });
+            let words = div()
+                .flex()
+                .items_center()
+                .gap(tokens::SPACE_8)
+                .min_w_0()
+                .child(words.min_w_0())
+                .children(hint);
             let cross = IconButton::new("close", hooks().strings.close, "close")
                 .focus(&held.cross)
                 .on_click(close(key, None));
@@ -579,7 +613,7 @@ impl Render for Toasts {
                 .id(("toast", key))
                 .debug_selector(move || format!("toast-{key}"))
                 .max_w_full()
-                .children(parts(sign, div().min_w_0().child(words), least, action, Some(cross)))
+                .children(parts(sign, words, least, action, Some(cross)))
         });
         let stack = div()
             .absolute()
@@ -593,6 +627,8 @@ impl Render for Toasts {
                 d.child(
                     div()
                         .id("toasts")
+                        .role(Role::Region)
+                        .aria_label(name)
                         .flex()
                         .flex_col()
                         .min_w_0()
@@ -687,9 +723,23 @@ pub(crate) fn init(cx: &mut App) {
     cx.observe_keystrokes(go).detach();
 }
 
+const KEY: &str = "f8";
+
+// Whether the app has F8 for something else, wherever the focus is. The keys of the focus are not known before the first draw.
+fn is_taken(cx: &App) -> bool {
+    let key = Keystroke::parse(KEY).expect("a key");
+    !cx.all_bindings_for_input(&[key]).is_empty()
+}
+
+// What the hint takes from the words beside it.
+fn hint_width(hint: &SharedString, window: &Window) -> Pixels {
+    let text = kit::line_width(hint.clone(), tokens::TEXT_META, window).ceil();
+    (text + tokens::SPACE_4 * 2. + tokens::SPACE_2).max(tokens::H_PILL) + tokens::SPACE_8
+}
+
 // F8 goes to the newest toast and back, unless the app has it for something else.
 fn go(event: &KeystrokeEvent, window: &mut Window, cx: &mut App) {
-    if event.keystroke.key != "f8" || event.keystroke.modifiers.modified() || event.action.is_some() {
+    if event.keystroke.key != KEY || event.keystroke.modifiers.modified() || event.action.is_some() {
         return;
     }
     let shown = shown(window, cx);

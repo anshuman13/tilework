@@ -99,7 +99,7 @@ It is read out, and waits under the pointer or focus. F8 goes there and back, ev
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Toasts` | The toasts of a window, over its dialogs and menus too. Make one with `cx.new(\|_\| Toasts::default())`, draw it as the last child of the window's root, and `push` news to it from anywhere. F8 moves the focus to the newest toast, also out of a dialog, and back. |
+| `Toasts` | The toasts of a window, over its dialogs and menus too. Make one with `cx.new(\|_\| Toasts::default())`, draw it as the last child of the window's root, and `push` news to it from anywhere. F8 moves the focus to the newest toast, also out of a dialog, and back. A screen reader finds them as "Notifications (F8)", and the newest shows F8 when it comes after a key press. Both leave the key out once the app binds F8 to something else. |
 | `.push(toast, cx)` | Shows a toast for five seconds, or ten when it has an action, and longer while the pointer or the focus is on one. When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another that stays. When one goes while the focus is on it, the focus goes back to where it was. |
 | `.clear(cx)` | Takes all toasts away. |
 | `Toast` | One line of news for `Toasts`. |

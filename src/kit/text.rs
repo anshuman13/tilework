@@ -173,7 +173,7 @@ fn too_wide(text: &SharedString, room: Pixels, window: &mut Window) -> bool {
     line_width(text.replace('\n', " ").into(), size, window) > room + px(0.5)
 }
 
-fn line_width(line: SharedString, size: Pixels, window: &Window) -> Pixels {
+pub(crate) fn line_width(line: SharedString, size: Pixels, window: &Window) -> Pixels {
     let run = window.text_style().to_run(line.len());
     window.text_system().shape_line(line, size, &[run], None).width()
 }

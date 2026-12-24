@@ -1012,6 +1012,88 @@ fn f8_goes_from_the_page_to_the_newest_toast_and_leaves_tab_as_it_is(cx: &mut Te
     assert!(![&page, &undo, &cross].contains(&&after), "{after:?}");
 }
 
+// The names of the places on the page that a screen reader can go to.
+fn regions(cx: &mut VisualTestContext) -> Vec<String> {
+    let all = named(cx).into_iter();
+    all.filter_map(|(role, name)| (role == "Region").then_some(name))
+        .collect()
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_finds_the_place_of_the_toasts_and_its_key(cx: &mut TestAppContext) {
+    for kind in ["page"].into_iter().chain(LAYERS) {
+        let (view, cx) = covered(if kind == "page" { "modal" } else { kind }, cx);
+        cx.simulate_accessibility_activation();
+        if kind != "page" {
+            open_layer(&view, cx);
+        }
+        assert_eq!(regions(cx), [""; 0], "{kind}: no toast");
+        let toasts = view.read_with(cx, |v, _| v.toasts.clone());
+        // A key press first, so that the hint shows too.
+        press("f8", cx);
+        for (n, text) in ["Copied", "Moved", "Sent"].into_iter().enumerate() {
+            let toast = Toast::new(text).action("Undo", |_, _| ()).stays();
+            toasts.update(cx, |t, cx| t.push(toast, cx));
+            cx.run_until_parked();
+            assert_eq!(regions(cx), ["Notifications (F8)"], "{kind}: {n}");
+            assert!(cx.debug_bounds("toast-key").is_some(), "{kind}: {n}");
+        }
+        let all = nodes(cx);
+        let told = |text: &str| {
+            all.iter()
+                .filter(|n| n.to_string().contains(&format!("\"{text}\"")))
+                .count()
+        };
+        assert_eq!(["Copied", "Moved", "Sent", "F8"].map(told), [1, 1, 1, 0], "{kind}");
+        toasts.update(cx, |t, cx| t.clear(cx));
+        cx.run_until_parked();
+        assert_eq!(regions(cx), [""; 0], "{kind}: cleared");
+    }
+}
+
+#[gpui_kit::test]
+fn the_newest_toast_shows_its_key_after_a_key_and_not_after_a_click(cx: &mut TestAppContext) {
+    let (news, cx) = news(cx);
+    let toast = || Toast::new("Deleted").action("Undo", |_, _| ());
+    let beside = point(px(4.), px(4.));
+    cx.simulate_click(beside, Default::default());
+    tell(&news, toast(), cx);
+    let plain = bounds_of("toast-0", cx);
+    assert!(cx.debug_bounds("toast-key").is_none());
+    // One that came after a click stays as it is.
+    press("a", cx);
+    assert!(cx.debug_bounds("toast-key").is_none());
+    assert_eq!(bounds_of("toast-0", cx), plain);
+    tell(&news, toast(), cx);
+    let (card, hint) = (bounds_of("toast-1", cx), bounds_of("toast-key", cx));
+    assert!(hint.is_contained_within(&card));
+    assert_eq!(hint.center().y, card.center().y);
+    assert_eq!(card.size.height, plain.size.height);
+    assert_eq!(card.size.width, plain.size.width + hint.size.width + tokens::SPACE_8);
+    // Its buttons don't move away from the pointer.
+    cx.simulate_mouse_move(beside, None, Default::default());
+    cx.run_until_parked();
+    assert_eq!(bounds_of("toast-1", cx), card);
+    // Only the newest has it.
+    press("a", cx);
+    tell(&news, toast(), cx);
+    assert_eq!(bounds_of("toast-1", cx).size, plain.size);
+    assert!(bounds_of("toast-key", cx).is_contained_within(&bounds_of("toast-2", cx)));
+}
+
+actions!(controls, [Rename]);
+
+#[gpui_kit::test]
+fn a_toast_leaves_its_key_out_when_the_app_has_it(cx: &mut TestAppContext) {
+    let (view, cx) = covered("modal", cx);
+    cx.simulate_accessibility_activation();
+    cx.update(|_, cx| cx.bind_keys([KeyBinding::new("f8", Rename, None)]));
+    press("a", cx);
+    push_undo(&view, cx);
+    assert_eq!(regions(cx), ["Notifications"]);
+    assert!(cx.debug_bounds("toast-key").is_none());
+}
+
 #[gpui_kit::test]
 fn a_toast_that_goes_by_itself_leaves_the_focus(cx: &mut TestAppContext) {
     let (news, cx) = news(cx);

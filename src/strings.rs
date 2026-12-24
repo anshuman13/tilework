@@ -36,6 +36,8 @@ pub struct Strings {
     pub show_all: fn(usize) -> String,
     /// The button that closes a dialog, a side panel, a banner or a toast.
     pub close: &'static str,
+    /// What a screen reader calls the place of the toasts. The key that goes there follows it, as in "Notifications (F8)".
+    pub toasts: &'static str,
     /// The button that takes a tag away, with the tag's text.
     pub remove: fn(&str) -> String,
     /// What a screen reader calls the turning ring.
@@ -128,6 +130,7 @@ pub(crate) const ENGLISH: Strings = Strings {
     },
     show_all: |n| format!("Show all {n}"),
     close: "Close",
+    toasts: "Notifications",
     remove: |text| format!("Remove {text}"),
     loading: "Loading",
     pages: "Pages",
