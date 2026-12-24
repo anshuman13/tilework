@@ -228,6 +228,13 @@ middle number and has a line that starts with "Breaking:".
 - A toast stays while the pointer is on it. It went when its time was over.
 - A `Button`, an `IconButton` or a number of `Pagination` that is disabled while it has the focus keeps it until Tab goes on from
   there. After Next page reached the last page, no key moved the focus.
+- So do a `Link`, a `Checkbox`, a `Switch`, a `FilePicker`, a part of an `Accordion`, and `Field::select`, `combobox` and `code`.
+  Tab went to the top of the window after an app disabled one while it saved. `kit::primary_off` and `icon_button_off` keep the
+  focus too with the id of the button they stand in for.
+- A control that is disabled while it has the focus shows its ring to the keys.
+- The list of a `Field::select`, `combobox` or `date` that is disabled while it is open closes. It could still be used.
+- Tab passes a disabled `Field::text`, `area` or `number`.
+- Disabled `Choices::segments` and `tabs` show no hover, and a screen reader is told that the cross of a `Tag` is disabled.
 - A `kit::dialog` or `Modal` opened from a `popover` that closes keeps the focus, so Escape closes it and Tab stays in it.
 - When a `Modal`, `kit::dialog`, `CommandPalette` or `popover` closes and the part that opened it is gone, the focus goes to what
   had it before that part.

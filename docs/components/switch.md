@@ -106,7 +106,7 @@ Tab reaches it, and Enter or Space changes it.
 | `Switch` | A switch with its text at the left, for a setting that works at once. |
 | `Switch::new(id, label, on)` | A switch that is on or off. |
 | `.help(text)` | A muted line under the text. |
-| `.disabled(disabled)` | Cannot be changed now. |
+| `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.on_change(set)` | What a press does, with the new value. |
 | `kit::toggle(id, label, on, c)` | An on/off switch drawn in the accent. `label` is what a screen reader says; the caller handles the click. Tab reaches it, and Enter or Space presses it. |
 <!-- end -->

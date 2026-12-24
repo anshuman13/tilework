@@ -10,7 +10,10 @@ use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
 use image::RgbaImage;
 use tilework_gpui::menu::{self, Entry};
-use tilework_gpui::{Button, Colors, IconButton, Mode, Pagination, Palettes, Theme, code_block, kit, tokens};
+use tilework_gpui::{
+    Accordion, Button, Checkbox, Choices, Colors, FilePicker, IconButton, Link, Mode, Pagination, Palettes, Switch,
+    Theme, code_block, kit, tokens,
+};
 
 use super::offscreen::Shot;
 use super::rings::{LINE, Places, all, changed};
@@ -204,6 +207,29 @@ fn a_split_button_shows_which_part_is_pressed() {
     }
 }
 
+// What the parts of `draw` show at rest, under the pointer and pressed is the same, in this width from their left.
+fn shows_nothing(draw: Draw, width: Pixels) {
+    for mode in [Mode::Light, Mode::Dark] {
+        let (mut shot, places) = open(draw, 420., Palettes::default(), mode);
+        for (i, place) in places.iter().enumerate() {
+            let part = |p: RgbaImage| {
+                let wide = place.size.width.min(width);
+                cut(&p, Bounds::new(place.origin, size(wide, place.size.height)))
+            };
+            let rest = part(point_at(&mut shot, AWAY));
+            assert!(
+                rest == part(point_at(&mut shot, place.center())),
+                "{mode:?}, part {i}: hover"
+            );
+            assert!(
+                rest == part(press(&mut shot, place.center())),
+                "{mode:?}, part {i}: pressed"
+            );
+            let_go(&mut shot);
+        }
+    }
+}
+
 #[test]
 fn what_cannot_be_pressed_shows_nothing() {
     let draw: Draw = |c, _| {
@@ -223,26 +249,28 @@ fn what_cannot_be_pressed_shows_nothing() {
             Pagination::new("pages", 0, 3).disabled(true).into_any_element(),
         ]
     };
-    for mode in [Mode::Light, Mode::Dark] {
-        let (mut shot, places) = open(draw, 420., Palettes::default(), mode);
-        for (i, place) in places.iter().enumerate() {
-            // Without the tooltip and the turning ring, which come and go by themselves.
-            let part = |p: RgbaImage| {
-                let wide = place.size.width.min(px(8.));
-                cut(&p, Bounds::new(place.origin, size(wide, place.size.height)))
-            };
-            let rest = part(point_at(&mut shot, AWAY));
-            assert!(
-                rest == part(point_at(&mut shot, place.center())),
-                "{mode:?}, part {i}: hover"
-            );
-            assert!(
-                rest == part(press(&mut shot, place.center())),
-                "{mode:?}, part {i}: pressed"
-            );
-            let_go(&mut shot);
-        }
-    }
+    // Without the tooltip and the turning ring, which come and go by themselves.
+    shows_nothing(draw, px(8.));
+}
+
+#[test]
+fn a_disabled_control_shows_nothing_under_the_pointer() {
+    let draw: Draw = |_, _| {
+        vec![
+            Link::new("link", "Help").disabled(true).into_any_element(),
+            Checkbox::new("check", "Terms", false).disabled(true).into_any_element(),
+            Switch::new("switch", "Sync", false).disabled(true).into_any_element(),
+            Choices::segments("segments", "Range", ["Day", "Week", "Year"], 0)
+                .disabled(true)
+                .into_any_element(),
+            Choices::tabs("tabs", "Parts", ["Day", "Week", "Year"], 0)
+                .disabled(true)
+                .into_any_element(),
+            FilePicker::new("files", "Tickets").disabled(true).into_any_element(),
+            Accordion::new("parts").disabled_part("Baggage").into_any_element(),
+        ]
+    };
+    shows_nothing(draw, px(420.));
 }
 
 #[test]

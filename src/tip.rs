@@ -299,3 +299,47 @@ fn draw_tip(text: SharedString, button: Bounds<Pixels>, window: &mut Window, cx:
     tip.layout_as_root(room, window, cx);
     window.defer_draw(tip, Point::default(), TOP_PRIORITY + 1, None);
 }
+
+#[cfg(test)]
+mod tests {
+    use gpui_kit::accesskit::Node;
+    use gpui_kit::prelude::*;
+    use gpui_kit::{App, Context, Element, IntoElement, Render, Role, TestAppContext, Window, div};
+
+    use crate::{Checkbox, FilePicker, Link, Switch};
+
+    // GPUI's print of the accessibility tree leaves out what is disabled.
+    #[derive(Default)]
+    struct Page(Vec<bool>);
+
+    fn told(control: impl RenderOnce, window: &mut Window, cx: &mut App) -> bool {
+        let mut node = Node::new(Role::Unknown);
+        control.render(window, cx).into_element().write_a11y_info(&mut node);
+        node.is_disabled()
+    }
+
+    impl Render for Page {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            self.0.clear();
+            for off in [false, true] {
+                self.0.extend([
+                    told(Link::new("link", "Help").disabled(off), window, cx),
+                    told(Checkbox::new("check", "Terms", false).disabled(off), window, cx),
+                    told(Switch::new("switch", "Sync", false).disabled(off), window, cx),
+                    told(FilePicker::new("files", "Tickets").disabled(off), window, cx),
+                ]);
+            }
+            div()
+        }
+    }
+
+    #[gpui_kit::test]
+    fn a_screen_reader_is_told_that_a_control_is_disabled(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::init(cx);
+        });
+        let (page, cx) = cx.add_window_view(|_, _| Page::default());
+        assert_eq!(page.read_with(cx, |p, _| p.0.clone()), [[false; 4], [true; 4]].concat());
+    }
+}

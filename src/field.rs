@@ -20,7 +20,7 @@ use crate::hooks::hooks;
 use crate::kit::{NAME_W, cut_named, icon};
 use crate::results::{Nothing, with_results};
 use crate::said::{framed, numbered, plain, said};
-use crate::select_keys::with_keys;
+use crate::select_keys::{close_list, in_list, text, with_keys};
 use crate::slider::{Stops, room, slider, written};
 use crate::swipe::watch_text;
 use crate::theme::Theme;
@@ -137,8 +137,9 @@ impl Field {
     /// A line of text. A state that is `masked` makes it a password field.
     pub fn text(label: impl Into<SharedString>, state: &Entity<InputState>) -> Self {
         let input = state.clone();
-        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
+        Self::made(("field", state.entity_id()), label, true, move |given, _, cx| {
             let (said, disabled) = (given.said, given.disabled);
+            stop(&input, disabled, cx);
             let draw = move |before, after| {
                 let typed = Input::new(&input)
                     .appearance(false)
@@ -157,7 +158,8 @@ impl Field {
     /// Text over more lines. The state says how many it shows, with `rows` or `auto_grow`.
     pub fn area(label: impl Into<SharedString>, state: &Entity<TextareaState>) -> Self {
         let input = state.clone();
-        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
+        Self::made(("field", state.entity_id()), label, true, move |given, _, cx| {
+            stop(&input, given.disabled, cx);
             Textarea::new(&input)
                 .appearance(false)
                 .small()
@@ -171,8 +173,9 @@ impl Field {
     /// A number with a button to make it smaller and one to make it larger. The state holds its step and its ends.
     pub fn number(label: impl Into<SharedString>, state: &Entity<InputState>) -> Self {
         let input = state.clone();
-        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
+        Self::made(("field", state.entity_id()), label, true, move |given, _, cx| {
             let (said, disabled) = (given.said, given.disabled);
+            stop(&input, disabled, cx);
             let draw = move |before, after| {
                 let typed = NumberInput::new(&input)
                     .appearance(false)
@@ -194,7 +197,8 @@ impl Field {
         Self::made(("field", state.entity_id()), label, false, move |given, window, cx| {
             let c = Theme::of(cx).c;
             let state = input.read(cx);
-            let focus = state.focus_handle(cx);
+            // Also for the input in it, which has the same focus.
+            let focus = state.focus_handle(cx).tab_index(0).tab_stop(!given.disabled);
             let typing = !given.disabled && focus.is_focused(window);
             let typed: Vec<char> = state.value().chars().collect();
             let next = typed.len().min(state.len().saturating_sub(1));
@@ -249,9 +253,7 @@ impl Field {
                 .role(Role::TextInput)
                 .aria_label(given.said)
                 .when(!state.is_masked(), |d| d.aria_value(state.value().clone()))
-                .when(!given.disabled, |d| {
-                    d.track_focus(&focus.clone().tab_index(0).tab_stop(true))
-                })
+                .when(!given.disabled || focus.is_focused(window), |d| d.track_focus(&focus))
                 .child(boxes)
                 .a11y_disabled(given.disabled)
                 .into_any_element()
@@ -269,6 +271,7 @@ impl Field {
         let select = state.clone();
         Self::made(("field", state.entity_id()), label, true, move |given, window, cx| {
             let nothing = Nothing::default();
+            let said = given.said.clone();
             let list = Select::new(&select)
                 .id(("select", select.entity_id()))
                 .appearance(false)
@@ -279,8 +282,20 @@ impl Field {
                 .empty(nothing.drawn())
                 .disabled(given.disabled)
                 .when(given.disabled, |d| d.opacity(tokens::OFF));
-            with_keys(list, &select, window, cx)
+            // gpui-kit lets go of the focus of a disabled one, so this part has it until the user moves it.
+            let focus = select.focus_handle(cx);
+            let kept = given.disabled && focus.is_focused(window) && !in_list("Select", window);
+            let value = select.read(cx).selected_value().and_then(|value| text(value));
+            with_keys(list, &select, given.disabled, window, cx)
                 .child(nothing.tell(""))
+                .id("select")
+                .when(kept, |d| {
+                    d.track_focus(&focus.tab_index(0).tab_stop(false))
+                        .role(Role::ComboBox)
+                        .aria_label(said)
+                        .when_some(value, |d, value| d.aria_value(value))
+                })
+                .a11y_disabled(given.disabled)
                 .into_any_element()
         })
         .focused_by(state)
@@ -303,11 +318,19 @@ impl Field {
                 .empty(nothing.drawn())
                 .disabled(given.disabled)
                 .when(given.disabled, |d| d.opacity(tokens::OFF));
+            if given.disabled {
+                close_list("Combobox", &combobox, window, cx);
+            }
+            // As in `select`.
+            let focus = combobox.focus_handle(cx);
+            let kept = given.disabled && focus.is_focused(window) && !in_list("Combobox", window);
             // The combobox cannot be named, so a group around it is.
             with_results(list, nothing, &combobox, window, cx)
                 .id("combobox")
                 .role(Role::Group)
                 .aria_label(given.said)
+                .when(kept, |d| d.track_focus(&focus.tab_index(0).tab_stop(false)))
+                .a11y_disabled(given.disabled)
                 .into_any_element()
         })
         .focused_by(state)
@@ -327,7 +350,7 @@ impl Field {
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose_date.into()))
                 .disabled(given.disabled)
                 .when(given.disabled, |d| d.opacity(tokens::OFF));
-            days::with_keys(picker, &date, name, window, cx)
+            days::with_keys(picker, &date, name, given.disabled, window, cx)
         })
         .focused_by(state);
         field.find_keys = Some(Box::new(move |window, cx| {
@@ -427,7 +450,7 @@ impl Field {
         self
     }
 
-    /// Cannot be changed now.
+    /// Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -569,6 +592,11 @@ impl Beside {
     }
 }
 
+// Tab passes an input that is off, where gpui-kit would stop. The input draws itself with what is set here.
+fn stop<S: Focusable>(input: &Entity<S>, off: bool, cx: &App) {
+    let _ = input.focus_handle(cx).tab_stop(!off);
+}
+
 // A long value scrolls sideways, so a swipe over it stays on the page.
 fn watched(typed: impl IntoElement, input: &Entity<InputState>) -> AnyElement {
     div()
@@ -590,12 +618,18 @@ impl RenderOnce for Field {
             .flatten()
             .collect();
         let disabled = self.disabled;
-        let line = match (&self.error, focused && !disabled) {
+        // One that is disabled while it has the focus shows it to the keys.
+        let here = focused && (!disabled || window.last_input_was_keyboard());
+        let line = match (&self.error, here) {
             (Some(_), _) => c.err,
             (_, true) => c.focus,
             _ => c.border_strong,
         };
-        let line = if disabled { line.opacity(tokens::OFF) } else { line };
+        let line = if disabled && !here {
+            line.opacity(tokens::OFF)
+        } else {
+            line
+        };
         let given = Given {
             said: name.join(", ").into(),
             placeholder: self.placeholder,

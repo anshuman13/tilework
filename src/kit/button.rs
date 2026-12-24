@@ -84,6 +84,21 @@ fn filled_stop(control: Stateful<Div>, fill: Hsla, ink: Hsla) -> Stateful<Div> {
         .focus_visible(ring_inside(fill, ink))
 }
 
+// For a button that is off: Tab passes it. GPUI keeps the focus of an element by its id, so one with the id of the button
+// it stands in for has that focus, and Tab goes on from there.
+fn off_stop(control: Stateful<Div>, c: &Colors) -> Stateful<Div> {
+    tab_stop(control, c)
+        .tab_stop(false)
+        // A click leaves the focus where it is.
+        .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
+        // Else Enter and Space would click, where the caller adds `on_click` to either button.
+        .capture_key_down(|e, window, _| {
+            if matches!(e.keystroke.key.as_str(), "enter" | "space") {
+                window.prevent_default();
+            }
+        })
+}
+
 // The ring of a filled part with a border: a line in `ink` just inside its edge, because the colour of the focus hardly
 // shows on a fill in the accent. A shadow takes no room, so the part keeps its size.
 pub(crate) fn ring_inside(fill: Hsla, ink: Hsla) -> impl Fn(StyleRefinement) -> StyleRefinement {
@@ -107,14 +122,15 @@ pub(crate) fn ring_inside(fill: Hsla, ink: Hsla) -> impl Fn(StyleRefinement) -> 
 /// # }
 /// ```
 pub fn primary(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_name: &str, c: &Colors) -> Stateful<Div> {
-    let button = primary_still(id, label, icon_name, c)
+    let button = primary_still(id, label, icon_name, 1., c)
         .cursor_pointer()
         .hover(|d| d.opacity(0.9))
         .active(pressed_filled(c.primary, c.on_primary, c));
     filled_stop(button, c.primary, c.on_primary)
 }
 
-/// The primary button while it cannot be used. Tab passes it.
+/// The primary button while it cannot be used. Tab passes it. With the id of the button it stands in for, it keeps the
+/// focus.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -129,16 +145,18 @@ pub fn primary_off(
     icon_name: &str,
     c: &Colors,
 ) -> Stateful<Div> {
-    primary_still(id, label, icon_name, c).opacity(0.4)
+    off_stop(primary_still(id, label, icon_name, 0.4, c), c)
 }
 
 fn primary_still(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,
     icon_name: &str,
+    shown: f32,
     c: &Colors,
 ) -> Stateful<Div> {
     let label = label.into();
+    let ink = c.on_primary.opacity(shown);
     div()
         .id(id)
         .role(Role::Button)
@@ -153,12 +171,12 @@ fn primary_still(
         .border_1()
         .border_color(transparent_black())
         .rounded(tokens::R_CONTROL)
-        .bg(c.primary)
-        .text_color(c.on_primary)
+        .bg(c.primary.opacity(shown))
+        .text_color(ink)
         .text_size(tokens::TEXT_SMALL)
         .font_weight(FontWeight::MEDIUM)
         .max_w_full()
-        .child(icon(icon_name, px(14.), c.on_primary))
+        .child(icon(icon_name, px(14.), ink))
         .child(div().min_w_0().truncate().child(label))
 }
 
@@ -218,7 +236,7 @@ pub fn icon_button(
 ) -> Stateful<Div> {
     // See-through, so that it shows on a hovered row too.
     let fill = c.fg_muted.opacity(tokens::TINT * 2.);
-    let button = icon_still(id, icon_name, c)
+    let button = icon_still(id, icon_name, c.fg_muted)
         .role(Role::Button)
         .aria_label(label)
         .cursor_pointer()
@@ -228,7 +246,7 @@ pub fn icon_button(
 }
 
 /// The icon button while it cannot be used. Tab passes it, also with a `tip`; an [`IconButton`](crate::IconButton) can say
-/// its reason to the keys.
+/// its reason to the keys. With the id of the button it stands in for, it keeps the focus.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -244,13 +262,13 @@ pub fn icon_button_off(
     icon_name: &str,
     c: &Colors,
 ) -> Stateful<Div> {
-    icon_still(id, icon_name, c)
+    let button = icon_still(id, icon_name, c.fg_muted.opacity(0.35))
         .role(Role::Button)
-        .aria_label(label)
-        .opacity(0.35)
+        .aria_label(label);
+    off_stop(button, c)
 }
 
-pub(super) fn icon_still(id: impl Into<ElementId>, icon_name: &str, c: &Colors) -> Stateful<Div> {
+pub(super) fn icon_still(id: impl Into<ElementId>, icon_name: &str, color: Hsla) -> Stateful<Div> {
     div()
         .id(id)
         .flex()
@@ -262,7 +280,7 @@ pub(super) fn icon_still(id: impl Into<ElementId>, icon_name: &str, c: &Colors) 
         .border_1()
         .border_color(transparent_black())
         .rounded(tokens::R_CONTROL)
-        .child(icon(icon_name, px(15.), c.fg_muted))
+        .child(icon(icon_name, px(15.), color))
 }
 
 /// An icon button that shows only while its row is hovered or the button has the focus from the keyboard.
@@ -400,7 +418,9 @@ pub(crate) fn track(parts: impl IntoElement, c: &Colors) -> Div {
 /// # }
 /// ```
 pub fn seg_item(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, c: &Colors) -> Stateful<Div> {
-    tab_stop(segment(id, label, on, c), c)
+    let strong = c.fg_strong;
+    let part = segment(id, label, on, c).when(!on, |d| d.hover(move |d| d.text_color(strong)));
+    tab_stop(part, c)
 }
 
 // Its look, for a control that moves through its parts with the arrows.
@@ -428,7 +448,7 @@ pub(crate) fn segment(id: impl Into<ElementId>, label: impl Into<SharedString>, 
                 .text_color(c.fg_strong)
                 .font_weight(FontWeight::MEDIUM)
         })
-        .when(!on, |d| d.text_color(c.fg_muted).hover(|d| d.text_color(c.fg_strong)))
+        .when(!on, |d| d.text_color(c.fg_muted))
         .child(div().min_w_0().truncate().child(label))
 }
 

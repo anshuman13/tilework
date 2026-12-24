@@ -3,15 +3,16 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
+use gpui_kit::TestSupportExt;
 use gpui_kit::component::ElementExt;
 use gpui_kit::component::IndexPath;
 use gpui_kit::component::calendar::Date;
 use gpui_kit::component::combobox::{ComboboxEvent, ComboboxState};
 use gpui_kit::component::date_picker::{DatePickerEvent, DatePickerState};
-use gpui_kit::component::input::{InputState, OtpState};
+use gpui_kit::component::input::{InputState, OtpState, TextareaState};
 use gpui_kit::component::select::{SearchableVec, SelectEvent, SelectItem, SelectState};
 use gpui_kit::component::slider::{SliderEvent, SliderState, SliderValue};
-use gpui_kit::component::time_field::TimePrecision;
+use gpui_kit::component::time_field::{TimeFieldState, TimePrecision};
 use gpui_kit::component::tree::{TreeItem, TreeState};
 use gpui_kit::prelude::*;
 use gpui_kit::test::{TestEventExt, TestQueryExt, TestWindowExt};
@@ -29,9 +30,9 @@ use tilework_gpui::swipe::Swipe;
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Accordion, Banner, Breadcrumbs, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab,
-    DocTabs, Field, FilePicker, Hooks, IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Tag,
-    Timeline, Toast, Toasts, Tone, code_block, dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split,
-    stat, status_bar, status_item, tokens, toolbar, window_bar,
+    DocTabs, Field, FilePicker, Hooks, IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar,
+    Switch, Tag, Timeline, Toast, Toasts, Tone, code_block, dark, facts, in_view, kbd, keys, kit, nav, popover,
+    select_state, split, stat, status_bar, status_item, tokens, toolbar, window_bar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -10811,4 +10812,347 @@ fn an_app_finds_a_row_that_is_in_no_list(cx: &mut TestAppContext) {
     cx.update(|window, cx| keys::go(7_usize, &ScrollHandle::new(), window, cx));
     keep([0, 7], &page, cx);
     enter("trips 7", &page, cx);
+}
+
+// Between two buttons, one control at a time, which is `off` while the app saves.
+struct Saving {
+    page: FocusHandle,
+    at: usize,
+    off: bool,
+    said: Vec<String>,
+    line: Entity<InputState>,
+    lines: Entity<TextareaState>,
+    number: Entity<InputState>,
+    code: Entity<OtpState>,
+    town: Entity<SelectState<SearchableVec<SharedString>>>,
+    stops: Entity<ComboboxState<SearchableVec<SharedString>>>,
+    day: Entity<DatePickerState>,
+    hour: Entity<TimeFieldState>,
+    volume: Entity<SliderState>,
+}
+
+type Draws = fn(&Saving, bool, Say) -> AnyElement;
+type Say = Rc<dyn Fn(&mut App)>;
+
+// Each control that can be disabled: the name a screen reader gets, how often Tab is pressed to reach it, a key that does
+// something in it, and how it is drawn.
+const SAVING: [(&str, usize, &str, Draws); 26] = [
+    ("Save", 1, "enter", |_, off, say| {
+        Button::new("it", "Save")
+            .disabled(off)
+            .on_click(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("More", 2, "enter", |_, off, _| {
+        Button::new("it", "Save")
+            .disabled(off)
+            .others(vec![Entry::new("Later", "", |_, _| {})])
+            .into_any_element()
+    }),
+    ("Pin", 1, "space", |_, off, say| {
+        IconButton::new("it", "Pin", "pinned")
+            .disabled(off)
+            .on_click(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Help", 1, "enter", |_, off, say| {
+        Link::new("it", "Help")
+            .disabled(off)
+            .on_click(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Terms", 1, "space", |_, off, say| {
+        Checkbox::new("it", "Terms", false)
+            .disabled(off)
+            .on_change(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Sync", 1, "space", |_, off, say| {
+        Switch::new("it", "Sync", false)
+            .disabled(off)
+            .on_change(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Tickets", 1, "enter", |_, off, say| {
+        FilePicker::new("it", "Tickets")
+            .disabled(off)
+            .on_pick(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Week", 1, "down", |_, off, say| {
+        Choices::radio("it", "Range", ["Day", "Week", "Month"], 1)
+            .disabled(off)
+            .on_pick(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Week", 1, "right", |_, off, say| {
+        Choices::segments("it", "Range", ["Day", "Week", "Month"], 1)
+            .disabled(off)
+            .on_pick(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Week", 1, "left", |_, off, say| {
+        Choices::tabs("it", "Range", ["Day", "Week", "Month"], 1)
+            .disabled(off)
+            .on_pick(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Page 2", 3, "enter", |_, off, say| {
+        Pagination::new("it", 1, 3)
+            .disabled(off)
+            .on_pick(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Baggage", 1, "enter", |_, off, _| {
+        let all = Accordion::new("it");
+        if off {
+            all.disabled_part("Baggage")
+        } else {
+            all.part("Baggage", "Two bags")
+        }
+        .into_any_element()
+    }),
+    ("Remove Oslo", 1, "enter", |_, off, say| {
+        Tag::new("it", "Oslo")
+            .disabled(off)
+            .on_remove(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("New", 1, "enter", |_, off, say| {
+        let make = if off { kit::primary_off } else { kit::primary };
+        make("it", "New", "add", &dark())
+            .on_click(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Edit", 1, "space", |_, off, say| {
+        let make = if off { kit::icon_button_off } else { kit::icon_button };
+        make("it", "Edit", "edit", &dark())
+            .on_click(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+    ("Line", 1, "x", |s, off, _| {
+        Field::text("Line", &s.line).disabled(off).into_any_element()
+    }),
+    ("Lines", 1, "x", |s, off, _| {
+        Field::area("Lines", &s.lines).disabled(off).into_any_element()
+    }),
+    ("Bags", 1, "4", |s, off, _| {
+        Field::number("Bags", &s.number).disabled(off).into_any_element()
+    }),
+    ("Code", 1, "4", |s, off, _| {
+        Field::code("Code", &s.code).disabled(off).into_any_element()
+    }),
+    ("Town", 1, "enter", |s, off, _| {
+        Field::select("Town", &s.town).disabled(off).into_any_element()
+    }),
+    ("Stops", 1, "enter", |s, off, _| {
+        Field::combobox("Stops", &s.stops).disabled(off).into_any_element()
+    }),
+    ("Day", 1, "enter", |s, off, _| {
+        Field::date("Day", &s.day).disabled(off).into_any_element()
+    }),
+    ("Hour", 1, "up", |s, off, _| {
+        Field::time("Hour", &s.hour).disabled(off).into_any_element()
+    }),
+    ("Volume", 1, "right", |s, off, _| {
+        Field::slider("Volume", &s.volume).disabled(off).into_any_element()
+    }),
+    ("Terms", 1, "space", |_, off, say| {
+        let one = Checkbox::new("it", "Terms", None)
+            .help("Of the trip")
+            .disabled(off)
+            .on_change(move |_, _, cx| say(cx));
+        Field::new("Before you book", one).into_any_element()
+    }),
+    ("Docs", 1, "enter", |_, off, say| {
+        Link::new("it", "Docs")
+            .url("https://example.com")
+            .disabled(off)
+            .on_click(move |_, _, cx| say(cx))
+            .into_any_element()
+    }),
+];
+
+impl Render for Saving {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let this = cx.entity();
+        let say: Say = Rc::new(move |cx| this.update(cx, |s, _| s.said.push("done".into())));
+        div()
+            .size_full()
+            .child(div().id("page").track_focus(&self.page))
+            .child(Button::new("before", "Before"))
+            .child(
+                div()
+                    .id(("control", self.at))
+                    .test_support()
+                    .w(px(300.))
+                    .child(SAVING[self.at].3(self, self.off, say)),
+            )
+            .child(Button::new("after", "After"))
+    }
+}
+
+impl Saving {
+    // All that a key or a click can change in a control.
+    fn values(&self, cx: &App) -> String {
+        format!(
+            "{:?} {} {} {} {} {:?} {:?} {:?} {:?} {:?}",
+            self.said,
+            self.line.read(cx).value(),
+            self.lines.read(cx).value(),
+            self.number.read(cx).value(),
+            self.code.read(cx).value(),
+            self.town.read(cx).selected_value(),
+            self.stops.read(cx).selected_values(),
+            self.day.read(cx).date(),
+            self.hour.read(cx).time(),
+            self.volume.read(cx).value(),
+        )
+    }
+}
+
+fn saving(cx: &mut TestAppContext) -> (Entity<Saving>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let towns = || SearchableVec::new(["Oslo", "Bergen"].map(SharedString::from).to_vec());
+            let saving = Saving {
+                page: cx.focus_handle(),
+                at: 0,
+                off: false,
+                said: vec![],
+                line: cx.new(|cx| InputState::new(window, cx)),
+                lines: cx.new(|cx| TextareaState::new(window, cx)),
+                number: cx.new(|cx| InputState::new(window, cx).default_value("2")),
+                code: cx.new(|cx| OtpState::new(4, window, cx)),
+                town: cx.new(|cx| SelectState::new(towns(), Some(IndexPath::new(0)), window, cx)),
+                stops: cx.new(|cx| ComboboxState::new(towns(), vec![], window, cx).multiple(true)),
+                day: cx.new(|cx| DatePickerState::new(window, cx)),
+                hour: cx.new(|cx| TimeFieldState::new(window, cx)),
+                volume: cx.new(|_| SliderState::new().default_value(40.)),
+            };
+            cx.new(|_| saving)
+        })
+    });
+    let (handle, view) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    (view, cx)
+}
+
+fn turn(off: bool, view: &Entity<Saving>, cx: &mut VisualTestContext) {
+    view.update(cx, |s, cx| {
+        s.off = off;
+        cx.notify();
+    });
+    cx.run_until_parked();
+}
+
+// Shows the control at `at` and goes to it with Tab.
+fn start(at: usize, view: &Entity<Saving>, cx: &mut VisualTestContext) {
+    view.update_in(cx, |s, window, cx| {
+        (s.at, s.off) = (at, false);
+        s.page.focus(window, cx);
+        cx.notify();
+    });
+    cx.run_until_parked();
+    for _ in 0..=SAVING[at].1 {
+        press("tab", cx);
+    }
+}
+
+#[gpui_kit::test]
+fn a_control_that_is_disabled_keeps_the_focus_until_tab(cx: &mut TestAppContext) {
+    let (view, cx) = saving(cx);
+    let values = |cx: &VisualTestContext| view.read_with(cx, |s, cx| s.values(cx));
+    let open = |cx: &mut VisualTestContext| nodes(cx).iter().any(|n| n["aria"]["expanded"] == true);
+    for (at, (name, _, key, _)) in SAVING.into_iter().enumerate() {
+        let what = format!("{name}, {at}");
+        for (leave, to) in [("tab", "After"), ("shift-tab", "Before")] {
+            start(at, &view, cx);
+            let had = focus_of(cx);
+            let focus = focus_now(cx);
+            // gpui-kit gives a combobox no name, so the group around it has the focus.
+            let told = if name == "Stops" {
+                ("Group".into(), name.into())
+            } else {
+                had
+            };
+            let before = values(cx);
+            turn(true, &view, cx);
+            let kept = |cx: &mut VisualTestContext, by: &str| {
+                assert_eq!(focus_now(cx), focus, "{what}: {by}");
+                assert_eq!(focus_of(cx), told, "{what}: {by}");
+                assert_eq!(values(cx), before, "{what}: {by}");
+                assert!(!cx.did_prompt_for_paths(), "{what}: {by}");
+            };
+            kept(cx, "disabled");
+            for key in ["enter", "space", "up", "down", "left", "right", "home", "x", "4"] {
+                press(key, cx);
+                kept(cx, key);
+            }
+            let middle = cx.update(|window, cx| {
+                window.render_frame(cx);
+                window.find(("control", at)).bounds().center()
+            });
+            // The app itself leaves `on_click` out of the ones of `kit`, and this one tests the keys with it.
+            let places = [middle, point(px(12.), middle.y)];
+            for place in places.into_iter().filter(|_| !["New", "Edit"].contains(&name)) {
+                cx.simulate_click(place, Default::default());
+                cx.run_until_parked();
+                kept(cx, "click");
+            }
+            press(leave, cx);
+            assert_eq!(focused_name(cx), to, "{what}");
+            // Now it is passed.
+            for (key, to) in [("tab", "After"), ("shift-tab", "Before"), ("tab", "After")] {
+                if focused_name(cx) != to {
+                    press(key, cx);
+                }
+                assert_eq!(focused_name(cx), to, "{what}: {key}");
+            }
+        }
+        // It works again, with the focus still on it.
+        start(at, &view, cx);
+        let (had, focus) = (focus_of(cx), focus_now(cx));
+        turn(true, &view, cx);
+        turn(false, &view, cx);
+        assert_eq!((focus_of(cx), focus_now(cx)), (had.clone(), focus.clone()), "{what}");
+        let before = (values(cx), open(cx));
+        press(key, cx);
+        let asked = cx.did_prompt_for_paths();
+        if asked {
+            cx.simulate_path_prompt_response(|_| None);
+        }
+        let after = (values(cx), open(cx));
+        assert!(asked || before != after || focus_now(cx) != focus, "{what}: {key}");
+        press("escape", cx);
+    }
+}
+
+#[gpui_kit::test]
+fn a_list_that_is_open_as_its_field_is_disabled_closes(cx: &mut TestAppContext) {
+    let (view, cx) = saving(cx);
+    for (at, (name, ..)) in SAVING.into_iter().enumerate() {
+        if !["Town", "Stops", "Day"].contains(&name) {
+            continue;
+        }
+        start(at, &view, cx);
+        let field = focus_now(cx);
+        press("enter", cx);
+        assert_ne!(focus_now(cx), field, "{name}");
+        turn(true, &view, cx);
+        assert_eq!(focus_now(cx), field, "{name}");
+        let before = view.read_with(cx, |s, cx| s.values(cx));
+        for key in ["down", "enter"] {
+            press(key, cx);
+        }
+        assert_eq!(view.read_with(cx, |s, cx| s.values(cx)), before, "{name}");
+        press("tab", cx);
+        assert_eq!(focused_name(cx), "After", "{name}");
+    }
 }

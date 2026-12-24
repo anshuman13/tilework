@@ -94,7 +94,7 @@ Enter or a letter opens it. The arrow keys, Home, End and letters move, Enter ch
 | `.help(text)` | A muted line under the field. An error takes its place. |
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. |
 | `.required()` | Must be filled in. |
-| `.disabled(disabled)` | Cannot be changed now. |
+| `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.placeholder(text)` | What a select, combobox or date shows without a choice. Text fields have it in their state. |
 | `.prefix(el)` | Something before the text of a text or number field, such as an icon. The value keeps 96px: a longer plain text is cut and shows in full in a tooltip. |
 | `.suffix(el)` | Something after the text of a text or number field, such as "kg". A screen reader says plain text after the label. A long one is cut as in `prefix`. |

@@ -100,7 +100,7 @@ Tab reaches it, and Enter or Space presses it. Tab also shows its tooltip, and p
 | `.disabled(disabled)` | Cannot be pressed now. Tab passes it, unless it has a `tip`. If it has the focus by then, it keeps it. |
 | `.on_click(click)` | What a press does. |
 | `kit::icon_button(id, label, icon_name, c)` | An icon button. `label` is what a screen reader says; show it with `tip` too. Tab reaches it, and Enter or Space presses it. |
-| `kit::icon_button_off(id, label, icon_name, c)` | The icon button while it cannot be used. Tab passes it, also with a `tip`; an `IconButton` can say its reason to the keys. |
+| `kit::icon_button_off(id, label, icon_name, c)` | The icon button while it cannot be used. Tab passes it, also with a `tip`; an `IconButton` can say its reason to the keys. With the id of the button it stands in for, it keeps the focus. |
 | `kit::hover_button(id, label, icon_name, c)` | An icon button that shows only while its row is hovered or the button has the focus from the keyboard. |
 <!-- end -->
 

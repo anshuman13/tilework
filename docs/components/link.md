@@ -91,7 +91,7 @@ A screen reader does not say that the link leaves the app.
 | `Link` | Text that goes somewhere: a page of the app with `on_click`, or a web page with `url`. |
 | `Link::new(id, label)` | A link with this text. |
 | `.url(url)` | Opens this address in the browser, and shows an arrow that says so. |
-| `.disabled(disabled)` | Goes nowhere now. |
+| `.disabled(disabled)` | Goes nowhere now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.on_click(click)` | What a press does, before the address opens. |
 <!-- end -->
 

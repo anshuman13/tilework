@@ -150,7 +150,7 @@ Tab reaches each box and Space changes it.
 | `Checkbox` | A box that is on or off by itself, with its text. Use a `Switch` for what works at once. |
 | `Checkbox::new(id, label, on)` | `on` is a `bool`, or `None` when some of the boxes below it are on and some is not. |
 | `.help(text)` | A muted line under the text. |
-| `.disabled(disabled)` | Cannot be changed now. |
+| `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.invalid(invalid)` | Marks it as wrong, such as terms that are not accepted. |
 | `.on_change(set)` | What a press does, with the new value. A box that was half on goes on. |
 | `kit::check(done, c)` | The round check of a task row; done fills it with the primary colour and a tick. A screen reader is told the state with the row around it, unless that row has an `aria_toggled`. |

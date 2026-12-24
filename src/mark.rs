@@ -3,6 +3,7 @@ use std::fmt;
 use std::rc::Rc;
 use std::time::Duration;
 
+use gpui_kit::base::A11yDisabledExt;
 use gpui_kit::component::kbd::Kbd;
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
@@ -13,7 +14,6 @@ use crate::hooks::hooks;
 use crate::keys::same_row;
 use crate::kit::{self, icon};
 use crate::press::pressed;
-use crate::reveal::placed;
 use crate::said::{Said, apart, said, say_plain};
 use crate::theme::Theme;
 use crate::tip::tip_stop;
@@ -424,7 +424,7 @@ impl RenderOnce for Tag {
         let button = self.remove.map(|take| {
             let cross = window.use_keyed_state(key.clone(), cx, Cross::new);
             let focus = cross.read(cx).focus.clone();
-            let button = placed(div(), None)
+            let button = div()
                 .id("remove")
                 .role(Role::Button)
                 .aria_label(label)
@@ -443,7 +443,7 @@ impl RenderOnce for Tag {
                             take(e, w, cx);
                         })
                 });
-            tip_stop(button, &key, None, Some(focus), off, window, cx)
+            tip_stop(button, &key, None, Some(focus), off, window, cx).a11y_disabled(off)
         });
         div()
             .id(self.id)

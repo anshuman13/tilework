@@ -18,7 +18,7 @@ use crate::theme::Theme;
 use crate::tip::{tip_now, tip_stop};
 use crate::tokens;
 
-fn faded(color: Hsla, off: bool) -> Hsla {
+pub(crate) fn faded(color: Hsla, off: bool) -> Hsla {
     if off { color.opacity(tokens::OFF) } else { color }
 }
 
@@ -573,7 +573,7 @@ impl Link {
         self
     }
 
-    /// Goes nowhere now.
+    /// Goes nowhere now. Tab passes it. If it has the focus by then, it keeps it.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -587,11 +587,12 @@ impl Link {
 }
 
 impl RenderOnce for Link {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let (url, click) = (self.url, self.click);
-        div()
-            .id(self.id)
+        let color = faded(c.accent, self.disabled);
+        let link = div()
+            .id(self.id.clone())
             .role(Role::Link)
             .aria_label(self.label.clone())
             .flex()
@@ -602,27 +603,23 @@ impl RenderOnce for Link {
             .rounded(tokens::R_ROW)
             .border_1()
             .border_color(transparent_black())
-            .text_color(c.accent)
+            .text_color(color)
             .child(div().min_w_0().truncate().child(self.label))
             .when(url.is_some(), |d| {
-                d.child(icon("link-external", tokens::ICON_SMALL, c.accent))
+                d.child(icon("link-external", tokens::ICON_SMALL, color))
             })
-            .when(self.disabled, |d| d.opacity(tokens::OFF))
+            .focus_visible(move |d| d.border_color(c.focus))
             .when(!self.disabled, |d| {
-                d.tab_index(0)
-                    .cursor_pointer()
-                    .hover(|d| d.underline())
-                    .focus_visible(move |d| d.border_color(c.focus))
-                    .on_click(move |e, w, cx| {
-                        if let Some(click) = &click {
-                            click(e, w, cx);
-                        }
-                        if let Some(url) = &url {
-                            cx.open_url(url);
-                        }
-                    })
-            })
-            .a11y_disabled(self.disabled)
+                d.cursor_pointer().hover(|d| d.underline()).on_click(move |e, w, cx| {
+                    if let Some(click) = &click {
+                        click(e, w, cx);
+                    }
+                    if let Some(url) = &url {
+                        cx.open_url(url);
+                    }
+                })
+            });
+        tip_stop(link, &self.id, None, None, self.disabled, window, cx).a11y_disabled(self.disabled)
     }
 }
 

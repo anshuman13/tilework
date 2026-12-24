@@ -31,7 +31,7 @@ Press Tab, and a ring shows which control has the focus, inside the edge of a fi
 
 ## Keys
 
-Tab stops once at a list, tree, toolbar or tabs, where arrows move, and passes a disabled button without `tip`.
+Tab stops once at a list, tree, toolbar or tabs, where arrows move, and passes a disabled control without `tip`.
 
 | Key | What it does |
 | --- | --- |
@@ -49,7 +49,7 @@ Tab stops once at a list, tree, toolbar or tabs, where arrows move, and passes a
 ## Do and don't
 
 - Do put the focus in the first field when a form opens.
-- Do focus the next row when one goes. `keys::over`, a dialog, a tag and a disabled button see to it themselves.
+- Do focus the next row when one goes. `keys::over`, a dialog, a tag and a disabled control see to it themselves.
 - Don't take the focus away while someone types.
 - Don't hide the only way to an action behind a right click or a drag.
 

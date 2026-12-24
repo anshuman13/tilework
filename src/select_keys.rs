@@ -1,7 +1,7 @@
 // Home, End and letters in a select, which gpui-kit does not have.
 use std::any::Any;
 
-use gpui_kit::base::actions::{Confirm, SelectDown};
+use gpui_kit::base::actions::{Cancel, Confirm, SelectDown};
 use gpui_kit::component::IndexPath;
 use gpui_kit::component::select::{SelectDelegate, SelectItem, SelectState};
 use gpui_kit::prelude::*;
@@ -37,7 +37,7 @@ struct Typed {
 type Value<D> = <<D as SelectDelegate>::Item as SelectItem>::Value;
 
 // gpui-kit gives out the value of an entry and not its title. For plain texts they are the same.
-fn text(value: &dyn Any) -> Option<SharedString> {
+pub(crate) fn text(value: &dyn Any) -> Option<SharedString> {
     if let Some(text) = value.downcast_ref::<SharedString>() {
         return Some(text.clone());
     }
@@ -178,10 +178,29 @@ where
     }
 }
 
-/// Gives the keys to `select`, which draws `state`.
+/// Whether the focus is in the open list of a `control`, by the key contexts of gpui-kit.
+pub(crate) fn in_list(control: &str, window: &Window) -> bool {
+    let stack = window.context_stack();
+    let last = |name: &str| stack.iter().rposition(|part| part.contains(name));
+    last("List") > last(control)
+}
+
+/// Closes the list of a select or combobox that is disabled while the list is open, which gives the focus back to it.
+pub(crate) fn close_list<S: Focusable>(control: &'static str, state: &Entity<S>, window: &mut Window, cx: &mut App) {
+    let state = state.clone();
+    window.defer(cx, move |window, cx| {
+        let list = state.focus_handle(cx);
+        if list.contains_focused(window, cx) && in_list(control, window) {
+            list.dispatch_action(&Cancel, window, cx);
+        }
+    });
+}
+
+/// Gives the keys to `select`, which draws `state`, unless it is `off`.
 pub(crate) fn with_keys<D>(
     select: impl IntoElement,
     state: &Entity<SelectState<D>>,
+    off: bool,
     window: &mut Window,
     cx: &mut App,
 ) -> Div
@@ -189,6 +208,10 @@ where
     D: SelectDelegate + 'static,
     Value<D>: PartialEq + Clone,
 {
+    if off {
+        close_list("Select", state, window, cx);
+        return div().child(select);
+    }
     let id = ("select-keys", state.entity_id());
     let typed = window.use_keyed_state(id, cx, |_, _| Typed::default());
     if let Some(key) = typed.update(cx, |typed, _| typed.opened_by.take()) {

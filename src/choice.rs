@@ -11,14 +11,23 @@ use crate::colours::Colors;
 use crate::kit::{self, icon};
 use crate::reveal::TabRow;
 use crate::theme::Theme;
+use crate::tip::tip_stop;
 use crate::tokens;
 
 type Set = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 type Pick = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
 // A mark with its text and a muted line under it, which are pressed as one.
-fn labelled(mark: impl IntoElement, label: SharedString, help: Option<SharedString>, c: &Colors) -> [AnyElement; 2] {
-    let text = div()
+fn labelled(
+    mark: impl IntoElement,
+    label: SharedString,
+    help: Option<SharedString>,
+    off: bool,
+    c: &Colors,
+) -> [AnyElement; 2] {
+    // Fades the parts and not the control, whose ring would fade too.
+    let part = || div().when(off, |d| d.opacity(tokens::OFF));
+    let text = part()
         .flex()
         .flex_col()
         .min_w_0()
@@ -27,7 +36,7 @@ fn labelled(mark: impl IntoElement, label: SharedString, help: Option<SharedStri
         .child(label)
         .children(help.map(|h| div().text_size(tokens::TEXT_SMALL).text_color(c.fg_muted).child(h)));
     // The mark stands in the middle of the first line.
-    let mark = div().flex_none().pt(tokens::SPACE_2).child(mark);
+    let mark = part().flex_none().pt(tokens::SPACE_2).child(mark);
     [mark.into_any_element(), text.into_any_element()]
 }
 
@@ -83,7 +92,7 @@ impl Checkbox {
         self
     }
 
-    /// Cannot be changed now.
+    /// Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -103,7 +112,7 @@ impl Checkbox {
 }
 
 impl RenderOnce for Checkbox {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let (on, disabled) = (self.on, self.disabled);
         let lit = on != Some(false);
@@ -125,8 +134,8 @@ impl RenderOnce for Checkbox {
                 let name = if on.is_some() { "check" } else { "remove" };
                 d.bg(c.primary).child(icon(name, tokens::ICON_SMALL, c.on_primary))
             });
-        div()
-            .id(self.id)
+        let control = div()
+            .id(self.id.clone())
             .role(Role::CheckBox)
             .aria_label(self.label.clone())
             .aria_toggled(on.map_or(Toggled::Mixed, Toggled::from))
@@ -139,17 +148,14 @@ impl RenderOnce for Checkbox {
             .rounded(tokens::R_ROW)
             .border_1()
             .border_color(transparent_black())
-            .children(labelled(mark, self.label, self.help, &c))
-            .when(disabled, |d| d.opacity(tokens::OFF))
+            .children(labelled(mark, self.label, self.help, disabled, &c))
+            .focus_visible(move |d| d.border_color(c.focus))
             .when(!disabled, |d| {
-                d.tab_index(0)
-                    .cursor_pointer()
-                    .focus_visible(move |d| d.border_color(c.focus))
-                    .when_some(self.set, |d, set| {
-                        d.on_click(move |_, w, cx| set(&(on != Some(true)), w, cx))
-                    })
-            })
-            .a11y_disabled(disabled)
+                d.cursor_pointer().when_some(self.set, |d, set| {
+                    d.on_click(move |_, w, cx| set(&(on != Some(true)), w, cx))
+                })
+            });
+        tip_stop(control, &self.id, None, None, disabled, window, cx).a11y_disabled(disabled)
     }
 }
 
@@ -204,7 +210,7 @@ impl Switch {
         self
     }
 
-    /// Cannot be changed now.
+    /// Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -218,12 +224,13 @@ impl Switch {
 }
 
 impl RenderOnce for Switch {
-    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let (on, disabled) = (self.on, self.disabled);
-        let [mark, text] = labelled(kit::toggle_mark(on, &c), self.label.clone(), self.help.clone(), &c);
-        div()
-            .id(self.id)
+        let mark = kit::toggle_mark(on, &c);
+        let [mark, text] = labelled(mark, self.label.clone(), self.help.clone(), disabled, &c);
+        let control = div()
+            .id(self.id.clone())
             .role(Role::Switch)
             .aria_label(self.label)
             .aria_toggled(on.into())
@@ -238,14 +245,12 @@ impl RenderOnce for Switch {
             .border_1()
             .border_color(transparent_black())
             .children([text, mark])
-            .when(disabled, |d| d.opacity(tokens::OFF))
+            .focus_visible(move |d| d.border_color(c.focus))
             .when(!disabled, |d| {
-                d.tab_index(0)
-                    .cursor_pointer()
-                    .focus_visible(move |d| d.border_color(c.focus))
+                d.cursor_pointer()
                     .when_some(self.set, |d, set| d.on_click(move |_, w, cx| set(&!on, w, cx)))
-            })
-            .a11y_disabled(disabled)
+            });
+        tip_stop(control, &self.id, None, None, disabled, window, cx).a11y_disabled(disabled)
     }
 }
 
@@ -429,6 +434,7 @@ impl Choices {
         let item = &self.items[i];
         let on = self.at == Some(i);
         let off = self.disabled || item.disabled;
+        let strong = c.fg_strong;
         let part = match self.form {
             Form::Radio => radio(i, item, on, ring, c),
             Form::Tabs => tab(i, item, on, ring, c),
@@ -442,6 +448,9 @@ impl Choices {
             .when(off, |d| d.cursor_default())
             .when(item.disabled && !self.disabled, |d| d.opacity(tokens::OFF))
             .when(!off, |d| d.cursor_pointer())
+            .when(!off && !on && self.form != Form::Radio, |d| {
+                d.hover(move |d| d.text_color(strong))
+            })
             .when_some(self.pick.clone().filter(|_| !off), |d, pick| {
                 d.on_click(move |_, w, cx| pick(&i, w, cx))
             })
@@ -474,11 +483,10 @@ fn radio(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful
         .rounded(tokens::R_ROW)
         .border_1()
         .border_color(if ring { c.focus } else { transparent_black() })
-        .children(labelled(mark, item.label.clone(), item.help.clone(), c))
+        .children(labelled(mark, item.label.clone(), item.help.clone(), false, c))
 }
 
 fn tab(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<Div> {
-    let strong = c.fg_strong;
     let line = if on { c.accent_2 } else { transparent_black() };
     div()
         .id(id)
@@ -497,7 +505,6 @@ fn tab(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<D
         .text_size(tokens::TEXT_SMALL)
         .font_weight(FontWeight::MEDIUM)
         .text_color(if on { c.fg_strong } else { c.fg_muted })
-        .when(!item.disabled, |d| d.hover(move |d| d.text_color(strong)))
         .child(item.label.clone())
         .children(item.count.map(|n| {
             div()
@@ -532,7 +539,7 @@ impl RenderOnce for Choices {
         });
         let Kept { focus, row } = kept.read(cx).clone();
         let focus = focus.tab_index(0).tab_stop(!disabled);
-        let focused = !disabled && focus.is_focused(window);
+        let focused = focus.is_focused(window);
         let keys = window.last_input_was_keyboard();
         // Without a choice the ring is on the first one.
         let ring_at = at.or_else(|| self.items.iter().position(|i| !i.disabled));

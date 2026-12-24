@@ -145,11 +145,15 @@ pub fn sideways(el: Stateful<Div>, scroll: &ScrollHandle) -> Stateful<Div> {
 /// # }
 /// ```
 pub fn swipe_arrow(back: bool, c: &Colors) -> Div {
-    let arrow = icon_still("swipe-arrow", if back { "arrow-left" } else { "arrow-right" }, c)
-        .rounded_full()
-        .bg(c.surf_bg)
-        .border_1()
-        .border_color(c.border_card);
+    let arrow = icon_still(
+        "swipe-arrow",
+        if back { "arrow-left" } else { "arrow-right" },
+        c.fg_muted,
+    )
+    .rounded_full()
+    .bg(c.surf_bg)
+    .border_1()
+    .border_color(c.border_card);
     div()
         .absolute()
         .top_0()

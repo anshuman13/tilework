@@ -12,6 +12,7 @@ use crate::hooks::hooks;
 use crate::kit::icon;
 use crate::press::pressed;
 use crate::theme::Theme;
+use crate::tip::tip_stop;
 use crate::tokens;
 
 type Pick = Rc<dyn Fn(&[PathBuf], &mut Window, &mut App)>;
@@ -173,6 +174,9 @@ impl RenderOnce for FilePicker {
             .or_else(|| self.help.clone());
         let (folders, many) = (self.folders, self.many);
         let line = if error.is_some() { c.err } else { c.border_strong };
+        // The parts fade one by one. An opacity on the picker would fade its ring too.
+        let off = self.disabled;
+        let line = if off { line.opacity(tokens::OFF) } else { line };
         let name = if folders { "folder" } else { "file-add" };
         let under = match (error, self.help) {
             (Some((id, error)), _) => Some(
@@ -189,8 +193,8 @@ impl RenderOnce for FilePicker {
             (None, Some(help)) => Some(div().id("help").max_w_full().text_color(c.fg_muted).child(help)),
             _ => None,
         };
-        div()
-            .id(self.id)
+        let picker = div()
+            .id(self.id.clone())
             .role(Role::Button)
             .aria_label(self.label.clone())
             .when_some(told, |d, text| d.aria_description(text))
@@ -214,17 +218,16 @@ impl RenderOnce for FilePicker {
                     .items_center()
                     .gap(tokens::SPACE_8)
                     .text_color(c.fg_strong)
+                    .when(off, |d| d.opacity(tokens::OFF))
                     .child(icon(name, tokens::ICON, c.fg_muted))
                     .child(div().min_w_0().child(self.label)),
             )
-            .children(under.map(|d| d.text_size(tokens::TEXT_META)))
-            .when(self.disabled, |d| d.opacity(tokens::OFF))
-            .when(!self.disabled, |d| {
-                d.tab_index(0)
-                    .cursor_pointer()
+            .children(under.map(|d| d.text_size(tokens::TEXT_META).when(off, |d| d.opacity(tokens::OFF))))
+            .focus_visible(move |d| d.border_color(c.focus))
+            .when(!off, |d| {
+                d.cursor_pointer()
                     .hover(move |d| d.bg(c.list_hover))
                     .active(pressed(c.list_hover, &c))
-                    .focus_visible(move |d| d.border_color(c.focus))
                     .drag_over::<ExternalPaths>(move |d, _, _, _| d.bg(c.accent_soft).border_color(c.accent))
                     .when_some(self.pick, |d, pick| {
                         let (dropped, held) = (pick.clone(), kept.clone());
@@ -249,8 +252,8 @@ impl RenderOnce for FilePicker {
                             ask(options, pick.clone(), kept.clone(), window, cx);
                         })
                     })
-            })
-            .a11y_disabled(self.disabled)
+            });
+        tip_stop(picker, &self.id, None, None, off, window, cx).a11y_disabled(off)
     }
 }
 

@@ -344,10 +344,16 @@ pub(crate) fn with_keys(
     control: impl IntoElement,
     picker: &Entity<DatePickerState>,
     name: SharedString,
+    off: bool,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
     let days = Days::of(picker, window, cx);
+    if off && days.read(cx).open {
+        // `follow` gives the focus back to the field.
+        let field = picker.focus_handle(cx);
+        window.defer(cx, move |window, cx| field.dispatch_action(&Cancel, window, cx));
+    }
     let part = days.read(cx).open.then(|| grid(&days, picker, name, cx)).flatten();
     let (seen, state) = (days.clone(), picker.clone());
     let watch = canvas(

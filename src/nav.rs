@@ -15,7 +15,7 @@ use gpui_kit::component::tree::{Tree as KitTree, TreeEntry, TreeItem, TreeState}
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::button::{Button, IconButton};
+use crate::button::{Button, IconButton, faded};
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::keys::{kept_focus, mark};
@@ -819,10 +819,12 @@ impl RenderOnce for Accordion {
         let state = window.use_keyed_state(self.id.clone(), cx, |_, _| HashMap::new());
         state.update(cx, |open, _| settle(open, &ids, &self.parts, one));
         let open = state.read(cx).clone();
+        let own = self.id.clone();
         let parts = self.parts.into_iter().zip(ids).enumerate().map(|(i, (part, id))| {
             let on = !part.disabled && open.get(&id) == Some(&true);
             let state = state.clone();
             let off = part.disabled;
+            let key = ElementId::from((own.clone(), format!("focus {id}")));
             let head = div()
                 .id(id.clone())
                 .role(Role::Button)
@@ -835,20 +837,18 @@ impl RenderOnce for Accordion {
                 .px(kit::ROW_PAD)
                 .border_1()
                 .border_color(transparent_black())
-                .text_color(c.fg_strong)
+                .text_color(faded(c.fg_strong, off))
                 .child(icon(
                     if on { "chevron-down" } else { "chevron-right" },
                     tokens::ICON,
-                    c.fg_muted,
+                    faded(c.fg_muted, off),
                 ))
                 .child(div().flex_1().min_w_0().child(part.title))
-                .when(off, |d| d.opacity(tokens::OFF))
+                .focus_visible(move |d| d.border_color(c.focus))
                 .when(!off, |d| {
-                    d.tab_index(0)
-                        .cursor_pointer()
+                    d.cursor_pointer()
                         .hover(move |d| d.bg(c.list_hover))
                         .active(pressed(c.list_hover, &c))
-                        .focus_visible(move |d| d.border_color(c.focus))
                         .on_click(move |_, _, cx| {
                             state.update(cx, |open, cx| {
                                 if one {
@@ -860,6 +860,7 @@ impl RenderOnce for Accordion {
                         })
                 });
             let head = kit::round_ends(head, i == 0, i + 1 == n && !on);
+            let head = tip_stop(head, &key, None, None, off, window, cx);
             div()
                 .when(i > 0, |d| d.border_t_1().border_color(c.border))
                 .child(head.a11y_disabled(off))
