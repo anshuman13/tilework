@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accessibility · Tilework</title>
+<meta name="description" content="Make an app work without a mouse, without colour and with a screen reader.">
+<link rel="icon" href="/tilework/mark.svg">
+<link rel="stylesheet" href="/tilework/style.css">
+<script>(d=>{d.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const q=new URLSearchParams(location.search).get("lib");d.lib=/^(desktop|phone)$/.test(q)?localStorage.lib=q:localStorage.lib||"desktop"})(document.documentElement.dataset)</script>
+<script src="/tilework/script.js" defer data-base="/tilework"></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+<a class="brand" href="/tilework/"><svg class="logo" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect class="v" x="12" y="12" width="10" height="10" rx="3"/></svg>Tilework</a>
+<nav aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/" aria-current="page">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/">Changes</a></nav>
+<div class="libs " role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<button type="button" class="find" id="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+<button type="button" class="round" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+<button type="button" class="round" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+</header>
+<div class="shell">
+<aside id="side"><nav class="small" aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/" aria-current="page">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/">Changes</a></nav><nav aria-label="Foundations"><a href="/tilework/foundations/">Overview</a><details open><summary>Design<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/principles/">Principles</a><a href="/tilework/foundations/hierarchy/">Hierarchy</a><a href="/tilework/foundations/writing/">Writing</a><a href="/tilework/foundations/accessibility/" aria-current="page">Accessibility</a></details><details><summary>Tokens<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/colour/">Colour</a><a href="/tilework/foundations/sizing/">Sizing</a><a href="/tilework/foundations/typography/">Typography</a><a href="/tilework/foundations/corners/">Corners and layers</a><a href="/tilework/foundations/motion/">Motion</a><a href="/tilework/foundations/icons/">Icons</a></details><details><summary>Layout<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/layout/">Windows and pages</a><a href="/tilework/foundations/keyboard/">Keyboard and mouse</a></details><details><summary>Theming<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/theming/">Your own colours</a></details></nav></aside>
+<main id="main" class="">
+<article>
+<nav class="path" aria-label="Path"><a href="/tilework/foundations/">Foundations</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span>Accessibility</span></nav>
+<h1>Accessibility</h1><p class="lead">Make an app work without a mouse, without colour and with a screen reader.</p>
+<div class="libs under" role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+
+<div data-only="desktop"><h2 id="example">Example</h2><div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/136"><img src="/tilework/pictures/gpui/foundations/accessibility-colour-light.png" alt="Three trains with a red Cancelled, an amber 12 min late and a green On time" style="width:108.108%;left:-4.054%;top:-17.647%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/136"><img src="/tilework/pictures/gpui/foundations/accessibility-colour-dark.png" alt="Three trains with a red Cancelled, an amber 12 min late and a green On time" style="width:108.108%;left:-4.054%;top:-17.647%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">let</i> trains = [
+    (<i class="s">&quot;Bergen&quot;</i>, <i class="s">&quot;Cancelled&quot;</i>, <i class="t">Tone</i>::<i class="t">Err</i>),
+    (<i class="s">&quot;Trondheim&quot;</i>, <i class="s">&quot;12 min late&quot;</i>, <i class="t">Tone</i>::<i class="t">Warn</i>),
+    (<i class="s">&quot;Stavanger&quot;</i>, <i class="s">&quot;On time&quot;</i>, <i class="t">Tone</i>::<i class="t">Ok</i>),
+];
+<i class="k">let</i> rows = trains.map(|(to, state, tone)| {
+    kit::row(to, &amp;c)
+        .aria_label(format!(<i class="s">&quot;{to}, {state}&quot;</i>))
+        .child(kit::lines(to, <i class="t">None</i>, &amp;c))
+        .child(<i class="t">Tag</i>::new(to, state).tone(tone))
+        .into_any_element()
+});
+kit::list(rows.into(), kit::<i class="t">ROW_PAD</i>, &amp;c)</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><h2 id="what-your-app-has-to-do">What your app has to do</h2><ul>
+<li>Name a row and its state in its <code>aria_label</code>. Without one it has the title of its <code>kit::lines</code>.</li>
+<li>Put a sentence or a table beside a chart or picture.</li>
+<li>Test your own colours with <code>contrast::check</code>.</li>
+</ul>
+<h2 id="do-and-don-t">Do and don't</h2><div class="advise"><ul class="yes"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do try each page with only the keys, and with a screen reader.</span></li></ul><ul class="no"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span>Don't point by colour or place alone, such as &quot;the red one&quot;.</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span>Don't let a message that needs an answer go away by itself.</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span>Don't put a plain string in your own <code>div</code>. <code>text!</code> can be read out.</span></li></ul></div></div><div data-only="phone"><h2 id="phone-touch-and-talkback">Touch and TalkBack</h2><ul>
+<li>Everything people can tap is at least 48 by 48dp, also when it looks smaller.</li>
+<li>What a swipe or a long press does can also be done with a button.</li>
+<li>Each <code>IconBtn</code> has a label for TalkBack.</li>
+<li>Give an icon a <code>desc</code> only when no text beside it says the same.</li>
+</ul>
+<h2 id="phone-reading">Reading</h2><ul>
+<li>Text has a contrast of at least 4.5 to 1 with what is behind it, and icons and outlines 3 to 1.</li>
+<li>The six themes pass. <code>Contrast.check</code> tests your own colours.</li>
+<li>Colour never says something alone. Put a word or an icon beside it.</li>
+<li>Text grows with the text size of the phone. Try each screen at the largest size.</li>
+<li>From right to left everything turns around, but days and code still run from the left. Your app needs <code>android:supportsRtl=&quot;true&quot;</code>.</li>
+</ul>
+<h2 id="phone-states">States</h2><ul>
+<li>Something that is off is still there, faded: 38% for buttons and 50% for fields and choices.</li>
+<li>What is chosen gets a fill and one more sign, such as a check mark, an outline or heavier text.</li>
+<li>The field people type in has an outline. With an error the outline is red and the reason is under it.</li>
+<li>While a list loads for the first time, show <code>SkeletonRows</code> or <code>Loading</code>. After that, keep the old rows in view.</li>
+</ul>
+<h2 id="phone-in-code">In code</h2><p>Test your own colours. The list is empty when all of them can be read:</p>
+<div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code><i class="k">val</i> mine = <i class="t">Themes</i>.of(<i class="s">&quot;Mine&quot;</i>, light = <i class="t">Color</i>(0xFF00664B), dark = <i class="t">Color</i>(0xFF7FD6B4))
+assertEquals(emptyList&lt;<i class="t">LowContrast</i>>(), <i class="t">Contrast</i>.check(mine.light))
+assertEquals(emptyList&lt;<i class="t">LowContrast</i>>(), <i class="t">Contrast</i>.check(mine.dark))</code></pre></div></div>
+<nav class="turn" aria-label="Pages"><a class="before" href="/tilework/foundations/writing/"><small>Previous</small><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Writing</b></a><a class="after" href="/tilework/foundations/colour/"><small>Next</small><b>Colour<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></b></a></nav>
+</article>
+<nav class="toc" aria-label="On this page"><a href="#example" data-only="desktop">Example</a><a href="#what-your-app-has-to-do" data-only="desktop">What your app has to do</a><a href="#do-and-don-t" data-only="desktop">Do and don't</a><a href="#phone-touch-and-talkback" data-only="phone">Touch and TalkBack</a><a href="#phone-reading" data-only="phone">Reading</a><a href="#phone-states" data-only="phone">States</a><a href="#phone-in-code" data-only="phone">In code</a></nav>
+</main>
+</div>
+<footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
+<dialog id="find" aria-label="Search">
+<div class="ask"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" placeholder="Find a component, guide or pattern" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Close</button></div>
+<div class="found"></div><p role="status"></p>
+</dialog>
+</body>
+</html>

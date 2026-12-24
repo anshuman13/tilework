@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Changes · Tilework</title>
+<meta name="description" content="What is new in each version.">
+<link rel="icon" href="/tilework/mark.svg">
+<link rel="stylesheet" href="/tilework/style.css">
+<script>(d=>{d.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const q=new URLSearchParams(location.search).get("lib");d.lib=/^(desktop|phone)$/.test(q)?localStorage.lib=q:localStorage.lib||"desktop"})(document.documentElement.dataset)</script>
+<script src="/tilework/script.js" defer data-base="/tilework"></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+<a class="brand" href="/tilework/"><svg class="logo" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect class="v" x="12" y="12" width="10" height="10" rx="3"/></svg>Tilework</a>
+<nav aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/" aria-current="page">Changes</a></nav>
+<div class="libs " role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<button type="button" class="find" id="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+<button type="button" class="round" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+<button type="button" class="round" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+</header>
+<div class="shell alone">
+<aside id="side"><nav class="small" aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/" aria-current="page">Changes</a></nav></aside>
+<main id="main" class="">
+<article>
+
+<h1>Changes</h1><p class="lead">What is new in each version.</p>
+
+
+<div data-only="desktop"><h2 id="unreleased">Unreleased</h2><h3>Added</h3><ul>
+<li>Systematic names for colours and sizes, the same as in the phone library: seven colours with six parts each, such as
+<code>text_success</code>, names for text, backgrounds and borders, and <code>SPACE_*</code>, <code>HEIGHT_*</code>, <code>RADIUS_*</code> and <code>ICON_*</code> by step.</li>
+<li><code>Modal::focus</code> puts the focus in a field as the dialog opens.</li>
+<li><code>Field::time</code>, a time of the day.</li>
+<li><code>FilePicker</code> takes files from a drop or from the system's dialog.</li>
+<li><code>Button::others</code> splits a button: its arrow opens other ways to do the same.</li>
+<li><code>Timeline</code> with its <code>Moment</code>s, for a history or the steps of a job.</li>
+<li><code>stat</code>, a number that a page is about.</li>
+<li>A comparison with Elastic UI and Material 3 in <code>docs/coverage.md</code>.</li>
+<li>A page for each component in <code>docs/components</code>, whose code, tables and pictures come from the source.</li>
+<li><code>kit::TILE_INSET</code>, where the line between rows with a tile starts.</li>
+<li><code>Theme::sync_menus</code> marks the picked row of a menu while the keys are in use.</li>
+<li><code>keys::over_own</code> for two lists that show together, <code>keys::leave</code>, <code>again</code> and <code>go</code> for the row to come back to, and
+<code>keys::CONTROL</code> for a control that takes Enter and Space.</li>
+<li><code>kit::stop_on</code> is <code>kit::stop</code> for a list with a chosen row, where Tab enters.</li>
+<li><code>kit::at</code> and <code>kit::picked</code> mark the row a list's own cursor is on.</li>
+<li><code>in_view::blocks_in_view</code>, <code>list_height</code> and <code>card_part</code> for long lists that are drawn in parts.</li>
+<li><code>kit::menu_row</code>, the inside of a menu item.</li>
+<li><code>Hooks::failure</code> decides what an error says and what goes behind Details.</li>
+<li>The colours <code>surf_card</code>, <code>segment_on</code>, <code>accent_2</code>, <code>knob</code>, <code>err_fill</code> and <code>on_err_fill</code>.</li>
+<li>10 pages in <code>docs/foundations</code>: the design principles, colour, typography, layout, surfaces, motion, writing, the keyboard,
+accessibility and your own colours.</li>
+<li>14 pages in <code>docs/patterns</code>, with examples of components that work together.</li>
+<li>Parts for the window of a desktop app: <code>Sidebar</code>, <code>DocTabs</code>, <code>CommandPalette</code>, <code>split</code>, <code>window_bar</code>, <code>toolbar</code> and <code>status_bar</code>.</li>
+<li>The arrow keys, Home and End move the line of a <code>split</code>, and Tab reaches the items of a <code>status_bar</code> that can be pressed.</li>
+<li><code>menu::button</code> and <code>button_on</code> return a <code>RowMenu</code>. Its <code>of</code> gives the name of the row, so that a screen reader says &quot;More for
+Oslo&quot;.</li>
+<li><code>kit::setting</code>, a setting with its control at the right.</li>
+<li><code>Selection</code>, which rows are picked with a click, Shift and ⌘ or Ctrl, or with the arrow keys, Home, End, Space and Shift. ⌘A
+or Ctrl A picks all and Escape none. <code>fit</code> drops the rows that are gone when the list gets shorter.</li>
+<li><code>Selection::key_down</code> takes the event of <code>on_key_down</code>. A held Space picks a row once, where <code>press</code> picks and drops it in turn.</li>
+<li><code>Selection::moved</code> keeps the same rows picked when the list is sorted or filtered, or rows come or go.</li>
+<li><code>code_block</code>, code with a copy button that says when it copied.</li>
+<li>The sizes <code>SPACE_32</code>, <code>SPACE_40</code>, <code>SPACE_48</code> and <code>TEXT_HEADING</code>.</li>
+<li><code>Entry::keys</code> shows the shortcut of a menu entry in the system's signs, and <code>Entry::group</code> names the part that starts there.</li>
+<li><code>Series::stroke</code> sets how a line of a chart is drawn, with the new <code>chart::Stroke</code>.</li>
+<li><code>IconButton::tip</code> shows a text in the tooltip in place of the label, such as why the button is disabled.</li>
+<li><code>kit::tell</code> has a screen reader say a text when it changes, such as the number of results, once it stays the same for a moment.</li>
+<li><code>Entry::apart</code> starts a new part of a menu, and <code>menu::filter_on</code> lights the filter button when you say so.</li>
+<li>A plain text <code>Field::suffix</code>, such as &quot;kg&quot;, is in the name that a screen reader gets for the field.</li>
+<li>A screen reader says the help or the error of a <code>Field</code> after its label, the error with the word from the new <code>Strings::wrong</code>.
+While the user is at the field, a new error is only read out by itself. <code>Field::new</code> does not name its control.</li>
+<li>A screen reader gets the names of the keys that <code>kbd</code> and <code>Entry::keys</code> show, such as &quot;Command Shift F&quot;.</li>
+<li><code>StatusItem::tell</code> has a screen reader say the text of the item when it changes.</li>
+<li><code>in_view::follow_focus</code> has a scroll area of your own scroll to the control that Tab reaches.</li>
+<li><code>nav::Tree::label</code> names a tree for a screen reader.</li>
+<li>Tab stays in an open <code>CommandPalette</code>, and Escape closes it wherever the focus is in it. A screen reader gets the group of each
+command, the text for no result, and the number of results once the typing pauses.</li>
+<li>The keys choose a day or a period in the calendar of a <code>Field::date</code>. The arrow keys move by a day or a week and Page Up and
+Page Down by a month, past disabled days. Enter or Space chooses, and Escape gives the focus back to the field. A screen
+reader gets the day the keys are on and buttons for the months. Make the state after <code>init</code>.</li>
+<li>Tab stops at each handle of a <code>Field::slider</code> with two, and the arrow keys, Page Up, Page Down, Home and End move the one with
+the focus up to the other. A screen reader gets a name, a value and the ends for each. A press on a handle or on the label of
+a slider gives it the focus.</li>
+<li>Home and End go to the first and last row of a <code>keys::over</code>, <code>keys::over_own</code> or <code>Sidebar</code>, also of a <code>Table</code> or <code>LongList</code>
+that draws only the rows in view. With the focus outside the rows the page gets these keys.</li>
+<li>F8 moves the focus to the newest toast, also out of an open dialog, and back. Tab stays on the toasts while a dialog is open. An
+app that binds F8 itself keeps it.</li>
+<li>A screen reader finds the toasts as &quot;Notifications (F8)&quot;, with the word from the new <code>Strings::toasts</code>. The newest toast shows
+F8 too when it comes after a key press. Both leave the key out once the app binds F8.</li>
+<li>Home and End go to the ends of a <code>nav::tree</code>, and typed letters go to the next row whose name starts with them.</li>
+<li>Home and End go to the ends of an open menu, and typed letters go to the next entry whose label starts with them.</li>
+<li>Home and End go to the ends of the open list of a <code>Field::select</code>, and typed letters go to the next entry that starts with
+them, if its value is a plain text. A letter opens a closed one. With a search field in the list, these keys belong to it.</li>
+<li>The list of a select or combobox says &quot;No results&quot; when nothing fits, from <code>Strings::no_result</code>. A screen reader is told so
+once the typing pauses, or the number of results of a combobox over a <code>SearchableVec</code>.</li>
+<li><code>Accordion::part_id</code> gives a part an id, for a title that changes or that two parts have.</li>
+<li><code>Hooks::word_order</code> sets the order of names in a table, for a language with letters such as Å or É.</li>
+<li><code>tokens::even_digits</code> gives digits of one width, for numbers that stand under each other or change in place.</li>
+</ul>
+<h3>Changed</h3><ul>
+<li>The colours come from one file for both libraries, desktop and phone. In the light theme the terminal colours 0, 8 and 15
+are darker, so that all sixteen differ.</li>
+<li>Breaking: <code>kit::page</code> returns a <code>kit::Page</code>. You style it and add children as before, but a function that returns it as
+<code>Stateful&lt;Div&gt;</code> has to name the new type.</li>
+<li>Breaking: <code>nav::tree</code> returns a <code>nav::Tree</code>. You size and style it as before, but a function that returns it as gpui-kit's
+<code>Tree</code> has to name the new type. Tab stops at it once, and the row the keys are on shows the focus.</li>
+<li>Breaking: <code>popover</code> returns a <code>Popover</code> of this library. It has <code>anchor</code>, <code>open</code>, <code>on_open_change</code> and the style of the card as
+before, but none of the other methods of gpui-kit's builder. Tab stays in it while it is open. A screen reader calls it by
+the name of its button, or by its new <code>label</code>.</li>
+<li>A screen reader is told whether the popover or menu of a button is open, also for <code>menu::select</code> and the arrow of a split
+button.</li>
+<li>The calendar of a <code>Field::date</code> opens on the month of the chosen day, else on this month, and drops a period that was not
+finished when it closes.</li>
+<li>What is in a <code>Modal</code> gets Escape before the dialog: a list with picked rows picks none, and the next Escape closes the dialog.</li>
+<li><code>kit::page</code>, <code>in_view::LongList</code> and <code>Modal</code> scroll to a control out of view when Tab or an arrow key moves the focus to it. A
+click scrolls nothing.</li>
+<li>A <code>Sidebar</code> scrolls to its chosen row when it is first drawn and when another row is chosen, and opens the group of that row if
+the user had closed it. It also scrolls to a row or heading that Tab reaches.</li>
+<li>Breaking: new colours, a violet over greys with a little of it, near black in dark. The main button, a switch, chosen rows and
+the line of a chosen tab are in the accent, and go with your own. In dark the sidebar and the bars are lighter than the page,
+and errors are a clear red. <code>fg</code> is softer than <code>fg_strong</code>. All pairs of text and background pass <code>contrast::check</code>.</li>
+<li>Breaking: <code>kit::heading</code> takes its second line as <code>Option&lt;String&gt;</code>.</li>
+<li>Breaking: <code>in_view::LongList::view</code> returns a <code>Stateful&lt;Div&gt;</code> around gpui's <code>List</code>. You size and style it as before, but a
+function that returns it as <code>List</code> has to name the new type, and gpui's own methods of <code>List</code> are gone. A screen reader is
+given its number of rows and the place of each <code>kit::row</code> in view.</li>
+<li>Breaking: <code>Strings</code> has <code>ahead</code>, <code>commands</code>, <code>copied</code>, <code>copy</code>, <code>day</code>, <code>done</code>, <code>find_command</code>, <code>key</code>, <code>lower</code>,
+<code>month_after</code>, <code>month_before</code>, <code>more_of</code>, <code>no_command</code>, <code>no_result</code>, <code>not_done</code>, <code>one_file</code>, <code>one_folder</code>, <code>only_files</code>,
+<code>only_folders</code>, <code>page</code>, <code>path_more</code>, <code>resize</code>, <code>results</code>, <code>sorted_up</code>, <code>sorted_down</code>, <code>toasts</code>, <code>unsaved</code>, <code>upper</code> and
+<code>wrong</code>. Fill the rest with <code>..Strings::default()</code>.</li>
+<li>Breaking: <code>kit::primary</code>, <code>action</code>, <code>button</code>, <code>icon_button</code>, <code>hover_button</code>, <code>toggle</code>, <code>more_row</code>, <code>show_all</code> and <code>more_link</code>
+are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it. The ones that end in
+<code>_off</code> stay out. The arrow keys reach the rows after any number of buttons.</li>
+<li>Breaking: the rows of a <code>keys::over</code> are one Tab stop, and so is a <code>Sidebar</code>. Tab enters at the row the user left, else at
+the chosen one, else at the first, goes on to the buttons inside that row and then leaves. The buttons of the other rows are
+reached from their own row, and no longer come before the list. Rows outside <code>keys::over</code> stay stops of their own.</li>
+<li>Breaking: <code>kit::stop</code> and <code>stop_on</code> return a <code>kit::Stop</code>. You style it, add children and <code>on_click</code> as before, but a function
+that returns it as <code>Stateful&lt;Div&gt;</code> has to name the new type, and one that returns a <code>table::Row</code> with it is a
+<code>Row&lt;kit::Stop&gt;</code>.</li>
+<li>Rows of two lists, tables or windows can have the same ids: the keys and Tab reach each of them. <code>keys::go</code> means the row in
+the list with the given scroll, and <code>keys::leave</code> and <code>again</code> keep a row for each window. A page without an id gets the
+<code>context</code> of its <code>keys::over</code> as its id.</li>
+<li>Buttons, chips, page numbers and rows that open something show that they are pressed while the mouse button is down, and a
+press on a button in a row leaves the row as it is.</li>
+<li>Breaking: a disabled <code>Button</code> with a <code>tip</code> is a Tab stop and shows the tooltip on the focus from the keyboard, so that the keys
+reach the reason. The arrow keys of a <code>toolbar</code> stop at it too. It still cannot be pressed, and one without a <code>tip</code> stays out.</li>
+<li>The lines of a chart with two or more differ in their strokes as well as their colours, and its legend shows a piece of each
+line.</li>
+<li>A chart draws the line of weekly, monthly or yearly values, which were dots with pale dashes between them. A hole is now
+longer than a week and than one and a half times the usual distance between the points of the line.</li>
+<li>The arrow keys stay in the list of their own <code>keys::over</code>, and move on from a button inside a row.</li>
+<li>The rows of a <code>Sidebar</code> are larger and darker. A closed group looks like a row, the name of an open one is small and muted, and
+the arrow of a group that folds shows under the pointer and on the focus from the keyboard. The line over the foot is gone.</li>
+<li>jiff 1, the version gpui-kit has.</li>
+<li>The focused row has a line at its left, and stands out more in dark.</li>
+<li>Fields have a stronger outline, and the search field shows when it has the keys.</li>
+<li>Tab reaches each part of a <code>kit::segmented</code> control.</li>
+<li>Tab reaches the headings that sort a table, <code>kit::chip</code> and the two buttons of <code>kit::changed</code>, and Enter or Space presses them.
+A screen reader says which heading sorts, and in which direction.</li>
+<li>A <code>Button</code> keeps its place in the Tab order while it loads, and a screen reader is told its <code>tip</code>.</li>
+<li>The tooltip of a <code>Button</code>, an <code>IconButton</code>, the rows of a narrow <code>Sidebar</code>, <code>menu::more</code>, <code>menu::filter</code>, the menu button of a
+row and any part with <code>kit::Tip</code> shows on the focus from the keyboard too. Escape, a press or leaving hides it.</li>
+<li>A name that is cut shows in full in a tooltip in the rows and headings of a <code>Sidebar</code>, <code>DocTabs</code> and <code>nav::tree</code>, under the
+pointer and on the focus from the keyboard. Under the pointer it does so too in the muted line of <code>kit::lines</code>, <code>kit::meta</code>,
+<code>kit::end</code>, <code>kit::section</code>, <code>kit::changed</code> and the names of <code>facts</code>.</li>
+<li><code>Toasts</code> drops an error or a toast that <code>stays</code> only for another that stays, and a toast waits while the focus is on its buttons.</li>
+<li>A toast with an action stands for ten seconds, so that the keys can reach it.</li>
+<li>Tab reaches <code>Field::code</code>. A screen reader is told the names of <code>Field::code</code> and <code>Field::combobox</code>.</li>
+<li>A <code>toolbar</code> is one Tab stop, and the arrow keys, Home and End move between its tools.</li>
+<li>The menu button of a row shows while the focus is on it.</li>
+<li>Tab reaches Retry and Details of <code>kit::failed</code>.</li>
+<li>Delete closes the tab of <code>DocTabs</code> that shows, while the focus is on the tabs.</li>
+<li><code>Choices::tabs</code> and <code>DocTabs</code> keep the chosen tab in view when their width or their tabs change, with a piece of the next tab
+beside it, and stay where the user scrolled them otherwise. A shade shows at the side where more tabs are. A plain wheel moves
+<code>DocTabs</code> too, and over <code>Choices::tabs</code> it scrolls the page.</li>
+<li>A sideways swipe over <code>Choices::tabs</code>, <code>DocTabs</code>, <code>Field::text</code>, <code>Field::number</code> or <code>kit::search</code> moves what does not fit, and
+goes back or forward only from its end. Put what feeds <code>Swipe</code> before the page, as the example now does: a swipe over a
+<code>code_block</code> went nowhere from its end otherwise.</li>
+<li>A screen reader finds <code>kit::title_bar</code> and <code>kit::heading</code> as headings of level 1, and <code>kit::section</code> as one of level 2.</li>
+<li>A screen reader finds the text of rows, cards, settings, facts, numbers, marks and bars, which GPUI leaves out as plain strings.
+It finds <code>kit::loading</code> as &quot;Loading&quot;.</li>
+<li>A screen reader finds the rows, headings and cells of a <code>Table</code>, and calls it by its new <code>label</code>.</li>
+<li>A screen reader finds a chart by the names of its series, with their first and last values, and says the day the arrow keys
+point at. It gets the number of marks too, and the marks of that day.</li>
+<li>A screen reader finds the text of a <code>Timeline</code>, and which step runs or has not started.</li>
+<li>A screen reader finds a <code>kit::list</code> and a <code>Timeline</code> as lists, with their number of rows. If you gave the
+card of a <code>kit::list</code> the role of a list yourself, take that off.</li>
+<li>A screen reader is told whether a <code>kit::check</code> is done, with the row around it. A row with an <code>aria_toggled</code> tells it itself.</li>
+<li>A screen reader calls a <code>kit::row</code> without an <code>aria_label</code> by the plain title of its <code>kit::lines</code>.</li>
+<li>A screen reader finds a <code>kit::segmented</code> as a group, with the place of each part.</li>
+<li>A screen reader says <code>kit::failed</code> and <code>kit::changed</code> when they appear.</li>
+<li>A screen reader says a <code>Banner</code> and the error of a <code>Field</code> or <code>FilePicker</code> when they appear, and finds the help of a <code>Field</code>.</li>
+<li>A screen reader says a <code>kit::note</code> when it appears, and Tab reaches its buttons.</li>
+<li>A screen reader calls a number of <code>Pagination</code> &quot;Page 2&quot;, from <code>Strings::page</code>.</li>
+<li>A screen reader is told the counts of tabs and of the rows of a <code>Sidebar</code>, and which <code>DocTab</code> has changes that are not saved.</li>
+<li>A screen reader is told which of the <code>Choices</code> are disabled, and the help of a radio button. It follows the arrow keys from one
+choice or <code>DocTab</code> to the next, while the focus stays on the group.</li>
+<li><code>kit::search</code> has a cross that clears it once it has text.</li>
+<li>The search field in the list of a select or combobox takes its text from <code>Strings::search</code>.</li>
+<li>The error of a <code>FilePicker</code> has the mark that other fields have.</li>
+<li>A <code>FilePicker</code> says when it left out a part of a drop: a folder among files, files among folders, or all but the first when it
+takes one. A screen reader is told that and the help. A press while the system's dialog is open does not ask for another one.</li>
+<li><code>kit::section</code> starts where its card does, and its label is as dark as a title.</li>
+<li>In light the page is white, and only the sidebar, the bars and panels are grey.</li>
+<li>The parts of a <code>kit::column</code> stand 32px apart.</li>
+<li>The line between two chosen rows of a <code>kit::list</code> is stronger, so that it shows.</li>
+<li>A row under the pointer stands out more in dark, and so does an icon button on it.</li>
+<li><code>menu::select</code> has a tick at the choice called <code>chosen</code>, and its open button is violet as the other menu buttons are.</li>
+<li>A filled button, a chosen <code>kit::chip</code> and a <code>kit::toggle</code> that is on show the focus with a line in the colour of their text or
+knob, just inside the edge. The ring on the edge hardly showed on the accent.</li>
+<li>The gallery shows the advice of each page, the code of each sample and a list of what is on the page.</li>
+<li>The window of the gallery is at least 620 by 480, and every page fits in it.</li>
+<li>The digits line up in the columns of a <code>Table</code> at the right, <code>kit::end</code>, the times of a <code>Timeline</code> and the values of a chart.
+Those of a slider, a <code>Badge</code>, <code>Pagination</code> and the head and legend of a chart keep their width as they change.</li>
+<li>The track of a <code>Field::slider</code> keeps its width at every value, so the handle no longer moves under the pointer.</li>
+<li>A <code>popover</code>, a <code>hover_card</code>, a <code>Modal</code> and the toasts are never higher than the window. What does not fit scrolls with the
+wheel, with Tab and, for a plain text, with the arrow keys. The buttons of a <code>Modal</code> and of a toast stay in reach. A title and
+text that take over a fifth of the window's height scroll with the content of a <code>Modal</code>.</li>
+<li>A <code>Modal</code> and a <code>kit::dialog</code> show a line over their buttons while there is more to scroll.</li>
+<li>A <code>kit::list</code> or <code>kit::card</code> in a <code>Modal</code> keeps its full height and scrolls with the dialog. It was cut off before.</li>
+<li><code>Sort::words</code> compares digits in a name by their value, so &quot;Day 2&quot; comes before &quot;Day 10&quot;. It was the other way round. Names that
+differ only in capitals now have a fixed order, where they were equal.</li>
+</ul>
+<h3>Fixed</h3><ul>
+<li>A chart cuts a line at the ends of <code>within</code>, with an arrow where it goes past one. It was drawn over what stands around the
+chart. A <code>baseline</code> past an end is not drawn.</li>
+<li><code>Chart::within</code> works on a <code>log</code> chart when both ends are above 0. With an end at or under 0 the scale is even.</li>
+<li>The legend of a chart cuts a long name, with a tooltip, and keeps its value in view.</li>
+<li>An <code>Accordion</code> keeps the open part and the focus with their title when parts come, go or move. They went to the part that took
+the place. A part that comes back is as the user left it.</li>
+<li><code>Accordion::one_at_a_time</code> shows one open part when two say that they start open, or when one that starts open comes later.</li>
+<li>A long heading of a <code>Table</code> stays in its column. It ends in an ellipsis and shows in full in a tooltip, under the pointer and
+on the focus from the keyboard. Tab also stops at a cut heading that does not sort. The arrow of the sorted column stays.</li>
+<li>A value that is wider than its column of a <code>Table</code> widens the column. It lay over the column before it.</li>
+<li>A <code>kit::dialog</code> is never larger than the window. A long text scrolls, also with the arrow keys, Page Up, Page Down, Home and
+End, and the buttons stay. They lay outside a small window.</li>
+<li>Two <code>kit::failed</code> with the same line open their Details apart. With a screen reader they panicked in a debug build, and so did
+two <code>kit::note</code>, two <code>Field::new</code> with the same label and an error, and two groups of a <code>Sidebar</code> that folds with the same name.</li>
+<li>A toast shows over an open <code>Modal</code>, <code>kit::dialog</code>, <code>CommandPalette</code>, <code>popover</code> or menu. It lay dimmed under the dialog, and a
+press on it closed the dialog. All but a menu now stay open, and the focus goes back into them.</li>
+<li><code>chart::head_of</code> shows a change of &quot;0.0%&quot; muted, where it had the colour of a gain or a loss.</li>
+<li>The lines of a <code>FilePicker</code> wrap in a narrow box. They ran over its edges.</li>
+<li>A long heading of a group in a <code>Sidebar</code> ends in an ellipsis.</li>
+<li>A <code>kit::row</code> with a tooltip of its own shows it over a title that is not cut too.</li>
+<li>The boxes of <code>Field::code</code> are red with an error, and faded as the other fields when disabled.</li>
+<li>A disabled text field was faded twice and could hardly be read, and a disabled slider was not faded.</li>
+<li>The letters of an avatar stood on nothing in a dark popover.</li>
+<li>Two <code>Spinner</code>s, dots of <code>Badge</code> or avatars of one name in the same parent panicked in a debug build while a screen reader ran.</li>
+<li>A <code>LongList</code> at its start stays there when its rows load.</li>
+<li>Tab and Shift Tab close an open menu and go on from its button. The menu stayed open over the page.</li>
+<li>The focus goes back to where it was when a toast or a <code>Banner</code> that has it goes.</li>
+<li>A new toast waits while the pointer or the focus is on one, and is read out at once. It moved the others up, so a click on Undo
+could run the Undo of the new one, and a third one could take the focused toast away.</li>
+<li>The time of a toast stops while the pointer or the focus is on it and while the user is in another window, and goes on after
+that for at least two seconds. It ran on, so Undo was gone when the user came back or the hand slipped off.</li>
+<li>A <code>Button</code>, an <code>IconButton</code> or a number of <code>Pagination</code> that is disabled while it has the focus keeps it until Tab goes on from
+there. After Next page reached the last page, no key moved the focus.</li>
+<li>So do a <code>Link</code>, a <code>Checkbox</code>, a <code>Switch</code>, a <code>FilePicker</code>, a part of an <code>Accordion</code>, and <code>Field::select</code>, <code>combobox</code> and <code>code</code>.
+Tab went to the top of the window after an app disabled one while it saved. <code>kit::primary_off</code> and <code>icon_button_off</code> keep the
+focus too with the id of the button they stand in for.</li>
+<li>A control that is disabled while it has the focus shows its ring to the keys.</li>
+<li>The list of a <code>Field::select</code>, <code>combobox</code> or <code>date</code> that is disabled while it is open closes. It could still be used.</li>
+<li>Tab passes a disabled <code>Field::text</code>, <code>area</code> or <code>number</code>.</li>
+<li>Disabled <code>Choices::segments</code> and <code>tabs</code> show no hover, and a screen reader is told that the cross of a <code>Tag</code> is disabled.</li>
+<li>A held Enter no longer answers the <code>kit::dialog</code> that it opened. Enter, Space and Escape act once for each press in dialogs,
+<code>CommandPalette</code>, <code>popover</code>, menus, selects, comboboxes and date fields, and on buttons and rows. A held Escape closes one
+layer, and a held Delete one tab of <code>DocTabs</code>. The arrow keys go on repeating.</li>
+<li>A double click on a button that opens a <code>Modal</code>, <code>kit::dialog</code>, <code>CommandPalette</code>, <code>popover</code> or menu leaves it open and presses
+nothing in it. The second press closed it again, or answered a question whose button lay under the pointer. A double click
+beside two dialogs closes only the upper one.</li>
+<li>A <code>kit::dialog</code> or <code>Modal</code> opened from a <code>popover</code> that closes keeps the focus, so Escape closes it and Tab stays in it.</li>
+<li>When a <code>Modal</code>, <code>kit::dialog</code>, <code>CommandPalette</code> or <code>popover</code> closes and the part that opened it is gone, the focus goes to what
+had it before that part.</li>
+<li>When a <code>Tag</code> goes, the focus goes from its cross to the next tag, or to the one before when it was the last.</li>
+<li>The pane of a <code>split</code> keeps its size when the window changes, also after a drag or a key.</li>
+<li>The first column of a <code>Table</code> keeps at least 96px. A table too narrow for its columns scrolls sideways, also to the heading that
+Tab reaches.</li>
+<li>In a narrow place the buttons of a <code>Banner</code>, a toast, a <code>kit::note</code> and a <code>kit::failed</code> go below the text when they would leave
+it less than 160px, and the cross stays at the upper right. The text had a letter or so on each line.</li>
+<li>In a narrow place the text of a toast, a <code>kit::note</code>, a <code>kit::empty</code>, a <code>Checkbox</code> and a <code>Switch</code> wraps and no longer stands out
+at the side, and <code>kit::title_bar</code> and <code>kit::setting</code> shrink with it.</li>
+<li>In a narrow <code>kit::row</code> the title of <code>kit::lines</code> keeps 96px, or all of a shorter title. A <code>Tag</code>, <code>kit::pill</code>, <code>kit::meta</code> or
+<code>kit::end</code> beside it is cut, with its text in a tooltip.</li>
+<li>A <code>toolbar</code> puts tools without room on another line. They were out of view.</li>
+<li>In a narrow place the buttons of <code>kit::changed</code> go under each other, and the time of a <code>Moment</code> goes below its title.</li>
+<li>A <code>kit::chip</code> longer than its row is cut and shows its name in a tooltip, under the pointer and on the focus from the keyboard.</li>
+<li>In a narrow place the actions of <code>kit::heading</code> and <code>kit::section</code> go below the title when they would squeeze it.</li>
+<li><code>Breadcrumbs</code> without room for all steps put the ones in the middle in a menu, named by the new <code>Strings::path_more</code>. This page
+and the one above it stay. They ran out of view.</li>
+<li>A <code>status_bar</code> without room cuts its longest item first and shows its text in a tooltip, under the pointer and on the focus from
+the keyboard. The items at the right were pushed out of the window.</li>
+<li>The parts of a segmented control that is wider than its place go on another line, also in a <code>kit::setting</code>.</li>
+<li>A long title of <code>kit::empty_state</code> is centred, and a long text keeps its distance to the frame.</li>
+<li><code>Pagination</code> without room for all its numbers shows fewer, down to the page that shows. The button for the next page was out of
+view. With 100 pages or more both buttons now also stay in place as the page changes.</li>
+<li>The focus stays on the number of <code>Pagination</code> that was pressed. It could land on the one beside it, so a second Enter opened
+another page. When the number goes, the focus goes to the page that shows.</li>
+<li>The focus stays on a step of <code>Breadcrumbs</code> that is opened, also from the menu, and Tab goes on from there. It goes to the menu
+with a step that has no room, and back. It was lost, and Tab started at the top of the window.</li>
+<li>The focus on a heading of a <code>Table</code> follows its column when others come or go. When the column itself goes, the nearest heading
+gets it. It was lost, or went to the heading that took the place.</li>
+<li>When a row of a <code>keys::over</code> or <code>Sidebar</code> goes with the focus on it or on a part in it, the row that took its place gets the
+focus, or the last one. Enter and the arrow keys did nothing. <code>keys::go</code> still wins. In a <code>Table</code> or <code>LongList</code> the focus stays
+if the row may only have scrolled out of view.</li>
+<li>The arrow keys and Enter go on past the 4,000th row of a long list, and a row keeps the focus however many others come and go.
+Every 4,000 rows the focus was lost, with the row that <code>keys::again</code> or a dialog gives it back to.</li>
+<li>The title of a <code>window_bar</code> ends in an ellipsis where it is too long and shows in full in a tooltip. It pushed the buttons out of
+view.</li>
+<li>An open menu stays 8px inside a narrow window. A long label or group name is cut, the shortcut stays in view, and a cut label
+shows in a tooltip under the pointer.</li>
+<li><code>CommandPalette</code> stays inside a low window: its list gets shorter and scrolls, so the marked command is always in view.</li>
+<li>A long name of the button in <code>kit::dialog</code> takes more lines in a narrow window. Its first words were out of view.</li>
+<li>A long text in <code>kit::more_link</code> ends in an ellipsis and keeps its arrow.</li>
+<li>A long text in <code>kit::button</code>, <code>kit::primary</code>, <code>kit::more_row</code>, <code>menu::select</code>, <code>menu::count</code> or a segment ends in an ellipsis
+where it ran out of a narrow pane. Icons and arrows stay. The name in <code>menu::select</code> then shows in a tooltip, under the
+pointer and on the focus from the keyboard.</li>
+<li><code>avatars</code> shows as many as fit in a narrow place and counts the rest.</li>
+<li>The value of <code>Field::text</code> and <code>Field::number</code> keeps at least 96px. A long plain text in <code>prefix</code> or <code>suffix</code> is cut and shows in
+full in a tooltip. It left no room for the value and ran out of the field.</li>
+<li>The number of a <code>stat</code> stays on one line, in smaller letters where it has no room. It broke in the middle and read as a smaller
+number.</li>
+</ul>
+<h2 id="0-1-0-2026-12-23">0.1.0 - 2026-12-23</h2><h3>Added</h3><ul>
+<li>Colours for light and dark, sizes and the font Inter, with <code>Theme</code>, <code>Palettes</code> and <code>tokens</code>. <code>contrast::check</code> tells which
+of your own colours are hard to read.</li>
+<li>Buttons, links, checkboxes, switches, choices and form fields.</li>
+<li><code>kit</code>: columns, cards, rows, states and other parts of a page.</li>
+<li>Dialogs, side panels, popovers, hover cards, menus, banners and toasts.</li>
+<li>Breadcrumbs, page numbers, accordions, trees, tables, long lists and the arrow keys over rows.</li>
+<li>A line chart over dates, and the small line of a table row.</li>
+<li>Codicons, and coloured icons for files and folders.</li>
+<li>The features <code>charts</code>, <code>fonts</code> and <code>file-icons</code>, on by default.</li>
+<li>A gallery with every component: <code>cargo run --example gallery</code>.</li>
+</ul>
+</div><div data-only="phone"><h2 id="phone-unreleased">Unreleased</h2><h3>Added</h3><ul>
+<li>Systematic names for colours and sizes, the same as in the desktop library: seven colours with six parts each, such as <code>textSuccess</code>, names for text, backgrounds and borders, and <code>space</code>, <code>height</code>, <code>radius</code> and <code>icon</code> sizes in <code>Tokens</code> by step.</li>
+<li>Six ready themes in <code>Themes</code>: Violet (the default), Rose, Blue, Teal, Orange and Graphite. <code>TileworkTheme</code> takes one, and <code>Themes.of</code> makes your own from two accents.</li>
+<li>A website of the docs in <code>site</code>, with an overview in seven groups and a search.</li>
+<li>A page for every component in <code>docs/components</code>: when to use it, a picture of its example, its variants, states and parameters.</li>
+<li>The pages say how each component behaves with TalkBack and long text, and every example compiles as it stands.</li>
+<li><code>ButtonRow</code> for two or three buttons that share the width.</li>
+<li><code>MoreRow</code>, the same line with words of your own.</li>
+<li><code>raw</code> of <code>ErrorState</code>: the message of the system behind &quot;Show details&quot;.</li>
+<li><code>plain</code> of <code>Tabs</code>: the chosen tab is only darker and heavier.</li>
+<li><code>PartBar</code>, the bar of <code>ShareBar</code> without its words.</li>
+<li><code>CloseHeader</code> for a page that covers everything.</li>
+<li><code>InlineField</code> for text that is changed where it stands.</li>
+<li><code>MenuEntries</code> makes a menu from a list, with at most six lines at first, and <code>MoreButton</code> takes an <code>icon</code>.</li>
+<li><code>PageSheet</code>, the page of one thing over the list it came from.</li>
+<li><code>muted</code> of <code>Markdown</code>.</li>
+<li><code>rememberPasteText</code> reads the text on the clipboard.</li>
+<li><code>Steps</code>, the numbered steps of a task.</li>
+<li><code>highlight</code> marks the words of a search in a text.</li>
+</ul>
+<h3>Changed</h3><ul>
+<li>Breaking: the colours are the violet and greys of the desktop library, from one file for both. The main button is violet in place of black or white.</li>
+<li><code>withAccent</code> and <code>Themes.of</code> also colour the main button, what is on and the chosen row. A pale accent takes dark text.</li>
+<li>The <code>primary</code> of Material is <code>primary</code> in place of <code>accent</code>, so a plain Material button looks like a <code>Btn</code>.</li>
+<li><code>fill</code> is behind a neutral <code>Tag</code>, <code>Badge</code> and <code>SegmentedControl</code>, and <code>segment</code> is the chosen part of the last.</li>
+<li><code>errFill</code> is the fill of a button that deletes, with <code>onErr</code> on it.</li>
+<li>The gallery app opens on a list of names in seven groups, and light or dark and the themes have a page of their own. Each component has one page that shows one part at a time.</li>
+<li>Breaking: <code>ButtonVariant</code> is <code>Filled</code>, <code>Outlined</code> (the default), <code>Danger</code> and <code>Plain</code>. <code>Tinted</code> and <code>Gray</code> are gone: use <code>Outlined</code>.</li>
+<li>Buttons are pills, and a medium one is 44dp high. Cancel is outlined in every dialog, and <code>FormSheet</code> fills its button once the form is ready.</li>
+<li>What is chosen or on takes the colour of the main button in place of the accent: <code>Switch</code>, <code>Tabs</code>, <code>NavBar</code>, <code>NavRail</code>, <code>IconBtn</code>, <code>ChoiceRow</code> and the outline of a field in use.</li>
+<li>Breaking: <code>SerifTitle</code>, <code>SerifHeading</code>, the <code>serif</code> of <code>PageHeader</code> and <code>SectionHeader</code>, and the <code>icon</code> of <code>PageHeader</code> are gone. All titles look the same.</li>
+<li>The buttons of a <code>PageHeader</code> stand beside the first line of its title. Titles are 20sp and semibold.</li>
+<li><code>ShowAll</code> is a muted line over the full width, with <code>start</code> to line it up with the rows.</li>
+<li><code>SwipeRow</code> runs its action once, when the finger lets go after 96dp. A quick flick no longer runs it. <code>DragSwipeRow</code> takes <code>start</code> and <code>end</code> to turn off a side.</li>
+<li>An <code>EmptyState</code> or <code>ErrorState</code> that fills a page starts a third down the screen in place of its middle.</li>
+<li>A <code>Chip</code> is at least 48dp wide.</li>
+<li><code>WorkArc</code> turns smoothly, at a low frame rate.</li>
+<li>Warnings are amber in place of blue-grey: <code>warn</code>, <code>modified</code>, <code>warnContainer</code> and <code>onWarnContainer</code>.</li>
+<li>Every colour of <code>DarkColors</code> and <code>LightColors</code> meets the contrast rules. Light <code>fgMuted</code>, <code>fgFaint</code>, <code>accent</code>, some <code>hue</code> and most <code>ansi</code> colours are a little darker, and dark <code>hueViolet</code> is lighter.</li>
+<li><code>Contrast.check</code> leaves nothing out. Colours you copied from an older palette can fail it now.</li>
+<li>The hint of a <code>Checkbox</code>, <code>Switch</code> or <code>RadioGroup</code> stands right under its label, and the box stays beside the first line. A small <code>Switch</code> ends at the margin.</li>
+<li>A <code>Checkbox</code> or <code>Switch</code> that is off limits is as strong as its text. It was faded twice.</li>
+<li>A <code>TextField</code> that is off is faded like a <code>Select</code>, also without a label.</li>
+<li>Icons at the ends of a <code>TextField</code> are muted, and the text of a round one starts 16dp in. The icon of <code>SearchField</code> is 20dp.</li>
+<li><code>FieldSize.Lg</code> is 56dp high. It was as high as <code>Md</code>.</li>
+<li>The chosen part of a <code>SegmentedControl</code> has a fill and heavier text in place of an outline, and the control is round like a button.</li>
+<li>The thumb of a <code>Slider</code> reaches the margins, and the ends of its track have no dots.</li>
+<li>A chosen <code>Chip</code> has the accent colour, and the dashed outline of a <code>quiet</code> one is softer.</li>
+<li>A <code>Link</code> that is off is faded. It looked like any muted text.</li>
+<li>The dialogs of <code>DateField</code> and <code>TimeField</code> look like the others: the same corners and buttons, and the chosen day or hour in the colour of the main button.</li>
+<li>The pages of a <code>NavRail</code> that are not chosen have muted names, as in <code>NavBar</code>.</li>
+<li><code>Tabs</code> that do not fit fade at the edge.</li>
+<li><code>Breadcrumbs</code> start at the margin, and the title of a <code>CloseHeader</code> where the one of a <code>PageHeader</code> does.</li>
+<li>The icon <code>clock</code> is a plain clock, also in a <code>TimeField</code>. It was the same as <code>history</code>.</li>
+<li>What informs, is new or runs has a blue fill in a <code>Banner</code>, <code>Tag</code> and <code>Badge</code>: <code>infoContainer</code> and <code>onInfoContainer</code>. In the dark theme it looked like the neutral one.</li>
+<li>A <code>Tag</code> has 2dp above and below its word.</li>
+<li><code>StateIcon</code> shows a check mark for done and a cross for failed. They were two dots that differed only in colour.</li>
+<li>The value of a <code>Chevron</code> or <code>SettingsRow</code> stands close to the arrow.</li>
+<li>An icon button at the end of a <code>SectionHeader</code> is in line with the arrows and menus of the rows below it.</li>
+<li>The title of an <code>EmptyState</code> or <code>ErrorState</code> has the text colour, so it stands out from the hint.</li>
+<li>The error of <code>LoadMore</code> has room above the button.</li>
+<li>In a <code>KeyValueList</code> the label stands beside the first line of a long value, which has the same room around it as the others.</li>
+<li>The <code>mark</code> of a <code>Meter</code> stands out from the bar, and without an <code>amount</code> it says 104% for a value over the limit. It stopped at 100%.</li>
+<li>The time, the dot or icon and the title of a <code>TimelineRow</code> are in line, and all titles start at the same place.</li>
+<li>The line between <code>Steps</code> is as soft as other lines, and each title is in line with its number.</li>
+<li>A <code>CodeBlock</code> without a language has no empty line above the code, and its copy icon is 20dp.</li>
+<li>A table in <code>Markdown</code> has the soft lines of <code>Table</code> and none at its end, and a list inside a list stands as close as its other lines.</li>
+<li>The dot of the page that shows in a <code>Carousel</code> is wider than the others.</li>
+<li><code>ChartTooltip</code> has a thin edge and more room, so it does not blend into the page.</li>
+<li>The <code>baseline</code> of a <code>LineChart</code> is dashed, as its docs say, and strong enough to see.</li>
+<li>The rows of <code>PairBars</code> stand apart, and the names beside a line and under a <code>ShareBar</code> have more room.</li>
+<li>The icon of a <code>Dialog</code> is muted in place of the accent colour, unless it warns.</li>
+<li>The title of a <code>FormSheet</code>, and of a <code>Sheet</code> with a back arrow, starts where the one of a <code>PageHeader</code> does.</li>
+<li><code>MenuEntries</code> without icons leave no empty place for them, and a <code>MenuLabel</code> starts where the icons do.</li>
+<li>The text of a <code>ToastCard</code> is as large as that of a <code>Toast</code>.</li>
+</ul>
+<h3>Fixed</h3><ul>
+<li>The gallery and the sample app turn around in a language that reads from right to left.</li>
+<li>TalkBack says that <code>Button</code>, <code>IconBtn</code> and <code>Fab</code> are buttons.</li>
+<li>People who use TalkBack can jump to the title of a <code>PageHeader</code> and to every <code>SectionHeader</code>.</li>
+<li>The arrows of <code>PageHeader</code>, <code>Sheet</code>, <code>SectionHeader</code> and <code>Chevron</code> turn around in a language that reads from right to left.</li>
+<li><code>Tabs</code>, <code>ChipRow</code>, <code>Breadcrumbs</code> and <code>CodeBlock</code> fade at the side that hides more, also from right to left.</li>
+<li>From right to left the bars of <code>BarChart</code> and <code>PairBars</code> start at their names, and the days and steps of <code>LineChart</code> and <code>CurveChart</code> stay under their points.</li>
+<li>A <code>CodeBlock</code> starts at the left in every language.</li>
+<li>A number keeps its sign in front and its unit behind it between words that read from right to left: in <code>StatTile</code>, <code>KeyValueList</code>, <code>Meter</code>, <code>Slider</code>, <code>Badge</code>, <code>SettingsRow</code> and the charts.</li>
+<li>The buttons of a <code>TextDialog</code>, <code>DateDialog</code>, <code>DateRangeDialog</code> and <code>TimeDialog</code> stand apart from right to left, and those of a <code>Dialog</code> go under each other when they do not fit.</li>
+<li>From right to left a <code>CodeField</code> with fewer digits stands on the side of its label.</li>
+<li>A <code>Chip</code> is higher with a larger text size. It cut the text off at the top and bottom.</li>
+<li>A <code>Button</code> and an <code>ExtendedFab</code> wrap their text when it does not fit, and a <code>ButtonRow</code> puts buttons that do not fit below.</li>
+<li>The choices of a <code>SegmentedControl</code> stand under each other when a word does not fit. Words were broken in two.</li>
+<li>A column of a <code>Table</code> and a label of a <code>KeyValueList</code> are at least as wide as their longest word. Words were broken in two.</li>
+<li>The labels of <code>BarChart</code>, <code>PairBars</code>, <code>LineChart</code>, <code>CurveChart</code> and <code>HeatLegend</code> do not break, touch or get cut at a large text size.</li>
+<li>A row of <code>PairBars</code> is at least 48dp high, so it can be tapped. It was 18dp.</li>
+<li>The numbers of a list in <code>Markdown</code> stay on one line, also from 10 and with a large text size.</li>
+<li>The badge of a <code>BadgedIcon</code> covers only the corner of the icon.</li>
+<li>The number in a <code>PercentRing</code> keeps the size of the ring with a large text size.</li>
+<li>With a large text size the icon and the cross of a <code>Banner</code> and the numbers of <code>Steps</code> stand beside the first line.</li>
+<li>A long value in <code>SettingsRow</code>, <code>Chevron</code>, <code>Meter</code>, <code>Slider</code> or <code>MenuItem</code> wraps and leaves half the width to its name, and what stands <code>below</code> a <code>ListRow</code> goes on the next line when it does not fit.</li>
+<li>With a large text size the names in a <code>NavBar</code> shrink to fit, but not below their usual size.</li>
+<li>People who use TalkBack can jump to the headings in <code>Markdown</code>.</li>
+<li>People who use TalkBack can jump to the title of a <code>Sheet</code> and a <code>FormSheet</code>, and the one of a <code>PageHeader</code> is read as a heading.</li>
+<li>TalkBack says that a <code>Chip</code> or <code>IconBtn</code> that is <code>on</code>, a <code>ListRow</code> or <code>TimelineRow</code> that is <code>selected</code> and a <code>MenuItem</code> that is <code>checked</code> is chosen, and that a <code>Chip</code> is a button.</li>
+<li>TalkBack offers to expand or collapse the group of a <code>SectionHeader</code> that folds.</li>
+<li>TalkBack reads the label of a <code>Select</code>, <code>Combobox</code>, <code>DateField</code>, <code>TimeField</code>, <code>CodeField</code> and <code>Slider</code> once, and both values of a <code>RangeSlider</code>.</li>
+<li>TalkBack reads the name of a <code>SearchField</code> that is filled and of the field in a <code>TextDialog</code>.</li>
+<li>TalkBack reads a bar of a <code>BarChart</code> and a part of a <code>ShareBar</code> with its values in one go, and the <code>meta</code> of a <code>Meter</code> too.</li>
+<li>An <code>EmptyState</code> or <code>ErrorState</code> that fills a page moves up when it does not fit, so its button is not cut off.</li>
+<li>A tile of a <code>Treemap</code> leaves out text that a large text size would cut.</li>
+</ul>
+<h2 id="phone-0-1-0-2026-12-23">0.1.0 - 2026-12-23</h2><h3>Added</h3><ul>
+<li>The library as <code>io.github.anshuman13:tilework-compose</code>.</li>
+<li>Components for controls, fields, lists, navigation, sheets, dialogs, notices, charts and Markdown.</li>
+<li>A light and a dark theme, <code>withAccent</code> for your own accent colour, and <code>Contrast.check</code> to test it.</li>
+<li><code>Strings</code> for the words that components show by themselves.</li>
+<li>A gallery app and a sample app.</li>
+</ul>
+</div>
+
+</article>
+<nav class="toc" aria-label="On this page"><a href="#unreleased" data-only="desktop">Unreleased</a><a href="#0-1-0-2026-12-23" data-only="desktop">0.1.0 - 2026-12-23</a><a href="#phone-unreleased" data-only="phone">Unreleased</a><a href="#phone-0-1-0-2026-12-23" data-only="phone">0.1.0 - 2026-12-23</a></nav>
+</main>
+</div>
+<footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
+<dialog id="find" aria-label="Search">
+<div class="ask"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" placeholder="Find a component, guide or pattern" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Close</button></div>
+<div class="found"></div><p role="status"></p>
+</dialog>
+</body>
+</html>

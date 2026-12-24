@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corners and layers · Tilework</title>
+<meta name="description" content="Colour and lines separate the layers. Only what opens over the page has a shadow.">
+<link rel="icon" href="/tilework/mark.svg">
+<link rel="stylesheet" href="/tilework/style.css">
+<script>(d=>{d.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const q=new URLSearchParams(location.search).get("lib");d.lib=/^(desktop|phone)$/.test(q)?localStorage.lib=q:localStorage.lib||"desktop"})(document.documentElement.dataset)</script>
+<script src="/tilework/script.js" defer data-base="/tilework"></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+<a class="brand" href="/tilework/"><svg class="logo" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect class="v" x="12" y="12" width="10" height="10" rx="3"/></svg>Tilework</a>
+<nav aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/" aria-current="page">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/">Changes</a></nav>
+<div class="libs " role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<button type="button" class="find" id="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+<button type="button" class="round" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+<button type="button" class="round" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+</header>
+<div class="shell">
+<aside id="side"><nav class="small" aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/" aria-current="page">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/">Changes</a></nav><nav aria-label="Foundations"><a href="/tilework/foundations/">Overview</a><details><summary>Design<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/principles/">Principles</a><a href="/tilework/foundations/hierarchy/">Hierarchy</a><a href="/tilework/foundations/writing/">Writing</a><a href="/tilework/foundations/accessibility/">Accessibility</a></details><details open><summary>Tokens<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/colour/">Colour</a><a href="/tilework/foundations/sizing/">Sizing</a><a href="/tilework/foundations/typography/">Typography</a><a href="/tilework/foundations/corners/" aria-current="page">Corners and layers</a><a href="/tilework/foundations/motion/">Motion</a><a href="/tilework/foundations/icons/">Icons</a></details><details><summary>Layout<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/layout/">Windows and pages</a><a href="/tilework/foundations/keyboard/">Keyboard and mouse</a></details><details><summary>Theming<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/theming/">Your own colours</a></details></nav></aside>
+<main id="main" class="">
+<article>
+<nav class="path" aria-label="Path"><a href="/tilework/foundations/">Foundations</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span>Corners and layers</span></nav>
+<h1>Corners and layers</h1><p class="lead">Colour and lines separate the layers. Only what opens over the page has a shadow.</p>
+<div class="libs under" role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+
+<h2 id="corners">Corners</h2><p>The larger the thing, the rounder its corner.</p><div class="wide"><table class="tokens"><thead><tr><th>Sample</th><th>Token</th><th>Desktop</th><th>Phone</th></tr></thead><tbody><tr><td><span data-only="desktop"><i class="box" style="width:56px;height:36px;border-radius:4px"></i></span><span data-only="phone"><i class="box" style="width:56px;height:36px;border-radius:6px"></i></span></td><td><code class="tk" data-only="desktop">RADIUS_SMALL</code><code class="tk" data-only="phone">radiusSmall</code><p>Corner of a row or tag.</p></td><td class="hex">4</td><td class="hex">6</td></tr><tr><td><span data-only="desktop"><i class="box" style="width:56px;height:36px;border-radius:8px"></i></span><span data-only="phone"><i class="box" style="width:56px;height:36px;border-radius:8px"></i></span></td><td><code class="tk" data-only="desktop">RADIUS_MEDIUM</code><code class="tk" data-only="phone">radiusMedium</code><p>Corner of a button, field or menu.</p></td><td class="hex">8</td><td class="hex">8</td></tr><tr><td><span data-only="desktop"><i class="box" style="width:56px;height:36px;border-radius:12px"></i></span><span data-only="phone"><i class="box" style="width:56px;height:36px;border-radius:12px"></i></span></td><td><code class="tk" data-only="desktop">RADIUS_LARGE</code><code class="tk" data-only="phone">radiusLarge</code><p>Corner of a card or dialog.</p></td><td class="hex">12</td><td class="hex">12</td></tr><tr><td><span data-only="desktop"><i class="box" style="width:56px;height:36px;border-radius:18px"></i></span><span data-only="phone"><i class="box" style="width:56px;height:36px;border-radius:18px"></i></span></td><td><code class="tk" data-only="desktop">RADIUS_PILL</code><code class="tk" data-only="phone">radiusPill</code><p>Corner of a badge or switch, which makes its ends round.</p></td><td class="hex">pill</td><td class="hex">pill</td></tr></tbody></table></div><h2 id="layers">Layers</h2><div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/171"><img src="/tilework/pictures/gpui/foundations/surfaces-layers-light.png" alt="A grey side list, a page with a card in a thin line, and a box with a shadow over the card" style="width:108.108%;left:-4.054%;top:-14.035%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/171"><img src="/tilework/pictures/gpui/foundations/surfaces-layers-dark.png" alt="A grey side list, a page with a card in a thin line, and a box with a shadow over the card" style="width:108.108%;left:-4.054%;top:-14.035%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">let</i> over = div()
+    .absolute()
+    .right(tokens::<i class="t">SPACE_12</i>)
+    .bottom(tokens::<i class="t">SPACE_12</i>)
+    .p(tokens::<i class="t">SPACE_16</i>)
+    .rounded(tokens::<i class="t">R_DIALOG</i>)
+    .border_1()
+    .border_color(c.border)
+    .bg(c.surf_overlay)
+    .shadow_lg()
+    .child(<i class="s">&quot;3. Over the page&quot;</i>);
+<i class="k">let</i> card = kit::card(&amp;c)
+    .p(tokens::<i class="t">SPACE_16</i>)
+    .pb(px(<i class="n">88</i>.))
+    .child(<i class="s">&quot;2. A card on the page&quot;</i>);
+<i class="k">let</i> page = div().flex_1().min_w_0().p(tokens::<i class="t">SPACE_16</i>).bg(c.surf_bg).child(card);
+<i class="k">let</i> side = div()
+    .flex_none()
+    .w(px(<i class="n">110</i>.))
+    .p(tokens::<i class="t">SPACE_16</i>)
+    .border_r_1()
+    .border_color(c.border)
+    .bg(c.surf_sidebar)
+    .child(<i class="s">&quot;1. The window&quot;</i>);
+div()
+    .relative()
+    .flex()
+    .border_1()
+    .border_color(c.border)
+    .child(side)
+    .child(page)
+    .child(over)</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><h2 id="do-and-don-t">Do and don't</h2><div class="advise"><ul class="yes"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do try space first, then a line, then a box.</span></li></ul><ul class="no"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span>Don't put a card in a card.</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span>Don't open a dialog from a dialog.</span></li></ul></div>
+<nav class="turn" aria-label="Pages"><a class="before" href="/tilework/foundations/typography/"><small>Previous</small><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Typography</b></a><a class="after" href="/tilework/foundations/motion/"><small>Next</small><b>Motion<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></b></a></nav>
+</article>
+<nav class="toc" aria-label="On this page"><a href="#corners">Corners</a><a href="#layers">Layers</a><a href="#do-and-don-t">Do and don't</a></nav>
+</main>
+</div>
+<footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
+<dialog id="find" aria-label="Search">
+<div class="ask"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" placeholder="Find a component, guide or pattern" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Close</button></div>
+<div class="found"></div><p role="status"></p>
+</dialog>
+</body>
+</html>

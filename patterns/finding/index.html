@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finding · Tilework</title>
+<meta name="description" content="How search and filters work together on one list.">
+<link rel="icon" href="/tilework/mark.svg">
+<link rel="stylesheet" href="/tilework/style.css">
+<script>(d=>{d.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const q=new URLSearchParams(location.search).get("lib");d.lib=/^(desktop|phone)$/.test(q)?localStorage.lib=q:localStorage.lib||"desktop"})(document.documentElement.dataset)</script>
+<script src="/tilework/script.js" defer data-base="/tilework"></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+<a class="brand" href="/tilework/"><svg class="logo" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect class="v" x="12" y="12" width="10" height="10" rx="3"/></svg>Tilework</a>
+<nav aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/" aria-current="page">Patterns</a><a href="/tilework/changes/">Changes</a></nav>
+<div class="libs " role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<button type="button" class="find" id="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+<button type="button" class="round" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+<button type="button" class="round" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+</header>
+<div class="shell">
+<aside id="side"><nav class="small" aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/" aria-current="page">Patterns</a><a href="/tilework/changes/">Changes</a></nav><nav aria-label="Patterns"><a href="/tilework/patterns/">Overview</a><details><summary>Forms and changes<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/forms/">Forms</a><a href="/tilework/patterns/choosing-a-field/">Choosing a field</a><a href="/tilework/patterns/validation/">Validation</a><a href="/tilework/patterns/saving/">Saving</a><a href="/tilework/patterns/deleting/">Deleting</a></details><details open><summary>Lists and data<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/finding/" aria-current="page">Finding</a><a href="/tilework/patterns/selecting/">Selecting</a><a href="/tilework/patterns/reordering/">Reordering</a><a href="/tilework/patterns/tables/">Tables</a><a href="/tilework/patterns/dashboards/">Dashboards</a></details><details><summary>Messages<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/empty-and-loading/">Empty and loading</a><a href="/tilework/patterns/error-messages/">Error messages</a><a href="/tilework/patterns/status/">Status</a><a href="/tilework/patterns/help/">Help</a></details></nav></aside>
+<main id="main" class="">
+<article>
+<nav class="path" aria-label="Path"><a href="/tilework/patterns/">Patterns</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span>Finding</span></nav>
+<h1>Finding</h1><p class="lead">How search and filters work together on one list.</p>
+<div class="libs under" role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+
+<div data-only="phone"><p class="hint">The rules hold on a phone too. The examples are from the desktop library.</p></div><h2 id="how-it-works">How it works</h2><div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/299"><img src="/tilework/pictures/gpui/patterns/finding-example-light.png" alt="A search field, chips for two cities, the count 4 hotels, and four rows" style="width:108.108%;left:-4.054%;top:-8.027%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/299"><img src="/tilework/pictures/gpui/patterns/finding-example-dark.png" alt="A search field, chips for two cities, the count 4 hotels, and four rows" style="width:108.108%;left:-4.054%;top:-8.027%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">const</i> <i class="t">HOTELS</i>: [(&amp;str, &amp;str); <i class="n">4</i>] = [
+    (<i class="s">&quot;Harbour House&quot;</i>, <i class="s">&quot;Bergen&quot;</i>),
+    (<i class="s">&quot;Old Mill&quot;</i>, <i class="s">&quot;Oslo&quot;</i>),
+    (<i class="s">&quot;Station Hotel&quot;</i>, <i class="s">&quot;Oslo&quot;</i>),
+    (<i class="s">&quot;The Lantern&quot;</i>, <i class="s">&quot;Bergen&quot;</i>),
+];
+
+<i class="k">struct</i> <i class="t">Hotels</i> {
+    words: <i class="t">Entity</i>&lt;<i class="t">InputState</i>>,
+    city: <i class="t">Option</i>&lt;&amp;'<i class="k">static</i> str>,
+}
+
+<i class="k">impl</i> <i class="t">Hotels</i> {
+    <i class="k">fn</i> new(window: &amp;<i class="k">mut</i> <i class="t">Window</i>, cx: &amp;<i class="k">mut</i> <i class="t">Context</i>&lt;<i class="k">Self</i>>) -> <i class="k">Self</i> {
+        <i class="k">let</i> words = cx.new(|cx| <i class="t">InputState</i>::new(window, cx).placeholder(<i class="s">&quot;Find a hotel by name&quot;</i>));
+        cx.subscribe(&amp;words, |_, _, event, cx| {
+            <i class="k">if</i> matches!(event, <i class="t">InputEvent</i>::<i class="t">Change</i>) {
+                cx.notify();
+            }
+        })
+        .detach();
+        <i class="k">Self</i> { words, city: <i class="t">None</i> }
+    }
+
+    <i class="k">fn</i> clear(&amp;<i class="k">mut</i> <i class="k">self</i>, window: &amp;<i class="k">mut</i> <i class="t">Window</i>, cx: &amp;<i class="k">mut</i> <i class="t">Context</i>&lt;<i class="k">Self</i>>) {
+        <i class="k">self</i>.city = <i class="t">None</i>;
+        <i class="k">self</i>.words.update(cx, |words, cx| words.set_value(<i class="s">&quot;&quot;</i>, window, cx));
+        cx.notify();
+    }
+}
+
+<i class="k">impl</i> <i class="t">Render</i> <i class="k">for</i> <i class="t">Hotels</i> {
+    <i class="k">fn</i> render(&amp;<i class="k">mut</i> <i class="k">self</i>, _: &amp;<i class="k">mut</i> <i class="t">Window</i>, cx: &amp;<i class="k">mut</i> <i class="t">Context</i>&lt;<i class="k">Self</i>>) -> <i class="k">impl</i> <i class="t">IntoElement</i> {
+        <i class="k">let</i> c = <i class="t">Theme</i>::of(cx).c;
+        <i class="k">let</i> words = <i class="k">self</i>.words.read(cx).value().trim().to_lowercase();
+        <i class="k">let</i> found: <i class="t">Vec</i>&lt;_> = <i class="t">HOTELS</i>
+            .iter()
+            .filter(|(name, city)| name.to_lowercase().contains(&amp;words) &amp;&amp; <i class="k">self</i>.city.is_none_or(|only| only == *city))
+            .collect();
+        <i class="k">let</i> chips = [<i class="s">&quot;Oslo&quot;</i>, <i class="s">&quot;Bergen&quot;</i>].map(|city| {
+            <i class="k">let</i> on = <i class="k">self</i>.city == <i class="t">Some</i>(city);
+            kit::chip(city, city, on, &amp;c).on_click(cx.listener(<i class="k">move</i> |hotels, _, _, cx| {
+                hotels.city = (!on).then_some(city);
+                cx.notify();
+            }))
+        });
+        <i class="k">let</i> count = <i class="k">match</i> found.len() {
+            <i class="n">1</i> => <i class="s">&quot;1 hotel&quot;</i>.to_owned(),
+            n => format!(<i class="s">&quot;{n} hotels&quot;</i>),
+        };
+        <i class="k">let</i> rows = found.iter().map(|(name, city)| {
+            <i class="k">let</i> row = kit::row(*name, &amp;c)
+                .aria_label(*name)
+                .child(kit::lines(*name, <i class="t">None</i>, &amp;c))
+                .child(kit::end(*city, c.fg_muted))
+                .on_click(<i class="k">move</i> |_, _, _| println!(<i class="s">&quot;open {name}&quot;</i>));
+            kit::stop(row, &amp;c, cx).into_any_element()
+        });
+        <i class="k">let</i> list = <i class="k">if</i> found.is_empty() {
+            <i class="k">let</i> clear = cx.listener(|hotels, _, window, cx| hotels.clear(window, cx));
+            kit::empty(<i class="s">&quot;No hotel fits&quot;</i>, &amp;c).child(
+                div()
+                    .flex()
+                    .justify_center()
+                    .pb(tokens::<i class="t">SPACE_16</i>)
+                    .child(<i class="t">Button</i>::new(<i class="s">&quot;clear&quot;</i>, <i class="s">&quot;Clear search and filters&quot;</i>).on_click(clear)),
+            )
+        } <i class="k">else</i> {
+            kit::list(rows.collect(), kit::<i class="t">ROW_PAD</i>, &amp;c)
+        };
+        <i class="c">// The down arrow goes from the search to the first hotel.</i>
+        keys::over(div(), <i class="s">&quot;Hotels&quot;</i>, <i class="t">None</i>)
+            .flex()
+            .flex_col()
+            .gap(tokens::<i class="t">SPACE_12</i>)
+            .child(kit::search(&amp;<i class="k">self</i>.words, &amp;c))
+            .child(div().flex().gap(tokens::<i class="t">SPACE_8</i>).children(chips))
+            .child(kit::group(
+                kit::section(count.clone(), &amp;c).child(kit::tell(<i class="s">&quot;count&quot;</i>, count)),
+                list,
+            ))
+    }
+}</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><ul>
+<li><strong>Narrow the list as the user types.</strong> Say what the search looks in.</li>
+<li><strong>Show how many there are,</strong> and which filters are on.</li>
+<li><strong>Offer to clear it all</strong> when nothing fits.</li>
+</ul>
+<h3 id="nothing-fits">Nothing fits</h3><div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/228"><img src="/tilework/pictures/gpui/patterns/finding-none-light.png" alt="The search says Castle. A card says No hotel fits, with a button that clears the search and filters" style="width:108.108%;left:-4.054%;top:-10.526%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/228"><img src="/tilework/pictures/gpui/patterns/finding-none-dark.png" alt="The search says Castle. A card says No hotel fits, with a button that clears the search and filters" style="width:108.108%;left:-4.054%;top:-10.526%" loading="lazy"></span></div></div><h2 id="when-to-use">When to use</h2><div class="use"><div><h3>Use it</h3><ul><li>When a list can grow past about 20 rows</li><li><code>kit::chip</code> for up to five filters, <code>menu::filter</code> for more</li></ul></div><div><h3>Use something else</h3><ul><li>A good order, for a short list</li><li>A table that sorts, to compare numbers</li></ul></div></div><h2 id="do-and-don-t">Do and don't</h2><div class="advise"><ul class="yes"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do go back to the first page when a filter changes.</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do keep the search when the user opens a row and comes back.</span></li></ul><ul class="no"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span>Don't load more rows by scrolling alone.</span></li></ul></div><h2 id="accessibility">Accessibility</h2><ul>
+<li>Bind <code>keys::find</code> to ⌘F or Ctrl+F.</li>
+<li><code>keys::over</code> makes rows with <code>kit::stop</code> one Tab stop, with the arrow keys inside.</li>
+<li>Name each row with <code>aria_label</code>, and have the count read out with <code>kit::tell</code>.</li>
+</ul>
+
+<nav class="turn" aria-label="Pages"><a class="before" href="/tilework/patterns/deleting/"><small>Previous</small><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Deleting</b></a><a class="after" href="/tilework/patterns/selecting/"><small>Next</small><b>Selecting<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></b></a></nav>
+</article>
+<nav class="toc" aria-label="On this page"><a href="#how-it-works">How it works</a><a href="#nothing-fits" class="under">Nothing fits</a><a href="#when-to-use">When to use</a><a href="#do-and-don-t">Do and don't</a><a href="#accessibility">Accessibility</a></nav>
+</main>
+</div>
+<footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
+<dialog id="find" aria-label="Search">
+<div class="ask"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" placeholder="Find a component, guide or pattern" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Close</button></div>
+<div class="found"></div><p role="status"></p>
+</dialog>
+</body>
+</html>

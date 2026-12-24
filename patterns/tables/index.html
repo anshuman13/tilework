@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tables · Tilework</title>
+<meta name="description" content="How to size columns, align values and handle narrow windows.">
+<link rel="icon" href="/tilework/mark.svg">
+<link rel="stylesheet" href="/tilework/style.css">
+<script>(d=>{d.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const q=new URLSearchParams(location.search).get("lib");d.lib=/^(desktop|phone)$/.test(q)?localStorage.lib=q:localStorage.lib||"desktop"})(document.documentElement.dataset)</script>
+<script src="/tilework/script.js" defer data-base="/tilework"></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+<a class="brand" href="/tilework/"><svg class="logo" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect class="v" x="12" y="12" width="10" height="10" rx="3"/></svg>Tilework</a>
+<nav aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/" aria-current="page">Patterns</a><a href="/tilework/changes/">Changes</a></nav>
+<div class="libs " role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<button type="button" class="find" id="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+<button type="button" class="round" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+<button type="button" class="round" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+</header>
+<div class="shell">
+<aside id="side"><nav class="small" aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/" aria-current="page">Patterns</a><a href="/tilework/changes/">Changes</a></nav><nav aria-label="Patterns"><a href="/tilework/patterns/">Overview</a><details><summary>Forms and changes<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/forms/">Forms</a><a href="/tilework/patterns/choosing-a-field/">Choosing a field</a><a href="/tilework/patterns/validation/">Validation</a><a href="/tilework/patterns/saving/">Saving</a><a href="/tilework/patterns/deleting/">Deleting</a></details><details open><summary>Lists and data<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/finding/">Finding</a><a href="/tilework/patterns/selecting/">Selecting</a><a href="/tilework/patterns/reordering/">Reordering</a><a href="/tilework/patterns/tables/" aria-current="page">Tables</a><a href="/tilework/patterns/dashboards/">Dashboards</a></details><details><summary>Messages<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/empty-and-loading/">Empty and loading</a><a href="/tilework/patterns/error-messages/">Error messages</a><a href="/tilework/patterns/status/">Status</a><a href="/tilework/patterns/help/">Help</a></details></nav></aside>
+<main id="main" class="">
+<article>
+<nav class="path" aria-label="Path"><a href="/tilework/patterns/">Patterns</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span>Tables</span></nav>
+<h1>Tables</h1><p class="lead">How to size columns, align values and handle narrow windows.</p>
+<div class="libs under" role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+
+<div data-only="phone"><p class="hint">The rules hold on a phone too. The examples are from the desktop library.</p></div><h2 id="how-it-works">How it works</h2><div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/186"><img src="/tilework/pictures/gpui/patterns/tables-example-light.png" alt="Bookings with prices of two decimals and their state as a tag. An unknown price is a dash" style="width:108.108%;left:-4.054%;top:-17.204%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/186"><img src="/tilework/pictures/gpui/patterns/tables-example-dark.png" alt="Bookings with prices of two decimals and their state as a tag. An unknown price is a dash" style="width:108.108%;left:-4.054%;top:-17.204%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="c">// Each column is as wide as its longest value or its heading.</i>
+<i class="k">const</i> <i class="t">COLUMNS</i>: &amp;[<i class="t">Column</i>] = &amp;[
+    <i class="t">Column</i>::first(<i class="s">&quot;Booking&quot;</i>, <i class="s">&quot;name&quot;</i>),
+    <i class="t">Column</i>::new(<i class="s">&quot;Price&quot;</i>, <i class="s">&quot;price&quot;</i>, px(<i class="n">80</i>.)),
+    <i class="t">Column</i>::new(<i class="s">&quot;State&quot;</i>, <i class="s">&quot;state&quot;</i>, px(<i class="n">80</i>.)),
+];
+<i class="k">let</i> bookings = [
+    (<i class="s">&quot;Harbour House&quot;</i>, <i class="s">&quot;4,200.00&quot;</i>, <i class="s">&quot;Paid&quot;</i>, <i class="t">Tone</i>::<i class="t">Ok</i>),
+    (<i class="s">&quot;Old Mill&quot;</i>, <i class="s">&quot;11,850.50&quot;</i>, <i class="s">&quot;Not paid&quot;</i>, <i class="t">Tone</i>::<i class="t">Warn</i>),
+    (<i class="s">&quot;Cabin by the lake&quot;</i>, <i class="s">&quot;-&quot;</i>, <i class="s">&quot;Asked for&quot;</i>, <i class="t">Tone</i>::<i class="t">Neutral</i>),
+];
+table::table(
+    <i class="s">&quot;bookings&quot;</i>,
+    <i class="t">COLUMNS</i>,
+    <i class="t">Sort</i>::up(<i class="s">&quot;name&quot;</i>),
+    |_, _, _| println!(<i class="s">&quot;sort&quot;</i>),
+    bookings.len(),
+    <i class="k">move</i> |i, _, _| {
+        <i class="k">let</i> (name, price, state, tone) = bookings[i];
+        <i class="t">Row</i> {
+            frame: kit::row(i, &amp;c).aria_label(name),
+            cells: vec![
+                kit::cut(name).into_any_element(),
+                table::number(price, c.fg_strong, <i class="t">None</i>, &amp;c),
+                <i class="t">Tag</i>::new(i, state).tone(tone).into_any_element(),
+            ],
+        }
+    },
+)
+.label(<i class="s">&quot;Bookings&quot;</i>)</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><ul>
+<li><strong>Start with the name of the row.</strong> It takes the room that is left.</li>
+<li><strong>Put numbers at the right,</strong> all with the same decimals.</li>
+<li><strong>Write &quot;-&quot; for what is not known.</strong> An empty cell or 0 looks like a value.</li>
+</ul>
+<h2 id="when-to-use">When to use</h2><div class="use"><div><h3>Use it</h3><ul><li>To compare rows by the same few values</li></ul></div><div><h3>Use something else</h3><ul><li>A list, for a title and one line about it</li><li>The page of the row, for more than about six columns</li></ul></div></div><h2 id="do-and-don-t">Do and don't</h2><div class="advise"><ul class="yes"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do put the unit in the heading, such as &quot;Price, kr&quot;.</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do mark columns that can go with <code>wide_only</code>. They leave under 700px, and a table that is still too wide scrolls sideways.</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do colour only the value that needs attention.</span></li></ul><ul class="no"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span>Don't draw lines between columns.</span></li></ul></div><h2 id="accessibility">Accessibility</h2><ul>
+<li>Name the table with <code>label</code> and each row with <code>aria_label</code>.</li>
+</ul>
+
+<nav class="turn" aria-label="Pages"><a class="before" href="/tilework/patterns/reordering/"><small>Previous</small><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Reordering</b></a><a class="after" href="/tilework/patterns/dashboards/"><small>Next</small><b>Dashboards<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></b></a></nav>
+</article>
+<nav class="toc" aria-label="On this page"><a href="#how-it-works">How it works</a><a href="#when-to-use">When to use</a><a href="#do-and-don-t">Do and don't</a><a href="#accessibility">Accessibility</a></nav>
+</main>
+</div>
+<footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
+<dialog id="find" aria-label="Search">
+<div class="ask"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" placeholder="Find a component, guide or pattern" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Close</button></div>
+<div class="found"></div><p role="status"></p>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help · Tilework</title>
+<meta name="description" content="How to explain something on the page where people need it.">
+<link rel="icon" href="/tilework/mark.svg">
+<link rel="stylesheet" href="/tilework/style.css">
+<script>(d=>{d.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const q=new URLSearchParams(location.search).get("lib");d.lib=/^(desktop|phone)$/.test(q)?localStorage.lib=q:localStorage.lib||"desktop"})(document.documentElement.dataset)</script>
+<script src="/tilework/script.js" defer data-base="/tilework"></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+<a class="brand" href="/tilework/"><svg class="logo" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect class="v" x="12" y="12" width="10" height="10" rx="3"/></svg>Tilework</a>
+<nav aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/" aria-current="page">Patterns</a><a href="/tilework/changes/">Changes</a></nav>
+<div class="libs " role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<button type="button" class="find" id="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+<button type="button" class="round" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+<button type="button" class="round" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+</header>
+<div class="shell">
+<aside id="side"><nav class="small" aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/" aria-current="page">Patterns</a><a href="/tilework/changes/">Changes</a></nav><nav aria-label="Patterns"><a href="/tilework/patterns/">Overview</a><details><summary>Forms and changes<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/forms/">Forms</a><a href="/tilework/patterns/choosing-a-field/">Choosing a field</a><a href="/tilework/patterns/validation/">Validation</a><a href="/tilework/patterns/saving/">Saving</a><a href="/tilework/patterns/deleting/">Deleting</a></details><details><summary>Lists and data<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/finding/">Finding</a><a href="/tilework/patterns/selecting/">Selecting</a><a href="/tilework/patterns/reordering/">Reordering</a><a href="/tilework/patterns/tables/">Tables</a><a href="/tilework/patterns/dashboards/">Dashboards</a></details><details open><summary>Messages<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/empty-and-loading/">Empty and loading</a><a href="/tilework/patterns/error-messages/">Error messages</a><a href="/tilework/patterns/status/">Status</a><a href="/tilework/patterns/help/" aria-current="page">Help</a></details></nav></aside>
+<main id="main" class="">
+<article>
+<nav class="path" aria-label="Path"><a href="/tilework/patterns/">Patterns</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span>Help</span></nav>
+<h1>Help</h1><p class="lead">How to explain something on the page where people need it.</p>
+<div class="libs under" role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+
+<div data-only="phone"><p class="hint">The rules hold on a phone too. The examples are from the desktop library.</p></div><h2 id="how-it-works">How it works</h2><div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:320px;aspect-ratio:320/70"><img src="/tilework/pictures/gpui/patterns/help-field-light.png" alt="The field Booking code, and under it where to find the code" style="width:200%;left:-50%;top:-40%" loading="lazy"></span><span class="pic dark" style="width:320px;aspect-ratio:320/70"><img src="/tilework/pictures/gpui/patterns/help-field-dark.png" alt="The field Booking code, and under it where to find the code" style="width:200%;left:-50%;top:-40%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="t">Field</i>::text(<i class="s">&quot;Booking code&quot;</i>, &amp;code)
+    .help(<i class="s">&quot;In the email from the hotel, on the first line&quot;</i>)</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><ul>
+<li><strong>Write a better label first.</strong> Many fields then need no help.</li>
+<li><strong>Say it in one sentence</strong> under the field.</li>
+<li><strong>Put what everyone must know</strong> on the page itself.</li>
+</ul>
+<h3 id="an-idea">An idea</h3><p>The button asks the question, and the link opens the longer text.</p>
+<div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:308px;aspect-ratio:308/135"><img src="/tilework/pictures/gpui/patterns/help-concept-light.png" alt="The button What is a shared trip? with a popover open under it: a sentence and a link" style="width:207.792%;left:-74.026%;top:-17.778%" loading="lazy"></span><span class="pic dark" style="width:308px;aspect-ratio:308/135"><img src="/tilework/pictures/gpui/patterns/help-concept-dark.png" alt="The button What is a shared trip? with a popover open under it: a sentence and a link" style="width:207.792%;left:-74.026%;top:-17.778%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">let</i> what = <i class="t">Button</i>::new(<i class="s">&quot;what&quot;</i>, <i class="s">&quot;What is a shared trip?&quot;</i>).quiet().icon(<i class="s">&quot;question&quot;</i>);
+<i class="k">let</i> help = popover(<i class="s">&quot;help&quot;</i>, what, |_, cx| {
+    <i class="k">let</i> c = <i class="t">Theme</i>::of(cx).c;
+    div()
+        .w(px(<i class="n">280</i>.))
+        .flex()
+        .flex_col()
+        .gap(tokens::<i class="t">SPACE_8</i>)
+        .child(<i class="s">&quot;Everyone you invite can change the plan. Only you can delete it.&quot;</i>)
+        .child(
+            div()
+                .flex()
+                .text_color(c.accent)
+                .child(<i class="t">Link</i>::new(<i class="s">&quot;more&quot;</i>, <i class="s">&quot;Read about sharing&quot;</i>).url(<i class="s">&quot;https://example.com/sharing&quot;</i>)),
+        )
+});</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><h2 id="when-to-use">When to use</h2><ul>
+<li><code>Field::help</code>, for what to type</li>
+<li>A <code>popover</code>, for an idea in two or three sentences</li>
+<li><code>Modal::side</code>, for a list to look things up in</li>
+</ul>
+<h2 id="do-and-don-t">Do and don't</h2><div class="advise"><ul class="yes"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do give the answer first, then why.</span></li></ul><ul class="no"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span>Don't put a rule, a link or a button in a tooltip.</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span>Don't put a question mark beside every field.</span></li></ul></div><h2 id="accessibility">Accessibility</h2><ul>
+<li>Only what Tab reaches shows its tooltip to the keyboard, so say what matters elsewhere too.</li>
+<li>A screen reader says help with its field, except in <code>Field::new</code>.</li>
+<li>Escape closes a popover or panel, and the focus goes back.</li>
+</ul>
+
+<nav class="turn" aria-label="Pages"><a class="before" href="/tilework/patterns/status/"><small>Previous</small><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Status</b></a></nav>
+</article>
+<nav class="toc" aria-label="On this page"><a href="#how-it-works">How it works</a><a href="#an-idea" class="under">An idea</a><a href="#when-to-use">When to use</a><a href="#do-and-don-t">Do and don't</a><a href="#accessibility">Accessibility</a></nav>
+</main>
+</div>
+<footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
+<dialog id="find" aria-label="Search">
+<div class="ask"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" placeholder="Find a component, guide or pattern" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Close</button></div>
+<div class="found"></div><p role="status"></p>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows and pages · Tilework</title>
+<meta name="description" content="The parts of a window, and the space between them.">
+<link rel="icon" href="/tilework/mark.svg">
+<link rel="stylesheet" href="/tilework/style.css">
+<script>(d=>{d.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const q=new URLSearchParams(location.search).get("lib");d.lib=/^(desktop|phone)$/.test(q)?localStorage.lib=q:localStorage.lib||"desktop"})(document.documentElement.dataset)</script>
+<script src="/tilework/script.js" defer data-base="/tilework"></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+<a class="brand" href="/tilework/"><svg class="logo" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect class="v" x="12" y="12" width="10" height="10" rx="3"/></svg>Tilework</a>
+<nav aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/" aria-current="page">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/">Changes</a></nav>
+<div class="libs " role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<button type="button" class="find" id="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+<button type="button" class="round" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+<button type="button" class="round" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+</header>
+<div class="shell">
+<aside id="side"><nav class="small" aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/" aria-current="page">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/">Changes</a></nav><nav aria-label="Foundations"><a href="/tilework/foundations/">Overview</a><details><summary>Design<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/principles/">Principles</a><a href="/tilework/foundations/hierarchy/">Hierarchy</a><a href="/tilework/foundations/writing/">Writing</a><a href="/tilework/foundations/accessibility/">Accessibility</a></details><details><summary>Tokens<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/colour/">Colour</a><a href="/tilework/foundations/sizing/">Sizing</a><a href="/tilework/foundations/typography/">Typography</a><a href="/tilework/foundations/corners/">Corners and layers</a><a href="/tilework/foundations/motion/">Motion</a><a href="/tilework/foundations/icons/">Icons</a></details><details open><summary>Layout<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/layout/" aria-current="page">Windows and pages</a><a href="/tilework/foundations/keyboard/">Keyboard and mouse</a></details><details><summary>Theming<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/foundations/theming/">Your own colours</a></details></nav></aside>
+<main id="main" class="">
+<article>
+<nav class="path" aria-label="Path"><a href="/tilework/foundations/">Foundations</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span>Windows and pages</span></nav>
+<h1>Windows and pages</h1><p class="lead">The parts of a window, and the space between them.</p>
+<div class="libs under" role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+
+<div data-only="desktop"><h2 id="example">Example</h2><div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/320"><img src="/tilework/pictures/gpui/foundations/layout-window-light.png" alt="A window with a bar at the top, the icons of two pages at the left, the page Trips with its button and two rows, and a status bar at the bottom" style="width:108.108%;left:-4.054%;top:-7.5%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/320"><img src="/tilework/pictures/gpui/foundations/layout-window-dark.png" alt="A window with a bar at the top, the icons of two pages at the left, the page Trips with its button and two rows, and a status bar at the bottom" style="width:108.108%;left:-4.054%;top:-7.5%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">let</i> side = <i class="t">Sidebar</i>::new(<i class="s">&quot;pages&quot;</i>, <i class="s">&quot;Pages&quot;</i>).narrow(<i class="k">true</i>).group(
+    <i class="s">&quot;&quot;</i>,
+    [
+        <i class="t">SideItem</i>::new(<i class="s">&quot;trips&quot;</i>, <i class="s">&quot;Trips&quot;</i>).icon(<i class="s">&quot;calendar&quot;</i>).on(<i class="k">true</i>),
+        <i class="t">SideItem</i>::new(<i class="s">&quot;bills&quot;</i>, <i class="s">&quot;Bills&quot;</i>).icon(<i class="s">&quot;credit-card&quot;</i>).count(<i class="n">3</i>),
+    ],
+);
+<i class="k">let</i> rows = [<i class="s">&quot;Bergen&quot;</i>, <i class="s">&quot;Oslo&quot;</i>].map(|name| {
+    kit::row(name, &amp;c)
+        .child(kit::lines(name, <i class="t">Some</i>(<i class="s">&quot;3 nights&quot;</i>.into()), &amp;c))
+        .into_any_element()
+});
+<i class="k">let</i> head = kit::title_bar(<i class="s">&quot;Trips&quot;</i>, <i class="t">None</i>, &amp;c).child(<i class="t">Button</i>::new(<i class="s">&quot;new&quot;</i>, <i class="s">&quot;New trip&quot;</i>).primary());
+<i class="k">let</i> body = kit::body().child(kit::group(
+    kit::section(<i class="s">&quot;May&quot;</i>, &amp;c),
+    kit::list(rows.into(), kit::<i class="t">ROW_PAD</i>, &amp;c),
+));
+<i class="k">let</i> page = kit::held(head, kit::page(<i class="s">&quot;page&quot;</i>, body));
+<i class="k">let</i> window = div()
+    .flex()
+    .flex_col()
+    .size_full()
+    .child(window_bar(<i class="s">&quot;Trips&quot;</i>, &amp;c).child(<i class="t">IconButton</i>::new(<i class="s">&quot;find&quot;</i>, <i class="s">&quot;Search&quot;</i>, <i class="s">&quot;search&quot;</i>)))
+    .child(
+        div()
+            .flex()
+            .flex_1()
+            .min_h_0()
+            .child(side)
+            .child(div().flex_1().min_w_0().child(page)),
+    )
+    .child(status_bar(&amp;c).child(status_item(<i class="s">&quot;saved&quot;</i>, <i class="s">&quot;Saved 14:02&quot;</i>, <i class="s">&quot;check&quot;</i>, &amp;c)));</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><h2 id="space">Space</h2><p>Leave at least twice as much space between groups as inside them.</p>
+<div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:121px;aspect-ratio:121/315"><img src="/tilework/pictures/gpui/foundations/layout-together-light.png" alt="Two sections, There and Back. Each label is close to its value, and the sections are far apart" style="width:528.926%;left:-214.05%;top:-9.524%" loading="lazy"></span><span class="pic dark" style="width:121px;aspect-ratio:121/315"><img src="/tilework/pictures/gpui/foundations/layout-together-dark.png" alt="Two sections, There and Back. Each label is close to its value, and the sections are far apart" style="width:528.926%;left:-214.05%;top:-9.524%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">let</i> part = |label, field: &amp;'<i class="k">static</i> str| {
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::<i class="t">SPACE_4</i>) <i class="c">// a label belongs to its value</i>
+        .child(div().text_color(c.fg_muted).child(label))
+        .child(field)
+};
+<i class="k">let</i> section = |title, parts: [<i class="t">Div</i>; <i class="n">2</i>]| {
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::<i class="t">SPACE_12</i>) <i class="c">// the values of one section</i>
+        .child(kit::section(title, &amp;c))
+        .children(parts)
+};
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::<i class="t">SPACE_32</i>) <i class="c">// between the sections</i>
+    .child(section(
+        <i class="s">&quot;There&quot;</i>,
+        [part(<i class="s">&quot;Train&quot;</i>, <i class="s">&quot;08:25 from Oslo&quot;</i>), part(<i class="s">&quot;Seat&quot;</i>, <i class="s">&quot;42, at the window&quot;</i>)],
+    ))
+    .child(section(
+        <i class="s">&quot;Back&quot;</i>,
+        [part(<i class="s">&quot;Train&quot;</i>, <i class="s">&quot;15:59 from Bergen&quot;</i>), part(<i class="s">&quot;Seat&quot;</i>, <i class="s">&quot;17, at the aisle&quot;</i>)],
+    ))</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><h2 id="do-and-don-t">Do and don't</h2><div class="advise"><ul class="yes"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do let one area scroll, and keep the title in view with <code>kit::held</code>.</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do give the row that holds the text <code>min_w_0()</code>, or a long name pushes the buttons out.</span></li></ul><ul class="no"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg><span>Don't stretch a form over a wide window.</span></li></ul></div><h2 id="all-sizes">All sizes</h2><h3 id="by-step">By step</h3><p><code>SPACE_XXS</code> to <code>SPACE_XXXL</code>, and <code>HEIGHT_*</code>, <code>RADIUS_*</code> and <code>ICON_*</code> in small, medium and large.</p>
+<h3 id="spaces">Spaces</h3><div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/576"><img src="/tilework/pictures/gpui/foundations/layout-spaces-light.png" alt="Ten spaces from 2 to 48 px, each with its name and where it is used" style="width:108.108%;left:-4.054%;top:-4.167%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/576"><img src="/tilework/pictures/gpui/foundations/layout-spaces-dark.png" alt="Ten spaces from 2 to 48 px, each with its name and where it is used" style="width:108.108%;left:-4.054%;top:-4.167%" loading="lazy"></span></div></div><h3 id="heights">Heights</h3><p>These heights are too small for touch.</p>
+<div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/404"><img src="/tilework/pictures/gpui/foundations/layout-heights-light.png" alt="Seven heights from 20 to 44 px: a tag, a tree row, a control, a side row, a header, a table row and a list row" style="width:108.108%;left:-4.054%;top:-5.941%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/404"><img src="/tilework/pictures/gpui/foundations/layout-heights-dark.png" alt="Seven heights from 20 to 44 px: a tag, a tree row, a control, a side row, a header, a table row and a list row" style="width:108.108%;left:-4.054%;top:-5.941%" loading="lazy"></span></div></div></div><div data-only="phone"><h2 id="phone-screens">Screens</h2><ul>
+<li>A <code>Group</code> or <code>Card</code> never sits inside another.</li>
+<li>Use one bar at the top and one at the bottom at most. Search and a <code>ChipRow</code> scroll away with the list.</li>
+<li>A long list shows its first rows and then <code>ShowAll</code>.</li>
+<li>On a tablet or a phone on its side, a <code>NavRail</code> takes the place of the <code>NavBar</code>.</li>
+<li>On a wide screen, keep a page at most 760dp wide with <code>Tokens.pageMax</code>.</li>
+</ul>
+<h2 id="phone-space">Space</h2><ul>
+<li>Space comes from <code>Tokens</code>, never from a typed number.</li>
+<li><code>Tokens.spaceXxs</code> to <code>Tokens.spaceXxxl</code> are its steps. Heights, corners and icons have <code>Small</code>, <code>Medium</code> and <code>Large</code>.</li>
+<li>Side margins are 16dp, <code>Tokens.listPad</code>.</li>
+<li>Keep things that belong together 8dp apart, and groups 24dp.</li>
+</ul>
+</div>
+<nav class="turn" aria-label="Pages"><a class="before" href="/tilework/foundations/icons/"><small>Previous</small><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Icons</b></a><a class="after" href="/tilework/foundations/keyboard/"><small>Next</small><b>Keyboard and mouse<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></b></a></nav>
+</article>
+<nav class="toc" aria-label="On this page"><a href="#example" data-only="desktop">Example</a><a href="#space" data-only="desktop">Space</a><a href="#do-and-don-t" data-only="desktop">Do and don't</a><a href="#all-sizes" data-only="desktop">All sizes</a><a href="#by-step" class="under" data-only="desktop">By step</a><a href="#spaces" class="under" data-only="desktop">Spaces</a><a href="#heights" class="under" data-only="desktop">Heights</a><a href="#phone-screens" data-only="phone">Screens</a><a href="#phone-space" data-only="phone">Space</a></nav>
+</main>
+</div>
+<footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
+<dialog id="find" aria-label="Search">
+<div class="ask"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" placeholder="Find a component, guide or pattern" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Close</button></div>
+<div class="found"></div><p role="status"></p>
+</dialog>
+</body>
+</html>

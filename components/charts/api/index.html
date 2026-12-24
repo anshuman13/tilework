@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charts · Tilework</title>
+<meta name="description" content="Shows how values change over days, as a line.">
+<link rel="icon" href="/tilework/mark.svg">
+<link rel="stylesheet" href="/tilework/style.css">
+<script>(d=>{d.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const q=new URLSearchParams(location.search).get("lib");d.lib=/^(desktop|phone)$/.test(q)?localStorage.lib=q:localStorage.lib||"desktop"})(document.documentElement.dataset)</script>
+<script src="/tilework/script.js" defer data-base="/tilework"></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+<a class="brand" href="/tilework/"><svg class="logo" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect class="v" x="12" y="12" width="10" height="10" rx="3"/></svg>Tilework</a>
+<nav aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/" aria-current="page">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/">Changes</a></nav>
+<div class="libs " role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<button type="button" class="find" id="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+<button type="button" class="round" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+<button type="button" class="round" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+</header>
+<div class="shell">
+<aside id="side"><nav class="small" aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/" aria-current="page">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/">Changes</a></nav><nav aria-label="Components"><a href="/tilework/components/">Overview</a><details><summary>Controls<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/button/">Button</a><a href="/tilework/components/icon-button/">Icon button</a><a href="/tilework/components/link/">Link</a><a href="/tilework/components/checkbox/">Checkbox</a><a href="/tilework/components/radio-group/">Radio group</a><a href="/tilework/components/switch/">Switch</a><a href="/tilework/components/segmented-control/">Segmented control</a><a href="/tilework/components/chip/">Chip</a><a href="/tilework/components/toolbar/" data-only="desktop">Toolbar</a><a href="/tilework/components/fab/" data-only="phone">Floating button</a><a href="/tilework/components/swipe-row/" data-only="phone">Swipe row</a></details><details><summary>Fields<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/text-field/">Text field</a><a href="/tilework/components/text-area/">Text area</a><a href="/tilework/components/number-field/">Number field</a><a href="/tilework/components/search-field/">Search field</a><a href="/tilework/components/one-time-code/">One-time code</a><a href="/tilework/components/select/">Select</a><a href="/tilework/components/combobox/">Combobox</a><a href="/tilework/components/date-field/">Date field</a><a href="/tilework/components/time-field/">Time field</a><a href="/tilework/components/slider/">Slider</a><a href="/tilework/components/file-picker/" data-only="desktop">File picker</a><a href="/tilework/components/inline-field/" data-only="phone">Inline field</a></details><details><summary>Navigation<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/tabs/">Tabs</a><a href="/tilework/components/sidebar/" data-only="desktop">Sidebar</a><a href="/tilework/components/document-tabs/" data-only="desktop">Document tabs</a><a href="/tilework/components/breadcrumbs/">Breadcrumbs</a><a href="/tilework/components/pagination/" data-only="desktop">Pagination</a><a href="/tilework/components/load-more/">Load more</a><a href="/tilework/components/accordion/">Accordion</a><a href="/tilework/components/tree/">Tree</a><a href="/tilework/components/swipe-back/" data-only="desktop">Swipe back</a><a href="/tilework/components/nav-bar/" data-only="phone">Navigation bar</a><a href="/tilework/components/nav-rail/" data-only="phone">Navigation rail</a><a href="/tilework/components/side-drawer/" data-only="phone">Side drawer</a><a href="/tilework/components/pull-to-refresh/" data-only="phone">Pull to refresh</a></details><details><summary>Over the page<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/dialog/">Dialog</a><a href="/tilework/components/confirm-dialog/">Confirm dialog</a><a href="/tilework/components/sheet/">Sheet</a><a href="/tilework/components/popover/">Popover</a><a href="/tilework/components/hover-card/" data-only="desktop">Hover card</a><a href="/tilework/components/tooltip/">Tooltip</a><a href="/tilework/components/menu/">Menu</a><a href="/tilework/components/command-palette/" data-only="desktop">Command palette</a><a href="/tilework/components/toast/">Toast</a><a href="/tilework/components/note/" data-only="desktop">Note</a><a href="/tilework/components/text-dialog/" data-only="phone">Text dialog</a><a href="/tilework/components/page-sheet/" data-only="phone">Page sheet</a><a href="/tilework/components/form-sheet/" data-only="phone">Form sheet</a></details><details open><summary>Content<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/banner/">Banner</a><a href="/tilework/components/badge/">Badge</a><a href="/tilework/components/tag/">Tag</a><a href="/tilework/components/avatar/">Avatar</a><a href="/tilework/components/icon/">Icon</a><a href="/tilework/components/divider/">Divider</a><a href="/tilework/components/progress/">Progress</a><a href="/tilework/components/spinner/">Spinner</a><a href="/tilework/components/skeleton/">Skeleton</a><a href="/tilework/components/empty-state/">Empty state</a><a href="/tilework/components/error-state/">Error state</a><a href="/tilework/components/changed-elsewhere/" data-only="desktop">Changed elsewhere</a><a href="/tilework/components/keyboard-hint/" data-only="desktop">Keyboard hint</a><a href="/tilework/components/code-block/">Code block</a><a href="/tilework/components/description-list/" data-only="desktop">Description list</a><a href="/tilework/components/stat/" data-only="desktop">Stat</a><a href="/tilework/components/timeline/">Timeline</a><a href="/tilework/components/table/">Table</a><a href="/tilework/components/charts/" aria-current="page">Charts</a><a href="/tilework/components/text/">Text</a><a href="/tilework/components/stat-tile/" data-only="phone">Stat tile</a><a href="/tilework/components/key-value-list/" data-only="phone">Key-value list</a><a href="/tilework/components/meter/" data-only="phone">Meter</a><a href="/tilework/components/markdown/" data-only="phone">Markdown</a><a href="/tilework/components/carousel/" data-only="phone">Carousel</a><a href="/tilework/components/steps/" data-only="phone">Steps</a><a href="/tilework/components/status-dot/" data-only="phone">Status dot</a></details><details><summary>Layout<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/page/" data-only="desktop">Page</a><a href="/tilework/components/window-bar/" data-only="desktop">Window bar</a><a href="/tilework/components/status-bar/" data-only="desktop">Status bar</a><a href="/tilework/components/split/" data-only="desktop">Split</a><a href="/tilework/components/section/">Section</a><a href="/tilework/components/card/">Card</a><a href="/tilework/components/setting-row/" data-only="desktop">Setting row</a><a href="/tilework/components/list-row/">List row</a><a href="/tilework/components/long-list/" data-only="desktop">Long list</a><a href="/tilework/components/selection/" data-only="desktop">Selection</a><a href="/tilework/components/page-header/" data-only="phone">Page header</a><a href="/tilework/components/theme/" data-only="phone">Theme</a><a href="/tilework/components/app-scaffold/" data-only="phone">App scaffold</a></details></nav></aside>
+<main id="main" class="">
+<article>
+<nav class="path" aria-label="Path"><a href="/tilework/components/">Components</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><a href="/tilework/components/#content">Content</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span>Charts</span></nav>
+<h1>Charts</h1><p class="lead" data-only="desktop">Shows how values change over days, as a line.</p><p class="lead" data-only="phone">Values as lines, bars and tiles.</p>
+<div class="libs under" role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<nav class="tabs" aria-label="Charts"><a href="/tilework/components/charts/">Overview</a><a href="/tilework/components/charts/guidelines/">Guidelines</a><a href="/tilework/components/charts/api/" aria-current="page">API</a></nav>
+<div data-only="desktop"><p class="names"><a href="#functions">Functions</a><a href="#chart-chart">chart::Chart</a><a href="#chart-series">chart::Series</a><a href="#chart-stroke">chart::Stroke</a><a href="#chart-reading">chart::Reading</a><a href="#chart-cursor">chart::Cursor</a></p><div class="api"><h2 id="functions">Functions</h2><div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>chart::chart(id, cursor, series, format)</code></td><td>The chart of one or more series. <code>format</code> writes a value beside a line and in the legend, with the decimals it needs: <code>number_text</code>, <code>percent_text</code> or your own.</td></tr>
+<tr><td><code>chart::cursor(cx)</code></td><td>A cursor for the page that shows the chart, which draws again when the day changes.</td></tr>
+<tr><td><code>chart::head(value, change, when, c)</code></td><td>The number over a chart with its change and the period, which become the pointed day's value, change and date.</td></tr>
+<tr><td><code>chart::head_of(line, cursor, when, format, cx)</code></td><td>The <code>head</code> of a chart of one line, which follows its cursor: <code>when</code> names the whole period, such as &quot;past year&quot;. None when the line has no values.</td></tr>
+<tr><td><code>chart::spark(closes, up, c)</code></td><td>The small line of a table row: green or red by the direction, muted when it is unknown. It leaves out what is not a finite number. A screen reader does not find it, so put the number or the change beside it as text.</td></tr>
+<tr><td><code>chart::number_text(value)</code></td><td>A value with at most two decimals, as <code>Hooks::number_text</code> writes it. Pass it to <code>chart</code> as the format.</td></tr>
+<tr><td><code>chart::percent_text(value)</code></td><td>A change such as &quot;+1.5%&quot;, for the format of a chart that is <code>percent</code> and for the change in <code>head</code>.</td></tr>
+<tr><td><code>chart::day_text(day)</code></td><td>&quot;14 Dec&quot;, or &quot;14 Dec 2025&quot;, as <code>Hooks::day_text</code> writes it: the text beside a hovered day's number. <code>day</code> counts from 1970, as in <code>Cursor::day</code>; one outside the calendar is written as the first.</td></tr>
+</tbody>
+</table></div>
+<h2 id="chart-chart">chart::Chart</h2><p>A line chart, made with <code>chart</code>.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.percent()</code></td><td>The values are percentages of change: 0% is drawn, and the area lies between it and the line.</td></tr>
+<tr><td><code>.baseline(value)</code></td><td>A value that is always in view, with a line. <code>within</code> can leave it out.</td></tr>
+<tr><td><code>.within(lo, hi)</code></td><td>The lowest and highest value it shows, whatever the values are: a share of a limit is read against the whole. A line that goes past an end is cut there, with an arrow, and the number of the day stays the true one. Equal ends get room around them.</td></tr>
+<tr><td><code>.log(on)</code></td><td>Equal heights are equal percentages. Values at or under 0 keep the even scale. With <code>within</code> its ends decide: when both are above 0 the scale is by percentage and a value at or under 0 is past the lower end, else it is even.</td></tr>
+<tr><td><code>.marks(trades)</code></td><td>Trades on the first series, by YYYY-MM-DD day: true points up for a buy, false down for a sell. One on a day without a value is on the next day that has one.</td></tr>
+</tbody>
+</table></div>
+<h2 id="chart-series">chart::Series</h2><p>A line of a chart: its name for the legend of two or more, its colour, and its points by day.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>chart::Series::new(name, color, points)</code></td><td><code>points</code> are YYYY-MM-DD days with their values, in any order. Two that are more than a week apart, and more than one and a half times the usual distance, have a hole in the line between them.</td></tr>
+<tr><td><code>.stroke(stroke)</code></td><td>How the line is drawn. Without it a line alone is solid, and each of several has a stroke of its own.</td></tr>
+<tr><td><code>.read(day)</code></td><td>The value and change on the day of <code>Cursor::day</code>, or at the end without one.</td></tr>
+</tbody>
+</table></div>
+<h2 id="chart-stroke">chart::Stroke</h2><p>How a line of a chart is drawn, so that it is known without its colour.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>chart::Stroke::Solid</code></td><td>A line without gaps.</td></tr>
+<tr><td><code>chart::Stroke::Dashed</code></td><td>Long dashes, such as for a budget or a forecast.</td></tr>
+<tr><td><code>chart::Stroke::Dotted</code></td><td>Dots.</td></tr>
+<tr><td><code>chart::Stroke::DashDotted</code></td><td>A dash and a dot in turn.</td></tr>
+</tbody>
+</table></div>
+<h2 id="chart-reading">chart::Reading</h2><p>What a series says at the pointed day, or at its end without one, for the number over a chart.</p>
+<h2 id="chart-cursor">chart::Cursor</h2><p>The day a chart points at. One per chart on screen: two at once would clear each other's.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.day()</code></td><td>The pointed day as days since 1970, for <code>Series::read</code>.</td></tr>
+</tbody>
+</table></div>
+</div></div><div data-only="phone"><p class="names"><a href="#phone-linechart">LineChart</a><a href="#phone-barchart">BarChart</a><a href="#phone-pairbars">PairBars</a><a href="#phone-curvechart">CurveChart</a><a href="#phone-sharebar">ShareBar</a><a href="#phone-partbar">PartBar</a><a href="#phone-barpart">BarPart</a><a href="#phone-sparkline">Sparkline</a><a href="#phone-treemap">Treemap</a><a href="#phone-levelline">LevelLine</a><a href="#phone-chartseries">ChartSeries</a><a href="#phone-chartpoint">ChartPoint</a><a href="#phone-chartmarker">ChartMarker</a><a href="#phone-barrow">BarRow</a><a href="#phone-pairrow">PairRow</a><a href="#phone-curvepoint">CurvePoint</a><a href="#phone-curveline">CurveLine</a><a href="#phone-shareslice">ShareSlice</a><a href="#phone-heattile">HeatTile</a><a href="#phone-chartcolor">chartColor</a><a href="#phone-heatlegend">HeatLegend</a><a href="#phone-legend">Legend</a><a href="#phone-swatch">Swatch</a><a href="#phone-axis">Axis</a><a href="#phone-charttooltip">ChartTooltip</a><a href="#phone-tooltiprow">TooltipRow</a><a href="#phone-chartempty">ChartEmpty</a><a href="#phone-chartloading">ChartLoading</a></p><div class="api"><h2 id="phone-linechart">LineChart</h2><p>Values over days, one line for each series; a touch shows the values of that day.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>series</code></td><td><code>List&lt;ChartSeries&gt;</code></td><td class="must">Required</td><td>The lines.</td></tr>
+<tr><td><code>format</code></td><td><code>(Double) -&gt; String</code></td><td class="must">Required</td><td>Writes a value as text.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>What the chart shows. TalkBack reads it.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+<tr><td><code>markers</code></td><td><code>List&lt;ChartMarker&gt;</code></td><td><code>emptyList()</code></td><td>Triangles on the first line, for days when something happened.</td></tr>
+<tr><td><code>baseline</code></td><td><code>Double?</code></td><td><code>null</code></td><td>A dashed line at this value.</td></tr>
+<tr><td><code>log</code></td><td><code>Boolean</code></td><td><code>false</code></td><td>Uses a scale where equal distances are equal percentages.</td></tr>
+<tr><td><code>area</code></td><td><code>Boolean</code></td><td><code>false</code></td><td>Fills the space under the line, when there is only one.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-barchart">BarChart</h2><p>Compares named values, gains to the right and losses to the left; <code>plain</code> when the sign means nothing.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>rows</code></td><td><code>List&lt;BarRow&gt;</code></td><td class="must">Required</td><td>The bars, in the order they show.</td></tr>
+<tr><td><code>format</code></td><td><code>(Double) -&gt; String</code></td><td class="must">Required</td><td>Writes a value as text.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>What the chart shows. TalkBack reads it.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+<tr><td><code>onSelect</code></td><td><code>((String) -&gt; Unit)?</code></td><td><code>null</code></td><td>Gets the <code>key</code> of a tapped bar; null when a tap does nothing.</td></tr>
+<tr><td><code>plain</code></td><td><code>Boolean</code></td><td><code>false</code></td><td>Gives all bars one colour.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-pairbars">PairBars</h2><p>Compares two or more values in each row; a tap on a row shows the numbers.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>rows</code></td><td><code>List&lt;PairRow&gt;</code></td><td class="must">Required</td><td>The groups of bars.</td></tr>
+<tr><td><code>series</code></td><td><code>List&lt;CurveLine&gt;</code></td><td class="must">Required</td><td>The name and colour of each bar in a group.</td></tr>
+<tr><td><code>format</code></td><td><code>(Double) -&gt; String</code></td><td class="must">Required</td><td>Writes a value as text.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>What the chart shows. TalkBack reads it.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-curvechart">CurveChart</h2><p>Values over named steps in place of days; the first line is solid with dots, the others are dashed.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>points</code></td><td><code>List&lt;CurvePoint&gt;</code></td><td class="must">Required</td><td>The steps, with a value for each line.</td></tr>
+<tr><td><code>lines</code></td><td><code>List&lt;CurveLine&gt;</code></td><td class="must">Required</td><td>The name and colour of each line.</td></tr>
+<tr><td><code>format</code></td><td><code>(Double) -&gt; String</code></td><td class="must">Required</td><td>Writes a value as text.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>What the chart shows. TalkBack reads it.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-sharebar">ShareBar</h2><p>Shares of a whole as one split bar, with label, value and percent under it; hidden below <code>min</code> rows.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>What is split. TalkBack reads it.</td></tr>
+<tr><td><code>rows</code></td><td><code>List&lt;ShareSlice&gt;</code></td><td class="must">Required</td><td>The parts, the largest first.</td></tr>
+<tr><td><code>format</code></td><td><code>(Double) -&gt; String</code></td><td class="must">Required</td><td>Writes a value as text.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+<tr><td><code>min</code></td><td><code>Int</code></td><td><code>2</code></td><td>The fewest parts it shows for.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-partbar">PartBar</h2><p>The parts of a whole side by side in one thin bar, without words. TalkBack skips it, so name the parts in the rows under it; <code>ShareBar</code> brings its own names.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>parts</code></td><td><code>List&lt;BarPart&gt;</code></td><td class="must">Required</td><td>The parts, the largest first.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-barpart">BarPart</h2><p>One part of a <code>PartBar</code>.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>color</code></td><td><code>Color</code></td><td class="must">Required</td><td>The colour of the part.</td></tr>
+<tr><td><code>share</code></td><td><code>Float</code></td><td class="must">Required</td><td>Its size, compared with the other parts.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-sparkline">Sparkline</h2><p>A small line without axes for a list row; <code>up</code> picks the gain or loss colour, null is grey.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>closes</code></td><td><code>List&lt;Double&gt;</code></td><td class="must">Required</td><td>The values, from old to new.</td></tr>
+<tr><td><code>up</code></td><td><code>Boolean?</code></td><td class="must">Required</td><td>The gain colour for true, the loss colour for false, grey for null.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-treemap">Treemap</h2><p>Tiles sized by value and coloured by change; a tap opens a tile, a long press shows its title below.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>tiles</code></td><td><code>List&lt;HeatTile&gt;</code></td><td class="must">Required</td><td>The tiles.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>What the map shows. TalkBack reads it.</td></tr>
+<tr><td><code>onOpen</code></td><td><code>(String) -&gt; Unit</code></td><td class="must">Required</td><td>Gets the <code>key</code> of a tapped tile.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-levelline">LevelLine</h2><p>A sound level from 0 to 1 over time, newest on the right. <code>levels</code> is read while drawing, so only the line is redrawn.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>levels</code></td><td><code>() -&gt; List&lt;Float&gt;</code></td><td class="must">Required</td><td>Gives the levels, from 0 to 1, the newest last.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-chartseries">ChartSeries</h2><p>One line of a <code>LineChart</code>; a <code>label</code> puts its name beside the line or in the legend.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>key</code></td><td><code>String</code></td><td class="must">Required</td><td>Tells this series from the others.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td><code>&quot;&quot;</code></td><td>The name in the legend; empty for none.</td></tr>
+<tr><td><code>color</code></td><td><code>Color</code></td><td class="must">Required</td><td>The colour of the line, usually from <code>chartColor</code>.</td></tr>
+<tr><td><code>points</code></td><td><code>List&lt;ChartPoint&gt;</code></td><td class="must">Required</td><td>The values, in the order of their days.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-chartpoint">ChartPoint</h2><p>One value on one day; <code>day</code> is an ISO date such as 2026-01-31.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>day</code></td><td><code>String</code></td><td class="must">Required</td><td>An ISO date, such as 2026-01-31.</td></tr>
+<tr><td><code>value</code></td><td><code>Double</code></td><td class="must">Required</td><td>The value on that day.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-chartmarker">ChartMarker</h2><p>A triangle on the first line of a <code>LineChart</code>: up for the <code>kind</code> &quot;buy&quot;, down for any other.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>day</code></td><td><code>String</code></td><td class="must">Required</td><td>The day of the mark, an ISO date.</td></tr>
+<tr><td><code>kind</code></td><td><code>String</code></td><td class="must">Required</td><td>&quot;buy&quot; points up, any other points down.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td><code>&quot;&quot;</code></td><td>What the tooltip says about the mark.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-barrow">BarRow</h2><p>One bar of a <code>BarChart</code>.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>key</code></td><td><code>String</code></td><td class="must">Required</td><td>What <code>onSelect</code> gets when this bar is tapped.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>The name beside the bar.</td></tr>
+<tr><td><code>value</code></td><td><code>Double</code></td><td class="must">Required</td><td>The length of the bar; it can be below zero.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-pairrow">PairRow</h2><p>One row of <code>PairBars</code>, with a value for each series.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>key</code></td><td><code>String</code></td><td class="must">Required</td><td>Tells this row from the others.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>The name of the row.</td></tr>
+<tr><td><code>values</code></td><td><code>List&lt;Double?&gt;</code></td><td class="must">Required</td><td>One value for each series, in the order of the series; one below zero has no bar.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-curvepoint">CurvePoint</h2><p>One step of a <code>CurveChart</code>, with a value for each line; null leaves the line out there.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>The name of the step under the chart.</td></tr>
+<tr><td><code>values</code></td><td><code>List&lt;Double?&gt;</code></td><td class="must">Required</td><td>One value for each line, in the order of the lines.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-curveline">CurveLine</h2><p>The name and colour of one line of a <code>CurveChart</code> or one bar of <code>PairBars</code>.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>The name in the legend.</td></tr>
+<tr><td><code>color</code></td><td><code>Color</code></td><td class="must">Required</td><td>The colour, usually from <code>chartColor</code>.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-shareslice">ShareSlice</h2><p>One part of a <code>ShareBar</code>; <code>share</code> is 0 to 1.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>key</code></td><td><code>String</code></td><td class="must">Required</td><td>Tells this part from the others.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td class="must">Required</td><td>The name of the part.</td></tr>
+<tr><td><code>value</code></td><td><code>Double</code></td><td class="must">Required</td><td>The value itself, shown as text.</td></tr>
+<tr><td><code>share</code></td><td><code>Double</code></td><td class="must">Required</td><td>The part of the whole, from 0 to 1.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-heattile">HeatTile</h2><p>One tile of a <code>Treemap</code>; <code>step</code> is -3 to 3, from the largest loss to the largest gain.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>key</code></td><td><code>String</code></td><td class="must">Required</td><td>What <code>onOpen</code> gets when the tile is tapped.</td></tr>
+<tr><td><code>value</code></td><td><code>Double</code></td><td class="must">Required</td><td>How large the tile is, compared with the others.</td></tr>
+<tr><td><code>symbol</code></td><td><code>String</code></td><td class="must">Required</td><td>The short name on the tile.</td></tr>
+<tr><td><code>pct</code></td><td><code>String</code></td><td class="must">Required</td><td>The change, as text on the tile.</td></tr>
+<tr><td><code>step</code></td><td><code>Int</code></td><td class="must">Required</td><td>The colour, from -3 for the largest loss to 3 for the largest gain.</td></tr>
+<tr><td><code>title</code></td><td><code>String</code></td><td class="must">Required</td><td>The full name, shown by a long press.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-chartcolor">chartColor</h2><p>The colour of series number <code>i</code>, from 0; after the sixth it is grey.</p>
+<div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code><i class="k">fun</i> chartColor(i: <i class="t">Int</i>): <i class="t">Color</i></code></pre></div><h2 id="phone-heatlegend">HeatLegend</h2><p>What the colours of a <code>Treemap</code> mean; place it under the map.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-legend">Legend</h2><p>Names and colours of the series, on one line that scrolls sideways; <code>LineChart</code> shows its own.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>series</code></td><td><code>List&lt;ChartSeries&gt;</code></td><td class="must">Required</td><td>The lines to name.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-swatch">Swatch</h2><p>The small colour square that names a series in a legend of your own.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>color</code></td><td><code>Color</code></td><td class="must">Required</td><td>The colour of the series.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-axis">Axis</h2><p>The first and last label of an axis, for a chart you draw yourself.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>start</code></td><td><code>String</code></td><td class="must">Required</td><td>The first label.</td></tr>
+<tr><td><code>end</code></td><td><code>String</code></td><td class="must">Required</td><td>The last label.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+<tr><td><code>vertical</code></td><td><code>Boolean</code></td><td><code>false</code></td><td>Puts the labels under each other, for the axis at the side.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-charttooltip">ChartTooltip</h2><p>The values at the touched place, for a chart you draw yourself; <code>LineChart</code> shows its own.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>title</code></td><td><code>String</code></td><td class="must">Required</td><td>The day or place that was touched.</td></tr>
+<tr><td><code>rows</code></td><td><code>List&lt;TooltipRow&gt;</code></td><td class="must">Required</td><td>The values there.</td></tr>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+<tr><td><code>notes</code></td><td><code>List&lt;String&gt;</code></td><td><code>emptyList()</code></td><td>More lines under the values.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-tooltiprow">TooltipRow</h2><p>One value in a <code>ChartTooltip</code>.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>key</code></td><td><code>String</code></td><td class="must">Required</td><td>Tells this row from the others.</td></tr>
+<tr><td><code>value</code></td><td><code>String</code></td><td class="must">Required</td><td>The value as text.</td></tr>
+<tr><td><code>label</code></td><td><code>String</code></td><td><code>&quot;&quot;</code></td><td>The name of the value; empty for none.</td></tr>
+<tr><td><code>color</code></td><td><code>Color?</code></td><td><code>null</code></td><td>The colour square before the row; null for none.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-chartempty">ChartEmpty</h2><p>The line in place of a chart that has no values.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+<tr><td><code>text</code></td><td><code>String</code></td><td><code>LocalStrings.current.nothingToShow</code></td><td>What the line says.</td></tr>
+</tbody>
+</table></div>
+<h2 id="phone-chartloading">ChartLoading</h2><p>The line in place of a chart whose values are on the way.</p>
+<div class="wide"><table>
+<thead>
+<tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>modifier</code></td><td><code>Modifier</code></td><td><code>Modifier</code></td><td>Size, place and semantics from the outside.</td></tr>
+<tr><td><code>text</code></td><td><code>String</code></td><td><code>LocalStrings.current.loading</code></td><td>What the line says.</td></tr>
+</tbody>
+</table></div>
+</div></div>
+<nav class="turn" aria-label="Pages"><a class="before" href="/tilework/components/table/"><small>Previous</small><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Table</b></a><a class="after" href="/tilework/components/text/"><small>Next</small><b>Text<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></b></a></nav>
+</article>
+<nav class="toc" aria-label="On this page"><a href="#functions" data-only="desktop">Functions</a><a href="#chart-chart" data-only="desktop">chart::Chart</a><a href="#chart-series" data-only="desktop">chart::Series</a><a href="#chart-stroke" data-only="desktop">chart::Stroke</a><a href="#chart-reading" data-only="desktop">chart::Reading</a><a href="#chart-cursor" data-only="desktop">chart::Cursor</a><a href="#phone-linechart" data-only="phone">LineChart</a><a href="#phone-barchart" data-only="phone">BarChart</a><a href="#phone-pairbars" data-only="phone">PairBars</a><a href="#phone-curvechart" data-only="phone">CurveChart</a><a href="#phone-sharebar" data-only="phone">ShareBar</a><a href="#phone-partbar" data-only="phone">PartBar</a><a href="#phone-barpart" data-only="phone">BarPart</a><a href="#phone-sparkline" data-only="phone">Sparkline</a><a href="#phone-treemap" data-only="phone">Treemap</a><a href="#phone-levelline" data-only="phone">LevelLine</a><a href="#phone-chartseries" data-only="phone">ChartSeries</a><a href="#phone-chartpoint" data-only="phone">ChartPoint</a><a href="#phone-chartmarker" data-only="phone">ChartMarker</a><a href="#phone-barrow" data-only="phone">BarRow</a><a href="#phone-pairrow" data-only="phone">PairRow</a><a href="#phone-curvepoint" data-only="phone">CurvePoint</a><a href="#phone-curveline" data-only="phone">CurveLine</a><a href="#phone-shareslice" data-only="phone">ShareSlice</a><a href="#phone-heattile" data-only="phone">HeatTile</a><a href="#phone-chartcolor" data-only="phone">chartColor</a><a href="#phone-heatlegend" data-only="phone">HeatLegend</a><a href="#phone-legend" data-only="phone">Legend</a><a href="#phone-swatch" data-only="phone">Swatch</a><a href="#phone-axis" data-only="phone">Axis</a><a href="#phone-charttooltip" data-only="phone">ChartTooltip</a><a href="#phone-tooltiprow" data-only="phone">TooltipRow</a><a href="#phone-chartempty" data-only="phone">ChartEmpty</a><a href="#phone-chartloading" data-only="phone">ChartLoading</a></nav>
+</main>
+</div>
+<footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
+<dialog id="find" aria-label="Search">
+<div class="ask"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" placeholder="Find a component, guide or pattern" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Close</button></div>
+<div class="found"></div><p role="status"></p>
+</dialog>
+</body>
+</html>

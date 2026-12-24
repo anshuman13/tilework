@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choosing a field · Tilework</title>
+<meta name="description" content="Which control to use, based on how many values there are.">
+<link rel="icon" href="/tilework/mark.svg">
+<link rel="stylesheet" href="/tilework/style.css">
+<script>(d=>{d.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const q=new URLSearchParams(location.search).get("lib");d.lib=/^(desktop|phone)$/.test(q)?localStorage.lib=q:localStorage.lib||"desktop"})(document.documentElement.dataset)</script>
+<script src="/tilework/script.js" defer data-base="/tilework"></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+<a class="brand" href="/tilework/"><svg class="logo" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect class="v" x="12" y="12" width="10" height="10" rx="3"/></svg>Tilework</a>
+<nav aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/" aria-current="page">Patterns</a><a href="/tilework/changes/">Changes</a></nav>
+<div class="libs " role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<button type="button" class="find" id="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+<button type="button" class="round" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+<button type="button" class="round" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+</header>
+<div class="shell">
+<aside id="side"><nav class="small" aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/">Components</a><a href="/tilework/patterns/" aria-current="page">Patterns</a><a href="/tilework/changes/">Changes</a></nav><nav aria-label="Patterns"><a href="/tilework/patterns/">Overview</a><details open><summary>Forms and changes<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/forms/">Forms</a><a href="/tilework/patterns/choosing-a-field/" aria-current="page">Choosing a field</a><a href="/tilework/patterns/validation/">Validation</a><a href="/tilework/patterns/saving/">Saving</a><a href="/tilework/patterns/deleting/">Deleting</a></details><details><summary>Lists and data<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/finding/">Finding</a><a href="/tilework/patterns/selecting/">Selecting</a><a href="/tilework/patterns/reordering/">Reordering</a><a href="/tilework/patterns/tables/">Tables</a><a href="/tilework/patterns/dashboards/">Dashboards</a></details><details><summary>Messages<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/patterns/empty-and-loading/">Empty and loading</a><a href="/tilework/patterns/error-messages/">Error messages</a><a href="/tilework/patterns/status/">Status</a><a href="/tilework/patterns/help/">Help</a></details></nav></aside>
+<main id="main" class="">
+<article>
+<nav class="path" aria-label="Path"><a href="/tilework/patterns/">Patterns</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span>Choosing a field</span></nav>
+<h1>Choosing a field</h1><p class="lead">Which control to use, based on how many values there are.</p>
+<div class="libs under" role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+
+<div data-only="phone"><p class="hint">The rules hold on a phone too. The examples are from the desktop library.</p></div><h2 id="how-it-works">How it works</h2><div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:320px;aspect-ratio:320/127"><img src="/tilework/pictures/gpui/patterns/choosing-a-field-one-light.png" alt="A segmented control with Day, Week and Month, over a select with a city" style="width:200%;left:-50%;top:-22.835%" loading="lazy"></span><span class="pic dark" style="width:320px;aspect-ratio:320/127"><img src="/tilework/pictures/gpui/patterns/choosing-a-field-one-dark.png" alt="A segmented control with Day, Week and Month, over a select with a city" style="width:200%;left:-50%;top:-22.835%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code>div()
+    .flex()
+    .flex_col()
+    .gap(tokens::<i class="t">SPACE_24</i>)
+    <i class="c">// A few short values, all in sight.</i>
+    .child(<i class="t">Field</i>::new(
+        <i class="s">&quot;Show&quot;</i>,
+        <i class="t">Choices</i>::segments(<i class="s">&quot;show&quot;</i>, <i class="s">&quot;Show&quot;</i>, [<i class="s">&quot;Day&quot;</i>, <i class="s">&quot;Week&quot;</i>, <i class="s">&quot;Month&quot;</i>], <i class="n">1</i>),
+    ))
+    <i class="c">// More values, of which only the chosen one matters.</i>
+    .child(<i class="t">Field</i>::select(<i class="s">&quot;City&quot;</i>, &amp;city))</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><ul>
+<li><strong>Up to 5 values:</strong> show them all with <code>Choices::segments</code> for up to 4 short ones, or with <code>Choices::radio</code>.</li>
+<li><strong>Up to 15:</strong> hide them in a <code>Field::select</code>.</li>
+<li><strong>More:</strong> let people search in a <code>Field::combobox</code>.</li>
+</ul>
+<h3 id="several-values">Several values</h3><p>Past six, use a <code>Field::combobox</code> with <code>multiple</code>.</p>
+<div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:129px;aspect-ratio:129/80"><img src="/tilework/pictures/gpui/patterns/choosing-a-field-several-light.png" alt="Two checkboxes under Extras: Breakfast is ticked, Late check-out is not" style="width:496.124%;left:-124.031%;top:-36.25%" loading="lazy"></span><span class="pic dark" style="width:129px;aspect-ratio:129/80"><img src="/tilework/pictures/gpui/patterns/choosing-a-field-several-dark.png" alt="Two checkboxes under Extras: Breakfast is ticked, Late check-out is not" style="width:496.124%;left:-124.031%;top:-36.25%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">let</i> extras = div()
+    .id(<i class="s">&quot;extras&quot;</i>)
+    .role(<i class="t">Role</i>::<i class="t">Group</i>)
+    .aria_label(<i class="s">&quot;Extras&quot;</i>)
+    .flex()
+    .flex_col()
+    .gap(tokens::<i class="t">SPACE_8</i>)
+    .child(<i class="t">Checkbox</i>::new(<i class="s">&quot;breakfast&quot;</i>, <i class="s">&quot;Breakfast&quot;</i>, <i class="k">true</i>))
+    .child(<i class="t">Checkbox</i>::new(<i class="s">&quot;late&quot;</i>, <i class="s">&quot;Late check-out&quot;</i>, <i class="k">false</i>));
+<i class="t">Field</i>::new(<i class="s">&quot;Extras&quot;</i>, extras)</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><h2 id="when-to-use">When to use</h2><ul>
+<li>A <code>Switch</code>, for yes or no at once</li>
+<li>A <code>Checkbox</code>, for yes or no in a form with Save</li>
+<li><code>Field::number</code>, for an exact number</li>
+<li><code>Field::slider</code>, where near enough is fine</li>
+</ul>
+<h2 id="do-and-don-t">Do and don't</h2><div class="advise"><ul class="yes"><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do choose the usual answer beforehand.</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do order values by size, by day, or from A to Z.</span></li><li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg><span>Do add &quot;None&quot; when it can be left open.</span></li></ul></div><h2 id="accessibility">Accessibility</h2><ul>
+<li><code>Field::new</code> only shows its label. Give a group of checkboxes an <code>aria_label</code>.</li>
+</ul>
+
+<nav class="turn" aria-label="Pages"><a class="before" href="/tilework/patterns/forms/"><small>Previous</small><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Forms</b></a><a class="after" href="/tilework/patterns/validation/"><small>Next</small><b>Validation<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></b></a></nav>
+</article>
+<nav class="toc" aria-label="On this page"><a href="#how-it-works">How it works</a><a href="#several-values" class="under">Several values</a><a href="#when-to-use">When to use</a><a href="#do-and-don-t">Do and don't</a><a href="#accessibility">Accessibility</a></nav>
+</main>
+</div>
+<footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
+<dialog id="find" aria-label="Search">
+<div class="ask"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" placeholder="Find a component, guide or pattern" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Close</button></div>
+<div class="found"></div><p role="status"></p>
+</dialog>
+</body>
+</html>
