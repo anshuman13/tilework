@@ -18,7 +18,7 @@ use crate::choice::{Choice, step};
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::keys;
-use crate::kit::{full, icon, line_width, name_in, tab_stop};
+use crate::kit::{cut_first, full, icon, line_width, name_in, tab_stop};
 use crate::press::pressed;
 use crate::reveal::{TabRow, placed};
 use crate::said::{said, say_now, tell};
@@ -31,7 +31,7 @@ type Resized = Rc<dyn Fn(&Pixels, &mut Window, &mut App)>;
 
 /// The bar at the top of a window that draws its own: it moves the window, keeps room for the system's window buttons
 /// and draws them where the system does not. Open the window with gpui-kit's `TitleBar::window_options()`. Children
-/// go after the title.
+/// go after the title, which is cut before them and then shows in full in a tooltip.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -49,13 +49,10 @@ pub fn window_bar(title: impl Into<SharedString>, c: &Colors) -> TitleBar {
             div()
                 .flex_1()
                 .min_w_0()
-                .overflow_hidden()
-                .text_ellipsis()
-                .whitespace_nowrap()
                 .text_size(tokens::TEXT_SMALL)
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(c.fg_strong)
-                .child(said(title)),
+                .child(cut_first(title.into())),
         )
 }
 

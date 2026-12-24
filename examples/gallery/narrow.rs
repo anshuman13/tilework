@@ -15,8 +15,8 @@ use skrifa::{FontRef, MetadataProvider};
 use tilework_gpui::chart::{self, Series};
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
-    Banner, Breadcrumbs, Button, Choices, Colors, Divider, IconButton, Mode, Moment, Tag, Theme, Timeline, Toast,
-    Toasts, Tone, kit, status_bar, status_item, tokens, toolbar,
+    Banner, Breadcrumbs, Button, Choices, Colors, Divider, IconButton, Mode, Moment, Pagination, Tag, Theme, Timeline,
+    Toast, Toasts, Tone, kit, status_bar, status_item, tokens, toolbar, window_bar,
 };
 
 use super::components::{Draw, Page, Sample};
@@ -228,6 +228,31 @@ fn full_chips(c: &Colors) -> AnyElement {
         .into_any_element()
 }
 
+fn full_bar(c: &Colors) -> AnyElement {
+    window_bar(LONG_NAME, c)
+        .child(IconButton::new("find", "Search", "search"))
+        .child(IconButton::new("share", "Share", "edit"))
+        .into_any_element()
+}
+
+/// The page numbers of a long list, over the whole width of a pane or `centred` beside nothing.
+struct Paged {
+    at: usize,
+    pages: usize,
+    centred: bool,
+}
+
+impl Render for Paged {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let row = Pagination::new("pages", self.at, self.pages);
+        let place = div().w_full().when(self.centred, |d| d.flex().justify_center());
+        kit::root(&Theme::of(cx).c)
+            .items_start()
+            .underline()
+            .child(place.child(row))
+    }
+}
+
 fn full_moments(_: &Colors) -> AnyElement {
     Timeline::new([
         Moment::new("Kim moved the trip to the second week of May").when(LONG_WHEN),
@@ -417,6 +442,92 @@ fn rows_tools_and_choices_stand_in_a_narrow_pane() {
                 assert!(wrong.is_empty(), "{i} at {wide}: {}", wrong.join("\n"));
             });
         }
+    }
+}
+
+// A view as wide as a pane, in a window that finds a button by its name, with the widths of the real fonts.
+fn told<V: Render>(wide: f32, view: V) -> (Entity<V>, &'static mut VisualTestContext) {
+    let cx = TestAppContext::build_with_text_system(TestDispatcher::new(0), None, Arc::new(Letters::new()));
+    let window = cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+        open_window(WindowOptions::default(), cx, move |_, cx| cx.new(|_| view))
+    });
+    let (handle, view) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, &cx).into_mut();
+    cx.simulate_resize(size(px(wide), px(100.)));
+    (view, cx)
+}
+
+// The left and right of these buttons if they are drawn. Each has to be whole and in view, after the one before it.
+fn whole(names: &[&'static str], wide: f32, cx: &mut VisualTestContext) -> Vec<Option<(f32, f32)>> {
+    cx.run_until_parked();
+    cx.update(|window, _| {
+        let wrong = outside(window, px(0.), px(wide), false);
+        assert!(wrong.is_empty(), "{wide}: {}", wrong.join("\n"));
+    });
+    let mut from = 0.;
+    let each = names.iter().map(|name| {
+        let b = cx.debug_bounds(name)?;
+        let (left, right) = (f32::from(b.left()), f32::from(b.right()));
+        let whole = right - left >= f32::from(tokens::H_CONTROL);
+        assert!(
+            whole && left >= from && right <= wide,
+            "{name} at {left}..{right} in {wide}"
+        );
+        from = right;
+        Some((left, right))
+    });
+    each.collect()
+}
+
+#[test]
+fn page_numbers_keep_both_buttons_in_view_and_in_place() {
+    for (pages, centred) in [(10, false), (10, true), (4000, false), (4000, true)] {
+        let last = pages - 1;
+        for wide in (240..=640).step_by(20) {
+            let wide = wide as f32;
+            let (view, cx) = told(wide, Paged { at: 0, pages, centred });
+            let mut places = None;
+            for at in [0, 1, 2, 3, 4, pages / 2, last - 4, last - 3, last - 2, last - 1, last] {
+                view.update(cx, |paged, cx| {
+                    paged.at = at;
+                    cx.notify();
+                });
+                let what = format!("{at} of {pages} at {wide}");
+                // Each page that could show, and which of them are the first, this one and the last.
+                let mut shown = [0, 1, 2, 3, 4, last - 4, last - 3, last - 2, last - 1, last].to_vec();
+                shown.extend(at.saturating_sub(2)..=(at + 2).min(last));
+                shown.sort_unstable();
+                shown.dedup();
+                let page = |i: &usize| &*format!("Page {}", i + 1).leak();
+                let mut names = vec!["Previous page"];
+                names.extend(shown.iter().map(page));
+                names.push("Next page");
+                let buttons = whole(&names, wide, cx);
+                let has = |i: usize| buttons[shown.iter().position(|s| *s == i).unwrap() + 1].is_some();
+                assert!(has(at), "{what}: {buttons:?}");
+                assert!(wide < 300. || has(0) && has(last), "{what}: {buttons:?}");
+                let ends = (buttons[0].expect(&what), buttons.last().unwrap().expect(&what));
+                assert_eq!(*places.get_or_insert(ends), ends, "{what}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_long_title_leaves_the_buttons_of_a_window_bar_in_view() {
+    for wide in (240..=640).step_by(20) {
+        let wide = wide as f32;
+        let (_, cx) = told(wide, Full(full_bar));
+        let buttons = whole(&["Search", "Share"], wide, cx);
+        let (search, _) = buttons[0].unwrap();
+        assert!(buttons[1].is_some(), "{wide}");
+        let title: Vec<_> = lines(&mut full(full_bar, wide)).into_iter().flatten().collect();
+        let [(left, right)] = title[..] else {
+            panic!("{title:?} at {wide}")
+        };
+        assert!(right - left > 40. && right <= search + 0.5, "{title:?} at {wide}");
     }
 }
 

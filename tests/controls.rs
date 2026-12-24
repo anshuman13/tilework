@@ -31,7 +31,7 @@ use tilework_gpui::{
     Accordion, Banner, Breadcrumbs, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab,
     DocTabs, Field, FilePicker, Hooks, IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Tag,
     Timeline, Toast, Toasts, Tone, code_block, dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split,
-    stat, status_bar, status_item, tokens, toolbar,
+    stat, status_bar, status_item, tokens, toolbar, window_bar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -1257,6 +1257,53 @@ fn the_page_before_one_past_the_end_is_the_last(cx: &mut TestAppContext) {
     press("tab", cx);
     press("enter", cx);
     assert_eq!(said(&page, cx), ["8"]);
+}
+
+#[gpui_kit::test]
+fn the_next_page_is_in_reach_in_a_narrow_pane(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let at = state.said.last().map_or(0, |s| s.parse().unwrap());
+            let page = page.clone();
+            Pagination::new("pages", at, 4000)
+                .on_pick(move |to, _, cx| say(&page, to.to_string(), cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_resize(size(px(240.), px(200.)));
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    let next = bounds_of("Next page", cx);
+    assert!(next.right() <= px(240.), "{next:?}");
+    // The pointer rests while the numbers get longer.
+    for _ in 0..5 {
+        cx.simulate_click(next.center(), Default::default());
+        cx.run_until_parked();
+        assert_eq!(bounds_of("Next page", cx), next);
+    }
+    assert_eq!(said(&page, cx), ["1", "2", "3", "4", "5"]);
+    for at in ["98", "998", "3997"] {
+        let focus = page.read_with(cx, |p, _| p.focus.clone());
+        page.update(cx, |p, cx| {
+            p.said = vec![at.into()];
+            cx.notify();
+        });
+        cx.update(|window, cx| focus.focus(window, cx));
+        cx.run_until_parked();
+        for _ in 0..8 {
+            press("tab", cx);
+            if focused_name(cx) == "Next page" {
+                break;
+            }
+        }
+        press("enter", cx);
+        press("space", cx);
+        let to: usize = at.parse().unwrap();
+        assert_eq!(said(&page, cx)[1..], [(to + 1).to_string(), (to + 2).to_string()]);
+        assert_eq!(focused_name(cx), "Next page");
+        assert_eq!(bounds_of("Next page", cx), next);
+    }
 }
 
 #[gpui_kit::test]
@@ -8881,4 +8928,41 @@ fn an_upright_swipe_over_tabs_goes_nowhere(cx: &mut TestAppContext) {
         assert_eq!(swipe(point(px(0.), px(-40.)), &root, cx), None, "{i}");
         assert_eq!(root.read_with(cx, |r, _| r.page.offset().y), px(page), "{i}");
     }
+}
+
+// Each in a pane of 300: a short title and a long one, with a button after it.
+fn bars(_: &Page, _: &Entity<Page>) -> AnyElement {
+    let bar = |(id, name)| {
+        let bar = window_bar(name, &dark()).child(IconButton::new("find", "Search", "search"));
+        div().id(id).w(px(300.)).h(px(100.)).child(bar)
+    };
+    div()
+        .children([("short", "Oslo"), ("long", LONG)].map(bar))
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_cut_title_of_a_window_bar_shows_in_a_tooltip(cx: &mut TestAppContext) {
+    only_the_long_one(bars, &[(100., 17.)], cx);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_the_whole_title_of_a_window_bar_once(cx: &mut TestAppContext) {
+    let (_, cx) = shown(bars, cx);
+    cx.simulate_accessibility_activation();
+    assert_eq!(texts(cx).iter().filter(|text| *text == LONG).count(), 1);
+    assert!(!named(cx).iter().any(|(_, name)| name == LONG));
+}
+
+// A window of a test cannot be moved, and panics when it is asked to.
+#[gpui_kit::test]
+#[should_panic(expected = "not implemented")]
+fn a_window_moves_by_its_cut_title(cx: &mut TestAppContext) {
+    let (_, cx) = shown(bars, cx);
+    // The tooltip shows as the press comes.
+    cx.simulate_accessibility_activation();
+    assert_eq!(rests(100., 117., cx), 1);
+    let at = point(px(100.), px(117.));
+    cx.simulate_mouse_down(at, MouseButton::Left, Default::default());
+    cx.simulate_mouse_move(point(px(103.), px(117.)), Some(MouseButton::Left), Default::default());
 }

@@ -271,7 +271,8 @@ impl Element for Path {
     }
 }
 
-/// The pages of a long list: the first, the last, and those around the one that shows.
+/// The pages of a long list: the first, the last, and those around the one that shows. Without room for all, there are fewer
+/// numbers, down to the page that shows.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -300,24 +301,53 @@ impl fmt::Debug for Pagination {
     }
 }
 
-// The places in the row, so that it keeps its width while one goes through the pages.
-const PLACES: usize = 7;
+// How many numbers and dots the row can have. The most that fit are shown, whatever the page is.
+const PLACES: [usize; 4] = [7, 5, 3, 1];
 
-// The pages to show, from 0, with None where some are left out.
-fn shown(at: usize, pages: usize) -> Vec<Option<usize>> {
-    if pages <= PLACES {
+// The pages to show in so many places, from 0, with None where some are left out.
+fn shown(at: usize, pages: usize, places: usize) -> Vec<Option<usize>> {
+    if pages <= places {
         return (0..pages).map(Some).collect();
     }
     let last = pages - 1;
     let at = at.min(last);
-    // Five in a row at an end, or the one before and the one after in the middle.
-    if at < 4 {
-        (0..5).map(Some).chain([None, Some(last)]).collect()
-    } else if at + 4 > last {
-        [Some(0), None].into_iter().chain((last - 4..=last).map(Some)).collect()
-    } else {
-        vec![Some(0), None, Some(at - 1), Some(at), Some(at + 1), None, Some(last)]
+    let half = places / 2;
+    if places < 5 {
+        // No room for the first and the last.
+        let from = at.saturating_sub(half).min(pages - places);
+        return (from..from + places).map(Some).collect();
     }
+    // Those in a row at an end, or the ones around `at` in the middle.
+    let row = places - 2;
+    if at <= half {
+        (0..row).map(Some).chain([None, Some(last)]).collect()
+    } else if at + half >= last {
+        let row = (pages - row..pages).map(Some);
+        [Some(0), None].into_iter().chain(row).collect()
+    } else {
+        let beside = half - 2;
+        let row = (at - beside..=at + beside).map(Some);
+        let start = [Some(0), None].into_iter().chain(row);
+        start.chain([None, Some(last)]).collect()
+    }
+}
+
+// How wide each place is, for any page that can come to it, so that nothing moves as the page changes. `widest` is the
+// width of the largest number.
+fn place_widths(pages: usize, places: usize, widest: Pixels) -> Vec<Pixels> {
+    if pages <= places {
+        return vec![tokens::H_CONTROL; pages];
+    }
+    // The first page, and the second or dots.
+    let small = if places < 5 { 0 } else { 2 };
+    let width = |i| if i < small { tokens::H_CONTROL } else { widest };
+    (0..places).map(width).collect()
+}
+
+// The width of a row with these places and a button at both sides.
+fn row_width(places: &[Pixels]) -> Pixels {
+    let numbers = places.iter().fold(Pixels::ZERO, |wide, place| wide + *place);
+    numbers + tokens::H_CONTROL * 2. + tokens::SPACE_2 * (places.len().max(1) + 1) as f32
 }
 
 impl Pagination {
@@ -346,30 +376,152 @@ impl Pagination {
 }
 
 impl RenderOnce for Pagination {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        div()
+            .id(self.id.clone())
+            .role(Role::Navigation)
+            .aria_label(hooks().strings.pages)
+            .flex()
+            .items_center()
+            .text_size(tokens::TEXT_SMALL)
+            .font_features(tokens::even_digits())
+            .child(Pages(self))
+    }
+}
+
+// The buttons and as many numbers as fit, laid out once their room is known.
+struct Pages(Pagination);
+
+impl Pages {
+    // The places of each row that can be shown, the widest first.
+    fn rows(&self, window: &mut Window) -> Vec<Vec<Pixels>> {
+        let pages = self.0.pages;
+        // The number that shows has this weight.
+        let chosen = TextStyleRefinement {
+            font_weight: Some(FontWeight::MEDIUM),
+            ..Default::default()
+        };
+        let digits = pages.to_string().len();
+        let number = window.with_text_style(Some(chosen), |window| {
+            let each = ('0'..='9').map(|digit| digit.to_string().repeat(digits).into());
+            each.map(|number| kit::line_width(number, tokens::TEXT_SMALL, window))
+                .fold(Pixels::ZERO, Pixels::max)
+        });
+        let widest = (number.ceil() + (tokens::SPACE_4 + tokens::LINE) * 2.).max(tokens::H_CONTROL);
+        PLACES.map(|places| place_widths(pages, places, widest)).into()
+    }
+}
+
+// The first of the rows that fits, or the last.
+fn fitting(rows: &[Vec<Pixels>], room: Pixels) -> &[Pixels] {
+    let fits = |row: &&Vec<Pixels>| row_width(row) <= room + tokens::LINE / 2.;
+    rows.iter().find(fits).or(rows.last()).map_or(&[], Vec::as_slice)
+}
+
+impl Element for Pages {
+    type RequestLayoutState = Vec<Vec<Pixels>>;
+    type PrepaintState = AnyElement;
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        window: &mut Window,
+        _: &mut App,
+    ) -> (LayoutId, Vec<Vec<Pixels>>) {
+        let rows = self.rows(window);
+        let known_rows = rows.clone();
+        let id = window.request_measured_layout(Style::default(), move |known, room, _, _| {
+            let room = match room.width {
+                AvailableSpace::MinContent => Pixels::ZERO,
+                AvailableSpace::MaxContent => Pixels::MAX,
+                AvailableSpace::Definite(room) => room,
+            };
+            let wide = || row_width(fitting(&known_rows, room));
+            size(
+                known.width.unwrap_or_else(wide),
+                known.height.unwrap_or(tokens::H_CONTROL),
+            )
+        });
+        (id, rows)
+    }
+
+    fn prepaint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        bounds: Bounds<Pixels>,
+        rows: &mut Vec<Vec<Pixels>>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> AnyElement {
+        let row = PageRow {
+            of: self.0.clone(),
+            places: fitting(rows, bounds.size.width).to_vec(),
+        };
+        let mut row = row.into_any_element();
+        row.prepaint_as_root(bounds.origin, bounds.size.map(AvailableSpace::Definite), window, cx);
+        row
+    }
+
+    fn paint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        _: Bounds<Pixels>,
+        _: &mut Vec<Vec<Pixels>>,
+        row: &mut AnyElement,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        row.paint(window, cx);
+    }
+}
+
+#[derive(IntoElement)]
+struct PageRow {
+    of: Pagination,
+    // How wide each place is.
+    places: Vec<Pixels>,
+}
+
+impl RenderOnce for PageRow {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let words = hooks().strings;
-        let (at, last) = (self.at, self.pages.saturating_sub(1));
+        let Self { of, places } = self;
+        let (at, last) = (of.at, of.pages.saturating_sub(1));
         let go = |to: usize| {
-            let pick = self.pick.clone();
+            let pick = of.pick.clone();
             move |_: &ClickEvent, w: &mut Window, cx: &mut App| {
                 if let Some(pick) = &pick {
                     pick(&to, w, cx);
                 }
             }
         };
-        let places = shown(at, self.pages).into_iter().enumerate().map(|(i, page)| {
+        let places = shown(at, of.pages, places.len()).into_iter().zip(places).enumerate();
+        let places = places.map(|(i, (page, wide))| {
             let Some(page) = page else {
                 return div()
-                    .w(tokens::H_CONTROL)
+                    .flex_none()
+                    .w(wide)
                     .text_center()
                     .text_color(c.fg_muted)
                     .child("…")
                     .into_any_element();
             };
-            let (on, off) = (page == at, self.disabled);
+            let (on, off) = (page == at, of.disabled);
             let number = div()
                 .id(("place", i))
+                .debug_selector(|| (words.page)(page + 1))
                 .role(Role::Button)
                 .aria_label((words.page)(page + 1))
                 .aria_selected(on)
@@ -377,7 +529,8 @@ impl RenderOnce for Pagination {
                 .items_center()
                 .justify_center()
                 .h(tokens::H_CONTROL)
-                .min_w(tokens::H_CONTROL)
+                .flex_none()
+                .min_w(wide)
                 .px(tokens::SPACE_4)
                 .rounded(tokens::R_CONTROL)
                 .border_1()
@@ -392,22 +545,16 @@ impl RenderOnce for Pagination {
                         .on_click(go(page))
                 })
                 .child(format!("{}", page + 1));
-            let key = ElementId::from((self.id.clone(), format!("place {i}")));
+            let key = ElementId::from((of.id.clone(), format!("place {i}")));
             tip_stop(number, &key, None, None, off, window, cx)
                 .a11y_disabled(off)
                 .into_any_element()
         });
-        let off = self.disabled;
+        let off = of.disabled;
         div()
-            .id(self.id.clone())
-            .role(Role::Navigation)
-            .aria_label(words.pages)
             .flex()
-            .flex_none()
             .items_center()
             .gap(tokens::SPACE_2)
-            .text_size(tokens::TEXT_SMALL)
-            .font_features(tokens::even_digits())
             .child(
                 IconButton::new("before", words.page_before, "chevron-left")
                     .disabled(off || at == 0)
@@ -877,17 +1024,23 @@ mod tests {
 
     #[test]
     fn the_pages_keep_their_width_and_hold_the_one_that_shows() {
-        for pages in 0..20 {
+        for (places, pages) in PLACES
+            .into_iter()
+            .flat_map(|places| (0..20).map(move |pages| (places, pages)))
+        {
             for at in 0..pages {
-                let row = shown(at, pages);
-                assert_eq!(row.len(), pages.min(PLACES), "{at} of {pages}");
+                let row = shown(at, pages, places);
+                assert_eq!(row.len(), pages.min(places), "{at} of {pages}");
+                assert_eq!(row.len(), place_widths(pages, places, tokens::H_CONTROL).len());
                 assert!(row.contains(&Some(at)), "{at} of {pages}: {row:?}");
-                assert_eq!((row[0], row[row.len() - 1]), (Some(0), Some(pages - 1)));
+                if places >= 5 {
+                    assert_eq!((row[0], row[row.len() - 1]), (Some(0), Some(pages - 1)));
+                }
                 let numbers: Vec<_> = row.iter().flatten().collect();
                 assert!(numbers.is_sorted_by(|a, b| a < b), "{row:?}");
             }
         }
         // A page past the end, as after a filter.
-        assert_eq!(shown(50, 9)[6], Some(8));
+        assert_eq!(shown(50, 9, 7)[6], Some(8));
     }
 }

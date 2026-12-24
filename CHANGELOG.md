@@ -238,6 +238,10 @@ middle number and has a line that starts with "Breaking:".
   the keyboard. The items at the right were pushed out of the window.
 - The parts of a segmented control that is wider than its place go on another line, also in a `kit::setting`.
 - A long title of `kit::empty_state` is centred, and a long text keeps its distance to the frame.
+- `Pagination` without room for all its numbers shows fewer, down to the page that shows. The button for the next page was out of
+  view. With 100 pages or more both buttons now also stay in place as the page changes.
+- The title of a `window_bar` ends in an ellipsis where it is too long and shows in full in a tooltip. It pushed the buttons out of
+  view.
 
 ## [0.1.0] - 2026-12-23
 

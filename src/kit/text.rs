@@ -312,6 +312,11 @@ pub fn cut(text: impl Into<SharedString>) -> Stateful<Div> {
     cut_as(text.clone(), said(text))
 }
 
+/// [`cut`] that asks for no width of its own, so that the parts beside it stay in view in a bar that grows with its content.
+pub(crate) fn cut_first(text: SharedString) -> impl IntoElement {
+    Line::new(text.clone(), px(0.), cut(text))
+}
+
 // `cut` in a part whose own name says the text.
 pub(crate) fn cut_named(text: SharedString) -> Stateful<Div> {
     cut_as(text.clone(), text)

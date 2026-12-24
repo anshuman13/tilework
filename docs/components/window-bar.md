@@ -49,7 +49,7 @@ Tab reaches the buttons in it, which have names.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `window_bar(title, c)` | The bar at the top of a window that draws its own: it moves the window, keeps room for the system's window buttons and draws them where the system does not. Open the window with gpui-kit's `TitleBar::window_options()`. Children go after the title. |
+| `window_bar(title, c)` | The bar at the top of a window that draws its own: it moves the window, keeps room for the system's window buttons and draws them where the system does not. Open the window with gpui-kit's `TitleBar::window_options()`. Children go after the title, which is cut before them and then shows in full in a tooltip. |
 <!-- end -->
 
 </details>

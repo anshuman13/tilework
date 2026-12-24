@@ -82,7 +82,7 @@ Tab goes from number to number and Enter opens one. An arrow keeps the focus at 
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Pagination` | The pages of a long list: the first, the last, and those around the one that shows. |
+| `Pagination` | The pages of a long list: the first, the last, and those around the one that shows. Without room for all, there are fewer numbers, down to the page that shows. |
 | `Pagination::new(id, at, pages)` | `at` is the page that shows, from 0, of so many `pages`. |
 | `.disabled(disabled)` | No page can be chosen now, such as while one loads. |
 | `.on_pick(pick)` | What a choice does, with the page from 0. |
