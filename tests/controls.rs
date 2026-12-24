@@ -3219,8 +3219,7 @@ impl Render for Long {
     }
 }
 
-#[gpui_kit::test]
-fn tab_finds_a_long_list_that_scrolled_its_stop_away(cx: &mut TestAppContext) {
+fn long(cx: &mut TestAppContext) -> (Entity<Long>, &mut VisualTestContext) {
     cx.update(|cx| {
         gpui_kit::init(cx);
         tilework_gpui::init(cx);
@@ -3239,15 +3238,23 @@ fn tab_finds_a_long_list_that_scrolled_its_stop_away(cx: &mut TestAppContext) {
     let (handle, long) = cx.foreground_executor().block_test(window).unwrap();
     let cx = VisualTestContext::from_window(handle, cx).into_mut();
     cx.run_until_parked();
-    let opened = |cx: &mut VisualTestContext| {
-        press("enter", cx);
-        let last = long.read_with(cx, |l, _| l.opened.last().cloned());
-        last.unwrap().parse::<usize>().unwrap()
-    };
+    (long, cx)
+}
+
+// The row that Enter opens.
+fn opened(long: &Entity<Long>, cx: &mut VisualTestContext) -> usize {
+    press("enter", cx);
+    let last = long.read_with(cx, |l, _| l.opened.last().cloned());
+    last.unwrap().parse().unwrap()
+}
+
+#[gpui_kit::test]
+fn tab_finds_a_long_list_that_scrolled_its_stop_away(cx: &mut TestAppContext) {
+    let (long, cx) = long(cx);
     for key in ["tab", "down", "down"] {
         press(key, cx);
     }
-    assert_eq!(opened(cx), 2);
+    assert_eq!(opened(&long, cx), 2);
     let scroll = |row: usize, cx: &mut VisualTestContext| {
         long.update(cx, |l, cx| {
             l.rows.put(in_view::Top {
@@ -3260,14 +3267,220 @@ fn tab_finds_a_long_list_that_scrolled_its_stop_away(cx: &mut TestAppContext) {
     };
     scroll(120, cx);
     press("tab", cx);
-    let there = opened(cx);
+    let there = opened(&long, cx);
     assert!((110..150).contains(&there), "{there}");
     press("down", cx);
-    assert_eq!(opened(cx), there + 1);
+    assert_eq!(opened(&long, cx), there + 1);
     // Up to the rows it had first, where the row that was left takes the stop again.
     scroll(0, cx);
     press("tab", cx);
-    assert_eq!(opened(cx), 2);
+    assert_eq!(opened(&long, cx), 2);
+}
+
+#[gpui_kit::test]
+fn home_and_end_go_to_the_ends_of_a_list(cx: &mut TestAppContext) {
+    let (page, cx) = listed(
+        |_, page, cx| {
+            let heard = page.clone();
+            div()
+                .on_key_down(move |e, _, cx| {
+                    if ["home", "end"].contains(&e.keystroke.key.as_str()) {
+                        say(&heard, format!("page {}", e.keystroke.key), cx);
+                    }
+                })
+                .child(Button::new("before", "Before").on_click(sayer(page, "before")))
+                .child(numbered("trip", 0..100, &[1], page, cx))
+                .child(numbered("hotel", 0..5, &[], page, cx))
+                .into_any_element()
+        },
+        cx,
+    );
+    goes(
+        &[
+            ("tab", "before"),
+            ("tab", "trip 0"),
+            ("end", "trip 99"),
+            ("end", "trip 99"),
+            ("up", "trip 98"),
+            // The stop of Tab went along, and the other list has its own.
+            ("tab", "hotel 0"),
+            ("end", "hotel 4"),
+            ("shift-tab", "trip 98"),
+            ("home", "trip 0"),
+            ("tab", "hotel 4"),
+            ("home", "hotel 0"),
+            ("shift-tab", "trip 0"),
+            ("down", "trip 1"),
+            // From a button in a row too.
+            ("tab", "edit trip 1"),
+            ("end", "trip 99"),
+            ("shift-end", "trip 99"),
+            ("shift-tab", "before"),
+        ],
+        &page,
+        cx,
+    );
+    let heard = said(&page, cx).into_iter().filter(|s| s.starts_with("page"));
+    assert_eq!(heard.collect::<Vec<_>>(), ["page end"]);
+    // Outside the rows the keys are the page's.
+    press("home", cx);
+    assert_eq!(said(&page, cx).last().map(String::as_str), Some("page home"));
+    goes(&[("shift-home", "before")], &page, cx);
+}
+
+#[gpui_kit::test]
+fn home_and_end_go_to_the_ends_of_a_table_that_draws_only_what_shows(cx: &mut TestAppContext) {
+    thread_local! {
+        static SCROLL: ScrollHandle = ScrollHandle::new();
+    }
+    let (page, cx) = listed(
+        |_, page, _| {
+            const COLUMNS: &[Column] = &[Column::first("Trip", "")];
+            let scroll = SCROLL.with(Clone::clone);
+            let to = page.clone();
+            let trips = table::table(
+                "trips",
+                COLUMNS,
+                Sort::up(""),
+                |_, _, _| {},
+                500,
+                move |i, _, cx| {
+                    let c = dark();
+                    let row = kit::row(i, &c).on_click(sayer(&to, format!("trip {i}")));
+                    Row {
+                        frame: kit::stop(row, &c, cx),
+                        cells: vec![div().child(format!("Trip {i}")).into_any_element()],
+                    }
+                },
+            );
+            // What comes after is higher than the window, so the end of the page is not the end of the table.
+            let column = div().child(trips).child(div().h(px(3000.)));
+            let rows = kit::page("rows", column).track_scroll(&scroll);
+            div()
+                .size_full()
+                .child(keys::over(rows, "Rows", Some(&scroll)))
+                .into_any_element()
+        },
+        cx,
+    );
+    let view = cx.update(|window, _| window.viewport_size().height);
+    let y = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| window.render_frame(cx));
+        SCROLL.with(ScrollHandle::offset).y
+    };
+    goes(&[("tab", "trip 0"), ("end", "trip 499")], &page, cx);
+    let at_end = y(cx);
+    let rows_h = in_view::list_height(500, px(52.));
+    assert!(at_end < view - rows_h && at_end > view - rows_h - px(80.), "{at_end}");
+    goes(
+        &[("up", "trip 498"), ("down", "trip 499"), ("home", "trip 0")],
+        &page,
+        cx,
+    );
+    assert!(y(cx) > px(-60.), "{}", y(cx));
+    goes(
+        &[("down", "trip 1"), ("end", "trip 499"), ("tab", "trip 499")],
+        &page,
+        cx,
+    );
+}
+
+#[gpui_kit::test]
+fn home_and_end_go_to_the_ends_of_a_long_list(cx: &mut TestAppContext) {
+    let (long, cx) = long(cx);
+    for (key, row) in [
+        ("tab", 0),
+        ("end", 199),
+        ("end", 199),
+        ("up", 198),
+        ("tab", 198),
+        ("home", 0),
+        ("down", 1),
+        ("end", 199),
+        ("home", 0),
+    ] {
+        press(key, cx);
+        assert_eq!(opened(&long, cx), row, "{key}");
+        let top = long.read_with(cx, |l, _| l.rows.at().row);
+        assert!(if row < 100 { top == 0 } else { top > 150 }, "{key}: {top}");
+    }
+}
+
+struct Fields {
+    words: [Entity<InputState>; 2],
+    picked: usize,
+}
+
+impl Render for Fields {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = dark();
+        let row = |name: &'static str| kit::row(name, &c).aria_label(name);
+        let pick = cx.listener(|fields: &mut Self, to: &usize, _, cx| {
+            fields.picked = *to;
+            cx.notify();
+        });
+        let tools = toolbar("tools", "Tools", &c)
+            .child(Button::new("undo", "Undo"))
+            .child(Button::new("pin", "Pin"));
+        let rows = [
+            row("Oslo"),
+            row("Bergen").child(Field::text("Name", &self.words[1])),
+            row("Molde").child(Choices::segments("how", "How", ["Day", "Week", "Year"], self.picked).on_pick(pick)),
+            row("Bodø").child(tools),
+            row("Hamar"),
+        ];
+        let rows = rows.map(|row| kit::stop(row, &c, cx));
+        keys::over(div().id("page"), "Fields", None)
+            .child(Field::text("Search", &self.words[0]))
+            .children(rows)
+    }
+}
+
+#[gpui_kit::test]
+fn a_control_in_a_page_with_rows_keeps_home_and_end(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let words = [(); 2].map(|()| cx.new(|cx| InputState::new(window, cx).default_value("snow")));
+            cx.new(|_| Fields { words, picked: 1 })
+        })
+    });
+    let (handle, fields) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    // One in the page and one in a row.
+    for i in 0..2 {
+        let words = fields.read_with(cx, |f, _| f.words[i].clone());
+        cx.update(|window, cx| words.update(cx, |w, cx| w.focus(window, cx)));
+        cx.run_until_parked();
+        // Twice, as the second has nowhere to go.
+        for (key, at) in [("end", 4), ("end", 4), ("home", 0), ("home", 0)] {
+            press(key, cx);
+            assert_eq!(words.read_with(cx, |w, _| w.cursor()), at, "{i}: {key}");
+            assert!(
+                cx.update(|window, cx| words.focus_handle(cx).is_focused(window)),
+                "{i}: {key}"
+            );
+        }
+    }
+    press("down", cx);
+    assert_eq!(focused_name(cx), "Molde");
+    press("tab", cx);
+    for (key, at) in [("end", 2), ("home", 0)] {
+        press(key, cx);
+        assert_eq!(focused_name(cx), "How", "{key}");
+        assert_eq!(fields.read_with(cx, |f, _| f.picked), at, "{key}");
+    }
+    press("down", cx);
+    press("tab", cx);
+    for (key, name) in [("end", "Pin"), ("home", "Undo")] {
+        press(key, cx);
+        assert_eq!(focused_name(cx), name, "{key}");
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -5237,6 +5450,30 @@ fn tab_closes_the_menu_of_a_right_click(cx: &mut TestAppContext) {
         press(key, cx);
     }
     assert_eq!(said(&page, cx).last().map(String::as_str), Some("Delete"));
+}
+
+#[gpui_kit::test]
+fn shift_f10_opens_the_menu_of_the_focused_row(cx: &mut TestAppContext) {
+    let (page, cx) = listed(rows_with_menus, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    goes(
+        &[("tab", "before"), ("tab", "after"), ("tab", "Oslo"), ("end", "Molde")],
+        &page,
+        cx,
+    );
+    press("shift-f10", cx);
+    assert_eq!(menus_open(cx), 1);
+    // In the menu these keys are the menu's.
+    press("home", cx);
+    assert_eq!(menus_open(cx), 1);
+    press("escape", cx);
+    assert_eq!(menus_open(cx), 0);
+    goes(&[("up", "Bergen"), ("down", "Molde")], &page, cx);
+    press("shift-f10", cx);
+    press("escape", cx);
+    press("enter", cx);
+    assert_eq!(said(&page, cx).last().map(String::as_str), Some("Molde"));
 }
 
 fn grouped_menu(_: &Page, page: &Entity<Page>) -> AnyElement {

@@ -10,7 +10,7 @@ use gpui_kit::*;
 use crate::colours::Colors;
 pub use crate::long::{LongList, Top, card_row, in_column};
 pub use crate::reveal::{Reveal, follow_focus, into_view};
-use crate::{kit, tokens};
+use crate::{keys, kit, tokens};
 
 type Tops = Box<dyn Fn(usize) -> Pixels>;
 type Draw = Box<dyn Fn(usize, &mut Window, &mut App) -> AnyElement>;
@@ -259,8 +259,16 @@ impl Element for RowsInView {
         // One more at each end, for the arrow keys to move to (`keys`).
         let range = range.start.saturating_sub(1)..(range.end + 1).min(self.n);
         let keep = self.keep.filter(|i| *i < self.n && !range.contains(i));
-        range
+        // Home and End go to a row that is far away.
+        let end = keys::end_to_draw(cx).filter(|_| self.n > 0);
+        let end = end.map(|last| if last { self.n - 1 } else { 0 });
+        let end = end.filter(|i| !range.contains(i) && Some(*i) != keep);
+        let (first, last) = (end.filter(|i| *i < range.start), end.filter(|i| *i >= range.end));
+        first
+            .into_iter()
+            .chain(range)
             .chain(keep)
+            .chain(last)
             .map(|i| {
                 let row = (self.draw)(i, window, cx);
                 let top = (self.top)(i);

@@ -55,6 +55,8 @@ middle number and has a line that starts with "Breaking:".
 - Tab stops at each handle of a `Field::slider` with two, and the arrow keys, Page Up, Page Down, Home and End move the one with
   the focus up to the other. A screen reader gets a name, a value and the ends for each. A press on a handle or on the label of
   a slider gives it the focus.
+- Home and End go to the first and last row of a `keys::over`, `keys::over_own` or `Sidebar`, also of a `Table` or `LongList`
+  that draws only the rows in view. With the focus outside the rows the page gets these keys.
 - Home and End go to the ends of a `nav::tree`, and typed letters go to the next row whose name starts with them.
 - Home and End go to the ends of an open menu, and typed letters go to the next entry whose label starts with them.
 - Home and End go to the ends of the open list of a `Field::select`, and typed letters go to the next entry that starts with

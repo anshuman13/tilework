@@ -31,7 +31,7 @@ kit::title_bar("Oslo", None, &c)
 
 ## Variants
 
-A row can open its menu with a right click.
+A right click or Shift F10 opens a row's menu.
 
 ![A row called Oslo with a menu at the pointer](images/menu-row-light.png)
 

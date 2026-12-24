@@ -92,7 +92,7 @@ keys::over(div().id("trips"), "Trips", None)
 
 ## Keyboard
 
-The arrow keys move over the rows with `kit::stop` and `keys::over`. Tab stops once at the list, then at the buttons in that row.
+The arrows, Home and End move over the rows with `kit::stop` and `keys::over`. Tab stops once at the list, then at that row's buttons.
 
 ## Accessibility
 
@@ -118,8 +118,8 @@ Give a row without `kit::lines` an `aria_label`.
 | `kit::stop_on(row, on, c, cx)` | `stop` for a list with a chosen row, such as the open item: Tab enters the list at the row that is `on`, until the user leaves it at another. Also as `kit::stop_on`. |
 | `kit::at(row, focus, c)` | Marks the row that a list's own cursor is on: filled, with a line at its left while the keys are in use. `focus` is what holds the keys of the list; without one the list has them as long as it shows, as a menu does. Also as `kit::at`. |
 | `kit::picked(row, keys, c)` | Marks the open row of a list that the arrows move through: as `at` while the list has the `keys`, else only filled. Also as `kit::picked`. |
-| `keys::over(page, context, scroll)` | The page's root: its key context and the arrows. `scroll` is what its rows scroll in; without one they are in a `LongList`. Tab stops at one row: the one the user left, else the chosen one, else the first. |
-| `keys::over_own(page, context, scroll, own)` | `over` for one of two lists that show together: the arrows stay in this one, which has the focus `own`. |
+| `keys::over(page, context, scroll)` | The page's root: its key context, the arrows, Home and End. `scroll` is what its rows scroll in; without one they are in a `LongList`. Tab stops at one row: the one the user left, else the chosen one, else the first. |
+| `keys::over_own(page, context, scroll, own)` | `over` for one of two lists that show together: the keys stay in this one, which has the focus `own`. |
 | `keys::leave(context, window, cx)` | Remembers the focused row of the page `context`. Call it as the page opens an item, and `again` when the user comes back. |
 | `keys::again(context, window, cx)` | Gives the focus back to the row the user left on the page `context`: the one `leave` saw, or the last one the arrows stood on. |
 | `keys::go(id, scroll, window, cx)` | Gives the focus to the row `id`, which shows from the next frame on, such as the first one behind "Show all". |

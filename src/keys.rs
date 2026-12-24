@@ -1,7 +1,7 @@
 //! The arrow keys over the rows of a page that keeps no cursor of its own. A page calls [`over`] on its root and
 //! [`kit::stop`](crate::kit::stop) on each row that opens something: ↑ and ↓ move the focus between the rows on screen,
-//! Enter clicks the focused one, and it scrolls into view. Tab enters the rows at one of them, goes on to the buttons
-//! inside it and then leaves.
+//! Home and End go to the first and the last, Enter clicks the focused one, and it scrolls into view. Tab enters the rows
+//! at one of them, goes on to the buttons inside it and then leaves.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -14,7 +14,9 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::colours::Colors;
-use crate::reveal::{into_view, placed};
+use crate::days;
+use crate::reveal::{Show, into_view, placed};
+use crate::toolbar::is_over;
 
 actions!(
     tilework,
@@ -70,6 +72,16 @@ struct List {
     rows: Vec<Drawn>,
 }
 
+impl List {
+    // Makes `to` the stop of Tab now, so that `settle` has nothing to change after the next frame.
+    fn stop_at(&self, to: &FocusHandle) -> FocusHandle {
+        for row in &self.rows {
+            set_stop(&row.row.focus, row.row.focus == *to);
+        }
+        to.clone()
+    }
+}
+
 #[derive(Default)]
 struct Shown {
     // The rows of the last frame that `settle` has not put in lists yet.
@@ -81,6 +93,14 @@ struct Shown {
 struct Found {
     row: Option<FocusHandle>,
     list: Option<Token>,
+}
+
+// Home or End was pressed on the row `from` in the page `context`.
+struct ToEnd {
+    last: bool,
+    from: FocusHandle,
+    context: &'static str,
+    scroll: Option<ScrollHandle>,
 }
 
 #[derive(Default)]
@@ -95,6 +115,10 @@ struct Rows {
     // The focused row is to scroll into view at the next frame, in this page.
     due: Cell<bool>,
     scroll: RefCell<Option<ScrollHandle>>,
+    // Goes on in `settle`, once a frame has drawn the row at that end.
+    to_end: RefCell<Option<ToEnd>>,
+    // The end whose row is drawn too, until it has scrolled into view: true for the last.
+    end: Cell<Option<bool>>,
     // The row the arrows stood on last, by page context.
     left: RefCell<HashMap<&'static str, FocusHandle>>,
 }
@@ -224,6 +248,56 @@ fn settle(window: &mut Window, cx: &mut App) {
     if changed {
         window.refresh();
     }
+    let asked = rows.to_end.take();
+    if let Some(asked) = asked {
+        go_to_end(asked, window, cx);
+    }
+}
+
+fn go_to_end(asked: ToEnd, window: &mut Window, cx: &mut App) {
+    let there = asked.from.is_rendered(window);
+    let own = there.then(|| around(&asked.from, window, cx).list).flatten();
+    let rows = cx.global::<Rows>();
+    let to = {
+        let shown = rows.shown.borrow();
+        let lists = shown.get(&window.window_handle().window_id()).map(|s| &s.lists[..]);
+        // A `LongList` that has scrolled no longer draws the row it came from.
+        let list = lists.unwrap_or_default().iter().find(|l| match &own {
+            Some(own) => Rc::ptr_eq(&l.own, own),
+            None => *l.own == asked.context,
+        });
+        list.filter(|_| !there || asked.from.contains_focused(window, cx))
+            .and_then(|l| {
+                let to = if asked.last { l.rows.last() } else { l.rows.first() };
+                to.map(|r| l.stop_at(&r.row.focus))
+            })
+    };
+    let Some(to) = to else { return rows.end.set(None) };
+    focus_row(&to, asked.context, asked.scroll, window, cx);
+    // As `reveal` does after a key, which looked before this.
+    to.dispatch_action(&Show::default(), window, cx);
+}
+
+// The end whose row a list is to draw, also when it is out of view.
+pub(crate) fn end_to_draw(cx: &App) -> Option<bool> {
+    cx.try_global::<Rows>()?.end.get()
+}
+
+// Whether Home or End goes to an end of the list with the focus, true for the last row. What is in a row and uses these
+// keys hears them first.
+pub(crate) fn end_of_rows(event: &KeyDownEvent, window: &mut Window, cx: &mut App) -> Option<bool> {
+    let last = match event.keystroke.key.as_str() {
+        "home" => false,
+        "end" => true,
+        _ => return None,
+    };
+    let in_calendar = || window.context_stack().last().is_some_and(|c| c.contains(days::CONTEXT));
+    if event.keystroke.modifiers.modified() || is_over(CONTEXT, window) || in_calendar() {
+        return None;
+    }
+    let part = window.focused(cx)?;
+    let found = around(&part, window, cx);
+    (found.row.is_some() && found.list.is_some()).then_some(last)
 }
 
 // The stop of the list that a row was in, when the row has the focus and is no longer drawn.
@@ -343,29 +417,35 @@ fn step(
             (Some(at), false) => at.checked_sub(1)?,
             (None, _) => 0,
         };
-        let to = list.rows.get(to)?.row.focus.clone();
-        // Now, so that `settle` has nothing to change after the next frame.
-        for row in &list.rows {
-            set_stop(&row.row.focus, row.row.focus == to);
-        }
-        Some(to)
+        Some(list.stop_at(&list.rows.get(to)?.row.focus))
     });
     // Up in the search field or on the page itself leads nowhere.
     if !down && !on_row {
         return cx.propagate();
     }
     if let Some(row) = next {
-        let rows = cx.global::<Rows>();
-        rows.due.set(true);
-        rows.scroll.replace(scroll.cloned());
-        rows.left.borrow_mut().insert(context, row.clone());
-        row.focus(window, cx);
+        focus_row(&row, context, scroll.cloned(), window, cx);
     }
     cx.stop_propagation();
 }
 
-/// The page's root: its key context and the arrows. `scroll` is what its rows scroll in; without one they are in a
-/// [`LongList`](crate::in_view::LongList). Tab stops at one row: the one the user left, else the chosen one, else the first.
+fn focus_row(
+    row: &FocusHandle,
+    context: &'static str,
+    scroll: Option<ScrollHandle>,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let rows = cx.global::<Rows>();
+    rows.due.set(true);
+    rows.scroll.replace(scroll);
+    rows.left.borrow_mut().insert(context, row.clone());
+    row.focus(window, cx);
+}
+
+/// The page's root: its key context, the arrows, Home and End. `scroll` is what its rows scroll in; without one they are
+/// in a [`LongList`](crate::in_view::LongList). Tab stops at one row: the one the user left, else the chosen one, else the
+/// first.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -380,7 +460,7 @@ pub fn over<E: InteractiveElement>(page: E, context: &'static str, scroll: Optio
     arrows(page, context, scroll)
 }
 
-/// [`over`] for one of two lists that show together: the arrows stay in this one, which has the focus `own`.
+/// [`over`] for one of two lists that show together: the keys stay in this one, which has the focus `own`.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -397,12 +477,27 @@ fn arrows<E: InteractiveElement>(page: E, context: &'static str, scroll: Option<
     let mut keys = KeyContext::default();
     keys.add(context);
     keys.add(CONTEXT);
-    let (next, prev) = (scroll.cloned(), scroll.cloned());
+    let (next, prev, end) = (scroll.cloned(), scroll.cloned(), scroll.cloned());
     let own = Token::new(context);
     let (same, told) = (own.clone(), own.clone());
     page.key_context(keys)
         .on_action(move |_: &NextRow, window, cx| step(true, context, next.as_ref(), &own, window, cx))
         .on_action(move |_: &PrevRow, window, cx| step(false, context, prev.as_ref(), &same, window, cx))
+        .on_key_down(move |e, window, cx| {
+            let Some(last) = end_of_rows(e, window, cx) else { return };
+            settle(window, cx);
+            let Some(from) = window.focused(cx) else { return };
+            let rows = cx.global::<Rows>();
+            rows.end.set(Some(last));
+            rows.to_end.replace(Some(ToEnd {
+                last,
+                from,
+                context,
+                scroll: end.clone(),
+            }));
+            window.refresh();
+            cx.stop_propagation();
+        })
         .on_action(move |_: &Where, _, cx| {
             cx.global::<Rows>()
                 .found
@@ -616,6 +711,7 @@ pub fn stop_on(mut row: Stateful<Div>, on: bool, c: &Colors, cx: &App) -> Statef
             let Some(rows) = cx.try_global::<Rows>().filter(|r| r.due.take()) else {
                 return;
             };
+            rows.end.set(None);
             let scroll = rows.scroll.borrow().clone();
             match scroll {
                 Some(scroll) => into_view(&scroll, b, window, cx),

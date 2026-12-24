@@ -11,7 +11,7 @@ use gpui_kit::*;
 use crate::colours::Colors;
 use crate::reveal::follow_focus;
 use crate::said::placed_in_list;
-use crate::{kit, tokens};
+use crate::{keys, kit, tokens};
 
 /// Where a page is scrolled to: its offset, or for a long list the row at the top and how far into it.
 ///
@@ -262,7 +262,14 @@ impl LongList {
             let row = row(i, window, cx);
             placed_in_list(follow_focus(div(), &scroll), row, i, n).into_any_element()
         };
+        let scroll = self.state.clone();
         div()
+            // The rows at the ends are not there to go to until it is scrolled. Then `keys::over` goes on.
+            .on_key_down(move |e, window, cx| match keys::end_of_rows(e, window, cx) {
+                Some(true) => scroll.scroll_to_end(),
+                Some(false) => scroll.scroll_to(ListOffset::default()),
+                None => {}
+            })
             // Its own as long as the page keeps it.
             .id(("long-list", Rc::as_ptr(&self.part_due).addr()))
             .role(Role::List)

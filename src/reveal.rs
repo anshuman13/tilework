@@ -83,7 +83,7 @@ struct Spot {
 // it scrolls.
 #[derive(Clone, Default, PartialEq, Action)]
 #[action(namespace = tilework, no_json, no_register)]
-struct Show(Cell<Option<Spot>>);
+pub(crate) struct Show(Cell<Option<Spot>>);
 
 pub(crate) fn init(cx: &mut App) {
     cx.intercept_keystrokes(|event, window, cx| {

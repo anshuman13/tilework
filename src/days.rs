@@ -13,7 +13,7 @@ use jiff::civil;
 
 use crate::hooks::hooks;
 
-const CONTEXT: &str = "Days";
+pub(crate) const CONTEXT: &str = "Days";
 // How many days in a row can be disabled before the keys stop looking for the next one.
 const FAR: usize = 800;
 

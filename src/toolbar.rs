@@ -19,7 +19,7 @@ actions!(
 );
 
 const CONTEXT: &str = "Toolbar";
-// What opens from a tool and keeps its own keys, by the key contexts of gpui-kit and of our dialogs.
+// What opens from a tool or a row and keeps its own keys, by the key contexts of gpui-kit and of our dialogs.
 const OVER: [&str; 4] = ["PopoverContent", "PopupMenu", "Modal", "Question"];
 
 pub(crate) fn init(cx: &mut App) {
@@ -97,10 +97,10 @@ impl InteractiveElement for Toolbar {
 
 impl StatefulInteractiveElement for Toolbar {}
 
-// Whether the keys are in something that opened from a tool.
-fn is_over(window: &Window) -> bool {
+// Whether the keys are in something that opened from a part of what has this key context, such as a tool.
+pub(crate) fn is_over(context: &str, window: &Window) -> bool {
     let contexts = window.context_stack();
-    let inside = contexts.iter().rev().take_while(|c| !c.contains(CONTEXT));
+    let inside = contexts.iter().rev().take_while(|c| !c.contains(context));
     inside.into_iter().any(|c| OVER.iter().any(|over| c.contains(over)))
 }
 
@@ -134,7 +134,7 @@ impl RenderOnce for Toolbar {
         // From the tool at the end, the window's own Tab leads out.
         let leave = |tools: FocusHandle, on: bool| {
             move |window: &mut Window, cx: &mut App| {
-                if !is_over(window) {
+                if !is_over(CONTEXT, window) {
                     to_end(&tools, on, window, cx);
                 }
                 cx.propagate();
@@ -147,7 +147,7 @@ impl RenderOnce for Toolbar {
             .on_action(move |_: &LeaveTools, window, cx| next(window, cx))
             .on_action(move |_: &LeaveToolsBack, window, cx| back(window, cx))
             .on_key_down(move |e, window, cx| {
-                if e.keystroke.modifiers.modified() || is_over(window) {
+                if e.keystroke.modifiers.modified() || is_over(CONTEXT, window) {
                     return;
                 }
                 match e.keystroke.key.as_str() {
