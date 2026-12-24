@@ -1,4 +1,5 @@
 // What a page shows while it is empty, loading, failed or done with something.
+use std::panic::Location;
 use std::time::Duration;
 
 use gpui_kit::component::live_region::LiveRegion;
@@ -10,7 +11,7 @@ use super::card::{ROW_MIN, ROW_PAD, card, list};
 use super::text::{full, icon};
 use crate::colours::Colors;
 use crate::hooks::hooks;
-use crate::said::{news, said};
+use crate::said::{framed, news, numbered, said};
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -110,23 +111,32 @@ struct Failed {
     line: String,
     raw: Option<String>,
     retry: Option<Stateful<Div>>,
+    at: &'static Location<'static>,
 }
 
 impl RenderOnce for Failed {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let words = hooks().strings;
-        let id = SharedString::from(format!("failed-{}", self.line));
-        let open = window.use_keyed_state(id.clone(), cx, |_, _| false);
-        let shown = *open.read(cx);
-        let details = self.raw.is_some().then(|| {
+        let mut shown = false;
+        let details = self.raw.as_ref().map(|raw| {
+            // Two cards often have the same line, and one call can make them all.
+            let retry = self
+                .retry
+                .as_mut()
+                .and_then(|retry| retry.interactivity().element_id.clone());
+            let own = SharedString::from(format!("{retry:?} {}: {raw}", self.line));
+            let (id, frame) = numbered("failed", self.at, vec![own.into()], window, cx);
+            let open = window.use_keyed_state(id.clone(), cx, |_, _| false);
+            shown = *open.read(cx);
             let label = if shown { words.hide } else { words.details };
-            button(id, label, &c).on_click(move |_, _, cx| {
+            let details = button(id, label, &c).on_click(move |_, _, cx| {
                 open.update(cx, |on, cx| {
                     *on = !*on;
                     cx.notify();
                 });
-            })
+            });
+            framed(details, frame)
         });
         div()
             .flex()
@@ -164,7 +174,8 @@ impl RenderOnce for Failed {
 }
 
 /// What failed to load or save, in one line, with its Retry when there is one. A raw reason goes behind Details.
-/// Tab reaches both buttons.
+/// Tab reaches both buttons. For cards made in a loop, give each Retry an id of its own, so that Details stays with its
+/// card.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -174,9 +185,11 @@ impl RenderOnce for Failed {
 /// kit::failed("Could not load the notes", Some(retry), c)
 /// # }
 /// ```
+#[track_caller]
 pub fn failed(text: impl Into<SharedString>, retry: Option<Stateful<Div>>, c: &Colors) -> Div {
     let (line, raw) = (hooks().failure)(&text.into());
-    card(c).child(Failed { line, raw, retry })
+    let at = Location::caller();
+    card(c).child(Failed { line, raw, retry, at })
 }
 
 // How long a load may take before the page says so.
@@ -280,6 +293,20 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
         .child(div().flex().flex_none().gap(tokens::SPACE_8).children([mine, theirs]))
 }
 
+#[derive(IntoElement)]
+struct Noted {
+    text: SharedString,
+    at: &'static Location<'static>,
+}
+
+impl RenderOnce for Noted {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        // The same node when its text changes, or the change is not read out.
+        let (id, frame) = numbered("note", self.at, vec![], window, cx);
+        framed(div().id(id).child(LiveRegion::new("note", self.text)), frame)
+    }
+}
+
 /// What an action did ("Copied", "Not saved: ..."), over the foot of the page, so nothing under the pointer moves. The
 /// last child of the page's root, outside its scroll; `end` holds Undo and the close button, which Tab reaches. A screen
 /// reader says it when it comes and when its text changes.
@@ -291,6 +318,7 @@ pub fn changed(other: &str, mine: Stateful<Div>, theirs: Stateful<Div>, c: &Colo
 /// kit::note("Note deleted", c.fg_muted, vec![kit::button("undo", "Undo", c)], c)
 /// # }
 /// ```
+#[track_caller]
 pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, c: &Colors) -> Div {
     div()
         .absolute()
@@ -304,7 +332,10 @@ pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, 
             note_card(c)
                 .min_w_0()
                 .text_color(tone)
-                .child(div().min_w_0().child(LiveRegion::new("note", text)))
+                .child(div().min_w_0().child(Noted {
+                    text: text.into(),
+                    at: Location::caller(),
+                }))
                 .children(end),
         )
 }

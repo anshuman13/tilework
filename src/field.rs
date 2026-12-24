@@ -1,6 +1,8 @@
 // A control with its label over it and its help or error under it. The app keeps the state of the control, which is
 // gpui-kit's; the look is ours.
 use std::fmt;
+use std::panic::Location;
+use std::rc::Rc;
 
 use gpui_kit::base::{A11yDisabledExt, OtpInput, OtpState, TimeField, TimeFieldState, TimeSegment};
 use gpui_kit::component::combobox::{Combobox, ComboboxState};
@@ -17,7 +19,7 @@ use crate::days::{self, Days};
 use crate::hooks::hooks;
 use crate::kit::icon;
 use crate::results::{Nothing, with_results};
-use crate::said::{plain, said};
+use crate::said::{framed, numbered, plain, said};
 use crate::select_keys::with_keys;
 use crate::slider::{Stops, room, slider, written};
 use crate::theme::Theme;
@@ -55,6 +57,8 @@ type Draw = Box<dyn FnOnce(Given, &mut Window, &mut App) -> AnyElement>;
 #[must_use]
 pub struct Field {
     id: ElementId,
+    // The call that made it, when its id is only its label.
+    at: Option<&'static Location<'static>>,
     label: SharedString,
     label_hidden: bool,
     help: Option<SharedString>,
@@ -94,6 +98,7 @@ impl Field {
     ) -> Self {
         Self {
             id: id.into(),
+            at: None,
             label: label.into(),
             label_hidden: false,
             help: None,
@@ -119,9 +124,13 @@ impl Field {
 
     /// Any other control under a label, such as [`Choices`](crate::Choices) or a row of
     /// [`Checkbox`](crate::Checkbox)es. It shows by itself that it is disabled.
+    #[track_caller]
     pub fn new(label: impl Into<SharedString>, control: impl IntoElement) -> Self {
         let (label, control) = (label.into(), control.into_any_element());
-        Self::made(ElementId::Name(label.clone()), label, false, move |_, _, _| control)
+        Self {
+            at: Some(Location::caller()),
+            ..Self::made(ElementId::Name(label.clone()), label, false, move |_, _, _| control)
+        }
     }
 
     /// A line of text. A state that is `masked` makes it a password field.
@@ -511,8 +520,12 @@ impl RenderOnce for Field {
             (None, Some(help)) => Some(div().id("help").text_color(c.fg_muted).child(said(help))),
             _ => None,
         };
-        div()
-            .id(self.id)
+        let (id, frame) = match self.at {
+            Some(at) => numbered("field", at, vec![self.id], window, cx),
+            None => (self.id, Rc::default()),
+        };
+        let field = div()
+            .id(id)
             .flex()
             .flex_col()
             .w_full()
@@ -520,7 +533,8 @@ impl RenderOnce for Field {
             .gap(tokens::SPACE_4)
             .children(label)
             .child(control)
-            .children(under.map(|d| d.text_size(tokens::TEXT_META)))
+            .children(under.map(|d| d.text_size(tokens::TEXT_META)));
+        framed(field, frame)
     }
 }
 

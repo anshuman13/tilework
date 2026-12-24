@@ -174,6 +174,8 @@ middle number and has a line that starts with "Breaking:".
 
 - A `kit::dialog` is never larger than the window. A long text scrolls, also with the arrow keys, Page Up, Page Down, Home and
   End, and the buttons stay. They lay outside a small window.
+- Two `kit::failed` with the same line open their Details apart. With a screen reader they panicked in a debug build, and so did
+  two `kit::note`, two `Field::new` with the same label and an error, and two groups of a `Sidebar` that folds with the same name.
 - A toast shows over an open `Modal`, `kit::dialog`, `CommandPalette`, `popover` or menu. It lay dimmed under the dialog, and a
   press on it closed the dialog. All but a menu now stay open, and the focus goes back into them.
 - `chart::head_of` shows a change of "0.0%" muted, where it had the colour of a gain or a loss.

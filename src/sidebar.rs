@@ -252,8 +252,8 @@ impl RenderOnce for Sidebar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let narrow = self.narrow;
-        // The groups the user opened or closed, by their heading.
-        let turned = window.use_keyed_state(self.id.clone(), cx, |_, _| HashMap::<SharedString, bool>::new());
+        // The groups the user opened or closed, by their heading and how many before them have the same one.
+        let turned = window.use_keyed_state(self.id.clone(), cx, |_, _| HashMap::<(SharedString, u64), bool>::new());
         let own = window.use_keyed_state(SharedString::from(format!("{}-scroll", self.id)), cx, |_, _| {
             ScrollHandle::new()
         });
@@ -261,17 +261,24 @@ impl RenderOnce for Sidebar {
         // The chosen row of the last frame. Only another one opens its group and scrolls, so the user can close the group
         // and scroll away.
         let last = window.use_keyed_state(SharedString::from(format!("{}-chosen", self.id)), cx, |_, _| None);
-        let chosen = self.groups.iter().find_map(|(title, items)| {
+        let mut names = HashMap::new();
+        let groups = self.groups.into_iter().map(|(title, items)| {
+            let n: &mut u64 = names.entry(title.clone()).or_default();
+            *n += 1;
+            ((title, *n - 1), items)
+        });
+        let groups: Vec<_> = groups.collect();
+        let chosen = groups.iter().find_map(|(name, items)| {
             let item = items.iter().find(|item| item.on)?;
-            Some((title.clone(), item.id.clone()))
+            Some((name.clone(), item.id.clone()))
         });
         let id = chosen.as_ref().map(|(_, id)| id.clone());
         let mut fresh = chosen.filter(|_| *last.read(cx) != id);
         last.update(cx, |last, _| *last = id);
-        if let Some((title, _)) = &fresh
-            && turned.read(cx).get(title) == Some(&false)
+        if let Some((name, _)) = &fresh
+            && turned.read(cx).get(name) == Some(&false)
         {
-            turned.update(cx, |turned, _| turned.remove(title));
+            turned.update(cx, |turned, _| turned.remove(name));
         }
         let mut rows = div()
             .id("rows")
@@ -284,9 +291,10 @@ impl RenderOnce for Sidebar {
             .when(!self.head.is_empty() && !narrow, |d| d.pt(tokens::SPACE_4))
             .overflow_y_scroll()
             .track_scroll(&scroll);
-        for (at, (title, items)) in self.groups.into_iter().enumerate() {
+        for (at, (name, items)) in groups.into_iter().enumerate() {
+            let title = name.0.clone();
             let has = items.iter().any(|item| item.on);
-            let open = !self.folds || narrow || turned.read(cx).get(&title).copied().unwrap_or(has);
+            let open = !self.folds || narrow || turned.read(cx).get(&name).copied().unwrap_or(has);
             // A closed group reads as a row, and the name over open rows steps back.
             let (gap, size, color) = if open {
                 (tokens::SPACE_12, tokens::TEXT_META, c.fg_muted)
@@ -299,7 +307,7 @@ impl RenderOnce for Sidebar {
                 });
             } else if !title.is_empty() {
                 let cut = Cut::default();
-                let id = ElementId::from(SharedString::from(format!("{}-{title}", self.id)));
+                let id = ElementId::NamedInteger(format!("{}-{title}", self.id).into(), name.1);
                 let by_key = keys::on_row(&id, window, cx);
                 let head = div()
                     .id(id)
@@ -316,7 +324,7 @@ impl RenderOnce for Sidebar {
                 let head = tip_if(head, title.clone(), cut);
                 rows = rows.child(if self.folds {
                     let turned = turned.clone();
-                    let name = if open { "chevron-down" } else { "chevron-right" };
+                    let arrow = if open { "chevron-down" } else { "chevron-right" };
                     let head = head
                         .role(Role::Button)
                         .aria_label(title.clone())
@@ -331,11 +339,11 @@ impl RenderOnce for Sidebar {
                                 .flex_none()
                                 .opacity(if by_key { 1. } else { 0. })
                                 .group_hover(HEAD, |d| d.opacity(1.))
-                                .child(icon(name, tokens::ICON, c.fg_muted)),
+                                .child(icon(arrow, tokens::ICON, c.fg_muted)),
                         );
                     kit::stop(head, &c, cx).on_click(move |_, _, cx| {
                         turned.update(cx, |turned, cx| {
-                            turned.insert(title.clone(), !open);
+                            turned.insert(name.clone(), !open);
                             cx.notify();
                         });
                     })

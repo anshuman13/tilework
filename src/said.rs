@@ -220,7 +220,7 @@ pub(crate) fn apart(name: impl Into<SharedString>, cx: &mut App) -> ElementId {
     ElementId::NamedInteger(name, *n)
 }
 
-// A list that was drawn: its number and the ids of its rows.
+// A part that was drawn: its number and what tells it from the others. For a list that is the ids of its rows.
 struct Known {
     n: u64,
     rows: Vec<ElementId>,
@@ -228,7 +228,7 @@ struct Known {
     frame: Weak<()>,
 }
 
-// The lists that one place in the code draws in one parent.
+// The parts that one place in the code draws in one parent.
 #[derive(Default)]
 struct Numbers {
     // Of the frame before, and of this one.
@@ -237,8 +237,7 @@ struct Numbers {
 }
 
 impl Numbers {
-    // The number a list had in the frame before, when it shares a row with it. Lists whose rows have no ids go by their
-    // order.
+    // The number a part had in the frame before, when it shares a row with it. Parts without rows go by their order.
     fn of(&mut self, rows: Vec<ElementId>, frame: &Rc<()>) -> u64 {
         if self.now.iter().all(|list| list.frame.strong_count() == 0) && !self.now.is_empty() {
             self.last = std::mem::take(&mut self.now);
@@ -257,6 +256,31 @@ impl Numbers {
         let frame = Rc::downgrade(frame);
         self.now.push(Known { n, rows, frame });
         n
+    }
+}
+
+/// An id that stays the same while other parts come and go, for one that a function without an id makes. `at` is the call
+/// that made it, and `rows` tell it from the others which that call makes in the same parent; those that share them go by
+/// their order. Draw the part with [`framed`] and the `Rc`.
+pub(crate) fn numbered(
+    name: &str,
+    at: &'static Location<'static>,
+    rows: Vec<ElementId>,
+    window: &mut Window,
+    cx: &mut App,
+) -> (ElementId, Rc<()>) {
+    let place = SharedString::from(format!("{name}-{at}"));
+    let numbers = window.use_keyed_state(place.clone(), cx, |_, _| Numbers::default());
+    let frame = Rc::new(());
+    let n = numbers.update(cx, |numbers, _| numbers.of(rows, &frame));
+    (ElementId::NamedInteger(place, n), frame)
+}
+
+pub(crate) fn framed(body: Stateful<Div>, frame: Rc<()>) -> impl IntoElement {
+    Framed {
+        body,
+        lists: false,
+        _frame: frame,
     }
 }
 
@@ -293,11 +317,8 @@ impl Listed {
 
 impl RenderOnce for Listed {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let place = SharedString::from(format!("list-{}", self.at));
-        let numbers = window.use_keyed_state(place.clone(), cx, |_, _| Numbers::default());
-        let frame = Rc::new(());
-        let n = numbers.update(cx, |numbers, _| numbers.of(self.rows, &frame));
-        let body = self.body.id(ElementId::NamedInteger(place, n));
+        let (id, frame) = numbered("list", self.at, self.rows, window, cx);
+        let body = self.body.id(id);
         Framed {
             body: body
                 .role(self.role)
@@ -305,6 +326,7 @@ impl RenderOnce for Listed {
                 .when(self.role == Role::RadioGroup, |d| {
                     d.aria_orientation(Orientation::Horizontal)
                 }),
+            lists: true,
             _frame: frame,
         }
     }
@@ -313,6 +335,8 @@ impl RenderOnce for Listed {
 // `body`, and what tells that its frame is still being drawn.
 struct Framed {
     body: Stateful<Div>,
+    // Whether it has rows with places of their own.
+    lists: bool,
     _frame: Rc<()>,
 }
 
@@ -355,8 +379,9 @@ impl Element for Framed {
         window: &mut Window,
         cx: &mut App,
     ) -> Self::PrepaintState {
-        // Its rows have places of their own.
-        cx.default_global::<Hearing>().place = None;
+        if self.lists {
+            cx.default_global::<Hearing>().place = None;
+        }
         self.body.prepaint(id, inspector, bounds, layout, window, cx)
     }
 

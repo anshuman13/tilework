@@ -7210,3 +7210,153 @@ fn the_keys_and_the_wheel_scroll_a_long_question(cx: &mut TestAppContext) {
     assert_eq!(text(cx).0.top(), end + px(30.));
     assert!(said(&page, cx).is_empty());
 }
+
+// How many parts with this role and name a screen reader finds.
+fn count(role: &str, name: &str, cx: &mut VisualTestContext) -> usize {
+    let is = |(r, n): &&(String, String)| r == role && n == name;
+    named(cx).iter().filter(is).count()
+}
+
+const RAW: &str = "missing field `id`";
+
+#[gpui_kit::test]
+fn two_failures_with_one_line_open_apart(cx: &mut TestAppContext) {
+    let calls: Draw = |state, _| {
+        let c = dark();
+        div()
+            .children((!state.open).then(|| kit::failed(RAW, None, &c)))
+            .child(kit::failed(RAW, None, &c))
+            .into_any_element()
+    };
+    let retries: Draw = |state, _| {
+        let c = dark();
+        let cards = ["trips", "bills"].into_iter().skip(state.open.into());
+        let cards = cards.map(|id| kit::failed(RAW, Some(kit::button(id, "Retry", &c)), &c));
+        div().children(cards).into_any_element()
+    };
+    let reasons: Draw = |state, _| {
+        let whys = ["missing field `id`", "missing field `name`"];
+        let whys = whys.into_iter().skip(state.open.into());
+        div()
+            .children(whys.map(|why| kit::failed(why, None, &dark())))
+            .into_any_element()
+    };
+    // Retry stands between the two buttons.
+    for (draw, to_lower) in [(calls, 1), (retries, 2), (reasons, 1)] {
+        let (page, cx) = shown(draw, cx);
+        cx.simulate_accessibility_activation();
+        assert_eq!(count("Status", "Could not load this", cx), 2);
+        assert_eq!(count("Button", "Details", cx), 2);
+        // The lower one opens, and stays open when the one above it goes.
+        press("tab", cx);
+        for _ in 0..to_lower {
+            press("tab", cx);
+        }
+        press("enter", cx);
+        assert_eq!(count("Button", "Details", cx), 1);
+        assert_eq!(count("Button", "Hide", cx), 1);
+        for (gone, left) in [(true, 0), (false, 1)] {
+            page.update(cx, |p, cx| {
+                p.open = gone;
+                cx.notify();
+            });
+            cx.run_until_parked();
+            assert_eq!(count("Button", "Details", cx), left);
+            assert_eq!(count("Button", "Hide", cx), 1);
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn a_loop_of_the_same_failures_opens_one(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let cards = (0..2).map(|_| kit::failed(RAW, None, &dark()));
+            div().children(cards).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    for open in 0..3 {
+        assert_eq!(count("Button", "Details", cx), 2 - open);
+        assert_eq!(count("Button", "Hide", cx), open);
+        assert_eq!(count("Status", "Could not load this", cx), 2);
+        press("tab", cx);
+        press("enter", cx);
+    }
+}
+
+#[gpui_kit::test]
+fn two_notes_fields_and_names_with_one_text_are_apart(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            let c = dark();
+            let note = || kit::note("Copied", c.fg, vec![], &c);
+            let field = || Field::new("Room", div()).error(Some("Choose one"));
+            let name = || kit::cut("Oslo");
+            div()
+                .children([note(), note()])
+                .child(kit::note("Copied", c.fg, vec![], &c))
+                .children([field(), field()])
+                .child(Field::new("Room", div()).error(Some("Choose one")))
+                .children([name(), name()])
+                .child(kit::cut("Oslo"))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    for _ in 0..2 {
+        assert_eq!(count("Status", "Copied", cx), 3);
+        assert_eq!(count("Status", "Choose one", cx), 3);
+        assert_eq!(texts(cx), ["Oslo"; 3]);
+    }
+}
+
+// The ids of the parts that a screen reader hears by themselves.
+fn news_ids(cx: &mut VisualTestContext) -> Vec<String> {
+    let news = nodes(cx).into_iter().filter(|n| n["aria"]["role"] == "Status");
+    news.map(|n| n["accesskit_id"].to_string()).collect()
+}
+
+#[gpui_kit::test]
+fn a_note_is_the_same_part_when_its_text_changes(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, _| {
+            let c = dark();
+            let text = if state.open { "Saved" } else { "Saving" };
+            kit::note(text, c.fg, vec![], &c).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    let before = news_ids(cx);
+    page.update(cx, |p, cx| {
+        p.open = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert_eq!(count("Status", "Saved", cx), 1);
+    assert_eq!(news_ids(cx), before);
+}
+
+#[gpui_kit::test]
+fn two_sidebar_groups_with_one_name_open_apart(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            Sidebar::new("pages", "Pages")
+                .folds()
+                .group("Trips", [SideItem::new("oslo", "Oslo")])
+                .group("Trips", [SideItem::new("lom", "Lom")])
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    assert_eq!(count("Button", "Trips", cx), 2);
+    for key in ["tab", "down", "enter"] {
+        press(key, cx);
+    }
+    let rows = |name: &str, cx: &mut VisualTestContext| count("ListItem", name, cx);
+    assert_eq!((rows("Oslo", cx), rows("Lom", cx)), (0, 1));
+}
