@@ -22,7 +22,7 @@ bun run site        # the docs site on this computer
 ./publish.sh        # puts the docs site online
 ```
 
-Nothing runs on GitHub, so run `./check.sh` before you push. The site needs [Bun](https://bun.sh). For the libraries, see [gpui/CONTRIBUTING.md](gpui/CONTRIBUTING.md) and [compose/CONTRIBUTING.md](compose/CONTRIBUTING.md).
+The checks do not run on GitHub, so run `./check.sh` before you push. The site needs [Bun](https://bun.sh). For the libraries, see [gpui/CONTRIBUTING.md](gpui/CONTRIBUTING.md) and [compose/CONTRIBUTING.md](compose/CONTRIBUTING.md).
 
 Both libraries are at `0.x`, so a new version can still change what your code calls. The changelogs mark those changes with "Breaking:".
 
