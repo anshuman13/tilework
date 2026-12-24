@@ -16,7 +16,7 @@ It is not on crates.io yet. Add it from GitHub, with gpui-kit beside it:
 ```toml
 [dependencies]
 gpui-kit = "1.1"
-tilework-gpui = { git = "https://github.com/anshuman13/tilework-gpui", tag = "v0.1.0" }
+tilework-gpui = { git = "https://github.com/anshuman13/tilework" }
 ```
 
 This is a whole app. On macOS it needs Xcode, and the first build takes a few minutes.
@@ -53,13 +53,13 @@ fn main() {
 
 In a copy of this repository, `cargo run --example gallery` shows every component and `cargo run --example notes` a small app
 with a list, a form, a question and a chart. `cargo doc --open` has an example for each component.
-[docs/foundations](https://github.com/anshuman13/tilework-gpui/tree/main/docs/foundations) starts with the design principles
+[docs/foundations](https://github.com/anshuman13/tilework/tree/main/gpui/docs/foundations) starts with the design principles
 and goes on with colour, type, layout, writing, the keyboard and accessibility.
-[docs/components](https://github.com/anshuman13/tilework-gpui/tree/main/docs/components) has a page for each component: an
+[docs/components](https://github.com/anshuman13/tilework/tree/main/gpui/docs/components) has a page for each component: an
 example, its variants, when to use it and its API.
-[docs/patterns](https://github.com/anshuman13/tilework-gpui/tree/main/docs/patterns) shows how they work together, such as in a
-form, with an example and three rules on each page. [docs/components.md](https://github.com/anshuman13/tilework-gpui/blob/main/docs/components.md) says which
-to take for a whole page, and [docs/coverage.md](https://github.com/anshuman13/tilework-gpui/blob/main/docs/coverage.md) lists what is there and what is
+[docs/patterns](https://github.com/anshuman13/tilework/tree/main/gpui/docs/patterns) shows how they work together, such as in a
+form, with an example and three rules on each page. [docs/components.md](https://github.com/anshuman13/tilework/blob/main/gpui/docs/components.md) says which
+to take for a whole page, and [docs/coverage.md](https://github.com/anshuman13/tilework/blob/main/gpui/docs/coverage.md) lists what is there and what is
 left out.
 
 ## Your own colours
@@ -82,7 +82,7 @@ lists the pairs that are hard to read; call it in a test of your app.
 ## Icons
 
 Components take the name of a codicon: `Button::new("delete", "Delete").icon("trash")`, or `kit::icon` for the icon alone.
-The names are the files in [assets/codicons](https://github.com/anshuman13/tilework-gpui/tree/main/assets/codicons), and a
+The names are the files in [assets/codicons](https://github.com/anshuman13/tilework/tree/main/gpui/assets/codicons), and a
 wrong name draws nothing. `Assets` also has the Lucide icons of gpui-kit, for `svg().path("icons/plus.svg")`.
 
 An app with icons of its own passes its own `AssetSource` to `with_assets` and calls `Assets.load(path)` for every path it
@@ -108,8 +108,8 @@ In the app, put this in `.cargo/config.toml` and add that file to `.gitignore`. 
 `Cargo.toml` stays as it is.
 
 ```toml
-[patch."https://github.com/anshuman13/tilework-gpui"]
-tilework-gpui = { path = "../tilework-gpui" }
+[patch."https://github.com/anshuman13/tilework"]
+tilework-gpui = { path = "../tilework/gpui" }
 ```
 
 The version in your copy has to fit the one the app asks for. Cargo changes the app's `Cargo.lock` while the patch is there, so

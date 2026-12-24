@@ -76,7 +76,7 @@ dokka {
         reportUndocumented = true
         sourceLink {
             localDirectory = file("src/main/kotlin")
-            remoteUrl("https://github.com/anshuman13/tilework-compose/blob/v$version/tilework/src/main/kotlin")
+            remoteUrl("https://github.com/anshuman13/tilework/blob/compose-v$version/compose/tilework/src/main/kotlin")
         }
     }
 }
@@ -96,7 +96,7 @@ publishing {
         pom {
             name = "Tilework"
             description = "Phone components for Jetpack Compose"
-            url = "https://github.com/anshuman13/tilework-compose"
+            url = "https://github.com/anshuman13/tilework"
             licenses {
                 license {
                     name = "MIT"
@@ -105,9 +105,9 @@ publishing {
             }
             developers { developer { id = "anshuman13" } }
             scm {
-                url = "https://github.com/anshuman13/tilework-compose"
-                connection = "scm:git:https://github.com/anshuman13/tilework-compose.git"
-                developerConnection = "scm:git:ssh://git@github.com/anshuman13/tilework-compose.git"
+                url = "https://github.com/anshuman13/tilework"
+                connection = "scm:git:https://github.com/anshuman13/tilework.git"
+                developerConnection = "scm:git:ssh://git@github.com/anshuman13/tilework.git"
             }
         }
     }

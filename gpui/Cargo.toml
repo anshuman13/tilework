@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.100"
 license = "MIT"
 description = "Calm, dense desktop components for GPUI"
-repository = "https://github.com/anshuman13/tilework-gpui"
+repository = "https://github.com/anshuman13/tilework"
 documentation = "https://docs.rs/tilework-gpui"
 readme = "README.md"
 keywords = ["gpui", "ui", "components", "design-system", "desktop"]
@@ -22,6 +22,7 @@ include = [
     "/docs/patterns/*.md",
     "/docs/patterns/index.json",
     "/tokens/colours.json",
+    "/tokens/sizes.json",
     "/CHANGELOG.md",
     "/LICENSE",
     "/NOTICES",

@@ -22,7 +22,7 @@ It is not on Maven Central yet. With JDK 17 and the Android SDK (`JAVA_HOME` and
 Put that folder in the repositories of your `settings.gradle.kts`, and the library in your dependencies:
 
 ```kotlin
-maven("path/to/tilework-compose/build/maven")
+maven("path/to/tilework/compose/build/maven")
 ```
 
 ```kotlin
@@ -52,7 +52,7 @@ Components take an icon by its name, such as `TileworkIcon("calendar")` or `Icon
 Put the path of this folder in the `local.properties` of your app:
 
 ```properties
-tilework=../tilework-compose
+tilework=../tilework/compose
 ```
 
 and this at the end of its `settings.gradle.kts`. Gradle then builds the library from source in place of the published one:
@@ -93,4 +93,4 @@ Questions and bugs go to the issues, security problems to [SECURITY.md](SECURITY
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The fonts, icons and colours from others are listed in [NOTICES](NOTICES).
+MIT, see [LICENSE](LICENSE). The fonts and icons from others are listed in [NOTICES](NOTICES).

@@ -8,5 +8,5 @@ It covers issues, pull requests and every other place of the project. The mainta
 may block who repeats it.
 
 To report something, use the
-[private report](https://github.com/anshuman13/tilework-gpui/security/advisories/new) and say that it is about conduct. Who
+[private report](https://github.com/anshuman13/tilework/security/advisories/new) and say that it is about conduct. Who
 reports is not named to others.
