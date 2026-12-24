@@ -68,9 +68,13 @@ pub fn number_text(value: f64) -> String {
 
 /// A change such as "+1.5%", for the format of a chart that is `percent` and for the change in `head`.
 pub fn percent_text(value: f64) -> String {
-    let value = (value * 10.0).round() / 10.0;
+    let value = tenths(value);
     let sign = if value > 0.0 { "+" } else { "" };
     format!("{sign}{}%", (hooks().number_text)(value, 1, 1))
+}
+
+fn tenths(value: f64) -> f64 {
+    (value * 10.0).round() / 10.0
 }
 
 /// The day a chart points at. One per chart on screen: two at once would clear each other's.
@@ -206,7 +210,8 @@ impl Chart {
         self
     }
 
-    /// Trades on the first series, by YYYY-MM-DD day: true points up for a buy, false down for a sell.
+    /// Trades on the first series, by YYYY-MM-DD day: true points up for a buy, false down for a sell. One on
+    /// a day without a value is on the next day that has one.
     pub fn marks(mut self, trades: impl IntoIterator<Item = (String, bool)>) -> Self {
         self.marks = trades
             .into_iter()
@@ -245,16 +250,25 @@ impl RenderOnce for Chart {
             .filter(|n| !n.is_empty())
             .collect();
         let names = names.join(", ");
+        let marks = placed_marks(&self.series, &self.marks);
+        let mut about = ends(&self.series, self.format);
+        if !marks.is_empty() {
+            about = format!("{about}. {}", (hooks().strings.marks)(marks.len()));
+        }
         // The day the keys point at. Under the mouse it would be read out with every move.
         let pointed = day.filter(|_| keys).map(|day| {
-            let words = format!("{}: {}", day_text(day), values_at(&self.series, day, self.format));
+            let mut words = format!("{}: {}", day_text(day), values_at(&self.series, day, self.format));
+            for (_, up) in marks.iter().filter(|m| m.0 == day) {
+                let strings = hooks().strings;
+                words = format!("{words}, {}", if *up { strings.mark_up } else { strings.mark_down });
+            }
             div().absolute().size_0().overflow_hidden().child(news("").words(words))
         });
         placed(div(), None)
             .id(self.id)
             .role(Role::Image)
             .when(!names.is_empty(), |d| d.aria_label(names))
-            .aria_description(ends(&self.series, self.format))
+            .aria_description(about)
             .key_context(CONTEXT)
             .track_focus(&focus)
             .on_action(move |_: &DayBefore, _, cx| day_back(cx))
@@ -290,10 +304,17 @@ impl RenderOnce for Chart {
                 baseline: self.baseline,
                 within: self.within,
                 log: self.log,
-                marks: self.marks,
+                marks,
                 c,
             })
     }
+}
+
+// The marks on the days where they are drawn: the first series' next value. One after its last value is not drawn.
+fn placed_marks(series: &[Series], marks: &[(i64, bool)]) -> Vec<(i64, bool)> {
+    let points = series.first().map_or(&[][..], |s| &s.points);
+    let next = |day: i64| points.get(points.partition_point(|p| p.0 < day)).map(|p| p.0);
+    marks.iter().filter_map(|(day, up)| Some((next(*day)?, *up))).collect()
 }
 
 // A text with the name of its series, when there are more.
@@ -425,13 +446,21 @@ pub fn head_of(
 ) -> Option<Div> {
     let c = Theme::of(cx).c;
     let read = line.read(cursor.read(cx).day())?;
-    let tone = if read.change < 0.0 { c.loss } else { c.gain };
     Some(head(
         format(read.value),
-        read.pct.map(|p| (percent_text(p), tone)),
+        read.pct.map(|p| (percent_text(p), tone(p, &c))),
         read.day.map_or_else(|| when.into(), |d| day_text(d).into()),
         &c,
     ))
+}
+
+// The colour of a change in percent, by the number as `percent_text` writes it.
+fn tone(pct: f64, c: &Colors) -> Hsla {
+    match tenths(pct) {
+        0.0 => c.fg_muted,
+        p if p < 0.0 => c.loss,
+        _ => c.gain,
+    }
 }
 
 #[cfg(test)]
@@ -533,6 +562,107 @@ mod tests {
         for words in ["Words", ends.as_str(), pointed.as_str()] {
             assert!(tree.contains(&format!("{words:?}")), "no {words}: {tree}");
         }
+    }
+
+    #[gpui_kit::test]
+    fn a_screen_reader_is_told_the_marks(cx: &mut TestAppContext) {
+        struct Marked(Entity<Cursor>, Vec<(&'static str, bool)>);
+        impl Render for Marked {
+            fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+                let points = [("2026-03-02", 1.), ("2026-03-03", 3.), ("2026-03-06", 2.)];
+                let points = points.map(|(day, v)| (day.to_string(), v));
+                let line = Series::new("Words", Theme::of(cx).c.chart1, points);
+                let marks = self.1.iter().map(|(day, up)| (day.to_string(), *up));
+                div()
+                    .w(px(400.))
+                    .child(chart("words", &self.0, vec![line], number_text).marks(marks))
+            }
+        }
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::init(cx);
+        });
+        let (page, cx) = cx.add_window_view(|_, cx| Marked(cursor(cx), vec![]));
+        cx.simulate_accessibility_activation();
+        let chart = page.read_with(cx, |p, _| p.0.clone());
+        cx.update(|window, cx| chart.read(cx).focus.clone().focus(window, cx));
+        let day = |d: &str| day_text(number(d).unwrap());
+        let (first, second, last) = (day("2026-03-02"), day("2026-03-03"), day("2026-03-06"));
+        let ends = format!("{first}: 1, {last}: 2");
+        // The marks, the keys to the day from no day, and what the chart and that day say.
+        let cases = [
+            (
+                vec![("2026-03-03", true)],
+                "left left",
+                ". 1 mark",
+                format!("{second}: 3, mark up"),
+            ),
+            (
+                vec![("2026-03-03", false)],
+                "left left",
+                ". 1 mark",
+                format!("{second}: 3, mark down"),
+            ),
+            (
+                vec![("2026-03-03", true), ("2026-03-03", false)],
+                "left left",
+                ". 2 marks",
+                format!("{second}: 3, mark up, mark down"),
+            ),
+            (
+                vec![("2026-03-04", true)],
+                "left",
+                ". 1 mark",
+                format!("{last}: 2, mark up"),
+            ),
+            (
+                vec![("2026-03-04", true)],
+                "left left",
+                ". 1 mark",
+                format!("{second}: 3"),
+            ),
+            // After the last value nothing is drawn.
+            (vec![("2026-03-07", true)], "left", "", format!("{last}: 2")),
+            (vec![], "left left", "", format!("{second}: 3")),
+        ];
+        for (marks, keys, count, pointed) in cases {
+            page.update(cx, |p, cx| {
+                p.1 = marks;
+                p.0.update(cx, |k, cx| k.set(None, false, cx));
+                cx.notify();
+            });
+            cx.run_until_parked();
+            cx.simulate_keystrokes(keys);
+            cx.run_until_parked();
+            let tree = cx.update(|window, cx| {
+                window.render_frame(cx);
+                window.debug_a11y_tree_json().unwrap()
+            });
+            for words in [format!("{ends}{count}"), pointed] {
+                assert!(tree.contains(&format!("{words:?}")), "no {words}: {tree}");
+            }
+            assert!(!count.is_empty() || !tree.contains(" mark"), "{tree}");
+        }
+    }
+
+    #[gpui_kit::test]
+    fn a_change_has_the_colour_of_its_number_as_written(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::init(cx);
+            let c = Theme::of(cx).c;
+            let told = |from: f64, to: f64| {
+                let points = [("2026-03-02", from), ("2026-03-03", to)].map(|(day, v)| (day.to_string(), v));
+                let pct = Series::new("", c.chart1, points).read(None).unwrap().pct.unwrap();
+                (percent_text(pct), tone(pct, &c))
+            };
+            assert_eq!(told(100., 102.), ("+2.0%".to_owned(), c.gain));
+            assert_eq!(told(100., 98.).1, c.loss);
+            for to in [100_000., 99_999., 100_001.] {
+                assert_eq!(told(100_000., to), ("0.0%".to_owned(), c.fg_muted), "{to}");
+            }
+            assert_eq!(told(1000., 999.).1, c.loss);
+        });
     }
 
     #[test]

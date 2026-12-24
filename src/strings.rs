@@ -26,6 +26,12 @@ pub struct Strings {
     pub changed_elsewhere: fn(&str) -> String,
     /// A chart without a point to draw.
     pub no_values: &'static str,
+    /// What a screen reader says of a mark that points up on the pointed day of a chart, after the values.
+    pub mark_up: &'static str,
+    /// The same of one that points down.
+    pub mark_down: &'static str,
+    /// What it says of the number of marks on a chart that has any.
+    pub marks: fn(usize) -> String,
     /// The line that shows the rest of a group, with the number of its rows.
     pub show_all: fn(usize) -> String,
     /// The button that closes a dialog, a side panel, a banner or a toast.
@@ -114,6 +120,12 @@ pub(crate) const ENGLISH: Strings = Strings {
     cleared_elsewhere: "Cleared elsewhere",
     changed_elsewhere: |line| format!("Changed elsewhere: {line}"),
     no_values: "No values for this period",
+    mark_up: "mark up",
+    mark_down: "mark down",
+    marks: |n| match n {
+        1 => "1 mark".to_owned(),
+        n => format!("{n} marks"),
+    },
     show_all: |n| format!("Show all {n}"),
     close: "Close",
     remove: |text| format!("Remove {text}"),

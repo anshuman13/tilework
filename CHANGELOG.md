@@ -134,7 +134,7 @@ middle number and has a line that starts with "Breaking:".
   It finds `kit::loading` as "Loading".
 - A screen reader finds the rows, headings and cells of a `Table`, and calls it by its new `label`.
 - A screen reader finds a chart by the names of its series, with their first and last values, and says the day the arrow keys
-  point at.
+  point at. It gets the number of marks too, and the marks of that day.
 - A screen reader finds the text of a `Timeline`, and which step runs or has not started.
 - A screen reader finds a `kit::list` and a `Timeline` as lists, with their number of rows. If you gave the
   card of a `kit::list` the role of a list yourself, take that off.
@@ -166,6 +166,7 @@ middle number and has a line that starts with "Breaking:".
 
 ### Fixed
 
+- `chart::head_of` shows a change of "0.0%" muted, where it had the colour of a gain or a loss.
 - The lines of a `FilePicker` wrap in a narrow box. They ran over its edges.
 - A long heading of a group in a `Sidebar` ends in an ellipsis.
 - A `kit::row` with a tooltip of its own shows it over a title that is not cut too.

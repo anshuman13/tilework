@@ -123,7 +123,7 @@ The arrow keys go between values, and with Shift at least a week.
 ## Accessibility
 
 - Each line has its own dashes.
-- A screen reader says the names, the first and last values, and the day the arrow keys point at.
+- A screen reader says the names, first and last values, marks, and the day the arrow keys point at.
 
 ## API
 
@@ -139,7 +139,7 @@ The arrow keys go between values, and with Shift at least a week.
 | `.baseline(value)` | A value that is always in view, with a line. |
 | `.within(lo, hi)` | The lowest and highest value it shows, whatever the values are: a share of a limit is read against the whole. Equal ends get room around them. |
 | `.log(on)` | Equal heights are equal percentages. Values at or under 0 keep the even scale. |
-| `.marks(trades)` | Trades on the first series, by YYYY-MM-DD day: true points up for a buy, false down for a sell. |
+| `.marks(trades)` | Trades on the first series, by YYYY-MM-DD day: true points up for a buy, false down for a sell. One on a day without a value is on the next day that has one. |
 | `chart::Series` | A line of a chart: its name for the legend of two or more, its colour, and its points by day. |
 | `chart::Series::new(name, color, points)` | `points` are YYYY-MM-DD days with their values, in any order. Two that are more than a week apart, and more than one and a half times the usual distance, have a hole in the line between them. |
 | `.stroke(stroke)` | How the line is drawn. Without it a line alone is solid, and each of several has a stroke of its own. |
