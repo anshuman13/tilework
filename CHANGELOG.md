@@ -56,6 +56,10 @@ middle number and has a line that starts with "Breaking:".
   a slider gives it the focus.
 - Home and End go to the ends of a `nav::tree`, and typed letters go to the next row whose name starts with them.
 - Home and End go to the ends of an open menu, and typed letters go to the next entry whose label starts with them.
+- Home and End go to the ends of the open list of a `Field::select`, and typed letters go to the next entry that starts with
+  them, if its value is a plain text. A letter opens a closed one. With a search field in the list, these keys belong to it.
+- The list of a select or combobox says "No results" when nothing fits, from `Strings::no_result`. A screen reader is told so
+  once the typing pauses, or the number of results of a combobox over a `SearchableVec`.
 
 ### Changed
 
@@ -82,8 +86,8 @@ middle number and has a line that starts with "Breaking:".
   function that returns it as `List` has to name the new type, and gpui's own methods of `List` are gone. A screen reader is
   given its number of rows and the place of each `kit::row` in view.
 - Breaking: `Strings` has `ahead`, `commands`, `copy`, `day`, `done`, `find_command`, `key`, `lower`, `month_after`,
-  `month_before`, `more_of`, `no_command`, `not_done`, `page`, `resize`, `sorted_up`, `sorted_down`, `unsaved` and `upper`. Fill
-  the rest with `..Strings::default()`.
+  `month_before`, `more_of`, `no_command`, `no_result`, `not_done`, `page`, `resize`, `results`, `sorted_up`, `sorted_down`,
+  `unsaved` and `upper`. Fill the rest with `..Strings::default()`.
 - Breaking: `kit::primary`, `action`, `button`, `icon_button`, `hover_button`, `toggle`, `more_row`, `show_all` and `more_link`
   are Tab stops with a ring, and Enter or Space presses them. A click on one moves the focus to it. The ones that end in
   `_off` stay out. The arrow keys reach the rows after any number of buttons.

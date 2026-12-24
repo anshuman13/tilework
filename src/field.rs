@@ -13,10 +13,12 @@ use gpui_kit::component::{Disableable, Icon, IconName, Sizable};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::days::{Days, with_keys};
+use crate::days::{self, Days};
 use crate::hooks::hooks;
 use crate::kit::icon;
+use crate::results::{Nothing, with_results};
 use crate::said::{plain, said};
+use crate::select_keys::with_keys;
 use crate::slider::{Stops, slider};
 use crate::theme::Theme;
 use crate::tokens;
@@ -239,23 +241,28 @@ impl Field {
         .focused_by(state)
     }
 
-    /// One of a list that opens under the field. A state that is `searchable` has a search field in the list.
+    /// One of a list that opens under the field. A state that is `searchable` has a search field in the list. Without it,
+    /// letters find an entry whose value is a plain text.
     pub fn select<D>(label: impl Into<SharedString>, state: &Entity<SelectState<D>>) -> Self
     where
         D: SelectDelegate + 'static,
         <D::Item as SelectItem>::Value: PartialEq + Clone,
     {
         let select = state.clone();
-        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
-            Select::new(&select)
+        Self::made(("field", state.entity_id()), label, true, move |given, window, cx| {
+            let nothing = Nothing::default();
+            let list = Select::new(&select)
                 .id(("select", select.entity_id()))
                 .appearance(false)
                 .small()
                 .accessibility_label(given.said)
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose.into()))
                 .search_placeholder(hooks().strings.search)
+                .empty(nothing.drawn())
                 .disabled(given.disabled)
-                .when(given.disabled, |d| d.opacity(tokens::OFF))
+                .when(given.disabled, |d| d.opacity(tokens::OFF));
+            with_keys(list, &select, window, cx)
+                .child(nothing.tell(""))
                 .into_any_element()
         })
         .focused_by(state)
@@ -268,20 +275,21 @@ impl Field {
         <D::Item as SelectItem>::Value: PartialEq + Clone,
     {
         let combobox = state.clone();
-        Self::made(("field", state.entity_id()), label, true, move |given, _, _| {
+        Self::made(("field", state.entity_id()), label, true, move |given, window, cx| {
+            let nothing = Nothing::default();
             let list = Combobox::new(&combobox)
                 .appearance(false)
                 .small()
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose.into()))
                 .search_placeholder(hooks().strings.search)
+                .empty(nothing.drawn())
                 .disabled(given.disabled)
                 .when(given.disabled, |d| d.opacity(tokens::OFF));
             // The combobox cannot be named, so a group around it is.
-            div()
+            with_results(list, nothing, &combobox, window, cx)
                 .id("combobox")
                 .role(Role::Group)
                 .aria_label(given.said)
-                .child(list)
                 .into_any_element()
         })
         .focused_by(state)
@@ -301,7 +309,7 @@ impl Field {
                 .placeholder(given.placeholder.unwrap_or(hooks().strings.choose_date.into()))
                 .disabled(given.disabled)
                 .when(given.disabled, |d| d.opacity(tokens::OFF));
-            with_keys(picker, &date, name, window, cx)
+            days::with_keys(picker, &date, name, window, cx)
         })
         .focused_by(state);
         field.find_keys = Some(Box::new(move |window, cx| {

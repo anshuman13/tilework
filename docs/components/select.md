@@ -79,7 +79,7 @@ div()
 
 ## Keyboard
 
-Enter opens it, the arrow keys move and Escape closes.
+Enter or a letter opens it. The arrow keys, Home, End and letters move, Enter chooses and Escape closes. In a list with a search field, letters go there.
 
 ## API
 
@@ -89,7 +89,7 @@ Enter opens it, the arrow keys move and Escape closes.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Field::select(label, state)` | One of a list that opens under the field. A state that is `searchable` has a search field in the list. |
+| `Field::select(label, state)` | One of a list that opens under the field. A state that is `searchable` has a search field in the list. Without it, letters find an entry whose value is a plain text. |
 | `.label_hidden()` | Leaves the label to the screen reader, where the page says already what the field is. |
 | `.help(text)` | A muted line under the field. An error takes its place. |
 | `.error(text)` | What is wrong, or `None`. It makes the frame red. |

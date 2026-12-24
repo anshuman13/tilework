@@ -83,7 +83,7 @@ div()
 
 ## Keyboard
 
-The arrow keys move in the list, Enter chooses and Escape closes it.
+Letters, Home and End go to the search field. The arrow keys move in the list, Enter chooses and Escape closes it. A screen reader says how many results there are.
 
 ## API
 

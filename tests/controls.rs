@@ -4,11 +4,12 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use gpui_kit::component::ElementExt;
+use gpui_kit::component::IndexPath;
 use gpui_kit::component::calendar::Date;
-use gpui_kit::component::combobox::ComboboxState;
+use gpui_kit::component::combobox::{ComboboxEvent, ComboboxState};
 use gpui_kit::component::date_picker::{DatePickerEvent, DatePickerState};
 use gpui_kit::component::input::{InputState, OtpState};
-use gpui_kit::component::select::SearchableVec;
+use gpui_kit::component::select::{SearchableVec, SelectEvent, SelectItem, SelectState};
 use gpui_kit::component::slider::{SliderEvent, SliderState};
 use gpui_kit::component::time_field::TimePrecision;
 use gpui_kit::component::tree::{TreeItem, TreeState};
@@ -5651,4 +5652,255 @@ fn a_click_on_the_label_of_a_slider_focuses_its_first_handle(cx: &mut TestAppCon
         cx.run_until_parked();
         assert_eq!(focus_of(cx).1, name);
     }
+}
+
+#[derive(Clone)]
+struct Town {
+    name: SharedString,
+    full: bool,
+}
+
+impl SelectItem for Town {
+    type Value = SharedString;
+
+    fn title(&self) -> SharedString {
+        self.name.clone()
+    }
+
+    fn value(&self) -> &SharedString {
+        &self.name
+    }
+
+    fn disabled(&self) -> bool {
+        self.full
+    }
+}
+
+type Towns = SearchableVec<Town>;
+
+struct Journey {
+    home: Entity<SelectState<Towns>>,
+    away: Entity<SelectState<Towns>>,
+    stops: Entity<ComboboxState<Towns>>,
+    // What the select and the combobox told the app.
+    told: Vec<String>,
+}
+
+impl Render for Journey {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .size_full()
+            .child(Field::select("Home", &self.home))
+            .child(Field::select("Away", &self.away))
+            .child(Field::combobox("Stops", &self.stops))
+    }
+}
+
+// The first and the last town are full. Hamar is the home, and Oslo and Bergen are stops.
+fn journey(cx: &mut TestAppContext) -> (Entity<Journey>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |window, cx| {
+            let towns = || {
+                let names = ["Alta", "Bergen", "Bodø", "Hamar", "New Lund", "Nesbyen", "Oslo", "Voss"];
+                let town = |name: &'static str| Town {
+                    name: name.into(),
+                    full: ["Alta", "Voss"].contains(&name),
+                };
+                SearchableVec::new(names.map(town).to_vec())
+            };
+            let home = cx.new(|cx| SelectState::new(towns(), Some(IndexPath::new(3)), window, cx));
+            let away = cx.new(|cx| SelectState::new(towns(), None, window, cx).searchable(true));
+            let stops = cx.new(|cx| {
+                ComboboxState::new(towns(), vec![IndexPath::new(6), IndexPath::new(1)], window, cx)
+                    .multiple(true)
+                    .searchable(true)
+            });
+            cx.new(|cx| {
+                cx.subscribe(&home, |this: &mut Journey, _, event, _| {
+                    let SelectEvent::Confirm(town) = event;
+                    this.told.push(town.clone().unwrap_or_default().to_string());
+                })
+                .detach();
+                cx.subscribe(&stops, |this: &mut Journey, _, event, _| {
+                    if let ComboboxEvent::Change(towns) = event {
+                        this.told.push(towns.join(", "));
+                    }
+                })
+                .detach();
+                Journey {
+                    home,
+                    away,
+                    stops,
+                    told: vec![],
+                }
+            })
+        })
+    });
+    let (handle, page) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    (page, cx)
+}
+
+fn home(page: &Entity<Journey>, cx: &VisualTestContext) -> String {
+    page.read_with(cx, |p, cx| p.home.read(cx).selected_value().unwrap().to_string())
+}
+
+fn pause(ms: u64, cx: &mut VisualTestContext) {
+    cx.executor().advance_clock(Duration::from_millis(ms));
+    cx.run_until_parked();
+}
+
+#[gpui_kit::test]
+fn home_end_and_letters_move_in_an_open_select(cx: &mut TestAppContext) {
+    let (page, cx) = journey(cx);
+    page.update_in(cx, |p, window, cx| p.home.update(cx, |s, cx| s.focus(window, cx)));
+    for (keys, town) in [
+        // Past Alta and Voss, which are full.
+        (&["home"][..], "Bergen"),
+        (&["end"], "Oslo"),
+        (&["b"], "Bergen"),
+        (&["b"], "Bodø"),
+        (&["b", "b", "b"], "Bergen"),
+        (&["h"], "Hamar"),
+        (&["n"], "New Lund"),
+        (&["n", "e", "s"], "Nesbyen"),
+        (&["n", "e", "w", "space", "l"], "New Lund"),
+        // Voss is full, and no name starts with x.
+        (&["v"], "New Lund"),
+        (&["x"], "New Lund"),
+        (&["home", "down"], "Bodø"),
+    ] {
+        press("enter", cx);
+        for key in keys {
+            press(key, cx);
+        }
+        let before = page.read_with(cx, |p, _| p.told.len());
+        press("enter", cx);
+        assert_eq!(home(&page, cx), town, "after {keys:?}");
+        assert_eq!(page.read_with(cx, |p, _| p.told.len()), before + 1, "after {keys:?}");
+        pause(1100, cx);
+    }
+}
+
+#[gpui_kit::test]
+fn a_select_keeps_its_choice_until_enter(cx: &mut TestAppContext) {
+    let (page, cx) = journey(cx);
+    page.update_in(cx, |p, window, cx| p.home.update(cx, |s, cx| s.focus(window, cx)));
+    for key in ["end", "o", "home"] {
+        press("enter", cx);
+        press(key, cx);
+        assert_eq!(home(&page, cx), "Hamar", "after {key}");
+        press("escape", cx);
+        assert_eq!(home(&page, cx), "Hamar", "after {key} and Escape");
+        pause(1100, cx);
+    }
+    // The mark is back on the choice.
+    press("enter", cx);
+    press("enter", cx);
+    assert_eq!(home(&page, cx), "Hamar");
+    assert_eq!(page.read_with(cx, |p, _| p.told.clone()), ["Hamar"]);
+}
+
+#[gpui_kit::test]
+fn a_letter_opens_a_closed_select(cx: &mut TestAppContext) {
+    let (page, cx) = journey(cx);
+    page.update_in(cx, |p, window, cx| p.home.update(cx, |s, cx| s.focus(window, cx)));
+    press("n", cx);
+    press("e", cx);
+    press("s", cx);
+    assert_eq!(home(&page, cx), "Hamar");
+    press("enter", cx);
+    assert_eq!(home(&page, cx), "Nesbyen");
+}
+
+#[gpui_kit::test]
+fn letters_in_a_list_with_a_search_field_go_to_it(cx: &mut TestAppContext) {
+    let (page, cx) = journey(cx);
+    let away = page.read_with(cx, |p, _| p.away.clone());
+    // The first letter opens the list.
+    away.update_in(cx, |s, window, cx| s.focus(window, cx));
+    cx.simulate_keystrokes("s");
+    cx.run_until_parked();
+    cx.simulate_keystrokes("l home o");
+    cx.run_until_parked();
+    cx.simulate_accessibility_activation();
+    let texts: Vec<_> = nodes(cx)
+        .iter()
+        .filter_map(|n| n["aria"]["value"].as_str().map(str::to_owned))
+        .collect();
+    assert!(texts.iter().any(|text| text == "osl"), "{texts:?}");
+    press("enter", cx);
+    let chosen = away.read_with(cx, |s, _| s.selected_value().cloned());
+    assert_eq!(chosen.as_deref(), Some("Oslo"));
+}
+
+fn heard(cx: &mut VisualTestContext) -> Vec<String> {
+    let all = named(cx).into_iter().filter(|(role, _)| role == "Status");
+    all.map(|(_, name)| name).filter(|name| !name.is_empty()).collect()
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_the_results_of_a_combobox(cx: &mut TestAppContext) {
+    let (page, cx) = journey(cx);
+    cx.simulate_accessibility_activation();
+    let stops = page.read_with(cx, |p, _| p.stops.clone());
+    stops.update_in(cx, |s, window, cx| s.focus(window, cx));
+    press("enter", cx);
+    press("down", cx);
+    pause(2000, cx);
+    assert!(heard(cx).is_empty(), "silent as it opens");
+    for _ in 0..3 {
+        cx.simulate_input("z");
+        pause(100, cx);
+        assert!(heard(cx).is_empty(), "while it is typed");
+    }
+    assert!(texts(cx).contains(&"No results".to_owned()));
+    pause(700, cx);
+    assert_eq!(heard(cx), ["No results"]);
+    for _ in 0..3 {
+        press("backspace", cx);
+    }
+    pause(800, cx);
+    assert_eq!(heard(cx), ["8 results"]);
+    cx.simulate_input("b");
+    pause(800, cx);
+    // Bergen, Bodø and Nesbyen.
+    assert_eq!(heard(cx), ["3 results"]);
+    cx.simulate_input("o");
+    pause(800, cx);
+    assert_eq!(heard(cx), ["1 result"]);
+    // The choice is as it was, and the app heard of no other.
+    let chosen = |cx: &VisualTestContext| stops.read_with(cx, |s, _| s.selected_values().join(", "));
+    assert_eq!(chosen(cx), "Oslo, Bergen");
+    assert!(page.read_with(cx, |p, _| p.told.is_empty()));
+    press("enter", cx);
+    assert_eq!(chosen(cx), "Oslo, Bergen, Bodø");
+    assert_eq!(heard(cx), ["1 result"]);
+}
+
+#[gpui_kit::test]
+fn a_combobox_tells_no_number_of_entries_it_does_not_know(cx: &mut TestAppContext) {
+    let (page, cx) = journey(cx);
+    cx.simulate_accessibility_activation();
+    let stops = page.read_with(cx, |p, _| p.stops.clone());
+    stops.update_in(cx, |s, window, cx| s.focus(window, cx));
+    press("enter", cx);
+    cx.simulate_input("o");
+    pause(800, cx);
+    assert_eq!(heard(cx), ["3 results"]);
+    // As an app does that searches by itself.
+    let found = ["Bergen", "Oppdal", "Oslo", "Otta"].map(|name| Town {
+        name: name.into(),
+        full: false,
+    });
+    stops.update_in(cx, |s, window, cx| {
+        s.set_items(SearchableVec::new(found.to_vec()), window, cx)
+    });
+    pause(800, cx);
+    assert!(heard(cx).is_empty(), "{:?}", heard(cx));
 }

@@ -1,4 +1,4 @@
-// Letters that lead to an entry by its name, in a tree and in a menu.
+// Letters that lead to an entry by its name, in a tree, a menu and a select.
 use std::time::{Duration, Instant};
 
 use gpui_kit::{Keystroke, SharedString};
@@ -13,10 +13,20 @@ pub(crate) struct Letters {
 }
 
 impl Letters {
+    // Whether a name can start with this key.
+    pub(crate) fn starts(key: &Keystroke) -> bool {
+        Self::default().add(key, Instant::now()).is_some()
+    }
+
+    // Whether a letter now goes on with the name.
+    pub(crate) fn typing(&self, now: Instant) -> bool {
+        self.last.is_some_and(|last| now.duration_since(last) <= TYPING)
+    }
+
     // What is typed so far with this key, or none when the key is no letter.
     pub(crate) fn add(&mut self, key: &Keystroke, now: Instant) -> Option<&str> {
         let letters = key.key_char.as_ref().filter(|l| !l.chars().any(char::is_control))?;
-        if self.last.is_none_or(|last| now.duration_since(last) > TYPING) {
+        if !self.typing(now) {
             self.typed.clear();
         }
         // A name does not start with a space.

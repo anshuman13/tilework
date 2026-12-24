@@ -62,6 +62,10 @@ pub struct Strings {
     pub no_command: &'static str,
     /// What a screen reader says of the command palette when the number of commands in it changes.
     pub commands: fn(usize) -> String,
+    /// The open list of a select or combobox when nothing has that name.
+    pub no_result: &'static str,
+    /// What a screen reader says of the list of a combobox when the number of entries in it changes.
+    pub results: fn(usize) -> String,
     /// What a screen reader says of the table heading that sorts, with the smallest or A first.
     pub sorted_up: &'static str,
     /// The same with the largest or Z first.
@@ -120,6 +124,11 @@ pub(crate) const ENGLISH: Strings = Strings {
     commands: |n| match n {
         1 => "1 command".to_owned(),
         n => format!("{n} commands"),
+    },
+    no_result: "No results",
+    results: |n| match n {
+        1 => "1 result".to_owned(),
+        n => format!("{n} results"),
     },
     sorted_up: "sorted ascending",
     sorted_down: "sorted descending",

@@ -103,8 +103,10 @@ mod overlay;
 mod palette;
 pub mod prelude;
 mod press;
+mod results;
 mod reveal;
 mod said;
+mod select_keys;
 mod selection;
 mod sidebar;
 mod slider;
@@ -161,6 +163,7 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     keys::init(cx);
     toolbar::init(cx);
     menu_keys::init(cx);
+    select_keys::init(cx);
     #[cfg(feature = "charts")]
     chart::init(cx);
     Theme::follow(Mode::System, cx.window_appearance(), cx);
