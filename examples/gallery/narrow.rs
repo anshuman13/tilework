@@ -8,6 +8,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 use skrifa::instance::{LocationRef, Size as FontSize};
 use skrifa::{FontRef, MetadataProvider};
+use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Banner, Breadcrumbs, Button, Choices, Mode, Theme, Toast, Toasts, Tone, kit, status_bar, status_item, tokens,
 };
@@ -151,6 +152,36 @@ impl Render for Pane {
     }
 }
 
+const LONG_COLUMNS: &[Column] = &[
+    Column::first("Name of the hotel or the cabin and where it stands", "name"),
+    Column::new("Price of all the nights together", "price", px(90.)),
+    Column::new("Changed since last year", "change", px(90.)),
+    Column::new("Free rooms this week", "", px(90.)),
+];
+
+/// A table with a long text in each place.
+struct LongTable(Sort);
+
+impl Render for LongTable {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let rows = move |i: usize, _: &mut Window, _: &mut App| Row {
+            frame: kit::row(i, &c),
+            cells: vec![
+                kit::cut("Harbour view and the walk along the river to the old mill").into_any_element(),
+                table::number("1,234,567,890.00", c.fg_strong, None, &c),
+                table::number("3", c.fg_strong, Some("1,234,567 more than last year".into()), &c),
+                table::number("12", c.fg_strong, None, &c),
+            ],
+        };
+        let table = table::table("long", LONG_COLUMNS, self.0, |_, _, _| (), 2, rows);
+        kit::root(&c)
+            .items_start()
+            .underline()
+            .child(div().w_full().child(table))
+    }
+}
+
 // The boxes and texts that show left of `from` or right of `to`, and those that are cut at a side.
 fn outside(window: &Window, from: Pixels, to: Pixels, scrolls: bool) -> Vec<String> {
     let scale = window.scale_factor();
@@ -247,6 +278,79 @@ fn heads_paths_and_bars_stand_in_a_narrow_pane() {
             let wrong = outside(window, px(0.), px(wide), false);
             assert!(wrong.is_empty(), "{wide}: {}", wrong.join("\n"));
         });
+    }
+}
+
+// The left and right of each text of a table, line by line from the top.
+fn lines(shot: &mut Shot<LongTable>) -> Vec<Vec<(f32, f32)>> {
+    let mut lines: Vec<(f32, Vec<(f32, f32)>)> = vec![];
+    shot.act(|window, _| {
+        let scale = window.scale_factor();
+        for text in window.painted_underlines() {
+            let (left, wide) = (text.bounds.left().as_f32(), text.bounds.size.width.as_f32());
+            let (top, sides) = (
+                text.bounds.top().as_f32() / scale,
+                (left / scale, (left + wide) / scale),
+            );
+            match lines.iter_mut().find(|(at, _)| (*at - top).abs() < 1.) {
+                Some((_, texts)) => texts.push(sides),
+                None => lines.push((top, vec![sides])),
+            }
+        }
+    });
+    lines.sort_by(|a, b| a.0.total_cmp(&b.0));
+    lines.into_iter().map(|(_, texts)| texts).collect()
+}
+
+#[test]
+fn long_headings_and_numbers_stand_in_their_columns() {
+    // The last three are as wide as their widest number: "1,234,567,890.00", the line under 3, and the 90 they ask for.
+    const WIDTHS: [f32; 3] = [117., 183., 90.];
+    // The icon and its gap.
+    const ARROW: f32 = 14.;
+    let gap = f32::from(tokens::SPACE_16);
+    let start = f32::from(kit::ROW_PAD + tokens::LINE);
+    let sorts = ["name", "price", "change", "none"].map(|by| [Sort::up(by), Sort::down(by)]);
+    for wide in [240., 420., 800.] {
+        for sort in sorts.into_iter().flatten() {
+            let room = size(px(wide), px(300.));
+            let mut shot = Shot::open_with(Arc::new(Letters::new()), room, Mode::Light, move |_, _| LongTable(sort));
+            let rest = WIDTHS.iter().sum::<f32>() + gap * 3. + start * 2.;
+            let first = (wide - rest).max(96.);
+            let mut columns = vec![(start, start + first)];
+            for wide in WIDTHS {
+                let from = columns.last().unwrap().1 + gap;
+                columns.push((from, from + wide));
+            }
+            let mut seen = [0; 4];
+            // What stands out of view is not drawn, so look at both ends.
+            for scrolled in [0., (first + rest - wide).max(0.)] {
+                for (row, texts) in lines(&mut shot).into_iter().enumerate() {
+                    for (left, right) in texts {
+                        let at = |(from, to): &(f32, f32)| left > from - scrolled - 1. && right < to - scrolled + 1.;
+                        let column = columns.iter().position(at);
+                        let text = format!("{left}..{right} in line {row} at {wide}, {sort:?}, scrolled {scrolled}");
+                        let column = column.unwrap_or_else(|| panic!("{text}: over the edge of {columns:?}"));
+                        seen[column] += 1;
+                        let sorts = ["name", "price", "change", ""][column] == sort.by;
+                        if row == 0 && sorts {
+                            let (from, to) = columns[column];
+                            let room = (left - from + scrolled) + (to - scrolled - right);
+                            assert!(room > ARROW - 1., "{text}: no room for the arrow");
+                        }
+                    }
+                }
+                shot.act(|window, cx| {
+                    let wheel = ScrollEvent {
+                        position: point(px(100.), px(60.)),
+                        delta: ScrollDelta::Pixels(point(px(-2000.), px(0.))),
+                        ..Default::default()
+                    };
+                    window.dispatch_event(wheel.to_platform_input(), cx);
+                });
+            }
+            assert!(seen.iter().all(|n| *n >= 3), "{wide}, {sort:?}: {seen:?}");
+        }
     }
 }
 

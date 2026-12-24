@@ -4318,6 +4318,133 @@ fn a_narrow_table_keeps_its_names_and_scrolls_to_the_heading_that_tab_reaches(cx
     assert!(sides("name", cx).0 >= px(0.));
 }
 
+const LONG_TRIP: &str = "Name of the trip and where it goes to";
+const LONG_STATE: &str = "Whether it is paid";
+const LONG_PRICE: &str = "Price of all the nights together";
+
+// In a box of 400: two headings that sort and one that does not, all too long, and a short one.
+fn long_headings(state: &Page, page: &Entity<Page>) -> AnyElement {
+    const COLUMNS: &[Column] = &[
+        Column::first(LONG_TRIP, "name"),
+        Column::new(LONG_STATE, "", px(60.)),
+        Column::new(LONG_PRICE, "price", px(80.)),
+        Column::new("Days", "days", px(80.)),
+    ];
+    let page = page.clone();
+    let pick = move |to: &Sort, _: &mut Window, cx: &mut App| say(&page, to.by, cx);
+    let row = |i: usize, _: &mut Window, _: &mut App| Row {
+        frame: kit::row(i, &dark()),
+        cells: vec![],
+    };
+    let by = if state.said.is_empty() { "days" } else { "price" };
+    let table = table::table("trips", COLUMNS, Sort::down(by), pick, 1, row);
+    div().w(px(400.)).child(table).into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_cut_heading_of_a_table_shows_in_full(cx: &mut TestAppContext) {
+    let (page, cx) = shown(long_headings, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    // From the left: 96 or more for the trip, and 16 between the columns.
+    let start = f32::from(kit::ROW_PAD + tokens::LINE);
+    let days = 400. - start - 40.;
+    let (price, state) = (days - 96., days - 96. - 86.);
+    for (x, name) in [(start + 20., LONG_TRIP), (state, LONG_STATE), (price, LONG_PRICE)] {
+        assert_eq!(rests(x, 12., cx), 1, "{name}");
+        assert_eq!(rests(600., 300., cx), 0);
+    }
+    assert_eq!(rests(400. - start - 10., 12., cx), 0);
+    // The heading that does not sort is a text and has no name.
+    for (name, shown) in [(LONG_TRIP, 1), ("", 1), (LONG_PRICE, 1), ("Days", 0)] {
+        press("tab", cx);
+        assert_eq!(focus_of(cx).1, name);
+        assert_eq!(tooltips(cx), shown, "{name}");
+    }
+    cx.simulate_keystrokes("shift-tab");
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["price"]);
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_gets_each_heading_once_and_in_full(cx: &mut TestAppContext) {
+    let (_, cx) = shown(long_headings, cx);
+    cx.simulate_accessibility_activation();
+    cx.run_until_parked();
+    let of = |role: &str, cx: &mut VisualTestContext| {
+        let all = named(cx).into_iter().filter(|(is, _)| is == role);
+        let mut names: Vec<_> = all.map(|(_, name)| name).collect();
+        names.sort();
+        names
+    };
+    assert_eq!(of("ColumnHeader", cx), ["Days", LONG_TRIP, LONG_PRICE, LONG_STATE]);
+    // What the keys reach in them.
+    assert_eq!(of("Button", cx), ["Days", LONG_TRIP, LONG_PRICE]);
+    assert_eq!(texts(cx), [LONG_STATE]);
+}
+
+#[gpui_kit::test]
+fn a_heading_that_fits_and_does_not_sort_is_no_stop_of_tab(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            const COLUMNS: &[Column] = &[Column::first("Trip", ""), Column::new("Days", "days", px(80.))];
+            let row = |i: usize, _: &mut Window, _: &mut App| Row {
+                frame: kit::row(i, &dark()),
+                cells: vec![],
+            };
+            table::table("trips", COLUMNS, Sort::up("days"), |_, _, _| {}, 1, row).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    assert_eq!(focus_of(cx).1, "Days");
+}
+
+#[gpui_kit::test]
+fn a_long_number_widens_its_column(cx: &mut TestAppContext) {
+    const COLUMNS: &[Column] = &[
+        Column::first("Trip", "name"),
+        Column::new("Nights", "", px(60.)).wide_only(),
+        Column::new("Price", "price", px(60.)),
+    ];
+    let (page, cx) = shown(
+        |state, _| {
+            let price = if state.said.is_empty() { "4" } else { "1,234,567,890.00" };
+            let row = move |i: usize, _: &mut Window, _: &mut App| {
+                let cell = |name: &'static str| div().w_full().debug_selector(move || name.into());
+                let price = if i == 0 { "4" } else { price };
+                Row {
+                    frame: kit::row(i, &dark()),
+                    cells: vec![
+                        cell(["trip", "trip 2"][i]).child("Oslo").into_any_element(),
+                        "3".into_any_element(),
+                        div()
+                            .debug_selector(move || ["price", "price 2"][i].into())
+                            .child(table::number(price, dark().fg, None, &dark()))
+                            .into_any_element(),
+                    ],
+                }
+            };
+            let table = table::table("trips", COLUMNS, Sort::up("name"), |_, _, _| {}, 2, row);
+            div().w(px(400.)).child(table).into_any_element()
+        },
+        cx,
+    );
+    let end = px(400.) - kit::ROW_PAD - tokens::LINE;
+    assert_eq!(bounds_of("trip", cx).right(), end - px(60.) - tokens::SPACE_16);
+    cx.update(|_, cx| say(&page, "long", cx));
+    cx.run_until_parked();
+    let long = bounds_of("price 2", cx);
+    assert!(long.size.width > px(60.), "{long:?}");
+    assert_eq!(long.right(), end);
+    // Both rows, so that they still line up.
+    for name in ["trip", "trip 2"] {
+        let gap = long.left() - bounds_of(name, cx).right();
+        assert!((gap - tokens::SPACE_16).abs() <= px(1.), "{name}: {gap}");
+    }
+}
+
 // A tree between two buttons.
 struct Files {
     page: FocusHandle,

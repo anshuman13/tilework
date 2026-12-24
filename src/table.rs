@@ -1,5 +1,5 @@
 //! A table whose headings sort it: the first column takes the room that is left, the others have a fixed width, so that
-//! every row lines up with the headings. In a table under 700 px the `wide_only` columns go. One that is still too narrow
+//! every row lines up with the headings. A value that is wider widens its column. In a table under 700 px the `wide_only` columns go. One that is still too narrow
 //! for its columns scrolls sideways, so that the first keeps room for its text.
 
 use std::cmp::Ordering;
@@ -18,6 +18,7 @@ use crate::menu::{Entry, on_right_click};
 use crate::reveal::follow_focus_sideways;
 use crate::said::{said, say_plain};
 use crate::theme::Theme;
+use crate::tip::{Cut, tip_if};
 use crate::{kit, tokens};
 
 const WIDE: Pixels = px(700.);
@@ -105,7 +106,8 @@ pub struct Column {
 }
 
 impl Column {
-    /// The first column, with text at the left, which takes the room that is left and at least 96px.
+    /// The first column, with text at the left, which takes the room that is left and at least 96px. A heading that is too
+    /// long for its column ends in an ellipsis and shows in full in a tooltip.
     pub const fn first(label: &'static str, key: &'static str) -> Self {
         Self {
             label: SharedString::new_static(label),
@@ -115,7 +117,8 @@ impl Column {
         }
     }
 
-    /// A column of a fixed width, with its values at the right and digits of one width.
+    /// A column of this width, with its values at the right and digits of one width. It gets wider for a value that does not
+    /// fit, so that a number is never cut.
     pub const fn new(label: &'static str, key: &'static str, width: Pixels) -> Self {
         Self {
             label: SharedString::new_static(label),
@@ -137,16 +140,41 @@ impl Column {
         self
     }
 
-    fn cell(&self) -> Div {
+    // `needs` is the width of its widest value so far.
+    fn cell(&self, needs: Pixels) -> Div {
         let cell = div().flex().items_center().min_w_0();
         match self.width {
-            Some(w) => cell.flex_none().w(w).justify_end(),
+            Some(w) => cell.flex_none().w(w.max(needs)).justify_end(),
             None => cell.flex_1(),
         }
     }
 
-    fn least(&self) -> Pixels {
-        self.width.unwrap_or(FIRST_W)
+    fn least(&self, needs: Pixels) -> Pixels {
+        self.width.map_or(FIRST_W, |w| w.max(needs))
+    }
+}
+
+// What a column was found to need when it was laid out.
+#[derive(Clone, Copy, Default)]
+struct Fit {
+    // The widest value that did not fit. It never gets less, so that the columns stay still while the rows scroll.
+    needs: Pixels,
+    // Whether its heading is cut.
+    cut: bool,
+}
+
+// Keeps what `change` finds about the column `at`, and draws the table again if that is new.
+fn refit(fits: &Entity<Vec<Fit>>, at: usize, cx: &mut App, change: impl Fn(&mut Fit) -> bool + 'static) {
+    let mut fit = fits.read(cx).get(at).copied().unwrap_or_default();
+    if change(&mut fit) {
+        let fits = fits.clone();
+        cx.defer(move |cx| {
+            fits.update(cx, |fits, cx| {
+                if fits.get_mut(at).is_some_and(change) {
+                    cx.notify();
+                }
+            });
+        });
     }
 }
 
@@ -167,7 +195,7 @@ impl fmt::Debug for Row {
     }
 }
 
-/// A number at the right of its column, with a muted one under it.
+/// A number at the right of its column, with a muted one under it. The column gets wider when one of them does not fit.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -199,7 +227,8 @@ type Draw = Box<dyn Fn(usize, &mut Window, &mut App) -> Row>;
 type Menu = Box<dyn Fn(usize) -> Option<(String, Vec<Entry>)>>;
 
 /// A table with headings that sort, made with `table`. Tab reaches those headings, and Enter or Space presses one. It
-/// scrolls sideways when its columns do not fit.
+/// scrolls sideways when its columns do not fit. A heading that is cut shows in full in a tooltip, under the pointer and on
+/// the focus from the keyboard.
 #[derive(IntoElement)]
 pub struct Table {
     id: ElementId,
@@ -299,16 +328,55 @@ impl Table {
     }
 }
 
-fn heading(i: usize, col: &Column, sort: Sort, pick: &Pick, c: &Colors) -> Stateful<Div> {
+// The heading at the place `i` among those that show, of the column `at`.
+fn heading(
+    (i, at): (usize, usize),
+    col: &Column,
+    sort: Sort,
+    pick: &Pick,
+    fits: &Entity<Vec<Fit>>,
+    c: &Colors,
+    cx: &App,
+) -> Stateful<Div> {
+    let fit = fits.read(cx).get(at).copied().unwrap_or_default();
+    let cut = Cut::default();
+    let (seen, fits) = (cut.clone(), fits.clone());
     let cell = col
-        .cell()
+        .cell(fit.needs)
+        .on_children_prepainted(move |_, _, cx| {
+            let now = seen.get();
+            refit(&fits, at, cx, move |fit| std::mem::replace(&mut fit.cut, now) != now);
+        })
         .id(("heading", i))
         .role(Role::ColumnHeader)
         .aria_label(col.label.clone())
         .aria_column_index(i);
-    let text = div().id(col.label.clone()).flex().items_center().gap(tokens::SPACE_2);
+    // A cut one ends where the numbers do.
+    let label = kit::name_in(col.label.clone(), &cut).when(fit.cut && col.width.is_some(), |d| d.text_right());
+    let text = div()
+        .id(col.label.clone())
+        .flex()
+        .items_center()
+        .min_w_0()
+        .gap(tokens::SPACE_2);
+    // Room for the ring, which stands outside the column so that the label keeps its edge.
+    let ringed = |text: Stateful<Div>| {
+        text.py(tokens::SPACE_4 - px(1.))
+            .px(tokens::SPACE_4)
+            .mx(-(tokens::SPACE_4 + px(1.)))
+            .rounded(tokens::R_ROW)
+            .border_1()
+            .border_color(transparent_black())
+    };
     if col.key.is_empty() {
-        return cell.child(text.child(col.label.clone()));
+        let text = tip_if(text.child(label), col.label.clone(), cut);
+        // The keys come to it only to read the rest.
+        let text = if fit.cut {
+            tab_stop(ringed(text).role(Role::Label).aria_value(col.label.clone()), c)
+        } else {
+            text
+        };
+        return cell.child(text);
     }
     let arrow = (sort.by == col.key).then(|| {
         let name = if sort.up { "arrow-up" } else { "arrow-down" };
@@ -323,24 +391,17 @@ fn heading(i: usize, col: &Column, sort: Sort, pick: &Pick, c: &Colors) -> State
     let (next, pick, strong) = (sort.click(col), pick.clone(), c.fg_strong);
     let words = hooks().strings;
     let order = if sort.up { words.sorted_up } else { words.sorted_down };
-    let button = text
+    let button = ringed(text)
         .role(Role::Button)
         .aria_label(col.label.clone())
-        .py(tokens::SPACE_4 - px(1.))
-        // Room for the ring, which stands outside the column so that the label keeps its edge.
-        .px(tokens::SPACE_4)
-        .mx(-(tokens::SPACE_4 + px(1.)))
-        .rounded(tokens::R_ROW)
-        .border_1()
-        .border_color(transparent_black())
         .cursor_pointer()
         .hover(move |d| d.text_color(strong))
         .when(sort.by == col.key, |d| d.text_color(strong).aria_description(order))
         .on_click(move |_, window, cx| pick(&next, window, cx))
         .children(before)
-        .child(col.label.clone())
+        .child(label)
         .children(after);
-    cell.child(tab_stop(button, c))
+    cell.child(tab_stop(tip_if(button, col.label.clone(), cut), c))
 }
 
 impl RenderOnce for Table {
@@ -351,31 +412,54 @@ impl RenderOnce for Table {
         let scroll = window.use_keyed_state((self.id.clone(), "sideways"), cx, |_, _| ScrollHandle::new());
         let scroll = scroll.read(cx).clone();
         let (columns, draw, menu, n) = (self.columns, self.draw, self.menu, self.n);
-        let shown = columns.clone();
-        let widths = shown.iter().filter(|col| is_wide || !col.wide_only).map(Column::least);
+        let fits = window.use_keyed_state((self.id.clone(), "fits"), cx, |_, _| vec![]);
+        if fits.read(cx).len() != columns.len() {
+            fits.update(cx, |fits, _| *fits = vec![Fit::default(); columns.len()]);
+        }
+        let needs: Vec<_> = fits.read(cx).iter().map(|fit| fit.needs).collect();
+        let shown: Vec<_> = (0..columns.len())
+            .filter(|at| is_wide || !columns[*at].wide_only)
+            .collect();
+        let count = shown.len();
+        let widths = shown.iter().map(|at| columns[*at].least(needs[*at]));
         // The gaps between them, the rows' padding and the card's border.
         let least = widths.fold(px(0.), |sum, w| sum + w + GAP) - GAP + (kit::ROW_PAD + tokens::LINE) * 2.;
-        let head = shown
-            .iter()
-            .filter(|col| is_wide || !col.wide_only)
-            .enumerate()
-            .map(|(i, col)| heading(i, col, self.sort, &self.pick, &c));
+        let places = shown.into_iter().enumerate();
+        let head: Vec<_> = places
+            .map(|(i, at)| heading((i, at), &columns[at], self.sort, &self.pick, &fits, &c, cx))
+            .collect();
         let rows = card_rows(self.n, ROW_H, kit::ROW_PAD, true, &c, move |i, window, cx| {
             let row = draw(i, window, cx);
             let cells = columns
                 .iter()
                 .zip(row.cells)
-                .filter(|(col, _)| is_wide || !col.wide_only)
                 .enumerate()
-                .map(|(at, (col, cell))| {
+                .filter(|(_, (col, _))| is_wide || !col.wide_only)
+                .enumerate()
+                .map(|(i, (at, (col, cell)))| {
                     let role = if col.width.is_none() {
                         Role::RowHeader
                     } else {
                         Role::Cell
                     };
-                    let place = col.cell().id(("cell", at)).role(role).aria_column_index(at);
+                    let (fits, least) = (fits.clone(), col.least(needs[at]));
+                    let place = col.cell(needs[at]).when(col.width.is_some(), |d| {
+                        d.font_features(tokens::even_digits())
+                            .on_children_prepainted(move |parts, _, cx| {
+                                let wide = parts.iter().fold(px(0.), |most, part| most.max(part.size.width)).ceil();
+                                if wide > least {
+                                    refit(&fits, at, cx, move |fit| {
+                                        let more = wide > fit.needs;
+                                        fit.needs = fit.needs.max(wide);
+                                        more
+                                    });
+                                }
+                            })
+                    });
                     place
-                        .when(col.width.is_some(), |d| d.font_features(tokens::even_digits()))
+                        .id(("cell", i))
+                        .role(role)
+                        .aria_column_index(i)
                         .child(say_plain(cell))
                 });
             let row = row
@@ -436,7 +520,7 @@ impl RenderOnce for Table {
             .role(Role::Table)
             .when_some(self.label, |d, label| d.aria_label(label))
             .aria_row_count(self.n + 1)
-            .aria_column_count(shown.iter().filter(|col| is_wide || !col.wide_only).count())
+            .aria_column_count(count)
             .child(follow_focus_sideways(kit::sideways(area, &scroll), &scroll))
             .on_prepaint(move |b, _, cx| {
                 let now = b.size.width >= WIDE;

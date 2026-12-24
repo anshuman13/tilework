@@ -179,6 +179,9 @@ middle number and has a line that starts with "Breaking:".
 
 ### Fixed
 
+- A long heading of a `Table` stays in its column. It ends in an ellipsis and shows in full in a tooltip, under the pointer and
+  on the focus from the keyboard. Tab also stops at a cut heading that does not sort. The arrow of the sorted column stays.
+- A value that is wider than its column of a `Table` widens the column. It lay over the column before it.
 - A `kit::dialog` is never larger than the window. A long text scrolls, also with the arrow keys, Page Up, Page Down, Home and
   End, and the buttons stay. They lay outside a small window.
 - Two `kit::failed` with the same line open their Details apart. With a screen reader they panicked in a debug build, and so did
