@@ -1,0 +1,13 @@
+{
+  "name": "tilework",
+  "private": true,
+  "scripts": {
+    "check": "./check.sh",
+    "format": "./format.sh",
+    "lint": "biome check --error-on-warnings",
+    "site": "bun site/serve.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
+  }
+}
