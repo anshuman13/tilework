@@ -109,6 +109,7 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
         return *c;
     }
     let mixed = |part| c.surf_bg.blend(c.accent.opacity(part));
+    let follow = |of: fn(&Colors) -> Hsla, new| if ours(of) { new } else { of(c) };
     Colors {
         primary: if ours(|c| c.primary) { c.accent } else { c.primary },
         // A pale accent takes dark text.
@@ -144,6 +145,13 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
         } else {
             c.accent_soft
         },
+        text_primary: follow(|c| c.text_primary, c.accent),
+        background_primary: follow(|c| c.background_primary, mixed(0.08)),
+        background_strong_primary: follow(|c| c.background_strong_primary, mixed(0.1)),
+        border_primary: follow(|c| c.border_primary, mixed(0.25)),
+        border_strong_primary: follow(|c| c.border_strong_primary, c.accent),
+        border_focus: follow(|c| c.border_focus, c.accent),
+        background_selected: follow(|c| c.background_selected, mixed(0.1)),
         ..*c
     }
 }
@@ -377,6 +385,12 @@ mod tests {
         assert_eq!(c.accent_2, accent);
         assert_ne!(c.selection, dark().selection);
         assert_ne!(c.accent_soft, dark().accent_soft);
+        assert_eq!([c.text_primary, c.border_strong_primary, c.border_focus], [accent; 3]);
+        assert_eq!(c.background_primary, c.accent_soft);
+        assert_eq!(c.background_strong_primary, c.list_selected);
+        assert_eq!(c.background_selected, c.list_selected);
+        assert_eq!(c.border_primary, c.selection);
+        assert_eq!(c.background_success, dark().background_success);
         let own = dark().hue_magenta;
         let focus = follow_accent(&Colors {
             accent,

@@ -18,8 +18,7 @@ class ContrastTest {
             val low = Contrast.check(c.copy(accent = Color(0xFF777777)))
             assertTrue("$low", low.any { it.text == "accent" && it.on == "surface" })
             assertTrue("$low", low.any { it.text == "accent" && it.on == "accent 10% over surface" })
-            assertTrue("$low", low.any { it.text == "onPrimary" && it.on == "accent" })
-            assertTrue("$low", low.all { it.text == "accent" || "accent" in it.on })
+            assertTrue("$low", low.all { it.text in listOf("accent", "textPrimary") || "accent" in it.on })
         }
     }
 

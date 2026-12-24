@@ -110,6 +110,7 @@ mod said;
 mod select_keys;
 mod selection;
 mod sidebar;
+mod sizes;
 mod slider;
 mod strings;
 pub mod swipe;

@@ -181,7 +181,7 @@ public fun SegmentedControl(
     val shape = RoundedCornerShape(Tokens.touch / 2 - Tokens.sp2)
     Layout(
         modifier = modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED_ALPHA)
-            .clip(RoundedCornerShape(Tokens.touch / 2)).background(c.sunken).selectableGroup(),
+            .clip(RoundedCornerShape(Tokens.touch / 2)).background(c.fill).selectableGroup(),
         measurePolicy = SegmentPolicy,
         content = {
             for (item in items) {
@@ -193,7 +193,7 @@ public fun SegmentedControl(
                         role = Role.RadioButton,
                         onClick = { onSelect(item.id) }
                     ).alpha(if (item.enabled || !enabled) 1f else DISABLED_ALPHA).padding(Tokens.sp2).clip(shape)
-                        .background(if (on) c.surface else Color.Transparent)
+                        .background(if (on) c.segment else Color.Transparent)
                         .padding(horizontal = Tokens.sp2, vertical = Tokens.sp2),
                     contentAlignment = Alignment.Center
                 ) {

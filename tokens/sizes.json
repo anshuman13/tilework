@@ -1,0 +1,30 @@
+{
+  "note": "The sizes both libraries share, in px on desktop and dp on the phone. After a change run bun tokens/generate.ts in gpui and ./gradlew generateTokens in compose. The names are SPACE_XXS on desktop and spaceXxs on the phone. Sizes that only the phone has are in compose/tokens/sizes.json.",
+  "space": {
+    "space_xxs": { "desktop": 2, "phone": 2, "use": "Between an icon and its mark." },
+    "space_xs": { "desktop": 4, "phone": 4, "use": "Between a label and its field." },
+    "space_s": { "desktop": 8, "phone": 8, "use": "Between things that belong together." },
+    "space_m": { "desktop": 12, "phone": 12, "use": "Inside a small card." },
+    "space_base": { "desktop": 16, "phone": 16, "use": "Inside a card, a page or a dialog." },
+    "space_l": { "desktop": 24, "phone": 24, "use": "Between groups." },
+    "space_xl": { "desktop": 32, "phone": 32, "use": "Between sections." },
+    "space_xxl": { "desktop": 40, "phone": 40, "use": "Above a new part of a page." },
+    "space_xxxl": { "desktop": 48, "phone": 48, "use": "Around an empty state." }
+  },
+  "height": {
+    "height_small": { "desktop": 24, "phone": 32, "use": "Height of a control in a row or a bar." },
+    "height_medium": { "desktop": 28, "phone": 40, "use": "Height of a button or field." },
+    "height_large": { "desktop": 40, "phone": 48, "use": "Height of a row, and of the main button of a phone page." }
+  },
+  "radius": {
+    "radius_small": { "desktop": 4, "phone": 6, "use": "Corner of a row or tag." },
+    "radius_medium": { "desktop": 8, "phone": 8, "use": "Corner of a button, field or menu." },
+    "radius_large": { "desktop": 12, "phone": 12, "use": "Corner of a card or dialog." },
+    "radius_pill": { "desktop": 999, "phone": 999, "use": "Corner of a badge or switch, which makes its ends round." }
+  },
+  "icon": {
+    "icon_small": { "desktop": 12, "phone": 18, "use": "Side of an icon in a badge or a small label." },
+    "icon_medium": { "desktop": 14, "phone": 20, "use": "Side of an icon in a button or row." },
+    "icon_large": { "desktop": 18, "phone": 24, "use": "Side of an icon in a header or on its own." }
+  }
+}

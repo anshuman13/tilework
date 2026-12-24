@@ -50,7 +50,7 @@ public fun Status.color(): Color = when (this) {
 /** The fill of a status; put [onContainer] text on it. */
 @Composable
 public fun Status.container(): Color = when (this) {
-    Status.Neutral -> palette.sunken
+    Status.Neutral -> palette.fill
     Status.Ok -> palette.okContainer
     Status.Warn -> palette.warnContainer
     Status.Err -> palette.errContainer
@@ -122,8 +122,8 @@ public fun Chevron(modifier: Modifier = Modifier, count: String? = null) {
 public fun Badge(text: String, tone: BadgeTone = BadgeTone.Default, modifier: Modifier = Modifier) {
     val c = palette
     val (bg, fg) = when (tone) {
-        BadgeTone.Default -> c.sunken to c.fg
-        BadgeTone.Quiet -> c.sunken to c.fgMuted
+        BadgeTone.Default -> c.fill to c.fg
+        BadgeTone.Quiet -> c.fill to c.fgMuted
         BadgeTone.Waiting -> c.warnContainer to c.onWarnContainer
         BadgeTone.Done -> c.okContainer to c.onOkContainer
         BadgeTone.Failed -> c.errContainer to c.onErrContainer

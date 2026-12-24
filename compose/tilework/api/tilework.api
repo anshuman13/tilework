@@ -934,10 +934,16 @@ public final class io/github/anshuman13/tilework/Tokens {
 	public final fun getHairline-D9Ej5fM ()F
 	public final fun getHandleHeight-D9Ej5fM ()F
 	public final fun getHandleWidth-D9Ej5fM ()F
+	public final fun getHeightLarge-D9Ej5fM ()F
+	public final fun getHeightMedium-D9Ej5fM ()F
+	public final fun getHeightSmall-D9Ej5fM ()F
 	public final fun getIcon-D9Ej5fM ()F
+	public final fun getIconLarge-D9Ej5fM ()F
 	public final fun getIconLg-D9Ej5fM ()F
 	public final fun getIconMd-D9Ej5fM ()F
+	public final fun getIconMedium-D9Ej5fM ()F
 	public final fun getIconSm-D9Ej5fM ()F
+	public final fun getIconSmall-D9Ej5fM ()F
 	public final fun getIconXl-D9Ej5fM ()F
 	public final fun getImageMax-D9Ej5fM ()F
 	public final fun getLeadWidth-D9Ej5fM ()F
@@ -952,10 +958,13 @@ public final class io/github/anshuman13/tilework/Tokens {
 	public final fun getMotionEaseOut ()Landroidx/compose/animation/core/CubicBezierEasing;
 	public final fun getPageMax-D9Ej5fM ()F
 	public final fun getRadius-D9Ej5fM ()F
+	public final fun getRadiusLarge-D9Ej5fM ()F
 	public final fun getRadiusLg-D9Ej5fM ()F
+	public final fun getRadiusMedium-D9Ej5fM ()F
 	public final fun getRadiusPill-D9Ej5fM ()F
 	public final fun getRadiusSheet-D9Ej5fM ()F
 	public final fun getRadiusSm-D9Ej5fM ()F
+	public final fun getRadiusSmall-D9Ej5fM ()F
 	public final fun getRowOne-D9Ej5fM ()F
 	public final fun getRowStateW-D9Ej5fM ()F
 	public final fun getRowThree-D9Ej5fM ()F
@@ -984,6 +993,15 @@ public final class io/github/anshuman13/tilework/Tokens {
 	public final fun getSp6-D9Ej5fM ()F
 	public final fun getSp7-D9Ej5fM ()F
 	public final fun getSp8-D9Ej5fM ()F
+	public final fun getSpaceBase-D9Ej5fM ()F
+	public final fun getSpaceL-D9Ej5fM ()F
+	public final fun getSpaceM-D9Ej5fM ()F
+	public final fun getSpaceS-D9Ej5fM ()F
+	public final fun getSpaceXl-D9Ej5fM ()F
+	public final fun getSpaceXs-D9Ej5fM ()F
+	public final fun getSpaceXxl-D9Ej5fM ()F
+	public final fun getSpaceXxs-D9Ej5fM ()F
+	public final fun getSpaceXxxl-D9Ej5fM ()F
 	public final fun getSpark-D9Ej5fM ()F
 	public final fun getStateIcon-D9Ej5fM ()F
 	public final fun getStroke-D9Ej5fM ()F
@@ -1092,11 +1110,33 @@ public final class io/github/anshuman13/tilework/colors/Themes {
 
 public final class io/github/anshuman13/tilework/colors/TileworkColors {
 	public static final field $stable I
-	public synthetic fun <init> (JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-0d7_KjU ()J
 	public final fun component10-0d7_KjU ()J
+	public final fun component100-0d7_KjU ()J
+	public final fun component101-0d7_KjU ()J
+	public final fun component102-0d7_KjU ()J
+	public final fun component103-0d7_KjU ()J
+	public final fun component104-0d7_KjU ()J
+	public final fun component105-0d7_KjU ()J
+	public final fun component106-0d7_KjU ()J
+	public final fun component107-0d7_KjU ()J
+	public final fun component108-0d7_KjU ()J
+	public final fun component109-0d7_KjU ()J
 	public final fun component11-0d7_KjU ()J
+	public final fun component110-0d7_KjU ()J
+	public final fun component111-0d7_KjU ()J
+	public final fun component112-0d7_KjU ()J
+	public final fun component113-0d7_KjU ()J
+	public final fun component114-0d7_KjU ()J
+	public final fun component115-0d7_KjU ()J
+	public final fun component116-0d7_KjU ()J
+	public final fun component117-0d7_KjU ()J
+	public final fun component118-0d7_KjU ()J
+	public final fun component119-0d7_KjU ()J
 	public final fun component12-0d7_KjU ()J
+	public final fun component120-0d7_KjU ()J
+	public final fun component121-0d7_KjU ()J
 	public final fun component13-0d7_KjU ()J
 	public final fun component14-0d7_KjU ()J
 	public final fun component15-0d7_KjU ()J
@@ -1180,9 +1220,20 @@ public final class io/github/anshuman13/tilework/colors/TileworkColors {
 	public final fun component86-0d7_KjU ()J
 	public final fun component87-0d7_KjU ()J
 	public final fun component88-0d7_KjU ()J
+	public final fun component89-0d7_KjU ()J
 	public final fun component9-0d7_KjU ()J
-	public final fun copy-b6m_y3s (JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ)Lio/github/anshuman13/tilework/colors/TileworkColors;
-	public static synthetic fun copy-b6m_y3s$default (Lio/github/anshuman13/tilework/colors/TileworkColors;JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJIIILjava/lang/Object;)Lio/github/anshuman13/tilework/colors/TileworkColors;
+	public final fun component90-0d7_KjU ()J
+	public final fun component91-0d7_KjU ()J
+	public final fun component92-0d7_KjU ()J
+	public final fun component93-0d7_KjU ()J
+	public final fun component94-0d7_KjU ()J
+	public final fun component95-0d7_KjU ()J
+	public final fun component96-0d7_KjU ()J
+	public final fun component97-0d7_KjU ()J
+	public final fun component98-0d7_KjU ()J
+	public final fun component99-0d7_KjU ()J
+	public final fun copy-ZEPZ4WE (JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ)Lio/github/anshuman13/tilework/colors/TileworkColors;
+	public static synthetic fun copy-ZEPZ4WE$default (Lio/github/anshuman13/tilework/colors/TileworkColors;JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJIIIILjava/lang/Object;)Lio/github/anshuman13/tilework/colors/TileworkColors;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAccent-0d7_KjU ()J
 	public final fun getAccentSoft-0d7_KjU ()J
@@ -1203,10 +1254,49 @@ public final class io/github/anshuman13/tilework/colors/TileworkColors {
 	public final fun getAnsi7-0d7_KjU ()J
 	public final fun getAnsi8-0d7_KjU ()J
 	public final fun getAnsi9-0d7_KjU ()J
+	public final fun getBackgroundDanger-0d7_KjU ()J
+	public final fun getBackgroundDisabled-0d7_KjU ()J
+	public final fun getBackgroundField-0d7_KjU ()J
+	public final fun getBackgroundHighlight-0d7_KjU ()J
+	public final fun getBackgroundHover-0d7_KjU ()J
+	public final fun getBackgroundInfo-0d7_KjU ()J
+	public final fun getBackgroundNeutral-0d7_KjU ()J
+	public final fun getBackgroundPage-0d7_KjU ()J
+	public final fun getBackgroundPrimary-0d7_KjU ()J
+	public final fun getBackgroundRaised-0d7_KjU ()J
+	public final fun getBackgroundSelected-0d7_KjU ()J
+	public final fun getBackgroundStrongDanger-0d7_KjU ()J
+	public final fun getBackgroundStrongHighlight-0d7_KjU ()J
+	public final fun getBackgroundStrongInfo-0d7_KjU ()J
+	public final fun getBackgroundStrongNeutral-0d7_KjU ()J
+	public final fun getBackgroundStrongPrimary-0d7_KjU ()J
+	public final fun getBackgroundStrongSuccess-0d7_KjU ()J
+	public final fun getBackgroundStrongWarning-0d7_KjU ()J
+	public final fun getBackgroundSubdued-0d7_KjU ()J
+	public final fun getBackgroundSuccess-0d7_KjU ()J
+	public final fun getBackgroundWarning-0d7_KjU ()J
 	public final fun getBg-0d7_KjU ()J
 	public final fun getBorder-0d7_KjU ()J
 	public final fun getBorderCard-0d7_KjU ()J
+	public final fun getBorderControl-0d7_KjU ()J
+	public final fun getBorderDanger-0d7_KjU ()J
+	public final fun getBorderFocus-0d7_KjU ()J
+	public final fun getBorderHighlight-0d7_KjU ()J
+	public final fun getBorderInfo-0d7_KjU ()J
+	public final fun getBorderNeutral-0d7_KjU ()J
+	public final fun getBorderPlain-0d7_KjU ()J
+	public final fun getBorderPrimary-0d7_KjU ()J
 	public final fun getBorderStrong-0d7_KjU ()J
+	public final fun getBorderStrongDanger-0d7_KjU ()J
+	public final fun getBorderStrongHighlight-0d7_KjU ()J
+	public final fun getBorderStrongInfo-0d7_KjU ()J
+	public final fun getBorderStrongNeutral-0d7_KjU ()J
+	public final fun getBorderStrongPrimary-0d7_KjU ()J
+	public final fun getBorderStrongSuccess-0d7_KjU ()J
+	public final fun getBorderStrongWarning-0d7_KjU ()J
+	public final fun getBorderSubdued-0d7_KjU ()J
+	public final fun getBorderSuccess-0d7_KjU ()J
+	public final fun getBorderWarning-0d7_KjU ()J
 	public final fun getChart1-0d7_KjU ()J
 	public final fun getChart2-0d7_KjU ()J
 	public final fun getChart3-0d7_KjU ()J
@@ -1216,17 +1306,20 @@ public final class io/github/anshuman13/tilework/colors/TileworkColors {
 	public final fun getChartGrid-0d7_KjU ()J
 	public final fun getContainerLow-0d7_KjU ()J
 	public final fun getContainerLowest-0d7_KjU ()J
+	public final fun getDanger-0d7_KjU ()J
 	public final fun getDiffAdd-0d7_KjU ()J
 	public final fun getDiffAddSoft-0d7_KjU ()J
 	public final fun getDiffDel-0d7_KjU ()J
 	public final fun getDiffDelSoft-0d7_KjU ()J
 	public final fun getErr-0d7_KjU ()J
 	public final fun getErrContainer-0d7_KjU ()J
+	public final fun getErrFill-0d7_KjU ()J
 	public final fun getFg-0d7_KjU ()J
 	public final fun getFgFaint-0d7_KjU ()J
 	public final fun getFgMuted-0d7_KjU ()J
 	public final fun getFgMutedSelected-0d7_KjU ()J
 	public final fun getFgStrong-0d7_KjU ()J
+	public final fun getFill-0d7_KjU ()J
 	public final fun getFocus-0d7_KjU ()J
 	public final fun getGain-0d7_KjU ()J
 	public final fun getGroupCard-0d7_KjU ()J
@@ -1238,6 +1331,7 @@ public final class io/github/anshuman13/tilework/colors/TileworkColors {
 	public final fun getHeatLoss1-0d7_KjU ()J
 	public final fun getHeatLoss2-0d7_KjU ()J
 	public final fun getHeatLoss3-0d7_KjU ()J
+	public final fun getHighlight-0d7_KjU ()J
 	public final fun getHover-0d7_KjU ()J
 	public final fun getHueAmber-0d7_KjU ()J
 	public final fun getHueBlue-0d7_KjU ()J
@@ -1251,6 +1345,7 @@ public final class io/github/anshuman13/tilework/colors/TileworkColors {
 	public final fun getHueViolet-0d7_KjU ()J
 	public final fun getInfo-0d7_KjU ()J
 	public final fun getInfoContainer-0d7_KjU ()J
+	public final fun getInfoFill-0d7_KjU ()J
 	public final fun getInverseOnSurface-0d7_KjU ()J
 	public final fun getInversePrimary-0d7_KjU ()J
 	public final fun getInverseSurface-0d7_KjU ()J
@@ -1258,10 +1353,12 @@ public final class io/github/anshuman13/tilework/colors/TileworkColors {
 	public final fun getLoss-0d7_KjU ()J
 	public final fun getMetaFg-0d7_KjU ()J
 	public final fun getModified-0d7_KjU ()J
+	public final fun getNeutral-0d7_KjU ()J
 	public final fun getOk-0d7_KjU ()J
 	public final fun getOkContainer-0d7_KjU ()J
 	public final fun getOnErr-0d7_KjU ()J
 	public final fun getOnErrContainer-0d7_KjU ()J
+	public final fun getOnFill-0d7_KjU ()J
 	public final fun getOnInfoContainer-0d7_KjU ()J
 	public final fun getOnOkContainer-0d7_KjU ()J
 	public final fun getOnPrimary-0d7_KjU ()J
@@ -1272,7 +1369,9 @@ public final class io/github/anshuman13/tilework/colors/TileworkColors {
 	public final fun getPrimaryContainer-0d7_KjU ()J
 	public final fun getRaised-0d7_KjU ()J
 	public final fun getScrim-0d7_KjU ()J
+	public final fun getSegment-0d7_KjU ()J
 	public final fun getSelected-0d7_KjU ()J
+	public final fun getSuccess-0d7_KjU ()J
 	public final fun getSunken-0d7_KjU ()J
 	public final fun getSurface-0d7_KjU ()J
 	public final fun getSynComment-0d7_KjU ()J
@@ -1284,8 +1383,20 @@ public final class io/github/anshuman13/tilework/colors/TileworkColors {
 	public final fun getSynProperty-0d7_KjU ()J
 	public final fun getSynString-0d7_KjU ()J
 	public final fun getSynType-0d7_KjU ()J
+	public final fun getTextBody-0d7_KjU ()J
+	public final fun getTextDanger-0d7_KjU ()J
+	public final fun getTextDisabled-0d7_KjU ()J
+	public final fun getTextHeading-0d7_KjU ()J
+	public final fun getTextHighlight-0d7_KjU ()J
+	public final fun getTextInfo-0d7_KjU ()J
+	public final fun getTextNeutral-0d7_KjU ()J
+	public final fun getTextPrimary-0d7_KjU ()J
+	public final fun getTextSubdued-0d7_KjU ()J
+	public final fun getTextSuccess-0d7_KjU ()J
+	public final fun getTextWarning-0d7_KjU ()J
 	public final fun getWarn-0d7_KjU ()J
 	public final fun getWarnContainer-0d7_KjU ()J
+	public final fun getWarning-0d7_KjU ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

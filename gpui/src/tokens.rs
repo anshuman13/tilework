@@ -2,6 +2,8 @@
 
 use gpui_kit::{FontFeatures, Pixels, px};
 
+pub use crate::sizes::*;
+
 /// Times, counts and other meta text.
 pub const TEXT_META: Pixels = px(12.);
 /// Secondary text in rows.
@@ -74,8 +76,6 @@ pub const ROW_H: Pixels = px(40.);
 
 /// Side of an icon in a button.
 pub const ICON: Pixels = px(14.);
-/// Side of an icon inside a mark or after a label.
-pub const ICON_SMALL: Pixels = px(12.);
 /// Side of a check, and height of a switch.
 pub const MARK: Pixels = px(18.);
 /// Height of a pill or badge.

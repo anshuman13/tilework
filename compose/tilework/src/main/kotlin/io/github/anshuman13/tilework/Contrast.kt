@@ -78,6 +78,8 @@ public object Contrast {
         listOf(it shr 16 and BYTE, it shr 8 and BYTE, it and BYTE)
     }
 
+    internal fun ratio(a: Color, b: Color): Double = ratio(bytes(a), bytes(b))
+
     internal fun ratio(a: List<Int>, b: List<Int>): Double {
         val (x, y) = luminance(a) to luminance(b)
         return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05)

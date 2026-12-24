@@ -21,25 +21,25 @@ public data class ThemeColors(
 @Suppress("MagicNumber")
 public object Themes {
     /** The theme of an app that picks none. */
-    public val Rose: ThemeColors = ThemeColors("Rose", LightColors, DarkColors)
+    public val Violet: ThemeColors = ThemeColors("Violet", LightColors, DarkColors)
 
-    /** Blue links and marks. */
+    /** Rose links, marks and main button. */
+    public val Rose: ThemeColors = of("Rose", light = Color(0xFFB4285A), dark = Color(0xFFFF91AC))
+
+    /** Blue links, marks and main button. */
     public val Blue: ThemeColors = of("Blue", light = Color(0xFF1354E3), dark = Color(0xFF5AA7FF))
 
-    /** Violet links and marks. */
-    public val Violet: ThemeColors = of("Violet", light = Color(0xFF6D3BD1), dark = Color(0xFFAE92FF))
-
-    /** Teal links and marks. */
+    /** Teal links, marks and main button. */
     public val Teal: ThemeColors = of("Teal", light = Color(0xFF006E66), dark = Color(0xFF46D5C0))
 
-    /** Orange links and marks. */
+    /** Orange links, marks and main button. */
     public val Orange: ThemeColors = of("Orange", light = Color(0xFFAF3A0B), dark = Color(0xFFFF9D5C))
 
-    /** Grey links and marks, for an app without a colour of its own. */
+    /** Grey links, marks and main button, for an app without a colour of its own. */
     public val Graphite: ThemeColors = of("Graphite", light = Color(0xFF404040), dark = Color(0xFFD4D4D4))
 
-    /** The six themes, [Rose] first. */
-    public val all: List<ThemeColors> = listOf(Rose, Blue, Violet, Teal, Orange, Graphite)
+    /** The six themes, [Violet] first. */
+    public val all: List<ThemeColors> = listOf(Violet, Rose, Blue, Teal, Orange, Graphite)
 
     /** Your own theme from two accents: a dark one for the [light] theme and a light one for the [dark] theme. */
     public fun of(name: String, light: Color, dark: Color): ThemeColors =

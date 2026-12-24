@@ -110,13 +110,13 @@ public fun TileworkTheme(
     val c = if (isDark) dark else light
     val base = if (isDark) darkColorScheme() else lightColorScheme()
     val scheme = base.copy(
-        primary = c.accent, onPrimary = c.onPrimary,
+        primary = c.primary, onPrimary = c.onPrimary,
         primaryContainer = c.primaryContainer, onPrimaryContainer = c.onPrimaryContainer,
         secondary = c.fgMuted, onSecondary = c.bg,
         secondaryContainer = c.accentSoft, onSecondaryContainer = c.onSecondaryContainer,
         tertiary = c.hueSky, onTertiary = c.onPrimary,
         tertiaryContainer = c.infoContainer, onTertiaryContainer = c.onInfoContainer,
-        error = c.err, onError = c.onErr, errorContainer = c.errContainer, onErrorContainer = c.onErrContainer,
+        error = c.err, onError = c.surface, errorContainer = c.errContainer, onErrorContainer = c.onErrContainer,
         background = c.bg, onBackground = c.fg, surface = c.bg, onSurface = c.fg,
         surfaceVariant = c.sunken, onSurfaceVariant = c.fgMuted,
         surfaceContainerLowest = c.containerLowest, surfaceContainerLow = c.containerLow, surfaceContainer = c.surface,

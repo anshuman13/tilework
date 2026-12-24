@@ -148,7 +148,14 @@ mod tests {
             assert!(low.iter().any(|l| l.text == "accent" && l.on == "surf_bg"), "{low:?}");
             // The focus ring goes with the accent.
             let of_accent = |l: &Low| {
-                ["accent", "primary", "on_primary"].contains(&l.text)
+                [
+                    "accent",
+                    "primary",
+                    "on_primary",
+                    "text_primary",
+                    "border_strong_primary",
+                ]
+                .contains(&l.text)
                     || l.on.contains("accent")
                     || l.on.contains("focus")
             };

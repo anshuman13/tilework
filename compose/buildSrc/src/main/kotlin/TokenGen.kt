@@ -10,7 +10,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.security.MessageDigest
 
-// Turns the files in tokens/ into Kotlin: colours.json, sizes.json, and codicon.css with lucide.json.
+// Turns the files in tokens/ into Kotlin: colours.json, shared-sizes.json with sizes.json, and codicon.css with
+// lucide.json.
 object TokenGen {
     private const val PKG = "io.github.anshuman13.tilework"
     private const val DIR = "io/github/anshuman13/tilework"
@@ -20,9 +21,6 @@ object TokenGen {
     private const val ICONS = "$DIR/Codicons.kt"
     val OUTPUTS = listOf(COLOURS, CONTRAST, SIZES, ICONS)
 
-    // Roles that colours.json gives no phone name, with the name they get here.
-    private val PHONE_NAMES = mapOf("sky" to listOf("hueSky"))
-
     private val hex = Regex("#[0-9a-f]{6}([0-9a-f]{2})?")
     private val codicon = Regex("""\.codicon-([a-z0-9-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)"""")
 
@@ -30,7 +28,7 @@ object TokenGen {
     fun generate(tokens: File): Map<String, String> = mapOf(
         COLOURS to colours(tokens.resolve("colours.json"), tokens.resolve("docs.json")),
         CONTRAST to contrast(tokens.resolve("colours.json")),
-        SIZES to sizes(tokens.resolve("sizes.json"), tokens.resolve("docs.json")),
+        SIZES to sizes(tokens.resolve("sizes.json"), tokens.resolve("shared-sizes.json"), tokens.resolve("docs.json")),
         ICONS to icons(tokens.resolve("codicon.css"), tokens.resolve("lucide.json")),
     )
 
@@ -55,18 +53,31 @@ object TokenGen {
 
     private val JsonElement.text get() = jsonPrimitive.content
 
+    private val part = Regex("_(\\w)")
+    private val link = Regex("""\[(\w+)]""")
+
+    // text_heading is textHeading here.
+    private fun camel(name: String) = part.replace(name) { it.groupValues[1].uppercase() }
+
+    // The systematic names of a role, the same in both libraries, each with its use.
+    private fun systematic(role: JsonObject): Map<String, String> = role["names"]?.jsonObject.orEmpty()
+        .map { (name, use) -> camel(name) to link.replace(use.text) { "[${camel(it.groupValues[1])}]" } }.toMap()
+
+    private fun phone(role: JsonObject): List<String> = role["phone"]?.jsonArray.orEmpty().map { it.text }
+
     private class Role(val name: String, val others: List<String>, val dark: String, val light: String)
 
     private fun colour(role: String, theme: String, value: JsonElement): String {
-        val text = if (value is JsonObject) value.getValue("phone").text else value.text
+        val text = value.text
         require(hex.matches(text)) { "$role: $theme is no #rrggbb or #rrggbbaa colour in lower case" }
         return "Color(0x${text.drop(7).ifEmpty { "ff" }.uppercase()}${text.substring(1, 7).uppercase()})"
     }
 
     private fun colours(file: File, docs: File): String {
-        val roles = read(file).getValue("roles").jsonObject.mapNotNull { (key, value) ->
+        val source = read(file).getValue("roles").jsonObject
+        val roles = source.mapNotNull { (key, value) ->
             val role = value.jsonObject
-            val names = role["phone"]?.jsonArray.orEmpty().map { it.text } + PHONE_NAMES[key].orEmpty()
+            val names = (phone(role) + systematic(role).keys).distinct()
             val dark = colour(key, "dark", role.getValue("dark"))
             val light = colour(key, "light", role.getValue("light"))
             if (names.isEmpty()) null else Role(names.first(), names.drop(1), dark, light)
@@ -74,7 +85,10 @@ object TokenGen {
         val names = roles.flatMap { listOf(it.name) + it.others }
         val twice = names.groupBy { it }.filterValues { it.size > 1 }.keys
         require(twice.isEmpty()) { "two roles write the colours $twice" }
-        val doc = docs(docs, "colours", names.toSet())
+        val own = docs(docs, "colours", source.values.flatMap { phone(it.jsonObject) }.toSet())
+        val uses = source.values.flatMap { systematic(it.jsonObject).entries }.associate { it.key to it.value }
+            .minus(source.values.flatMap { phone(it.jsonObject) }.toSet())
+        val doc = { name: String -> uses[name]?.let { "    /** $it */\n" } ?: own(name) }
         return buildString {
             append(header("$PKG.colors", file, docs))
             appendLine("import androidx.compose.runtime.Immutable")
@@ -103,13 +117,14 @@ object TokenGen {
     // A surface is a role ("page") or a wash ("own 16% over card", where own is the text's colour).
     private val surface = Regex("""(\w+)(?: (\d+)% over (\w+))?""")
 
-    // A pair with a role that has no phone name is left out.
+    // A text or surface is a role or a systematic name. A pair with a role that has no name here is left out.
     private fun contrast(file: File): String {
         val source = read(file)
         val roles = source.getValue("roles").jsonObject
+        val names = roles.values.flatMap { it.jsonObject["names"]?.jsonObject?.keys.orEmpty() }.toSet()
         val name = { role: String ->
-            val phone = roles.getValue(role).jsonObject["phone"]?.jsonArray.orEmpty().map { it.text }
-            (phone + PHONE_NAMES[role].orEmpty()).firstOrNull()?.let { "TileworkColors::$it" }
+            val found = if (role in names) camel(role) else phone(roles.getValue(role).jsonObject).firstOrNull()
+            found?.let { "TileworkColors::$it" }
         }
         val on = { text: String ->
             val (top, percent, base) = requireNotNull(surface.matchEntire(text)) { "cannot read \"$text\"" }.destructured
@@ -147,12 +162,12 @@ object TokenGen {
         }
     }
 
-    private fun sizes(file: File, docs: File): String {
+    private fun sizes(file: File, shared: File, docs: File): String {
         val source = read(file)
         val group = { name: String -> source.getValue(name).jsonObject }
         val doc = docs(docs, "sizes", source.values.filterIsInstance<JsonObject>().flatMap { it.keys }.toSet())
         return buildString {
-            append(header(PKG, file, docs))
+            append(header(PKG, file, shared, docs))
             appendLine("import androidx.compose.animation.core.CubicBezierEasing")
             appendLine("import androidx.compose.ui.text.TextStyle")
             appendLine("import androidx.compose.ui.text.font.FontWeight")
@@ -163,6 +178,15 @@ object TokenGen {
             appendLine()
             appendLine("/** Spacing, sizes, corners and motion; use these in place of typed values. */")
             appendLine("public object Tokens {")
+            read(shared).values.filterIsInstance<JsonObject>().flatMap { it.entries }.forEach { (name, v) ->
+                val size = v.jsonObject
+                // sizes.json has a few of these names from before, such as radiusPill.
+                val old = group("dp")[camel(name)]
+                require(old == null || old == size["phone"]) { "$name has two values" }
+                if (old != null) return@forEach
+                appendLine("    /** ${size.getValue("use").text} */")
+                appendLine("    public val ${camel(name)}: Dp = ${size.getValue("phone").text}.dp")
+            }
             group("dp").forEach { (name, v) -> appendLine("${doc(name)}    public val $name: Dp = ${v.text}.dp") }
             group("sp").forEach { (name, v) -> appendLine("${doc(name)}    public val $name: TextUnit = ${v.text}.sp") }
             group("factor").forEach { (name, v) -> appendLine("${doc(name)}    public const val $name: Float = ${v.text}f") }

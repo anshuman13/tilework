@@ -15,7 +15,11 @@ class TokenGenTest {
         val hashes = listOf(
             TokenGen.sha256(tokens.resolve("colours.json"), tokens.resolve("docs.json")),
             TokenGen.sha256(tokens.resolve("colours.json")),
-            TokenGen.sha256(tokens.resolve("sizes.json"), tokens.resolve("docs.json")),
+            TokenGen.sha256(
+                tokens.resolve("sizes.json"),
+                tokens.resolve("shared-sizes.json"),
+                tokens.resolve("docs.json")
+            ),
             TokenGen.sha256(tokens.resolve("codicon.css"), tokens.resolve("lucide.json")),
         )
         TokenGen.OUTPUTS.zip(hashes).forEach { (path, hash) ->
