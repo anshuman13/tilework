@@ -410,6 +410,18 @@ pub fn tell(id: impl Into<ElementId>, words: impl Into<SharedString>) -> impl In
     }
 }
 
+/// Has a screen reader say `words` as soon as this is drawn, and not again while it stays. It draws nothing.
+pub(crate) fn say_now(id: impl Into<ElementId>, words: impl Into<SharedString>) -> impl IntoElement {
+    let line = Line {
+        id: id.into(),
+        text: SharedString::default(),
+        words: Some(words.into()),
+        kind: Kind::News,
+        names: false,
+    };
+    div().absolute().size_0().overflow_hidden().child(line)
+}
+
 impl RenderOnce for Tell {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let Self { id, words } = self;
@@ -435,14 +447,10 @@ impl RenderOnce for Tell {
             });
         }
         let told = told.read(cx);
-        let line = told.said.then(|| Line {
-            id,
-            text: SharedString::default(),
-            words: Some(told.known.clone()),
-            kind: Kind::News,
-            names: false,
-        });
-        div().absolute().size_0().overflow_hidden().children(line)
+        div()
+            .absolute()
+            .size_0()
+            .children(told.said.then(|| say_now(id, told.known.clone())))
     }
 }
 

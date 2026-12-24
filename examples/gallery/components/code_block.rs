@@ -8,10 +8,12 @@ pub const SAMPLES: &[Sample] = &[Sample::still("example", example), Sample::stil
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: example
-    let code = r#"// Four days, starting on a Friday.
-let trip = Trip::new("Oslo").days(4);
-println!("{}", trip.price());"#;
-    let block = code_block("trip", code, "rust", &c);
+    let code = [
+        "// Four days, starting on a Friday.",
+        r#"let trip = Trip::new("Oslo").days(4);"#,
+        r#"println!("{}", trip.price());"#,
+    ];
+    let block = code_block("trip", code.join("\n"), "rust", &c);
     // docs: end
     block.into_any_element()
 }

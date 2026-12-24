@@ -27,8 +27,8 @@ use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Banner, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab, DocTabs, Field, FilePicker,
     IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar, Tag, Timeline, Toast, Toasts, Tone,
-    dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split, stat, status_bar, status_item, tokens,
-    toolbar,
+    code_block, dark, facts, in_view, kbd, keys, kit, nav, popover, select_state, split, stat, status_bar, status_item,
+    tokens, toolbar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -6369,4 +6369,122 @@ fn a_screen_reader_gets_a_cut_name_once(cx: &mut TestAppContext) {
     assert_eq!(roles, [once("ListItem"), once("Tab")]);
     // The muted line and the name of the fact.
     assert_eq!(texts(cx).iter().filter(|text| *text == LONG).count(), 2);
+}
+
+const TRIP: &str = "let trip = 4;";
+const PRICE: &str = "let price = 90;";
+
+fn codes(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let c = dark();
+    let page = page.clone();
+    let block = |id: &'static str, code| div().h(px(100.)).child(code_block(id, code, "rust", &c));
+    div()
+        .child(block("trip", TRIP))
+        .child(block("price", PRICE))
+        .child(Button::new("next", "Next").on_click(move |_, _, cx| say(&page, "next", cx)))
+        .into_any_element()
+}
+
+fn clipboard(cx: &VisualTestContext) -> Option<String> {
+    cx.read_from_clipboard().and_then(|item| item.text())
+}
+
+// What the tooltips say.
+fn tips(cx: &mut VisualTestContext) -> Vec<String> {
+    let nodes = nodes(cx);
+    let tips = nodes.iter().filter(|n| n["aria"]["role"] == "Tooltip");
+    tips.map(|n| n["aria"]["label"].as_str().unwrap_or_default().to_owned())
+        .collect()
+}
+
+// The middle of the copy button of the first block.
+fn copy_at(cx: &mut VisualTestContext) -> gpui_kit::Point<Pixels> {
+    let wide = cx.update(|window, _| window.viewport_size().width);
+    let inset = tokens::LINE + tokens::SPACE_8 + tokens::H_CONTROL / 2.;
+    point(wide - inset, inset)
+}
+
+// The name of each copy button, whether it has the focus and where it stands.
+fn copies(cx: &mut VisualTestContext) -> Vec<String> {
+    let nodes = nodes(cx);
+    let copies = nodes.iter().filter(|n| n["aria"]["label"] == "Copy");
+    let mut copies: Vec<_> = copies.map(|n| n["bounds"].to_string()).collect();
+    copies.sort();
+    copies
+}
+
+#[gpui_kit::test]
+fn a_click_on_copy_copies_and_says_so_for_two_seconds(cx: &mut TestAppContext) {
+    let (page, cx) = shown(codes, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    let (at, rest) = (copy_at(cx), copies(cx));
+    assert_eq!(rest.len(), 2);
+    assert!(heard(cx).is_empty() && tips(cx).is_empty());
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    assert_eq!(clipboard(cx).as_deref(), Some(TRIP));
+    assert_eq!((heard(cx).len(), tips(cx).len()), (1, 1));
+    assert_eq!(heard(cx), ["Copied"]);
+    assert_eq!(copies(cx), rest);
+    // A second press copies again, and the time starts anew without a second message.
+    pause(1500, cx);
+    cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("else".into()));
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    assert_eq!(clipboard(cx).as_deref(), Some(TRIP));
+    pause(1500, cx);
+    assert_eq!((heard(cx).len(), tips(cx).len()), (1, 1));
+    pause(600, cx);
+    assert_eq!((heard(cx).len(), tips(cx).len()), (0, 0));
+    assert_eq!(copies(cx), rest);
+    // The focus is still on the button: the next stops are the other one and Next.
+    for key in ["tab", "tab", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["next"]);
+}
+
+#[gpui_kit::test]
+fn a_quick_click_on_copy_shows_one_tooltip(cx: &mut TestAppContext) {
+    let (_, cx) = shown(codes, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    let at = copy_at(cx);
+    // The usual tooltip starts to wait before the button is drawn again.
+    cx.update(|window, cx| {
+        window.pointer_move(at, None, cx);
+        window.pointer_down(at, MouseButton::Left, cx);
+        window.pointer_up(at, MouseButton::Left, cx);
+        window.pointer_move(at, None, cx);
+    });
+    cx.run_until_parked();
+    for _ in 0..3 {
+        assert_eq!(tips(cx).len(), 1);
+        pause(600, cx);
+    }
+}
+
+#[gpui_kit::test]
+fn enter_on_copy_keeps_the_focus(cx: &mut TestAppContext) {
+    let (page, cx) = shown(codes, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    press("tab", cx);
+    assert_eq!(tips(cx).len(), 1);
+    press("enter", cx);
+    assert_eq!(clipboard(cx).as_deref(), Some(PRICE));
+    assert_eq!(heard(cx), ["Copied"]);
+    // In place of the usual tooltip, which stays away afterwards.
+    assert_eq!(tips(cx).len(), 1);
+    pause(2100, cx);
+    assert!(heard(cx).is_empty() && tips(cx).is_empty());
+    cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("else".into()));
+    press("enter", cx);
+    assert_eq!(clipboard(cx).as_deref(), Some(PRICE));
+    assert_eq!(heard(cx), ["Copied"]);
+    press("tab", cx);
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["next"]);
 }

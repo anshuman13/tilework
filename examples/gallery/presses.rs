@@ -2,6 +2,7 @@
 
 use core::prelude::v1::test;
 use std::rc::Rc;
+use std::time::Duration;
 
 use gpui_kit::base::ElementExt;
 use gpui_kit::prelude::*;
@@ -9,7 +10,7 @@ use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
 use image::RgbaImage;
 use tilework_gpui::menu::{self, Entry};
-use tilework_gpui::{Button, Colors, IconButton, Mode, Pagination, Palettes, Theme, kit, tokens};
+use tilework_gpui::{Button, Colors, IconButton, Mode, Pagination, Palettes, Theme, code_block, kit, tokens};
 
 use super::offscreen::Shot;
 use super::rings::{LINE, Places, all, changed};
@@ -286,5 +287,49 @@ fn a_row_stays_as_it_is_while_a_button_in_it_is_pressed() {
                 escape(&mut shot);
             }
         }
+    }
+}
+
+#[test]
+fn the_copy_button_shows_a_check_for_two_seconds() {
+    let draw: Draw = |c, _| {
+        let block = |id: &'static str| code_block(id, "let trip = 4;", "rust", c).w(px(240.));
+        let sign = |name, color| {
+            div()
+                .p(px(8.))
+                .bg(c.surf_panel)
+                .child(kit::icon(name, tokens::ICON, color))
+        };
+        vec![
+            block("one").into_any_element(),
+            sign("copy", c.fg_muted).into_any_element(),
+            sign("check", c.ok).into_any_element(),
+            // Clear of the tooltip of the first.
+            block("two").into_any_element(),
+        ]
+    };
+    for mode in [Mode::Light, Mode::Dark] {
+        let (mut shot, places) = open(draw, 260., Palettes::default(), mode);
+        let middle = |b: Bounds<Pixels>| Bounds::centered_at(b.center(), size(tokens::ICON, tokens::ICON));
+        let inset = tokens::LINE + tokens::SPACE_8 + tokens::H_CONTROL / 2.;
+        let [one, two] = [places[0], places[3]].map(|b| {
+            let at = point(b.right() - inset, b.top() + inset);
+            Bounds::centered_at(at, size(tokens::ICON, tokens::ICON))
+        });
+        let rest = point_at(&mut shot, AWAY);
+        let [copy, check] = [places[1], places[2]].map(|b| cut(&rest, middle(b)));
+        assert!(seen(&copy, &check));
+        assert!(cut(&rest, one) == copy && cut(&rest, two) == copy, "{mode:?}: at rest");
+        press(&mut shot, one.center());
+        shot.act(move |window, cx| {
+            window.pointer_up(one.center(), MouseButton::Left, cx);
+            window.pointer_move(AWAY, None, cx);
+        });
+        let after = shot.picture();
+        assert!(cut(&after, one) == check, "{mode:?}: no check");
+        assert!(cut(&after, two) == copy, "{mode:?}: the other block changed");
+        shot.cx.advance_clock(Duration::from_secs(2));
+        shot.cx.run_until_parked();
+        assert!(cut(&shot.picture(), one) == copy, "{mode:?}: the check stays");
     }
 }

@@ -15,7 +15,7 @@ use crate::menu::Entry;
 use crate::menu_keys::MenuKeys;
 use crate::press::{pressed, pressed_filled};
 use crate::theme::Theme;
-use crate::tip::tip_stop;
+use crate::tip::{tip_now, tip_stop};
 use crate::tokens;
 
 fn faded(color: Hsla, off: bool) -> Hsla {
@@ -383,6 +383,8 @@ pub struct IconButton {
     open: bool,
     // Whether what it opens is open, for one that opens something.
     expanded: Option<bool>,
+    // What a press just did.
+    did: Option<SharedString>,
     click: Option<Click>,
     focus: Option<FocusHandle>,
 }
@@ -409,6 +411,7 @@ impl IconButton {
             disabled: false,
             open: false,
             expanded: None,
+            did: None,
             click: None,
             focus: None,
         }
@@ -443,6 +446,12 @@ impl IconButton {
         self.focus = Some(handle.clone());
         self
     }
+
+    // Shows a check in place of the icon, with what a press did in the tooltip.
+    pub(crate) fn did(mut self, text: Option<SharedString>) -> Self {
+        self.did = text;
+        self
+    }
 }
 
 impl Selectable for IconButton {
@@ -470,6 +479,10 @@ impl RenderOnce for IconButton {
         let c = Theme::of(cx).c;
         let lit = self.on == Some(true) || self.open || self.expanded == Some(true);
         let color = faded(if lit { c.fg_strong } else { c.fg_muted }, self.disabled);
+        let (sign, color) = match self.did {
+            Some(_) => ("check", c.ok),
+            None => (&*self.icon, color),
+        };
         let passed = self.disabled && self.tip.is_none();
         let button = div()
             .id(self.id.clone())
@@ -487,7 +500,7 @@ impl RenderOnce for IconButton {
             .border_1()
             .border_color(transparent_black())
             .when(lit, |d| d.bg(faded(c.list_selected, self.disabled)))
-            .child(icon(&self.icon, tokens::ICON, color))
+            .child(icon(sign, tokens::ICON, color))
             .focus_visible(move |d| d.border_color(c.focus))
             .when(!self.disabled, |d| {
                 d.cursor_pointer()
@@ -495,15 +508,12 @@ impl RenderOnce for IconButton {
                     .active(pressed(c.list_hover, &c))
                     .when_some(self.click, |d, click| d.on_click(move |e, w, cx| click(e, w, cx)))
             });
-        tip_stop(
-            button,
-            &self.id,
-            Some(self.tip.unwrap_or(self.label)),
-            self.focus,
-            passed,
-            window,
-            cx,
-        )
+        let tip = self.did.is_none().then(|| self.tip.unwrap_or(self.label));
+        let button = tip_stop(button, &self.id, tip, self.focus, passed, window, cx);
+        match self.did {
+            Some(text) => tip_now(button, text),
+            None => button,
+        }
         .a11y_disabled(self.disabled)
     }
 }

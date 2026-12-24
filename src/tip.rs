@@ -42,6 +42,8 @@ pub(crate) struct Tipped {
     // What had the focus at the last frame, if that was the control or something around it.
     at: Option<FocusHandle>,
     shown: bool,
+    // Whether it has nothing to show now. A tooltip that waits since before the last frame asks here.
+    off: bool,
     // Where the control stands.
     bounds: Bounds<Pixels>,
     keys: Option<Subscription>,
@@ -53,6 +55,7 @@ impl Tipped {
             inside: cx.focus_handle(),
             at: None,
             shown: false,
+            off: false,
             bounds: Bounds::default(),
             keys: None,
         }
@@ -103,6 +106,18 @@ pub(crate) fn tip(el: Stateful<Div>, text: SharedString) -> Stateful<Div> {
     tip_if(el, text, Rc::new(Cell::new(true)))
 }
 
+// Shows `text` as long as it is drawn, in place of the tooltip that `el` has from [`tip`].
+pub(crate) fn tip_now(el: Stateful<Div>, text: SharedString) -> Stateful<Div> {
+    let el = el.children((hooks().tooltip_mark)(&text));
+    let shown = text.clone();
+    let draw = canvas(
+        move |bounds, window, cx| draw_tip(shown, bounds, window, cx),
+        |_, (), _, _| {},
+    );
+    // The usual one stays off, but goes on following the focus, so that it doesn't show by itself afterwards.
+    tip_if(el, text, Rc::new(Cell::new(false))).child(draw.absolute().top_0().left_0().size_full())
+}
+
 /// [`tip`] with the whole text of a name in `el`, only while the name is `cut`. Call it after `el` has the name.
 pub(crate) fn tip_if(el: Stateful<Div>, text: SharedString, cut: Cut) -> Stateful<Div> {
     let slot = Slot::default();
@@ -144,8 +159,8 @@ where
 fn pointed<E: StatefulInteractiveElement>(el: E, text: SharedString, cut: Cut, slot: Slot) -> E {
     el.tooltip(move |window, cx| {
         // One is enough.
-        let by_focus = slot.get().is_some_and(|state| state.read(cx).shown);
-        if by_focus || !cut.get() {
+        let other = slot.get().map(|state| state.read(cx)).is_some_and(|s| s.shown || s.off);
+        if other || !cut.get() {
             cx.new(|_| EmptyView).into()
         } else {
             Tooltip::new(text.clone()).build(window, cx)
@@ -193,6 +208,7 @@ fn follow_if(state: Entity<Tipped>, control: Option<FocusHandle>, text: SharedSt
             let moved = state.read(cx).at != at;
             state.update(cx, |state, _| {
                 state.bounds = bounds;
+                state.off = !cut.get();
                 state.at.clone_from(&at);
             });
             let active = window.is_window_active();

@@ -56,6 +56,8 @@ pub struct Strings {
     pub month_after: &'static str,
     /// The button that copies a block of code.
     pub copy: &'static str,
+    /// The tooltip of that button after a press, which a screen reader says too.
+    pub copied: &'static str,
     /// The field of the command palette before anything is typed.
     pub find_command: &'static str,
     /// The command palette when nothing has that name.
@@ -127,6 +129,7 @@ pub(crate) const ENGLISH: Strings = Strings {
     month_before: "Previous month",
     month_after: "Next month",
     copy: "Copy",
+    copied: "Copied",
     find_command: "Find a command",
     no_command: "No command has that name",
     commands: |n| match n {

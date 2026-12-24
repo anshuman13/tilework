@@ -2,6 +2,7 @@
 use std::cell::Cell;
 use std::fmt;
 use std::rc::Rc;
+use std::time::Duration;
 
 use gpui_kit::accesskit::Orientation;
 use gpui_kit::base::A11yDisabledExt;
@@ -21,7 +22,7 @@ use crate::keys;
 use crate::kit::{icon, name_in, tab_stop};
 use crate::press::pressed;
 use crate::reveal::placed;
-use crate::said::{said, tell};
+use crate::said::{said, say_now, tell};
 use crate::theme::Theme;
 use crate::tip::{Cut, tip_row};
 use crate::tokens;
@@ -734,9 +735,7 @@ pub fn code_block(
         .selectable(true)
         .style(TextViewStyle::default().code_block(plain))
         .code_block_actions(move |_, _, _| {
-            let code = code.clone();
-            let copy = IconButton::new("copy", hooks().strings.copy, "copy")
-                .on_click(move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(code.to_string())));
+            let copy = CopyButton { code: code.clone() };
             // Over the end of a long line.
             div().bg(ground).mr(-tokens::SPACE_8).pr(tokens::SPACE_8).child(copy)
         });
@@ -748,4 +747,41 @@ pub fn code_block(
         .bg(c.surf_panel)
         .overflow_hidden()
         .child(view)
+}
+
+// How long the button shows that it copied.
+const COPIED: Duration = Duration::from_secs(2);
+
+#[derive(IntoElement)]
+struct CopyButton {
+    code: SharedString,
+}
+
+impl RenderOnce for CopyButton {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        // Waits while the button shows that it copied.
+        let wait = window.use_keyed_state("copied", cx, |_, _| None::<Task<()>>);
+        let words = hooks().strings;
+        let copied = wait.read(cx).is_some().then_some(words.copied);
+        let copy = IconButton::new("copy", words.copy, "copy")
+            .did(copied.map(Into::into))
+            .on_click(move |_, _, cx| {
+                cx.write_to_clipboard(ClipboardItem::new_string(self.code.to_string()));
+                wait.update(cx, |wait, cx| {
+                    *wait = Some(cx.spawn(async move |wait, cx| {
+                        cx.background_executor().timer(COPIED).await;
+                        let _ = wait.update(cx, |wait, cx| {
+                            *wait = None;
+                            cx.notify();
+                        });
+                    }));
+                    cx.notify();
+                });
+            });
+        div()
+            // The text around it would take the focus.
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(copy)
+            .children(copied.map(|word| say_now("said", word)))
+    }
 }
