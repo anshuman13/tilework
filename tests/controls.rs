@@ -8469,3 +8469,222 @@ fn a_chip_with_a_tooltip_of_its_own_shows_one(cx: &mut TestAppContext) {
         assert_eq!(tooltips(cx), 1);
     }
 }
+
+// A row of tabs over a page that scrolls.
+struct Strip {
+    docs: bool,
+    names: Vec<String>,
+    at: usize,
+    wide: Pixels,
+    page: ScrollHandle,
+}
+
+impl Render for Strip {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let names = self.names.clone();
+        let pick = cx.listener(|strip, at: &usize, _, cx| {
+            strip.at = *at;
+            cx.notify();
+        });
+        let tabs = if self.docs {
+            let tabs = names.into_iter().map(DocTab::new);
+            DocTabs::new("tabs", "Trips", tabs, self.at)
+                .on_pick(pick)
+                .into_any_element()
+        } else {
+            Choices::tabs("tabs", "Trips", names, self.at)
+                .on_pick(pick)
+                .into_any_element()
+        };
+        div()
+            .id("page")
+            .size_full()
+            .overflow_y_scroll()
+            .restrict_scroll_to_axis()
+            .track_scroll(&self.page)
+            .child(div().w(self.wide).child(tabs))
+            .child(div().h(px(3000.)))
+    }
+}
+
+const WIDE: Pixels = px(300.);
+
+fn strip(
+    docs: bool,
+    n: usize,
+    at: usize,
+    wide: Pixels,
+    cx: &mut TestAppContext,
+) -> (Entity<Strip>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, move |_, cx| {
+            cx.new(|_| Strip {
+                docs,
+                names: (0..n).map(|i| format!("Journey {i}")).collect(),
+                at,
+                wide,
+                page: ScrollHandle::new(),
+            })
+        })
+    });
+    let (handle, strip) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    (strip, cx)
+}
+
+fn change(strip: &Entity<Strip>, cx: &mut VisualTestContext, change: impl FnOnce(&mut Strip)) {
+    strip.update(cx, |strip, cx| {
+        change(strip);
+        cx.notify();
+    });
+    cx.run_until_parked();
+}
+
+// The line of the chosen tab, which tells where the tab stands, unless none of it shows.
+fn tab_line(cx: &mut VisualTestContext) -> Option<(f32, f32)> {
+    cx.update(|window, cx| {
+        window.render_frame(cx);
+        let scale = window.scale_factor();
+        let color = tilework_gpui::Theme::of(cx).c.accent_2;
+        let quads = window.painted_quads();
+        let line = quads.iter().find(|q| q.background == color.into())?;
+        Some((
+            line.bounds.left().as_f32() / scale,
+            line.bounds.right().as_f32() / scale,
+        ))
+    })
+}
+
+fn chosen_shows(strip: &Entity<Strip>, cx: &mut VisualTestContext) -> bool {
+    let wide = strip.read_with(cx, |s, _| s.wide.as_f32());
+    tab_line(cx).is_some_and(|(left, right)| left >= 0. && right <= wide)
+}
+
+// Whether the left and the right side show that there are more tabs.
+fn shades(wide: Pixels, cx: &mut VisualTestContext) -> [bool; 2] {
+    cx.update(|window, cx| {
+        window.render_frame(cx);
+        let scale = window.scale_factor();
+        let quads = window.painted_quads();
+        [px(0.), wide - tokens::SPACE_16].map(|left| {
+            quads.iter().any(|q| {
+                let at = |v: gpui_kit::ScaledPixels, to: Pixels| (v.as_f32() / scale - to.as_f32()).abs() < 0.1;
+                at(q.bounds.left(), left) && at(q.bounds.size.width, tokens::SPACE_16)
+            })
+        })
+    })
+}
+
+fn scroll_tabs(by: gpui_kit::Point<Pixels>, cx: &mut VisualTestContext) {
+    cx.simulate_event(ScrollEvent {
+        position: point(px(100.), px(12.)),
+        delta: ScrollDelta::Pixels(by),
+        ..Default::default()
+    });
+    cx.run_until_parked();
+}
+
+#[gpui_kit::test]
+fn the_chosen_tab_stays_in_view(cx: &mut TestAppContext) {
+    for docs in [false, true] {
+        let (strip, cx) = strip(docs, 7, 5, px(900.), cx);
+        assert!(chosen_shows(&strip, cx));
+        change(&strip, cx, |s| s.wide = WIDE);
+        assert!(chosen_shows(&strip, cx), "narrower, documents {docs}");
+        // One before it is closed, and a longer one comes before it, so that its place stays the same.
+        change(&strip, cx, |s| {
+            s.names.remove(0);
+            s.names.insert(0, "Around the whole coast by train".into());
+        });
+        assert!(chosen_shows(&strip, cx), "another before it, documents {docs}");
+        change(&strip, cx, |s| {
+            s.names.insert(0, "First".into());
+            s.at += 1;
+        });
+        assert!(chosen_shows(&strip, cx), "added before it, documents {docs}");
+        change(&strip, cx, |s| {
+            s.names.drain(..3);
+            s.at -= 3;
+        });
+        assert!(chosen_shows(&strip, cx), "closed before it, documents {docs}");
+        // The one after the closed one takes its place.
+        change(&strip, cx, |s| {
+            s.names.remove(s.at);
+        });
+        assert!(chosen_shows(&strip, cx), "closed, documents {docs}");
+    }
+}
+
+#[gpui_kit::test]
+fn tabs_stay_where_the_user_scrolled_them(cx: &mut TestAppContext) {
+    for docs in [false, true] {
+        let (strip, cx) = strip(docs, 9, 0, WIDE, cx);
+        let (left, _) = tab_line(cx).unwrap();
+        scroll_tabs(point(px(-30.), px(0.)), cx);
+        let there = tab_line(cx);
+        assert_eq!(there.unwrap().0, left - 30., "documents {docs}");
+        for _ in 0..3 {
+            change(&strip, cx, |_| ());
+            assert_eq!(tab_line(cx), there, "documents {docs}");
+        }
+        for new in [
+            (|s| s.wide -= px(20.)) as fn(&mut Strip),
+            |s| s.names.insert(1, "New".into()),
+            |s| s.at = 1,
+        ] {
+            change(&strip, cx, new);
+            assert!(chosen_shows(&strip, cx), "documents {docs}");
+            scroll_tabs(point(px(-250.), px(0.)), cx);
+            assert!(!chosen_shows(&strip, cx), "documents {docs}");
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn a_shade_shows_at_the_side_where_more_tabs_are(cx: &mut TestAppContext) {
+    for docs in [false, true] {
+        for (n, at, sides) in [
+            (2, 1, [false, false]),
+            (9, 0, [false, true]),
+            (9, 4, [true, true]),
+            (9, 8, [true, false]),
+        ] {
+            let (_, cx) = strip(docs, n, at, WIDE, cx);
+            assert_eq!(shades(WIDE, cx), sides, "{at} of {n}, documents {docs}");
+        }
+        // A press on the shade goes to the tab under it, and the next one comes into view.
+        let (strip, cx) = strip(docs, 9, 4, WIDE, cx);
+        for at in [5, 6] {
+            cx.simulate_click(point(WIDE - px(4.), px(12.)), Default::default());
+            cx.run_until_parked();
+            assert_eq!(strip.read_with(cx, |s, _| s.at), at, "documents {docs}");
+            assert!(chosen_shows(&strip, cx), "documents {docs}");
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn a_plain_wheel_moves_document_tabs_and_scrolls_the_page_over_others(cx: &mut TestAppContext) {
+    for (docs, n) in [(false, 9), (true, 9), (true, 2)] {
+        let (strip, cx) = strip(docs, n, 0, WIDE, cx);
+        let moves = docs && n == 9;
+        let (before, _) = tab_line(cx).unwrap();
+        let page = |cx: &VisualTestContext| strip.read_with(cx, |s, _| s.page.offset().y);
+        scroll_tabs(point(px(0.), px(-1.)), cx);
+        let (left, _) = tab_line(cx).unwrap();
+        assert_eq!(left - before, if moves { -1. } else { 0. }, "documents {docs}, {n}");
+        assert_eq!(page(cx), if moves { px(0.) } else { px(-1.) }, "documents {docs}, {n}");
+        if moves {
+            // At the last tab the page goes on.
+            scroll_tabs(point(px(0.), px(-5000.)), cx);
+            assert_eq!((shades(WIDE, cx), page(cx)), ([true, false], px(0.)));
+            scroll_tabs(point(px(0.), px(-10.)), cx);
+            assert_eq!(page(cx), px(-10.));
+        }
+    }
+}

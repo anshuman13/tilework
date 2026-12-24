@@ -54,9 +54,9 @@ Choices::tabs("count", "Parts of the trip", parts, 0)
 
 </details>
 
-Tabs that do not fit scroll sideways.
+Tabs that do not fit scroll sideways, with a shade where more are.
 
-![Tabs cut off at the right side of a narrow page](images/tabs-many-light.png)
+![Tabs cut off at the right side of a narrow page, under a shade](images/tabs-many-light.png)
 
 <details>
 <summary>Code</summary>
@@ -112,7 +112,7 @@ Tab reaches the row and the arrow keys choose. The count is read out after the n
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `Choices::tabs(id, label, items, at)` | The parts of a page over a line. More tabs than fit scroll sideways. |
+| `Choices::tabs(id, label, items, at)` | The parts of a page over a line. More tabs than fit scroll sideways, with a shade at the side where more are. |
 | `.disabled(disabled)` | Nothing can be chosen now. |
 | `.on_pick(pick)` | What a choice does, with its place in the list. |
 | `Choice` | One of `Choices`. A plain text is one too. |

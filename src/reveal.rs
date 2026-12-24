@@ -1,15 +1,26 @@
 // Keeps the row the keys act on in view: a page asks after it moves its cursor, and the marked row scrolls the page the
 // next time it is laid out.
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::fmt;
 use std::rc::Rc;
 
 use gpui_kit::component::ElementExt;
 use gpui_kit::component::scroll::{Scrollbar, ScrollbarAxis, ScrollbarHandle};
 use gpui_kit::prelude::*;
-use gpui_kit::{Action, App, Bounds, FocusHandle, Pixels, Point, ScrollHandle, Size, Window, point, px};
+use gpui_kit::{
+    Action, AnyElement, App, Bounds, Div, FocusHandle, Pixels, Point, ScrollHandle, SharedString, Size, Stateful,
+    Window, canvas, div, fill, linear_color_stop, linear_gradient, point, px,
+};
+
+use crate::colours::Colors;
+use crate::tokens;
 
 const EDGE: Pixels = px(8.);
+// What shows of the tab beside the chosen one, so that a press on it goes on.
+const BESIDE: Pixels = tokens::SPACE_24;
+// The shade at a side where more tabs are.
+const SHADE_W: Pixels = tokens::SPACE_16;
+const SHADE: f32 = 0.14;
 
 /// Scrolls a page to its marked row. Keep one in the state of the page.
 ///
@@ -205,6 +216,115 @@ pub(crate) fn follow_focus_sideways<E: InteractiveElement>(area: E, scroll: &Scr
         spot.control = spot.control.intersect(&view);
         show.0.set(Some(spot));
     })
+}
+
+#[derive(PartialEq)]
+struct Tabs {
+    at: usize,
+    names: Vec<SharedString>,
+    wide: Pixels,
+}
+
+// A row of tabs that scrolls sideways. It keeps the chosen one in view until the user scrolls it away, and goes back to it
+// when another is chosen or the tabs or the width change.
+#[derive(Clone, Default)]
+pub(crate) struct TabRow {
+    scroll: ScrollHandle,
+    seen: Rc<RefCell<Option<Tabs>>>,
+}
+
+impl TabRow {
+    // The tab at `i` of `n`. The chosen one is as wide as what has to be in view, which moves no other tab.
+    pub(crate) fn tab(&self, i: usize, n: usize, on: bool, tab: impl IntoElement) -> AnyElement {
+        if !on {
+            return tab.into_any_element();
+        }
+        div()
+            .flex()
+            .flex_none()
+            .when(i > 0, |d| d.ml(-BESIDE).pl(BESIDE))
+            .when(i + 1 < n, |d| d.mr(-BESIDE).pr(BESIDE))
+            .child(tab)
+            .into_any_element()
+    }
+
+    // For the element whose first children are the tabs.
+    pub(crate) fn scrolls(&self, row: Stateful<Div>) -> Stateful<Div> {
+        row.w_full()
+            .track_scroll(&self.scroll)
+            .overflow_x_scroll()
+            .restrict_scroll_to_axis()
+    }
+
+    // Puts what keeps the chosen tab in view and the shades around `row`, which `scrolls`.
+    pub(crate) fn draw(&self, row: impl IntoElement, at: Option<usize>, names: Vec<SharedString>, c: &Colors) -> Div {
+        let Self { scroll, seen } = self.clone();
+        // Laid out before the row, which then scrolls in the same frame.
+        let watch = canvas(
+            move |area, _, _| {
+                let wide = area.size.width;
+                let now = at.filter(|at| *at < names.len()).map(|at| Tabs { at, names, wide });
+                if let Some(now) = &now
+                    && (seen.borrow().as_ref() != Some(now) || shows(&scroll, now.at))
+                {
+                    scroll.scroll_to_item(now.at);
+                }
+                seen.replace(now);
+            },
+            |_, (), _, _| {},
+        );
+        let (scroll, color) = (self.scroll.clone(), c.fg);
+        let shades = canvas(
+            |_, _, _| (),
+            move |area, (), window, _| {
+                let (x, end) = (scroll.offset().x, -scroll.max_offset().x);
+                let mut side = area;
+                side.size.width = SHADE_W.min(area.size.width / 2.);
+                let mut shade = |side, angle| {
+                    let (from, to) = (color.opacity(SHADE), color.opacity(0.));
+                    let shade = linear_gradient(angle, linear_color_stop(from, 0.), linear_color_stop(to, 1.));
+                    window.paint_quad(fill(side, shade));
+                };
+                if x < px(-0.5) {
+                    shade(side, 90.);
+                }
+                if x > end + px(0.5) {
+                    side.origin.x = area.right() - side.size.width;
+                    shade(side, 270.);
+                }
+            },
+        );
+        div()
+            .relative()
+            .w_full()
+            .min_w_0()
+            .child(watch.absolute().inset_0())
+            .child(row)
+            .child(shades.absolute().inset_0().bottom(tokens::LINE))
+    }
+
+    // Has a plain wheel move the tabs too. At their end the wheel goes on to what is around them.
+    pub(crate) fn wheel(&self, row: Stateful<Div>) -> Stateful<Div> {
+        let scroll = self.scroll.clone();
+        row.on_scroll(move |event, window, cx| {
+            let by = event.delta.pixel_delta(window.line_height());
+            let at = scroll.offset();
+            let to = (at.x + by.y).clamp(-scroll.max_offset().x, px(0.));
+            if by.y.abs() > by.x.abs() && to != at.x {
+                scroll.set_offset(point(to, at.y));
+                cx.stop_propagation();
+                window.refresh();
+            }
+        })
+    }
+}
+
+// Whether the child at `i` was in view in the last frame and has not been scrolled away since.
+fn shows(scroll: &ScrollHandle, i: usize) -> bool {
+    let (view, x) = (scroll.bounds(), scroll.offset().x);
+    scroll
+        .bounds_for_item(i)
+        .is_some_and(|b| b.left() + x >= view.left() - px(0.5) && b.right() + x <= view.right() + px(0.5))
 }
 
 impl Reveal {

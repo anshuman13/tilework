@@ -108,7 +108,7 @@ Tab enters them, the arrow keys move and Delete closes the one that shows. A nam
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `DocTabs` | The documents that are open, in tabs that can be closed. A middle click closes one too, and the Delete key the one that shows. For the parts of one page take `Choices::tabs`. |
+| `DocTabs` | The documents that are open, in tabs that can be closed. A middle click closes one too, and the Delete key the one that shows. More than fit scroll sideways, also with a plain wheel. For the parts of one page take `Choices::tabs`. |
 | `DocTabs::new(id, label, tabs, at)` | Tabs of which the one at `at` shows. `label` is what a screen reader calls them. |
 | `.on_pick(pick)` | What a press on a tab does, with its place. |
 | `.on_close(close)` | Adds a close button to each tab, and the Delete key for the one that shows. Ask first when its document has changes that would be lost. |

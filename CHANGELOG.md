@@ -135,6 +135,9 @@ middle number and has a line that starts with "Breaking:".
 - The menu button of a row shows while the focus is on it.
 - Tab reaches Retry and Details of `kit::failed`.
 - Delete closes the tab of `DocTabs` that shows, while the focus is on the tabs.
+- `Choices::tabs` and `DocTabs` keep the chosen tab in view when their width or their tabs change, with a piece of the next tab
+  beside it, and stay where the user scrolled them otherwise. A shade shows at the side where more tabs are. A plain wheel moves
+  `DocTabs` too, and over `Choices::tabs` it scrolls the page.
 - A screen reader finds `kit::title_bar` and `kit::heading` as headings of level 1, and `kit::section` as one of level 2.
 - A screen reader finds the text of rows, cards, settings, facts, numbers, marks and bars, which GPUI leaves out as plain strings.
   It finds `kit::loading` as "Loading".

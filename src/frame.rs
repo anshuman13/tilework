@@ -1,5 +1,4 @@
 // The frame of a window: its bar, open documents, panes and the line at its foot.
-use std::cell::Cell;
 use std::fmt;
 use std::rc::Rc;
 use std::time::Duration;
@@ -21,7 +20,7 @@ use crate::hooks::hooks;
 use crate::keys;
 use crate::kit::{full, icon, line_width, name_in, tab_stop};
 use crate::press::pressed;
-use crate::reveal::placed;
+use crate::reveal::{TabRow, placed};
 use crate::said::{said, say_now, tell};
 use crate::theme::Theme;
 use crate::tip::{Cut, tip_keys, tip_row};
@@ -451,7 +450,8 @@ impl DocTab {
 }
 
 /// The documents that are open, in tabs that can be closed. A middle click closes one too, and the Delete key the one that
-/// shows. For the parts of one page take [`Choices::tabs`](crate::Choices::tabs).
+/// shows. More than fit scroll sideways, also with a plain wheel. For the parts of one page take
+/// [`Choices::tabs`](crate::Choices::tabs).
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -517,8 +517,7 @@ impl DocTabs {
 #[derive(Clone)]
 struct Kept {
     focus: FocusHandle,
-    scroll: ScrollHandle,
-    seen: Rc<Cell<Option<usize>>>,
+    row: TabRow,
 }
 
 const TAB_GROUP: &str = "doc-tab";
@@ -653,17 +652,14 @@ impl RenderOnce for DocTabs {
         } = self;
         let kept = window.use_keyed_state(id.clone(), cx, |_, cx| Kept {
             focus: cx.focus_handle(),
-            scroll: ScrollHandle::new(),
-            seen: Rc::default(),
+            row: TabRow::default(),
         });
-        let Kept { focus, scroll, seen } = kept.read(cx).clone();
+        let Kept { focus, row } = kept.read(cx).clone();
         let focus = focus.tab_index(0).tab_stop(true);
-        if seen.replace(Some(at)) != Some(at) {
-            scroll.scroll_to_item(at);
-        }
         let focused = focus.is_focused(window);
         let ringed = focused && window.last_input_was_keyboard();
         let places: Vec<_> = tabs.iter().map(|t| Choice::new(t.label.clone())).collect();
+        let names = tabs.iter().map(|t| t.label.clone()).collect();
         let n = tabs.len();
         let parts: Vec<_> = tabs
             .into_iter()
@@ -675,23 +671,19 @@ impl RenderOnce for DocTabs {
                     .aria_size_of_set(n)
                     // The focus stays on the row of tabs.
                     .when(focused && on, |d| d.aria_active_descendant());
-                match pick.clone() {
+                let part = match pick.clone() {
                     Some(pick) => part.on_click(move |_, window, cx| pick(&i, window, cx)),
                     None => part,
-                }
+                };
+                row.tab(i, n, on, part)
             })
             .collect();
-        div()
-            .id(id)
+        let bar = row
+            .wheel(row.scrolls(div().id(id)))
             .role(Role::TabList)
             .aria_label(label)
             .track_focus(&focus)
-            .track_scroll(&scroll)
-            .overflow_x_scroll()
-            .restrict_scroll_to_axis()
             .flex()
-            .flex_none()
-            .w_full()
             .bg(c.surf_chrome)
             .on_key_down(move |e, window, cx| {
                 if e.keystroke.modifiers.modified() {
@@ -711,7 +703,8 @@ impl RenderOnce for DocTabs {
             .children(parts)
             // The line goes on to the end of the bar.
             .child(div().flex_1().h(tokens::H_HEADER).border_b_1().border_color(c.border))
-            .a11y_disabled(false)
+            .a11y_disabled(false);
+        row.draw(bar, Some(at), names, &c).flex_none()
     }
 }
 

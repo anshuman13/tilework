@@ -1,5 +1,4 @@
 // Yes or no, and one of a few: checkbox, switch, radio buttons, segments and tabs.
-use std::cell::Cell;
 use std::fmt;
 use std::rc::Rc;
 
@@ -10,6 +9,7 @@ use gpui_kit::*;
 
 use crate::colours::Colors;
 use crate::kit::{self, icon};
+use crate::reveal::TabRow;
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -402,7 +402,7 @@ impl Choices {
         Self::new(Form::Segments, id, label, items, at)
     }
 
-    /// The parts of a page over a line. More tabs than fit scroll sideways.
+    /// The parts of a page over a line. More tabs than fit scroll sideways, with a shade at the side where more are.
     pub fn tabs<T: Into<Choice>>(
         id: impl Into<ElementId>,
         label: impl Into<SharedString>,
@@ -519,9 +519,7 @@ fn tab(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<D
 #[derive(Clone)]
 struct Kept {
     focus: FocusHandle,
-    scroll: ScrollHandle,
-    // The choice that was scrolled to, so that the user can scroll away from it.
-    seen: Rc<Cell<Option<usize>>>,
+    row: TabRow,
 }
 
 impl RenderOnce for Choices {
@@ -530,14 +528,10 @@ impl RenderOnce for Choices {
         let (form, at, disabled) = (self.form, self.at, self.disabled);
         let kept = window.use_keyed_state(self.id.clone(), cx, |_, cx| Kept {
             focus: cx.focus_handle(),
-            scroll: ScrollHandle::new(),
-            seen: Rc::default(),
+            row: TabRow::default(),
         });
-        let Kept { focus, scroll, seen } = kept.read(cx).clone();
+        let Kept { focus, row } = kept.read(cx).clone();
         let focus = focus.tab_index(0).tab_stop(!disabled);
-        if let Some(at) = at.filter(|_| form == Form::Tabs && seen.replace(at) != at) {
-            scroll.scroll_to_item(at);
-        }
         let focused = !disabled && focus.is_focused(window);
         let keys = window.last_input_was_keyboard();
         // Without a choice the ring is on the first one.
@@ -551,6 +545,7 @@ impl RenderOnce for Choices {
         let Self {
             id, label, items, pick, ..
         } = self;
+        let names = items.iter().map(|i| i.label.clone()).collect();
         let inside = match form {
             Form::Radio => vec![
                 div()
@@ -562,13 +557,16 @@ impl RenderOnce for Choices {
             ],
             Form::Segments => vec![kit::track(kit::parts_row().children(parts), &c).into_any_element()],
             // The scroll handle knows the places of direct children only.
-            Form::Tabs => parts.into_iter().map(IntoElement::into_any_element).collect(),
+            Form::Tabs => (0..)
+                .zip(parts)
+                .map(|(i, part)| row.tab(i, items.len(), at == Some(i), part))
+                .collect(),
         };
         let role = match form {
             Form::Tabs => Role::TabList,
             _ => Role::RadioGroup,
         };
-        div()
+        let group = div()
             .id(id)
             .role(role)
             .aria_label(label)
@@ -581,13 +579,7 @@ impl RenderOnce for Choices {
             .when(form != Form::Radio, |d| d.flex())
             .when(form == Form::Segments, |d| d.flex_none().max_w_full())
             .when(form == Form::Tabs, |d| {
-                d.w_full()
-                    .gap(tokens::SPACE_4)
-                    .track_scroll(&scroll)
-                    .overflow_x_scroll()
-                    .restrict_scroll_to_axis()
-                    .border_b_1()
-                    .border_color(c.border)
+                row.scrolls(d).gap(tokens::SPACE_4).border_b_1().border_color(c.border)
             })
             .when(disabled, |d| d.opacity(tokens::OFF))
             .when_some(pick.filter(|_| !disabled), |d, pick| {
@@ -602,7 +594,11 @@ impl RenderOnce for Choices {
                 })
             })
             .children(inside)
-            .a11y_disabled(disabled)
+            .a11y_disabled(disabled);
+        match form {
+            Form::Tabs => row.draw(group, at, names, &c).into_any_element(),
+            _ => group.into_any_element(),
+        }
     }
 }
 
