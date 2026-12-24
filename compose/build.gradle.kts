@@ -1,8 +1,8 @@
 plugins {
-    id("com.android.library") version "9.5.1" apply false
-    id("com.android.application") version "9.5.1" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
-    id("io.github.takahirom.roborazzi") version "1.79.0" apply false
+    id("com.android.library") version "9.5.3" apply false
+    id("com.android.application") version "9.5.3" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false
+    id("io.github.takahirom.roborazzi") version "1.82.0" apply false
     id("org.jetbrains.dokka") version "2.3.1" apply false
     id("org.jetbrains.kotlinx.binary-compatibility-validator") version "0.18.2" apply false
     id("io.gitlab.arturbosch.detekt") version "1.23.8" apply false
@@ -33,6 +33,6 @@ subprojects {
     }
     dependencies {
         "detektPlugins"("io.gitlab.arturbosch.detekt:detekt-formatting:1.23.8")
-        "detektPlugins"("io.nlopez.compose.rules:detekt:0.4.28")
+        "detektPlugins"("io.nlopez.compose.rules:detekt:0.7.0")
     }
 }

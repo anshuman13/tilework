@@ -48,23 +48,23 @@ if (providers.gradleProperty("composeReports").isPresent) {
 }
 
 dependencies {
-    val bom = platform("androidx.compose:compose-bom:2026.03.01")
+    val bom = platform("androidx.compose:compose-bom:2026.12.00")
     api(bom)
     api("androidx.compose.ui:ui")
     api("androidx.compose.foundation:foundation")
     api("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.12.4")
-    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
-    implementation("org.commonmark:commonmark:0.24.0")
-    implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")
-    implementation("org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0")
+    implementation("org.commonmark:commonmark:0.33.0")
+    implementation("org.commonmark:commonmark-ext-gfm-tables:0.33.0")
+    implementation("org.commonmark:commonmark-ext-gfm-strikethrough:0.33.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling-preview")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 }
 
 // `./gradlew :tilework:dokkaGenerate` writes the documentation to build/dokka/html; anything undocumented fails it.
@@ -126,10 +126,10 @@ signing {
 // own plugin does not see the Kotlin support of the Android plugin, so its tasks are set up here.
 val validator = configurations.create("validator")
 dependencies {
-    validator("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21")
-    validator("org.ow2.asm:asm:9.9")
-    validator("org.ow2.asm:asm-tree:9.9")
-    validator("io.github.java-diff-utils:java-diff-utils:4.12")
+    validator("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
+    validator("org.ow2.asm:asm:9.11.1")
+    validator("org.ow2.asm:asm-tree:9.11.1")
+    validator("io.github.java-diff-utils:java-diff-utils:4.18")
 }
 val apiFile = layout.projectDirectory.file("api/tilework.api")
 val apiBuild = tasks.register<KotlinApiBuildTask>("apiBuild") {
