@@ -72,7 +72,7 @@ div()
 
 ## Keyboard
 
-Tab goes from number to number and Enter opens one. An arrow keeps the focus at the last page, and Tab goes on from it.
+Tab goes from number to number. Enter opens one and keeps the focus on it. An arrow keeps the focus at the last page, and Tab goes on from it.
 
 ## API
 

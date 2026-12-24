@@ -240,6 +240,8 @@ middle number and has a line that starts with "Breaking:".
 - A long title of `kit::empty_state` is centred, and a long text keeps its distance to the frame.
 - `Pagination` without room for all its numbers shows fewer, down to the page that shows. The button for the next page was out of
   view. With 100 pages or more both buttons now also stay in place as the page changes.
+- The focus stays on the number of `Pagination` that was pressed. It could land on the one beside it, so a second Enter opened
+  another page. When the number goes, the focus goes to the page that shows.
 - The title of a `window_bar` ends in an ellipsis where it is too long and shows in full in a tooltip. It pushed the buttons out of
   view.
 - The value of `Field::text` and `Field::number` keeps at least 96px. A long plain text in `prefix` or `suffix` is cut and shows in

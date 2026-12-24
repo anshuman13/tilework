@@ -1306,6 +1306,146 @@ fn the_next_page_is_in_reach_in_a_narrow_pane(cx: &mut TestAppContext) {
     }
 }
 
+// 10 pages, or as many as the second word says. The first word is the page.
+fn ten_pages(state: &Page, page: &Entity<Page>) -> AnyElement {
+    let word = |i: usize, or| state.said.get(i).map_or(or, |s| s.parse().unwrap());
+    let (page, leave, field) = (page.clone(), state.open, state.field.clone());
+    let row = Pagination::new("pages", word(0, 0), word(1, 10)).on_pick(move |to, window, cx| {
+        page.update(cx, |p, cx| {
+            p.said = vec![to.to_string()];
+            cx.notify();
+        });
+        if leave {
+            field.focus(window, cx);
+        }
+    });
+    div()
+        .child(row)
+        .child(
+            div()
+                .id("field")
+                .role(Role::Button)
+                .aria_label("Field")
+                .track_focus(&state.field)
+                .size_4(),
+        )
+        .into_any_element()
+}
+
+fn to_page(words: &[usize], page: &Entity<Page>, cx: &mut VisualTestContext) {
+    page.update(cx, |p, cx| {
+        p.said = words.iter().map(ToString::to_string).collect();
+        cx.notify();
+    });
+    cx.run_until_parked();
+}
+
+fn page_numbers(cx: &mut VisualTestContext) -> Vec<String> {
+    let names = named(cx).into_iter().map(|(_, name)| name);
+    names.filter(|name| name.starts_with("Page ")).collect()
+}
+
+fn tab_to(name: &str, page: &Entity<Page>, cx: &mut VisualTestContext) {
+    let focus = page.read_with(cx, |p, _| p.focus.clone());
+    cx.update(|window, cx| focus.focus(window, cx));
+    cx.run_until_parked();
+    for _ in 0..12 {
+        press("tab", cx);
+        if focused_name(cx) == name {
+            return;
+        }
+    }
+    panic!("Tab does not reach {name}");
+}
+
+fn wide(width: f32, cx: &mut VisualTestContext) {
+    cx.simulate_resize(size(px(width), px(200.)));
+    cx.run_until_parked();
+}
+
+// The widths at which 7, 5 and 3 places fit, with how many of 10 pages have a number from the first and from the fifth.
+const PLACES: [(f32, usize, usize); 3] = [(640., 6, 5), (240., 4, 3), (180., 3, 3)];
+
+#[gpui_kit::test]
+fn the_focus_stays_on_the_number_that_was_pressed(cx: &mut TestAppContext) {
+    let (page, cx) = shown(ten_pages, cx);
+    cx.simulate_accessibility_activation();
+    for (width, first, fifth) in PLACES {
+        wide(width, cx);
+        for from in 0..10 {
+            to_page(&[from], &page, cx);
+            let numbers = page_numbers(cx);
+            match from {
+                0 => assert_eq!(numbers.len(), first, "{width}: {numbers:?}"),
+                4 => assert_eq!(numbers.len(), fifth, "{width}: {numbers:?}"),
+                _ => {}
+            }
+            for (name, key) in numbers.iter().flat_map(|name| [(name, "enter"), (name, "space")]) {
+                to_page(&[from], &page, cx);
+                tab_to(name, &page, cx);
+                // The second one opens the same page.
+                for _ in 0..2 {
+                    press(key, cx);
+                    let at: usize = said(&page, cx)[0].parse().unwrap();
+                    assert_eq!(format!("Page {}", at + 1), *name, "{width}, from {from}, {key}");
+                    assert_eq!(focused_name(cx), *name, "{width}, from {from}, {key}");
+                }
+            }
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn the_page_that_shows_gets_the_focus_of_a_number_that_goes(cx: &mut TestAppContext) {
+    let (page, cx) = shown(ten_pages, cx);
+    cx.simulate_accessibility_activation();
+    // The pane gets narrower.
+    wide(640., cx);
+    to_page(&[4], &page, cx);
+    tab_to("Page 10", &page, cx);
+    wide(240., cx);
+    assert_eq!(focused_name(cx), "Page 10");
+    wide(180., cx);
+    assert_eq!(focused_name(cx), "Page 5");
+    wide(640., cx);
+    assert_eq!(focused_name(cx), "Page 5");
+    // The app shows another page, or has fewer of them.
+    for (width, _, _) in PLACES {
+        wide(width, cx);
+        for from in 0..10 {
+            to_page(&[from], &page, cx);
+            for name in page_numbers(cx) {
+                for to in [&[0][..], &[4], &[9], &[2, 3], &[9, 3]] {
+                    to_page(&[from], &page, cx);
+                    tab_to(&name, &page, cx);
+                    to_page(to, &page, cx);
+                    let last = to.get(1).map_or(9, |pages| pages - 1);
+                    let shows = format!("Page {}", to[0].min(last) + 1);
+                    let stays = page_numbers(cx).contains(&name);
+                    let want = if stays { &name } else { &shows };
+                    assert_eq!(focused_name(cx), *want, "{width}, from {from} to {to:?}, {name}");
+                }
+            }
+        }
+    }
+}
+
+#[gpui_kit::test]
+fn an_app_can_move_the_focus_from_a_page_number(cx: &mut TestAppContext) {
+    let (page, cx) = shown(ten_pages, cx);
+    cx.simulate_accessibility_activation();
+    wide(180., cx);
+    page.update(cx, |p, _| p.open = true);
+    for name in ["Page 4", "Page 5", "Page 6"] {
+        to_page(&[4], &page, cx);
+        tab_to(name, &page, cx);
+        press("enter", cx);
+        assert_eq!(focused_name(cx), "Field");
+        to_page(&[9], &page, cx);
+        assert_eq!(focused_name(cx), "Field");
+    }
+}
+
 #[gpui_kit::test]
 fn a_screen_reader_is_told_that_a_number_is_a_page(cx: &mut TestAppContext) {
     let (_, cx) = shown(|_, _| Pagination::new("pages", 0, 3).into_any_element(), cx);

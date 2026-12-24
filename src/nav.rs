@@ -486,6 +486,30 @@ impl Element for Pages {
     }
 }
 
+// The numbers of a row, each with its focus.
+type Numbers = Vec<(usize, FocusHandle)>;
+
+// The focus of each number that shows now. When the one that has it goes, the page that shows gets it.
+fn number_focus(of: &Pagination, now: &[Option<usize>], window: &mut Window, cx: &mut App) -> Numbers {
+    let id = ElementId::from((of.id.clone(), "numbers"));
+    let kept = window.use_keyed_state(id, cx, |_, _| Numbers::new());
+    let before = kept.read(cx).clone();
+    let find = |numbers: &Numbers, page| numbers.iter().find(|n| n.0 == page).map(|n| n.1.clone());
+    let numbers = now.iter().flatten();
+    let numbers: Numbers = numbers
+        .map(|page| (*page, find(&before, *page).unwrap_or_else(|| cx.focus_handle())))
+        .collect();
+    let had = before.iter().find(|(_, focus)| focus.is_focused(window));
+    if had.is_some_and(|(page, _)| find(&numbers, *page).is_none())
+        && let Some(focus) = find(&numbers, of.at.min(of.pages.saturating_sub(1)))
+    {
+        // Before the row is drawn, so that no frame is without the focus.
+        focus.focus(window, cx);
+    }
+    kept.update(cx, |kept, _| kept.clone_from(&numbers));
+    numbers
+}
+
 #[derive(IntoElement)]
 struct PageRow {
     of: Pagination,
@@ -507,9 +531,10 @@ impl RenderOnce for PageRow {
                 }
             }
         };
-        let places = shown(at, of.pages, places.len()).into_iter().zip(places).enumerate();
-        let places = places.map(|(i, (page, wide))| {
-            let Some(page) = page else {
+        let now = shown(at, of.pages, places.len());
+        let mut numbers = number_focus(&of, &now, window, cx).into_iter();
+        let places = now.into_iter().zip(places).map(|(page, wide)| {
+            let Some((page, focus)) = page.and_then(|_| numbers.next()) else {
                 return div()
                     .flex_none()
                     .w(wide)
@@ -520,7 +545,7 @@ impl RenderOnce for PageRow {
             };
             let (on, off) = (page == at, of.disabled);
             let number = div()
-                .id(("place", i))
+                .id(("page", page))
                 .debug_selector(|| (words.page)(page + 1))
                 .role(Role::Button)
                 .aria_label((words.page)(page + 1))
@@ -545,8 +570,8 @@ impl RenderOnce for PageRow {
                         .on_click(go(page))
                 })
                 .child(format!("{}", page + 1));
-            let key = ElementId::from((of.id.clone(), format!("place {i}")));
-            tip_stop(number, &key, None, None, off, window, cx)
+            let key = ElementId::from((of.id.clone(), format!("page {page}")));
+            tip_stop(number, &key, None, Some(focus), off, window, cx)
                 .a11y_disabled(off)
                 .into_any_element()
         });
