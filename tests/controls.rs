@@ -7131,3 +7131,82 @@ fn enter_on_copy_keeps_the_focus(cx: &mut TestAppContext) {
     press("enter", cx);
     assert_eq!(said(&page, cx), ["next"]);
 }
+
+// A question whose text is longer than a small window.
+fn long_question(state: &Page, page: &Entity<Page>) -> AnyElement {
+    let on = |word: &'static str| {
+        let page = page.clone();
+        move |_: &ClickEvent, _: &mut Window, cx: &mut App| say(&page, word, cx)
+    };
+    let text = "One more stop is left out. ".repeat(20);
+    let title = if state.open {
+        "Leave out all of these stops? ".repeat(12)
+    } else {
+        "Leave them out?".into()
+    };
+    kit::dialog("ask", title, text, "Leave out", on("yes"), on("no")).into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_long_question_keeps_its_buttons_in_a_small_window(cx: &mut TestAppContext) {
+    let (page, cx) = shown(long_question, cx);
+    let room = size(px(320.), px(240.));
+    cx.simulate_resize(room);
+    cx.simulate_accessibility_activation();
+    // With a short title, and with one that is itself longer than the window.
+    for long in [false, true] {
+        page.update(cx, |p, cx| {
+            p.open = long;
+            cx.notify();
+        });
+        cx.run_until_parked();
+        for name in ["question-cancel", "question-act"] {
+            let b = cx.debug_bounds(name).unwrap();
+            let window = Bounds::new(point(px(0.), px(0.)), room);
+            assert!(b.is_contained_within(&window), "{name} is at {b:?}");
+            cx.simulate_click(b.center(), Default::default());
+            cx.run_until_parked();
+        }
+        let pressed = page.update(cx, |p, _| std::mem::take(&mut p.said));
+        assert_eq!(pressed, ["no", "yes"]);
+    }
+}
+
+#[gpui_kit::test]
+fn the_keys_and_the_wheel_scroll_a_long_question(cx: &mut TestAppContext) {
+    let (page, cx) = shown(long_question, cx);
+    cx.simulate_resize(size(px(320.), px(240.)));
+    let text = |cx: &mut VisualTestContext| {
+        let place = |name: &'static str, cx: &mut VisualTestContext| cx.debug_bounds(name).unwrap();
+        (place("question-text", cx), place("question-words", cx))
+    };
+    let (start, view) = text(cx);
+    assert!(start.bottom() > view.bottom());
+    let end = view.bottom() - start.size.height;
+    let page_down = view.size.height - tokens::SPACE_24;
+    let from = start.top();
+    for (key, top) in [
+        ("up", from),
+        ("down", from - px(40.)),
+        ("up", from),
+        ("pagedown", from - page_down),
+        ("pageup", from),
+        ("end", end),
+        ("down", end),
+        ("home", from),
+        // On a button too.
+        ("tab", from),
+        ("end", end),
+    ] {
+        press(key, cx);
+        assert_eq!(text(cx).0.top(), top, "after {key}");
+    }
+    cx.simulate_event(ScrollEvent {
+        position: view.center(),
+        delta: ScrollDelta::Pixels(point(px(0.), px(30.))),
+        ..Default::default()
+    });
+    cx.run_until_parked();
+    assert_eq!(text(cx).0.top(), end + px(30.));
+    assert!(said(&page, cx).is_empty());
+}

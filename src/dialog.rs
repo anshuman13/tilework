@@ -1,6 +1,6 @@
 //! A question over the whole window: what is asked, one sentence, Cancel and one filled button named for the act. Enter
 //! answers it unless it deletes something, Escape or a click beside it cancels, Tab goes between the two buttons, and
-//! the focus returns to where it was. A view draws it with `children` for as long as it asks.
+//! the focus returns to where it was. A long text scrolls, also with the arrow keys, and the buttons stay. A view draws it with `children` for as long as it asks.
 
 use std::fmt;
 use std::rc::Rc;
@@ -27,6 +27,18 @@ actions!(
     ]
 );
 
+// A key that scrolls a long text.
+#[derive(Clone, Copy, PartialEq, Action)]
+#[action(namespace = tilework, no_json, no_register)]
+enum Scroll {
+    Up,
+    Down,
+    PageUp,
+    PageDown,
+    Start,
+    End,
+}
+
 const CONTEXT: &str = "Question";
 const WIDTH: Pixels = px(400.);
 
@@ -39,6 +51,12 @@ pub(crate) fn init(cx: &mut App) {
         KeyBinding::new("escape", Dismiss, Some(CONTEXT)),
         KeyBinding::new("tab", NextButton, Some(CONTEXT)),
         KeyBinding::new("shift-tab", NextButton, Some(CONTEXT)),
+        KeyBinding::new("up", Scroll::Up, Some(CONTEXT)),
+        KeyBinding::new("down", Scroll::Down, Some(CONTEXT)),
+        KeyBinding::new("pageup", Scroll::PageUp, Some(CONTEXT)),
+        KeyBinding::new("pagedown", Scroll::PageDown, Some(CONTEXT)),
+        KeyBinding::new("home", Scroll::Start, Some(CONTEXT)),
+        KeyBinding::new("end", Scroll::End, Some(CONTEXT)),
     ]);
 }
 
@@ -110,10 +128,26 @@ pub fn dialog(
     }
 }
 
+fn scroll_by(key: Scroll, scroll: &ScrollHandle, window: &mut Window) {
+    let (at, end) = (scroll.offset(), -scroll.max_offset().y);
+    let page = (scroll.bounds().size.height - tokens::SPACE_24).max(tokens::SPACE_24);
+    let to = match key {
+        Scroll::Up => at.y + tokens::SPACE_40,
+        Scroll::Down => at.y - tokens::SPACE_40,
+        Scroll::PageUp => at.y + page,
+        Scroll::PageDown => at.y - page,
+        Scroll::Start => Pixels::ZERO,
+        Scroll::End => end,
+    };
+    scroll.set_offset(point(at.x, to.clamp(end, Pixels::ZERO)));
+    window.refresh();
+}
+
 struct Held {
     layer: Entity<Layer>,
     cancel: FocusHandle,
     act: FocusHandle,
+    scroll: ScrollHandle,
 }
 
 impl RenderOnce for Dialog {
@@ -127,10 +161,12 @@ impl RenderOnce for Dialog {
                 layer,
                 cancel: cx.focus_handle(),
                 act: cx.focus_handle(),
+                scroll: ScrollHandle::new(),
             }
         });
         let held = held.read(cx);
         let (layer, cancel, act) = (held.layer.clone(), held.cancel.clone(), held.act.clone());
+        let scroll = held.scroll.clone();
         let dialog = layer.read(cx).focus.clone();
         // The focus goes back first, so an answer may move it on.
         let then = |act: Act| -> Then {
@@ -150,11 +186,14 @@ impl RenderOnce for Dialog {
         };
         let buttons = div()
             .flex()
+            .flex_wrap()
+            .flex_none()
             .justify_end()
             .gap(tokens::SPACE_8)
             .pt(tokens::SPACE_12)
             .child(
                 kit::capsule("dialog-cancel", hooks().strings.cancel, &c)
+                    .debug_selector(|| "question-cancel".into())
                     .track_focus(&cancel)
                     .focus_visible(move |d| d.border_color(focus))
                     .on_click({
@@ -165,6 +204,7 @@ impl RenderOnce for Dialog {
             .child(
                 div()
                     .id("dialog-act")
+                    .debug_selector(|| "question-act".into())
                     .role(Role::Button)
                     .aria_label(self.act.clone())
                     .track_focus(&act)
@@ -192,11 +232,41 @@ impl RenderOnce for Dialog {
                     }),
             );
         let (title, text) = (self.title.clone(), self.text.clone());
+        let size = window.viewport_size();
+        // The title scrolls too, so that a long one leaves room for the buttons.
+        let words = div()
+            .id("words")
+            .debug_selector(|| "question-words".into())
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h_0()
+            .gap(tokens::SPACE_6)
+            .overflow_y_scroll()
+            .track_scroll(&scroll)
+            .child(
+                div()
+                    .flex_none()
+                    .text_size(tokens::TEXT_TITLE)
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(c.fg_strong)
+                    .child(self.title),
+            )
+            .child(
+                div()
+                    .debug_selector(|| "question-text".into())
+                    .flex_none()
+                    .text_size(tokens::TEXT_BODY)
+                    .text_color(c.fg)
+                    .child(self.text),
+            );
         let card = div()
             .flex()
             .flex_col()
             .gap(tokens::SPACE_6)
             .w(WIDTH)
+            .max_w(size.width)
+            .max_h(size.height - tokens::SPACE_24 * 2.)
             .p(tokens::SPACE_16)
             .rounded(tokens::R_DIALOG)
             .border_1()
@@ -207,18 +277,10 @@ impl RenderOnce for Dialog {
                 let no = no.clone();
                 move |window, cx| no(window, cx)
             }))
-            .child(
-                div()
-                    .text_size(tokens::TEXT_TITLE)
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(c.fg_strong)
-                    .child(self.title),
-            )
-            .child(div().text_size(tokens::TEXT_BODY).text_color(c.fg).child(self.text))
+            .child(words)
             .child(buttons);
         let (on_cancel, on_act) = (cancel.clone(), act.clone());
         let escape = no.clone();
-        let size = window.viewport_size();
         let layer = div()
             .id(self.id)
             .role(Role::AlertDialog)
@@ -238,6 +300,7 @@ impl RenderOnce for Dialog {
                 let next = if cancel.is_focused(window) { &act } else { &cancel };
                 next.focus(window, cx);
             })
+            .on_action(move |key: &Scroll, window, _| scroll_by(*key, &scroll, window))
             .occlude()
             .flex()
             .items_center()

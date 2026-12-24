@@ -87,7 +87,7 @@ kit::dialog("move", "Move the trip to May?", text, "Move", ask(false), ask(false
 
 ## Keyboard
 
-With `deletes`, Enter alone does nothing. Escape cancels, and the focus goes back.
+With `deletes`, Enter alone does nothing. Escape cancels, and the focus goes back. The arrow keys scroll a long text.
 
 ## API
 
