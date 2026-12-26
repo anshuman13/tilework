@@ -15,7 +15,17 @@ use crate::layer::Layer;
 use crate::overlay::beside;
 use crate::press::{pressed, pressed_filled};
 use crate::theme::Theme;
-use crate::{Button, file_icon, kit, tokens};
+use crate::{Button, kit, tokens};
+
+#[cfg(feature = "file-icons")]
+fn file_mark(name: &str, _: &Colors) -> impl IntoElement {
+    crate::file_icon::icon(name, false, false)
+}
+
+#[cfg(not(feature = "file-icons"))]
+fn file_mark(_: &str, c: &Colors) -> impl IntoElement {
+    kit::icon("file", tokens::ICON_ROW, c.fg_muted)
+}
 
 actions!(
     tilework,
@@ -468,7 +478,7 @@ fn files(names: Vec<SharedString>, c: &Colors) -> impl IntoElement {
             .h(tokens::H_NAV)
             .text_size(tokens::TEXT_SMALL)
             .text_color(c.fg)
-            .child(file_icon::icon(&name, false, false))
+            .child(file_mark(&name, c))
             .child(kit::cut(name))
     };
     div()
