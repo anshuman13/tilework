@@ -5,6 +5,24 @@ middle number and has a line that starts with "Breaking:".
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+### Added
+
+- `Button::menu` and `menu_above` open entries from the whole button, `back_to` says what has the focus after that, `note` puts
+  muted text after the label and `wide` fills the width. `Button::focus` is public.
+- `Entry::within` opens more entries at its side, `about` puts a second line under the label and `disabled` turns one off.
+- `menu::icon` is a menu behind an icon of your own.
+- `RowMenu::in_place_of` shows something else, such as the time, until the row's menu button shows.
+- `chart::heat_map` shows many things by size and change, with `chart::heat_legend`.
+- `chart::bar` compares the rows of a list on one `chart::Scale`. `chart::split_bar` and `chart::split_legend` show how a whole is
+  split.
+- Tests find a button, a menu button and a step of `Breadcrumbs` by its id or name.
+
+### Changed
+
+- Breaking: `menu::fill` takes the window as `&mut Window` and the menu's context, as the closure of a gpui-kit menu gets them.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

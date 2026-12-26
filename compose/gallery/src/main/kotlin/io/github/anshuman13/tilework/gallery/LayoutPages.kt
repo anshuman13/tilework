@@ -34,6 +34,7 @@ import io.github.anshuman13.tilework.CoverCard
 import io.github.anshuman13.tilework.Divider
 import io.github.anshuman13.tilework.Group
 import io.github.anshuman13.tilework.Hairline
+import io.github.anshuman13.tilework.HintLine
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.LocalFlatGroups
@@ -51,6 +52,7 @@ import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.VerticalDivider
+import io.github.anshuman13.tilework.WithinPadding
 import io.github.anshuman13.tilework.color
 import io.github.anshuman13.tilework.colors.Themes
 import io.github.anshuman13.tilework.colors.TileworkColors
@@ -119,7 +121,7 @@ val layoutPages = listOf(
             }
         }
     },
-    Page("Section", "SectionHeader") {
+    Page("Section", "SectionHeader", "HintLine", "WithinPadding") {
         Samples("Plain, with a count, with an action", wide = true) {
             Part("Plain") { SectionHeader("Today") }
             Part("With a count") { SectionHeader("This week", count = "8") }
@@ -132,6 +134,16 @@ val layoutPages = listOf(
             Part("Open") { SectionHeader("Finished", count = "3", open = open, onToggle = { open = !open }) }
             Part("Folded") { SectionHeader("Archived", open = false, onToggle = {}) }
             Part("Capitals") { SectionHeader("Later", caps = true) }
+        }
+        Samples("A line of help", wide = true) {
+            Part("Help") { HintLine("Changes show on your other phone in a minute.") }
+            Part("What went wrong") { HintLine("Could not save the name", error = true) }
+        }
+        Sample("In a box") {
+            Panel(Modifier.fillMaxWidth()) {
+                WithinPadding { SectionHeader("This week") }
+                Text("Water the tomatoes")
+            }
         }
     },
     Page("Card", "Card", "Panel", "Group", "Hairline", "CoverCard", "CardGrid") {

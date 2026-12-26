@@ -79,11 +79,11 @@ div()
 
 </details>
 
-### Split
+### With a menu
 
-When one of several ways to do the same is used most, put it on the button and the rest behind its arrow with `others`.
+When one of several ways to do the same is used most, put it on the button and the rest behind its arrow with `others`. When a press has to choose first, `menu` opens the ways from the whole button.
 
-![A filled Book now button with an arrow in a part of its own at the end](images/button-split-light.png)
+![A filled Book now button with an arrow in a part of its own, and an Add a leg button with an arrow at its end](images/button-split-light.png)
 
 <details>
 <summary>Code</summary>
@@ -98,6 +98,11 @@ let book = Button::new("book", "Book now")
     .primary()
     .on_click(|_, _, _| println!("booked"))
     .others(others);
+let ways = vec![
+    Entry::new("By train", "", |_, _| println!("train")).about("Seven hours, with a view"),
+    Entry::new("By plane", "", |_, _| println!("plane")).about("One hour"),
+];
+let add = Button::new("add", "Add a leg").icon("add").menu(ways);
 ```
 <!-- end -->
 
@@ -180,6 +185,12 @@ A button with a text: bordered, or `primary`, `danger` or `quiet`. Tab reaches i
 | `.loading(loading)` | Works on what was asked: it shows a turning ring, cannot be pressed again and keeps the focus. |
 | `.on_click(click)` | What a press does. |
 | `.others(entries)` | Splits the button: a part with an arrow at its end opens other ways to do the same. |
+| `.wide()` | As wide as what it is in, for the main action of a narrow pane. |
+| `.menu(entries)` | A press opens a menu under the button instead. An arrow at its end says so. |
+| `.menu_above(entries)` | The same with the menu over the button, for one at the foot of the window. |
+| `.back_to(field)` | What has the focus once the menu closes, such as the field that the button belongs to. Else the button keeps it. |
+| `.note(text)` | Muted text after the label, such as the setting that goes with it. |
+| `.focus(handle)` | Follows the focus with a handle of yours, to move the focus to the button with it. |
 
 ### Rest
 

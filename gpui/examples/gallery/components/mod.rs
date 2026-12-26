@@ -11,6 +11,7 @@ mod accordion;
 mod avatar;
 mod badge;
 mod banner;
+mod bars;
 mod breadcrumbs;
 mod button;
 mod card;
@@ -30,6 +31,7 @@ mod document_tabs;
 mod empty_state;
 mod error_state;
 mod file_picker;
+mod heat_map;
 mod hover_card;
 mod icon;
 mod icon_button;
@@ -139,6 +141,8 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("timeline", timeline::SAMPLES),
     ("table", table::SAMPLES),
     ("charts", charts::SAMPLES),
+    ("bars", bars::SAMPLES),
+    ("heat-map", heat_map::SAMPLES),
     ("text", text::SAMPLES),
     ("page", page::SAMPLES),
     ("window-bar", window_bar::SAMPLES),

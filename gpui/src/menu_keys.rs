@@ -11,7 +11,7 @@ use crate::held::once;
 use crate::keys::tab_from;
 use crate::layer::rest_of_click;
 use crate::letters::{Letters, find};
-use crate::menu::{Entry, Looks, Room, filled, looks};
+use crate::menu::{Entry, Looks, MOST_H, Room, filled, looks};
 
 actions!(
     tilework,
@@ -89,7 +89,7 @@ pub(crate) struct Shape {
 impl Shape {
     pub(crate) fn scrolls() -> Self {
         Self {
-            max_h: Some(px(420.)),
+            max_h: Some(MOST_H),
             ..Self::default()
         }
     }
@@ -146,7 +146,7 @@ impl MenuKeys {
                 (Some(menu), Marked::Entry(at)) if same => this.mark(&menu, at, window, cx),
                 (Some(menu), _) => {
                     menu.update(cx, |menu, cx| {
-                        menu.rebuild(window, cx, |menu, window, _| this.fill(menu, window))
+                        menu.rebuild(window, cx, |menu, window, cx| this.fill(menu, window, cx))
                     });
                     this.open.update(cx, |open, _| open.marked = Marked::None);
                 }
@@ -155,7 +155,7 @@ impl MenuKeys {
         });
     }
 
-    fn fill(&self, menu: PopupMenu, window: &Window) -> PopupMenu {
+    fn fill(&self, menu: PopupMenu, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
         let room = Room::new(self.font.clone(), window);
         let Shape { max_h, min_w, title } = &self.shape;
         let menu = match max_h {
@@ -164,11 +164,11 @@ impl MenuKeys {
         };
         let menu = min_w.iter().fold(menu, |menu, w| menu.min_w(*w));
         let menu = title.iter().fold(menu, |menu, title| menu.label(title.clone()));
-        filled(menu, &self.entries, &room, window)
+        filled(menu, &self.entries, &room, window, cx)
     }
 
     // Fills a menu that opens.
-    pub(crate) fn build(&self, menu: PopupMenu, window: &Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+    pub(crate) fn build(&self, menu: PopupMenu, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
         let this = cx.weak_entity();
         self.clicked.set(false);
         self.open.update(cx, |open, _| {
@@ -180,7 +180,12 @@ impl MenuKeys {
                 ..Open::default()
             };
         });
-        self.fill(menu, window)
+        self.fill(menu, window, cx)
+    }
+
+    // The entries the keys go through.
+    fn pickable(&self) -> impl Iterator<Item = &Entry> {
+        self.entries.iter().filter(|e| !e.off)
     }
 
     // The menu, while it has the focus.
@@ -192,10 +197,10 @@ impl MenuKeys {
     fn mark(&self, menu: &Entity<PopupMenu>, to: usize, window: &mut Window, cx: &mut App) {
         // Marks none, and the arrows start at an end.
         menu.update(cx, |menu, cx| {
-            menu.rebuild(window, cx, |menu, window, _| self.fill(menu, window))
+            menu.rebuild(window, cx, |menu, window, cx| self.fill(menu, window, cx))
         });
         let focus = menu.focus_handle(cx);
-        if to + 1 == self.entries.len() {
+        if to + 1 == self.pickable().count() {
             focus.dispatch_action(&SelectUp, window, cx);
         } else {
             for _ in 0..=to {
@@ -211,7 +216,7 @@ impl MenuKeys {
     // Says whether it was a key for the menu.
     fn press(&self, key: &Keystroke, window: &mut Window, cx: &mut App) -> bool {
         let held = key.modifiers;
-        if held.control || held.alt || held.platform || held.function || self.entries.is_empty() {
+        if held.control || held.alt || held.platform || held.function || self.pickable().next().is_none() {
             return false;
         }
         let Some(menu) = self.menu(window, cx) else {
@@ -220,9 +225,9 @@ impl MenuKeys {
         let now = cx.background_executor().now();
         let to = match key.key.as_str() {
             "home" if !held.shift => Some(0),
-            "end" if !held.shift => Some(self.entries.len() - 1),
+            "end" if !held.shift => Some(self.pickable().count() - 1),
             _ => {
-                let names = self.entries.iter().map(|e| e.label.clone()).enumerate();
+                let names = self.pickable().map(|e| e.label.clone()).enumerate();
                 let found = self.open.update(cx, |open, _| {
                     let at = match open.marked(window) {
                         Marked::Entry(at) => Some(at),
@@ -265,7 +270,11 @@ impl MenuKeys {
         };
         let step = |keys: Self, down: bool| {
             move |window: &mut Window, cx: &mut App| {
-                let len = keys.entries.len();
+                // Those of a menu at its side are not counted.
+                if keys.menu(window, cx).is_none() {
+                    return;
+                }
+                let len = keys.pickable().count();
                 keys.open.update(cx, |open, _| open.step(down, len, window));
             }
         };

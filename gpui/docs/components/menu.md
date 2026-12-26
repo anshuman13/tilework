@@ -2,7 +2,7 @@
 title: Menu
 group: Over the page
 summary: Opens a list of actions, choices or filters at a button.
-names: [menu::more, menu::button, menu::button_on, menu::RowMenu, menu::on_right_click, menu::select, menu::count, menu::filter, menu::filter_on, menu::Entry, kit::menu_item, kit::menu_row, menu::choose, menu::Choose, menu::more_small, menu::fill]
+names: [menu::more, menu::button, menu::button_on, menu::RowMenu, menu::on_right_click, menu::select, menu::count, menu::filter, menu::filter_on, menu::Entry, kit::menu_item, kit::menu_row, menu::choose, menu::Choose, menu::more_small, menu::icon, menu::fill]
 also: [dropdown, action menu, action list, context menu, right-click]
 related: [button, select, list-row, search-field]
 since: 0.1.0
@@ -192,7 +192,8 @@ kit::title_bar("Trips", None, &c)
 | `kit::menu_row(label, key, cx)` | The content of a `menu_item`, for an item that adds something of its own. |
 | `menu::choose(id, entries)` | A button that shows the entry that is on, with its mark, and opens the entries. `select` is the same for a name that you have already. |
 | `menu::more_small(id, entries)` | The same as `more`, small, for the end of a line of text or the head of a picture. |
-| `menu::fill(menu, entries, window)` | Fills a menu of gpui-kit with entries, for a button of your own that opens one. |
+| `menu::icon(id, icon, name, entries)` | A button with only an icon that opens a menu, such as the ways to add something. Its name is its tooltip. |
+| `menu::fill(menu, entries, window, cx)` | Fills a menu of gpui-kit with entries, for a button of your own that opens one. |
 
 ### menu::RowMenu
 
@@ -201,6 +202,7 @@ The menu button of a row, from `button` or `button_on`.
 | Name | What it does |
 | --- | --- |
 | `.of(name)` | The name of the row. The tooltip and a screen reader then say "More for Oslo", which tells the buttons of a list apart. |
+| `.in_place_of(el)` | What stands in its place until it shows, such as when the row was changed. |
 
 ### menu::Entry
 
@@ -210,9 +212,12 @@ One item of a menu and what it does.
 | --- | --- |
 | `menu::Entry::new(label, icon, act)` | An item with a codicon before it, or none when `icon` is empty. |
 | `menu::Entry::toggle(label, on, act)` | An item of a filter menu. |
+| `menu::Entry::within(label, entries)` | An item that opens more items at its side. |
 | `.on(on)` | The one of its menu that is chosen has a tick. |
 | `.mark(icon, color)` | An icon in a colour of its own that says what the item is, such as the state it stands for. |
 | `.note(text)` | Muted text at the right, such as when it was used last. |
+| `.about(text)` | Muted text under the label that says what the item is for. |
+| `.disabled(disabled)` | Cannot be picked now. Say why in its `note` where that is not plain. |
 | `.run(window, cx)` | Does what the item does, for a button beside the menu that repeats it. |
 | `.danger()` | Marks an item that deletes or drops something: it is red, under a line. |
 | `.apart()` | Starts a new part of the menu, with a line above the item. |

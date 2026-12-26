@@ -289,7 +289,7 @@ public fun SectionHeader(
         onToggle != null -> Modifier.clickable(role = Role.Button, onClick = onToggle)
         else -> Modifier
     }
-    val inset = if (LocalSheetPadded.current) 0.dp else Tokens.listPad
+    val inset = edgePad
     Row(
         modifier.fillMaxWidth().padding(top = Tokens.sp4, end = inset),
         verticalAlignment = Alignment.CenterVertically,

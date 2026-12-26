@@ -2,9 +2,12 @@ package io.github.anshuman13.tilework
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -12,7 +15,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -26,6 +31,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.colors.TileworkColors
 import androidx.compose.material3.Text as M3Text
 
@@ -265,4 +272,54 @@ internal fun marked(text: String, query: String, mark: SpanStyle): AnnotatedStri
             at = text.indexOf(word, at + word.length, ignoreCase = true)
         }
     }
+}
+
+/**
+ * The space from the side of the page to what stands here: none inside something that has its own, such as a [Sheet],
+ * else [Tokens.listPad]. For what your app lays out itself beside a [SectionHeader].
+ */
+public val edgePad: Dp @Composable get() = if (LocalSheetPadded.current) 0.dp else Tokens.listPad
+
+/**
+ * Put this around parts in a box of your own that already has space at its sides, so a [SectionHeader] in it does not
+ * add its own.
+ *
+ * @param content What is in the box.
+ * @sample io.github.anshuman13.tilework.samples.WithinPaddingSample
+ */
+@Composable
+public fun WithinPadding(content: @Composable () -> Unit): Unit =
+    CompositionLocalProvider(LocalSheetPadded provides true, content = content)
+
+/**
+ * The title of a page whose bar has none: it stands under the bar and scrolls away with the rest.
+ *
+ * @param text The title.
+ * @sample io.github.anshuman13.tilework.samples.PageTitleSample
+ */
+@Composable
+public fun PageTitle(text: String, modifier: Modifier = Modifier): Unit = Text(
+    text,
+    modifier.fillMaxWidth().semantics { heading() }.padding(horizontal = edgePad, vertical = Tokens.sp4),
+    style = Type.pageTitle,
+    color = palette.fg
+)
+
+/**
+ * A line of help under what it is about, or what went wrong there.
+ *
+ * @param text The line; nothing shows while it is empty.
+ * @param error Shows it in the colour of a failure and lets TalkBack read it when it comes.
+ * @sample io.github.anshuman13.tilework.samples.HintLineSample
+ */
+@Composable
+public fun HintLine(text: String, modifier: Modifier = Modifier, error: Boolean = false) {
+    if (text.isEmpty()) return
+    val spoken = if (error) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
+    Text(
+        text,
+        modifier.fillMaxWidth().then(spoken).padding(horizontal = edgePad, vertical = Tokens.sp4),
+        style = Type.subheadline,
+        color = if (error) palette.err else palette.fgMuted
+    )
 }

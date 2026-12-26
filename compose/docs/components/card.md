@@ -98,7 +98,7 @@ The same rows without a card, for a page that is one list. Provide `LocalFlatGro
 
 ### With a picture
 
-For things people know by how they look. A `CoverCard` draws the picture 16 to 10 above the name.
+For things people know by how they look. A `CoverCard` draws the picture 16 to 10 above the name. `onLongClick` runs on a long press.
 
 ![A map above "Trip to the coast" with three dots](images/card-with-a-picture-light.png)
 
@@ -229,6 +229,7 @@ A card with a picture on top and a name under it, for things people know by how 
 | `meta` | `String?` | `null` | A muted line under it. |
 | `selected` | `Boolean` | `false` | Shows it as chosen. |
 | `menu` | `(@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?` | `null` | The items behind a `MoreButton` beside the name. |
+| `onLongClick` | `(() -> Unit)?` | `null` | Runs on a long press, such as to open a menu of your own. |
 | `cover` | `@Composable BoxScope.() -> Unit` | required | The picture, drawn 16 to 10 over the full width. |
 
 ### CardGrid

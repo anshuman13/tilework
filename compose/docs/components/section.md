@@ -2,7 +2,7 @@
 title: Section
 group: Layout
 summary: The name over a group of rows.
-names: [SectionHeader]
+names: [SectionHeader, HintLine, WithinPadding, edgePad]
 related: [card, list-row, accordion]
 since: 0.1.0
 ---
@@ -90,6 +90,36 @@ Column {
 ```
 <!-- end -->
 
+### A line of help
+
+For what people should know about the group, or what went wrong there. Put a `HintLine` under it, with `error` for a failure.
+
+![A muted line, and a red one that says the name was not saved](images/section-a-line-of-help-light.png)
+
+<!-- code: HintLineSample -->
+```kotlin
+Column {
+    HintLine("Changes show on your other phone in a minute.")
+    HintLine("Could not save the name", error = true)
+}
+```
+<!-- end -->
+
+### In a box
+
+A header has space at its sides. Put `WithinPadding` around it in a box that has its own. `edgePad` is that space, for what you lay out yourself.
+
+![This week above a line of text, both in one box](images/section-in-a-box-light.png)
+
+<!-- code: WithinPaddingSample -->
+```kotlin
+Panel(Modifier.fillMaxWidth().padding(horizontal = Tokens.listPad)) {
+    WithinPadding { SectionHeader("This week") }
+    Text("Water the tomatoes")
+}
+```
+<!-- end -->
+
 ## Do and don't
 
 - Do leave out a group that has no rows.
@@ -103,6 +133,7 @@ Column {
 - People who use TalkBack can jump from one to the next, as with a `Heading`.
 - TalkBack offers to expand or collapse a group that folds.
 - A long name wraps.
+- TalkBack reads a `HintLine` with `error` when it comes.
 
 ## API
 
@@ -122,3 +153,29 @@ The label over a group of rows, with a count and actions; with `onToggle` it fol
 | `icon` | `String?` | `null` | The name of an icon before the name. |
 | `menu` | `(@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?` | `null` | What a long press offers for the whole group; call `dismiss` in each item. |
 | `action` | `(@Composable RowScope.() -> Unit)?` | `null` | Buttons at the end. |
+
+### HintLine
+
+A line of help under what it is about, or what went wrong there.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `text` | `String` | required | The line; nothing shows while it is empty. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `error` | `Boolean` | `false` | Shows it in the colour of a failure and lets TalkBack read it when it comes. |
+
+### WithinPadding
+
+Put this around parts in a box of your own that already has space at its sides, so a `SectionHeader` in it does not add its own.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `content` | `@Composable () -> Unit` | required | What is in the box. |
+
+### edgePad
+
+The space from the side of the page to what stands here: none inside something that has its own, such as a `Sheet`, else `Tokens.listPad`. For what your app lays out itself beside a `SectionHeader`.
+
+```kotlin
+val edgePad: Dp @Composable get()
+```

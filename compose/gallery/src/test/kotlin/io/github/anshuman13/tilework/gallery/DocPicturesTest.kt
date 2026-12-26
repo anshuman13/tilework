@@ -60,7 +60,8 @@ private val EXAMPLE = Regex("""internal fun (\w+Sample)\(\) \{\n([\s\S]*?)\n\}\n
 /** Components with their own space at the sides, or that run from side to side. */
 private val WIDE = Regex(
     """\b(ListRow|SettingsRow|Group|SectionHeader|PageHeader|CloseHeader|NavBar|NavRail|Tabs|Breadcrumbs|Accordion|""" +
-        """Tree|ButtonRow|ChipRow|SearchField|Steps|TimelineRow|KeyValueList|SkeletonRows|SwipeRow|LoadMore)\s*[({]"""
+        """Tree|ButtonRow|ChipRow|SearchField|Steps|TimelineRow|KeyValueList|SkeletonRows|SwipeRow|LoadMore|""" +
+        """PageTitle|HintLine)\s*[({]"""
 )
 
 /** Pages with something over the full height, which are drawn on a low phone. */

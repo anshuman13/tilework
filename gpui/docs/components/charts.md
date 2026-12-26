@@ -4,7 +4,7 @@ group: Content
 summary: Shows how values change over days, as a line.
 names: [chart::chart, chart::Chart, chart::Series, chart::Stroke, chart::Reading, chart::cursor, chart::Cursor, chart::head, chart::head_of, chart::spark, chart::number_text, chart::percent_text, chart::day_text]
 also: [graph, plot, line chart, sparkline]
-related: [table, progress]
+related: [bars, heat-map, table]
 since: 0.1.0
 ---
 
@@ -121,7 +121,7 @@ let chart = chart::chart("price", &self.pointed, vec![line], chart::number_text)
 ## When not to use
 
 - For a few values, use a [table](table.md).
-- For a share of a whole, use a [progress bar](progress.md).
+- For amounts side by side or shares of a whole, use [bars](bars.md).
 - For one number, use a [stat](stat.md).
 
 ## Do and don't

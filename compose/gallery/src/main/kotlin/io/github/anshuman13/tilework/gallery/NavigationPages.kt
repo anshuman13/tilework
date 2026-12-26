@@ -25,6 +25,7 @@ import io.github.anshuman13.tilework.LocalMenuDot
 import io.github.anshuman13.tilework.NavBar
 import io.github.anshuman13.tilework.NavRail
 import io.github.anshuman13.tilework.PageHeader
+import io.github.anshuman13.tilework.PageTitle
 import io.github.anshuman13.tilework.RailItem
 import io.github.anshuman13.tilework.SideDrawer
 import io.github.anshuman13.tilework.SlotText
@@ -51,7 +52,7 @@ fun mainPages(): List<RailItem> {
 }
 
 val navigationPages = listOf(
-    Page("Page header", "PageHeader", "CloseHeader") {
+    Page("Page header", "PageHeader", "CloseHeader", "PageTitle") {
         Sample("Top page", wide = true) { PageHeader("Notes", onMenu = {}) { IconBtn("search", "Search", {}) } }
         Sample("A dot on the menu", wide = true) {
             CompositionLocalProvider(LocalMenuDot provides "3 need an answer") { PageHeader("Notes", onMenu = {}) }
@@ -68,6 +69,10 @@ val navigationPages = listOf(
         Samples("A count, a title", wide = true) {
             Part("To close, with a count") { CloseHeader("1 of 8", {}) { IconBtn("share", "Share", {}) } }
             Part("To close, with a title") { CloseHeader("Garden plan", {}, title = true) }
+        }
+        Sample("Title under the bar", wide = true) {
+            PageHeader("", onBack = {})
+            PageTitle("Garden plan")
         }
     },
     Page("Navigation bar", "NavBar") { Sample("Three pages", wide = true) { NavBar(mainPages()) } },

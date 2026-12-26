@@ -4,7 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -175,6 +175,7 @@ private const val COVER_RATIO = 1.6f
  * @param meta A muted line under it.
  * @param selected Shows it as chosen.
  * @param menu The items behind a [MoreButton] beside the name.
+ * @param onLongClick Runs on a long press, such as to open a menu of your own.
  * @param cover The picture, drawn 16 to 10 over the full width.
  * @sample io.github.anshuman13.tilework.samples.CoverCardSample
  */
@@ -186,13 +187,15 @@ public fun CoverCard(
     meta: String? = null,
     selected: Boolean = false,
     menu: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
     cover: @Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(Tokens.radiusLg)
     Column(
         modifier.fillMaxWidth().clip(shape).background(if (selected) palette.selected else palette.groupCard)
             .border(Tokens.hairline, if (selected) palette.borderStrong else palette.border, shape)
-            .clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected }
+            .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
+            .semantics { this.selected = selected }
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(COVER_RATIO).background(palette.fill), content = cover)
         Divider()

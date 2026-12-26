@@ -81,6 +81,7 @@ Code in a box with its language and a copy button. `colored` is the same text wi
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `lang` | `String` | `""` | The language, as written above the code. |
 | `colored` | `AnnotatedString?` | `null` | The same text with syntax colours. |
+| `found` | `Found?` | `null` | What a search found in the code. |
 | `actions` | `@Composable RowScope.() -> Unit` | `{}` | Icon buttons before the copy button. |
 
 ### Mono

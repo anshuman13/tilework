@@ -1,10 +1,12 @@
 //! The line chart: series over real dates with three value lines, a hovered day, and the arrow keys. Also the number
 //! over a chart, and the small line of a table row. The page that shows a chart holds its [`Cursor`], so the number can
-//! follow the day under the mouse.
+//! follow the day under the mouse. The bars of a list, a bar split in shares and a heat map are here too.
 
 mod axis;
+mod heat;
 mod plot;
 mod series;
+mod share;
 
 use std::fmt;
 use std::rc::Rc;
@@ -12,10 +14,12 @@ use std::rc::Rc;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+pub use heat::{HeatMap, HeatTile, heat_legend, heat_map};
 use plot::Plot;
 pub use plot::spark;
 pub use series::{Reading, Series, Stroke};
 use series::{date, days, nearest, number, strokes, walk};
+pub use share::{Part, Scale, bar, split_bar, split_legend, swatch};
 
 use crate::colours::Colors;
 use crate::hooks::hooks;

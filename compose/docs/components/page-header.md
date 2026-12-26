@@ -2,7 +2,7 @@
 title: Page header
 group: Navigation
 summary: The top of a page: its name, the way back and up to two actions.
-names: [PageHeader, CloseHeader, LocalMenuDot]
+names: [PageHeader, CloseHeader, PageTitle, LocalMenuDot]
 related: [app-scaffold, icon-button, menu, side-drawer]
 since: 0.1.0
 ---
@@ -72,6 +72,18 @@ CloseHeader("1 of 8", onClose = {}) { IconBtn("share", "Share", onClick = {}) }
 ```
 <!-- end -->
 
+### Title under the bar
+
+For a page that reads as a text. The title scrolls away with it. Give `PageHeader` an empty title and start the page with a `PageTitle`.
+
+!["Garden plan" in a large size](images/page-header-title-under-the-bar-light.png)
+
+<!-- code: PageTitleSample -->
+```kotlin
+PageTitle("Garden plan")
+```
+<!-- end -->
+
 ## States
 
 A long title takes two lines at most, and a tap shows the rest.
@@ -118,6 +130,15 @@ The top of a page that covers everything, such as a picture or a step: a cross, 
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `title` | `Boolean` | `false` | Shows the text as the title of the page, beside the cross. |
 | `action` | `(@Composable () -> Unit)?` | `null` | One icon button. |
+
+### PageTitle
+
+The title of a page whose bar has none: it stands under the bar and scrolls away with the rest.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `text` | `String` | required | The title. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 
 ### LocalMenuDot
 

@@ -361,6 +361,25 @@ public final class io/github/anshuman13/tilework/FormatKt {
 	public static synthetic fun plural$default (ILjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
 }
 
+public final class io/github/anshuman13/tilework/Found {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/lang/String;Z)Lio/github/anshuman13/tilework/Found;
+	public static synthetic fun copy$default (Lio/github/anshuman13/tilework/Found;Ljava/lang/String;ZILjava/lang/Object;)Lio/github/anshuman13/tilework/Found;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getQuery ()Ljava/lang/String;
+	public final fun getWord ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anshuman13/tilework/FoundKt {
+	public static final fun FoundText-kye4rC8 (Landroidx/compose/ui/text/AnnotatedString;Lio/github/anshuman13/tilework/Found;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;IIZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class io/github/anshuman13/tilework/HeadingRole : java/lang/Enum {
 	public static final field Headline Lio/github/anshuman13/tilework/HeadingRole;
 	public static final field LargeTitle Lio/github/anshuman13/tilework/HeadingRole;
@@ -432,10 +451,14 @@ public final class io/github/anshuman13/tilework/KeyValueTone : java/lang/Enum {
 
 public final class io/github/anshuman13/tilework/LayoutKt {
 	public static final fun Heading (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lio/github/anshuman13/tilework/HeadingRole;Landroidx/compose/runtime/Composer;II)V
+	public static final fun HintLine (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
 	public static final fun Link (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lio/github/anshuman13/tilework/TextRole;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun PageTitle (Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public static final fun SlotText-Zu_vkjU (Ljava/lang/String;Landroidx/compose/ui/Modifier;JLandroidx/compose/ui/text/font/FontWeight;IILandroidx/compose/runtime/Composer;II)V
 	public static final fun Text-Rqo2d0I (Landroidx/compose/ui/text/AnnotatedString;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;JIIZILandroidx/compose/ui/text/font/FontWeight;Landroidx/compose/ui/text/font/FontStyle;Landroidx/compose/ui/text/style/TextAlign;Ljava/util/Map;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
 	public static final fun Text-Y5Cmw6U (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lio/github/anshuman13/tilework/TextRole;Lio/github/anshuman13/tilework/TextTone;Landroidx/compose/ui/text/TextStyle;JIIZILandroidx/compose/ui/text/font/FontWeight;Landroidx/compose/ui/text/font/FontStyle;Landroidx/compose/ui/text/style/TextAlign;Landroidx/compose/ui/text/style/TextDecoration;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
+	public static final fun WithinPadding (Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun getEdgePad (Landroidx/compose/runtime/Composer;I)F
 	public static final fun highlight (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/text/AnnotatedString;
 	public static final fun textStyle (Lio/github/anshuman13/tilework/TextRole;)Landroidx/compose/ui/text/TextStyle;
 }
@@ -459,8 +482,8 @@ public final class io/github/anshuman13/tilework/LowContrast {
 }
 
 public final class io/github/anshuman13/tilework/MarkdownKt {
-	public static final fun CodeBlock (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/text/AnnotatedString;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
-	public static final fun Markdown (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function5;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CodeBlock (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/text/AnnotatedString;Lio/github/anshuman13/tilework/Found;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Markdown (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function6;ZLio/github/anshuman13/tilework/Found;ZLandroidx/compose/runtime/Composer;III)V
 	public static final fun bottomFade (Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
 	public static final fun edgeFade (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;)Landroidx/compose/ui/Modifier;
 }
@@ -470,7 +493,7 @@ public final class io/github/anshuman13/tilework/MarksKt {
 	public static final fun AvatarGroup (Ljava/util/List;Landroidx/compose/ui/Modifier;ILio/github/anshuman13/tilework/AvatarSize;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun Card (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun CardGrid (Ljava/util/List;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
-	public static final fun CoverCard (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CoverCard (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun PartBar (Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public static final fun VerticalDivider-iJQMabo (Landroidx/compose/ui/Modifier;JLandroidx/compose/runtime/Composer;II)V
 }
@@ -601,7 +624,7 @@ public final class io/github/anshuman13/tilework/SheetsKt {
 	public static final fun MenuLabel (Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public static final fun MenuSeparator (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public static final fun MoreButton (Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/MutableState;Ljava/lang/String;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
-	public static final fun PageSheet-mwpFuRA (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;JLandroidx/compose/foundation/ScrollState;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun PageSheet-ueL0Wzs (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;JLandroidx/compose/foundation/ScrollState;Lio/github/anshuman13/tilework/SnackState;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun Sheet (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Landroidx/compose/foundation/ScrollState;ZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 	public static final fun SnackHost (Lio/github/anshuman13/tilework/SnackState;Landroidx/compose/ui/Modifier;Lio/github/anshuman13/tilework/SnackFloor;Landroidx/compose/runtime/Composer;II)V
 	public static final fun TextDialog (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ILjava/lang/String;Landroidx/compose/runtime/Composer;II)V

@@ -10,7 +10,7 @@ use gpui_kit::component::menu::{ContextMenuExt, DropdownMenu, PopupMenu, PopupMe
 use gpui_kit::component::{Icon, Selectable, Side, Sizable, Theme as Base};
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    Anchor, AnyElement, App, ElementId, FocusHandle, Font, Hsla, Interactivity, Pixels, Rems, SharedString,
+    Anchor, AnyElement, App, Context, ElementId, FocusHandle, Font, Hsla, Interactivity, Pixels, Rems, SharedString,
     StyleRefinement, TruncateFrom, Window, canvas, div, fill as quad, font, px, rems, transparent_black,
 };
 
@@ -37,6 +37,10 @@ const MOST_CHOSEN: Pixels = px(260.);
 // The most it makes a menu wide, and the size of its text.
 const MOST_W: Rems = rems(31.25);
 const TEXT: Rems = rems(0.875);
+// The height from which a menu scrolls.
+pub(crate) const MOST_H: Pixels = px(420.);
+// The most the second line of an entry takes.
+const ABOUT_W: Pixels = px(400.);
 
 /// One item of a menu and what it does.
 ///
@@ -65,6 +69,9 @@ pub struct Entry {
     note: Option<SharedString>,
     keys: Option<&'static str>,
     on: bool,
+    pub(crate) off: bool,
+    about: Option<SharedString>,
+    within: Option<Rc<Vec<Entry>>>,
     act: Act,
 }
 
@@ -78,6 +85,9 @@ impl fmt::Debug for Entry {
             .field("note", &self.note)
             .field("keys", &self.keys)
             .field("on", &self.on)
+            .field("off", &self.off)
+            .field("about", &self.about)
+            .field("within", &self.within)
             .finish_non_exhaustive()
     }
 }
@@ -99,6 +109,9 @@ impl Entry {
             note: None,
             keys: None,
             on: false,
+            off: false,
+            about: None,
+            within: None,
             act: Rc::new(act),
         }
     }
@@ -108,6 +121,14 @@ impl Entry {
         Self {
             on,
             ..Self::new(label, "", act)
+        }
+    }
+
+    /// An item that opens more items at its side.
+    pub fn within(label: impl Into<SharedString>, entries: Vec<Entry>) -> Self {
+        Self {
+            within: Some(Rc::new(entries)),
+            ..Self::new(label, "", |_, _| {})
         }
     }
 
@@ -127,6 +148,18 @@ impl Entry {
     /// Muted text at the right, such as when it was used last.
     pub fn note(mut self, text: impl Into<SharedString>) -> Self {
         self.note = Some(text.into()).filter(|text| !text.is_empty());
+        self
+    }
+
+    /// Muted text under the label that says what the item is for.
+    pub fn about(mut self, text: impl Into<SharedString>) -> Self {
+        self.about = Some(text.into()).filter(|text| !text.is_empty());
+        self
+    }
+
+    /// Cannot be picked now. Say why in its [`note`](Self::note) where that is not plain.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.off = disabled;
         self
     }
 
@@ -162,18 +195,34 @@ impl Entry {
 }
 
 // What an entry shows, to see whether an open menu is still right.
-pub(crate) type Looks = Vec<(SharedString, &'static str, Option<SharedString>, bool)>;
+#[derive(PartialEq, Eq)]
+pub(crate) struct Shown {
+    texts: [Option<SharedString>; 3],
+    icon: &'static str,
+    on: bool,
+    off: bool,
+    within: Looks,
+}
+
+pub(crate) type Looks = Vec<Shown>;
 
 pub(crate) fn looks(entries: &[Entry]) -> Looks {
-    let look = |e: &Entry| (e.label.clone(), e.icon, e.note.clone(), e.on);
+    let look = |e: &Entry| Shown {
+        texts: [Some(e.label.clone()), e.note.clone(), e.about.clone()],
+        icon: e.icon,
+        on: e.on,
+        off: e.off,
+        within: e.within.as_ref().map_or_else(Vec::new, |more| looks(more)),
+    };
     entries.iter().map(look).collect()
 }
 
-fn icon(name: &str) -> Icon {
+fn glyph(name: &str) -> Icon {
     Icon::empty().path(icons::path(name))
 }
 
 /// The room for a menu in its window.
+#[derive(Clone)]
 pub(crate) struct Room {
     font: Font,
     wide: Pixels,
@@ -211,47 +260,64 @@ impl Room {
 /// use gpui_kit::component::{button::Button, menu::DropdownMenu};
 /// use tilework_gpui::menu::{self, Entry};
 /// # fn example() -> impl IntoElement {
-/// Button::new("later").label("Later").dropdown_menu(|m, window, _| {
-///     menu::fill(m, &[Entry::new("Tomorrow", "", |_, _| println!("tomorrow"))], window)
+/// Button::new("later").label("Later").dropdown_menu(|m, window, cx| {
+///     menu::fill(m, &[Entry::new("Tomorrow", "", |_, _| println!("tomorrow"))], window, cx)
 /// })
 /// # }
 /// ```
-pub fn fill(menu: PopupMenu, entries: &[Entry], window: &Window) -> PopupMenu {
-    filled(menu, entries, &Room::new(font(tokens::FONT_UI), window), window)
+pub fn fill(menu: PopupMenu, entries: &[Entry], window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+    let room = Room::new(font(tokens::FONT_UI), window);
+    filled(menu, entries, &room, window, cx)
 }
 
-pub(crate) fn filled(menu: PopupMenu, entries: &[Entry], room: &Room, window: &Window) -> PopupMenu {
+pub(crate) fn filled(
+    menu: PopupMenu,
+    entries: &[Entry],
+    room: &Room,
+    window: &mut Window,
+    cx: &mut Context<PopupMenu>,
+) -> PopupMenu {
     // A tick at the left would stand in the place of an icon.
-    let at_end = entries.iter().any(|e| !e.icon.is_empty() || e.note.is_some());
+    let at_end = entries
+        .iter()
+        .any(|e| !e.icon.is_empty() || e.note.is_some() || e.about.is_some());
     let menu = if at_end { menu.check_side(Side::Right) } else { menu };
     let icons = entries.iter().any(|e| e.on && !at_end || !e.icon.is_empty());
     // Notes end in one line, with a tick after them or not.
     let ticks = at_end && entries.iter().any(|e| e.on);
-    entries.iter().enumerate().fold(menu.max_w(room.wide), |m, (i, e)| {
-        let m = if i > 0 && (e.apart || e.danger && !entries[i - 1].danger) {
-            m.separator()
-        } else {
-            m
-        };
-        let m = match &e.group {
+    let mut m = menu.max_w(room.wide);
+    for (i, e) in entries.iter().enumerate() {
+        if i > 0 && (e.apart || e.danger && !entries[i - 1].danger) {
+            m = m.separator();
+        }
+        if let Some(name) = &e.group {
             // gpui-kit breaks a long one over more lines.
-            Some(name) => m.label(room.cut(name, icons, window).unwrap_or_else(|| name.clone())),
-            None => m,
-        };
+            m = m.label(room.cut(name, icons, window).unwrap_or_else(|| name.clone()));
+        }
+        if let Some(more) = e.within.as_ref().filter(|_| !e.off) {
+            let (more, room) = (more.clone(), room.clone());
+            m = m.submenu(e.label.clone(), window, cx, move |m, window, cx| {
+                filled(m.max_h(MOST_H).scrollable(true), &more, &room, window, cx)
+            });
+            continue;
+        }
         let act = e.act.clone();
-        let item = if e.keys.is_some() || e.note.is_some() || room.cut(&e.label, icons, window).is_some() {
+        let own = e.keys.is_some() || e.note.is_some() || e.about.is_some();
+        let item = if own || room.cut(&e.label, icons, window).is_some() {
             drawn(e, icons, ticks && !e.on)
         } else {
             let item = PopupMenuItem::new(e.label.clone());
             let item = if e.danger { item.danger() } else { item };
             if e.icon.is_empty() { item } else { item.icon(lead(e)) }
         };
-        m.item(item.checked(e.on).on_click(move |_, window, cx| act(window, cx)))
-    })
+        let item = item.checked(e.on).disabled(e.off);
+        m = m.item(item.on_click(move |_, window, cx| act(window, cx)));
+    }
+    m
 }
 
 fn lead(e: &Entry) -> Icon {
-    let icon = icon(e.icon);
+    let icon = glyph(e.icon);
     match e.mark {
         Some(color) => icon.text_color(color),
         None => icon,
@@ -261,7 +327,8 @@ fn lead(e: &Entry) -> Icon {
 // gpui-kit shows only the keys of an action and has no tooltip for a label it cuts, so an entry with keys or a long label
 // draws what is in it. `icons` says whether the menu has room for them, and `bare` that others have a tick at the end.
 fn drawn(e: &Entry, icons: bool, bare: bool) -> PopupMenuItem {
-    let (label, note, keys, danger, name) = (e.label.clone(), e.note.clone(), e.keys, e.danger, e.icon);
+    let (label, note, keys, name) = (e.label.clone(), e.note.clone(), e.keys, e.icon);
+    let (about, danger) = (e.about.clone(), e.danger && !e.off);
     let item = PopupMenuItem::element(move |_, cx| {
         let c = Theme::of(cx).c;
         div()
@@ -282,7 +349,7 @@ fn drawn(e: &Entry, icons: bool, bare: bool) -> PopupMenuItem {
                         .left(-ICON_ROOM)
                         .flex()
                         .items_center()
-                        .child(icon(name).xsmall().text_color(c.err)),
+                        .child(glyph(name).xsmall().text_color(c.err)),
                 )
             })
             .child(
@@ -290,7 +357,17 @@ fn drawn(e: &Entry, icons: bool, bare: bool) -> PopupMenuItem {
                     .flex_1()
                     .min_w_0()
                     .when(danger, |d| d.text_color(c.err))
-                    .child(kit::name_first(label.clone(), &Cut::default(), true)),
+                    .child(kit::name_first(label.clone(), &Cut::default(), true))
+                    .when_some(about.clone(), |d, about| {
+                        d.py(tokens::SPACE_4).child(
+                            div()
+                                .max_w(ABOUT_W)
+                                .truncate()
+                                .text_size(tokens::TEXT_SMALL)
+                                .text_color(c.fg_muted)
+                                .child(about),
+                        )
+                    }),
             )
             .children(note.clone().map(|note| {
                 div()
@@ -308,15 +385,16 @@ fn drawn(e: &Entry, icons: bool, bare: bool) -> PopupMenuItem {
                     .child(key_hint(keys))
             }))
     })
-    .accessibility_label(match &e.note {
-        Some(note) => format!("{}, {note}", e.label).into(),
-        None => e.label.clone(),
+    .accessibility_label({
+        let texts = [Some(&e.label), e.note.as_ref(), e.about.as_ref()];
+        let texts: Vec<&str> = texts.into_iter().flatten().map(|text| text.as_ref()).collect();
+        SharedString::from(texts.join(", "))
     });
     if name.is_empty() {
         item
     } else if danger {
         // Keeps the room. The one that shows is drawn over the red.
-        item.icon(icon(name).text_color(transparent_black()))
+        item.icon(glyph(name).text_color(transparent_black()))
     } else {
         item.icon(lead(e))
     }
@@ -378,6 +456,7 @@ pub fn button_on(key: &str, on: bool, entries: Rc<Vec<Entry>>) -> RowMenu {
         key: key.to_owned().into(),
         name: None,
         on,
+        over: None,
         entries,
     }
 }
@@ -389,6 +468,7 @@ pub struct RowMenu {
     key: SharedString,
     name: Option<SharedString>,
     on: bool,
+    over: Option<AnyElement>,
     entries: Rc<Vec<Entry>>,
 }
 
@@ -409,11 +489,23 @@ impl RowMenu {
         self.name = Some(name.into());
         self
     }
+
+    /// What stands in its place until it shows, such as when the row was changed.
+    pub fn in_place_of(mut self, el: impl IntoElement) -> Self {
+        self.over = Some(el.into_any_element());
+        self
+    }
 }
 
 impl RenderOnce for RowMenu {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let Self { key, name, on, entries } = self;
+        let Self {
+            key,
+            name,
+            on,
+            over,
+            entries,
+        } = self;
         let strings = hooks().strings;
         let name: SharedString = name.map_or_else(|| strings.more.into(), |name| (strings.more_of)(&name).into());
         let id = SharedString::from(format!("menu-of-{key}"));
@@ -421,7 +513,7 @@ impl RenderOnce for RowMenu {
         let focus = window.use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle());
         let focus = focus.read(cx).clone();
         let shown = on || focus.contains_focused(window, cx);
-        div()
+        let button = div()
             .id(id)
             .track_focus(&focus)
             .flex_none()
@@ -432,7 +524,25 @@ impl RenderOnce for RowMenu {
                 small: true,
                 entries,
                 ..IconMenu::new(SharedString::from(format!("menu-{key}")), "ellipsis", name)
-            })
+            });
+        let Some(over) = over else {
+            return button.into_any_element();
+        };
+        let over = div()
+            .when(shown, |d| d.opacity(0.))
+            .group_hover(kit::ROW_GROUP, |s| s.opacity(0.))
+            .child(over);
+        div()
+            .relative()
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_end()
+            .h(tokens::H_PILL)
+            .min_w(tokens::H_PILL)
+            .child(over)
+            .child(button.absolute().right_0())
+            .into_any_element()
     }
 }
 
@@ -447,6 +557,7 @@ struct IconMenu {
     anchor: Anchor,
     // The one of a caller that follows it.
     focus: Option<FocusHandle>,
+    shape: Shape,
     entries: Rc<Vec<Entry>>,
 }
 
@@ -460,6 +571,7 @@ impl IconMenu {
             small: false,
             anchor: Anchor::TopRight,
             focus: None,
+            shape: Shape::default(),
             entries: Rc::default(),
         }
     }
@@ -473,14 +585,16 @@ impl RenderOnce for IconMenu {
         let focus = self.focus.unwrap_or_else(|| own.read(cx).clone());
         let tip = window.use_keyed_state(ElementId::from((id.clone(), "tip")), cx, |_, cx| Tipped::new(cx));
         let shown = tip.read(cx).shown();
-        let keys = MenuKeys::new(id.clone(), entries, Shape::default(), window, cx);
+        let keys = MenuKeys::new(id.clone(), entries, self.shape, window, cx);
         let build = keys.clone();
+        let found = id.to_string();
         keys.on(div(), Some(focus.clone()))
+            .debug_selector(move || found)
             .flex()
             .flex_none()
             .child(
                 Button::new(id)
-                    .icon(icon(self.icon))
+                    .icon(glyph(self.icon))
                     .ghost()
                     .when(self.small, |b| b.xsmall())
                     .selected(self.on)
@@ -608,6 +722,7 @@ impl RenderOnce for TextMenu {
         });
         let focus = focus.read(cx).clone();
         let tip = window.use_keyed_state(ElementId::from((self.id.clone(), "tip")), cx, |_, cx| Tipped::new(cx));
+        let found = self.id.to_string();
         let keys = MenuKeys::new(self.id, self.entries, self.shape, window, cx);
         let build = keys.clone();
         let (text, cut, opened) = (self.text, Cut::default(), self.opened);
@@ -624,6 +739,7 @@ impl RenderOnce for TextMenu {
             .active(pressed((self.hover)(&c), &c))
             .track_focus(&focus);
         keys.on(div(), Some(focus.clone()))
+            .debug_selector(move || found)
             .flex()
             .flex_none()
             .max_w_full()
@@ -889,6 +1005,29 @@ pub fn more_small(id: impl Into<ElementId>, entries: Vec<Entry>) -> impl IntoEle
         anchor: Anchor::TopLeft,
         entries: Rc::new(entries),
         ..IconMenu::new(id, "ellipsis", hooks().strings.more)
+    }
+}
+
+/// A button with only an icon that opens a menu, such as the ways to add something. Its name is its tooltip.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// use tilework_gpui::menu::{self, Entry};
+/// # fn example() -> impl IntoElement {
+/// menu::icon("add", "add", "New trip", vec![Entry::new("Empty", "file", |_, _| println!("empty"))])
+/// # }
+/// ```
+pub fn icon(
+    id: impl Into<ElementId>,
+    icon: &'static str,
+    name: impl Into<SharedString>,
+    entries: Vec<Entry>,
+) -> impl IntoElement {
+    IconMenu {
+        entries: Rc::new(entries),
+        shape: Shape::scrolls(),
+        ..IconMenu::new(id, icon, name)
     }
 }
 

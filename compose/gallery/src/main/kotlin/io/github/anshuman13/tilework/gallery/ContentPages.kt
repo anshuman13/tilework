@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -32,6 +33,8 @@ import io.github.anshuman13.tilework.CodeBlock
 import io.github.anshuman13.tilework.ColumnAlign
 import io.github.anshuman13.tilework.ContentColor
 import io.github.anshuman13.tilework.DragSwipeRow
+import io.github.anshuman13.tilework.Found
+import io.github.anshuman13.tilework.FoundText
 import io.github.anshuman13.tilework.Heading
 import io.github.anshuman13.tilework.HeadingRole
 import io.github.anshuman13.tilework.KeyValueItem
@@ -370,8 +373,11 @@ val contentPages = listOf(
             }
         }
     },
-    Page("Markdown", "Markdown") {
+    Page("Markdown", "Markdown", "FoundText") {
         Sample("Every part") { Markdown(ARTICLE) }
+        Sample("What a search found") {
+            FoundText(AnnotatedString("Water the tomatoes on Friday\nBuy new pots"), Found("tomatoes"))
+        }
         Sample("Reading style") { Markdown("The garden was quiet when we came back.", reading = true) }
     },
     Page("Code block", "CodeBlock") {

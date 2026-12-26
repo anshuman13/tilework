@@ -65,8 +65,18 @@ fn split(_: &mut Window, _: &mut App) -> AnyElement {
         .primary()
         .on_click(|_, _, _| println!("booked"))
         .others(others);
+    let ways = vec![
+        Entry::new("By train", "", |_, _| println!("train")).about("Seven hours, with a view"),
+        Entry::new("By plane", "", |_, _| println!("plane")).about("One hour"),
+    ];
+    let add = Button::new("add", "Add a leg").icon("add").menu(ways);
     // docs: end
-    div().flex().child(book).into_any_element()
+    div()
+        .flex()
+        .gap(tokens::SPACE_12)
+        .child(book)
+        .child(add)
+        .into_any_element()
 }
 
 fn states(_: &mut Window, _: &mut App) -> AnyElement {

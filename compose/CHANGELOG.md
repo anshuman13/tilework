@@ -4,6 +4,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+### Added
+
+- `found` of `Markdown` and `CodeBlock` marks what a search found and scrolls there. `FoundText` does it for a plain text.
+- New words of a `streaming` `Markdown` fade in, and `fresh` fades in the first ones too. `atOnce` gives a short text its height before it is drawn.
+- `PageTitle`, a title that scrolls away with the page, and `HintLine`, a line of help or of what went wrong.
+- `WithinPadding` and `edgePad`, for a `SectionHeader` in a box that has its own space at the sides.
+- `snack` of `PageSheet`, for messages above its buttons, and `onLongClick` of `CoverCard`.
+
+### Changed
+
+- Breaking: `codeBlock` of `Markdown` gets a fourth value, `found`.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

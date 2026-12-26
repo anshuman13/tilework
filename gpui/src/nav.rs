@@ -224,6 +224,10 @@ impl Path {
             .border_1()
             .border_color(transparent_black())
             .aria_label(name.clone())
+            .debug_selector({
+                let name = name.clone();
+                move || name.into()
+            })
             // This page's step only keeps the focus it got as a link, and Tab goes on from there.
             .when(link || has, |d| {
                 d.track_focus(&focus.tab_index(0).tab_stop(link))

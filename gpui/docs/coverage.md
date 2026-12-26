@@ -146,7 +146,7 @@ page, because people work in a window all day and want to see much at once.
 | Section | | have | `kit::section`, `kit::group` |
 | Table, data table | K S E | have | `table` |
 | Data grid | E | left out, because it is a spreadsheet; `table` sorts, and `in_view` draws long ones | |
-| Charts, plot | K S E | have | `chart` |
+| Charts, plot | K S E | have | `chart`: lines, bars, a split bar and a heat map |
 | Typography | S E M | have | `tokens::TEXT_*`, `kit::title_bar`, `kit::heading`, `kit::lines` |
 | Markdown text, code block | K S E | added | `code_block`; other text with gpui-kit's `text`, in the `syn_*` colours |
 | Markdown editor | E | left out, because it is a part of an app; `Field::area` holds the text | |

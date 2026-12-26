@@ -121,7 +121,7 @@ All are on by default.
 
 | Feature | What it adds |
 | --- | --- |
-| `charts` | the line chart and the small line of a table row |
+| `charts` | the line chart, the small line of a table row, bars and the heat map |
 | `fonts` | Inter, built into the app (3 MB) |
 | `file-icons` | coloured icons for files and folders |
 

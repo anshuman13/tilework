@@ -75,7 +75,7 @@ private val parsed = LruCache<String, List<MdBlock>>(PARSED_CACHE_SIZE)
 private class MdHooks(
     val onLink: ((String) -> Unit)?,
     val codeIsLink: (String) -> Boolean,
-    val codeBlock: (@Composable (text: String, lang: String, closed: Boolean) -> Unit)?
+    val codeBlock: (@Composable (text: String, lang: String, closed: Boolean, found: Found?) -> Unit)?
 )
 
 private val LocalMdHooks = staticCompositionLocalOf { MdHooks(null, { false }, null) }
@@ -135,13 +135,19 @@ internal fun annotate(
  *
  * [codeBlock] draws a code block in place of [CodeBlock]; `closed` is false while the end of the block has not arrived.
  *
+ * [found] marks what a search found in it and scrolls there. A [codeBlock] of yours gets it when it is in there.
+ *
  * @param text The Markdown.
- * @param streaming Whether the text still grows.
+ * @param streaming Whether the text still grows. New words fade in.
+ * @param fresh Fades in the first words of a growing text too, for one that comes while people look on.
  * @param reading Uses the larger style for long texts.
  * @param muted Shows it in the muted colour, for a text that matters less.
  * @param onLink Gets every tapped link; without it, web links open in the browser.
  * @param codeIsLink Picks the inline code that is a link too.
  * @param codeBlock Draws a code block in place of [CodeBlock].
+ * @param found What a search found in it.
+ * @param atOnce Reads the text before it is first drawn, so it has its height at once, as a long list needs. Only for
+ * short texts.
  * @sample io.github.anshuman13.tilework.samples.MarkdownSample
  */
 @Composable
@@ -153,11 +159,15 @@ public fun Markdown(
     muted: Boolean = false,
     onLink: ((String) -> Unit)? = null,
     codeIsLink: (String) -> Boolean = { false },
-    codeBlock: (@Composable (text: String, lang: String, closed: Boolean) -> Unit)? = null
+    codeBlock: (@Composable (text: String, lang: String, closed: Boolean, found: Found?) -> Unit)? = null,
+    fresh: Boolean = false,
+    found: Found? = null,
+    atOnce: Boolean = false
 ) {
     val latest by rememberUpdatedState(text to streaming)
     // Parsed off the main thread; a finished text is parsed once.
-    val blocks by produceState(parsed.get(text)) {
+    val first = remember { parsed.get(text) ?: if (atOnce) parseMarkdown(text).also { parsed.put(text, it) } else null }
+    val blocks by produceState(first) {
         var last = 0L
         snapshotFlow { latest }.collect { (_, live) ->
             if (live) delay(last + STREAM_MS - System.currentTimeMillis())
@@ -168,8 +178,15 @@ public fun Markdown(
         }
     }
     val hooks = remember(onLink, codeIsLink, codeBlock) { MdHooks(onLink, codeIsLink, codeBlock) }
+    val fade = streaming && !motionOff()
     blocks?.let {
-        CompositionLocalProvider(LocalMdHooks provides hooks) { MdBlocks(it, modifier, reading, muted) }
+        val here = remember(it, found) { found?.let { f -> FoundHere(f, foundBlock(it, f.query)) } }
+        CompositionLocalProvider(
+            LocalMdHooks provides hooks,
+            LocalFoundHere provides here,
+            LocalStreamFade provides fade,
+            LocalFreshBlock provides fresh
+        ) { MdBlocks(it, modifier, reading, muted) }
     }
 }
 
@@ -181,6 +198,8 @@ private fun MdBlocks(
     muted: Boolean = false,
     inItem: Boolean = false
 ) {
+    val freshAll = LocalFreshBlock.current
+    val seen = remember { blocks.size }
     Column(modifier) {
         blocks.forEachIndexed { i, b ->
             // A heading keeps a wider gap above it and a narrow one below.
@@ -189,7 +208,11 @@ private fun MdBlocks(
                 blocks[i - 1] is MdBlock.Heading -> Tokens.sp4
                 inItem && b is MdBlock.Items -> Tokens.mdItemGap
                 else -> Tokens.mdGap }
-            Box(Modifier.padding(top = top)) { MdBlockView(b, reading, muted) }
+            Box(Modifier.padding(top = top)) {
+                CompositionLocalProvider(LocalFreshBlock provides (freshAll || i >= seen)) {
+                    MdBlockView(b, reading, muted)
+                }
+            }
         }
     }
 }
@@ -202,9 +225,10 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
     }
     val body = (if (reading) Type.reading else Type.body).copy(color = color)
     when (b) {
-        is MdBlock.Para -> Text(inlineText(b.inlines), style = body)
-        is MdBlock.Heading -> Text(
-            inlineText(b.inlines),
+        is MdBlock.Para -> FoundText(fadedText(inlineText(b.inlines), color), foundIn(b), style = body)
+        is MdBlock.Heading -> FoundText(
+            fadedText(inlineText(b.inlines), color),
+            foundIn(b),
             Modifier.semantics { heading() },
             style = if (reading) {
                 body.copy(
@@ -224,7 +248,8 @@ private fun MdBlockView(b: MdBlock, reading: Boolean, muted: Boolean) {
             },
         )
         is MdBlock.Code ->
-            LocalMdHooks.current.codeBlock?.invoke(b.text, b.lang, b.closed) ?: CodeBlock(b.text, lang = b.lang)
+            LocalMdHooks.current.codeBlock?.invoke(b.text, b.lang, b.closed, foundIn(b))
+                ?: CodeBlock(b.text, lang = b.lang, found = foundIn(b))
         is MdBlock.Quote -> Row(Modifier.height(IntrinsicSize.Min)) {
             Box(Modifier.width(Tokens.bar).fillMaxHeight().background(palette.borderStrong))
             MdBlocks(b.blocks, Modifier.padding(start = Tokens.sp6), reading, muted = true)
@@ -259,6 +284,7 @@ private fun MdItems(b: MdBlock.Items, body: TextStyle, reading: Boolean, muted: 
  * @param text The code.
  * @param lang The language, as written above the code.
  * @param colored The same text with syntax colours.
+ * @param found What a search found in the code.
  * @param actions Icon buttons before the copy button.
  * @sample io.github.anshuman13.tilework.samples.CodeBlockSample
  */
@@ -268,6 +294,7 @@ public fun CodeBlock(
     modifier: Modifier = Modifier,
     lang: String = "",
     colored: AnnotatedString? = null,
+    found: Found? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val copyText = rememberCopyText()
@@ -279,10 +306,10 @@ public fun CodeBlock(
         val code = @Composable { place: Modifier, top: Dp ->
             // Code reads from the left in every language.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Text(
+                FoundText(
                     colored ?: AnnotatedString(text),
-                    style = Mono,
-                    color = palette.fg,
+                    found,
+                    style = Mono.copy(color = palette.fg),
                     softWrap = wrap,
                     modifier = place.then(if (wrap) Modifier else Modifier.edgeFade(scroll).horizontalScroll(scroll))
                         .padding(start = Tokens.sp6, top = top, end = Tokens.sp6, bottom = Tokens.sp6),
@@ -354,16 +381,19 @@ public fun Modifier.edgeFade(state: ScrollState): Modifier =
 
 @Composable
 private fun TableView(t: MdBlock.Table) {
+    val found = foundIn(t)
     val cols = maxOf(t.header.size, t.rows.maxOfOrNull { it.size } ?: 0)
     Column(Modifier.horizontalScroll(rememberScrollState())) {
         val rows = (if (t.header.isEmpty()) emptyList() else listOf(t.header)) + t.rows
         rows.forEachIndexed { r, row ->
             Row {
                 for (c in 0 until cols) {
-                    Text(
+                    val head = r == 0 && t.header.isNotEmpty()
+                    val style = Type.subheadline.copy(color = palette.fg)
+                    FoundText(
                         inlineText(row.getOrElse(c) { emptyList() }),
-                        style = Type.subheadline.copy(color = palette.fg),
-                        fontWeight = if (r == 0 && t.header.isNotEmpty()) FontWeight.SemiBold else null,
+                        found,
+                        style = if (head) style.copy(fontWeight = FontWeight.SemiBold) else style,
                         modifier = Modifier.width(
                             Tokens.tableCell
                         ).padding(top = Tokens.sp4, bottom = Tokens.sp4, end = Tokens.sp6),

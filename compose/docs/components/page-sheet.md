@@ -48,6 +48,7 @@ if (open) {
 
 - Do start with the name of the thing as a `Heading` or an `InlineField`.
 - Do keep the main action at the bottom, and the ones that delete in the menu.
+- Do pass a `snack` for messages. The sheet covers those of the page.
 - Do save changes at once. There is no button that saves the page.
 - Don't open a second one from it.
 
@@ -73,4 +74,5 @@ The page of one thing over the list it came from, as high as the screen: a cross
 | `end` | `(@Composable RowScope.() -> Unit)?` | `null` | Icon buttons at the top, before the menu. |
 | `color` | `Color` | `palette.containerLow` | The fill of the sheet. |
 | `scroll` | `ScrollState` | `rememberScrollState()` | The scroll position of the content; pass a new one for each page the sheet shows. |
+| `snack` | `SnackState?` | `null` | Messages that show over the content, above `buttons`; a sheet covers those of the page. |
 | `content` | `@Composable ColumnScope.() -> Unit` | required | What scrolls. It goes from side to side, as rows do. |

@@ -65,7 +65,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.colors.TileworkColors
 
 private const val DISABLED_ALPHA = 0.38f
@@ -254,7 +253,7 @@ private fun parsed(d: String) = PathParser().parsePathString(d).toPath().apply {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun ButtonRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit): Unit = FlowRow(
-    modifier.fillMaxWidth().padding(horizontal = if (LocalSheetPadded.current) 0.dp else Tokens.listPad),
+    modifier.fillMaxWidth().padding(horizontal = edgePad),
     horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
     itemVerticalAlignment = Alignment.CenterVertically
 ) { content() }

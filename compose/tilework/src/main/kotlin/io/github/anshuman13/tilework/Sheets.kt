@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -333,6 +334,7 @@ public fun FormSheet(
  * @param end Icon buttons at the top, before the menu.
  * @param color The fill of the sheet.
  * @param scroll The scroll position of the content; pass a new one for each page the sheet shows.
+ * @param snack Messages that show over the content, above [buttons]; a sheet covers those of the page.
  * @param content What scrolls. It goes from side to side, as rows do.
  * @sample io.github.anshuman13.tilework.samples.PageSheetSample
  */
@@ -347,6 +349,7 @@ public fun PageSheet(
     end: (@Composable RowScope.() -> Unit)? = null,
     color: Color = palette.containerLow,
     scroll: ScrollState = rememberScrollState(),
+    snack: SnackState? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalBottomSheet(
@@ -369,15 +372,26 @@ public fun PageSheet(
                     end?.invoke(this)
                     if (menu != null) MoreButton(content = menu)
                 }
-                Column(
-                    Modifier.weight(1f).nestedScroll(remember { DragOnlyToSheet() })
-                        .verticalScroll(scroll).padding(bottom = Tokens.sp8),
-                    content = content
-                )
+                PageContent(scroll, snack, Modifier.weight(1f), content)
                 if (buttons != null) ButtonRow(Modifier.padding(vertical = Tokens.sp6), buttons)
             }
         }
     }
+}
+
+@Composable
+private fun PageContent(
+    scroll: ScrollState,
+    snack: SnackState?,
+    modifier: Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) = Box(modifier) {
+    Column(
+        Modifier.fillMaxSize().nestedScroll(remember { DragOnlyToSheet() })
+            .verticalScroll(scroll).padding(bottom = Tokens.sp8),
+        content = content
+    )
+    if (snack != null) SnackHost(snack, Modifier.align(Alignment.BottomCenter).padding(Tokens.sp6))
 }
 
 @Composable

@@ -1554,6 +1554,74 @@ fn a_split_button_works_with_the_keys_alone(cx: &mut TestAppContext) {
     assert_eq!(said(&page, cx), ["now", "later"]);
 }
 
+// A button that opens a menu, whose entries are off, or say more, or open more.
+fn adder(_: &Page, page: &Entity<Page>) -> AnyElement {
+    let entry = |name: &'static str| {
+        let page = page.clone();
+        Entry::new(name, "", move |_, cx| say(&page, name, cx))
+    };
+    let more = vec![entry("Bergen"), entry("Oslo")];
+    let entries = vec![
+        entry("Off").disabled(true),
+        entry("Plan").about("Looks and asks first"),
+        Entry::within("City", more),
+    ];
+    Button::new("add", "Add")
+        .note("Trip")
+        .wide()
+        .menu(entries)
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn a_button_with_a_menu_works_with_the_keys_alone(cx: &mut TestAppContext) {
+    let (page, cx) = shown(adder, cx);
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    press("enter", cx);
+    assert_eq!(menus_open(cx), 1);
+    // Off is passed by.
+    press("down", cx);
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["Plan"]);
+    // The button has the focus again.
+    for key in ["enter", "down", "down", "right", "down", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx).len(), 2);
+}
+
+#[gpui_kit::test]
+fn an_entry_that_is_off_does_nothing(cx: &mut TestAppContext) {
+    let (page, cx) = shown(adder, cx);
+    press("tab", cx);
+    press("enter", cx);
+    let at = cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.find_by_label("Off").bounds().center()
+    });
+    cx.simulate_click(at, Default::default());
+    cx.run_until_parked();
+    assert!(said(&page, cx).is_empty());
+}
+
+#[gpui_kit::test]
+fn a_button_is_found_by_its_id(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |_, _| {
+            div()
+                .w(px(300.))
+                .child(Button::new("save", "Save").wide())
+                .child(IconButton::new("close", "Close", "close"))
+                .into_any_element()
+        },
+        cx,
+    );
+    let save = cx.debug_bounds("save").unwrap();
+    assert!(save.size.width > px(290.), "{save:?}");
+    assert!(cx.debug_bounds("close").is_some());
+}
+
 #[gpui_kit::test]
 fn the_menu_of_a_row_works_with_the_keys_alone(cx: &mut TestAppContext) {
     let (page, cx) = shown(
