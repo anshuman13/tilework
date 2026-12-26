@@ -5,6 +5,10 @@ middle number and has a line that starts with "Breaking:".
 
 ## [Unreleased]
 
+### Changed
+
+- The heat map of the light themes shows a small rise in a softer green, as soft as the red of a small fall.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- The heat map of the light themes shows a small rise in a softer green, as soft as the red of a small fall.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added
