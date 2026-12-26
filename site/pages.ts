@@ -120,7 +120,7 @@ const start = (lib: "desktop" | "phone") => {
   const text = sections(read(`${lib === "desktop" ? "gpui" : "compose"}/README.md`)),
     pick =
       lib === "desktop"
-        ? ["Start", "Your own colours", "Icons", "Features"]
+        ? ["Start", "Themes", "Icons", "Features"]
         : ["Use it", "Icons", "Change the library and your app together"];
   return pick
     .map((title) => {

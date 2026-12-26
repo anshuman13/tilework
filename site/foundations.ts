@@ -182,7 +182,7 @@ const colourPage = () =>
     `<div class="wide"><table class="tokens"><thead><tr><th>Text and background</th><th>Light</th><th>Dark</th></tr></thead><tbody>${FAMILIES.map(([f]) => `<tr><td>${names(`text_${f}`, camel(`text_${f}`))} on ${names(`background_strong_${f}`, camel(`background_strong_${f}`))}</td>${contrast(`text_${f}`, `background_strong_${f}`)}</tr>`).join("")}</tbody></table></div>`,
     h2("Do and don't"),
     advice(
-      "- Do use violet only for the main action, links and what is chosen.\n- Do keep most of the page in the neutral colours.\n- Do check your own colours with the test in Your own colours.\n- Don't use a chart colour for a status.\n- Don't put coloured text on the background of another colour.\n- Don't type a colour value. Take a name from this page.",
+      "- Do use the accent only for the main action, links and what is chosen.\n- Do keep most of the page in the neutral colours.\n- Do check your own colours with the test under Check it in Themes.\n- Don't use a chart colour for a status.\n- Don't put coloured text on the background of another colour.\n- Don't type a colour value. Take a name from this page.",
       "",
     ),
   ].join("");
@@ -387,7 +387,7 @@ const LIST: [string, Entry[]][] = [
       e("keyboard", "Keyboard and mouse", doc(D, "keyboard").summary, () => guide(doc(D, "keyboard"))),
     ],
   ],
-  ["Theming", [e("theming", "Your own colours", doc(D, "theming").summary, theming)]],
+  ["Theming", [e("theming", "Themes", doc(D, "theming").summary, theming)]],
 ];
 export const foundationHref = (slug: string) => `/foundations/${slug}/`;
 export const foundationGroups = (): Group[] =>
