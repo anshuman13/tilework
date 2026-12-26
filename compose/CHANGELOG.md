@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- `Breadcrumbs` that do not fit show their end again when the way changes.
+
 ### Changed
 
 - The heat map of the light themes shows a small rise in a softer green, as soft as the red of a small fall.

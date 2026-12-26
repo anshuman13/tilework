@@ -6,6 +6,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.NavigationBar
@@ -31,6 +31,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -237,7 +238,8 @@ private fun TreeLine(node: TreeNode, depth: Int, open: Boolean, chosen: Boolean,
  */
 @Composable
 public fun Breadcrumbs(items: List<TabItem>, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
-    val scroll = rememberScrollState(Int.MAX_VALUE)
+    // Another way starts at its end again, where this page is.
+    val scroll = remember(items) { ScrollState(Int.MAX_VALUE) }
     Row(
         modifier.fillMaxWidth().edgeFade(scroll).horizontalScroll(scroll)
             .padding(horizontal = Tokens.listPad - Tokens.sp2),
