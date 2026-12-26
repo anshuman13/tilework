@@ -111,8 +111,8 @@ pub(crate) fn ring_inside(fill: Hsla, ink: Hsla) -> impl Fn(StyleRefinement) -> 
     }
 }
 
-/// The page's one primary action: a filled capsule. A label longer than its row is cut. Tab reaches it, and Enter or
-/// Space presses it.
+/// The page's one primary action: a filled capsule. Without an icon, pass "" as `icon_name`. A label longer than its row is
+/// cut. Tab reaches it, and Enter or Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -176,12 +176,12 @@ fn primary_still(
         .text_size(tokens::TEXT_SMALL)
         .font_weight(FontWeight::MEDIUM)
         .max_w_full()
-        .child(icon(icon_name, px(14.), ink))
+        .when(!icon_name.is_empty(), |d| d.child(icon(icon_name, tokens::ICON, ink)))
         .child(div().min_w_0().truncate().child(label))
 }
 
-/// A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a
-/// Back button, is cut. Tab reaches it, and Enter or Space presses it.
+/// A quiet text action with an icon, for page and section headers. Without one, pass "" as `icon_name`. A label longer than
+/// its row, such as a name in a Back button, is cut. Tab reaches it, and Enter or Space presses it.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -212,7 +212,9 @@ pub fn action(id: impl Into<ElementId>, label: impl Into<SharedString>, icon_nam
         .text_color(c.fg)
         .hover(|d| d.bg(c.list_hover))
         .active(pressed(c.list_hover, c))
-        .child(icon(icon_name, px(14.), c.fg_muted))
+        .when(!icon_name.is_empty(), |d| {
+            d.child(icon(icon_name, tokens::ICON, c.fg_muted))
+        })
         .child(div().min_w_0().truncate().child(label));
     tab_stop(button, c)
 }

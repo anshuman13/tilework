@@ -185,9 +185,9 @@ A button with a text: bordered, or `primary`, `danger` or `quiet`. Tab reaches i
 
 | Name | What it does |
 | --- | --- |
-| `kit::primary(id, label, icon_name, c)` | The page's one primary action: a filled capsule. A label longer than its row is cut. Tab reaches it, and Enter or Space presses it. |
+| `kit::primary(id, label, icon_name, c)` | The page's one primary action: a filled capsule. Without an icon, pass "" as `icon_name`. A label longer than its row is cut. Tab reaches it, and Enter or Space presses it. |
 | `kit::primary_off(id, label, icon_name, c)` | The primary button while it cannot be used. Tab passes it. With the id of the button it stands in for, it keeps the focus. |
-| `kit::action(id, label, icon_name, c)` | A quiet text action with an icon, for page and section headers. A label longer than its row, such as a name in a Back button, is cut. Tab reaches it, and Enter or Space presses it. |
+| `kit::action(id, label, icon_name, c)` | A quiet text action with an icon, for page and section headers. Without one, pass "" as `icon_name`. A label longer than its row, such as a name in a Back button, is cut. Tab reaches it, and Enter or Space presses it. |
 | `kit::button(id, label, c)` | A quiet bordered capsule for secondary actions in rows. A label longer than its row is cut. Tab reaches it, and Enter or Space presses it. |
 <!-- end -->
 

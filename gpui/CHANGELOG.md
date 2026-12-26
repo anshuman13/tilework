@@ -211,6 +211,7 @@ middle number and has a line that starts with "Breaking:".
 
 ### Fixed
 
+- `kit::primary` and `kit::action` without an icon, with "" as its name, have no gap before the label.
 - A chart cuts a line at the ends of `within`, with an arrow where it goes past one. It was drawn over what stands around the
   chart. A `baseline` past an end is not drawn.
 - `Chart::within` works on a `log` chart when both ends are above 0. With an end at or under 0 the scale is even.
