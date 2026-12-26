@@ -24,7 +24,8 @@ What every screen shares, whichever components it uses.
 
 ### Themes
 
-- `Themes` has six ready themes: Violet, Rose, Blue, Teal, Orange and Graphite. Pass one to `TileworkTheme`.
+- `Themes` has seven ready themes: Violet, Rose, Blue, Teal, Orange, Graphite and the black and white Ink. Each has its own page, cards, fills, greys and accent. Pass one to `TileworkTheme`.
+- In the settings of your app keep the `id` of a theme, and get it back with `Themes.byId`.
 - `Themes.of` makes your own from two accents: a dark one for light and a light one for dark.
 - `withAccent` sets your accent on a palette you changed yourself, with the main button and the surfaces that go with it.
 - `ThemeMode.System` follows the phone.
@@ -84,7 +85,7 @@ val move: AnimationSpec<Float> =
 ### Reading
 
 - Text has a contrast of at least 4.5 to 1 with what is behind it, and icons and outlines 3 to 1.
-- The six themes pass. `Contrast.check` tests your own colours.
+- The ready themes pass. `Contrast.check` tests your own colours.
 - Colour never says something alone. Put a word or an icon beside it.
 - Text grows with the text size of the phone. Try each screen at the largest size.
 - From right to left everything turns around, but days and code still run from the left. Your app needs `android:supportsRtl="true"`.

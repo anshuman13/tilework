@@ -3,9 +3,11 @@ package io.github.anshuman13.tilework.colors
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-/** The colours of an app in light and dark, for `TileworkTheme`. Take one of [Themes] or make your own. */
+/** The colours of an app in light and dark, for `TileworkTheme`. Take one of [Themes]. */
 @Immutable
 public data class ThemeColors(
+    /** What an app keeps in its settings, such as "rose". It stays the same in later versions, on the desktop too. */
+    public val id: String,
     /** The name people see where they pick a theme. */
     public val name: String,
     /** The colours of the light theme. */
@@ -15,33 +17,46 @@ public data class ThemeColors(
 )
 
 /**
- * Six ready themes. They differ only in their accent, and all of them pass
- * [Contrast.check][io.github.anshuman13.tilework.Contrast.check].
+ * The ready themes. Each has every colour for light and dark, and all of them pass
+ * [Contrast.check][io.github.anshuman13.tilework.Contrast.check]. The colours of status, code and charts keep their
+ * meaning.
  */
-@Suppress("MagicNumber")
 public object Themes {
-    /** The theme of an app that picks none. */
-    public val Violet: ThemeColors = ThemeColors("Violet", LightColors, DarkColors)
+    /** Violet links, marks and main button on violet greys: the theme of an app that picks none. */
+    public val Violet: ThemeColors = ThemeColors("violet", "Violet", LightColors, DarkColors)
 
-    /** Rose links, marks and main button. */
-    public val Rose: ThemeColors = of("Rose", light = Color(0xFFB4285A), dark = Color(0xFFFF91AC))
+    /** Rose links, marks and main button on greys with a little rose. */
+    public val Rose: ThemeColors = ThemeColors("rose", "Rose", roseLight, roseDark)
 
-    /** Blue links, marks and main button. */
-    public val Blue: ThemeColors = of("Blue", light = Color(0xFF1354E3), dark = Color(0xFF5AA7FF))
+    /** Blue links, marks and main button on greys with a little blue. */
+    public val Blue: ThemeColors = ThemeColors("blue", "Blue", blueLight, blueDark)
 
-    /** Teal links, marks and main button. */
-    public val Teal: ThemeColors = of("Teal", light = Color(0xFF006E66), dark = Color(0xFF46D5C0))
+    /** Teal links, marks and main button on greys with a little teal. */
+    public val Teal: ThemeColors = ThemeColors("teal", "Teal", tealLight, tealDark)
 
-    /** Orange links, marks and main button. */
-    public val Orange: ThemeColors = of("Orange", light = Color(0xFFAF3A0B), dark = Color(0xFFFF9D5C))
+    /** Orange links, marks and main button on greys with a little orange. */
+    public val Orange: ThemeColors = ThemeColors("orange", "Orange", orangeLight, orangeDark)
 
-    /** Grey links, marks and main button, for an app without a colour of its own. */
-    public val Graphite: ThemeColors = of("Graphite", light = Color(0xFF404040), dark = Color(0xFFD4D4D4))
+    /** Grey links, marks and main button on cool greys. */
+    public val Graphite: ThemeColors = ThemeColors("graphite", "Graphite", graphiteLight, graphiteDark)
 
-    /** The six themes, [Violet] first. */
-    public val all: List<ThemeColors> = listOf(Violet, Rose, Blue, Teal, Orange, Graphite)
+    /** Black and white: no colour but for status, code and charts. */
+    public val Ink: ThemeColors = ThemeColors("ink", "Ink", inkLight, inkDark)
 
-    /** Your own theme from two accents: a dark one for the [light] theme and a light one for the [dark] theme. */
-    public fun of(name: String, light: Color, dark: Color): ThemeColors =
-        ThemeColors(name, LightColors.withAccent(light, inverse = dark), DarkColors.withAccent(dark, inverse = light))
+    /** Every theme, in the order a list shows them, [Violet] first. */
+    public val all: List<ThemeColors> = listOf(Violet, Rose, Blue, Teal, Orange, Graphite, Ink)
+
+    /** The theme with this [id], or null when no version of the library has it. */
+    public fun byId(id: String): ThemeColors? = all.find { it.id == id }
+
+    /**
+     * Your own theme from two accents: a dark one for the [light] theme and a light one for the [dark] theme. Its id is
+     * its [name].
+     */
+    public fun of(name: String, light: Color, dark: Color): ThemeColors = ThemeColors(
+        name,
+        name,
+        LightColors.withAccent(light, inverse = dark),
+        DarkColors.withAccent(dark, inverse = light)
+    )
 }

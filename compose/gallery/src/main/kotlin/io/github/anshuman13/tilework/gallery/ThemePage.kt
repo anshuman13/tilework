@@ -29,9 +29,10 @@ import io.github.anshuman13.tilework.ThemeMode
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.Type
 import io.github.anshuman13.tilework.colors.ThemeColors
+import io.github.anshuman13.tilework.colors.Themes
 import io.github.anshuman13.tilework.palette
 
-/** Light or dark and the six themes; the page itself changes with each pick. */
+/** Light or dark and the ready themes; the page itself changes with each pick. */
 @Composable
 fun ThemePage(
     mode: ThemeMode,
@@ -56,7 +57,7 @@ fun ThemePage(
         contentPadding = PaddingValues(horizontal = Tokens.listPad, vertical = Tokens.sp8),
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
         verticalArrangement = Arrangement.spacedBy(Tokens.sp6)
-    ) { items(ACCENTS, { it.name }) { ThemeChoice(it, it.name == theme.name) { onTheme(it) } } }
+    ) { items(Themes.all, { it.id }) { ThemeChoice(it, it.id == theme.id) { onTheme(it) } } }
 }
 
 @Composable

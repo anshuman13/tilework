@@ -32,6 +32,7 @@ import io.github.anshuman13.tilework.SearchField
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.ThemeMode
 import io.github.anshuman13.tilework.TileworkTheme
+import io.github.anshuman13.tilework.colors.Themes
 import io.github.anshuman13.tilework.lazyGroup
 
 class MainActivity : ComponentActivity() {
@@ -45,12 +46,12 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Gallery() {
     var mode by rememberSaveable { mutableStateOf(ThemeMode.System) }
-    var themeName by rememberSaveable { mutableStateOf(ACCENTS.first().name) }
+    var themeId by rememberSaveable { mutableStateOf(Themes.Violet.id) }
     var picking by rememberSaveable { mutableStateOf(false) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     val list = rememberLazyListState()
-    val theme = ACCENTS.first { it.name == themeName }
+    val theme = Themes.byId(themeId) ?: Themes.Violet
     val page = GROUPS.flatMap { it.pages }.find { it.title == open }
     val home = {
         picking = false
@@ -61,7 +62,7 @@ fun Gallery() {
         AppScaffold { inset ->
             Column(Modifier.fillMaxSize().padding(inset)) {
                 when {
-                    picking -> ThemePage(mode, { mode = it }, theme, { themeName = it.name }, home)
+                    picking -> ThemePage(mode, { mode = it }, theme, { themeId = it.id }, home)
                     page != null -> {
                         PageHeader(page.title, onBack = home)
                         key(page.title) { PageBody(page, Modifier.verticalScroll(rememberScrollState())) }

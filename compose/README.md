@@ -41,7 +41,7 @@ setContent {
 }
 ```
 
-There are [six themes](docs/foundations.md#themes), and you can make your own.
+There are [seven themes](docs/foundations.md#themes), and you can make your own.
 
 ## Icons
 

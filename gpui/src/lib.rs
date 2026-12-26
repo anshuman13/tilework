@@ -48,17 +48,19 @@
 //! - [`Theme`], [`Palettes`] and [`tokens`] have the colours and sizes. [`Hooks`] and [`Strings`] hold what an app
 //!   answers itself: how a number is written, or the words in another language.
 //!
-//! # Your own colours
+//! # Themes
+//!
+//! [`themes`] has seven, each with every colour for light and dark. An app keeps the id of the one people pick.
 //!
 //! ```
-//! use tilework_gpui::{Palettes, Theme, gpui_kit::{App, rgb}};
+//! use tilework_gpui::{gpui_kit::App, themes};
 //!
-//! fn blue(cx: &mut App) {
-//!     Theme::set(Palettes::accents(rgb(0x8ec5ff).into(), rgb(0x1447e6).into()), cx);
+//! fn pick(id: &str, cx: &mut App) {
+//!     themes::by_id(id).unwrap_or(themes::VIOLET).apply(cx);
 //! }
 //! ```
 //!
-//! [`contrast::check`] tells which pairs of your colours are hard to read.
+//! For colours of your own there is [`Palettes`], and [`contrast::check`] tells which pairs are hard to read.
 //!
 //! # Features
 //!
@@ -116,6 +118,7 @@ mod strings;
 pub mod swipe;
 pub mod table;
 mod theme;
+pub mod themes;
 mod timeline;
 mod tip;
 mod toast;
@@ -141,6 +144,7 @@ pub use selection::Selection;
 pub use sidebar::{SideItem, Sidebar};
 pub use strings::Strings;
 pub use theme::{Mode, Palettes, Theme};
+pub use themes::NamedTheme;
 pub use timeline::{Moment, Timeline};
 pub use toast::{Banner, Toast, Toasts};
 pub use tone::Tone;

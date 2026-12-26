@@ -10,16 +10,17 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.security.MessageDigest
 
-// Turns the files in tokens/ into Kotlin: colours.json, shared-sizes.json with sizes.json, and codicon.css with
+// Turns the files in tokens/ into Kotlin: colours.json with themes.json, shared-sizes.json with sizes.json, and codicon.css with
 // lucide.json.
 object TokenGen {
     private const val PKG = "io.github.anshuman13.tilework"
     private const val DIR = "io/github/anshuman13/tilework"
     private const val COLOURS = "$DIR/colors/Colors.kt"
     private const val CONTRAST = "$DIR/colors/ContrastRules.kt"
+    private const val THEMES = "$DIR/colors/Palettes.kt"
     private const val SIZES = "$DIR/Tokens.kt"
     private const val ICONS = "$DIR/Codicons.kt"
-    val OUTPUTS = listOf(COLOURS, CONTRAST, SIZES, ICONS)
+    val OUTPUTS = listOf(COLOURS, CONTRAST, THEMES, SIZES, ICONS)
 
     private val hex = Regex("#[0-9a-f]{6}([0-9a-f]{2})?")
     private val codicon = Regex("""\.codicon-([a-z0-9-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)"""")
@@ -28,6 +29,7 @@ object TokenGen {
     fun generate(tokens: File): Map<String, String> = mapOf(
         COLOURS to colours(tokens.resolve("colours.json"), tokens.resolve("docs.json")),
         CONTRAST to contrast(tokens.resolve("colours.json")),
+        THEMES to themes(tokens.resolve("colours.json"), tokens.resolve("themes.json")),
         SIZES to sizes(tokens.resolve("sizes.json"), tokens.resolve("shared-sizes.json"), tokens.resolve("docs.json")),
         ICONS to icons(tokens.resolve("codicon.css"), tokens.resolve("lucide.json")),
     )
@@ -112,6 +114,49 @@ object TokenGen {
         appendLine("public val $name: TileworkColors = TileworkColors(")
         roles.forEach { appendLine("    ${it.name} = ${value(it)},") }
         appendLine(")")
+    }
+
+    // `from` of a role is "grey 950 / white", for dark and light, or one shade for both.
+    private fun shade(role: JsonObject, mode: String): String = role.getValue("from").text.split(" / ").let {
+        if (mode == "dark") it.first() else it.last()
+    }
+
+    // The value of a role in a theme: its own, else the one of its shade, else that of Violet.
+    private fun value(theme: JsonObject, key: String, role: JsonObject, mode: String, keep: Set<String>): JsonElement {
+        theme["roles"]?.jsonObject?.get(key)?.let { return it.jsonObject.getValue(mode) }
+        val shade = theme["shades"]?.jsonObject?.get(shade(role, mode)).takeIf { key !in keep }
+        return (shade as? JsonObject)?.getValue(mode) ?: shade ?: role.getValue(mode)
+    }
+
+    // The palettes of every theme but Violet, each with what differs from it.
+    private fun themes(file: File, themes: File): String {
+        val roles = read(file).getValue("roles").jsonObject.mapValues { it.value.jsonObject }
+        val keep = read(themes).getValue("keep").jsonArray.map { it.text }.toSet()
+        val shades = roles.values.flatMap { listOf(shade(it, "dark"), shade(it, "light")) }.toSet()
+        require(roles.keys.containsAll(keep)) { "keep has a role that colours.json lacks" }
+        return buildString {
+            append(header("$PKG.colors", file, themes))
+            append("import androidx.compose.ui.graphics.Color")
+            read(themes).getValue("themes").jsonArray.map { it.jsonObject }.forEach { theme ->
+                val id = theme.getValue("id").text
+                val own = theme["roles"]?.jsonObject?.keys.orEmpty() to theme["shades"]?.jsonObject?.keys.orEmpty()
+                require(roles.keys.containsAll(own.first) && shades.containsAll(own.second)) {
+                    "the theme $id has a shade or role that colours.json lacks"
+                }
+                if (own.first.isEmpty() && own.second.isEmpty()) return@forEach
+                listOf("light", "dark").forEach { mode ->
+                    val name = mode.replaceFirstChar { it.uppercase() }
+                    appendLine("\n\ninternal val $id$name: TileworkColors = ${name}Colors.copy(")
+                    roles.forEach { (key, role) ->
+                        val field = (phone(role) + systematic(role).keys).firstOrNull() ?: return@forEach
+                        val value = value(theme, key, role, mode, keep)
+                        if (value != role.getValue(mode)) appendLine("    $field = ${colour("$id, $key", mode, value)},")
+                    }
+                    append(")")
+                }
+            }
+            appendLine()
+        }
     }
 
     // A surface is a role ("page") or a wash ("own 16% over card", where own is the text's colour).

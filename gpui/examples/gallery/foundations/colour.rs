@@ -138,7 +138,12 @@ fn surfaces(_: &mut Window, cx: &mut App) -> AnyElement {
         ),
         ("surf_card", c.surf_card, "A card or list on the page"),
         ("surf_overlay", c.surf_overlay, "A dialog, menu or toast"),
-        ("card", c.card, "The track of a segmented control"),
+        (
+            "background_quiet",
+            c.background_quiet,
+            "A quiet fill on the page, such as a message bubble",
+        ),
+        ("card", c.card, "The same: the track of a segmented control"),
         ("segment_on", c.segment_on, "The chosen part of that control"),
         ("field", c.field, "What is typed in"),
         ("card_hover", c.card_hover, "The heading of a table in a text"),
@@ -149,6 +154,9 @@ fn surfaces(_: &mut Window, cx: &mut App) -> AnyElement {
             c.list_focus_selected,
             "The row the arrow keys are on",
         ),
+        ("background_lane", c.background_lane, "A column of a board"),
+        ("background_lane_card", c.background_lane_card, "A card in that column"),
+        ("scrim", c.scrim, "Over the window behind a dialog"),
         ("accent_soft", c.accent_soft, "Where a dragged file will land"),
     ];
     told(rows, cx)

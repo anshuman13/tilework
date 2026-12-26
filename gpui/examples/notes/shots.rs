@@ -2,16 +2,16 @@
 
 use std::path::Path;
 
-use tilework_gpui::{Mode, Theme};
+use tilework_gpui::{Mode, Theme, themes};
 
 use super::offscreen::Shot;
-use super::{Notes, WINDOW, palettes};
+use super::{Notes, WINDOW};
 
 pub fn write(dir: &Path) {
     std::fs::create_dir_all(dir).unwrap();
     for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
         let mut shot = Shot::open(WINDOW, mode, |window, cx| {
-            Theme::set(palettes(), cx);
+            themes::TEAL.apply(cx);
             Theme::sync_components(window, cx);
             Notes::new(window, cx)
         });

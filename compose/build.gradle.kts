@@ -19,7 +19,7 @@ subprojects {
         source.setFrom("src")
         autoCorrect = providers.gradleProperty("format").isPresent
     }
-    val generated = listOf("**/Tokens.kt", "**/Codicons.kt", "**/colors/Colors.kt", "**/colors/ContrastRules.kt")
+    val generated = listOf("Colors", "ContrastRules", "Palettes").map { "**/colors/$it.kt" } + listOf("**/Tokens.kt", "**/Codicons.kt")
     tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configureEach { exclude(generated) }
     tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
         exclude(generated)

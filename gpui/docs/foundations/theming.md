@@ -1,13 +1,40 @@
 ---
-title: Your own colours
+title: Themes
 group: Foundations
-summary: Give an app its own colours and check that they are readable.
-also: [theme, dark mode, custom colors, brand]
+summary: Seven ready themes in light and dark. An app picks one by its name.
+also: [dark mode, custom colors, brand]
 related: [colour, button, accessibility]
 since: 0.2.0
 ---
 
-## Another accent
+## The seven themes
+
+![Seven small windows, one for each theme, with a chosen row, a quiet bubble, a link and a filled button](images/theming-themes-light.png)
+
+Violet is the default, and status, code and charts look the same in each.
+
+## Pick one
+
+List `themes::ALL` by `name`, keep the `id`, then call `Theme::sync_components`.
+
+<details>
+<summary>Code</summary>
+
+<!-- code: pick -->
+```rust
+// What the settings of the app have.
+let id = "teal";
+themes::by_id(id).unwrap_or(themes::VIOLET).apply(cx);
+```
+<!-- end -->
+
+</details>
+
+## Light, dark or as the system
+
+Call `Theme::follow_system`, or `Theme::follow` and `Theme::sync_components` when people can choose.
+
+## Your own accent
 
 The main button, chosen rows and tabs, the focus ring and selected text follow it.
 
@@ -53,11 +80,8 @@ kit::list(rows.collect(), kit::ROW_PAD, &c)
 
 Start from `dark()` and `light()`, and replace the fields that differ.
 
-## Light, dark or as the system
-
-Call `Theme::follow_system`, or `Theme::follow` and `Theme::sync_components` when people can choose.
-
 ## Do and don't
 
+- Do offer the ready themes before you make one.
 - Do take a light step of your colour for dark, and a dark one for light.
 - Don't choose red, amber or green as the accent. They show status.

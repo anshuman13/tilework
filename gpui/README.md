@@ -62,22 +62,22 @@ form, with an example and three rules on each page. [docs/components.md](https:/
 to take for a whole page, and [docs/coverage.md](https://github.com/anshuman13/tilework/blob/main/gpui/docs/coverage.md) lists what is there and what is
 left out.
 
-## Your own colours
+## Themes
 
-Call this after `tilework_gpui::init`. The first accent is for dark, the second for light; the focus ring and the selection
-follow it.
+There are seven, each with every colour for light and dark: Violet, Rose, Blue, Teal, Orange, Graphite and Ink, which is black
+and white. List `themes::ALL` by name where people pick one, and keep its id. Call this after `tilework_gpui::init`.
 
 ```rust,no_run
-use gpui_kit::{App, rgb};
-use tilework_gpui::{Palettes, Theme};
+use gpui_kit::App;
+use tilework_gpui::themes;
 
-fn blue(cx: &mut App) {
-    Theme::set(Palettes::accents(rgb(0x8ec5ff).into(), rgb(0x1447e6).into()), cx);
+fn pick(id: &str, cx: &mut App) {
+    themes::by_id(id).unwrap_or(themes::VIOLET).apply(cx);
 }
 ```
 
-To change more, fill in a `Colors`, such as `Colors { card: rgb(0x202830).into(), ..dark() }`. `contrast::check(&colors)`
-lists the pairs that are hard to read; call it in a test of your app.
+`Palettes::accents` makes a theme from an accent of your own. To change more, fill in a `Colors`, such as
+`Colors { card: rgb(0x202830).into(), ..dark() }`. `contrast::check(&colors)` lists the pairs that are hard to read; call it in a test of your app.
 
 ## Icons
 

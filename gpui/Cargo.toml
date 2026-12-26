@@ -23,6 +23,7 @@ include = [
     "/docs/patterns/index.json",
     "/tokens/colours.json",
     "/tokens/sizes.json",
+    "/tokens/themes.json",
     "/CHANGELOG.md",
     "/LICENSE",
     "/NOTICES",

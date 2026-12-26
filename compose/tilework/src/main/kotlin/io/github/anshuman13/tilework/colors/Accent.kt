@@ -5,7 +5,10 @@ import androidx.compose.ui.graphics.lerp
 import io.github.anshuman13.tilework.Contrast
 
 private const val SOFT = 0.06f
-private const val CHOSEN = 0.1f
+private const val LEAST = 2
+private const val MOST = 8
+private const val STEP = 0.05f
+private const val SHOWS = 1.25
 private const val EDGE = 0.25f
 
 /**
@@ -14,6 +17,10 @@ private const val EDGE = 0.25f
  */
 public fun TileworkColors.withAccent(accent: Color, inverse: Color): TileworkColors {
     val soft = lerp(surface, accent, SOFT)
+    // As little of the accent as a chosen row needs to show on every surface.
+    val under = listOf(surface, groupCard, bg, containerLow, raised)
+    val chosen = (LEAST..MOST).map { lerp(surface, accent, it * STEP) }
+        .firstOrNull { row -> under.all { Contrast.ratio(row, it) >= SHOWS } } ?: lerp(surface, accent, EDGE)
     return copy(
         accent = accent,
         primary = accent,
@@ -22,7 +29,7 @@ public fun TileworkColors.withAccent(accent: Color, inverse: Color): TileworkCol
         accentSoft = soft,
         primaryContainer = soft,
         onPrimaryContainer = fg,
-        selected = lerp(surface, accent, CHOSEN),
+        selected = chosen,
         borderPrimary = lerp(surface, accent, EDGE),
         borderStrongPrimary = accent,
         inversePrimary = inverse

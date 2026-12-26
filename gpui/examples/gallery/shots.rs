@@ -9,7 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
 use image::RgbaImage;
-use tilework_gpui::{Mode, Theme, kit, tokens};
+use tilework_gpui::{Mode, Theme, kit, themes, tokens};
 
 use super::components::{self, Draw, Sample};
 use super::offscreen::Shot;
@@ -89,6 +89,26 @@ pub fn write_tabs(slug: &str, dir: &str) {
                 let file = Path::new(dir).join(format!("{slug}-{tab}-end-{name}.png"));
                 shot.picture().save(file).unwrap();
             }
+        }
+    }
+}
+
+/// The gallery at the page `slug` in every theme, in light and dark, to look at.
+pub fn write_themes(slug: &str, dir: &str) {
+    let at = place(slug);
+    std::fs::create_dir_all(dir).unwrap();
+    for theme in themes::ALL {
+        for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
+            let mut shot = open(at, 0, WINDOW, mode);
+            let view = shot.view.clone();
+            shot.act(move |window, cx| {
+                view.update(cx, |g, cx| {
+                    g.theme = theme;
+                    g.dress(window, cx);
+                });
+            });
+            let file = Path::new(dir).join(format!("{slug}-{}-{name}.png", theme.id()));
+            shot.picture().save(file).unwrap();
         }
     }
 }

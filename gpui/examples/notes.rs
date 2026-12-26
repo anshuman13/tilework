@@ -1,4 +1,4 @@
-//! A small notes app with another accent: a list, a form, a question and a chart. `cargo run --example notes`.
+//! A small notes app in another theme: a list, a form, a question and a chart. `cargo run --example notes`.
 //! With `-- --shots <folder>` it writes pictures of it instead, and shows no window.
 
 use gpui_kit::component::input::{InputState, TextareaState};
@@ -162,12 +162,6 @@ impl Render for Notes {
     }
 }
 
-fn palettes() -> Palettes {
-    // The light teal alone is too pale for small text.
-    let deep = light().hue_teal.blend(light().fg_strong.opacity(0.35));
-    Palettes::accents(dark().hue_teal, deep)
-}
-
 fn main() {
     if let Some(dir) = std::env::args().skip_while(|a| a != "--shots").nth(1) {
         return shots::write(dir.as_ref());
@@ -175,7 +169,7 @@ fn main() {
     gpui_kit::application().with_assets(Assets).run(|cx| {
         gpui_kit::init(cx);
         tilework_gpui::init(cx);
-        Theme::set(palettes(), cx);
+        themes::TEAL.apply(cx);
         cx.on_window_closed(|cx, _| cx.quit()).detach();
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::centered(None, WINDOW, cx)),
@@ -187,10 +181,4 @@ fn main() {
         })
         .detach_and_log_err(cx);
     });
-}
-
-#[core::prelude::v1::test]
-fn the_accent_can_be_read() {
-    assert_eq!(contrast::check(&palettes().dark), []);
-    assert_eq!(contrast::check(&palettes().light), []);
 }

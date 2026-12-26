@@ -1,3 +1,5 @@
+import colours from "../tokens/colours.json";
+import file from "../tokens/themes.json";
 import { ICONS, icon, realIcon } from "./icons";
 import { esc, rich } from "./markdown";
 import { COLOURS, colour, DOCS, type Mode, read, role, SIZES, sections } from "./repo";
@@ -68,26 +70,28 @@ const contrast = () => {
   );
 };
 
-type Theme = { name: string; light: string; dark: string };
-const themes = (): Theme[] => {
-  const source = read("tilework/src/main/kotlin/io/github/anshuman13/tilework/colors/Themes.kt");
-  const found = [...source.matchAll(/of\("(\w+)", light = Color\(0xFF(\w{6})\), dark = Color\(0xFF(\w{6})\)\)/g)].map(
-    ([, name, light, dark]) => ({ name, light: `#${light}`, dark: `#${dark}` }),
-  );
-  if (found.length !== 5) throw new Error("Themes.kt does not have the five themes beside Violet");
-  return [{ name: "Violet", light: role("accent", "light"), dark: role("accent", "dark") }, ...found];
+type Shade = string | Record<Mode, string>;
+type Theme = {
+  id: string;
+  name: string;
+  shades?: Record<string, Shade>;
+  roles?: Record<string, Record<Mode, string>>;
 };
-/** The soft surface of a theme, mixed as `withAccent` does. Violet has its own. */
-const soft = (theme: Theme, mode: Mode) =>
-  theme.name === "Violet" ? role("accentSoft", mode) : `color-mix(in oklab,${theme[mode]} 6%,${role("page", mode)})`;
+const themes = file.themes as Theme[];
+/** The value of a role in a theme: its own, else the one of its shade, else that of Violet. */
+const inTheme = (theme: Theme, name: string, mode: Mode) => {
+  const shades = colours.roles[name as keyof typeof colours.roles].from.split(" / ");
+  const shade = theme.shades?.[shades[mode === "dark" ? 0 : shades.length - 1]];
+  return theme.roles?.[name]?.[mode] ?? (typeof shade === "object" ? shade[mode] : shade) ?? role(name, mode);
+};
 
 const picker = () =>
-  `<div class="pick" role="group" aria-label="Theme">${themes()
+  `<div class="pick" role="group" aria-label="Theme">${themes
     .map((theme, i) => {
       const data = (["light", "dark"] as Mode[])
-        .map((mode) => `data-${mode}="${theme[mode]}" data-${mode}-soft="${soft(theme, mode)}"`)
+        .map((mode) => `data-${mode}="${inTheme(theme, "accent", mode)}" data-${mode}-soft="${inTheme(theme, "accentSoft", mode)}"`)
         .join(" ");
-      return `<button type="button" aria-pressed="${i === 0}" ${data}><i style="background:linear-gradient(90deg,${theme.light} 50%,${theme.dark} 50%)"></i>${theme.name}</button>`;
+      return `<button type="button" aria-pressed="${i === 0}" ${data}><i style="background:linear-gradient(90deg,${inTheme(theme, "accent", "light")} 50%,${inTheme(theme, "accent", "dark")} 50%)"></i>${theme.name}</button>`;
     })
     .join("")}</div>`;
 

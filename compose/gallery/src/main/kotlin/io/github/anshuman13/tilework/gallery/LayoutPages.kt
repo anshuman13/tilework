@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -48,6 +49,7 @@ import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.VerticalDivider
 import io.github.anshuman13.tilework.color
+import io.github.anshuman13.tilework.colors.Themes
 import io.github.anshuman13.tilework.colors.TileworkColors
 import io.github.anshuman13.tilework.lazyGroup
 import io.github.anshuman13.tilework.palette
@@ -70,16 +72,12 @@ val layoutPages = listOf(
                 }
             }
         }
-        Sample("Six themes") {
-            Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
-                ACCENTS.forEach { theme ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+        Sample("Ready themes") {
+            Column {
+                Themes.all.forEach { theme ->
+                    Row {
                         listOf(ThemeMode.Light, ThemeMode.Dark).forEach { mode ->
-                            TileworkTheme(theme, mode) {
-                                Box(Modifier.weight(1f).background(palette.bg).padding(Tokens.sp4)) {
-                                    Button(theme.name, {}, variant = ButtonVariant.Filled, size = ButtonSize.Sm)
-                                }
-                            }
+                            TileworkTheme(theme, mode) { ThemeRow(theme.name, Modifier.weight(1f)) }
                         }
                     }
                 }
@@ -209,4 +207,16 @@ private val COLOUR_ROLES = listOf<Pair<String, (TileworkColors) -> Color>>(
 private fun CardText(name: String, detail: String) {
     Text(name)
     Text(detail, role = TextRole.Meta)
+}
+
+/** A page in small: a chosen row, a quiet fill and the main button. */
+@Composable
+private fun ThemeRow(name: String, modifier: Modifier = Modifier) = Column(
+    modifier.background(palette.bg).padding(Tokens.sp4),
+    verticalArrangement = Arrangement.spacedBy(Tokens.sp4)
+) {
+    listOf(palette.selected, palette.backgroundQuiet).forEach { fill ->
+        Box(Modifier.fillMaxWidth().height(Tokens.sp12).background(fill, RoundedCornerShape(Tokens.radiusSm)))
+    }
+    Button(name, {}, variant = ButtonVariant.Filled, size = ButtonSize.Sm)
 }

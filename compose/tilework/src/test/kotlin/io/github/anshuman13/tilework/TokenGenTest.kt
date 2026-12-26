@@ -15,6 +15,7 @@ class TokenGenTest {
         val hashes = listOf(
             TokenGen.sha256(tokens.resolve("colours.json"), tokens.resolve("docs.json")),
             TokenGen.sha256(tokens.resolve("colours.json")),
+            TokenGen.sha256(tokens.resolve("colours.json"), tokens.resolve("themes.json")),
             TokenGen.sha256(
                 tokens.resolve("sizes.json"),
                 tokens.resolve("shared-sizes.json"),

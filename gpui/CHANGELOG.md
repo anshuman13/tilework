@@ -7,6 +7,12 @@ middle number and has a line that starts with "Breaking:".
 
 ### Added
 
+- Seven ready themes, the same as in the phone library: `themes::VIOLET` (the default), `ROSE`, `BLUE`, `TEAL`, `ORANGE`, `GRAPHITE`
+  and the black and white `INK`. Each is a `NamedTheme` with an `id`, a `name` and every colour for light and dark. `themes::ALL` lists
+  them, `themes::by_id` finds one and `apply` puts it on.
+- The colours `background_quiet`, a filled surface that shows on the page, `background_lane` and `background_lane_card` for a board,
+  and `scrim`.
+- `contrast::check` also tests that a chosen row and a quiet surface show on what is under them.
 - Systematic names for colours and sizes, the same as in the phone library: seven colours with six parts each, such as
   `text_success`, names for text, backgrounds and borders, and `SPACE_*`, `HEIGHT_*`, `RADIUS_*` and `ICON_*` by step.
 - `Modal::focus` puts the focus in a field as the dialog opens.
@@ -79,6 +85,8 @@ middle number and has a line that starts with "Breaking:".
 
 ### Changed
 
+- `card` is a little lighter in dark, so it shows on the side bar too, and `card_hover` with it.
+- The chosen row of `Palettes::accents` takes as much of the accent as it needs to show.
 - The colours come from one file for both libraries, desktop and phone. In the light theme the terminal colours 0, 8 and 15
   are darker, so that all sixteen differ.
 - Breaking: `kit::page` returns a `kit::Page`. You style it and add children as before, but a function that returns it as

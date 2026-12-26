@@ -31,9 +31,11 @@ TileworkTheme(Themes.Blue) {
 
 ### Ready themes
 
-`Themes` has six: Violet, Rose, Blue, Teal, Orange and Graphite. An app that picks none gets Violet.
+`Themes` has seven: Violet, Rose, Blue, Teal, Orange, Graphite and the black and white Ink. An app that picks none gets Violet. Each has a value of its own for the page, cards, fills, lines, text, chosen rows and buttons, in light and in dark. The colours of status, code and charts keep their meaning.
 
-![The six themes, each with a button in light and in dark](images/theme-six-themes-light.png)
+Show `Themes.all` where people pick one, and keep its `id`: `Themes.byId` gives the theme back.
+
+![The seven themes in light and in dark, each with a chosen row, a quiet fill and a button](images/theme-ready-themes-light.png)
 
 ### Your own accent
 
@@ -77,7 +79,7 @@ The words that components show by themselves, such as Cancel, are fields of `Str
 
 ## Accessibility
 
-- The six themes pass every rule of `Contrast.check`: 4.5 to 1 for text, 3 to 1 for icons and outlines.
+- The ready themes pass every rule of `Contrast.check`: 4.5 to 1 for text, 3 to 1 for icons and outlines.
 - Check `motionOff` before you move something yourself, and skip the motion when it is true.
 
 ## API
@@ -107,28 +109,31 @@ The same with one of the ready themes, such as `Themes.Blue`, or one you made wi
 
 ### ThemeColors
 
-The colours of an app in light and dark, for `TileworkTheme`. Take one of `Themes` or make your own.
+The colours of an app in light and dark, for `TileworkTheme`. Take one of `Themes`.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
+| `id` | `String` | required | What an app keeps in its settings, such as "rose". It stays the same in later versions, on the desktop too. |
 | `name` | `String` | required | The name people see where they pick a theme. |
 | `light` | `TileworkColors` | required | The colours of the light theme. |
 | `dark` | `TileworkColors` | required | The colours of the dark theme. |
 
 ### Themes
 
-Six ready themes. They differ only in their accent, and all of them pass `Contrast.check`.
+The ready themes. Each has every colour for light and dark, and all of them pass `Contrast.check`. The colours of status, code and charts keep their meaning.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
-| `Violet` | `ThemeColors` | `none` | The theme of an app that picks none. |
-| `Rose` | `ThemeColors` | `none` | Rose links, marks and main button. |
-| `Blue` | `ThemeColors` | `none` | Blue links, marks and main button. |
-| `Teal` | `ThemeColors` | `none` | Teal links, marks and main button. |
-| `Orange` | `ThemeColors` | `none` | Orange links, marks and main button. |
-| `Graphite` | `ThemeColors` | `none` | Grey links, marks and main button, for an app without a colour of its own. |
-| `all` | `List<ThemeColors>` | `none` | The six themes, `Violet` first. |
-| `of` | `fun(name: String, light: Color, dark: Color)` | `none` | Your own theme from two accents: a dark one for the `light` theme and a light one for the `dark` theme. |
+| `Violet` | `ThemeColors` | `none` | Violet links, marks and main button on violet greys: the theme of an app that picks none. |
+| `Rose` | `ThemeColors` | `none` | Rose links, marks and main button on greys with a little rose. |
+| `Blue` | `ThemeColors` | `none` | Blue links, marks and main button on greys with a little blue. |
+| `Teal` | `ThemeColors` | `none` | Teal links, marks and main button on greys with a little teal. |
+| `Orange` | `ThemeColors` | `none` | Orange links, marks and main button on greys with a little orange. |
+| `Graphite` | `ThemeColors` | `none` | Grey links, marks and main button on cool greys. |
+| `Ink` | `ThemeColors` | `none` | Black and white: no colour but for status, code and charts. |
+| `all` | `List<ThemeColors>` | `none` | Every theme, in the order a list shows them, `Violet` first. |
+| `byId` | `fun(id: String)` | `none` | The theme with this `id`, or null when no version of the library has it. |
+| `of` | `fun(name: String, light: Color, dark: Color)` | `none` | * Your own theme from two accents: a dark one for the `light` theme and a light one for the `dark` theme. Its id is * its `name`. |
 
 ### ThemeMode
 

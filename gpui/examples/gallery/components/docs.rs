@@ -635,6 +635,8 @@ mod tests {
         "contrast::check",
         "Strings",
         "Theme",
+        "NamedTheme",
+        "themes::by_id",
         "contrast::Low",
         "file_icon::Kind",
     ];

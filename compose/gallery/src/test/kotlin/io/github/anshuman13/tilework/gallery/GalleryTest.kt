@@ -19,6 +19,7 @@ import androidx.test.espresso.IdlingPolicies
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.anshuman13.tilework.Contrast
+import io.github.anshuman13.tilework.colors.Themes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -85,7 +86,7 @@ class GalleryTest {
         assertEquals(emptyList<String>(), unused)
     }
 
-    @Test fun accentsAreReadable() = ACCENTS.forEach {
+    @Test fun themesAreReadable() = Themes.all.forEach {
         assertEquals("${it.name}, dark", emptyList<Any>(), Contrast.check(it.dark))
         assertEquals("${it.name}, light", emptyList<Any>(), Contrast.check(it.light))
     }
@@ -149,7 +150,10 @@ class GalleryTest {
         RuntimeEnvironment.setFontScale(2f)
         open()
         tap(rule.onNodeWithContentDescription("Theme"))
-        ACCENTS.forEach { rule.onNodeWithText(it.name).assertIsDisplayed() }
+        Themes.all.forEach {
+            rule.onNode(hasScrollToKeyAction()).performScrollToKey(it.id)
+            rule.onNodeWithText(it.name).assertIsDisplayed()
+        }
         captureScreenRoboImage("build/large/theme.png")
     }
 

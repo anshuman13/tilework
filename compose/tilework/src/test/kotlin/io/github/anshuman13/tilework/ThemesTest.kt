@@ -9,8 +9,25 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class ThemesTest {
-    @Test fun allTwelvePalettesAreReadable() {
-        assertEquals(listOf("Violet", "Rose", "Blue", "Teal", "Orange", "Graphite"), Themes.all.map { it.name })
+    @Test fun idsFindTheirTheme() {
+        val ids = listOf("violet", "rose", "blue", "teal", "orange", "graphite", "ink")
+        assertEquals(ids, Themes.all.map { it.id })
+        assertEquals(Themes.all, ids.map(Themes::byId))
+        assertEquals(null, Themes.byId("Rose"))
+    }
+
+    @Test fun aThemeIsMoreThanAnAccent() {
+        for (theme in Themes.all - Themes.Violet) {
+            for ((own, violet) in listOf(theme.light to LightColors, theme.dark to DarkColors)) {
+                assertNotEquals(theme.name, violet.accent, own.accent)
+                assertNotEquals(theme.name, violet.selected, own.selected)
+                assertNotEquals(theme.name, violet.bg, own.bg)
+                assertNotEquals(theme.name, violet.fgMuted, own.fgMuted)
+            }
+        }
+    }
+
+    @Test fun everyPaletteIsReadable() {
         for (theme in Themes.all) {
             assertEquals("${theme.name}, light", emptyList<LowContrast>(), Contrast.check(theme.light))
             assertEquals("${theme.name}, dark", emptyList<LowContrast>(), Contrast.check(theme.dark))

@@ -7,7 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Added
 
 - Systematic names for colours and sizes, the same as in the desktop library: seven colours with six parts each, such as `textSuccess`, names for text, backgrounds and borders, and `space`, `height`, `radius` and `icon` sizes in `Tokens` by step.
-- Six ready themes in `Themes`: Violet (the default), Rose, Blue, Teal, Orange and Graphite. `TileworkTheme` takes one, and `Themes.of` makes your own from two accents.
+- Seven ready themes in `Themes`, the same as in the desktop library: Violet (the default), Rose, Blue, Teal, Orange, Graphite and the black and white Ink. Each has its own value for every colour in light and dark. `TileworkTheme` takes one, `Themes.all` lists them, `Themes.byId` finds one by the `id` an app keeps, and `Themes.of` makes your own from two accents.
+- The colours `backgroundQuiet`, a filled surface that shows on the page, and `backgroundLane` and `backgroundLaneCard` for a board.
+- `Contrast.check` also tests that a chosen row and a quiet surface show on what is under them.
 - A website of the docs in `site`, with an overview in seven groups and a search.
 - A page for every component in `docs/components`: when to use it, a picture of its example, its variants, states and parameters.
 - The pages say how each component behaves with TalkBack and long text, and every example compiles as it stands.
@@ -27,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- `fill` is a little lighter in dark, so it shows on the page.
 - Breaking: the colours are the violet and greys of the desktop library, from one file for both. The main button is violet in place of black or white.
 - `withAccent` and `Themes.of` also colour the main button, what is on and the chosen row. A pale accent takes dark text.
 - The `primary` of Material is `primary` in place of `accent`, so a plain Material button looks like a `Btn`.

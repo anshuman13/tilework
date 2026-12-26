@@ -100,6 +100,11 @@ pub(crate) fn reads(ink: Hsla, fill: Hsla) -> bool {
     ratio(bytes(ink), bytes(fill)) >= 4.5
 }
 
+/// Whether a chosen row in `row` is easy to see on `surface`, as tokens/colours.json asks.
+pub(crate) fn shows(row: Hsla, surface: Hsla) -> bool {
+    ratio(bytes(row), bytes(surface)) >= 1.25
+}
+
 fn bytes(h: Hsla) -> Bytes {
     let c = Rgba::from(h);
     [c.r, c.g, c.b].map(|v| (v * 255.).round() as u8)
@@ -158,6 +163,7 @@ mod tests {
                 .contains(&l.text)
                     || l.on.contains("accent")
                     || l.on.contains("focus")
+                    || l.on.contains("selected")
             };
             assert!(low.iter().all(of_accent), "{low:?}");
         }

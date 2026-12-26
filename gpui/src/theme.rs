@@ -103,12 +103,27 @@ impl Global for Theme {}
 // Changing only the accent of `dark()` or `light()` is enough: the main button, the chosen rows, the focus ring, the
 // selection, the line of a chosen tab and the soft fill, while they are still ours, are made from the new accent.
 pub(crate) fn follow_accent(c: &Colors) -> Colors {
+    // A ready theme has every colour already.
+    let named = |t: &crate::NamedTheme| {
+        let all = t.palettes();
+        all.dark == *c || all.light == *c
+    };
+    if crate::themes::ALL.iter().any(named) {
+        return *c;
+    }
     let shipped = [colours::dark(), colours::light()];
     let ours = |of: fn(&Colors) -> Hsla| shipped.iter().any(|s| of(s) == of(c));
     if ours(|c| c.accent) {
         return *c;
     }
     let mixed = |part| c.surf_bg.blend(c.accent.opacity(part));
+    // As little of the accent as a chosen row needs to show on every surface.
+    let under = [c.surf_bg, c.surf_card, c.surf_sidebar, c.surf_panel, c.surf_overlay];
+    let chosen = [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4]
+        .map(mixed)
+        .into_iter()
+        .find(|row| under.iter().all(|s| crate::contrast::shows(*row, *s)))
+        .unwrap_or_else(|| mixed(0.25));
     let follow = |of: fn(&Colors) -> Hsla, new| if ours(of) { new } else { of(c) };
     Colors {
         primary: if ours(|c| c.primary) { c.accent } else { c.primary },
@@ -124,12 +139,12 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
             c.knob
         },
         list_selected: if ours(|c| c.list_selected) {
-            mixed(0.1)
+            chosen
         } else {
             c.list_selected
         },
         list_focus_selected: if ours(|c| c.list_focus_selected) {
-            mixed(0.1)
+            chosen
         } else {
             c.list_focus_selected
         },
@@ -147,11 +162,11 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
         },
         text_primary: follow(|c| c.text_primary, c.accent),
         background_primary: follow(|c| c.background_primary, mixed(0.08)),
-        background_strong_primary: follow(|c| c.background_strong_primary, mixed(0.1)),
+        background_strong_primary: follow(|c| c.background_strong_primary, chosen),
         border_primary: follow(|c| c.border_primary, mixed(0.25)),
         border_strong_primary: follow(|c| c.border_strong_primary, c.accent),
         border_focus: follow(|c| c.border_focus, c.accent),
-        background_selected: follow(|c| c.background_selected, mixed(0.1)),
+        background_selected: follow(|c| c.background_selected, chosen),
         ..*c
     }
 }

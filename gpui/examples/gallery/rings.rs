@@ -1,5 +1,5 @@
-//! Whether the focus shows, found in pictures drawn off screen: each part that has a fill, in light and dark and with each
-//! accent. Also whether the arrow of a sidebar group shows with it, whether an entry of a menu looks the same with keys as
+//! Whether the focus shows, found in pictures drawn off screen: each part that has a fill, in light and dark and in each
+//! theme. Also whether the arrow of a sidebar group shows with it, whether an entry of a menu looks the same with keys as
 //! without, and whether the lines of a chart are drawn as its legend shows them.
 
 use core::prelude::v1::test;
@@ -16,11 +16,10 @@ use image::RgbaImage;
 use tilework_gpui::chart::{self, Series, Stroke};
 use tilework_gpui::menu::{self, Entry};
 use tilework_gpui::{
-    Button, Field, IconButton, Mode, Pagination, Palettes, SideItem, Sidebar, Theme, contrast, kit, nav, tokens,
+    Button, Field, IconButton, Mode, Pagination, Palettes, SideItem, Sidebar, Theme, contrast, kit, nav, themes, tokens,
 };
 
 use super::offscreen::Shot;
-use super::{ACCENTS, palettes};
 
 // How many device pixels a line of 1px has.
 pub const LINE: u32 = 2;
@@ -149,11 +148,8 @@ fn stands_out(before: &RgbaImage, after: &RgbaImage, tenths: u32, what: &str) ->
 pub fn all() -> Vec<(String, Palettes)> {
     let own = Palettes::accents(rgb(0x8ec5ff).into(), rgb(0x1447e6).into());
     assert!([own.dark, own.light].iter().all(|c| contrast::check(c).is_empty()));
-    let gallery = ACCENTS
-        .iter()
-        .enumerate()
-        .map(|(i, name)| (name.to_string(), palettes(i)));
-    gallery.chain([("own".to_owned(), own)]).collect()
+    let ready = themes::ALL.iter().map(|t| (t.id().to_owned(), t.palettes()));
+    ready.chain([("own".to_owned(), own)]).collect()
 }
 
 #[test]

@@ -1,7 +1,7 @@
 //! The foundations, every component and the patterns, each on a page of its own: `cargo run --example gallery`.
 //! With `-- --docs` it writes the pictures, the code and the API of the pages in `docs` instead, and shows no window.
-//! With `-- --window button shots` it draws each tab of that page into a folder, and with `--narrow` as wide as in the
-//! smallest window.
+//! With `-- --window button shots` it draws each tab of that page into a folder, with `--narrow` as wide as in the
+//! smallest window, and with `--themes` its first tab in every theme.
 
 use std::collections::{HashMap, HashSet};
 
@@ -52,25 +52,8 @@ const BAR_H: Pixels = px(36.);
 const MODES: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
 const MODE_NAMES: [&str; 3] = ["System", "Light", "Dark"];
 const NOTHING: &str = "Nothing has that name";
-const ACCENTS: [&str; 3] = ["Violet", "Gold", "Teal"];
 
 actions!(gallery, [Quit]);
-
-/// The colours of the library with another accent.
-fn palettes(accent: usize) -> Palettes {
-    let with = |c: Colors| {
-        let accent = match accent {
-            1 => c.hue_amber,
-            2 => c.hue_teal,
-            _ => return c,
-        };
-        Colors { accent, ..c }
-    };
-    Palettes {
-        dark: with(dark()),
-        light: with(light()),
-    }
-}
 
 struct Gallery {
     at: usize,
@@ -80,7 +63,7 @@ struct Gallery {
     // The samples that hold what the user did, by their page and name.
     views: HashMap<(&'static str, &'static str), AnyView>,
     mode: usize,
-    accent: usize,
+    theme: NamedTheme,
     // What the list of pages is narrowed to.
     words: Entity<InputState>,
     // Whether the window buttons stand over the list.
@@ -120,7 +103,7 @@ impl Gallery {
             docs: components::Page::all(),
             views: HashMap::new(),
             mode: 0,
-            accent: 0,
+            theme: themes::VIOLET,
             words,
             bar: false,
             scroll: ScrollHandle::new(),
@@ -130,7 +113,7 @@ impl Gallery {
 
     fn dress(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         Theme::follow(MODES[self.mode], window.appearance(), cx);
-        Theme::set(palettes(self.accent), cx);
+        self.theme.apply(cx);
         Theme::sync_components(window, cx);
     }
 
@@ -198,11 +181,11 @@ impl Gallery {
         side.foot(self.appearance(cx))
     }
 
-    // Light or dark and the accent, behind one button.
+    // Light or dark and the theme, behind one button.
     fn appearance(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let c = Theme::of(cx).c;
         let gallery = cx.weak_entity();
-        let (mode, accent) = (self.mode, self.accent);
+        let (mode, theme) = (self.mode, self.theme);
         Plain::new("appearance")
             .ghost()
             .w_full()
@@ -234,8 +217,8 @@ impl Gallery {
                 let menu = (0..MODES.len()).fold(menu, |menu, i| {
                     menu.item(item(MODE_NAMES[i], i == mode, |g, i| g.mode = i, i))
                 });
-                (0..ACCENTS.len()).fold(menu.separator(), |menu, i| {
-                    menu.item(item(ACCENTS[i], i == accent, |g, i| g.accent = i, i))
+                themes::ALL.iter().enumerate().fold(menu.separator(), |menu, (i, t)| {
+                    menu.item(item(t.name(), *t == theme, |g, i| g.theme = themes::ALL[i], i))
                 })
             })
     }
@@ -505,6 +488,7 @@ fn main() {
             shots::write_window("button");
         }
         ["--window", page, dir] => shots::write_tabs(page, dir),
+        ["--themes", page, dir] => shots::write_themes(page, dir),
         ["--narrow", page, dir] => shots::write_narrow(page, dir),
         // Only the pictures of these pages.
         ["--docs", ..] => {
@@ -512,7 +496,9 @@ fn main() {
             shots::write(&args[1..]);
         }
         _ => {
-            eprintln!("gallery [--docs [<page>...] | --window <page> <folder> | --narrow <page> <folder>]");
+            eprintln!(
+                "gallery [--docs [<page>...] | --window <page> <folder> | --themes <page> <folder> | --narrow <page> <folder>]"
+            );
             std::process::exit(2);
         }
     }
@@ -700,16 +686,5 @@ mod tests {
             "{} below",
             below()
         );
-    }
-
-    #[test]
-    fn every_accent_can_be_read() {
-        for i in 0..ACCENTS.len() {
-            let p = palettes(i);
-            for c in [p.dark, p.light] {
-                let low: Vec<_> = contrast::check(&c).iter().map(ToString::to_string).collect();
-                assert!(low.is_empty(), "accent {i}: {low:?}");
-            }
-        }
     }
 }
