@@ -5,9 +5,9 @@ import androidx.compose.ui.graphics.lerp
 import io.github.anshuman13.tilework.Contrast
 
 private const val SOFT = 0.06f
-private const val LEAST = 2
-private const val MOST = 8
-private const val STEP = 0.05f
+private const val LEAST = 10
+private const val MOST = 40
+private const val STEP = 0.01f
 private const val SHOWS = 1.25
 private const val EDGE = 0.25f
 

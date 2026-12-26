@@ -119,9 +119,8 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
     let mixed = |part| c.surf_bg.blend(c.accent.opacity(part));
     // As little of the accent as a chosen row needs to show on every surface.
     let under = [c.surf_bg, c.surf_card, c.surf_sidebar, c.surf_panel, c.surf_overlay];
-    let chosen = [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4]
-        .map(mixed)
-        .into_iter()
+    let chosen = (10_u8..=40)
+        .map(|percent| mixed(f32::from(percent) / 100.))
         .find(|row| under.iter().all(|s| crate::contrast::shows(*row, *s)))
         .unwrap_or_else(|| mixed(0.25));
     let follow = |of: fn(&Colors) -> Hsla, new| if ours(of) { new } else { of(c) };
