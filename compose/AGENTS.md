@@ -10,5 +10,6 @@ Phone components for Jetpack Compose (Kotlin). They are meant for any app: nothi
 - Fonts and icons are shipped only with their licence in `NOTICES`.
 - Commits: one change each, imperative subject of 50 characters or fewer, no body, no trailers.
 - Invented names only in samples and docs. No company names, people, private addresses or work data.
+- Work on the `dev` branch and merge it to `main` when the checks pass. Between releases the version ends in `-dev`. Release only for a large set of fixes or features, not for each change.
 - A version is `0.x`; a breaking change raises the middle number and has a line starting with "Breaking:" in `CHANGELOG.md`.
 - Check: `./check.sh`

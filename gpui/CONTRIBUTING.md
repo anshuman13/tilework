@@ -44,9 +44,13 @@ The pages in `docs/foundations` and `docs/patterns` work the same way, without a
 
 ## Making a version
 
-1. Raise `version` in `Cargo.toml`. A breaking change raises the middle number, everything else the last one.
+Work goes on `dev` and is merged to `main` when the checks pass. An app can follow `main` between releases. Make a
+release only for a large set of fixes or features.
+
+1. Raise `version` in `Cargo.toml` and drop `-dev`. A breaking change raises the middle number, everything else the last one.
 2. In `CHANGELOG.md`, put what is under "Unreleased" under the new version with its date.
 3. Run `./check.sh`, commit and push. Then run `./release.sh gpui` in the root folder, which checks, tags and makes the GitHub release.
+4. On `dev`, set the next version with `-dev`.
 
 The crate is not on crates.io. To publish it, the owner removes `publish = false` from `Cargo.toml` and runs
 `cargo publish --locked` after the release.

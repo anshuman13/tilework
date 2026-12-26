@@ -54,6 +54,9 @@ One change in each commit, with a subject of 50 characters or fewer that says wh
 
 ## Release
 
-1. Set the version in `gradle.properties`, give the part in `CHANGELOG.md` that number and date, and commit.
+Work goes on `dev` and is merged to `main` when the checks pass. An app can follow `main` between releases. Make a release only for a large set of fixes or features.
+
+1. Set the version in `gradle.properties` without `-dev`, give the part in `CHANGELOG.md` that number and date, and commit.
 2. Push, then run `./release.sh compose` in the root folder. It checks, tags and makes the GitHub release.
 3. It also uploads to Maven Central when the environment has `CENTRAL_TOKEN` (the user token as base64 of `name:password`), `SIGNING_KEY` and `SIGNING_PASSWORD`. The upload then waits in the Central Portal until you publish it.
+4. On `dev`, set the next version with `-dev`.
