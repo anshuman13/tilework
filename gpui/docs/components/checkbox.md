@@ -2,7 +2,7 @@
 title: Checkbox
 group: Controls
 summary: Turns one thing on or off, or picks several from a list.
-names: [Checkbox, kit::check]
+names: [Checkbox, kit::check, kit::pick_mark]
 also: [check box, tick box, checkbox group]
 related: [switch, radio-group, chip]
 since: 0.1.0
@@ -106,6 +106,32 @@ kit::list(rows.into(), kit::LEAD_INSET, &c)
 
 </details>
 
+### Answers
+
+`kit::pick_mark` is the mark alone before an answer in a row: round, or a box where several can be on.
+
+![Two answers: By train is picked, By plane is not](images/checkbox-answers-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: answers -->
+```rust
+let rows = [("By train", "Seven hours", true), ("By plane", "One hour", false)].map(|(name, about, on)| {
+    kit::row(name, &c)
+        .role(Role::RadioButton)
+        .aria_label(name)
+        .aria_toggled(on.into())
+        .child(kit::pick_mark(on, false, &c))
+        .child(kit::lines(name, Some(about.into()), &c))
+        .into_any_element()
+});
+kit::list(rows.into(), kit::LEAD_INSET, &c)
+```
+<!-- end -->
+
+</details>
+
 ## States
 
 ### Off, wrong and disabled
@@ -190,6 +216,7 @@ A box that is on or off by itself, with its text. Use a `Switch` for what works 
 | Name | What it does |
 | --- | --- |
 | `kit::check(done, c)` | The round check of a task row; done fills it with the primary colour and a tick. A screen reader is told the state with the row around it, unless that row has an `aria_toggled`. |
+| `kit::pick_mark(on, several, c)` | The mark before an answer in a card of its own: round, or with `several` a box that others can be on beside. The card tells a screen reader whether it is picked. In a form, use `Choices::radio` or a `Checkbox`. |
 <!-- end -->
 
 </details>

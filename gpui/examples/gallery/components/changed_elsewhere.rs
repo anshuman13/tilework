@@ -3,7 +3,7 @@ use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
 use super::Sample;
-pub const SAMPLES: &[Sample] = &[Sample::still("example", example)];
+pub const SAMPLES: &[Sample] = &[Sample::still("example", example), Sample::still("both", both)];
 
 fn example(window: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
@@ -21,6 +21,27 @@ fn example(window: &mut Window, cx: &mut App) -> AnyElement {
         .gap(tokens::SPACE_4)
         .child(Field::area("Notes", &notes))
         .child(kit::changed("Call the hotel before noon", mine, other, &c))
+        // docs: end
+        .into_any_element()
+}
+
+fn both(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    // docs: both
+    let here = ("Here, now", "Call the hotel after lunch");
+    let there = ("On the phone, 14:02", "Call the hotel before noon");
+    let buttons = div()
+        .flex()
+        .justify_end()
+        .gap(tokens::SPACE_8)
+        .child(Button::new("there", "Use the phone's"))
+        .child(Button::new("here", "Keep this").primary());
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::SPACE_8)
+        .child(kit::versions(here, there, &c))
+        .child(buttons)
         // docs: end
         .into_any_element()
 }

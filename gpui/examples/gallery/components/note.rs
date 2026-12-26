@@ -2,7 +2,11 @@ use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
 use super::Sample;
-pub const SAMPLES: &[Sample] = &[Sample::still("example", example), Sample::still("under", under)];
+pub const SAMPLES: &[Sample] = &[
+    Sample::still("example", example),
+    Sample::still("under", under),
+    Sample::still("lines", lines),
+];
 
 fn frame(cx: &App) -> Div {
     let c = Theme::of(cx).c;
@@ -43,4 +47,21 @@ fn under(_: &mut Window, cx: &mut App) -> AnyElement {
     let page = kit::noted(page, Some(note));
     // docs: end
     frame(cx).child(page).into_any_element()
+}
+
+fn lines(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    // docs: lines
+    let notice = kit::notice(&c)
+        .child("3 trips are hidden")
+        .child(div().flex_1())
+        .child(Button::new("show", "Show"));
+    div()
+        .flex()
+        .flex_col()
+        .child(notice)
+        .child(kit::hint_line("Only you see these trips", &c))
+        .child(kit::error_line("Bergen ends before it starts", &c))
+        // docs: end
+        .into_any_element()
 }

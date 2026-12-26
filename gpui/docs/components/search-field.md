@@ -2,7 +2,7 @@
 title: Search field
 group: Fields
 summary: Finds rows of a page while the user types.
-names: [kit::search, menu::filter, keys::find]
+names: [kit::search, menu::filter, keys::find, kit::search_small]
 also: [search bar, search box, search input, filter]
 related: [text-field, menu, long-list]
 since: 0.1.0
@@ -67,6 +67,32 @@ div()
 
 </details>
 
+### Small
+
+Over a dense list, `kit::search_small` is lower. A `menu::choose` that is `tall` fits beside it.
+
+![A low search field, and beside it a button that says This year](images/search-field-small-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: small -->
+```rust
+let years = vec![
+    Entry::toggle("This year", true, |_, _| println!("this")),
+    Entry::toggle("Every year", false, |_, _| println!("every")),
+];
+div()
+    .flex()
+    .items_center()
+    .gap(tokens::SPACE_8)
+    .child(kit::search_small(&words, &c))
+    .child(menu::choose("years", years).tall())
+```
+<!-- end -->
+
+</details>
+
 ## When to use
 
 - Over a list that can pass about 20 rows
@@ -105,6 +131,7 @@ Say how many rows are found with `kit::tell`. A screen reader reads it out when 
 | `kit::search(input, c)` | A page's search field, outlined while it has the keys, with a cross that clears it. Its filter button, if any, goes at the right of it in a flex row. |
 | `menu::filter(id, entries)` | The filters of a page, at the right of its search field. It stays highlighted while one is on. |
 | `keys::find(input, window, cx)` | Puts the focus in a page's search field, when the page shows it. |
+| `kit::search_small(input, c)` | The same, lower and in smaller text, over a dense list such as the one at the side of a window. |
 <!-- end -->
 
 </details>

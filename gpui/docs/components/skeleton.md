@@ -2,7 +2,7 @@
 title: Skeleton
 group: Content
 summary: Shows grey shapes where something is still loading.
-names: [kit::loading, Skeleton]
+names: [kit::loading, Skeleton, kit::loading_lines]
 also: [placeholder, shimmer, loading]
 related: [spinner, empty-state, error-state]
 since: 0.1.0
@@ -49,6 +49,23 @@ div()
 
 </details>
 
+### Lines of text
+
+For a text without a card, `kit::loading_lines` keeps the room of its lines from the start.
+
+![Four grey lines of different lengths](images/skeleton-lines-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: lines -->
+```rust
+kit::loading_lines("note-loading", 4)
+```
+<!-- end -->
+
+</details>
+
 ## When to use
 
 - The first time a list or card loads
@@ -79,6 +96,7 @@ A screen reader finds `kit::loading` as "Loading", and leaves out a `Skeleton`.
 | Name | What it does |
 | --- | --- |
 | `kit::loading(id, rows)` | A page or card on its way: nothing at first, then its rows as muted bars. |
+| `kit::loading_lines(id, lines)` | A text without a card on its way: the room of its lines at once, so that nothing under them moves, and their bars once it takes longer. |
 
 ### Skeleton
 

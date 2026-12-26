@@ -6,6 +6,7 @@ use super::{Act, Sample};
 pub const SAMPLES: &[Sample] = &[
     Sample::still("example", example),
     Sample::still("still", still),
+    Sample::still("dragged", dragged),
     Sample::still("focused", focused).after(&[Act::Key("tab"), Act::Key("down")], 0.),
 ];
 
@@ -49,5 +50,24 @@ fn focused(_: &mut Window, cx: &mut App) -> AnyElement {
     keys::over(div().id("trips"), "Trips", None)
         .child(kit::list(rows.into(), kit::ROW_PAD, &c))
         // docs: end
+        .into_any_element()
+}
+
+fn dragged(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    // docs: dragged
+    let rows = ["Oslo", "Bergen"].map(|name| {
+        kit::row(name, &c)
+            .child(kit::lines(name, None, &c))
+            .on_drag(name, |name, _, _, cx| cx.new(|_| kit::Dragged::new(*name)))
+            .into_any_element()
+    });
+    let list = kit::list(rows.into(), kit::ROW_PAD, &c);
+    // docs: end
+    let card = cx.new(|_| kit::Dragged::new("Oslo"));
+    div()
+        .relative()
+        .child(list)
+        .child(div().absolute().top(px(30.)).left(px(150.)).child(card))
         .into_any_element()
 }

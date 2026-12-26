@@ -9,6 +9,13 @@ pub const SAMPLES: &[Sample] = &[
             // docs: end
             .into_any_element()
     }),
+    Sample::still("lines", |_, _| {
+        // docs: lines
+        kit::loading_lines("note-loading", 4)
+            // docs: end
+            .into_any_element()
+    })
+    .narrow(),
     Sample::still("own", own).narrow(),
 ];
 

@@ -8,6 +8,7 @@ use super::Sample;
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |window, cx| cx.new(|cx| Trips::new(window, cx)).into()).narrow(),
     Sample::still("with-filter", with_filter).narrow(),
+    Sample::still("small", small).narrow(),
 ];
 
 // docs: example
@@ -46,6 +47,26 @@ fn with_filter(window: &mut Window, cx: &mut App) -> AnyElement {
         .gap(tokens::SPACE_8)
         .child(kit::search(&words, &c))
         .child(menu::filter("filter", filters))
+        // docs: end
+        .into_any_element()
+}
+
+fn small(window: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    let words = window.use_keyed_state("words", cx, |window, cx| {
+        InputState::new(window, cx).placeholder("Search trips")
+    });
+    // docs: small
+    let years = vec![
+        Entry::toggle("This year", true, |_, _| println!("this")),
+        Entry::toggle("Every year", false, |_, _| println!("every")),
+    ];
+    div()
+        .flex()
+        .items_center()
+        .gap(tokens::SPACE_8)
+        .child(kit::search_small(&words, &c))
+        .child(menu::choose("years", years).tall())
         // docs: end
         .into_any_element()
 }

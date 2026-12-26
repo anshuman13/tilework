@@ -6,6 +6,7 @@ pub const SAMPLES: &[Sample] = &[
     Sample::still("example", example),
     Sample::still("column", column),
     Sample::still("heading", heading),
+    Sample::still("item", item),
 ];
 
 fn frame(h: f32, cx: &App) -> Div {
@@ -64,4 +65,20 @@ fn heading(_: &mut Window, cx: &mut App) -> AnyElement {
         .child(kit::action("reset", "Reset", "discard", &c));
     // docs: end
     head.into_any_element()
+}
+
+fn item(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    // docs: item
+    let way = Breadcrumbs::new("way")
+        .step("Trips", |_, _| println!("back"))
+        .here("Oslo");
+    let bar = kit::page_bar(&c).child(way).child(Button::new("share", "Share"));
+    let column = kit::column()
+        .max_w(tokens::W_READING)
+        .child(kit::item_title("Four days in Oslo", &c))
+        .child("The night train leaves at 23:03 and is in Oslo for breakfast.");
+    let page = div().child(bar).child(kit::page("oslo", column));
+    // docs: end
+    frame(220., cx).child(page).into_any_element()
 }

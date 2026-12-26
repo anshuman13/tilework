@@ -2,7 +2,7 @@
 title: Page
 group: Layout
 summary: Arranges a window with a side list, a fixed title and a column that scrolls.
-names: [kit::root, kit::side, kit::held, kit::page, kit::Page, kit::body, kit::column, kit::title_bar, kit::heading]
+names: [kit::root, kit::side, kit::held, kit::page, kit::Page, kit::body, kit::column, kit::title_bar, kit::heading, kit::page_bar, kit::item_title]
 also: [page layout, page header, page template, scaffold, top app bar]
 related: [section, card, breadcrumbs, swipe-back]
 since: 0.1.0
@@ -81,6 +81,31 @@ let head = kit::heading("Reminders", Some("When the app tells you about a trip".
 
 </details>
 
+### One thing
+
+A page about one thing has `kit::page_bar` over it, and `kit::item_title` in its column.
+
+![A bar with Trips, Oslo and a Share button, and under it the title Four days in Oslo](images/page-item-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: item -->
+```rust
+let way = Breadcrumbs::new("way")
+    .step("Trips", |_, _| println!("back"))
+    .here("Oslo");
+let bar = kit::page_bar(&c).child(way).child(Button::new("share", "Share"));
+let column = kit::column()
+    .max_w(tokens::W_READING)
+    .child(kit::item_title("Four days in Oslo", &c))
+    .child("The night train leaves at 23:03 and is in Oslo for breakfast.");
+let page = div().child(bar).child(kit::page("oslo", column));
+```
+<!-- end -->
+
+</details>
+
 ## When to use
 
 - `kit::held`, for a title that stays while the rest scrolls
@@ -119,6 +144,8 @@ A screen reader finds the titles of the page and its sections as headings. On a 
 | `kit::column()` | The centred column of a page that scrolls as a whole, its parts 32px apart. Pass it to `page`. |
 | `kit::title_bar(title, sub, c)` | A large title of at most two lines over an optional muted line; actions go on the right with `.child`, or below in a narrow page. A screen reader finds the title as a heading of level 1. |
 | `kit::heading(title, sub, c)` | The head of a page that has its own list beside it: what the page is, a line under it when there is something to tell, and its actions on the right with `.child`, or below in a narrow page. A screen reader finds it as a heading of level 1. |
+| `kit::page_bar(c)` | The bar over a page about one thing: `Breadcrumbs` at the left, its actions at the right. The title is an `item_title` in the column under it. |
+| `kit::item_title(title, c)` | The title of one thing that fills its page, on at most two lines. A screen reader finds it as a heading of level 1. |
 
 ### kit::Page
 

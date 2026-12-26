@@ -2,7 +2,7 @@
 title: List row
 group: Layout
 summary: Shows one thing in a list: a title, a muted line and one value at the end.
-names: [kit::row, kit::still_row, kit::lines, kit::Title, kit::meta, kit::end, kit::stop, kit::stop_on, kit::Stop, kit::at, kit::picked, keys::over, keys::over_own, keys::leave, keys::again, keys::go]
+names: [kit::row, kit::still_row, kit::lines, kit::Title, kit::meta, kit::end, kit::stop, kit::stop_on, kit::Stop, kit::at, kit::picked, keys::over, keys::over_own, keys::leave, keys::again, keys::go, kit::Dragged]
 also: [list item, item, cell]
 related: [card, long-list, table, menu]
 since: 0.1.0
@@ -48,6 +48,29 @@ When only the button in a row does something, make it with `kit::still_row`. It 
 let row = kit::still_row("kim")
     .child(kit::lines("Kim Berg", None, &c))
     .child(Button::new("invite", "Invite").on_click(|_, _, _| println!("invite")));
+```
+<!-- end -->
+
+</details>
+
+### Dragged
+
+While a row is dragged, `kit::Dragged` shows its name at the pointer.
+
+![Two rows, and over them a small card with the name Oslo](images/list-row-dragged-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: dragged -->
+```rust
+let rows = ["Oslo", "Bergen"].map(|name| {
+    kit::row(name, &c)
+        .child(kit::lines(name, None, &c))
+        .on_drag(name, |name, _, _, cx| cx.new(|_| kit::Dragged::new(*name)))
+        .into_any_element()
+});
+let list = kit::list(rows.into(), kit::ROW_PAD, &c);
 ```
 <!-- end -->
 
@@ -147,6 +170,14 @@ The first thing in a row: plain text, which shows in full in a tooltip where it 
 ### kit::Stop
 
 A row that the arrows stop at, made with `stop` or `stop_on`. You style it and add to it as to the row it was made from. Also as `kit::Stop`.
+
+### kit::Dragged
+
+What follows the pointer while a row or card is dragged: its name in a small card. Return it from `on_drag`.
+
+| Name | What it does |
+| --- | --- |
+| `kit::Dragged::new(name)` | The name of what is dragged. |
 <!-- end -->
 
 </details>

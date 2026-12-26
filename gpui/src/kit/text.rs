@@ -10,6 +10,7 @@ use gpui_kit::*;
 use crate::colours::Colors;
 use crate::keys::Stop;
 use crate::said::{apart, done_mark, said};
+use crate::theme::Theme;
 use crate::tip::{Cut, shown_around};
 use crate::{icons, tokens};
 
@@ -523,6 +524,72 @@ pub fn check(done: bool, c: &Colors) -> Div {
                 .child(icon("check", px(12.), c.on_primary))
         })
         .when(!done, |d| d.border_color(c.control).hover(|d| d.border_color(c.accent)))
+}
+
+/// The mark before an answer in a card of its own: round, or with `several` a box that others can be on beside. The card
+/// tells a screen reader whether it is picked. In a form, use `Choices::radio` or a `Checkbox`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(picked: bool, c: &Colors) -> impl IntoElement {
+/// kit::pick_mark(picked, false, c)
+/// # }
+/// ```
+pub fn pick_mark(on: bool, several: bool, c: &Colors) -> Div {
+    let mark = div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .size(tokens::MARK)
+        .border_color(if on { c.primary } else { c.control });
+    if several {
+        return mark.rounded(tokens::R_ROW).border_1().when(on, |d| {
+            d.bg(c.primary).child(icon("check", tokens::ICON_SMALL, c.on_primary))
+        });
+    }
+    mark.rounded_full().border(if on { px(5.) } else { tokens::LINE })
+}
+
+/// What follows the pointer while a row or card is dragged: its name in a small card. Return it from `on_drag`.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::row("oslo", c)
+///     .child("Oslo")
+///     .on_drag("oslo", |_, _, _, cx| cx.new(|_| kit::Dragged::new("Oslo")))
+/// # }
+/// ```
+#[derive(Clone, Debug)]
+pub struct Dragged(SharedString);
+
+impl Dragged {
+    /// The name of what is dragged.
+    pub fn new(name: impl Into<SharedString>) -> Self {
+        Self(name.into())
+    }
+}
+
+impl Render for Dragged {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        div()
+            .max_w(tokens::W_LIST)
+            .px(tokens::SPACE_12)
+            .py(tokens::SPACE_6)
+            .rounded(tokens::R_CARD)
+            .border_1()
+            .border_color(c.border_strong)
+            .bg(c.surf_overlay)
+            .shadow_md()
+            .text_size(tokens::TEXT_SMALL)
+            .text_color(c.fg_strong)
+            .truncate()
+            .child(self.0.clone())
+    }
 }
 
 /// A small square icon tile leading a row.

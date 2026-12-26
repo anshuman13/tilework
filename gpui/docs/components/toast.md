@@ -115,6 +115,7 @@ The toasts of a window, over its dialogs and menus too. Make one with `cx.new(|_
 | Name | What it does |
 | --- | --- |
 | `.push(toast, cx)` | Shows a toast for five seconds, or ten when it has an action. While the pointer or the focus is on one, all stay where they are, and a new one is read out but shows only after that, for its full time. The time stops meanwhile, and while the user is in another window, and goes on after that for at least two seconds. When there are more than three, the oldest that goes by itself makes room. One that stays goes only for another that stays. When one goes while the focus is on it, the focus goes back to where it was. |
+| `.above(foot, cx)` | Keeps them this far from the foot of the page, over a bar or a field that stands there. |
 | `.clear(cx)` | Takes all toasts away. |
 
 ### Toast

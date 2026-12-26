@@ -33,13 +33,13 @@ pub fn field(c: &Colors) -> Div {
 }
 
 // The outline of a `field` while its input has the keys.
-fn typed_in(input: &Entity<InputState>, color: Hsla) -> impl IntoElement {
+fn typed_in(input: &Entity<InputState>, corner: Pixels, color: Hsla) -> impl IntoElement {
     let input = input.clone();
     canvas(
         |_, _, _| (),
         move |b, (), window, cx| {
             if input.focus_handle(cx).is_focused(window) {
-                window.paint_quad(outline(b, color, BorderStyle::Solid).corner_radii(R_FIELD));
+                window.paint_quad(outline(b, color, BorderStyle::Solid).corner_radii(corner));
             }
         },
     )
@@ -60,12 +60,37 @@ fn typed_in(input: &Entity<InputState>, color: Hsla) -> impl IntoElement {
 /// # }
 /// ```
 pub fn search(input: &Entity<InputState>, c: &Colors) -> Div {
-    field(c)
+    search_in(field(c), R_FIELD, input, c)
+}
+
+/// The same, lower and in smaller text, over a dense list such as the one at the side of a window.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # use gpui_kit::component::input::InputState;
+/// # fn example(words: &Entity<InputState>, c: &Colors) -> impl IntoElement {
+/// kit::search_small(words, c)
+/// # }
+/// ```
+pub fn search_small(input: &Entity<InputState>, c: &Colors) -> Div {
+    let frame = field(c)
+        .h(tokens::H_LIST)
+        .px(tokens::SPACE_8)
+        .rounded(tokens::R_CONTROL)
+        .border_color(c.border_card)
+        .text_size(tokens::TEXT_SMALL);
+    search_in(frame, tokens::R_CONTROL, input, c)
+}
+
+fn search_in(frame: Div, corner: Pixels, input: &Entity<InputState>, c: &Colors) -> Div {
+    let small = corner != R_FIELD;
+    frame
         .relative()
         .w_full()
         .min_w_0()
         .gap(tokens::SPACE_4)
-        .child(typed_in(input, c.focus))
+        .child(typed_in(input, corner, c.focus))
         .child(icon("search", px(14.), c.fg_muted))
         .child(
             div()
@@ -76,6 +101,7 @@ pub fn search(input: &Entity<InputState>, c: &Colors) -> Div {
                     Input::new(input)
                         .appearance(false)
                         .cleanable(true)
+                        .when(small, |d| d.px(tokens::SPACE_4).text_size(tokens::TEXT_SMALL))
                         .aria_label(hooks().strings.search),
                 )
                 .child(watch_text(input, |input| input.scroll_offset().x)),

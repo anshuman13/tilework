@@ -14,7 +14,7 @@ use crate::theme::Theme;
 use crate::tokens;
 
 /// The widest a page's column gets.
-pub const COLUMN_W: Pixels = px(780.);
+pub const COLUMN_W: Pixels = tokens::W_COLUMN;
 
 /// The root of a window, with the colours and the font of everything in it. Its children are side by side.
 ///
@@ -255,7 +255,7 @@ pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors
             .child(
                 div()
                     .text_size(tokens::TEXT_LARGE_TITLE)
-                    .line_height(px(32.))
+                    .line_height(tokens::LINE_TITLE)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(c.fg_strong)
                     .child(page_title(title.into())),
@@ -265,6 +265,48 @@ pub fn title_bar(title: impl Into<SharedString>, sub: Option<String>, c: &Colors
                     .map(|s| div().text_size(tokens::TEXT_BODY).text_color(c.fg_muted).child(said(s))),
             ),
     )
+}
+
+/// The bar over a page about one thing: [`Breadcrumbs`](crate::Breadcrumbs) at the left, its actions at the right. The
+/// title is an [`item_title`] in the column under it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// let way = Breadcrumbs::new("way").step("Trips", |_, _| println!("back")).here("Oslo");
+/// kit::page_bar(c).child(way).child(Button::new("share", "Share"))
+/// # }
+/// ```
+pub fn page_bar(c: &Colors) -> Div {
+    div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_between()
+        .gap(tokens::SPACE_8)
+        .h(tokens::H_BAR)
+        .px(tokens::SPACE_16)
+        .border_b_1()
+        .border_color(c.border)
+}
+
+/// The title of one thing that fills its page, on at most two lines. A screen reader finds it as a heading of level 1.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::item_title("Four days in Oslo", c)
+/// # }
+/// ```
+pub fn item_title(title: impl Into<SharedString>, c: &Colors) -> Div {
+    div()
+        .text_size(tokens::TEXT_PAGE_TITLE)
+        .line_height(tokens::LINE_TITLE)
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(c.fg_strong)
+        .child(page_title(title.into()))
 }
 
 /// The head of a page that has its own list beside it: what the page is, a line under it when there is

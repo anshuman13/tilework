@@ -20,6 +20,11 @@ middle number and has a line that starts with "Breaking:".
 - `Dialog::for_good`, where Enter cancels, `careful`, where Enter alone does not press the button, `files`, `note` and `off`. With an
   empty `act` there is only Cancel.
 - `Rest` holds the buttons of a card for half a second after it took the place of another.
+- `kit::versions` shows two versions of a text side by side with the words that differ, and `Strings::no_text` is what it says for an
+  empty one.
+- Parts of a page: `kit::page_bar`, `item_title`, `search_small`, `loading_lines`, `notice`, `hint_line`, `error_line` and `pick_mark`.
+- `kit::Dragged`, what follows the pointer while a row is dragged.
+- `Toasts::above` lifts the toasts over a bar at the bottom.
 - Seven ready themes, the same as in the phone library: `themes::VIOLET` (the default), `ROSE`, `BLUE`, `TEAL`, `ORANGE`, `GRAPHITE`
   and the black and white `INK`. Each is a `NamedTheme` with an `id`, a `name` and every colour for light and dark. `themes::ALL` lists
   them, `themes::by_id` finds one and `apply` puts it on.

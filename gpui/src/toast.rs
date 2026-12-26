@@ -398,6 +398,7 @@ pub struct Toasts {
     // The toast that has the focus.
     focused: Option<usize>,
     back: Back,
+    foot: Pixels,
 }
 
 impl fmt::Debug for Toasts {
@@ -441,6 +442,12 @@ impl Toasts {
         }
         self.held.push(held);
         self.let_go(cx);
+    }
+
+    /// Keeps them this far from the foot of the page, over a bar or a field that stands there.
+    pub fn above(&mut self, foot: Pixels, cx: &mut Context<Self>) {
+        self.foot = foot;
+        cx.notify();
     }
 
     /// Takes all toasts away.
@@ -626,7 +633,8 @@ impl Render for Toasts {
         };
         // All of them fit in the window, and one alone takes at most half of it.
         let share = self.held.len().max(2);
-        let room = window.viewport_size().height - tokens::SPACE_16 * 2. - tokens::SPACE_8 * (share - 1) as f32;
+        let room =
+            window.viewport_size().height - self.foot - tokens::SPACE_16 * 2. - tokens::SPACE_8 * (share - 1) as f32;
         let most = (room / share as f32 - (tokens::SPACE_4 + tokens::LINE) * 2.).max(tokens::H_CONTROL);
         let cards = self.held.iter().map(|held| {
             let hint = key
@@ -701,7 +709,7 @@ impl Render for Toasts {
             .on_hover(cx.listener(|this, on: &bool, _, cx| this.hover(*on, cx)));
         let stack = div()
             .absolute()
-            .bottom(tokens::SPACE_16)
+            .bottom(self.foot + tokens::SPACE_16)
             .left_0()
             .right_0()
             .px(tokens::SPACE_16)

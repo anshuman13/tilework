@@ -2,7 +2,7 @@
 title: Note
 group: Over the page
 summary: Shows the result of an action at the foot of its page.
-names: [kit::note, kit::noted]
+names: [kit::note, kit::noted, kit::notice, kit::hint_line, kit::error_line]
 also: [snackbar, bottom bar, inline message, unsaved changes]
 related: [toast, banner]
 since: 0.1.0
@@ -47,6 +47,32 @@ let page = kit::noted(page, Some(note));
 
 </details>
 
+### In the page
+
+`kit::notice` is a quiet box over some rows, and `kit::hint_line` and `kit::error_line` are single lines.
+
+![A grey box that says 3 trips are hidden with a Show button, a muted line and a red line](images/note-lines-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: lines -->
+```rust
+let notice = kit::notice(&c)
+    .child("3 trips are hidden")
+    .child(div().flex_1())
+    .child(Button::new("show", "Show"));
+div()
+    .flex()
+    .flex_col()
+    .child(notice)
+    .child(kit::hint_line("Only you see these trips", &c))
+    .child(kit::error_line("Bergen ends before it starts", &c))
+```
+<!-- end -->
+
+</details>
+
 ## When to use
 
 - For news about one page, for as long as your view decides
@@ -83,6 +109,9 @@ It is read out when it appears, without moving the focus.
 | --- | --- |
 | `kit::note(text, tone, end, c)` | What an action did ("Copied", "Not saved: ..."), over the foot of the page, so nothing under the pointer moves. The last child of the page's root, outside its scroll; `end` holds Undo and the close button, which Tab reaches. A screen reader says it when it comes and when its text changes. |
 | `kit::noted(page, note)` | A page and its note, which takes a strip of its own at the foot, so it hides no row and nothing above it moves. |
+| `kit::notice(c)` | A quiet filled box in the page: a line about the rows under it, with its button after it. For something the user has to act on, use a `Banner`. |
+| `kit::hint_line(text, c)` | A muted line in a card or under a header that explains it. |
+| `kit::error_line(text, c)` | The same line in red, for what went wrong with what is over it. It is read out when it comes. |
 <!-- end -->
 
 </details>

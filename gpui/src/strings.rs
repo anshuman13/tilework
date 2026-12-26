@@ -24,6 +24,8 @@ pub struct Strings {
     pub cleared_elsewhere: &'static str,
     /// Another device changed the text being typed, with the first line it wrote.
     pub changed_elsewhere: fn(&str) -> String,
+    /// A version of a text that is empty.
+    pub no_text: &'static str,
     /// A chart without a point to draw.
     pub no_values: &'static str,
     /// What a screen reader says of a mark that points up on the pointed day of a chart, after the values.
@@ -125,6 +127,7 @@ pub(crate) const ENGLISH: Strings = Strings {
     load_failed: "Could not load this",
     cleared_elsewhere: "Cleared elsewhere",
     changed_elsewhere: |line| format!("Changed elsewhere: {line}"),
+    no_text: "No text",
     no_values: "No values for this period",
     mark_up: "mark up",
     mark_down: "mark down",

@@ -7,6 +7,7 @@ mod field;
 mod page;
 mod state;
 mod text;
+mod versions;
 
 pub use button::*;
 pub use card::*;
@@ -14,6 +15,7 @@ pub use field::*;
 pub use page::*;
 pub use state::*;
 pub use text::*;
+pub use versions::*;
 
 pub(crate) use button::{capsule, parts_row, ring_inside, segment, tab_stop, track};
 pub(crate) use state::{NOTE_W, plain};

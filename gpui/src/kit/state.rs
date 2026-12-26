@@ -11,6 +11,7 @@ use super::card::{ROW_MIN, ROW_PAD, card, list};
 use super::text::{WORDS_W, full, icon, least_width, with_buttons};
 use crate::colours::Colors;
 use crate::hooks::hooks;
+use crate::mark::Skeleton;
 use crate::said::{framed, news, numbered, said};
 use crate::theme::Theme;
 use crate::tokens;
@@ -191,6 +192,66 @@ pub fn failed(text: impl Into<SharedString>, retry: Option<Stateful<Div>>, c: &C
 // How long a load may take before the page says so.
 const LOAD_WAIT: Duration = Duration::from_millis(300);
 
+// Whether something that loads since its first draw takes so long that the page says so.
+fn is_late(id: ElementId, window: &mut Window, cx: &mut App) -> bool {
+    let late = window.use_keyed_state(id, cx, |_, cx| {
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(LOAD_WAIT).await;
+            let _ = this.update(cx, |late: &mut bool, cx| {
+                *late = true;
+                cx.notify();
+            });
+        })
+        .detach();
+        false
+    });
+    *late.read(cx)
+}
+
+// How wide the lines of a text on its way are, as parts of the page.
+const LINES: [f32; 6] = [0.62, 0.48, 0.71, 0.55, 0.4, 0.66];
+
+#[derive(IntoElement)]
+struct LoadingLines {
+    id: ElementId,
+    lines: usize,
+}
+
+impl RenderOnce for LoadingLines {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let late = is_late(self.id, window, cx);
+        let lines = LINES.iter().cycle().take(self.lines).map(|w| {
+            div()
+                .flex()
+                .items_center()
+                .h(tokens::H_HEADER)
+                .children(late.then(|| Skeleton::line(relative(*w))))
+        });
+        // Said and not shown.
+        let words = late.then(|| said("").words(hooks().strings.loading));
+        div()
+            .relative()
+            .flex()
+            .flex_col()
+            .children(lines)
+            .child(div().absolute().size_0().overflow_hidden().children(words))
+    }
+}
+
+/// A text without a card on its way: the room of its lines at once, so that nothing under them moves, and their bars once
+/// it takes longer.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example() -> impl IntoElement {
+/// kit::loading_lines("note-loading", 4)
+/// # }
+/// ```
+pub fn loading_lines(id: impl Into<ElementId>, lines: usize) -> Div {
+    div().w_full().child(LoadingLines { id: id.into(), lines })
+}
+
 #[derive(IntoElement)]
 struct Loading {
     id: ElementId,
@@ -200,18 +261,7 @@ struct Loading {
 impl RenderOnce for Loading {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let late = window.use_keyed_state(self.id, cx, |_, cx| {
-            cx.spawn(async move |this, cx| {
-                cx.background_executor().timer(LOAD_WAIT).await;
-                let _ = this.update(cx, |late: &mut bool, cx| {
-                    *late = true;
-                    cx.notify();
-                });
-            })
-            .detach();
-            false
-        });
-        if !*late.read(cx) {
+        if !is_late(self.id, window, cx) {
             return div();
         }
         let bar = |w: f32| div().h(px(10.)).w(relative(w)).rounded(tokens::R_ROW).bg(c.list_hover);
@@ -333,6 +383,62 @@ pub fn note(text: impl Into<SharedString>, tone: Hsla, end: Vec<Stateful<Div>>, 
         .flex()
         .justify_center()
         .child(note_card(c).min_w_0().text_color(tone).child(NoteRow { note, end }))
+}
+
+/// A quiet filled box in the page: a line about the rows under it, with its button after it. For something the user has to
+/// act on, use a [`Banner`](crate::Banner).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::notice(c).child("3 trips are hidden").child(kit::button("show", "Show", c))
+/// # }
+/// ```
+pub fn notice(c: &Colors) -> Div {
+    div()
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap(tokens::SPACE_12)
+        .px(tokens::SPACE_12)
+        .py(tokens::SPACE_8)
+        .rounded(tokens::R_CARD)
+        .bg(c.background_quiet)
+}
+
+/// A muted line in a card or under a header that explains it.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::hint_line("Only you see these", c)
+/// # }
+/// ```
+pub fn hint_line(text: impl Into<SharedString>, c: &Colors) -> Div {
+    line_in(c.fg_muted).child(said(text))
+}
+
+/// The same line in red, for what went wrong with what is over it. It is read out when it comes.
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// kit::error_line("The end is before the start", c)
+/// # }
+/// ```
+pub fn error_line(text: impl Into<SharedString>, c: &Colors) -> Div {
+    line_in(c.err).child(news(text.into()))
+}
+
+fn line_in(color: Hsla) -> Div {
+    div()
+        .px(ROW_PAD)
+        .py(tokens::SPACE_8)
+        .text_size(tokens::TEXT_SMALL)
+        .text_color(color)
 }
 
 // The widest a note or a toast gets.

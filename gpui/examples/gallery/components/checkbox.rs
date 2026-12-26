@@ -7,6 +7,7 @@ pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Share { copy: true }).into()).centred(),
     Sample::view("some", |_, cx| cx.new(|_| Packing { packed: [true, false] }).into()).centred(),
     Sample::still("task", task).narrow(),
+    Sample::still("answers", answers).narrow(),
     Sample::still("states", states).centred(),
 ];
 
@@ -88,6 +89,23 @@ fn task(_: &mut Window, cx: &mut App) -> AnyElement {
             .aria_toggled(done.into())
             .child(kit::check(done, &c))
             .child(kit::lines(name, None, &c))
+            .into_any_element()
+    });
+    kit::list(rows.into(), kit::LEAD_INSET, &c)
+        // docs: end
+        .into_any_element()
+}
+
+fn answers(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    // docs: answers
+    let rows = [("By train", "Seven hours", true), ("By plane", "One hour", false)].map(|(name, about, on)| {
+        kit::row(name, &c)
+            .role(Role::RadioButton)
+            .aria_label(name)
+            .aria_toggled(on.into())
+            .child(kit::pick_mark(on, false, &c))
+            .child(kit::lines(name, Some(about.into()), &c))
             .into_any_element()
     });
     kit::list(rows.into(), kit::LEAD_INSET, &c)
