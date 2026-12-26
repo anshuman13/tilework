@@ -21,7 +21,7 @@ class TokenGenTest {
                 tokens.resolve("shared-sizes.json"),
                 tokens.resolve("docs.json")
             ),
-            TokenGen.sha256(tokens.resolve("codicon.css"), tokens.resolve("lucide.json")),
+            TokenGen.sha256(tokens.resolve("codicon.css"), tokens.resolve("lucide.json"), tokens.resolve("icons.json")),
         )
         TokenGen.OUTPUTS.zip(hashes).forEach { (path, hash) ->
             assertTrue("$path is old. Run ./gradlew generateTokens", "// SHA-256 $hash\n" in committed(path))

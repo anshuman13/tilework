@@ -1,8 +1,8 @@
-// Writes src/colours.rs from tokens/colours.json, src/themes.rs from tokens/themes.json too and src/sizes.rs from
-// tokens/sizes.json: `bun tokens/generate.ts`.
+// Writes src/colours.rs from tokens/colours.json, src/themes/named.rs from tokens/themes.json too and src/sizes.rs from
+// tokens/sizes.json, and the icons in assets/marks from tokens/icons.json: `bun tokens/generate.ts`.
 // With --check it only compares.
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 type Theme = "dark" | "light";
@@ -267,15 +267,32 @@ ${Object.values(groups)
   )
   .join("\n")}`;
 
+// Our own icons, as files with the size of a codicon.
+const icons = JSON.parse(readFileSync(path.join(root, "tokens/icons.json"), "utf8")).icons as Record<
+  string,
+  { d?: string; solid?: string; thin?: boolean }
+>;
+const drawings = Object.entries(icons).map(([name, { d, solid, thin }]) => {
+  const line = `fill="none" stroke="currentColor" stroke-width="${thin ? 1.5 : 2.25}" stroke-linecap="round" stroke-linejoin="round"`;
+  const parts =
+    (d ? `<path d="${d}" ${line}/>` : "") +
+    (solid ? `<path d="${solid}" fill="currentColor" fill-rule="evenodd"/>` : "");
+  return [
+    `assets/marks/${name}.svg`,
+    `<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${parts}</svg>\n`,
+  ];
+});
+
 for (const [file, content] of [
-  ["colours", text],
-  ["themes/named", named],
-  ["sizes", sizes],
+  ["src/colours.rs", text],
+  ["src/themes/named.rs", named],
+  ["src/sizes.rs", sizes],
+  ...drawings,
 ]) {
-  const target = path.join(root, `src/${file}.rs`);
+  const target = path.join(root, file);
   if (!process.argv.includes("--check")) writeFileSync(target, content);
-  else if (readFileSync(target, "utf8") !== content) {
-    console.error(`src/${file}.rs is not what the files in tokens give: run bun tokens/generate.ts`);
+  else if (!existsSync(target) || readFileSync(target, "utf8") !== content) {
+    console.error(`${file} is not what the files in tokens give: run bun tokens/generate.ts`);
     process.exitCode = 1;
   }
 }

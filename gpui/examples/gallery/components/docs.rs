@@ -1016,8 +1016,11 @@ mod tests {
             for call in [".icon(\"", "kit::icon(\"", "kit::tile(\""] {
                 for part in text.split(call).skip(1) {
                     let name = part.split('"').next().unwrap();
-                    let icon = format!("{ROOT}/assets/codicons/{name}.svg");
-                    assert!(Path::new(&icon).exists(), "{slug}: no icon is called {name}");
+                    let exists = |set| Path::new(&format!("{ROOT}/assets/{set}/{name}.svg")).exists();
+                    assert!(
+                        exists("codicons") || exists("marks"),
+                        "{slug}: no icon is called {name}"
+                    );
                 }
             }
         }

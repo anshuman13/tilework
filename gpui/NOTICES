@@ -15,6 +15,9 @@ Creative Commons Attribution 4.0 International, CC-BY-4.0 (https://creativecommo
 circle-outline, file-add, git-branch and zap are the package's circle, new-file, source-control and symbol-event
 under the older names it also gives them.
 
+== Marks ==
+assets/marks/*.svg  original drawings under the MIT License in LICENSE, from tokens/icons.json
+
 == File icons ==
 assets/fileicons/*.svg  glyphs from file-icons (ISC) and MFixx (MIT), as single SVG files with a margin
 assets/fileicons/LICENSE.md  their licences

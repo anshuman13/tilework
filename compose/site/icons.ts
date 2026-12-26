@@ -1,7 +1,9 @@
+import own from "../tokens/icons.json";
 import lucide from "../tokens/lucide.json";
 import { read } from "./repo";
 
 const LUCIDE: Record<string, { d: string; filled?: boolean }> = lucide.icons;
+const OWN: Record<string, { d?: string; solid?: string }> = own.icons;
 const GLYPHS: Record<string, string> = Object.fromEntries(
   [...read("tokens/codicon.css").matchAll(/\.codicon-([\w-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)"/g)].map((m) => [
     m[1],
@@ -32,25 +34,27 @@ const LINES: Record<string, string> = {
   warning: "M12 4L3 20h18zM12 10v5M12 17v.1",
 };
 
-const svg = (d: string, size: number, filled = false) => {
-  const paint = filled
-    ? `fill="currentColor"`
-    : `fill="none" stroke="currentColor" stroke-width="${(33 / size).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"`;
-  return `<svg class="ic" width="${size}" height="${size}" viewBox="1 1 22 22" ${paint} aria-hidden="true"><path d="${d}"/></svg>`;
+const svg = (d: string | undefined, size: number, solid?: string) => {
+  const line = `fill="none" stroke="currentColor" stroke-width="${(33 / size).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"`;
+  const parts =
+    (solid ? `<path d="${solid}" fill="currentColor" fill-rule="evenodd"/>` : "") +
+    (d ? `<path d="${d}" ${line}/>` : "");
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="1 1 22 22" aria-hidden="true">${parts}</svg>`;
 };
 
 /** An icon of a drawing, always as lines. */
 export const icon = (name: string, size = 18) => {
   const found = LUCIDE[name];
-  if (found) return svg(found.d, size, found.filled);
+  if (found) return found.filled ? svg(undefined, size, found.d) : svg(found.d, size);
+  if (OWN[name]) return svg(OWN[name].d, size, OWN[name].solid);
   if (!LINES[name]) throw new Error(`No drawing for the icon ${name}`);
   return svg(LINES[name], size);
 };
 
 /** An icon exactly as the library shows it. */
 export const realIcon = (name: string, size: number) =>
-  LUCIDE[name]
+  LUCIDE[name] || OWN[name]
     ? icon(name, size)
     : `<i class="ic cd" style="font-size:${size}px" aria-hidden="true">&#x${GLYPHS[name]};</i>`;
 
-export const ICONS = [...new Set([...Object.keys(GLYPHS), ...Object.keys(LUCIDE)])].sort();
+export const ICONS = [...new Set([...Object.keys(GLYPHS), ...Object.keys(LUCIDE), ...Object.keys(OWN)])].sort();

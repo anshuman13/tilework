@@ -10,7 +10,7 @@ since: 0.1.0
 
 ## Example
 
-The name is that of a codicon, and a wrong one draws nothing.
+The name is that of a codicon or a mark, and a wrong one draws nothing.
 
 ![A grey calendar before the word Friday](images/icon-example-light.png)
 
@@ -72,6 +72,26 @@ let icons = [
 
 </details>
 
+### Marks
+
+Take a `mark` for the state of one thing and a `hexagon` for how far a project is.
+
+![Eight round marks from a dashed ring to a dot, then five hexagons that fill up](images/icon-marks-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: marks -->
+```rust
+let icons = icons
+    .iter()
+    .map(|&(name, color)| kit::icon(name, tokens::ICON_LARGE, color));
+div().flex().gap(tokens::SPACE_12).children(icons)
+```
+<!-- end -->
+
+</details>
+
 ## When to use
 
 - Before the text of a row or button
@@ -101,7 +121,7 @@ Icons are not read out, so the word beside one must say the same.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::icon(name, size, color)` | A codicon by its name, such as "check". File icons are in `file_icon`. |
+| `kit::icon(name, size, color)` | A codicon by its name, such as "check", or one of our own marks: `mark-empty`, `-dashed`, `-working`, `-half`, `-question`, `-done`, `-failed` and `-dot`, `hexagon`, `hexagon-quarter`, `-half`, `-most` and `-done`, and `panels`. File icons are in `file_icon`. |
 | `kit::tile(name, tone)` | A small square icon tile leading a row. |
 | `file_icon::icon(name, dir, open)` | The 16px icon for a file, or a folder (open or shut). |
 | `file_icon::kind_of(name)` | The icon of a file by its name or path, without drawing it. |

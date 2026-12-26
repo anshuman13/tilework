@@ -7,6 +7,9 @@ middle number and has a line that starts with "Breaking:".
 
 ### Added
 
+- Icons of our own beside the codicons: `mark-empty`, `mark-dashed`, `mark-working`, `mark-half`, `mark-question`, `mark-done`,
+  `mark-failed` and `mark-dot` for the state of one thing, `hexagon` to `hexagon-done` for how far a project is, and `panels`.
+- The codicon `screen-full`.
 - Seven ready themes, the same as in the phone library: `themes::VIOLET` (the default), `ROSE`, `BLUE`, `TEAL`, `ORANGE`, `GRAPHITE`
   and the black and white `INK`. Each is a `NamedTheme` with an `id`, a `name` and every colour for light and dark. `themes::ALL` lists
   them, `themes::by_id` finds one and `apply` puts it on.

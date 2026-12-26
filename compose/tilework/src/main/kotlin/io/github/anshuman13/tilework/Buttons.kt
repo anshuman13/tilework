@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -140,7 +141,8 @@ private fun outline(variant: ButtonVariant, shape: Shape): Modifier = when (vari
 
 // Drawn at a fixed size that ignores the font scale.
 /**
- * An icon by its codicon name; give [desc] only when no text beside it says the same.
+ * An icon by its codicon name, or one of our own marks, such as `mark-done` or `hexagon-half`; give [desc] only when no
+ * text beside it says the same.
  *
  * @param name The name of the icon; an unknown one draws nothing.
  * @param desc What TalkBack reads; null when text beside it says the same.
@@ -156,7 +158,7 @@ public fun TileworkIcon(
     modifier: Modifier = Modifier,
     tint: Color = LocalContentColor.current
 ) {
-    Codicons.lines[name]?.let { (d, fill) -> return LineIcon(d, fill, desc, size, modifier, tint) }
+    Codicons.lines[name]?.let { (d, solid) -> return LineIcon(d, solid, desc, size, modifier, tint) }
     val code = Codicons.codepoints[name] ?: return
     val px = with(LocalDensity.current) { size.toSp() }
     Box(
@@ -183,10 +185,10 @@ internal fun Modifier.turned(): Modifier =
 
 private val CodiconFont = FontFamily(Font(R.font.tilework_codicon))
 
-// A thin outline glyph: path data in a 24 x 24 box, stroked with Tokens.stroke.
+// A thin outline glyph: path data in a 24 x 24 box, stroked with Tokens.stroke, and what is filled.
 @Composable
-private fun LineIcon(d: String, fill: Boolean, desc: String?, size: Dp, modifier: Modifier, tint: Color) {
-    val path = remember(d) { PathParser().parsePathString(d).toPath() }
+private fun LineIcon(d: String?, solid: String?, desc: String?, size: Dp, modifier: Modifier, tint: Color) {
+    val (line, fill) = remember(d, solid) { listOf(d, solid).map { it?.let(::parsed) } }
     val stroke = with(LocalDensity.current) { Tokens.stroke.toPx() }
     Canvas(
         modifier.size(
@@ -196,11 +198,10 @@ private fun LineIcon(d: String, fill: Boolean, desc: String?, size: Dp, modifier
         val k = this.size.minDimension / ICON_VIEW
         scale(k, pivot = Offset.Zero) {
             translate(-ICON_INSET, -ICON_INSET) {
-                if (fill) {
-                    drawPath(path, tint)
-                } else {
+                fill?.let { drawPath(it, tint) }
+                line?.let {
                     drawPath(
-                        path,
+                        it,
                         tint,
                         style = Stroke(width = stroke / k, cap = StrokeCap.Round, join = StrokeJoin.Round)
                     )
@@ -209,6 +210,9 @@ private fun LineIcon(d: String, fill: Boolean, desc: String?, size: Dp, modifier
         }
     }
 }
+
+// Where two parts overlap there is a hole.
+private fun parsed(d: String) = PathParser().parsePathString(d).toPath().apply { fillType = PathFillType.EvenOdd }
 
 /**
  * Two or three buttons side by side over the width of the page; give each `Modifier.weight(1f)`. With a large text size

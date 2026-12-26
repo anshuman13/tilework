@@ -7,6 +7,7 @@ pub const SAMPLES: &[Sample] = &[
     Sample::still("example", example).centred(),
     Sample::still("tile", tile).narrow(),
     Sample::still("files", files).centred(),
+    Sample::still("marks", marks).centred(),
 ];
 
 fn example(_: &mut Window, cx: &mut App) -> AnyElement {
@@ -43,4 +44,42 @@ fn files(_: &mut Window, _: &mut App) -> AnyElement {
     let files = icons.into_iter().zip(["docs", "main.rs", "photo.png"]);
     let files = files.map(|(icon, name)| div().flex().items_center().gap(tokens::SPACE_6).child(icon).child(name));
     div().flex().gap(tokens::SPACE_16).children(files).into_any_element()
+}
+
+fn marks(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    let states = [
+        ("mark-dashed", c.fg_muted),
+        ("mark-empty", c.fg_muted),
+        ("mark-working", c.modified),
+        ("mark-half", c.modified),
+        ("mark-question", c.modified),
+        ("mark-done", c.ok),
+        ("mark-failed", c.err),
+        ("mark-dot", c.accent),
+    ];
+    let whole = [
+        ("hexagon", c.fg_muted),
+        ("hexagon-quarter", c.modified),
+        ("hexagon-half", c.modified),
+        ("hexagon-most", c.modified),
+        ("hexagon-done", c.ok),
+        ("panels", c.fg_muted),
+        ("screen-full", c.fg_muted),
+    ];
+    let line = |icons: &[(&str, Hsla)]| {
+        // docs: marks
+        let icons = icons
+            .iter()
+            .map(|&(name, color)| kit::icon(name, tokens::ICON_LARGE, color));
+        div().flex().gap(tokens::SPACE_12).children(icons)
+        // docs: end
+    };
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::SPACE_12)
+        .child(line(&states))
+        .child(line(&whole))
+        .into_any_element()
 }

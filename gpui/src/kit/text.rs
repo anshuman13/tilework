@@ -49,7 +49,9 @@ impl Tip for Stop {
     }
 }
 
-/// A codicon by its name, such as "check". File icons are in [`file_icon`](crate::file_icon).
+/// A codicon by its name, such as "check", or one of our own marks: `mark-empty`, `-dashed`, `-working`, `-half`,
+/// `-question`, `-done`, `-failed` and `-dot`, `hexagon`, `hexagon-quarter`, `-half`, `-most` and `-done`, and `panels`.
+/// File icons are in [`file_icon`](crate::file_icon).
 ///
 /// ```
 /// # use gpui_kit::*;

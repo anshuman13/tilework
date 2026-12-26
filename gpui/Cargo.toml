@@ -22,6 +22,7 @@ include = [
     "/docs/patterns/*.md",
     "/docs/patterns/index.json",
     "/tokens/colours.json",
+    "/tokens/icons.json",
     "/tokens/sizes.json",
     "/tokens/themes.json",
     "/CHANGELOG.md",

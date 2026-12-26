@@ -43,6 +43,12 @@ The names are those of `Codicons`, and [Foundations](../foundations.md#icons) sa
 
 ![26 of the icons](images/icon-some-of-the-icons-light.png)
 
+### Marks
+
+Tilework has some of its own: a `mark` for the state of one thing, such as `mark-empty`, `mark-working` or `mark-done`, and a `hexagon` for how far a project is, from `hexagon` over `hexagon-half` to `hexagon-done`.
+
+![Eight round marks, five hexagons that fill up and a drawing of panels](images/icon-marks-light.png)
+
 ### Sizes
 
 Small beside small text, large when it stands alone. Set `size` to `Tokens.iconSm`, `Tokens.icon` or `Tokens.iconMd`.
@@ -64,7 +70,7 @@ Small beside small text, large when it stands alone. Set `size` to `Tokens.iconS
 
 ### TileworkIcon
 
-An icon by its codicon name; give `desc` only when no text beside it says the same.
+An icon by its codicon name, or one of our own marks, such as `mark-done` or `hexagon-half`; give `desc` only when no text beside it says the same.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|

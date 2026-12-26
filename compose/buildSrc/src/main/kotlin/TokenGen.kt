@@ -10,8 +10,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.security.MessageDigest
 
-// Turns the files in tokens/ into Kotlin: colours.json with themes.json, shared-sizes.json with sizes.json, and codicon.css with
-// lucide.json.
+// Turns the files in tokens/ into Kotlin: colours.json with themes.json, shared-sizes.json with sizes.json, and
+// codicon.css with lucide.json and icons.json.
 object TokenGen {
     private const val PKG = "io.github.anshuman13.tilework"
     private const val DIR = "io/github/anshuman13/tilework"
@@ -31,7 +31,7 @@ object TokenGen {
         CONTRAST to contrast(tokens.resolve("colours.json")),
         THEMES to themes(tokens.resolve("colours.json"), tokens.resolve("themes.json")),
         SIZES to sizes(tokens.resolve("sizes.json"), tokens.resolve("shared-sizes.json"), tokens.resolve("docs.json")),
-        ICONS to icons(tokens.resolve("codicon.css"), tokens.resolve("lucide.json")),
+        ICONS to icons(tokens.resolve("codicon.css"), tokens.resolve("lucide.json"), tokens.resolve("icons.json")),
     )
 
     fun sha256(vararg files: File): String {
@@ -256,8 +256,8 @@ object TokenGen {
     }
 
     // The css has the aliases (clock, git-branch) that codicon.csv leaves out.
-    private fun icons(css: File, lucide: File): String = buildString {
-        append(header(PKG, css, lucide))
+    private fun icons(css: File, lucide: File, own: File): String = buildString {
+        append(header(PKG, css, lucide, own))
         appendLine("internal object Codicons {")
         appendLine("    private const val TABLE = \"\"\"")
         codicon.findAll(css.readText()).forEach { appendLine("${it.groupValues[1]} ${it.groupValues[2]}") }
@@ -266,13 +266,22 @@ object TokenGen {
         appendLine("    val codepoints: Map<String, Int> =")
         appendLine("        TABLE.trim().lines().associate { it.substringBefore(' ') to it.substringAfter(' ').toInt(16) }")
         appendLine()
-        appendLine("    // Lucide icons that replace the codicon of the same name: path data in a 24 x 24 box, and whether it is filled.")
-        appendLine("    val lines: Map<String, Pair<String, Boolean>> = mapOf(")
+        appendLine("    // Lucide icons that replace the codicon of the same name, and our own: path data in a 24 x 24 box, for")
+        appendLine("    // the lines and for what is filled.")
+        appendLine("    val lines: Map<String, Pair<String?, String?>> = mapOf(")
         read(lucide).getValue("icons").jsonObject.forEach { (name, v) ->
-            val icon = v.jsonObject
-            appendLine("        \"$name\" to (\"${icon.getValue("d").text}\" to ${icon["filled"]?.text ?: "false"}),")
+            val d = v.jsonObject.getValue("d").text
+            line(name, d.takeIf { "filled" !in v.jsonObject }, d.takeIf { "filled" in v.jsonObject })
+        }
+        read(own).getValue("icons").jsonObject.forEach { (name, v) ->
+            line(name, v.jsonObject["d"]?.text, v.jsonObject["solid"]?.text)
         }
         appendLine("    )")
         appendLine("}")
+    }
+
+    private fun StringBuilder.line(name: String, line: String?, solid: String?) {
+        val (d, fill) = listOf(line, solid).map { if (it == null) "null" else "\"$it\"" }
+        appendLine("        \"$name\" to ($d to $fill),")
     }
 }

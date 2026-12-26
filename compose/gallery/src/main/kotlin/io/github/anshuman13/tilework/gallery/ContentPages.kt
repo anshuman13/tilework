@@ -371,6 +371,7 @@ val contentPages = listOf(
             Part("Large") { TileworkIcon("calendar", size = Tokens.iconMd) }
         }
         Sample("Some of the icons") { Side { ICONS.forEach { TileworkIcon(it, size = Tokens.iconMd) } } }
+        Sample("Marks") { Side { MARKS.forEach { TileworkIcon(it, size = Tokens.iconMd) } } }
     },
     Page("Carousel", "Carousel") {
         Sample("Three pages") { Carousel(TIPS.size) { i -> Panel(Modifier.fillMaxWidth()) { Text(TIPS[i]) } } }
@@ -405,3 +406,20 @@ private fun SwipeBack(start: Boolean) = if (start) {
 
 @Composable
 private fun RailText(text: String) = Box(Modifier.height(railRowH), Alignment.CenterStart) { Text(text) }
+
+private val MARKS = listOf(
+    "mark-dashed",
+    "mark-empty",
+    "mark-working",
+    "mark-half",
+    "mark-question",
+    "mark-done",
+    "mark-failed",
+    "mark-dot",
+    "hexagon",
+    "hexagon-quarter",
+    "hexagon-half",
+    "hexagon-most",
+    "hexagon-done",
+    "panels"
+)
