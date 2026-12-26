@@ -16,7 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `CoverCard` and `CardGrid`, for things people know by a picture.
 - `lazyGroup` takes a `limit`, `SectionHeader` a `menu`, `MoreRow` an `icon` and `ChoiceRow` a `leading`.
 - `LocalMenuDot`, a dot on the menu button of every `PageHeader`.
-- `small` of `Loading` fills a page, and `action` of `ErrorState` names its button.
+- `Loading(small = false)` fills a page, and `action` of `ErrorState` names its button.
 - `foot` of `Sheet`, which also takes a null `title`. `PageSheet` takes `onBack`, `end`, `color` and `scroll`.
 - `forGood` of `ConfirmDialog`, for what cannot be undone, and `FullPage`, a page over everything.
 - `raised`, `focus` and `onFilter` of `SearchField`, and `maxLines` and `onCaret` of `InlineField`.
@@ -27,7 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `Tokens.radiusXlarge`, and the text styles `Type.pageTitle` and `Type.lead`.
 - Systematic names for colours and sizes, the same as in the desktop library: seven colours with six parts each, such as `textSuccess`, names for text, backgrounds and borders, and `space`, `height`, `radius` and `icon` sizes in `Tokens` by step.
 - Seven ready themes in `Themes`, the same as in the desktop library: Violet (the default), Rose, Blue, Teal, Orange, Graphite and the black and white Ink. Each has its own value for every colour in light and dark. `TileworkTheme` takes one, `Themes.all` lists them, `Themes.byId` finds one by the `id` an app keeps, and `Themes.of` makes your own from two accents.
-- The colours `backgroundQuiet`, a filled surface that shows on the page, and `backgroundLane` and `backgroundLaneCard` for a board.
+- The colours `backgroundQuiet`, a filled surface that shows on the page, `backgroundLane` and `backgroundLaneCard` for a board, and `scrim`, the veil behind a dialog.
 - `Contrast.check` also tests that a chosen row and a quiet surface show on what is under them.
 - A website of the docs in `site`, with an overview in seven groups and a search.
 - A page for every component in `docs/components`: when to use it, a picture of its example, its variants, states and parameters.
