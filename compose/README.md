@@ -26,7 +26,7 @@ maven("path/to/tilework/compose/build/maven")
 ```
 
 ```kotlin
-implementation("io.github.anshuman13:tilework-compose:0.1.0")
+implementation("io.github.anshuman13:tilework-compose:0.2.0")
 ```
 
 ### 3. Wrap the app in a theme

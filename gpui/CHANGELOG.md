@@ -5,6 +5,8 @@ middle number and has a line that starts with "Breaking:".
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - Icons of our own beside the codicons: `mark-empty`, `mark-dashed`, `mark-working`, `mark-half`, `mark-question`, `mark-done`,

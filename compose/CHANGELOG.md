@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - Icons of our own, the same as in the desktop library: nine round marks such as `mark-working` and `mark-done`, five hexagons that fill up from `hexagon` to `hexagon-done`, and `panels`. `hexagonOf` gives the hexagon for a percentage.
