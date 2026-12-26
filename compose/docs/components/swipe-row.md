@@ -66,6 +66,23 @@ DragSwipeRow(
 ```
 <!-- end -->
 
+### An action on each side
+
+Give each action an icon, and leave `background` out. Finishing is green at the start, and the other side is grey.
+
+![A row pulled to the left, with Later and a calendar behind it](images/swipe-row-an-action-on-each-side-light.png)
+
+<!-- code: SwipeBothSample -->
+```kotlin
+SwipeRow(
+    onStart = SwipeAction("Done", "check") {},
+    onEnd = SwipeAction("Later", "calendar") {}
+) {
+    ListRow("Water the lemon tree", "Today", modifier = Modifier.background(rowFill()))
+}
+```
+<!-- end -->
+
 ## States
 
 - The row springs back after every swipe. Take it out of the list yourself when it is gone.
@@ -87,14 +104,14 @@ DragSwipeRow(
 
 ### SwipeRow
 
-A row with a swipe action on each side; letting go past 96dp runs it, and the row springs back. `background` draws behind the row for the side being swiped, usually a `SwipeLabel`; give the content the fill of `rowFill`.
+A row with a swipe action on each side; letting go past 96dp runs it, and the row springs back. The icon and the name of the action show behind the row; give the content the fill of `rowFill`.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
 | `onStart` | `SwipeAction?` | required | The action of a swipe to the right; null for none. |
 | `onEnd` | `SwipeAction?` | required | The action of a swipe to the left; null for none. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
-| `background` | `@Composable (SwipeSide) -> Unit` | required | Draws what shows behind the row, for the side that is swiped. |
+| `background` | `(@Composable (SwipeSide) -> Unit)?` | `null` | Draws something else behind the row for the side that is swiped, usually a `SwipeLabel`. Without it the action at the start is green, for finishing, and the one at the end grey. |
 | `content` | `@Composable () -> Unit` | required | The row, filled with `rowFill`. |
 
 ### DragSwipeRow
@@ -130,7 +147,8 @@ What a swipe does; `label` names it in the actions menu of TalkBack.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
-| `label` | `String` | required | The name TalkBack reads. |
+| `label` | `String` | required | The name TalkBack reads, and that shows behind the row. |
+| `icon` | `String?` | required | The name of the icon that shows behind the row; null shows only the fill. |
 | `onSwipe` | `() -> Unit` | required | Runs after the swipe, or from the actions menu. |
 
 ### SwipeSide

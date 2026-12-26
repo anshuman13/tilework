@@ -1,7 +1,9 @@
 package io.github.anshuman13.tilework
 
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PartsTest {
@@ -32,5 +34,26 @@ class PartsTest {
         assertEquals(listOf(200, 100, 100), shares(400, listOf(2f, 1f, 1f), listOf(80, 50, 90)))
         assertEquals(listOf(180, 90, 130), shares(400, listOf(2f, 1f, 1f), listOf(80, 50, 130)))
         assertEquals(listOf(100, 200), shares(300, listOf(1f, 1f), listOf(200, 400)))
+    }
+
+    @Test fun onlyAHundredPercentIsAFullHexagon() {
+        val names = listOf(-5, 0, 1, 40, 99, 100, 120).map(::hexagonOf)
+        val shown = listOf("", "", "-quarter", "-half", "-most", "-done", "-done")
+        assertEquals(shown.map { "hexagon$it" }, names)
+    }
+
+    @Test fun buttonsShareTheRoomOrStack() {
+        assertNull(acrossWidths(listOf(200, 200), 300, 8))
+        assertEquals(300 - 8, acrossWidths(listOf(180, 60), 300, 8)!!.sum())
+        acrossWidths(
+            listOf(180, 60),
+            300,
+            8
+        )!!.zip(listOf(180, 60)).forEach { (wide, need) -> assertTrue(wide >= need) }
+    }
+
+    @Test fun aWidePageHasMoreCardsAcross() {
+        assertEquals(1, cardColumns(400.dp))
+        assertTrue(cardColumns(1000.dp) > 2)
     }
 }

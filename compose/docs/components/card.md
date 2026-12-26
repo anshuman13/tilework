@@ -2,7 +2,7 @@
 title: Card
 group: Layout
 summary: A surface for things that belong together.
-names: [Card, Panel, Group, lazyGroup, groupSlice, LocalFlatGroups]
+names: [Card, Panel, Group, lazyGroup, groupSlice, LocalFlatGroups, CoverCard, CardGrid]
 related: [list-row, section, divider]
 since: 0.1.0
 ---
@@ -96,6 +96,54 @@ The same rows without a card, for a page that is one list. Provide `LocalFlatGro
 
 ![Two rows on the page with a line between them](images/card-flat-light.png)
 
+### With a picture
+
+For things people know by how they look. A `CoverCard` draws the picture 16 to 10 above the name.
+
+![A map above "Trip to the coast" with three dots](images/card-with-a-picture-light.png)
+
+<!-- code: CoverCardSample -->
+```kotlin
+CoverCard("Trip to the coast", onClick = {}, meta = "4 to 6 July", menu = { dismiss ->
+    MenuItem("Rename", "edit", onClick = dismiss)
+}) {
+    TileworkIcon("map", modifier = Modifier.align(Alignment.Center), size = Tokens.iconXl)
+}
+```
+<!-- end -->
+
+### Grid
+
+One column on a phone, more on a wide screen. Put the cards in a `CardGrid`.
+
+![Bird box and Greenhouse under each other](images/card-grid-light.png)
+
+<!-- code: CardGridSample -->
+```kotlin
+CardGrid(listOf("Bird box" to "hexagon-half", "Greenhouse" to "hexagon-done")) { (name, icon) ->
+    CoverCard(name, onClick = {}) {
+        TileworkIcon(icon, modifier = Modifier.align(Alignment.Center), size = Tokens.iconXl)
+    }
+}
+```
+<!-- end -->
+
+### Shortened list
+
+Shows the first rows and a line for the rest. Pass a `limit` to `lazyGroup`.
+
+![Monday, Tuesday and "Show 4 more"](images/card-shortened-list-light.png)
+
+<!-- code: LazyGroupLimitSample -->
+```kotlin
+val days = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+var limit by remember { mutableIntStateOf(2) }
+LazyColumn(Modifier.height(Tokens.scrollShort)) {
+    lazyGroup(days, key = { it }, limit = limit, onMore = { limit = days.size }) { ListRow(it) }
+}
+```
+<!-- end -->
+
 ## States
 
 From top to bottom: plain, chosen and off.
@@ -147,10 +195,10 @@ A card around a few rows that belong together; use `lazyGroup` for a long list.
 
 ### lazyGroup
 
-A `Group` card for a long list, with a `Hairline` between the rows.
+A `Group` card for a long list, with a `Hairline` between the rows. With a `limit` the first rows show, and a line under them shows the rest.
 
 ```kotlin
-fun <T> LazyListScope.lazyGroup(rows: List<T>, key: (T) -> Any, lead: Boolean = false, row: @Composable (T) -> Unit)
+fun <T> LazyListScope.lazyGroup(rows: List<T>, key: (T) -> Any, lead: Boolean = false, limit: Int = Int.MAX_VALUE, onMore: () -> Unit = {}, row: @Composable (T) -> Unit)
 ```
 
 ### groupSlice
@@ -168,3 +216,27 @@ Provide true on a page where every `Group` lies flat on the page, without a card
 ```kotlin
 val LocalFlatGroups: ProvidableCompositionLocal<Boolean>
 ```
+
+### CoverCard
+
+A card with a picture on top and a name under it, for things people know by how they look, such as trips or drawings. Put several in a `CardGrid`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `title` | `String` | required | The name. It wraps. |
+| `onClick` | `() -> Unit` | required | Runs after a tap. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `meta` | `String?` | `null` | A muted line under it. |
+| `selected` | `Boolean` | `false` | Shows it as chosen. |
+| `menu` | `(@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?` | `null` | The items behind a `MoreButton` beside the name. |
+| `cover` | `@Composable BoxScope.() -> Unit` | required | The picture, drawn 16 to 10 over the full width. |
+
+### CardGrid
+
+Cards in even columns: one on a phone, and as many as fit on a wider screen.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `items` | `List<T>` | required | What the cards are about. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `card` | `@Composable (T) -> Unit` | required | Draws one card, such as a `CoverCard`. |

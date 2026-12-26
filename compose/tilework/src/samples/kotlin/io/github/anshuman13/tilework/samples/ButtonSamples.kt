@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -17,6 +18,7 @@ import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ButtonRow
 import io.github.anshuman13.tilework.ButtonSize
 import io.github.anshuman13.tilework.ButtonVariant
+import io.github.anshuman13.tilework.ButtonsAcross
 import io.github.anshuman13.tilework.Chip
 import io.github.anshuman13.tilework.ChipRow
 import io.github.anshuman13.tilework.ChipTone
@@ -24,6 +26,8 @@ import io.github.anshuman13.tilework.ExtendedFab
 import io.github.anshuman13.tilework.Fab
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
+import io.github.anshuman13.tilework.Panel
+import io.github.anshuman13.tilework.Rest
 import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.Tokens
@@ -227,3 +231,47 @@ internal fun ChipRemoveSample() {
 @PreviewLightDark
 @Composable
 private fun ChipRemovePreview() = Framed { ChipRemoveSample() }
+
+@Composable
+internal fun ButtonsAcrossSample() {
+    ButtonsAcross {
+        Button("No", onClick = {}, size = ButtonSize.Slim)
+        Button("Later", onClick = {}, size = ButtonSize.Slim)
+        Button("Water every plant", onClick = {}, size = ButtonSize.Slim, variant = ButtonVariant.Filled)
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ButtonsAcrossPreview() = Framed { ButtonsAcrossSample() }
+
+@Composable
+internal fun RestSample() {
+    val questions = listOf("Water the basil?", "Move the lemon tree?")
+    var at by remember { mutableIntStateOf(0) }
+    Rest(of = at) {
+        Panel {
+            Text(questions[at % questions.size])
+            ButtonsAcross {
+                Button("No", onClick = { at++ }, variant = ButtonVariant.Raised)
+                Button("Yes", onClick = { at++ }, variant = ButtonVariant.Filled)
+            }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun RestPreview() = Framed { RestSample() }
+
+@Composable
+internal fun ButtonOpensSample() {
+    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+        Button("This week", onClick = {}, size = ButtonSize.Sm, opens = true)
+        Button("Share", onClick = {}, size = ButtonSize.Sm, variant = ButtonVariant.Raised)
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ButtonOpensPreview() = Framed { ButtonOpensSample() }

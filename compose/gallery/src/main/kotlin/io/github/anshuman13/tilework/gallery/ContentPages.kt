@@ -39,6 +39,7 @@ import io.github.anshuman13.tilework.KeyValueList
 import io.github.anshuman13.tilework.KeyValueTone
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.LoadMore
+import io.github.anshuman13.tilework.MarkButton
 import io.github.anshuman13.tilework.Markdown
 import io.github.anshuman13.tilework.MenuItem
 import io.github.anshuman13.tilework.Meter
@@ -49,6 +50,7 @@ import io.github.anshuman13.tilework.PullToRefresh
 import io.github.anshuman13.tilework.ROW_TITLE_LINES
 import io.github.anshuman13.tilework.RailRow
 import io.github.anshuman13.tilework.RowLabel
+import io.github.anshuman13.tilework.RowTime
 import io.github.anshuman13.tilework.SettingsRow
 import io.github.anshuman13.tilework.ShowAll
 import io.github.anshuman13.tilework.SlotText
@@ -74,6 +76,7 @@ import io.github.anshuman13.tilework.palette
 import io.github.anshuman13.tilework.railRowH
 import io.github.anshuman13.tilework.rowFill
 import io.github.anshuman13.tilework.statChange
+import io.github.anshuman13.tilework.stateLine
 import io.github.anshuman13.tilework.textStyle
 
 private const val LONG = "Everything we want to plant along the south wall before the summer starts"
@@ -121,7 +124,7 @@ val pots = 12
 """
 
 val contentPages = listOf(
-    Page("List row", "ListRow", "RowLabel", "SettingsRow", "Chevron") {
+    Page("List row", "ListRow", "RowLabel", "SettingsRow", "Chevron", "RowTime", "MarkButton") {
         Samples("Text and slots", wide = true) {
             Part("One line") { ListRow("Garden plan", onClick = {}) }
             Part("Two lines, an icon and an arrow") {
@@ -142,6 +145,20 @@ val contentPages = listOf(
         }
         Sample("With a count", wide = true) {
             ListRow("Shopping", trailing = { Chevron(count = "4") }, onClick = {})
+        }
+        Samples("Times and marks", wide = true) {
+            Part("With a time") { ListRow("The train leaves", leading = { RowTime("9:12") }, onClick = {}) }
+            Part("With a mark to tap") {
+                var done by held(false)
+                ListRow("Paint the fence", stateLine("Late", palette.warn, "2 days"), leading = {
+                    MarkButton("Finish", { done = !done }) { TileworkIcon(if (done) "mark-done" else "mark-empty") }
+                }, strike = done, onClick = {})
+            }
+            Part("Menu on a long press") {
+                ListRow("Garden plan", menu = { close ->
+                    MenuItem("Rename", "edit", close)
+                }, menuButton = false, onClick = {})
+            }
         }
         Samples("Looks", wide = true) {
             Part("Chosen") {
@@ -197,9 +214,8 @@ val contentPages = listOf(
         Sample("Swipe to either side", wide = true) {
             var last by held("Swipe me")
             SwipeRow(
-                SwipeAction("Finish") { last = "Finished" },
-                SwipeAction("Delete") { last = "Deleted" },
-                background = { side -> SwipeBack(side == SwipeSide.Start) }
+                SwipeAction("Finish", "check") { last = "Finished" },
+                SwipeAction("Later", "calendar") { last = "Moved" }
             ) { ListRow(last, modifier = Modifier.background(rowFill()), onClick = {}) }
         }
         Sample("Acts on release", wide = true) {
@@ -415,6 +431,7 @@ private val MARKS = listOf(
     "mark-question",
     "mark-done",
     "mark-failed",
+    "mark-minus",
     "mark-dot",
     "hexagon",
     "hexagon-quarter",

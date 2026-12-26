@@ -101,10 +101,10 @@ class CopyText
 
 ### rememberCopyText
 
-The way to copy text from a button of your own.
+The way to copy text from a button of your own; `quiet` says nothing, for a page that shows it in its own place.
 
 ```kotlin
-fun rememberCopyText(): CopyText
+fun rememberCopyText(quiet: Boolean = false): CopyText
 ```
 
 ### rememberPasteText

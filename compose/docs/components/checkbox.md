@@ -2,7 +2,7 @@
 title: Checkbox
 group: Input
 summary: A yes or no that is saved with a form, or one of several picks.
-names: [Checkbox, TriStateCheckbox, ChoiceSize]
+names: [Checkbox, TriStateCheckbox, ChoiceSize, TickMark]
 related: [switch, radio-group, combobox]
 since: 0.1.0
 ---
@@ -69,6 +69,19 @@ Checkbox(print, { print = it }, label = "Print it too", size = ChoiceSize.Sm)
 ```
 <!-- end -->
 
+### In a row of your own
+
+Only the box, for a row that takes the tap. Use a `TickMark`.
+
+![A ticked box before "Print the tickets"](images/checkbox-in-a-row-of-your-own-light.png)
+
+<!-- code: TickMarkSample -->
+```kotlin
+var on by remember { mutableStateOf(true) }
+ListRow("Print the tickets", "Two pages", leading = { TickMark(on) }, onClick = { on = !on })
+```
+<!-- end -->
+
 ## States
 
 From top to bottom: ticked, not ticked with a hint, with an error, and off.
@@ -124,3 +137,13 @@ The checkbox above a list of checkboxes; `checked` is null when only some of the
 How large a checkbox or switch is drawn; the row stays 48dp high with `Sm` too.
 
 Values: `Sm`, `Md`.
+
+### TickMark
+
+Only the box of a `Checkbox`, for a row of your own that takes the tap.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `on` | `Boolean` | required | Whether it is ticked. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `enabled` | `Boolean` | `true` | Off when false: faded, and it takes no taps. |

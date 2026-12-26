@@ -8,6 +8,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -34,6 +36,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
@@ -61,11 +64,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,6 +90,20 @@ public val Mono: TextStyle
     @Composable get() = LocalTextOptions.current.codeSize.let {
         TextStyle(fontFamily = MonoFont, fontSize = it, lineHeight = (it.value + CODE_LEADING).sp)
     }
+
+/**
+ * What waits behind the menu of every [PageHeader], such as "3 need an answer": a dot on the menu button, and TalkBack
+ * reads this. Provide it once near the top of the app; null shows no dot.
+ */
+public val LocalMenuDot: ProvidableCompositionLocal<String?> = staticCompositionLocalOf { null }
+
+@Composable
+private fun MenuButton(onMenu: () -> Unit) = Box {
+    IconBtn("menu", LocalStrings.current.menu, onMenu)
+    LocalMenuDot.current?.let {
+        StatusDot(DotState.Warn, Modifier.align(Alignment.TopEnd).padding(Tokens.sp4), it)
+    }
+}
 
 /**
  * The top of a page: [onBack] on a page that was opened, [onMenu] on one that has a side list. A long title shows two
@@ -122,7 +142,7 @@ public fun PageHeader(
         Row(Modifier.height(first), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 IconBtn("arrow-left", LocalStrings.current.back, onBack, Modifier.turned())
-            } else if (onMenu != null) IconBtn("menu", LocalStrings.current.menu, onMenu)
+            } else if (onMenu != null) MenuButton(onMenu)
         }
         TitleLines(
             title,
@@ -242,6 +262,7 @@ private fun HeaderText(label: String, caps: Boolean, color: Color, modifier: Mod
  * @param color The colour of the name.
  * @param caps Sets the name in capitals.
  * @param icon The name of an icon before the name.
+ * @param menu What a long press offers for the whole group; call `dismiss` in each item.
  * @param action Buttons at the end.
  * @sample io.github.anshuman13.tilework.samples.SectionHeaderSample
  */
@@ -255,8 +276,19 @@ public fun SectionHeader(
     color: Color = palette.fgMuted,
     caps: Boolean = false,
     icon: String? = null,
+    menu: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
     action: (@Composable RowScope.() -> Unit)? = null
 ) {
+    var held by remember { mutableStateOf(false) }
+    val press = when {
+        menu != null -> Modifier.combinedClickable(
+            onLongClickLabel = LocalStrings.current.more,
+            onLongClick = { held = true },
+            onClick = { onToggle?.invoke() ?: run { held = true } }
+        )
+        onToggle != null -> Modifier.clickable(role = Role.Button, onClick = onToggle)
+        else -> Modifier
+    }
     val inset = if (LocalSheetPadded.current) 0.dp else Tokens.listPad
     Row(
         modifier.fillMaxWidth().padding(top = Tokens.sp4, end = inset),
@@ -268,10 +300,8 @@ public fun SectionHeader(
                 1f
             ).heightIn(
                 min = Tokens.touchMd
-            ).then(
-                onToggle?.let {
-                    Modifier.clickable(role = Role.Button, onClick = it).folds(open == true, it)
-                } ?: Modifier
+            ).then(press).then(
+                onToggle?.let { Modifier.folds(open == true, it) } ?: Modifier
             ).padding(start = inset, end = Tokens.listPad, top = Tokens.sp4, bottom = Tokens.sp4),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
@@ -279,6 +309,7 @@ public fun SectionHeader(
             HeaderLead((open == true).takeIf { onToggle != null }, icon, color)
             HeaderText(label, caps, palette.fg.takeIf { icon != null } ?: color, Modifier.weight(1f, fill = false))
             if (count != null) Badge(count, BadgeTone.Quiet)
+            if (menu != null) Box { Menu(held, { held = false }) { menu { held = false } } }
         }
         if (action != null) {
             CompositionLocalProvider(LocalContentColor provides palette.fgMuted, LocalRowEnd provides true) { action() }
@@ -339,24 +370,43 @@ public fun Modifier.groupSlice(first: Boolean, last: Boolean): Modifier {
 }
 
 /**
- * A [Group] card for a long list, with a [Hairline] between the rows.
+ * A [Group] card for a long list, with a [Hairline] between the rows. With a [limit] the first rows show, and a line
+ * under them shows the rest.
  *
+ * @param rows The rows.
+ * @param key What tells one row from another.
+ * @param lead Starts the lines after the leading icon of the rows.
+ * @param limit The most rows; leave it out to show all.
+ * @param onMore Runs after a tap on "Show 5 more"; raise [limit] here.
+ * @param row Draws one row.
  * @sample io.github.anshuman13.tilework.samples.LazyGroupSample
  */
 public fun <T> LazyListScope.lazyGroup(
     rows: List<T>,
     key: (T) -> Any,
     lead: Boolean = false,
+    limit: Int = Int.MAX_VALUE,
+    onMore: () -> Unit = {},
     row: @Composable (T) -> Unit
 ) {
-    itemsIndexed(rows, key = { _, r -> key(r) }) { i, r ->
+    val rest = rows.size - limit
+    itemsIndexed(rows.take(limit), key = { _, r -> key(r) }) { i, r ->
         Column(Modifier.groupSlice(i == 0, i == rows.lastIndex)) {
             if (i > 0) Hairline(lead = lead)
             val fill = if (LocalFlatGroups.current) LocalRowFill.current else palette.groupCard
             CompositionLocalProvider(LocalRowFill provides fill) { row(r) }
         }
     }
+    if (rest > 0) item { GroupRest(rest, limit == 0, lead, onMore) }
 }
+
+@Composable
+private fun GroupRest(rest: Int, only: Boolean, lead: Boolean, onMore: () -> Unit) =
+    Column(Modifier.groupSlice(only, true)) {
+        if (!only) Hairline(lead = lead)
+        val start = Tokens.listPad + if (lead) Tokens.leadWidth + Tokens.sp8 else 0.dp
+        MoreRow(LocalStrings.current.showMoreCount.replace("%s", "$rest"), onMore, start = start)
+    }
 
 /**
  * The line under a shortened list that shows all [n] rows.
@@ -375,6 +425,7 @@ public fun ShowAll(n: Int, onClick: () -> Unit, modifier: Modifier = Modifier, s
  * @param text What a tap shows, such as "Show 5 more".
  * @param start Where its text begins, to stay in line with the rows.
  * @param wide Takes the full width; false is only as wide as the text.
+ * @param icon The name of an icon before the text, such as an arrow when it leads to a page.
  * @sample io.github.anshuman13.tilework.samples.MoreRowSample
  */
 @Composable
@@ -383,13 +434,18 @@ public fun MoreRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     start: Dp = Tokens.listPad,
-    wide: Boolean = true
-): Unit = Box(
+    wide: Boolean = true,
+    icon: String? = null
+): Unit = Row(
     (if (wide) modifier.fillMaxWidth() else modifier).heightIn(min = Tokens.touch)
         .clickable(role = Role.Button, onClick = onClick)
         .padding(start = start, end = if (wide) Tokens.listPad else 0.dp),
-    contentAlignment = Alignment.CenterStart
-) { Text(text, style = Type.subheadline, color = palette.fgMuted) }
+    horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    if (icon != null) TileworkIcon(icon, null, Tokens.iconSm, tint = palette.fgMuted)
+    Text(text, style = Type.subheadline, color = palette.fgMuted)
+}
 
 /**
  * The line between two rows; [lead] starts it after the leading icon.
@@ -410,6 +466,7 @@ public fun Hairline(modifier: Modifier = Modifier, lead: Boolean = false): Unit 
  * @param title The choice.
  * @param meta A muted line under it.
  * @param checked Whether it is the chosen one.
+ * @param leading Stands before the text, such as an icon.
  * @param onClick Runs after a tap; null when it cannot be picked.
  * @sample io.github.anshuman13.tilework.samples.ChoiceRowSample
  */
@@ -419,11 +476,13 @@ public fun ChoiceRow(
     meta: CharSequence? = null,
     checked: Boolean,
     onClick: (() -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    leading: (@Composable () -> Unit)? = null
 ): Unit =
     ListRow(
         title,
         meta,
+        leading,
         modifier = modifier,
         onClick = onClick,
         trailing = if (checked) {
@@ -490,8 +549,10 @@ public const val ROW_TITLE_LINES: Int = 2
  * @param fitState Lets [state] be narrower than usual.
  * @param trailing Stands at the end: a [Chevron], or two icon buttons at most.
  * @param menu The items behind a [MoreButton] at the end; a long press opens them too.
+ * @param menuButton Draws that button; false leaves [menu] to the long press alone, for a list where each row has one.
  * @param oneLine Keeps both texts to one line each, for names such as file paths.
  * @param clamp The most lines of the title; only where a tap shows all of it.
+ * @param metaClamp The most lines of [meta]; only where a tap shows all of it.
  * @param below A line of chips or badges under the texts.
  * @param strike Strikes the title through, for something finished.
  * @param muted Greys the title.
@@ -514,8 +575,10 @@ public fun ListRow(
     fitState: Boolean = false,
     trailing: (@Composable RowScope.() -> Unit)? = null,
     menu: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
+    menuButton: Boolean = true,
     oneLine: Boolean = false,
     clamp: Int = Int.MAX_VALUE,
+    metaClamp: Int = Int.MAX_VALUE,
     below: (@Composable RowScope.() -> Unit)? = null,
     strike: Boolean = false,
     muted: Boolean = false,
@@ -589,12 +652,18 @@ public fun ListRow(
                         meta.toAnnotated(),
                         style = Type.meta,
                         color = metaColor,
+                        maxLines = metaClamp,
+                        overflow = TextOverflow.Ellipsis,
                         onTextLayout = { metaLines = it.lineCount }
                     )
                 }
             }
             if (below != null) {
                 BelowTitle(below)
+            }
+            // It takes no room here, and opens under the texts.
+            if (menu != null && !menuButton) {
+                Menu(menuOpen.value, { menuOpen.value = false }) { menu { menuOpen.value = false } }
             }
         }
         if (stateSlot && state != null) {
@@ -629,7 +698,7 @@ public fun ListRow(
                 )
             }
         }
-        if (menu != null) {
+        if (menu != null && menuButton) {
             Box(band, contentAlignment = Alignment.Center) {
                 CompositionLocalProvider(LocalRowEnd provides true) { MoreButton(expanded = menuOpen, content = menu) }
             }
@@ -769,15 +838,75 @@ public fun RowLabel(text: String, modifier: Modifier = Modifier, color: Color = 
     Text(text, modifier, style = Type.label, color = color, maxLines = 1)
 
 /**
+ * A time at the start or the end of a [ListRow]. Its place is as wide as a clock time and grows with the text size, so
+ * the titles beside a column of times stay in line.
+ *
+ * @param text A short time, such as "9:05" or "2 h".
+ * @param color The colour of the text.
+ * @sample io.github.anshuman13.tilework.samples.RowTimeSample
+ */
+@Composable
+public fun RowTime(text: String, modifier: Modifier = Modifier, color: Color = palette.fgMuted) {
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Text(
+        text,
+        modifier.widthIn(min = Tokens.controlMd * scale),
+        style = Type.meta.copy(fontFeatureSettings = "tnum"),
+        color = color,
+        textAlign = TextAlign.End,
+        maxLines = 1,
+        softWrap = false
+    )
+}
+
+/**
+ * A mark at the start of a [ListRow] that can be tapped by itself, such as a ring that finishes a task. Its touch area
+ * is 48dp, and it takes no more room than an icon.
+ *
+ * @param label What a tap does. TalkBack reads it.
+ * @param mark The mark, such as a [TileworkIcon].
+ * @sample io.github.anshuman13.tilework.samples.MarkButtonSample
+ */
+@Composable
+public fun MarkButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    mark: @Composable () -> Unit
+): Unit = Box(modifier.size(Tokens.leadWidth), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.requiredSize(Tokens.touch).clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = ripple(bounded = false, radius = Tokens.controlMd / 2),
+            onClickLabel = label,
+            role = Role.Button,
+            onClick = onClick
+        ).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center
+    ) { mark() }
+}
+
+/** A muted line that starts with a state in its [color], for the `meta` of a [ListRow]: "Late · 2 days". */
+public fun stateLine(state: String, color: Color, rest: String = ""): AnnotatedString = buildAnnotatedString {
+    withStyle(SpanStyle(color = color)) { append(state) }
+    if (rest.isNotEmpty()) append(" · $rest")
+}
+
+/**
  * A spinner with a line of text, in the place of a page or list that is still loading.
  *
  * @param text What is loading, such as "Loading notes".
+ * @param small Fits it in a list; false fills a page, with the spinner where [EmptyState] has its text.
  * @sample io.github.anshuman13.tilework.samples.LoadingSample
  */
 @Composable
-public fun Loading(text: String, modifier: Modifier = Modifier) {
+public fun Loading(text: String, modifier: Modifier = Modifier, small: Boolean = true) {
     Column(
-        modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp24),
+        if (small) {
+            modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp24)
+        } else {
+            modifier.thirdDown()
+        },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Tokens.sp6)
     ) {
@@ -805,14 +934,11 @@ public fun EmptyState(
     small: Boolean = true,
     action: (@Composable () -> Unit)? = null
 ) {
-    // The line of a page starts a third down the window, below the header, so it is in one place on every page.
-    val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    val third = (window / PAGE_THIRD - Tokens.tabbarH).coerceAtLeast(Tokens.sp12)
     Column(
         if (small) {
             modifier.fillMaxWidth().padding(horizontal = Tokens.sp8, vertical = Tokens.sp12)
         } else {
-            modifier.fillMaxSize().padding(horizontal = Tokens.listPad).padding(bottom = Tokens.sp12).downBy(third)
+            modifier.thirdDown()
         },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Tokens.sp2),
@@ -847,6 +973,14 @@ public fun EmptyState(
             action()
         }
     }
+}
+
+// The line of a page starts a third down the window, below the header, so it is in one place on every page.
+@Composable
+private fun Modifier.thirdDown(): Modifier {
+    val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val third = (window / PAGE_THIRD - Tokens.tabbarH).coerceAtLeast(Tokens.sp12)
+    return fillMaxSize().padding(horizontal = Tokens.listPad).padding(bottom = Tokens.sp12).downBy(third)
 }
 
 // Moves the content down, but less when it then would not fit.

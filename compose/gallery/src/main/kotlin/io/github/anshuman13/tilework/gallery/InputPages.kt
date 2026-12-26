@@ -28,6 +28,7 @@ import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.MultiCombobox
 import io.github.anshuman13.tilework.NumberField
 import io.github.anshuman13.tilework.RadioGroup
+import io.github.anshuman13.tilework.RadioMark
 import io.github.anshuman13.tilework.RangeSlider
 import io.github.anshuman13.tilework.SearchField
 import io.github.anshuman13.tilework.SegmentedControl
@@ -35,6 +36,7 @@ import io.github.anshuman13.tilework.Select
 import io.github.anshuman13.tilework.Slider
 import io.github.anshuman13.tilework.Switch
 import io.github.anshuman13.tilework.TextField
+import io.github.anshuman13.tilework.TickMark
 import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.TimeDialog
 import io.github.anshuman13.tilework.TimeField
@@ -125,6 +127,10 @@ val inputPages = listOf(
             Part("Empty") { SearchField("", {}, "Search notes") }
             Part("Filled") { SearchField(query, { query = it }, "Search notes") }
         }
+        Sample("Raised and filtered", wide = true) {
+            var on by held(true)
+            SearchField("", {}, "Search notes", raised = true, filtered = on, onFilter = { on = !on })
+        }
         Sample("Found words", wide = true) {
             ListRow(highlight("Garden plan", "plan gar"))
             ListRow(highlight("Planting in March", "plan gar"))
@@ -142,7 +148,7 @@ val inputPages = listOf(
             }
         }
     },
-    Page("Checkbox", "Checkbox", "TriStateCheckbox") {
+    Page("Checkbox", "Checkbox", "TriStateCheckbox", "TickMark") {
         Samples("States") {
             var on by held(true)
             Part("Chosen") { Checkbox(on, { on = it }, "Remind me") }
@@ -153,11 +159,15 @@ val inputPages = listOf(
             Part("Off") { Checkbox(true, {}, "Share with Noor", enabled = false) }
         }
         Sample("Small") { Checkbox(false, {}, "Print it too", size = ChoiceSize.Sm) }
+        Sample("In a row of your own", wide = true) {
+            var on by held(true)
+            ListRow("Print the tickets", "Two pages", leading = { TickMark(on) }, onClick = { on = !on })
+        }
         Samples("Three states") {
             Part("Some of them") { TriStateCheckbox(null, {}, "All lists", hint = "2 of 5") }
         }
     },
-    Page("Radio group", "RadioGroup", "ChoiceRow") {
+    Page("Radio group", "RadioGroup", "ChoiceRow", "RadioMark") {
         Sample("With a label", "With a label and a hint") {
             var pick by held("m")
             RadioGroup(SIZES, pick, { pick = it }, label = "Size", hint = "You can change this later")
@@ -179,6 +189,10 @@ val inputPages = listOf(
                 ChoiceRow(name, checked = name == pick, onClick = { pick = name })
             }
             ChoiceRow("System", "Follows the phone", checked = false, onClick = {})
+        }
+        Sample("In rows with more text", wide = true) {
+            ListRow("Fast train", "2 h 10 min", leading = { RadioMark(true) }, onClick = {})
+            ListRow("Night train", "7 h", leading = { RadioMark(false) }, onClick = {})
         }
     },
     Page("Switch", "Switch") {

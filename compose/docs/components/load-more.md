@@ -121,3 +121,4 @@ A muted line that shows more of what is above it, in words of your own; `ShowAll
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `start` | `Dp` | `Tokens.listPad` | Where its text begins, to stay in line with the rows. |
 | `wide` | `Boolean` | `true` | Takes the full width; false is only as wide as the text. |
+| `icon` | `String?` | `null` | The name of an icon before the text, such as an arrow when it leads to a page. |

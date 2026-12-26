@@ -78,6 +78,7 @@ private val TOUCHES = mapOf<String, SemanticsNodeInteractionsProvider.() -> Unit
     "side-drawer-example" to { onNodeWithContentDescription("Menu").performClick() },
     "swipe-row-example" to { pull("Shopping for the weekend") },
     "swipe-row-more-than-one-action" to { pull("News from the garden club") },
+    "swipe-row-an-action-on-each-side" to { pull("Water the lemon tree") },
     "toast-example" to { onNodeWithText("Delete the note").performClick() },
     "tooltip-example" to { onNodeWithContentDescription("Pin to the top").performTouchInput { longClick() } }
 )

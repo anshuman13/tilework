@@ -67,3 +67,5 @@ Text that is changed where it stands on a page, without a box around it: a title
 | `singleLine` | `Boolean` | `false` | Keeps the text on one line. |
 | `keyboardOptions` | `KeyboardOptions` | `KeyboardOptions.Default` | Which keyboard opens, and its action key. |
 | `keyboardActions` | `KeyboardActions` | `KeyboardActions.Default` | What the action key does. |
+| `maxLines` | `Int` | `if (singleLine) 1 else Int.MAX_VALUE` | The greatest height; longer text scrolls. |
+| `onCaret` | `(Int) -> Unit` | `{}` | Gets the place of the caret after every change, for a menu that follows what is typed. |

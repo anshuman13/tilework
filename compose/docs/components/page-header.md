@@ -2,7 +2,7 @@
 title: Page header
 group: Navigation
 summary: The top of a page: its name, the way back and up to two actions.
-names: [PageHeader, CloseHeader]
+names: [PageHeader, CloseHeader, LocalMenuDot]
 related: [app-scaffold, icon-button, menu, side-drawer]
 since: 0.1.0
 ---
@@ -118,3 +118,11 @@ The top of a page that covers everything, such as a picture or a step: a cross, 
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `title` | `Boolean` | `false` | Shows the text as the title of the page, beside the cross. |
 | `action` | `(@Composable () -> Unit)?` | `null` | One icon button. |
+
+### LocalMenuDot
+
+What waits behind the menu of every `PageHeader`, such as "3 need an answer": a dot on the menu button, and TalkBack reads this. Provide it once near the top of the app; null shows no dot.
+
+```kotlin
+val LocalMenuDot: ProvidableCompositionLocal<String?>
+```

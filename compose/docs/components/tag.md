@@ -75,6 +75,12 @@ The colour of a status for an icon or text on the page.
 fun Status.color(): Color
 ```
 
+The colour of a change, for a number of your own.
+
+```kotlin
+fun StatTone.color(): Color
+```
+
 ### container
 
 The fill of a status; put `onContainer` text on it.

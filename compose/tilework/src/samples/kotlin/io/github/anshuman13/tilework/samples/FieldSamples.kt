@@ -29,6 +29,7 @@ import io.github.anshuman13.tilework.SearchField
 import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.Select
 import io.github.anshuman13.tilework.TextField
+import io.github.anshuman13.tilework.TickMark
 import io.github.anshuman13.tilework.TileworkIcon
 import io.github.anshuman13.tilework.TimeField
 import io.github.anshuman13.tilework.Tokens
@@ -259,3 +260,31 @@ internal fun TextAreaSample() {
 @PreviewLightDark
 @Composable
 private fun TextAreaPreview() = Framed { TextAreaSample() }
+
+@Composable
+internal fun TickMarkSample() {
+    var on by remember { mutableStateOf(true) }
+    ListRow("Print the tickets", "Two pages", leading = { TickMark(on) }, onClick = { on = !on })
+}
+
+@PreviewLightDark
+@Composable
+private fun TickMarkPreview() = Framed { TickMarkSample() }
+
+@Composable
+internal fun SearchFilterSample() {
+    var text by remember { mutableStateOf("") }
+    var filtered by remember { mutableStateOf(true) }
+    SearchField(
+        text,
+        { text = it },
+        placeholder = "Search notes",
+        raised = true,
+        filtered = filtered,
+        onFilter = { filtered = !filtered }
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun SearchFilterPreview() = Framed { SearchFilterSample() }

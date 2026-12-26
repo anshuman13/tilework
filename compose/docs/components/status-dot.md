@@ -2,7 +2,7 @@
 title: Status dot
 group: Feedback
 summary: The state of a row as a small mark.
-names: [StatusDot, DotState, dotWord, StateIcon, RowState, label, WorkArc, rememberBeat]
+names: [StatusDot, DotState, dotWord, StateIcon, RowState, label, WorkArc, rememberBeat, rememberNow]
 related: [badge, spinner, list-row]
 since: 0.1.0
 ---
@@ -148,4 +148,12 @@ A number that grows by one each second, for a mark of your own that shows work g
 
 ```kotlin
 fun rememberBeat(active: Boolean = true): () -> Int
+```
+
+### rememberNow
+
+The time in milliseconds, once a second while `active`, for how long something has run. Everything that shows time changes in the same frame.
+
+```kotlin
+fun rememberNow(active: Boolean = true): State<Long>
 ```

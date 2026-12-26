@@ -45,6 +45,27 @@ Column {
 ```
 <!-- end -->
 
+### Raised and filtered
+
+For a long list. `raised` lifts the box off the page, and `onFilter` adds a button that is dark while `filtered`.
+
+![A raised box with a filter button beside it](images/search-field-raised-and-filtered-light.png)
+
+<!-- code: SearchFilterSample -->
+```kotlin
+var text by remember { mutableStateOf("") }
+var filtered by remember { mutableStateOf(true) }
+SearchField(
+    text,
+    { text = it },
+    placeholder = "Search notes",
+    raised = true,
+    filtered = filtered,
+    onFilter = { filtered = !filtered }
+)
+```
+<!-- end -->
+
 ## States
 
 The empty field shows its placeholder. The cross that clears it comes with the first letter.
@@ -77,6 +98,10 @@ The search box above a list, with a clear button once there is text.
 | `onValueChange` | `(String) -> Unit` | required | Gets the text after every change. |
 | `placeholder` | `String` | required | What is searched, such as "Search notes". |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `focus` | `Boolean` | `false` | Puts the cursor in it when it opens empty, for a page that is there to search. |
+| `raised` | `Boolean` | `false` | Lifts it off the page with a light fill and an edge, for a long list. |
+| `filtered` | `Boolean` | `false` | Shows the filter button as on. |
+| `onFilter` | `(() -> Unit)?` | `null` | Adds a filter button beside it, and runs after a tap on that. |
 
 ### highlight
 

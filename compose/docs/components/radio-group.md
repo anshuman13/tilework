@@ -2,7 +2,7 @@
 title: Radio group
 group: Input
 summary: One pick out of a few that all stay in view.
-names: [RadioGroup, ChoiceRow, Choice]
+names: [RadioGroup, ChoiceRow, Choice, RadioMark]
 related: [select, segmented-control, checkbox]
 since: 0.1.0
 ---
@@ -56,6 +56,22 @@ Group {
     ChoiceRow("Date", checked = chosen == "Date", onClick = { chosen = "Date" })
     Hairline()
     ChoiceRow("Size", checked = chosen == "Size", onClick = { chosen = "Size" })
+}
+```
+<!-- end -->
+
+### In rows with more text
+
+Only the circle, for a row that takes the tap. Use a `RadioMark`.
+
+![Fast train chosen, and Night train](images/radio-group-in-rows-with-more-text-light.png)
+
+<!-- code: RadioMarkSample -->
+```kotlin
+var fast by remember { mutableStateOf(true) }
+Column {
+    ListRow("Fast train", "2 h 10 min", leading = { RadioMark(fast) }, onClick = { fast = true })
+    ListRow("Night train", "7 h", leading = { RadioMark(!fast) }, onClick = { fast = false })
 }
 ```
 <!-- end -->
@@ -115,6 +131,7 @@ One of several choices in a list, with a check mark when it is the chosen one.
 | `checked` | `Boolean` | required | Whether it is the chosen one. |
 | `onClick` | `(() -> Unit)?` | required | Runs after a tap; null when it cannot be picked. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `leading` | `(@Composable () -> Unit)?` | `null` | Stands before the text, such as an icon. |
 
 ### Choice
 
@@ -126,3 +143,13 @@ One pick in a `RadioGroup`, `SegmentedControl`, `Select` or `Combobox`.
 | `label` | `String` | required | The name that shows. |
 | `hint` | `String?` | `null` | A second line; only where the choices are a list. |
 | `enabled` | `Boolean` | `true` | Whether it can be picked. |
+
+### RadioMark
+
+Only the circle of a choice in a `RadioGroup`, for a row of your own that takes the tap.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `on` | `Boolean` | required | Whether it is the chosen one. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `enabled` | `Boolean` | `true` | Off when false: faded, and it takes no taps. |

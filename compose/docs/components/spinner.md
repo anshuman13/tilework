@@ -78,3 +78,4 @@ A spinner with a line of text, in the place of a page or list that is still load
 |---|---|---|---|
 | `text` | `String` | required | What is loading, such as "Loading notes". |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `small` | `Boolean` | `true` | Fits it in a list; false fills a page, with the spinner where `EmptyState` has its text. |

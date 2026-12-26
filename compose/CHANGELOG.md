@@ -6,7 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
-- Icons of our own, the same as in the desktop library: eight round marks such as `mark-working` and `mark-done`, five hexagons that fill up from `hexagon` to `hexagon-done`, and `panels`.
+- Icons of our own, the same as in the desktop library: nine round marks such as `mark-working` and `mark-done`, five hexagons that fill up from `hexagon` to `hexagon-done`, and `panels`. `hexagonOf` gives the hexagon for a percentage.
+- `ButtonVariant.Raised` for a card, `ButtonSize.Slim` for three in a card, and `opens` for a button that opens choices.
+- `ButtonsAcross` for answers of different lengths, `Rest` to hold the buttons of a card that took the place of another, and `noTaps`.
+- `RowTime`, `MarkButton` and `stateLine` for the ends and the second line of a `ListRow`, with its `menuButton` and `metaClamp`.
+- `SwipeRow` draws what is behind the row from the `icon` and name of a `SwipeAction`, so `background` can be left out.
+- `CoverCard` and `CardGrid`, for things people know by a picture.
+- `lazyGroup` takes a `limit`, `SectionHeader` a `menu`, `MoreRow` an `icon` and `ChoiceRow` a `leading`.
+- `LocalMenuDot`, a dot on the menu button of every `PageHeader`.
+- `small` of `Loading` fills a page, and `action` of `ErrorState` names its button.
+- `foot` of `Sheet`, which also takes a null `title`. `PageSheet` takes `onBack`, `end`, `color` and `scroll`.
+- `forGood` of `ConfirmDialog`, for what cannot be undone, and `FullPage`, a page over everything.
+- `raised`, `focus` and `onFilter` of `SearchField`, and `maxLines` and `onCaret` of `InlineField`.
+- `TickMark` and `RadioMark`, the box and the circle for a row of your own.
+- `pills` of `Tabs`: every view is in sight, on two lines when needed.
+- `rememberNow`, `edgeFade`, `bottomFade`, the colour of a `StatTone` and `rememberCopyText(quiet = true)`.
+- The sizes `cardW` and `phoneW`.
 - `Tokens.radiusXlarge`, and the text styles `Type.pageTitle` and `Type.lead`.
 - Systematic names for colours and sizes, the same as in the desktop library: seven colours with six parts each, such as `textSuccess`, names for text, backgrounds and borders, and `space`, `height`, `radius` and `icon` sizes in `Tokens` by step.
 - Seven ready themes in `Themes`, the same as in the desktop library: Violet (the default), Rose, Blue, Teal, Orange, Graphite and the black and white Ink. Each has its own value for every colour in light and dark. `TileworkTheme` takes one, `Themes.all` lists them, `Themes.byId` finds one by the `id` an app keeps, and `Themes.of` makes your own from two accents.
@@ -31,6 +46,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- Breaking: `ButtonVariant` and `ButtonSize` have a value more, so a `when` over them needs it.
 - `fill` is a little lighter in dark, so it shows on the page.
 - Breaking: the colours are the violet and greys of the desktop library, from one file for both. The main button is violet in place of black or white.
 - `withAccent` and `Themes.of` also colour the main button, what is on and the chosen row. A pale accent takes dark text.

@@ -11,7 +11,9 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.anshuman13.tilework.Checkbox
 import io.github.anshuman13.tilework.Choice
 import io.github.anshuman13.tilework.ChoiceSize
+import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.RadioGroup
+import io.github.anshuman13.tilework.RadioMark
 import io.github.anshuman13.tilework.RangeSlider
 import io.github.anshuman13.tilework.SegmentedControl
 import io.github.anshuman13.tilework.Slider
@@ -152,3 +154,16 @@ internal fun SliderStepsSample() {
 @PreviewLightDark
 @Composable
 private fun SliderStepsPreview() = Framed { SliderStepsSample() }
+
+@Composable
+internal fun RadioMarkSample() {
+    var fast by remember { mutableStateOf(true) }
+    Column {
+        ListRow("Fast train", "2 h 10 min", leading = { RadioMark(fast) }, onClick = { fast = true })
+        ListRow("Night train", "7 h", leading = { RadioMark(!fast) }, onClick = { fast = false })
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun RadioMarkPreview() = Framed { RadioMarkSample() }

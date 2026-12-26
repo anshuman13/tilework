@@ -25,12 +25,12 @@ public class CopyText internal constructor(
     }
 }
 
-/** The way to copy text from a button of your own. */
+/** The way to copy text from a button of your own; [quiet] says nothing, for a page that shows it in its own place. */
 @Composable
-public fun rememberCopyText(): CopyText {
+public fun rememberCopyText(quiet: Boolean = false): CopyText {
     val clip = LocalClipboardManager.current
     val copied = LocalStrings.current.copied
-    val notice = LocalNotice.current
+    val notice = LocalNotice.current.takeIf { !quiet }
     return remember(clip, copied, notice) { CopyText(clip, copied, notice) }
 }
 

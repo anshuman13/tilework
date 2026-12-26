@@ -29,12 +29,15 @@ import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ButtonSize
 import io.github.anshuman13.tilework.ButtonVariant
 import io.github.anshuman13.tilework.Card
+import io.github.anshuman13.tilework.CardGrid
+import io.github.anshuman13.tilework.CoverCard
 import io.github.anshuman13.tilework.Divider
 import io.github.anshuman13.tilework.Group
 import io.github.anshuman13.tilework.Hairline
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.LocalFlatGroups
+import io.github.anshuman13.tilework.MenuItem
 import io.github.anshuman13.tilework.NavBar
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.Panel
@@ -131,7 +134,7 @@ val layoutPages = listOf(
             Part("Capitals") { SectionHeader("Later", caps = true) }
         }
     },
-    Page("Card", "Card", "Panel", "Group", "Hairline") {
+    Page("Card", "Card", "Panel", "Group", "Hairline", "CoverCard", "CardGrid") {
         Samples("Card: plain, chosen, off") {
             Part("Plain") { Card({}, Modifier.fillMaxWidth()) { CardText("Monthly", "49 kr") } }
             Part("Chosen") { Card({}, Modifier.fillMaxWidth(), selected = true) { CardText("Yearly", "490 kr") } }
@@ -145,6 +148,13 @@ val layoutPages = listOf(
                 ListRow("Garden plan", leading = { TileworkIcon("note") }, onClick = {})
                 Hairline(lead = true)
                 ListRow("Shopping", leading = { TileworkIcon("checklist") }, onClick = {})
+            }
+        }
+        Sample("Pictures in a grid") {
+            CardGrid(listOf("Bird box" to "hexagon-half", "Greenhouse" to "hexagon-done")) { (name, icon) ->
+                CoverCard(name, {}, meta = "Changed today", menu = { close -> MenuItem("Rename", "edit", close) }) {
+                    TileworkIcon(icon, modifier = Modifier.align(Alignment.Center), size = Tokens.iconXl)
+                }
             }
         }
         DocsOnly {
@@ -215,8 +225,10 @@ private fun ThemeRow(name: String, modifier: Modifier = Modifier) = Column(
     modifier.background(palette.bg).padding(Tokens.sp4),
     verticalArrangement = Arrangement.spacedBy(Tokens.sp4)
 ) {
-    listOf(palette.selected, palette.backgroundQuiet).forEach { fill ->
-        Box(Modifier.fillMaxWidth().height(Tokens.sp12).background(fill, RoundedCornerShape(Tokens.radiusSm)))
+    Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+        listOf(palette.selected, palette.backgroundQuiet).forEach { fill ->
+            Box(Modifier.weight(1f).height(Tokens.sp12).background(fill, RoundedCornerShape(Tokens.radiusSm)))
+        }
     }
     Button(name, {}, variant = ButtonVariant.Filled, size = ButtonSize.Sm)
 }

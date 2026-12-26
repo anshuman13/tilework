@@ -100,7 +100,7 @@ import kotlin.math.roundToInt
  * A sheet that rises over the screen, for picks and details that keep the screen behind them. With [onBack] it shows a
  * back arrow, and Back calls it in place of closing. [motion] opens and closes it at the speed of the tokens.
  *
- * @param title What the sheet is about.
+ * @param title What the sheet is about; null leaves the title line out, for a short list of actions.
  * @param padded Puts space at the sides of the content; false for rows, which bring their own.
  * @param full Opens at the full height it needs; false stops halfway first.
  * @param count A number after the title.
@@ -108,12 +108,14 @@ import kotlin.math.roundToInt
  * @param onBack Shows a back arrow, and runs for it and for Back.
  * @param scroll The scroll position of the content.
  * @param motion Opens and closes it at the speed of the tokens.
+ * @param foot Stays at the bottom while the rest scrolls, such as a field or a button; the sheet then fills most of the
+ *   screen.
  * @sample io.github.anshuman13.tilework.samples.SheetSample
  */
 @Composable
 public fun Sheet(
     onDismiss: () -> Unit,
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
     padded: Boolean = true,
     full: Boolean = true,
@@ -122,11 +124,14 @@ public fun Sheet(
     onBack: (() -> Unit)? = null,
     scroll: ScrollState = rememberScrollState(),
     motion: Boolean = false,
+    foot: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    if (!motion) return SheetBody(onDismiss, title, modifier, padded, full, count, action, onBack, scroll, content)
+    if (!motion) {
+        return SheetBody(onDismiss, title, modifier, padded, full, count, action, onBack, scroll, foot, content)
+    }
     SheetMotion { keep ->
-        SheetBody(onDismiss, title, modifier, padded, full, count, action, onBack, scroll) {
+        SheetBody(onDismiss, title, modifier, padded, full, count, action, onBack, scroll, foot) {
             val col = this
             keep { col.content() }
         }
@@ -137,7 +142,7 @@ public fun Sheet(
 @Composable
 private fun SheetBody(
     onDismiss: () -> Unit,
-    title: String,
+    title: String?,
     modifier: Modifier,
     padded: Boolean,
     full: Boolean,
@@ -145,6 +150,7 @@ private fun SheetBody(
     action: (@Composable () -> Unit)?,
     onBack: (() -> Unit)?,
     scroll: ScrollState,
+    foot: (@Composable () -> Unit)?,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val c = palette
@@ -179,52 +185,52 @@ private fun SheetBody(
         // The sheet is its own window: no text in it may register with a SelectionContainer behind it (that crashes on
         // a long press), so the body gets its own.
         DisableSelection {
-            Column(
-                Modifier.navigationBarsPadding().nestedScroll(
-                    remember {
-                        DragOnlyToSheet()
-                    }
-                ).verticalScroll(scroll).padding(bottom = Tokens.sp8)
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(
-                        min = Tokens.rowOne
-                    ).padding(
-                        start = if (onBack != null) Tokens.sp2 else Tokens.listPad,
-                        end = if (action != null) Tokens.sp2 else Tokens.listPad
-                    ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
+            Column((if (foot != null) Modifier.fillMaxHeight(TALL) else Modifier).navigationBarsPadding()) {
+                Column(
+                    Modifier.weight(1f, fill = foot != null).nestedScroll(remember { DragOnlyToSheet() })
+                        .verticalScroll(scroll).padding(bottom = Tokens.sp8)
                 ) {
-                    if (onBack != null) {
-                        IconBtn("arrow-left", LocalStrings.current.back, onBack, Modifier.turned(), tint = c.fg)
-                    }
-                    Row(
-                        Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
-                    ) {
-                        Text(
-                            title,
-                            Modifier.weight(1f, fill = false).semantics { heading() },
-                            style = Type.title,
-                            color = c.fg,
-                        )
-                        if (count != null) Badge(count, BadgeTone.Quiet)
-                    }
-                    action?.invoke()
-                }
-                SelectionContainer {
-                    CompositionLocalProvider(LocalSheetPadded provides padded) {
-                        Column(
-                            Modifier.padding(horizontal = if (padded) Tokens.sp8 else 0.dp),
-                            content = content
-                        )
+                    if (title != null) SheetTitle(title, count, action, onBack)
+                    SelectionContainer {
+                        CompositionLocalProvider(LocalSheetPadded provides padded) {
+                            Column(
+                                Modifier.padding(horizontal = if (padded) Tokens.sp8 else 0.dp),
+                                content = content
+                            )
+                        }
                     }
                 }
+                foot?.invoke()
             }
         }
     }
+}
+
+// The part of the window that a sheet with a foot takes.
+private const val TALL = 0.88f
+
+@Composable
+private fun SheetTitle(title: String, count: String?, action: (@Composable () -> Unit)?, onBack: (() -> Unit)?) = Row(
+    Modifier.fillMaxWidth().heightIn(min = Tokens.rowOne).padding(
+        start = if (onBack != null) Tokens.sp2 else Tokens.listPad,
+        end = if (action != null) Tokens.sp2 else Tokens.listPad
+    ),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
+) {
+    if (onBack != null) {
+        IconBtn("arrow-left", LocalStrings.current.back, onBack, Modifier.turned(), tint = palette.fg)
+    }
+    Row(
+        Modifier.weight(1f),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+    ) {
+        val name = Modifier.weight(1f, fill = false).semantics { heading() }
+        Text(title, name, style = Type.title, color = palette.fg)
+        if (count != null) Badge(count, BadgeTone.Quiet)
+    }
+    action?.invoke()
 }
 
 // It does not drag, so a scroll cannot close it.
@@ -322,6 +328,11 @@ public fun FormSheet(
  * @param onDismiss Runs when it is closed; take it off the page here.
  * @param menu The items of the menu behind the three dots; call `dismiss` in each.
  * @param buttons One to three buttons at the bottom, each with `Modifier.weight(1f)`.
+ * @param onBack Shows a back arrow in place of the cross, for a page that another one in the sheet led to; Back calls
+ *   it too.
+ * @param end Icon buttons at the top, before the menu.
+ * @param color The fill of the sheet.
+ * @param scroll The scroll position of the content; pass a new one for each page the sheet shows.
  * @param content What scrolls. It goes from side to side, as rows do.
  * @sample io.github.anshuman13.tilework.samples.PageSheetSample
  */
@@ -332,13 +343,18 @@ public fun PageSheet(
     modifier: Modifier = Modifier,
     menu: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
     buttons: (@Composable RowScope.() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
+    end: (@Composable RowScope.() -> Unit)? = null,
+    color: Color = palette.containerLow,
+    scroll: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = palette.containerLow,
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = onBack == null),
+        containerColor = color,
         contentColor = palette.fg,
         scrimColor = palette.scrim,
         shape = RoundedCornerShape(topStart = Tokens.radiusSheet, topEnd = Tokens.radiusSheet),
@@ -346,25 +362,36 @@ public fun PageSheet(
         dragHandle = null,
         contentWindowInsets = { WindowInsets.safeDrawing },
     ) {
+        if (onBack != null) BackHandler(onBack = onBack)
         DisableSelection {
             Column(Modifier.fillMaxHeight()) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = Tokens.rowOne).padding(horizontal = Tokens.sp2),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    IconBtn("close", LocalStrings.current.close, onDismiss, tint = palette.fg)
+                PageTop(onDismiss, onBack) {
+                    end?.invoke(this)
                     if (menu != null) MoreButton(content = menu)
                 }
                 Column(
                     Modifier.weight(1f).nestedScroll(remember { DragOnlyToSheet() })
-                        .verticalScroll(rememberScrollState()).padding(bottom = Tokens.sp8),
+                        .verticalScroll(scroll).padding(bottom = Tokens.sp8),
                     content = content
                 )
                 if (buttons != null) ButtonRow(Modifier.padding(vertical = Tokens.sp6), buttons)
             }
         }
     }
+}
+
+@Composable
+private fun PageTop(onClose: () -> Unit, onBack: (() -> Unit)?, end: @Composable RowScope.() -> Unit) = Row(
+    Modifier.fillMaxWidth().heightIn(min = Tokens.rowOne).padding(horizontal = Tokens.sp2),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    if (onBack != null) {
+        IconBtn("arrow-left", LocalStrings.current.back, onBack, Modifier.turned(), tint = palette.fg)
+    } else {
+        IconBtn("close", LocalStrings.current.close, onClose, tint = palette.fg)
+    }
+    Spacer(Modifier.weight(1f))
+    end()
 }
 
 /** For a scrolling list inside a sheet: a drag in it never moves the sheet, the handle and title still do. */
@@ -790,6 +817,7 @@ public enum class DialogTone { Neutral, Warn;
  * @param action The text of the button, the verb of the title.
  * @param onConfirm Runs after a tap on that button; [onDismiss] runs after it.
  * @param danger Colours the button for something that is lost.
+ * @param forGood Fills Cancel in place of the action, for what cannot be undone.
  * @param extra More below the detail, such as a checkbox.
  * @param onDismiss Runs after either button, Back or a tap outside; take it off the page here.
  * @sample io.github.anshuman13.tilework.samples.ConfirmDialogSample
@@ -802,6 +830,7 @@ public fun ConfirmDialog(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     danger: Boolean = true,
+    forGood: Boolean = false,
     extra: (@Composable () -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
@@ -811,7 +840,8 @@ public fun ConfirmDialog(
         modifier = modifier,
         detail = detail,
         actions = {
-            Button(LocalStrings.current.cancel, onDismiss)
+            val cancel = if (forGood) ButtonVariant.Filled else ButtonVariant.Outlined
+            Button(LocalStrings.current.cancel, onDismiss, variant = cancel)
             Button(action, {
                 onConfirm()
                 onDismiss()

@@ -43,6 +43,8 @@
     "tabbarH": 64,
     "sidebarW": 300,
     "fieldW": 360,
+    "cardW": 220,
+    "phoneW": 600,
     "shadowSm": 6,
     "shadowMd": 14,
     "elev2": 6,

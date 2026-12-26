@@ -94,6 +94,7 @@ Column {
 
 - Do leave out a group that has no rows.
 - Do keep the count when a group is folded. It says what is hidden.
+- Do pass a `menu` for what can be done to the whole group. A long press opens it.
 - Don't put a header over the only group of a page.
 
 ## Accessibility
@@ -119,4 +120,5 @@ The label over a group of rows, with a count and actions; with `onToggle` it fol
 | `color` | `Color` | `palette.fgMuted` | The colour of the name. |
 | `caps` | `Boolean` | `false` | Sets the name in capitals. |
 | `icon` | `String?` | `null` | The name of an icon before the name. |
+| `menu` | `(@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?` | `null` | What a long press offers for the whole group; call `dismiss` in each item. |
 | `action` | `(@Composable RowScope.() -> Unit)?` | `null` | Buttons at the end. |

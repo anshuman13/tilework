@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -20,6 +21,7 @@ import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.CloseHeader
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
+import io.github.anshuman13.tilework.LocalMenuDot
 import io.github.anshuman13.tilework.NavBar
 import io.github.anshuman13.tilework.NavRail
 import io.github.anshuman13.tilework.PageHeader
@@ -51,6 +53,9 @@ fun mainPages(): List<RailItem> {
 val navigationPages = listOf(
     Page("Page header", "PageHeader", "CloseHeader") {
         Sample("Top page", wide = true) { PageHeader("Notes", onMenu = {}) { IconBtn("search", "Search", {}) } }
+        Sample("A dot on the menu", wide = true) {
+            CompositionLocalProvider(LocalMenuDot provides "3 need an answer") { PageHeader("Notes", onMenu = {}) }
+        }
         Sample("Opened page", wide = true) {
             PageHeader("Garden plan", onBack = {}, subtitle = { SlotText("Changed today") }) {
                 IconBtn("edit", "Edit", {})
@@ -95,6 +100,10 @@ val navigationPages = listOf(
         Sample("Plain", wide = true) {
             var at by held<String>("a")
             Tabs(short, at, { at = it }, plain = true)
+        }
+        Sample("Pills", wide = true) {
+            var at by held("Method")
+            Tabs(long, at, { at = it }, pills = true)
         }
         Sample("More than fit", wide = true) {
             var at by held("Method")

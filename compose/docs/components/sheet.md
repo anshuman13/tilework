@@ -46,6 +46,28 @@ Shows the next step in the same sheet, with an arrow back to the first one. Pass
 
 ![A sheet with a back arrow, the title Colour and the button Done](images/sheet-sheet-with-a-back-arrow-and-an-action-light.png)
 
+### With a fixed foot
+
+For a long sheet with one action that has to stay in sight. Pass it as `foot`. A `title` of null leaves the title line out.
+
+![A packing list with the button Add a thing at the bottom](images/sheet-with-a-fixed-foot-light.png)
+
+<!-- code: SheetFootSample -->
+```kotlin
+var open by remember { mutableStateOf(true) }
+if (open) {
+    Sheet(onDismiss = { open = false }, title = "Packing list", padded = false, foot = {
+        ButtonRow(Modifier.padding(vertical = Tokens.sp6)) {
+            Button("Add a thing", {}, Modifier.weight(1f), variant = ButtonVariant.Filled)
+        }
+    }) {
+        ListRow("Tent")
+        ListRow("Two warm sweaters")
+    }
+}
+```
+<!-- end -->
+
 ## Do and don't
 
 - Do give it a title that says what to pick.
@@ -68,7 +90,7 @@ A sheet that rises over the screen, for picks and details that keep the screen b
 | Name | Type | Default | What it does |
 |---|---|---|---|
 | `onDismiss` | `() -> Unit` | required | Runs when it is closed with Back or a tap outside; take it off the page here. |
-| `title` | `String` | required | What the sheet is about. |
+| `title` | `String?` | required | What the sheet is about; null leaves the title line out, for a short list of actions. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `padded` | `Boolean` | `true` | Puts space at the sides of the content; false for rows, which bring their own. |
 | `full` | `Boolean` | `true` | Opens at the full height it needs; false stops halfway first. |
@@ -77,6 +99,7 @@ A sheet that rises over the screen, for picks and details that keep the screen b
 | `onBack` | `(() -> Unit)?` | `null` | Shows a back arrow, and runs for it and for Back. |
 | `scroll` | `ScrollState` | `rememberScrollState()` | The scroll position of the content. |
 | `motion` | `Boolean` | `false` | Opens and closes it at the speed of the tokens. |
+| `foot` | `(@Composable () -> Unit)?` | `null` | Stays at the bottom while the rest scrolls, such as a field or a button; the sheet then fills most of the screen. |
 | `content` | `@Composable ColumnScope.() -> Unit` | required | What stands inside it. |
 
 ### keepScrollInside

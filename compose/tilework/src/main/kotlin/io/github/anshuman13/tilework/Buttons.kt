@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -61,9 +62,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.anshuman13.tilework.colors.TileworkColors
 
 private const val DISABLED_ALPHA = 0.38f
 private const val OUTLINE_ALPHA = 0.2f
@@ -75,12 +78,16 @@ private const val ICON_INSET = 1f
 private const val DASH_STROKES = 3
 
 /**
- * How strong a button looks; one [Filled] on a screen, [Danger] for an action that deletes, [Plain] for only its text.
+ * How strong a button looks; one [Filled] on a screen, [Raised] on a card or a filled box, [Danger] for an action that
+ * deletes, [Plain] for only its text.
  */
-public enum class ButtonVariant { Filled, Outlined, Danger, Plain }
+public enum class ButtonVariant { Filled, Outlined, Raised, Danger, Plain }
 
-/** How large a button is; [Lg] for the one action at the bottom of a page. */
-public enum class ButtonSize { Sm, Md, Lg }
+/**
+ * How large a button is; [Lg] for the one action at the bottom of a page, and [Slim], as high as [Md] with a smaller
+ * text, for three in a card.
+ */
+public enum class ButtonSize { Sm, Slim, Md, Lg }
 
 /**
  * An action with its name on it; use [IconBtn] when only an icon fits.
@@ -90,6 +97,7 @@ public enum class ButtonSize { Sm, Md, Lg }
  * @param size How large it is; every size can be tapped on 48dp.
  * @param icon The name of an icon before the text.
  * @param fill Takes the full width.
+ * @param opens Shows an arrow down after the text, for a button that says what is chosen and opens the choices.
  * @sample io.github.anshuman13.tilework.samples.ButtonSample
  */
 @Composable
@@ -102,40 +110,49 @@ public fun Button(
     icon: String? = null,
     enabled: Boolean = true,
     fill: Boolean = false,
+    opens: Boolean = false,
 ) {
     val c = palette
-    val (bg, fg) = when (variant) {
-        ButtonVariant.Filled -> c.primary to c.onPrimary
-        ButtonVariant.Outlined, ButtonVariant.Plain -> Color.Transparent to c.fg
-        ButtonVariant.Danger -> Color.Transparent to c.err
-    }
-    val (h, pad, style) = when (size) {
-        ButtonSize.Sm -> Triple(Tokens.controlSm, Tokens.sp8, Type.callout)
-        ButtonSize.Md -> Triple(Tokens.buttonMd, Tokens.sp8, Type.body.copy(fontWeight = FontWeight.Medium))
-        ButtonSize.Lg -> Triple(Tokens.buttonLg, Tokens.sp12, Type.body.copy(fontWeight = FontWeight.SemiBold))
-    }
-    val gap = when (size) { ButtonSize.Sm -> Tokens.sp2
-        ButtonSize.Md -> Tokens.sp4
-        ButtonSize.Lg -> Tokens.sp4 }
+    val on = enabled && !resting
+    val (bg, fg) = variant.colours(c)
+    val (h, pad, style) = size.measures()
+    val gap = if (size == ButtonSize.Sm) Tokens.sp2 else Tokens.sp4
     val shape = RoundedCornerShape(Tokens.radiusPill)
     Row(
         modifier.minimumInteractiveComponentSize().then(
             if (fill) Modifier.fillMaxWidth() else Modifier
-        ).heightIn(min = h).alpha(if (enabled) 1f else DISABLED_ALPHA).clip(shape).background(bg)
+        ).heightIn(min = h).alpha(if (on) 1f else DISABLED_ALPHA).clip(shape).background(bg)
             .then(outline(variant, shape))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(enabled = on, role = Role.Button, onClick = onClick)
             .padding(horizontal = pad, vertical = Tokens.sp2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
     ) {
         if (icon != null) TileworkIcon(icon, null, Tokens.iconSm, tint = fg)
-        Text(text, style = style, color = fg, textAlign = TextAlign.Center)
+        Text(text, Modifier.weight(1f, fill = false), style = style, color = fg, textAlign = TextAlign.Center)
+        if (opens) TileworkIcon("chevron-down", null, Tokens.iconSm, tint = fg)
     }
+}
+
+private fun ButtonVariant.colours(c: TileworkColors) = when (this) {
+    ButtonVariant.Filled -> c.primary to c.onPrimary
+    ButtonVariant.Raised -> c.raised to c.fg
+    ButtonVariant.Outlined, ButtonVariant.Plain -> Color.Transparent to c.fg
+    ButtonVariant.Danger -> Color.Transparent to c.err
+}
+
+// The least height, the space at the sides and the text.
+private fun ButtonSize.measures() = when (this) {
+    ButtonSize.Sm -> Triple(Tokens.controlSm, Tokens.sp8, Type.callout)
+    ButtonSize.Slim -> Triple(Tokens.buttonMd, Tokens.sp4, Type.callout)
+    ButtonSize.Md -> Triple(Tokens.buttonMd, Tokens.sp8, Type.body.copy(fontWeight = FontWeight.Medium))
+    ButtonSize.Lg -> Triple(Tokens.buttonLg, Tokens.sp12, Type.body.copy(fontWeight = FontWeight.SemiBold))
 }
 
 @Composable
 private fun outline(variant: ButtonVariant, shape: Shape): Modifier = when (variant) {
     ButtonVariant.Filled, ButtonVariant.Plain -> Modifier
+    ButtonVariant.Raised -> Modifier.border(Tokens.hairline, palette.borderCard, shape)
     else -> Modifier.border(Tokens.hairline, palette.fg.copy(alpha = OUTLINE_ALPHA), shape)
 }
 
@@ -176,6 +193,19 @@ public fun TileworkIcon(
             softWrap = false
         )
     }
+}
+
+private const val FULL = 100
+private const val QUARTER_TO = 37
+private const val HALF_TO = 62
+
+/** The name of the hexagon icon that shows how far a project is, 0 to 100; only 100 is done. */
+public fun hexagonOf(percent: Int): String = when {
+    percent <= 0 -> "hexagon"
+    percent <= QUARTER_TO -> "hexagon-quarter"
+    percent <= HALF_TO -> "hexagon-half"
+    percent < FULL -> "hexagon-most"
+    else -> "hexagon-done"
 }
 
 // For an arrow that points on or back: it turns around in a language that reads from right to left.
@@ -229,6 +259,43 @@ public fun ButtonRow(modifier: Modifier = Modifier, content: @Composable RowScop
     itemVerticalAlignment = Alignment.CenterVertically
 ) { content() }
 
+/**
+ * Buttons side by side over the full width, each at least as wide as its text needs. When they do not fit on one line,
+ * as with a large text size, each has a line of its own. [ButtonRow] makes them equally wide.
+ *
+ * @param content The buttons, the main one last.
+ * @sample io.github.anshuman13.tilework.samples.ButtonsAcrossSample
+ */
+@Composable
+public fun ButtonsAcross(modifier: Modifier = Modifier, content: @Composable () -> Unit): Unit =
+    Layout(content, modifier.fillMaxWidth()) { buttons, limits ->
+        val gap = Tokens.sp4.roundToPx()
+        val wide = acrossWidths(buttons.map { it.maxIntrinsicWidth(limits.maxHeight) }, limits.maxWidth, gap)
+        val placed = buttons.mapIndexed { i, b -> b.measure(Constraints.fixedWidth(wide?.get(i) ?: limits.maxWidth)) }
+        val gaps = gap * (placed.size - 1).coerceAtLeast(0)
+        val tallest = placed.maxOfOrNull { it.height } ?: 0
+        layout(limits.maxWidth, if (wide != null) tallest else placed.sumOf { it.height } + gaps) {
+            var at = 0
+            placed.forEach {
+                if (wide != null) it.placeRelative(at, 0) else it.placeRelative(0, at)
+                at += gap + if (wide != null) it.width else it.height
+            }
+        }
+    }
+
+// How wide each is on a line of [room], or null when they do not fit. [need] is what each text takes.
+internal fun acrossWidths(need: List<Int>, room: Int, gap: Int): List<Int>? {
+    var left = room - gap * (need.size - 1)
+    if (need.sum() > left) return null
+    val out = need.toMutableList()
+    // The widest takes what it needs first, and the others share the rest.
+    need.indices.sortedByDescending { need[it] }.forEachIndexed { done, i ->
+        out[i] = maxOf(need[i], left / (need.size - done))
+        left -= out[i]
+    }
+    return out
+}
+
 /** TalkBack says that it is chosen; for what is not, it says nothing. */
 internal fun Modifier.chosen(on: Boolean): Modifier = if (on) semantics { selected = true } else this
 
@@ -253,17 +320,18 @@ public fun IconBtn(
     tint: Color? = null,
     iconSize: Dp = Tokens.iconLg
 ) {
+    val live = enabled && !resting
     Box(
         modifier.then(rowEndShift()).size(
             Tokens.touch
         ).clickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = ripple(bounded = false, radius = Tokens.controlMd / 2),
-            enabled = enabled,
+            enabled = live,
             onClickLabel = label,
             role = Role.Button,
             onClick = onClick
-        ).chosen(on).alpha(if (enabled) 1f else DISABLED_ALPHA),
+        ).chosen(on).alpha(if (live) 1f else DISABLED_ALPHA),
         contentAlignment = Alignment.Center,
     ) { TileworkIcon(icon, label, iconSize, tint = tint ?: if (on) palette.fg else palette.fgMuted) }
 }

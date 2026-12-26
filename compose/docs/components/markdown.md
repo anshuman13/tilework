@@ -2,7 +2,7 @@
 title: Markdown
 group: Content
 summary: Shows Markdown text as a page to read.
-names: [Markdown, readingDensity]
+names: [Markdown, readingDensity, edgeFade, bottomFade]
 related: [text, code-block, link]
 since: 0.1.0
 ---
@@ -89,4 +89,20 @@ Provide this as `LocalDensity` around a long text, so it follows `TextOptions.re
 
 ```kotlin
 fun readingDensity(): Density
+```
+
+### edgeFade
+
+Fades the side a sideways scroller can still move toward; put it before `horizontalScroll` with the same `state`.
+
+```kotlin
+fun Modifier.edgeFade(state: ScrollState): Modifier
+```
+
+### bottomFade
+
+Fades the last line of something that is cut at its bottom, so it reads as continuing.
+
+```kotlin
+fun Modifier.bottomFade(): Modifier
 ```

@@ -2,7 +2,10 @@ package io.github.anshuman13.tilework
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -27,14 +30,30 @@ private const val TICK_MS = 1000L
 // visible watches it.
 private object Tick {
     val beat = mutableIntStateOf(0)
+    val now = mutableLongStateOf(System.currentTimeMillis())
     private val clock = flow<Nothing> {
         while (true) {
+            now.longValue = System.currentTimeMillis()
             beat.intValue++
             delay(TICK_MS)
         }
     }.shareIn(CoroutineScope(SupervisorJob() + Dispatchers.Main), SharingStarted.WhileSubscribed())
 
     suspend fun run(): Unit = clock.collect {}
+}
+
+/**
+ * The time in milliseconds, once a second while [active], for how long something has run. Everything that shows time
+ * changes in the same frame.
+ */
+@Composable
+public fun rememberNow(active: Boolean = true): State<Long> {
+    WhileStarted(active) { if (active) Tick.run() }
+    return remember(active) {
+        // Never older than when it became active.
+        val from = System.currentTimeMillis()
+        if (active) derivedStateOf { maxOf(from, Tick.now.longValue) } else mutableLongStateOf(from)
+    }
 }
 
 /**

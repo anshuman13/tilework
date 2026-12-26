@@ -171,6 +171,8 @@ The words the components show or read out by themselves; pass your own to `Tilew
 | `menu` | `String` | `"Menu"` | Read out for the button that opens the side list. |
 | `selected` | `String` | `"Selected"` | Read out for the check mark of a chosen row. |
 | `showAllCount` | `String` | `"Show all %s"` | `%s` is how many there are. |
+| `showMoreCount` | `String` | `"Show %s more"` | `%s` is how many more there are. |
+| `filter` | `String` | `"Filter"` | Read out for the filter button of a `SearchField`. |
 | `needsYou` | `String` | `"Needs you"` | The word for `RowState.Needs`. |
 | `needsAttention` | `String` | `"Needs attention"` | Read out for a dot that warns. |
 | `notStarted` | `String` | `"Not started"` | Read out for a dot of something that has not started. |

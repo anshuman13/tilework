@@ -43,6 +43,8 @@
     "tabbarH": "The height of a page header.",
     "sidebarW": "The width of a side list.",
     "fieldW": "The width of a field on a wide screen.",
+    "cardW": "The least width of a card in a [CardGrid] with several columns.",
+    "phoneW": "The widest screen that still counts as a phone, with one column of cards.",
     "shadowSm": "The shadow of something that lies just above the page.",
     "shadowMd": "The shadow of a [Fab].",
     "elev2": "The shadow of a raised card.",

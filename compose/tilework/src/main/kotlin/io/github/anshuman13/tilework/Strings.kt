@@ -54,6 +54,10 @@ public data class Strings(
     public val selected: String = "Selected",
     /** `%s` is how many there are. */
     public val showAllCount: String = "Show all %s",
+    /** `%s` is how many more there are. */
+    public val showMoreCount: String = "Show %s more",
+    /** Read out for the filter button of a [SearchField]. */
+    public val filter: String = "Filter",
     /** The word for [RowState.Needs]. */
     public val needsYou: String = "Needs you",
     /** Read out for a dot that warns. */

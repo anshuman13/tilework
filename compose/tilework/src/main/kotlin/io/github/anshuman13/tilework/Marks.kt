@@ -3,11 +3,17 @@ package io.github.anshuman13.tilework
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -156,6 +162,78 @@ public fun Card(
             verticalArrangement = Arrangement.spacedBy(Tokens.sp6),
             content = content
         )
+    }
+}
+
+private const val COVER_RATIO = 1.6f
+
+/**
+ * A card with a picture on top and a name under it, for things people know by how they look, such as trips or drawings.
+ * Put several in a [CardGrid].
+ *
+ * @param title The name. It wraps.
+ * @param meta A muted line under it.
+ * @param selected Shows it as chosen.
+ * @param menu The items behind a [MoreButton] beside the name.
+ * @param cover The picture, drawn 16 to 10 over the full width.
+ * @sample io.github.anshuman13.tilework.samples.CoverCardSample
+ */
+@Composable
+public fun CoverCard(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    meta: String? = null,
+    selected: Boolean = false,
+    menu: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
+    cover: @Composable BoxScope.() -> Unit
+) {
+    val shape = RoundedCornerShape(Tokens.radiusLg)
+    Column(
+        modifier.fillMaxWidth().clip(shape).background(if (selected) palette.selected else palette.groupCard)
+            .border(Tokens.hairline, if (selected) palette.borderStrong else palette.border, shape)
+            .clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected }
+    ) {
+        Box(Modifier.fillMaxWidth().aspectRatio(COVER_RATIO).background(palette.fill), content = cover)
+        Divider()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CoverText(title, meta.orEmpty(), selected, Modifier.weight(1f))
+            if (menu != null) MoreButton(content = menu)
+        }
+    }
+}
+
+@Composable
+private fun CoverText(title: String, meta: String, selected: Boolean, modifier: Modifier = Modifier) =
+    Column(modifier.padding(Tokens.sp6), verticalArrangement = Arrangement.spacedBy(Tokens.gapXs)) {
+        Text(title, style = Type.body, color = palette.fg)
+        val ink = if (selected) palette.fgMutedSelected else palette.metaFg
+        if (meta.isNotEmpty()) Text(meta, style = Type.meta, color = ink)
+    }
+
+// As many cards of at least [Tokens.cardW] as fit side by side, and one on a phone held upright.
+internal fun cardColumns(width: Dp): Int =
+    if (width <= Tokens.phoneW) 1 else ((width + Tokens.sp6) / (Tokens.cardW + Tokens.sp6)).toInt().coerceAtLeast(1)
+
+/**
+ * Cards in even columns: one on a phone, and as many as fit on a wider screen.
+ *
+ * @param items What the cards are about.
+ * @param card Draws one card, such as a [CoverCard].
+ * @sample io.github.anshuman13.tilework.samples.CardGridSample
+ */
+@Composable
+public fun <T> CardGrid(items: List<T>, modifier: Modifier = Modifier, card: @Composable (T) -> Unit) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val columns = cardColumns(maxWidth)
+        Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp6)) {
+            items.chunked(columns).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp6)) {
+                    row.forEach { Box(Modifier.weight(1f)) { card(it) } }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
     }
 }
 

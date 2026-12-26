@@ -178,11 +178,16 @@ private fun swipeSide(v: SwipeToDismissBoxValue) = when (v) {
 
 /** What a swipe does; [label] names it in the actions menu of TalkBack. */
 public class SwipeAction(
-    /** The name TalkBack reads. */
+    /** The name TalkBack reads, and that shows behind the row. */
     public val label: String,
+    /** The name of the icon that shows behind the row; null shows only the fill. */
+    public val icon: String?,
     /** Runs after the swipe, or from the actions menu. */
     public val onSwipe: () -> Unit
-)
+) {
+    /** For a row that draws what is behind it by itself. */
+    public constructor(label: String, onSwipe: () -> Unit) : this(label, null, onSwipe)
+}
 
 private val LocalSwipeActions = compositionLocalOf { emptyList<SwipeAction>() }
 
@@ -205,12 +210,13 @@ public fun Modifier.swipeActions(): Modifier {
 }
 
 /**
- * A row with a swipe action on each side; letting go past 96dp runs it, and the row springs back. [background] draws
- * behind the row for the side being swiped, usually a [SwipeLabel]; give the content the fill of [rowFill].
+ * A row with a swipe action on each side; letting go past 96dp runs it, and the row springs back. The
+ * icon and the name of the action show behind the row; give the content the fill of [rowFill].
  *
  * @param onStart The action of a swipe to the right; null for none.
  * @param onEnd The action of a swipe to the left; null for none.
- * @param background Draws what shows behind the row, for the side that is swiped.
+ * @param background Draws something else behind the row for the side that is swiped, usually a [SwipeLabel]. Without
+ *   it the action at the start is green, for finishing, and the one at the end grey.
  * @param content The row, filled with [rowFill].
  * @sample io.github.anshuman13.tilework.samples.SwipeRowSample
  */
@@ -219,7 +225,7 @@ public fun SwipeRow(
     onStart: SwipeAction?,
     onEnd: SwipeAction?,
     modifier: Modifier = Modifier,
-    background: @Composable (SwipeSide) -> Unit,
+    background: (@Composable (SwipeSide) -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
@@ -236,10 +242,31 @@ public fun SwipeRow(
         },
         actions = listOfNotNull(onStart, onEnd),
         modifier = modifier,
-        background = { side, _ -> background(side) },
+        background = { side, _ ->
+            if (background != null) {
+                background(
+                    side
+                )
+            } else {
+                SwipeBack(if (side == SwipeSide.Start) onStart else onEnd, side)
+            }
+        },
         start = onStart != null,
         end = onEnd != null,
         content = content
+    )
+}
+
+@Composable
+private fun SwipeBack(action: SwipeAction?, side: SwipeSide) {
+    if (action == null) return
+    val start = side == SwipeSide.Start
+    SwipeLabel(
+        if (start) palette.okContainer else palette.backgroundQuiet,
+        icon = action.icon,
+        text = action.label,
+        tint = if (start) palette.onOkContainer else palette.fg,
+        start = start
     )
 }
 

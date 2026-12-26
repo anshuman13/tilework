@@ -102,17 +102,7 @@ public fun RadioGroup(
                     Modifier.selectable(on, enabled = can, role = Role.RadioButton, onClick = { onSelect(item.id) }),
                     trailing = false
                 ) {
-                    RadioButton(
-                        on,
-                        null,
-                        enabled = can,
-                        colors = RadioButtonDefaults.colors(
-                            selectedColor = palette.primary,
-                            unselectedColor = palette.borderStrong,
-                            disabledSelectedColor = palette.primary,
-                            disabledUnselectedColor = palette.borderStrong
-                        )
-                    )
+                    RadioMark(on, enabled = can)
                 }
             }
         }
@@ -405,3 +395,23 @@ public fun RangeSlider(
         )
     }
 }
+
+/**
+ * Only the circle of a choice in a [RadioGroup], for a row of your own that takes the tap.
+ *
+ * @param on Whether it is the chosen one.
+ * @sample io.github.anshuman13.tilework.samples.RadioMarkSample
+ */
+@Composable
+public fun RadioMark(on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true): Unit = RadioButton(
+    on,
+    null,
+    modifier,
+    enabled = enabled,
+    colors = RadioButtonDefaults.colors(
+        selectedColor = palette.primary,
+        unselectedColor = palette.borderStrong,
+        disabledSelectedColor = palette.primary,
+        disabledUnselectedColor = palette.borderStrong
+    )
+)

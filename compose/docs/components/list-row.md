@@ -2,7 +2,7 @@
 title: List row
 group: Content
 summary: One entry of a list.
-names: [ListRow, SettingsRow, RowLabel, Chevron, ROW_TITLE_LINES, swipeActions, rowFill]
+names: [ListRow, SettingsRow, RowLabel, Chevron, ROW_TITLE_LINES, swipeActions, rowFill, RowTime, MarkButton, stateLine]
 related: [card, swipe-row, section, switch]
 since: 0.1.0
 ---
@@ -91,6 +91,65 @@ With `toggle` the whole row is the switch. `below` holds chips under the title.
 
 ![A row that is a switch, and one with a chip under its title](images/list-row-as-a-switch-and-with-chips-below-light.png)
 
+### Times
+
+For a day with fixed times. A `RowTime` in `leading` keeps the titles in line.
+
+![Two rows that start with 9:12 and 12:40](images/list-row-times-light.png)
+
+<!-- code: RowTimeSample -->
+```kotlin
+Column {
+    ListRow("The train leaves", "Platform 3", leading = { RowTime("9:12") }, onClick = {})
+    ListRow("Lunch at the coast", "Table for two", leading = { RowTime("12:40") }, onClick = {})
+}
+```
+<!-- end -->
+
+### A mark to tap
+
+For a row that is finished without opening it. `MarkButton` takes its own tap, and `stateLine` colours the start of the second line.
+
+![A ring before "Paint the fence", with "Late" in amber under it](images/list-row-a-mark-to-tap-light.png)
+
+<!-- code: MarkButtonSample -->
+```kotlin
+var done by remember { mutableStateOf(false) }
+ListRow(
+    "Paint the fence",
+    stateLine("Late", palette.warn, "2 days"),
+    leading = {
+        MarkButton(if (done) "Undo" else "Finish", onClick = { done = !done }) {
+            TileworkIcon(if (done) "mark-done" else "mark-empty")
+        }
+    },
+    strike = done,
+    onClick = {}
+)
+```
+<!-- end -->
+
+### Menu on a long press
+
+For a list where three dots on every row are too much. Set `menuButton` to false, and offer the same actions on the page of the row.
+
+![Garden plan without three dots](images/list-row-menu-on-a-long-press-light.png)
+
+<!-- code: RowHoldSample -->
+```kotlin
+Group {
+    ListRow(
+        "Garden plan",
+        "Changed today",
+        menu = { dismiss -> MenuItem("Rename", "edit", onClick = dismiss) },
+        menuButton = false,
+        metaClamp = 1,
+        onClick = {}
+    )
+}
+```
+<!-- end -->
+
 ## States
 
 ### Long texts
@@ -131,8 +190,10 @@ A row of a list; `title` and `meta` wrap. A long press opens `menu` unless `onLo
 | `fitState` | `Boolean` | `false` | Lets `state` be narrower than usual. |
 | `trailing` | `(@Composable RowScope.() -> Unit)?` | `null` | Stands at the end: a `Chevron`, or two icon buttons at most. |
 | `menu` | `(@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?` | `null` | The items behind a `MoreButton` at the end; a long press opens them too. |
+| `menuButton` | `Boolean` | `true` | Draws that button; false leaves `menu` to the long press alone, for a list where each row has one. |
 | `oneLine` | `Boolean` | `false` | Keeps both texts to one line each, for names such as file paths. |
 | `clamp` | `Int` | `Int.MAX_VALUE` | The most lines of the title; only where a tap shows all of it. |
+| `metaClamp` | `Int` | `Int.MAX_VALUE` | The most lines of `meta`; only where a tap shows all of it. |
 | `below` | `(@Composable RowScope.() -> Unit)?` | `null` | A line of chips or badges under the texts. |
 | `strike` | `Boolean` | `false` | Strikes the title through, for something finished. |
 | `muted` | `Boolean` | `false` | Greys the title. |
@@ -199,4 +260,33 @@ The fill for the content of a row that can be swiped, so the action behind it st
 
 ```kotlin
 fun rowFill(): Color
+```
+
+### RowTime
+
+A time at the start or the end of a `ListRow`. Its place is as wide as a clock time and grows with the text size, so the titles beside a column of times stay in line.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `text` | `String` | required | A short time, such as "9:05" or "2 h". |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `color` | `Color` | `palette.fgMuted` | The colour of the text. |
+
+### MarkButton
+
+A mark at the start of a `ListRow` that can be tapped by itself, such as a ring that finishes a task. Its touch area is 48dp, and it takes no more room than an icon.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `label` | `String` | required | What a tap does. TalkBack reads it. |
+| `onClick` | `() -> Unit` | required | Runs after a tap. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `mark` | `@Composable () -> Unit` | required | The mark, such as a `TileworkIcon`. |
+
+### stateLine
+
+A muted line that starts with a state in its `color`, for the `meta` of a `ListRow`: "Late · 2 days".
+
+```kotlin
+fun stateLine(state: String, color: Color, rest: String = ""): AnnotatedString
 ```

@@ -15,12 +15,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.anshuman13.tilework.Button
+import io.github.anshuman13.tilework.ButtonRow
 import io.github.anshuman13.tilework.ButtonVariant
+import io.github.anshuman13.tilework.CloseHeader
 import io.github.anshuman13.tilework.ConfirmDialog
 import io.github.anshuman13.tilework.DateDialog
 import io.github.anshuman13.tilework.DateRangeDialog
 import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.FormSheet
+import io.github.anshuman13.tilework.FullPage
 import io.github.anshuman13.tilework.Heading
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
@@ -387,3 +390,59 @@ internal fun PopoverControlSample() {
 @PreviewLightDark
 @Composable
 private fun PopoverControlPreview() = Framed { PopoverControlSample() }
+
+@Composable
+internal fun FullPageSample() {
+    var open by remember { mutableStateOf(true) }
+    if (open) {
+        FullPage(onDismiss = { open = false }) {
+            CloseHeader("Use another phone", onClose = { open = false }, title = true)
+            Text("Your notes move to the new phone.", Modifier.weight(1f).padding(Tokens.listPad))
+            ButtonRow(Modifier.padding(vertical = Tokens.sp6)) {
+                Button("Move them", {}, Modifier.weight(1f), variant = ButtonVariant.Filled)
+            }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun FullPagePreview() = Framed { FullPageSample() }
+
+@Composable
+internal fun ConfirmForGoodSample() {
+    var open by remember { mutableStateOf(true) }
+    if (open) {
+        ConfirmDialog(
+            title = "Delete the account?",
+            detail = "All 212 notes go with it, and nobody can bring them back.",
+            action = "Delete",
+            forGood = true,
+            onConfirm = {},
+            onDismiss = { open = false }
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ConfirmForGoodPreview() = Framed { ConfirmForGoodSample() }
+
+@Composable
+internal fun SheetFootSample() {
+    var open by remember { mutableStateOf(true) }
+    if (open) {
+        Sheet(onDismiss = { open = false }, title = "Packing list", padded = false, foot = {
+            ButtonRow(Modifier.padding(vertical = Tokens.sp6)) {
+                Button("Add a thing", {}, Modifier.weight(1f), variant = ButtonVariant.Filled)
+            }
+        }) {
+            ListRow("Tent")
+            ListRow("Two warm sweaters")
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SheetFootPreview() = Framed { SheetFootSample() }

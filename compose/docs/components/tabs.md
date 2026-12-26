@@ -61,6 +61,20 @@ Column {
 ```
 <!-- end -->
 
+### Pills
+
+For up to seven views that all have to be in sight. Set `pills`, and what does not fit goes on a second line.
+
+![Six pills on two lines, with Garden chosen](images/tabs-pills-light.png)
+
+<!-- code: TabsPillsSample -->
+```kotlin
+val views = listOf("All", "Garden", "House", "Trips", "Bills", "Later").map { TabItem(it, it) }
+var shown by remember { mutableStateOf("Garden") }
+Tabs(views, shown, onSelect = { shown = it }, pills = true)
+```
+<!-- end -->
+
 ## Do and don't
 
 - Do keep each name to one or two words.
@@ -88,6 +102,7 @@ Switches between views of one page; the row scrolls when the tabs do not fit.
 | `onSelect` | `(String) -> Unit` | required | Gets the `id` of the tab that was tapped. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `plain` | `Boolean` | `false` | Marks the chosen tab with heavier text only, without lines. |
+| `pills` | `Boolean` | `false` | Marks it with a fill, and puts what does not fit on a second line, so every view is in sight. |
 
 ### TabItem
 

@@ -1,11 +1,14 @@
 package io.github.anshuman13.tilework
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,11 +19,18 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.window.Dialog as WindowDialog
 
 /**
  * A few words that a long press on [content] shows, such as the name of an [IconBtn].
@@ -91,6 +101,41 @@ public fun ExtendedFab(text: String, onClick: () -> Unit, modifier: Modifier = M
         ) {
             if (icon != null) TileworkIcon(icon, null, Tokens.iconMd)
             Text(text, style = Type.callout, color = palette.onPrimary)
+        }
+    }
+}
+
+private const val MIDDLE = 0.5f
+
+/**
+ * A page over everything, also over a sheet that is open, for a question that takes the whole screen or for a picture.
+ *
+ * @param onDismiss Runs for Back; take it off the page here.
+ * @param content The page. Start it with a [CloseHeader].
+ * @sample io.github.anshuman13.tilework.samples.FullPageSample
+ */
+@Composable
+public fun FullPage(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+): Unit = WindowDialog(onDismiss, WHOLE_SCREEN) {
+    BarIcons()
+    Column(modifier.fillMaxSize().background(palette.bg).safeDrawingPadding(), content = content)
+}
+
+private val WHOLE_SCREEN = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+
+// The dialog is a window by itself, so the icons of the system bars have to follow the theme here too.
+@Composable
+private fun BarIcons() {
+    val view = LocalView.current
+    val window = (view.parent as? DialogWindowProvider)?.window ?: return
+    val light = palette.bg.luminance() >= MIDDLE
+    SideEffect {
+        WindowCompat.getInsetsController(window, view).run {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
         }
     }
 }

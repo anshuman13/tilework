@@ -71,6 +71,7 @@ public data class TabItem(
  * @param selected The `id` of the view that shows.
  * @param onSelect Gets the `id` of the tab that was tapped.
  * @param plain Marks the chosen tab with heavier text only, without lines.
+ * @param pills Marks it with a fill, and puts what does not fit on a second line, so every view is in sight.
  * @sample io.github.anshuman13.tilework.samples.TabsSample
  */
 @Composable
@@ -79,8 +80,10 @@ public fun Tabs(
     selected: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
-    plain: Boolean = false
+    plain: Boolean = false,
+    pills: Boolean = false
 ) {
+    if (pills) return PillTabs(items, selected, onSelect, modifier)
     val scroll = rememberScrollState()
     Column(modifier.fillMaxWidth()) {
         Row(
@@ -88,6 +91,34 @@ public fun Tabs(
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp8)
         ) { items.forEach { t -> OneTab(t, t.id == selected, plain) { onSelect(t.id) } } }
         if (!plain) HorizontalDivider(thickness = Tokens.hairline, color = palette.border)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PillTabs(
+    items: List<TabItem>,
+    selected: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) =
+    FlowRow(
+        modifier.fillMaxWidth().selectableGroup().padding(horizontal = Tokens.sp4),
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
+    ) { items.forEach { t -> PillTab(t.label, t.id == selected) { onSelect(t.id) } } }
+
+@Composable
+private fun PillTab(label: String, on: Boolean, onClick: () -> Unit) = Box(
+    Modifier.heightIn(min = Tokens.touch).clip(CircleShape).selectable(on, role = Role.Tab, onClick = onClick),
+    contentAlignment = Alignment.Center
+) {
+    Box(
+        Modifier.heightIn(min = Tokens.controlMd).clip(CircleShape)
+            .background(if (on) palette.selected else Color.Transparent).padding(horizontal = Tokens.sp6),
+        contentAlignment = Alignment.Center
+    ) {
+        val style = if (on) Type.callout else Type.subheadline
+        M3Text(label, style = style, color = if (on) palette.fgStrong else palette.fgMuted, maxLines = 1)
     }
 }
 
@@ -309,6 +340,10 @@ public fun LoadMore(
 
 /** How a change reads: a gain, a loss, none, or unknown. */
 public enum class StatTone { Gain, Loss, Flat, None }
+
+/** The colour of a change, for a number of your own. */
+@Composable
+public fun StatTone.color(): Color = color(palette)
 
 /** A change as text with its sign, made by [statChange]. */
 public data class StatChange(

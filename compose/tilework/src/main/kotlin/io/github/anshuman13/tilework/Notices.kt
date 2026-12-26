@@ -116,6 +116,7 @@ public fun Banner(
  * @param detail Why, when it helps.
  * @param small Fits it in a list; false fills a page.
  * @param raw The message of the system, which shows after a tap on "Show details" and can be selected.
+ * @param action The text of the button, when the way on is another one than "Try again".
  * @param onRetry Adds a button to try again.
  * @sample io.github.anshuman13.tilework.samples.ErrorStateSample
  */
@@ -126,6 +127,7 @@ public fun ErrorState(
     detail: String? = null,
     small: Boolean = true,
     raw: String? = null,
+    action: String = LocalStrings.current.tryAgain,
     onRetry: (() -> Unit)? = null
 ): Unit = EmptyState(
     title,
@@ -137,7 +139,7 @@ public fun ErrorState(
         null
     } else {
         {
-            if (onRetry != null) Button(LocalStrings.current.tryAgain, onRetry)
+            if (onRetry != null) Button(action, onRetry)
             if (!raw.isNullOrBlank()) RawError(raw)
         }
     }

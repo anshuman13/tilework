@@ -2,7 +2,7 @@
 title: Dialog
 group: Overlays
 summary: A question or a short form that has to be answered before going on.
-names: [Dialog, DialogTone]
+names: [Dialog, DialogTone, FullPage]
 related: [confirm-dialog, text-dialog, sheet, popover]
 since: 0.1.0
 ---
@@ -49,6 +49,27 @@ When an answer can lose something. `DialogTone.Warn` colours the icon, and `cont
 
 !["Leave the list?" with a warning icon, Stay and Leave](images/dialog-with-a-warning-and-content-light.png)
 
+### Over the whole screen
+
+For a question that needs a page, also while a sheet is open. Use a `FullPage`, with a `CloseHeader` on top.
+
+![A page called Use another phone with the button Move them](images/dialog-over-the-whole-screen-light.png)
+
+<!-- code: FullPageSample -->
+```kotlin
+var open by remember { mutableStateOf(true) }
+if (open) {
+    FullPage(onDismiss = { open = false }) {
+        CloseHeader("Use another phone", onClose = { open = false }, title = true)
+        Text("Your notes move to the new phone.", Modifier.weight(1f).padding(Tokens.listPad))
+        ButtonRow(Modifier.padding(vertical = Tokens.sp6)) {
+            Button("Move them", {}, Modifier.weight(1f), variant = ButtonVariant.Filled)
+        }
+    }
+}
+```
+<!-- end -->
+
 ## Do and don't
 
 - Do write the title as a question that the buttons answer: "Share this note?" with "Not now" and "Share".
@@ -87,3 +108,13 @@ A question or a short form that has to be answered first; put the main action la
 The colour of a dialog's icon; `Warn` when the answer can lose something.
 
 Values: `Neutral`, `Warn`.
+
+### FullPage
+
+A page over everything, also over a sheet that is open, for a question that takes the whole screen or for a picture.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `onDismiss` | `() -> Unit` | required | Runs for Back; take it off the page here. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `content` | `@Composable ColumnScope.() -> Unit` | required | The page. Start it with a `CloseHeader`. |

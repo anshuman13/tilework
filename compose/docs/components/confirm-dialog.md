@@ -44,6 +44,28 @@ For an action that reaches many things and deletes none. Set `danger` to false, 
 
 !["Archive 12 notes?" with Cancel and a filled Archive](images/confirm-dialog-nothing-is-lost-light.png)
 
+### For good
+
+For what nobody can bring back. Set `forGood`, and Cancel is the filled button.
+
+!["Delete the account?" with a filled Cancel and a red Delete](images/confirm-dialog-for-good-light.png)
+
+<!-- code: ConfirmForGoodSample -->
+```kotlin
+var open by remember { mutableStateOf(true) }
+if (open) {
+    ConfirmDialog(
+        title = "Delete the account?",
+        detail = "All 212 notes go with it, and nobody can bring them back.",
+        action = "Delete",
+        forGood = true,
+        onConfirm = {},
+        onDismiss = { open = false }
+    )
+}
+```
+<!-- end -->
+
 ## Do and don't
 
 - Do name the thing in the title and what happens in the detail: "Its 12 notes are deleted too."
@@ -70,5 +92,6 @@ Asks before one action; name `action` by its verb, and set `danger` to false whe
 | `onConfirm` | `() -> Unit` | required | Runs after a tap on that button; `onDismiss` runs after it. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `danger` | `Boolean` | `true` | Colours the button for something that is lost. |
+| `forGood` | `Boolean` | `false` | Fills Cancel in place of the action, for what cannot be undone. |
 | `extra` | `(@Composable () -> Unit)?` | `null` | More below the detail, such as a checkbox. |
 | `onDismiss` | `() -> Unit` | required | Runs after either button, Back or a tap outside; take it off the page here. |

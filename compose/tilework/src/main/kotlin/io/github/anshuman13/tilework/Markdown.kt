@@ -311,8 +311,22 @@ public fun CodeBlock(
     }
 }
 
-// Fades the side a horizontal scroller can still move toward, so a cut-off line reads as continuing.
-internal fun Modifier.edgeFade(state: ScrollState): Modifier =
+/** Fades the last line of something that is cut at its bottom, so it reads as continuing. */
+public fun Modifier.bottomFade(): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
+        drawContent()
+        val h = Tokens.sp12.toPx()
+        val y = size.height - h
+        drawRect(
+            Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = y, endY = size.height),
+            topLeft = Offset(0f, y),
+            size = Size(size.width, h),
+            blendMode = BlendMode.DstIn
+        )
+    }
+
+/** Fades the side a sideways scroller can still move toward; put it before `horizontalScroll` with the same [state]. */
+public fun Modifier.edgeFade(state: ScrollState): Modifier =
     graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
         drawContent()
         val w = Tokens.sp12.toPx()

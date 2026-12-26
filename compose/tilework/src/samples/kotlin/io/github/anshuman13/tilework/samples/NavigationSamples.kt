@@ -282,3 +282,14 @@ internal fun TabsPlainSample() {
 @PreviewLightDark
 @Composable
 private fun TabsPlainPreview() = Framed { TabsPlainSample() }
+
+@Composable
+internal fun TabsPillsSample() {
+    val views = listOf("All", "Garden", "House", "Trips", "Bills", "Later").map { TabItem(it, it) }
+    var shown by remember { mutableStateOf("Garden") }
+    Tabs(views, shown, onSelect = { shown = it }, pills = true)
+}
+
+@PreviewLightDark
+@Composable
+private fun TabsPillsPreview() = Framed { TabsPillsSample() }

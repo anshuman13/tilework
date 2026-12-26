@@ -24,15 +24,19 @@ import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
@@ -208,6 +212,8 @@ private fun CaretInView(
  * @param singleLine Keeps the text on one line.
  * @param keyboardOptions Which keyboard opens, and its action key.
  * @param keyboardActions What the action key does.
+ * @param maxLines The greatest height; longer text scrolls.
+ * @param onCaret Gets the place of the caret after every change, for a menu that follows what is typed.
  * @sample io.github.anshuman13.tilework.samples.InlineFieldSample
  */
 @Composable
@@ -220,7 +226,9 @@ public fun InlineField(
     style: TextStyle = Type.body,
     singleLine: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    onCaret: (Int) -> Unit = {}
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -234,12 +242,14 @@ public fun InlineField(
         {
             held = it
             if (it.text != value) onValueChange(it.text)
+            onCaret(it.selection.end)
         },
         modifier.fillMaxWidth().heightIn(min = Tokens.touch).bringIntoViewRequester(bring),
         onTextLayout = { layout = it },
         textStyle = style.copy(color = palette.fg),
         cursorBrush = SolidColor(palette.accent),
         singleLine = singleLine,
+        maxLines = maxLines,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         interactionSource = interaction,
@@ -325,10 +335,13 @@ private fun FieldFrame(
     val c = palette
     val shape = RoundedCornerShape(if (pill) size.height / 2 else Tokens.radius)
     val side = if (pill) Tokens.sp8 else Tokens.sp6
+    val raised = LocalRaisedField.current
+    val edge = fieldBorder(focused, invalid, c)
     Row(
         Modifier.readAs(label).fillMaxWidth().heightIn(
             min = size.height
-        ).clip(shape).background(c.sunken).border(Tokens.hairline, fieldBorder(focused, invalid, c), shape)
+        ).clip(shape).background(if (raised) c.raised else c.sunken)
+            .border(Tokens.hairline, if (raised && !focused) c.borderCard else edge, shape)
             .padding(
                 start = side,
                 end = if (trailing != null) Tokens.gapXs else side
@@ -359,6 +372,10 @@ private fun FieldFrame(
  * @param value The text in the box.
  * @param onValueChange Gets the text after every change.
  * @param placeholder What is searched, such as "Search notes".
+ * @param focus Puts the cursor in it when it opens empty, for a page that is there to search.
+ * @param raised Lifts it off the page with a light fill and an edge, for a long list.
+ * @param filtered Shows the filter button as on.
+ * @param onFilter Adds a filter button beside it, and runs after a tap on that.
  * @sample io.github.anshuman13.tilework.samples.SearchFieldSample
  */
 @Composable
@@ -366,8 +383,30 @@ public fun SearchField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    focus: Boolean = false,
+    raised: Boolean = false,
+    filtered: Boolean = false,
+    onFilter: (() -> Unit)? = null
 ) {
+    val asks = remember { FocusRequester() }
+    if (focus) LaunchedEffect(Unit) { if (value.isEmpty()) asks.requestFocus() }
+    val box: @Composable (Modifier) -> Unit = {
+        CompositionLocalProvider(LocalRaisedField provides raised) {
+            SearchBox(value, onValueChange, placeholder, it.focusRequester(asks))
+        }
+    }
+    if (onFilter == null) return box(modifier)
+    Row(modifier.padding(end = Tokens.sp4), verticalAlignment = Alignment.CenterVertically) {
+        box(Modifier.weight(1f))
+        IconBtn("list-filter", LocalStrings.current.filter, onFilter, on = filtered)
+    }
+}
+
+private val LocalRaisedField = staticCompositionLocalOf { false }
+
+@Composable
+private fun SearchBox(value: String, onValueChange: (String) -> Unit, placeholder: String, modifier: Modifier) {
     TextField(
         value,
         onValueChange,
@@ -464,20 +503,28 @@ public fun Checkbox(
     modifier,
     Modifier.toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange),
     trailing = false
-) {
-    M3Checkbox(
-        checked,
-        null,
-        enabled = enabled,
-        colors = CheckboxDefaults.colors(
-            checkedColor = palette.primary,
-            uncheckedColor = palette.borderStrong,
-            checkmarkColor = palette.onPrimary,
-            disabledCheckedColor = palette.primary,
-            disabledUncheckedColor = palette.borderStrong
-        )
+) { TickMark(checked, enabled = enabled) }
+
+/**
+ * Only the box of a [Checkbox], for a row of your own that takes the tap.
+ *
+ * @param on Whether it is ticked.
+ * @sample io.github.anshuman13.tilework.samples.TickMarkSample
+ */
+@Composable
+public fun TickMark(on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true): Unit = M3Checkbox(
+    on,
+    null,
+    modifier,
+    enabled = enabled,
+    colors = CheckboxDefaults.colors(
+        checkedColor = palette.primary,
+        uncheckedColor = palette.borderStrong,
+        checkmarkColor = palette.onPrimary,
+        disabledCheckedColor = palette.primary,
+        disabledUncheckedColor = palette.borderStrong
     )
-}
+)
 
 /**
  * An on or off that applies at once; the whole row toggles.

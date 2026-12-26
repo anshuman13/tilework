@@ -6,11 +6,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import io.github.anshuman13.tilework.Button
+import io.github.anshuman13.tilework.ButtonRow
 import io.github.anshuman13.tilework.ButtonVariant
+import io.github.anshuman13.tilework.CloseHeader
 import io.github.anshuman13.tilework.ConfirmDialog
 import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.DialogTone
 import io.github.anshuman13.tilework.FormSheet
+import io.github.anshuman13.tilework.FullPage
 import io.github.anshuman13.tilework.Heading
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
@@ -33,8 +36,10 @@ import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.Tooltip
 import io.github.anshuman13.tilework.label
 
+private const val FOOT_ROWS = 20
+
 val overlayPages = listOf(
-    Page("Dialog", "Dialog") {
+    Page("Dialog", "Dialog", "FullPage") {
         Opener("Plain") { close ->
             Dialog("Share this note?", close, detail = "Anyone with the link can read it.", icon = "share", actions = {
                 Button("Not now", close)
@@ -46,6 +51,12 @@ val overlayPages = listOf(
                 Button("Stay", close)
                 Button("Leave", close, variant = ButtonVariant.Danger)
             }) { Text("The other 3 people keep it.") }
+        }
+        Opener("Full page") { close ->
+            FullPage(close) {
+                CloseHeader("Use another phone", close, title = true)
+                Text("Your notes move to the new phone.", Modifier.padding(Tokens.listPad))
+            }
         }
     },
     Page("Confirm dialog", "ConfirmDialog") {
@@ -59,6 +70,16 @@ val overlayPages = listOf(
                 "Archive",
                 close,
                 danger = false,
+                onDismiss = close
+            )
+        }
+        Opener("Cannot be undone") { close ->
+            ConfirmDialog(
+                "Delete the account?",
+                "All notes go too.",
+                "Delete",
+                close,
+                forGood = true,
                 onDismiss = close
             )
         }
@@ -78,6 +99,14 @@ val overlayPages = listOf(
             Sheet(close, "Colour", onBack = close, action = { Button("Done", close, variant = ButtonVariant.Plain) }) {
                 Text("A detail of the sheet before it.")
             }
+        }
+        Opener("Sheet with a fixed foot", "With a fixed foot") { close ->
+            Sheet(close, "Packing list", padded = false, foot = {
+                ButtonRow(Modifier.padding(vertical = Tokens.sp6)) { Button("Done", close, Modifier.weight(1f)) }
+            }) { repeat(FOOT_ROWS) { ListRow("Thing ${it + 1}") } }
+        }
+        Opener("Sheet without a title", "Without a title") { close ->
+            Sheet(close, null, padded = false) { listOf("Copy", "Share").forEach { ListRow(it, onClick = close) } }
         }
     },
     Page("Page sheet", "PageSheet") {
