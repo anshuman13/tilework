@@ -12,6 +12,11 @@ middle number and has a line that starts with "Breaking:".
 - The codicon `screen-full`.
 - Sizes: `TEXT_PAGE_TITLE`, `LINE_SMALL` to `LINE_TITLE`, `H_LIST`, `H_BAR`, `H_ROW_TWO`, `ICON_ROW`, `W_LIST`, `W_READING`,
   `W_COLUMN` and `RADIUS_XLARGE`.
+- `menu::choose` shows the entry that is on, in one of a few looks. An `Entry` takes a `mark` in a colour, a muted `note` at the
+  right and `on`, and `run` does what it does. `menu::more_small` stands in a row of small buttons, and `menu::fill` puts entries in
+  a menu of your own.
+- An open menu shows its entries of now when they change.
+- `StatusItem::menu`, `on_open` and `icon_only`, for an item that opens a menu.
 - Seven ready themes, the same as in the phone library: `themes::VIOLET` (the default), `ROSE`, `BLUE`, `TEAL`, `ORANGE`, `GRAPHITE`
   and the black and white `INK`. Each is a `NamedTheme` with an `id`, a `name` and every colour for light and dark. `themes::ALL` lists
   them, `themes::by_id` finds one and `apply` puts it on.

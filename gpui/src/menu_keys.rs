@@ -11,7 +11,7 @@ use crate::held::once;
 use crate::keys::tab_from;
 use crate::layer::rest_of_click;
 use crate::letters::{Letters, find};
-use crate::menu::{Entry, Room, fill};
+use crate::menu::{Entry, Looks, Room, filled, looks};
 
 actions!(
     tilework,
@@ -49,6 +49,8 @@ struct Open {
     marked: Marked,
     pointer: Point<Pixels>,
     letters: Letters,
+    // What the entries showed as they were filled in last.
+    looks: Looks,
     // A click began since it opened.
     clicked: Rc<Cell<bool>>,
 }
@@ -74,22 +76,40 @@ impl Open {
     }
 }
 
+/// How a menu is laid out.
+#[derive(Clone, Default)]
+pub(crate) struct Shape {
+    // Its height from which it scrolls.
+    pub(crate) max_h: Option<Pixels>,
+    pub(crate) min_w: Option<Pixels>,
+    // A name over its entries.
+    pub(crate) title: Option<SharedString>,
+}
+
+impl Shape {
+    pub(crate) fn scrolls() -> Self {
+        Self {
+            max_h: Some(px(420.)),
+            ..Self::default()
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(crate) struct MenuKeys {
     open: Entity<Open>,
     clicked: Rc<Cell<bool>>,
     entries: Rc<Vec<Entry>>,
-    max_h: Option<Pixels>,
+    shape: Shape,
     // The letters around the button, which are those of its menu.
     font: Font,
 }
 
 impl MenuKeys {
-    // `max_h` is the height from which the menu scrolls.
     pub(crate) fn new(
         id: impl Into<ElementId>,
         entries: Rc<Vec<Entry>>,
-        max_h: Option<Pixels>,
+        shape: Shape,
         window: &mut Window,
         cx: &mut App,
     ) -> Self {
@@ -98,22 +118,53 @@ impl MenuKeys {
             ..Open::default()
         });
         let clicked = open.read(cx).clicked.clone();
-        Self {
+        let this = Self {
             open,
             clicked,
             entries,
-            max_h,
+            shape,
             font: window.text_style().font(),
+        };
+        this.follow(window, cx);
+        this
+    }
+
+    // A menu that is open shows the entries of now.
+    fn follow(&self, window: &mut Window, cx: &mut App) {
+        let now = looks(&self.entries);
+        let open = self.open.read(cx);
+        if open.menu.as_ref().is_none_or(|menu| menu.upgrade().is_none()) || open.looks == now {
+            return;
         }
+        let same = open.looks.len() == now.len();
+        self.open.update(cx, |open, _| open.looks = now);
+        let this = self.clone();
+        // Not while the page is drawn, which is when this is found out.
+        window.defer(cx, move |window, cx| {
+            let marked = this.open.update(cx, |open, _| open.marked(window));
+            match (this.menu(window, cx), marked) {
+                (Some(menu), Marked::Entry(at)) if same => this.mark(&menu, at, window, cx),
+                (Some(menu), _) => {
+                    menu.update(cx, |menu, cx| {
+                        menu.rebuild(window, cx, |menu, window, _| this.fill(menu, window))
+                    });
+                    this.open.update(cx, |open, _| open.marked = Marked::None);
+                }
+                (None, _) => {}
+            }
+        });
     }
 
     fn fill(&self, menu: PopupMenu, window: &Window) -> PopupMenu {
         let room = Room::new(self.font.clone(), window);
-        let menu = match self.max_h {
-            Some(max_h) => menu.max_h(max_h).scrollable(true),
+        let Shape { max_h, min_w, title } = &self.shape;
+        let menu = match max_h {
+            Some(max_h) => menu.max_h(*max_h).scrollable(true),
             None => menu,
         };
-        fill(menu, &self.entries, &room, window)
+        let menu = min_w.iter().fold(menu, |menu, w| menu.min_w(*w));
+        let menu = title.iter().fold(menu, |menu, title| menu.label(title.clone()));
+        filled(menu, &self.entries, &room, window)
     }
 
     // Fills a menu that opens.
@@ -125,6 +176,7 @@ impl MenuKeys {
                 clicked: self.clicked.clone(),
                 menu: Some(this),
                 pointer: window.mouse_position(),
+                looks: looks(&self.entries),
                 ..Open::default()
             };
         });

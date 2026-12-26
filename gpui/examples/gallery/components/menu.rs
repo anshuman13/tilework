@@ -9,8 +9,9 @@ pub const SAMPLES: &[Sample] = &[
     Sample::still("example", example).after(&[Act::Click(576., 14.)], 180.),
     Sample::still("row", row).after(&[Act::RightClick(200., 22.)], 150.),
     Sample::still("choose", choose)
-        .after(&[Act::Click(30., 14.)], 150.)
+        .after(&[Act::Click(60., 14.)], 170.)
         .centred(),
+    Sample::still("looks", looks).centred(),
     Sample::still("filter", filter).after(&[Act::Click(576., 14.)], 220.),
 ];
 
@@ -44,12 +45,44 @@ fn row(_: &mut Window, cx: &mut App) -> AnyElement {
         .into_any_element()
 }
 
-fn choose(_: &mut Window, _: &mut App) -> AnyElement {
+fn choose(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
     // docs: choose
-    let orders = ["Newest", "Oldest"].map(|name| Entry::new(name, "", move |_, _| println!("{name}")));
-    menu::select("order", "Newest", Rc::new(orders.into()))
+    let states = vec![
+        Entry::new("Planned", "", |_, _| println!("planned")).mark("mark-empty", c.fg_muted),
+        Entry::new("Booked", "", |_, _| println!("booked"))
+            .mark("mark-half", c.accent)
+            .note("Today")
+            .on(true),
+        Entry::new("Done", "", |_, _| println!("done")).mark("mark-done", c.ok),
+    ];
+    menu::choose("state", states)
         // docs: end
         .into_any_element()
+}
+
+fn looks(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    // docs: looks
+    let trips = |chosen: bool| {
+        vec![
+            Entry::new("Every trip", "", |_, _| println!("every")).on(!chosen),
+            Entry::new("Oslo", "", |_, _| println!("oslo"))
+                .mark("hexagon-half", c.accent)
+                .on(chosen),
+        ]
+    };
+    let looks = div()
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap(tokens::SPACE_12)
+        .child(menu::choose("round", trips(true)).round())
+        .child(menu::choose("quiet", trips(false)).quiet())
+        .child(menu::choose("value", trips(true)).width(px(160.)))
+        .child(menu::choose("later", vec![Entry::new("Tomorrow", "", |_, _| println!("ok"))]).none("Later"));
+    // docs: end
+    looks.into_any_element()
 }
 
 fn filter(_: &mut Window, cx: &mut App) -> AnyElement {

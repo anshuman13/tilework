@@ -19,6 +19,7 @@ use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::keys;
 use crate::kit::{cut_first, full, icon, line_width, name_in, tab_stop};
+use crate::menu::Entry;
 use crate::press::pressed;
 use crate::reveal::{TabRow, placed};
 use crate::said::{said, say_now, tell};
@@ -84,11 +85,18 @@ pub fn status_bar(c: &Colors) -> Div {
         .text_color(c.fg_muted)
 }
 
+type Opened = Rc<dyn Fn(&mut Window, &mut App)>;
+
 /// A word in the [`status_bar`], made with [`status_item`].
 #[derive(IntoElement)]
 #[must_use]
 pub struct StatusItem {
+    id: ElementId,
+    icon: SharedString,
     label: SharedString,
+    icon_only: bool,
+    menu: Option<Vec<Entry>>,
+    opened: Option<Opened>,
     item: Stateful<Div>,
     pressed: bool,
     tell: bool,
@@ -118,9 +126,9 @@ pub fn status_item(
     icon_name: &str,
     c: &Colors,
 ) -> StatusItem {
-    let label = label.into();
+    let (id, label) = (id.into(), label.into());
     let item = div()
-        .id(id)
+        .id(id.clone())
         .flex()
         .flex_shrink(shrink(&label))
         .items_center()
@@ -134,7 +142,12 @@ pub fn status_item(
             d.child(icon(icon_name, tokens::ICON_SMALL, c.fg_muted))
         });
     StatusItem {
+        id,
+        icon: icon_name.to_owned().into(),
         label,
+        icon_only: false,
+        menu: None,
+        opened: None,
         item,
         pressed: false,
         tell: false,
@@ -156,6 +169,24 @@ impl StatusItem {
     pub fn on_click(mut self, click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.pressed = true;
         self.item = self.item.on_click(click);
+        self
+    }
+
+    /// Opens a menu over the bar in place of a press. While it is open, it shows the entries that the bar was drawn with last.
+    pub fn menu(mut self, entries: Vec<Entry>) -> Self {
+        self.menu = Some(entries);
+        self
+    }
+
+    /// Runs as its menu opens, to ask for news.
+    pub fn on_open(mut self, opened: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.opened = Some(Rc::new(opened));
+        self
+    }
+
+    /// Shows only the icon of an item with a menu. The text is its tooltip and the name over the menu.
+    pub fn icon_only(mut self) -> Self {
+        self.icon_only = true;
         self
     }
 
@@ -185,18 +216,26 @@ impl RenderOnce for StatusItem {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let Self {
+            id,
+            icon,
             label,
+            icon_only,
+            menu,
+            opened,
             mut item,
             pressed: pressable,
             tell: tells,
         } = self;
+        if let Some(entries) = menu {
+            return crate::menu::status(id, (icon, label), icon_only, entries, opened, &c).into_any_element();
+        }
         let least = line_width(label.replace('\n', " ").into(), tokens::TEXT_META, window) + tokens::SPACE_4 * 2.;
         let own = &mut item.style().min_size.width;
         *own = own.or(Some(least.ceil().min(ITEM_W).into()));
         let item = item.when(tells, |d| d.child(tell("tell", label.clone())));
         if !pressable {
             let text = div().min_w_0().truncate().child(said(label.clone()));
-            return item.child(text.child(full(label)));
+            return item.child(text.child(full(label))).into_any_element();
         }
         let cut = Cut::default();
         let item = item
@@ -206,7 +245,7 @@ impl RenderOnce for StatusItem {
             .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
             .active(pressed(c.list_hover, &c))
             .child(name_in(label.clone(), &cut).child(full(label.clone())));
-        tab_stop(tip_keys(item, label, cut), &c)
+        tab_stop(tip_keys(item, label, cut), &c).into_any_element()
     }
 }
 

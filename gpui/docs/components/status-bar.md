@@ -26,6 +26,34 @@ let bar = status_bar(&c)
 
 </details>
 
+## Variants
+
+### With a menu
+
+`menu` opens a menu over an item, and `icon_only` leaves out its words.
+
+![A menu named Synced with over an icon in the bar, with Laptop and Phone](images/status-bar-menu-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: menu -->
+```rust
+let places = vec![
+    Entry::new("Laptop", "vm", |_, _| println!("laptop"))
+        .note("Now")
+        .on(true),
+    Entry::new("Phone", "device-mobile", |_, _| println!("phone")).note("14:02"),
+];
+let bar = status_bar(&c)
+    .child(status_item("saved", "Saved 14:02", "check", &c))
+    .child(div().flex_1())
+    .child(status_item("places", "Synced with", "vm", &c).icon_only().menu(places));
+```
+<!-- end -->
+
+</details>
+
 ## When to use
 
 - For facts people look up while they work, such as "Saved" or the zoom
@@ -71,6 +99,9 @@ A word in the `status_bar`, made with `status_item`.
 | Name | What it does |
 | --- | --- |
 | `.on_click(click)` | What a press does. |
+| `.menu(entries)` | Opens a menu over the bar in place of a press. While it is open, it shows the entries that the bar was drawn with last. |
+| `.on_open(opened)` | Runs as its menu opens, to ask for news. |
+| `.icon_only()` | Shows only the icon of an item with a menu. The text is its tooltip and the name over the menu. |
 | `.tell()` | Has a screen reader say the text when it changes, once it stays the same for a moment. Without it a change is silent, which suits a clock or a zoom. |
 <!-- end -->
 

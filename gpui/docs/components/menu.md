@@ -2,7 +2,7 @@
 title: Menu
 group: Over the page
 summary: Opens a list of actions, choices or filters at a button.
-names: [menu::more, menu::button, menu::button_on, menu::RowMenu, menu::on_right_click, menu::select, menu::count, menu::filter, menu::filter_on, menu::Entry, kit::menu_item, kit::menu_row]
+names: [menu::more, menu::button, menu::button_on, menu::RowMenu, menu::on_right_click, menu::select, menu::count, menu::filter, menu::filter_on, menu::Entry, kit::menu_item, kit::menu_row, menu::choose, menu::Choose, menu::more_small, menu::fill]
 also: [dropdown, action menu, action list, context menu, right-click]
 related: [button, select, list-row, search-field]
 since: 0.1.0
@@ -58,17 +58,57 @@ kit::list(vec![row], kit::ROW_PAD, &c)
 
 ### To choose one
 
-For the order of a list, `menu::select` shows what is chosen and puts a tick at it.
+`menu::choose` shows the entry that is on, with its `mark` and a tick. `menu::select` takes the name instead.
 
-![A button that says Newest, with Newest and Oldest under it. Newest has a tick](images/menu-choose-light.png)
+![A button that says Booked with a half filled mark, and its menu: Planned, Booked with Today and a tick, and Done](images/menu-choose-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: choose -->
 ```rust
-let orders = ["Newest", "Oldest"].map(|name| Entry::new(name, "", move |_, _| println!("{name}")));
-menu::select("order", "Newest", Rc::new(orders.into()))
+let states = vec![
+    Entry::new("Planned", "", |_, _| println!("planned")).mark("mark-empty", c.fg_muted),
+    Entry::new("Booked", "", |_, _| println!("booked"))
+        .mark("mark-half", c.accent)
+        .note("Today")
+        .on(true),
+    Entry::new("Done", "", |_, _| println!("done")).mark("mark-done", c.ok),
+];
+menu::choose("state", states)
+```
+<!-- end -->
+
+</details>
+
+### Looks
+
+`round` is for a page header, `quiet` for a line of text, and `width` for the value of a field.
+
+![Four buttons: Oslo in a capsule, Every trip as muted text, Oslo as a value without an edge, and Later](images/menu-looks-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: looks -->
+```rust
+let trips = |chosen: bool| {
+    vec![
+        Entry::new("Every trip", "", |_, _| println!("every")).on(!chosen),
+        Entry::new("Oslo", "", |_, _| println!("oslo"))
+            .mark("hexagon-half", c.accent)
+            .on(chosen),
+    ]
+};
+let looks = div()
+    .flex()
+    .flex_wrap()
+    .items_center()
+    .gap(tokens::SPACE_12)
+    .child(menu::choose("round", trips(true)).round())
+    .child(menu::choose("quiet", trips(false)).quiet())
+    .child(menu::choose("value", trips(true)).width(px(160.)))
+    .child(menu::choose("later", vec![Entry::new("Tomorrow", "", |_, _| println!("ok"))]).none("Later"));
 ```
 <!-- end -->
 
@@ -150,6 +190,9 @@ kit::title_bar("Trips", None, &c)
 | `menu::filter_on(id, on, entries)` | The same for choices of which one always has the tick: `on` says whether they narrow or change what shows. |
 | `kit::menu_item(label, key, danger)` | An entry for a gpui-kit menu, with its key at the right as you write it. The menu's rows are spaced 28px apart. `menu::Entry` writes the keys as the system does. |
 | `kit::menu_row(label, key, cx)` | The content of a `menu_item`, for an item that adds something of its own. |
+| `menu::choose(id, entries)` | A button that shows the entry that is on, with its mark, and opens the entries. `select` is the same for a name that you have already. |
+| `menu::more_small(id, entries)` | The same as `more`, small, for the end of a line of text or the head of a picture. |
+| `menu::fill(menu, entries, window)` | Fills a menu of gpui-kit with entries, for a button of your own that opens one. |
 
 ### menu::RowMenu
 
@@ -167,10 +210,26 @@ One item of a menu and what it does.
 | --- | --- |
 | `menu::Entry::new(label, icon, act)` | An item with a codicon before it, or none when `icon` is empty. |
 | `menu::Entry::toggle(label, on, act)` | An item of a filter menu. |
+| `.on(on)` | The one of its menu that is chosen has a tick. |
+| `.mark(icon, color)` | An icon in a colour of its own that says what the item is, such as the state it stands for. |
+| `.note(text)` | Muted text at the right, such as when it was used last. |
+| `.run(window, cx)` | Does what the item does, for a button beside the menu that repeats it. |
 | `.danger()` | Marks an item that deletes or drops something: it is red, under a line. |
 | `.apart()` | Starts a new part of the menu, with a line above the item. |
 | `.group(name)` | Starts a new part as `apart` does, with its name above the item. |
 | `.keys(keys)` | The keys that do the same, such as "secondary-c", as `kbd` takes them. They show at the right; bind them in the app. |
+
+### menu::Choose
+
+A button that shows which of its entries is on and opens them, made with `choose`.
+
+| Name | What it does |
+| --- | --- |
+| `.none(text)` | What it says while no entry is on, such as "Later" or "Add to a trip". |
+| `.round()` | Round ends, for what narrows a page, in its header. It is muted while the entry that is on has no mark, as one that shows everything. |
+| `.quiet()` | Muted text without an edge, for a line of text. |
+| `.tall()` | As high as a small search field, to stand beside one. |
+| `.width(width)` | The value of a field in a column of this width, without an edge. Its menu is as wide. |
 <!-- end -->
 
 </details>
