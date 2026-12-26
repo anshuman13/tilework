@@ -13,9 +13,9 @@ use crate::held::repeats;
 use crate::hooks::hooks;
 use crate::layer::Layer;
 use crate::overlay::beside;
-use crate::press::pressed_filled;
+use crate::press::{pressed, pressed_filled};
 use crate::theme::Theme;
-use crate::{kit, tokens};
+use crate::{Button, file_icon, kit, tokens};
 
 actions!(
     tilework,
@@ -72,6 +72,11 @@ pub struct Dialog {
     text: SharedString,
     act: SharedString,
     deletes: bool,
+    for_good: bool,
+    careful: bool,
+    files: Vec<SharedString>,
+    note: Option<SharedString>,
+    off: Option<SharedString>,
     yes: Act,
     no: Act,
 }
@@ -92,10 +97,40 @@ impl Dialog {
         self.deletes = true;
         self
     }
+
+    /// Nothing brings it back: Cancel is the filled button, which Enter presses, and the other one only has red words.
+    pub fn for_good(mut self) -> Self {
+        self.for_good = true;
+        self.deletes()
+    }
+
+    /// Enter alone does not press the button, for what reaches other people.
+    pub fn careful(mut self) -> Self {
+        self.careful = true;
+        self
+    }
+
+    /// The files it changes, in a list that scrolls when it is long.
+    pub fn files<S: Into<SharedString>>(mut self, names: impl IntoIterator<Item = S>) -> Self {
+        self.files = names.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// Muted words under the text and the files.
+    pub fn note(mut self, text: impl Into<SharedString>) -> Self {
+        self.note = Some(text.into());
+        self
+    }
+
+    /// A button beside the others that cannot be pressed now, such as "Waiting for the others".
+    pub fn off(mut self, label: impl Into<SharedString>) -> Self {
+        self.off = Some(label.into());
+        self
+    }
 }
 
 /// Asks before something is done. `act` names the button, `yes` runs when it is pressed and `no` when it is not; stop
-/// drawing the dialog in both. A long name takes more lines.
+/// drawing the dialog in both. A long name takes more lines. With an empty `act` there is only Cancel to press.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -126,6 +161,11 @@ pub fn dialog(
         text: text.into(),
         act: act.into(),
         deletes: false,
+        for_good: false,
+        careful: false,
+        files: vec![],
+        note: None,
+        off: None,
         yes: Box::new(yes),
         no: Box::new(no),
     }
@@ -224,7 +264,9 @@ impl RenderOnce for Dialog {
             })
         };
         let (yes, no) = (then(self.yes), then(self.no));
+        let (for_good, careful) = (self.for_good, self.careful || self.deletes);
         let deletes = self.deletes;
+        let acts = !self.act.is_empty();
         let focus = c.focus;
         let (fill, ink) = if deletes {
             (c.err_fill, c.on_err_fill)
@@ -244,44 +286,65 @@ impl RenderOnce for Dialog {
                 kit::capsule("dialog-cancel", hooks().strings.cancel, &c)
                     .debug_selector(|| "question-cancel".into())
                     .track_focus(&cancel)
-                    .focus_visible(move |d| d.border_color(focus))
+                    .map(|d| {
+                        if !for_good {
+                            return d.focus_visible(move |d| d.border_color(focus));
+                        }
+                        d.bg(c.primary)
+                            .border_color(c.primary)
+                            .text_color(c.on_primary)
+                            .focus_visible(kit::ring_inside(c.primary, c.on_primary))
+                    })
                     .on_click({
                         let no = no.clone();
                         move |_, window, cx| no(window, cx)
                     }),
             )
-            .child(
-                div()
-                    .id("dialog-act")
-                    .debug_selector(|| "question-act".into())
-                    .role(Role::Button)
-                    .aria_label(self.act.clone())
-                    .track_focus(&act)
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    // A long name takes more lines, because it says what will happen.
-                    .max_w_full()
-                    .min_h(tokens::H_CONTROL)
-                    .px(tokens::SPACE_12)
-                    .py(tokens::SPACE_2)
-                    .rounded(tokens::R_CONTROL)
-                    .border_1()
-                    .border_color(fill)
-                    .bg(fill)
-                    .text_size(tokens::TEXT_SMALL)
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(ink)
-                    .cursor_pointer()
-                    .hover(|d| d.opacity(0.9))
-                    .active(pressed_filled(fill, ink, &c))
-                    .focus_visible(kit::ring_inside(fill, ink))
-                    .child(div().min_w_0().child(self.act))
-                    .on_click({
-                        let yes = yes.clone();
-                        move |_, window, cx| yes(window, cx)
-                    }),
-            );
+            .children(self.off.map(|label| Button::new("dialog-off", label).disabled(true)))
+            .when(acts, |d| {
+                d.child(
+                    div()
+                        .id("dialog-act")
+                        .debug_selector(|| "question-act".into())
+                        .role(Role::Button)
+                        .aria_label(self.act.clone())
+                        .track_focus(&act)
+                        .flex()
+                        .flex_none()
+                        .items_center()
+                        // A long name takes more lines, because it says what will happen.
+                        .max_w_full()
+                        .min_h(tokens::H_CONTROL)
+                        .px(tokens::SPACE_12)
+                        .py(tokens::SPACE_2)
+                        .rounded(tokens::R_CONTROL)
+                        .border_1()
+                        .text_size(tokens::TEXT_SMALL)
+                        .font_weight(FontWeight::MEDIUM)
+                        .cursor_pointer()
+                        .map(|d| {
+                            if for_good {
+                                return d
+                                    .border_color(c.border_card)
+                                    .text_color(c.err)
+                                    .hover(|d| d.bg(c.list_hover))
+                                    .active(pressed(c.list_hover, &c))
+                                    .focus_visible(move |d| d.border_color(focus));
+                            }
+                            d.border_color(fill)
+                                .bg(fill)
+                                .text_color(ink)
+                                .hover(|d| d.opacity(0.9))
+                                .active(pressed_filled(fill, ink, &c))
+                                .focus_visible(kit::ring_inside(fill, ink))
+                        })
+                        .child(div().min_w_0().child(self.act))
+                        .on_click({
+                            let yes = yes.clone();
+                            move |_, window, cx| yes(window, cx)
+                        }),
+                )
+            });
         let (title, text) = (self.title.clone(), self.text.clone());
         let size = window.viewport_size();
         // The title scrolls too, so that a long one leaves room for the buttons.
@@ -310,7 +373,15 @@ impl RenderOnce for Dialog {
                     .text_size(tokens::TEXT_BODY)
                     .text_color(c.fg)
                     .child(self.text),
-            );
+            )
+            .when(!self.files.is_empty(), |d| d.child(files(self.files, &c)))
+            .children(self.note.map(|note| {
+                div()
+                    .flex_none()
+                    .text_size(tokens::TEXT_SMALL)
+                    .text_color(c.fg_muted)
+                    .child(note)
+            }));
         let card = div()
             .flex()
             .flex_col()
@@ -356,15 +427,20 @@ impl RenderOnce for Dialog {
                 }
             })
             .on_action(move |_: &Answer, window, cx| {
-                if on_cancel.is_focused(window) {
+                let on_act = on_act.is_focused(window);
+                if on_cancel.is_focused(window) || for_good && !on_act {
                     no(window, cx);
-                } else if !deletes || on_act.is_focused(window) {
+                } else if acts && (!careful || on_act) {
                     yes(window, cx);
                 }
             })
             .on_action(move |_: &Dismiss, window, cx| escape(window, cx))
             .on_action(move |_: &NextButton, window, cx| {
-                let next = if cancel.is_focused(window) { &act } else { &cancel };
+                let next = if acts && cancel.is_focused(window) {
+                    &act
+                } else {
+                    &cancel
+                };
                 next.focus(window, cx);
             })
             .on_action(move |key: &Scroll, window, _| scroll_by(*key, &scroll, window))
@@ -376,10 +452,34 @@ impl RenderOnce for Dialog {
             .h(size.height)
             .font_weight(FontWeight::NORMAL)
             .whitespace_normal()
-            .bg(c.surf_bg.opacity(0.6))
+            .bg(c.scrim)
             .child(card);
         deferred(anchored().position(point(px(0.), px(0.))).child(layer)).with_priority(2)
     }
+}
+
+fn files(names: Vec<SharedString>, c: &Colors) -> impl IntoElement {
+    let row = |name: SharedString| {
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(tokens::SPACE_8)
+            .h(tokens::H_NAV)
+            .text_size(tokens::TEXT_SMALL)
+            .text_color(c.fg)
+            .child(file_icon::icon(&name, false, false))
+            .child(kit::cut(name))
+    };
+    div()
+        .id("dialog-files")
+        .flex()
+        .flex_none()
+        .flex_col()
+        // Half a file more shows that there are others.
+        .max_h(tokens::H_NAV * 8.5)
+        .overflow_y_scroll()
+        .children(names.into_iter().map(row))
 }
 
 #[cfg(test)]

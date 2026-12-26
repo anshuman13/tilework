@@ -9,6 +9,9 @@ pub const SAMPLES: &[Sample] = &[
     Sample::view("safe", |_, cx| cx.new(|_| Move { asks: false }).into())
         .after(&[Act::Click(30., 14.)], 240.)
         .centred(),
+    Sample::view("for-good", |_, cx| cx.new(|_| Empty { asks: false }).into())
+        .after(&[Act::Click(30., 14.)], 340.)
+        .centred(),
 ];
 
 // docs: example
@@ -65,6 +68,34 @@ impl Render for Move {
         div()
             .flex()
             .child(Button::new("move-trip", "Move trip").on_click(ask(true)))
+            .children(question)
+    }
+}
+
+struct Empty {
+    asks: bool,
+}
+
+impl Render for Empty {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let ask = |asks: bool| {
+            cx.listener(move |trip, _: &ClickEvent, _, cx| {
+                trip.asks = asks;
+                cx.notify();
+            })
+        };
+        let question = self.asks.then(|| {
+            // docs: for-good
+            let text = "Nothing brings these files back.";
+            kit::dialog("empty", "Delete 3 files?", text, "Delete", ask(false), ask(false))
+                .files(["tickets.pdf", "map.png", "notes.md"])
+                .note("The trip itself stays.")
+                .for_good()
+            // docs: end
+        });
+        div()
+            .flex()
+            .child(Button::new("empty-trip", "Delete files").on_click(ask(true)))
             .children(question)
     }
 }

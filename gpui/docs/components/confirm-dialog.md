@@ -72,6 +72,27 @@ kit::dialog("move", "Move the trip to May?", text, "Move", ask(false), ask(false
 
 </details>
 
+### For good
+
+With `for_good`, Cancel is the main button and Enter presses it. `files` lists what goes.
+
+![A question about three files with their names, a filled Cancel and a Delete in red words](images/confirm-dialog-for-good-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: for-good -->
+```rust
+let text = "Nothing brings these files back.";
+kit::dialog("empty", "Delete 3 files?", text, "Delete", ask(false), ask(false))
+    .files(["tickets.pdf", "map.png", "notes.md"])
+    .note("The trip itself stays.")
+    .for_good()
+```
+<!-- end -->
+
+</details>
+
 ## When to use
 
 - Before deleting something for good
@@ -111,7 +132,7 @@ The focus goes back to where it was when the question closes.
 
 | Name | What it does |
 | --- | --- |
-| `kit::dialog(id, title, text, act, yes, no)` | Asks before something is done. `act` names the button, `yes` runs when it is pressed and `no` when it is not; stop drawing the dialog in both. A long name takes more lines. |
+| `kit::dialog(id, title, text, act, yes, no)` | Asks before something is done. `act` names the button, `yes` runs when it is pressed and `no` when it is not; stop drawing the dialog in both. A long name takes more lines. With an empty `act` there is only Cancel to press. |
 
 ### dialog::Dialog
 
@@ -120,6 +141,11 @@ A question over the whole window, made with `dialog`. Draw it with `children` fo
 | Name | What it does |
 | --- | --- |
 | `.deletes()` | Deletes or drops what cannot be had back at once: the button is red and Enter alone does not press it. |
+| `.for_good()` | Nothing brings it back: Cancel is the filled button, which Enter presses, and the other one only has red words. |
+| `.careful()` | Enter alone does not press the button, for what reaches other people. |
+| `.files(names)` | The files it changes, in a list that scrolls when it is long. |
+| `.note(text)` | Muted words under the text and the files. |
+| `.off(label)` | A button beside the others that cannot be pressed now, such as "Waiting for the others". |
 <!-- end -->
 
 </details>

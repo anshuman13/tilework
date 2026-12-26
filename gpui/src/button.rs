@@ -12,7 +12,7 @@ use crate::hooks::hooks;
 use crate::kit::{icon, ring_inside};
 use crate::mark::Spinner;
 use crate::menu::Entry;
-use crate::menu_keys::MenuKeys;
+use crate::menu_keys::{MenuKeys, Shape};
 use crate::press::{pressed, pressed_filled};
 use crate::theme::Theme;
 use crate::tip::{tip_now, tip_stop};
@@ -286,7 +286,7 @@ impl Button {
             still,
             open: false,
         };
-        let keys = MenuKeys::new(self.id, Rc::new(self.others), None, window, cx);
+        let keys = MenuKeys::new(self.id, Rc::new(self.others), Shape::default(), window, cx);
         let build = keys.clone();
         let arrow = if still {
             arrow.into_any_element()

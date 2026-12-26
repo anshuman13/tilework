@@ -2,7 +2,7 @@
 title: Button
 group: Controls
 summary: Starts an action, named in one or two words.
-names: [Button, kit::primary, kit::primary_off, kit::action, kit::button]
+names: [Button, kit::primary, kit::primary_off, kit::action, kit::button, Rest]
 also: [split button, button group, submit, call to action, cta]
 related: [icon-button, link, menu]
 since: 0.1.0
@@ -180,6 +180,16 @@ A button with a text: bordered, or `primary`, `danger` or `quiet`. Tab reaches i
 | `.loading(loading)` | Works on what was asked: it shows a turning ring, cannot be pressed again and keeps the focus. |
 | `.on_click(click)` | What a press does. |
 | `.others(entries)` | Splits the button: a part with an arrow at its end opens other ways to do the same. |
+
+### Rest
+
+Holds the buttons of a card for half a second after it took the place of another one, so that the second press of a double click does not answer what just came. Keep it in your view and pass what it says to `Button::disabled`.
+
+| Name | What it does |
+| --- | --- |
+| `.of(card, cx)` | Whether `card`, the one that shows now, rests. It does from when it took the place of another. |
+| `.start(cx)` | Starts a rest, for a card that came back. |
+| `.now(cx)` | Whether it rests now, for a key that answers too. |
 
 ### Functions
 

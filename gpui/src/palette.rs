@@ -272,7 +272,7 @@ impl RenderOnce for CommandPalette {
             .h(size.height)
             .text_size(tokens::TEXT_BODY)
             .text_color(c.fg)
-            .bg(c.surf_bg.opacity(0.6))
+            .bg(c.scrim)
             .child(rest_of_click)
             .child(card)
             .focus_trap(self.id, &focus);

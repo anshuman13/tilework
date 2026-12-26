@@ -17,6 +17,9 @@ middle number and has a line that starts with "Breaking:".
   a menu of your own.
 - An open menu shows its entries of now when they change.
 - `StatusItem::menu`, `on_open` and `icon_only`, for an item that opens a menu.
+- `Dialog::for_good`, where Enter cancels, `careful`, where Enter alone does not press the button, `files`, `note` and `off`. With an
+  empty `act` there is only Cancel.
+- `Rest` holds the buttons of a card for half a second after it took the place of another.
 - Seven ready themes, the same as in the phone library: `themes::VIOLET` (the default), `ROSE`, `BLUE`, `TEAL`, `ORANGE`, `GRAPHITE`
   and the black and white `INK`. Each is a `NamedTheme` with an `id`, a `name` and every colour for light and dark. `themes::ALL` lists
   them, `themes::by_id` finds one and `apply` puts it on.
@@ -95,6 +98,7 @@ middle number and has a line that starts with "Breaking:".
 
 ### Changed
 
+- What lies behind a dialog and the command palette is darkened by the new `scrim`. It was washed out in the page's colour.
 - `card` is a little lighter in dark, so it shows on the side bar too, and `card_hover` with it.
 - The chosen row of `Palettes::accents` takes as much of the accent as it needs to show.
 - The colours come from one file for both libraries, desktop and phone. In the light theme the terminal colours 0, 8 and 15

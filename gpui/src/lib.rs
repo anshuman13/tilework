@@ -106,6 +106,7 @@ mod overlay;
 mod palette;
 pub mod prelude;
 mod press;
+mod rest;
 mod results;
 mod reveal;
 mod said;
@@ -140,6 +141,7 @@ pub use mark::{Avatar, Badge, Divider, Progress, Skeleton, Spinner, Tag, avatars
 pub use nav::{Accordion, Breadcrumbs, Pagination};
 pub use overlay::{Modal, Popover, hover_card, popover};
 pub use palette::{Command, CommandPalette};
+pub use rest::Rest;
 pub use selection::Selection;
 pub use sidebar::{SideItem, Sidebar};
 pub use strings::Strings;

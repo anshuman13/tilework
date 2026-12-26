@@ -30,7 +30,7 @@ use tilework_gpui::swipe::Swipe;
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Accordion, Banner, Breadcrumbs, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab,
-    DocTabs, Field, FilePicker, Hooks, IconButton, Link, Modal, Moment, Pagination, Selection, SideItem, Sidebar,
+    DocTabs, Field, FilePicker, Hooks, IconButton, Link, Modal, Moment, Pagination, Rest, Selection, SideItem, Sidebar,
     Switch, Tag, Timeline, Toast, Toasts, Tone, code_block, dark, facts, in_view, kbd, keys, kit, nav, popover,
     select_state, split, stat, status_bar, status_item, tokens, toolbar, window_bar,
 };
@@ -12304,5 +12304,168 @@ fn an_escape_that_a_closed_field_does_not_need_goes_to_the_app(cx: &mut TestAppC
         assert_eq!(*back.borrow(), n - 1);
         press("escape", cx);
         assert_eq!(*back.borrow(), n);
+    }
+}
+
+fn staked(state: &Page, page: &Entity<Page>) -> AnyElement {
+    let does = |word: &'static str| {
+        let page = page.clone();
+        move |_: &ClickEvent, _: &mut Window, cx: &mut App| say(&page, word, cx)
+    };
+    let kind = state.picked.as_deref().unwrap_or_default();
+    let act = if kind == "blocked" { "" } else { "Delete" };
+    let ask = kit::dialog("question", "Delete 2 files?", "Now.", act, does("yes"), does("no"));
+    match kind {
+        "for good" => ask.for_good().files(["a.pdf", "b.png"]),
+        "careful" => ask.careful(),
+        "blocked" => ask.off("Waiting"),
+        _ => ask,
+    }
+    .into_any_element()
+}
+
+#[gpui_kit::test]
+fn enter_answers_a_dialog_by_how_much_is_at_stake(cx: &mut TestAppContext) {
+    // Enter as it opens, then on the last button.
+    let kinds = [
+        ("plain", &["yes"][..], &["yes"][..]),
+        ("careful", &[], &["yes"]),
+        ("for good", &["no"], &["yes"]),
+        ("blocked", &[], &["no"]),
+    ];
+    for (kind, first, last) in kinds {
+        for (keys, answer) in [(&["enter"][..], first), (&["tab", "tab", "enter"], last)] {
+            let (page, cx) = shown(staked, cx);
+            page.update(cx, |p, cx| {
+                p.picked = Some(kind.to_owned());
+                cx.notify();
+            });
+            cx.run_until_parked();
+            for key in keys {
+                press(key, cx);
+            }
+            assert_eq!(said(&page, cx), answer, "{kind}: {keys:?}");
+        }
+    }
+}
+
+fn machines(state: &Page, page: &Entity<Page>) -> Vec<Entry> {
+    ["Laptop", "Phone"]
+        .map(|name| {
+            let to = page.clone();
+            Entry::new(name, "vm", move |_, cx| {
+                to.update(cx, |p, cx| {
+                    p.picked = Some(name.to_owned());
+                    cx.notify();
+                });
+            })
+            .on(state.picked.as_deref() == Some(name))
+        })
+        .into()
+}
+
+#[gpui_kit::test]
+fn a_choice_shows_the_entry_that_is_on(cx: &mut TestAppContext) {
+    let (_, cx) = shown(
+        |state, page| {
+            menu::choose("place", machines(state, page))
+                .none("Anywhere")
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    assert_eq!(focused_name(cx), "Anywhere");
+    for key in ["enter", "down", "down", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(focused_name(cx), "Phone");
+}
+
+#[gpui_kit::test]
+fn a_status_item_opens_its_menu_which_follows_its_entries(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let opened = page.clone();
+            let item = status_item("place", "Synced with", "vm", &dark())
+                .icon_only()
+                .menu(machines(state, page))
+                .on_open(move |_, cx| say(&opened, "opened", cx));
+            status_bar(&dark()).child(item).into_any_element()
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    assert_eq!(focused_name(cx), "Synced with");
+    press("enter", cx);
+    assert_eq!(menus_open(cx), 1);
+    assert_eq!(said(&page, cx), ["opened"]);
+    let ticked = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            window.render_frame(cx);
+            ["Laptop", "Phone"].map(|name| {
+                let named = window.find_all_by_label(name);
+                named.iter().any(|e| e.checked() == Some(true))
+            })
+        })
+    };
+    assert_eq!(ticked(cx), [false, false]);
+    page.update(cx, |p, cx| {
+        p.picked = Some("Phone".to_owned());
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert_eq!(menus_open(cx), 1);
+    assert_eq!(ticked(cx), [false, true]);
+}
+
+struct Asks {
+    question: usize,
+    rest: Rest,
+    yes: usize,
+}
+
+impl Render for Asks {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let rests = self.rest.of(&format!("question-{}", self.question), cx);
+        let yes = cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.yes += 1;
+            this.question += 1;
+            cx.notify();
+        });
+        div().child(Button::new("yes", "Yes").disabled(rests).on_click(yes))
+    }
+}
+
+#[gpui_kit::test]
+fn a_question_rests_after_it_took_the_place_of_another(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        tilework_gpui::init(cx);
+    });
+    let window = cx.update(|cx| {
+        gpui_kit::open_window(Default::default(), cx, |_, cx| {
+            cx.new(|_| Asks {
+                question: 0,
+                rest: Rest::default(),
+                yes: 0,
+            })
+        })
+    });
+    let (handle, page) = cx.foreground_executor().block_test(window).unwrap();
+    let cx = VisualTestContext::from_window(handle, cx).into_mut();
+    cx.run_until_parked();
+    let yes = |cx: &mut VisualTestContext| {
+        click_at(10., cx);
+        page.read_with(cx, |p, _| p.yes)
+    };
+    assert_eq!(yes(cx), 0);
+    for answered in 1..3 {
+        cx.executor().advance_clock(Duration::from_millis(500));
+        cx.run_until_parked();
+        assert_eq!(yes(cx), answered);
+        assert_eq!(yes(cx), answered);
     }
 }

@@ -321,7 +321,7 @@ impl RenderOnce for Modal {
             .text_color(c.fg)
             .font_weight(FontWeight::NORMAL)
             .whitespace_normal()
-            .bg(c.surf_bg.opacity(0.6))
+            .bg(c.scrim)
             .child(rest_of_click)
             .child(card.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()))
             .focus_trap(self.id, &focus);
