@@ -105,6 +105,8 @@
   "type": {
     "largeTitle": {"size": 32, "line": 40, "weight": 700},
     "title": {"size": 20, "line": 28, "weight": 600},
+    "pageTitle": {"size": 24, "line": 32, "weight": 600},
+    "lead": {"size": 18, "line": 28, "weight": 400},
     "headline": {"size": 16, "line": 24, "weight": 600},
     "body": {"size": 16, "line": 24, "weight": 400},
     "callout": {"size": 14, "line": 20, "weight": 500},

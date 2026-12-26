@@ -965,6 +965,7 @@ public final class io/github/anshuman13/tilework/Tokens {
 	public final fun getRadiusSheet-D9Ej5fM ()F
 	public final fun getRadiusSm-D9Ej5fM ()F
 	public final fun getRadiusSmall-D9Ej5fM ()F
+	public final fun getRadiusXlarge-D9Ej5fM ()F
 	public final fun getRowOne-D9Ej5fM ()F
 	public final fun getRowStateW-D9Ej5fM ()F
 	public final fun getRowThree-D9Ej5fM ()F
@@ -1064,7 +1065,9 @@ public final class io/github/anshuman13/tilework/Type {
 	public final fun getHeadline ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getLabel ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getLargeTitle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getLead ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getMeta ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getPageTitle ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getReading ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getSubheadline ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getTitle ()Landroidx/compose/ui/text/TextStyle;

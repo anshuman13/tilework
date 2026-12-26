@@ -20,6 +20,7 @@
     "radius_small": { "desktop": 4, "phone": 6, "use": "Corner of a row or tag." },
     "radius_medium": { "desktop": 8, "phone": 8, "use": "Corner of a button, field or menu." },
     "radius_large": { "desktop": 12, "phone": 12, "use": "Corner of a card or dialog." },
+    "radius_xlarge": { "desktop": 16, "phone": 16, "use": "Corner of a sheet, or of a box to write a message in." },
     "radius_pill": { "desktop": 999, "phone": 999, "use": "Corner of a badge or switch, which makes its ends round." }
   },
   "icon": {

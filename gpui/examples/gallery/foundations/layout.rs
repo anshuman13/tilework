@@ -129,8 +129,11 @@ fn heights(_: &mut Window, cx: &mut App) -> AnyElement {
         ("H_TREE", tokens::H_TREE, "A row in a tree"),
         ("H_CONTROL", tokens::H_CONTROL, "A button or a field"),
         ("H_NAV", tokens::H_NAV, "A row in the side list"),
+        ("H_LIST", tokens::H_LIST, "A row in a dense list, or its search"),
         ("H_HEADER", tokens::H_HEADER, "The header of a panel"),
         ("ROW_H", tokens::ROW_H, "A row in a table"),
+        ("H_BAR", tokens::H_BAR, "The bar over a page"),
+        ("H_ROW_TWO", tokens::H_ROW_TWO, "A row with two lines"),
         (
             "kit::ROW_MIN",
             kit::ROW_MIN,

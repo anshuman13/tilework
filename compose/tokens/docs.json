@@ -95,6 +95,8 @@
     "motionEaseOut": "The easing of something that goes away.",
     "largeTitle": "The largest title, for the first page of an app.",
     "title": "The title of a page or sheet.",
+    "pageTitle": "The title of one thing that fills its page, such as a note.",
+    "lead": "Short text to read with ease, such as the answer to a question.",
     "headline": "The heading of a part of a page.",
     "body": "The usual text.",
     "callout": "Text on small buttons, chips and section headers.",

@@ -117,4 +117,8 @@ div()
 
 These heights are too small for touch.
 
-![Seven heights from 20 to 44 px: a tag, a tree row, a control, a side row, a header, a table row and a list row](images/layout-heights-light.png)
+![Ten heights from 20 to 52 px, each with its name and where it is used](images/layout-heights-light.png)
+
+### Widths
+
+`W_COLUMN` for a page, `W_READING` for text and forms, `W_LIST` for a list beside a page.

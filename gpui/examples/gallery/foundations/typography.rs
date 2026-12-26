@@ -79,6 +79,7 @@ fn used(_: &mut Window, cx: &mut App) -> AnyElement {
 fn sizes(_: &mut Window, cx: &mut App) -> AnyElement {
     let all = [
         LARGE_TITLE,
+        ("TEXT_PAGE_TITLE", tokens::TEXT_PAGE_TITLE, "a page about one thing"),
         ("TEXT_HEADING", tokens::TEXT_HEADING, "a part of a long text"),
         TITLE,
         ("TEXT_HEADLINE", tokens::TEXT_HEADLINE, "over a longer text"),

@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Added
 
 - Icons of our own, the same as in the desktop library: eight round marks such as `mark-working` and `mark-done`, five hexagons that fill up from `hexagon` to `hexagon-done`, and `panels`.
+- `Tokens.radiusXlarge`, and the text styles `Type.pageTitle` and `Type.lead`.
 - Systematic names for colours and sizes, the same as in the desktop library: seven colours with six parts each, such as `textSuccess`, names for text, backgrounds and borders, and `space`, `height`, `radius` and `icon` sizes in `Tokens` by step.
 - Seven ready themes in `Themes`, the same as in the desktop library: Violet (the default), Rose, Blue, Teal, Orange, Graphite and the black and white Ink. Each has its own value for every colour in light and dark. `TileworkTheme` takes one, `Themes.all` lists them, `Themes.byId` finds one by the `id` an app keeps, and `Themes.of` makes your own from two accents.
 - The colours `backgroundQuiet`, a filled surface that shows on the page, and `backgroundLane` and `backgroundLaneCard` for a board.

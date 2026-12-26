@@ -51,7 +51,9 @@ div()
 
 ### Sizes
 
-![Nine sizes from 28 to 12 px, each with its name and use](images/typography-sizes-light.png)
+![Ten sizes from 28 to 12 px, each with its name and use](images/typography-sizes-light.png)
+
+`LINE_SMALL`, `LINE_BODY`, `LINE_READING` and `LINE_TITLE` are the heights of their lines.
 
 ### Weights
 
