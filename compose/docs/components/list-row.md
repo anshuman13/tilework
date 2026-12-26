@@ -129,6 +129,14 @@ ListRow(
 ```
 <!-- end -->
 
+## States
+
+### Long texts
+
+Texts wrap unless you cut them. Set `clamp` only where a tap shows the whole title, and `oneLine` only for names such as file paths.
+
+![A title that wraps, one cut after two lines and a file name on one line](images/list-row-long-texts-light.png)
+
 ### Menu on a long press
 
 For a list where three dots on every row are too much. Set `menuButton` to false, and offer the same actions on the page of the row.
@@ -149,14 +157,6 @@ Group {
 }
 ```
 <!-- end -->
-
-## States
-
-### Long texts
-
-Texts wrap unless you cut them. Set `clamp` only where a tap shows the whole title, and `oneLine` only for names such as file paths.
-
-![A title that wraps, one cut after two lines and a file name on one line](images/list-row-long-texts-light.png)
 
 ## Do and don't
 

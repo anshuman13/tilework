@@ -51,7 +51,7 @@ Pick the look by how much the action matters. Set it with `variant`.
 
 ### With an icon
 
-For an action people look for often. Give its name in `icon`.
+For a common action. Give its name in `icon`.
 
 ![Add note with a plus, and Share with an arrow](images/button-with-an-icon-light.png)
 
@@ -66,7 +66,7 @@ Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
 
 ### Sizes
 
-Small for a card or a row, large for the bottom of a page. `Sm` is 32dp high, `Md` 44dp and `Lg` 56dp.
+Small in a row, large at the bottom of a page. `Sm` is 32dp high, `Md` 44dp and `Lg` 56dp.
 
 ![A small Reply, a medium Add note and a large Start the trip](images/button-sizes-light.png)
 
@@ -85,7 +85,7 @@ Row(
 
 ### Full width
 
-For the main action of a page, at the bottom. Set `fill` to take the full width.
+For a page's main action. Set `fill` to take the full width.
 
 ![A large button over the full width](images/button-full-width-light.png)
 
@@ -103,7 +103,7 @@ Button(
 
 ### Side by side
 
-Two or three actions can share the width, with the main one last. Put them in a `ButtonRow` and give each a `weight`.
+For two or three actions, the main one last. Put them in a `ButtonRow` and give each a `weight`.
 
 ![Not now and Save, each half of the width](images/button-side-by-side-light.png)
 
@@ -116,11 +116,11 @@ ButtonRow {
 ```
 <!-- end -->
 
-### That opens choices or stands on a card
+### Opening choices
 
 `opens` shows an arrow for a button that says what is chosen. `Raised` stands out on a card or a filled box.
 
-![This week with an arrow, and a raised Share](images/button-that-opens-choices-or-stands-on-a-card-light.png)
+![This week with an arrow, and a raised Share](images/button-opening-choices-light.png)
 
 <!-- code: ButtonOpensSample -->
 ```kotlin
@@ -147,6 +147,12 @@ ButtonsAcross {
 ```
 <!-- end -->
 
+## States
+
+A button that is off is faded and takes no taps. While its action runs, turn it off and change its text: "Saving…". In the picture all the looks are off.
+
+![Save, Share, Delete and Skip, all faded](images/button-off-light.png)
+
 ### After another question
 
 When one question takes the place of another, put the card in a `Rest`. Its buttons wait half a second, so a double tap does not answer both.
@@ -168,12 +174,6 @@ Rest(of = at) {
 }
 ```
 <!-- end -->
-
-## States
-
-A button that is off is faded and takes no taps. While its action runs, turn it off and change its text: "Saving…". In the picture all the looks are off.
-
-![Save, Share, Delete and Skip, all faded](images/button-off-light.png)
 
 ## Do and don't
 
