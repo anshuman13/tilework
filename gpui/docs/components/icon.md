@@ -2,7 +2,7 @@
 title: Icon
 group: Content
 summary: Draws a small, familiar picture beside a word.
-names: [kit::icon, kit::tile, file_icon::icon, file_icon::kind_of, file_icon::folder_color]
+names: [kit::icon, kit::hexagon, kit::tile, file_icon::icon, file_icon::kind_of, file_icon::folder_color]
 also: [glyph, symbol, octicon, file type]
 related: [icon-button, avatar]
 since: 0.1.0
@@ -74,9 +74,9 @@ let icons = [
 
 ### Marks
 
-Take a `mark` for the state of one thing and a `hexagon` for how far a project is.
+Take a `mark` for the state of one thing and a `hexagon` for how far a project is; `kit::hexagon` picks it.
 
-![Eight round marks from a dashed ring to a dot, then five hexagons that fill up](images/icon-marks-light.png)
+![Nine round marks from a dashed ring to a dot, then five hexagons that fill up](images/icon-marks-light.png)
 
 <details>
 <summary>Code</summary>
@@ -121,7 +121,8 @@ Icons are not read out, so the word beside one must say the same.
 <!-- api -->
 | Name | What it does |
 | --- | --- |
-| `kit::icon(name, size, color)` | A codicon by its name, such as "check", or one of our own marks: `mark-empty`, `-dashed`, `-working`, `-half`, `-question`, `-done`, `-failed` and `-dot`, `hexagon`, `hexagon-quarter`, `-half`, `-most` and `-done`, and `panels`. File icons are in `file_icon`. |
+| `kit::icon(name, size, color)` | A codicon by its name, such as "check", or one of our own marks: `mark-empty`, `-dashed`, `-working`, `-half`, `-question`, `-done`, `-failed`, `-minus` and `-dot`, `hexagon`, `hexagon-quarter`, `-half`, `-most` and `-done`, and `panels`. File icons are in `file_icon`. |
+| `kit::hexagon(percent)` | The name of the hexagon that shows how far a project is, for `icon`. Only 100 is done. |
 | `kit::tile(name, tone)` | A small square icon tile leading a row. |
 | `file_icon::icon(name, dir, open)` | The 16px icon for a file, or a folder (open or shut). |
 | `file_icon::kind_of(name)` | The icon of a file by its name or path, without drawing it. |

@@ -51,7 +51,7 @@ impl Tip for Stop {
 }
 
 /// A codicon by its name, such as "check", or one of our own marks: `mark-empty`, `-dashed`, `-working`, `-half`,
-/// `-question`, `-done`, `-failed` and `-dot`, `hexagon`, `hexagon-quarter`, `-half`, `-most` and `-done`, and `panels`.
+/// `-question`, `-done`, `-failed`, `-minus` and `-dot`, `hexagon`, `hexagon-quarter`, `-half`, `-most` and `-done`, and `panels`.
 /// File icons are in [`file_icon`](crate::file_icon).
 ///
 /// ```
@@ -63,6 +63,23 @@ impl Tip for Stop {
 /// ```
 pub fn icon(name: &str, size: Pixels, color: Hsla) -> Svg {
     svg().path(icons::path(name)).size(size).flex_none().text_color(color)
+}
+
+/// The name of the hexagon that shows how far a project is, for [`icon`]. Only 100 is done.
+///
+/// ```
+/// # use tilework_gpui::*;
+/// assert_eq!(kit::hexagon(40), "hexagon-half");
+/// ```
+#[must_use]
+pub const fn hexagon(percent: u8) -> &'static str {
+    match percent {
+        0 => "hexagon",
+        1..=37 => "hexagon-quarter",
+        38..=62 => "hexagon-half",
+        63..=99 => "hexagon-most",
+        _ => "hexagon-done",
+    }
 }
 
 /// The first thing in a row: plain text, which shows in full in a tooltip where it is cut, or an element.

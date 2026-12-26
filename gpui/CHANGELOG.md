@@ -8,7 +8,8 @@ middle number and has a line that starts with "Breaking:".
 ### Added
 
 - Icons of our own beside the codicons: `mark-empty`, `mark-dashed`, `mark-working`, `mark-half`, `mark-question`, `mark-done`,
-  `mark-failed` and `mark-dot` for the state of one thing, `hexagon` to `hexagon-done` for how far a project is, and `panels`.
+  `mark-failed`, `mark-minus` and `mark-dot` for the state of one thing, `hexagon` to `hexagon-done` for how far a project is, and
+  `panels`. `kit::hexagon` gives the hexagon for a percentage.
 - The codicon `screen-full`.
 - Sizes: `TEXT_PAGE_TITLE`, `LINE_SMALL` to `LINE_TITLE`, `H_LIST`, `H_BAR`, `H_ROW_TWO`, `ICON_ROW`, `W_LIST`, `W_READING`,
   `W_COLUMN` and `RADIUS_XLARGE`.

@@ -56,6 +56,7 @@ fn marks(_: &mut Window, cx: &mut App) -> AnyElement {
         ("mark-question", c.modified),
         ("mark-done", c.ok),
         ("mark-failed", c.err),
+        ("mark-minus", c.fg_muted),
         ("mark-dot", c.accent),
     ];
     let whole = [

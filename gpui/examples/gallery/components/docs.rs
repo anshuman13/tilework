@@ -672,7 +672,7 @@ mod tests {
             let module = path.iter().next().unwrap().to_str().unwrap();
             let own = text.lines().take_while(|l| *l != "#[cfg(test)]");
             let names = own.filter_map(|l| {
-                let rest = ["fn ", "struct ", "enum ", "trait "]
+                let rest = ["fn ", "const fn ", "struct ", "enum ", "trait "]
                     .iter()
                     .find_map(|kind| l.strip_prefix("pub ")?.strip_prefix(kind))?;
                 rest.split(|c: char| !c.is_alphanumeric() && c != '_').next()

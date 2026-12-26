@@ -2,7 +2,7 @@
 title: Icon
 group: Content
 summary: A picture for an action or a thing, by its name.
-names: [TileworkIcon]
+names: [TileworkIcon, hexagonOf]
 related: [icon-button, badge]
 since: 0.1.0
 ---
@@ -47,7 +47,7 @@ The names are those of `Codicons`, and [Foundations](../foundations.md#icons) sa
 
 Tilework has some of its own: a `mark` for the state of one thing, such as `mark-empty`, `mark-working` or `mark-done`, and a `hexagon` for how far a project is, from `hexagon` over `hexagon-half` to `hexagon-done`.
 
-![Eight round marks, five hexagons that fill up and a drawing of panels](images/icon-marks-light.png)
+![Nine round marks, five hexagons that fill up and a drawing of panels](images/icon-marks-light.png)
 
 ### Sizes
 
@@ -79,3 +79,11 @@ An icon by its codicon name, or one of our own marks, such as `mark-done` or `he
 | `size` | `Dp` | `Tokens.icon` | The width and height. It does not grow with the text size. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `tint` | `Color` | `LocalContentColor.current` | The colour. |
+
+### hexagonOf
+
+The name of the hexagon icon that shows how far a project is, 0 to 100; only 100 is done.
+
+```kotlin
+fun hexagonOf(percent: Int): String
+```
