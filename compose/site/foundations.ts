@@ -89,7 +89,10 @@ const picker = () =>
   `<div class="pick" role="group" aria-label="Theme">${themes
     .map((theme, i) => {
       const data = (["light", "dark"] as Mode[])
-        .map((mode) => `data-${mode}="${inTheme(theme, "accent", mode)}" data-${mode}-soft="${inTheme(theme, "accentSoft", mode)}"`)
+        .map(
+          (mode) =>
+            `data-${mode}="${inTheme(theme, "accent", mode)}" data-${mode}-soft="${inTheme(theme, "accentSoft", mode)}"`,
+        )
         .join(" ");
       return `<button type="button" aria-pressed="${i === 0}" ${data}><i style="background:linear-gradient(90deg,${inTheme(theme, "accent", "light")} 50%,${inTheme(theme, "accent", "dark")} 50%)"></i>${theme.name}</button>`;
     })
