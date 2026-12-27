@@ -14,7 +14,7 @@ middle number and has a line that starts with "Breaking:".
   palette is wider then, with higher commands and a box for each key.
 - `Command::mark` gives the icon of a command a colour of its own.
 - `FilterBar::framed` puts the filters in a box, with less round ends.
-- The icon `backspace`.
+- The icons `backspace` and `layout-sidebar-right`.
 - `Entry::icon`, for an entry made with `within`.
 
 ### Changed
