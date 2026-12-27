@@ -25,6 +25,7 @@ middle number and has a line that starts with "Breaking:".
 - `SearchMenu` has a lower field without an icon, higher entries and quieter counts. The check box of an entry that is off
   shows only while the pointer or the keys are on it.
 - `ActionBar` is 44 high with one line of actions, and its cross is round.
+- `Choices::pills` has smaller text, and the chosen one is filled with grey in place of the accent.
 
 ## [0.5.0] - 2026-12-27
 

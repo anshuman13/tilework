@@ -542,9 +542,15 @@ fn tab(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<D
         )
 }
 
+// The room beside the text of a pill.
+const PILL_X: Pixels = px(11.);
+
 fn pill(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<Div> {
-    let ink = if on { c.list_selected_text } else { c.fg_muted };
-    let line = if on { c.list_selected } else { c.border };
+    let (ink, ground) = if on {
+        (c.fg_strong, c.background_hover)
+    } else {
+        (c.fg_muted, c.field)
+    };
     div()
         .id(id)
         .role(Role::Tab)
@@ -554,19 +560,16 @@ fn pill(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<
         .items_center()
         .gap(tokens::SPACE_6)
         .h(tokens::H_CONTROL)
-        .px(tokens::SPACE_12)
+        .px(PILL_X)
         .rounded_full()
         .border_1()
-        .border_color(if ring { c.focus } else { line })
-        .when(on, |d| d.bg(c.list_selected))
-        .text_size(tokens::TEXT_SMALL)
+        .border_color(if ring { c.focus } else { c.border_card })
+        .bg(ground)
+        .text_size(tokens::TEXT_META)
         .font_weight(FontWeight::MEDIUM)
         .text_color(ink)
         .child(item.label.clone())
-        .children(
-            item.count
-                .map(|n| div().text_size(tokens::TEXT_META).child(n.to_string())),
-        )
+        .children(item.count.map(|n| div().child(n.to_string())))
 }
 
 #[derive(Clone)]
