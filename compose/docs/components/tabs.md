@@ -3,7 +3,7 @@ title: Tabs
 group: Navigation
 summary: Switches between the views of one page.
 names: [Tabs, TabItem]
-related: [segmented-control, nav-bar]
+related: [segmented-control, nav-bar, filter-sheet]
 since: 0.1.0
 ---
 
@@ -75,6 +75,20 @@ Tabs(views, shown, onSelect = { shown = it }, pills = true)
 ```
 <!-- end -->
 
+### With a filter button
+
+The chosen pill holds the button that filters its list. It has a colour while a filter is on.
+
+![Open 4 with a filter button in one pill, then Done and All](images/tabs-with-a-filter-button-light.png)
+
+<!-- code: TabsFilterSample -->
+```kotlin
+var view by remember { mutableStateOf("open") }
+val views = listOf(TabItem("open", "Open", count = 4), TabItem("done", "Done"), TabItem("all", "All"))
+Tabs(views, view, { view = it }, pills = true, filtered = true, onFilter = {})
+```
+<!-- end -->
+
 ## Do and don't
 
 - Do keep each name to one or two words.
@@ -103,6 +117,8 @@ Switches between views of one page; the row scrolls when the tabs do not fit.
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `plain` | `Boolean` | `false` | Marks the chosen tab with heavier text only, without lines. |
 | `pills` | `Boolean` | `false` | Marks it with a fill, and puts what does not fit on a second line, so every view is in sight. |
+| `filtered` | `Boolean` | `false` | Whether a filter is on, which colours the button of `onFilter`. |
+| `onFilter` | `(() -> Unit)?` | `null` | Puts a filter button in the chosen pill; open a `FilterSheet` here. |
 
 ### TabItem
 
@@ -112,3 +128,4 @@ One tab of `Tabs`.
 |---|---|---|---|
 | `id` | `String` | required | What the callback gets when this is tapped. |
 | `label` | `String` | required | The name that shows. |
+| `count` | `Int?` | `null` | How many things it holds; shows after the name in a pill. |

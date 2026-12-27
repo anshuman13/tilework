@@ -173,6 +173,11 @@ The words the components show or read out by themselves; pass your own to `Tilew
 | `showAllCount` | `String` | `"Show all %s"` | `%s` is how many there are. |
 | `showMoreCount` | `String` | `"Show %s more"` | `%s` is how many more there are. |
 | `filter` | `String` | `"Filter"` | Read out for the filter button of a `SearchField`. |
+| `filters` | `String` | `"Filters"` | The title of a `FilterSheet`. |
+| `clearAll` | `String` | `"Clear all"` | The button that takes all filters away. |
+| `addProperty` | `String` | `"Add a property"` | Read out for the button of a `PropPanel`. |
+| `chooseNone` | `String` | `"Choose none"` | Read out for the button of an `ActionBar` that ends the choosing. |
+| `morePages` | `String` | `"More pages"` | Read out for the button of a `FloatingBar` that shows the other pages. |
 | `needsYou` | `String` | `"Needs you"` | The word for `RowState.Needs`. |
 | `needsAttention` | `String` | `"Needs attention"` | Read out for a dot that warns. |
 | `notStarted` | `String` | `"Not started"` | Read out for a dot of something that has not started. |

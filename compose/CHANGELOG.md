@@ -4,6 +4,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- `FloatingBar`, the main pages as icons in a bar over the page, with the other pages behind its last button.
+- `ActionBar` says how many rows are chosen and what can be done with them.
+- `PropChip` tells one thing about a row, with an icon or a ring, and a `PropPanel` of them changes what is known of a page.
+- `Picker` picks one value or `several` in a card over the page, with a search field for a long list.
+- `FilterSheet` shows all that a list can be filtered by and what is on.
+- `count` of `TabItem`, and `onFilter` of `Tabs` for a filter button in the chosen pill.
+- `Strings` has `filters`, `clearAll`, `addProperty`, `chooseNone` and `morePages`.
+
 ### Fixed
 
 - `Breadcrumbs` that do not fit show their end again when the way changes.

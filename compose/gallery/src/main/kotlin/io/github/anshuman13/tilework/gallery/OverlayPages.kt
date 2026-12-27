@@ -12,6 +12,8 @@ import io.github.anshuman13.tilework.CloseHeader
 import io.github.anshuman13.tilework.ConfirmDialog
 import io.github.anshuman13.tilework.Dialog
 import io.github.anshuman13.tilework.DialogTone
+import io.github.anshuman13.tilework.FilterItem
+import io.github.anshuman13.tilework.FilterSheet
 import io.github.anshuman13.tilework.FormSheet
 import io.github.anshuman13.tilework.FullPage
 import io.github.anshuman13.tilework.Heading
@@ -25,6 +27,8 @@ import io.github.anshuman13.tilework.MenuLabel
 import io.github.anshuman13.tilework.MenuSeparator
 import io.github.anshuman13.tilework.MoreButton
 import io.github.anshuman13.tilework.PageSheet
+import io.github.anshuman13.tilework.PickItem
+import io.github.anshuman13.tilework.Picker
 import io.github.anshuman13.tilework.Popover
 import io.github.anshuman13.tilework.SettingsRow
 import io.github.anshuman13.tilework.Sheet
@@ -169,6 +173,31 @@ val overlayPages = listOf(
                     MenuItem("Delete", "trash", close, danger = true)
                 }
             }, onClick = {})
+        }
+    },
+    Page("Picker", "Picker") {
+        val trips = listOf("Lofoten", "Copenhagen", "Visby", "Tallinn").map { PickItem(it, it, "hexagon") }
+        Opener("One value") { close -> Picker("Trip", trips, setOf("Visby"), { close() }, close) }
+        Opener("Several with a search field", "Several, with a search field") { close ->
+            var on by held(setOf("Visby", "Tallinn"))
+            Picker(
+                "Trips",
+                trips,
+                on,
+                { on = if (it in on) on - it else on + it },
+                close,
+                several = true,
+                search = true
+            )
+        }
+    },
+    Page("Filter sheet", "FilterSheet") {
+        Opener("One filter on") { close ->
+            FilterSheet(
+                listOf(FilterItem("Trip", "hexagon", "Visby") {}, FilterItem("Day", "calendar") {}),
+                close,
+                onClear = close
+            )
         }
     },
     Page("Popover", "Popover") {

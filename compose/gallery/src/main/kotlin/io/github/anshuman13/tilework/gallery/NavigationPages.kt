@@ -19,6 +19,7 @@ import io.github.anshuman13.tilework.BadgedIcon
 import io.github.anshuman13.tilework.Breadcrumbs
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.CloseHeader
+import io.github.anshuman13.tilework.FloatingBar
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.LocalMenuDot
@@ -76,6 +77,18 @@ val navigationPages = listOf(
         }
     },
     Page("Navigation bar", "NavBar") { Sample("Three pages", wide = true) { NavBar(mainPages()) } },
+    Page("Floating bar", "FloatingBar") {
+        Sample("Three pages and more", wide = true) {
+            var at by held("Trips")
+            fun item(name: String, icon: String) = RailItem(name, at == name, { at = name }) { TileworkIcon(icon) }
+            FloatingBar(
+                listOf(item("Notes", "note"), item("Week", "calendar"), item("Tasks", "checklist")),
+                more = listOf(item("Trips", "globe"), item("Settings", "gear")),
+                action = RailItem("Search", false, {}) { TileworkIcon("search") }
+            )
+        }
+        Sample("Only the bar", wide = true) { FloatingBar(mainPages()) }
+    },
     Page("Navigation rail", "NavRail") {
         Sample("Three pages", wide = true) { Box(Modifier.height(FRAME)) { NavRail(mainPages()) } }
     },
@@ -109,6 +122,10 @@ val navigationPages = listOf(
         Sample("Pills", wide = true) {
             var at by held("Method")
             Tabs(long, at, { at = it }, pills = true)
+        }
+        Sample("With a filter button", wide = true) {
+            var at by held("a")
+            Tabs(listOf(TabItem("a", "Open", 4), TabItem("b", "Done")), at, { at = it }, pills = true, onFilter = {})
         }
         Sample("More than fit", wide = true) {
             var at by held("Method")

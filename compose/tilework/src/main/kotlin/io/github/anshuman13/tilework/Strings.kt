@@ -58,6 +58,16 @@ public data class Strings(
     public val showMoreCount: String = "Show %s more",
     /** Read out for the filter button of a [SearchField]. */
     public val filter: String = "Filter",
+    /** The title of a [FilterSheet]. */
+    public val filters: String = "Filters",
+    /** The button that takes all filters away. */
+    public val clearAll: String = "Clear all",
+    /** Read out for the button of a [PropPanel]. */
+    public val addProperty: String = "Add a property",
+    /** Read out for the button of an [ActionBar] that ends the choosing. */
+    public val chooseNone: String = "Choose none",
+    /** Read out for the button of a [FloatingBar] that shows the other pages. */
+    public val morePages: String = "More pages",
     /** The word for [RowState.Needs]. */
     public val needsYou: String = "Needs you",
     /** Read out for a dot that warns. */

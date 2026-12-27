@@ -23,6 +23,11 @@ const THUMBS: Record<string, string> = {
   button: btn("Save", "fill") + btn("Cancel"),
   "icon-button": icon("search", 22) + icon("star-empty", 22) + icon("kebab-vertical", 22),
   fab: d("fab", icon("add", 24)),
+  "action-bar": d(
+    "r",
+    icon("close", 15) + d("t grow", "2 chosen") + btn("Archive", "sm fill"),
+    "width:200px;padding:6px 8px 6px 14px;border:1px solid;border-radius:99px;gap:8px",
+  ),
   link: d("lk", "Open the plan"),
   "text-field": lab("Name", box("Garden plan")),
   "text-area": lab(
@@ -63,6 +68,7 @@ const THUMBS: Record<string, string> = {
     row("Garden plan", "Changed today", icon("chevron-right", 15), icon("note", 18)),
     "width:210px",
   ),
+  "property-chip": d("chip", "Booked", "border-radius:99px") + d("chip", "Lofoten", "border-radius:99px"),
   "swipe-row": d("swipe", d("ok", icon("check", 16)) + d("over", "Garden plan")),
   "pull-to-refresh": ph(
     d("col", d("spin", "", "margin:auto") + ln("100%") + ln("100%") + ln("70%"), "gap:12px;padding:16px"),
@@ -87,6 +93,14 @@ const THUMBS: Record<string, string> = {
   "nav-bar": ph(
     d("col grow", lines, "padding:14px;gap:10px") +
       d("navs", nav("note", "Notes", true) + nav("calendar", "Week") + nav("gear", "Settings")),
+  ),
+  "floating-bar": ph(
+    d("col grow", lines, "padding:14px;gap:10px") +
+      d(
+        "r",
+        d("pill on", icon("note", 15)) + icon("calendar", 15) + icon("gear", 15),
+        "margin:0 24px 12px;padding:5px 14px 5px 5px;border:1px solid;border-radius:99px;gap:16px",
+      ),
   ),
   "nav-rail": d(
     "wide",
@@ -145,6 +159,19 @@ const THUMBS: Record<string, string> = {
       d("mi", `${icon("copy", 15)}Copy`) +
       d("mi bad", `${icon("trash", 15)}Delete`),
     "width:150px",
+  ),
+  picker: veil(
+    dlg(d("t", "State", "font-weight:600") + d("r", d("t grow", "Booked") + icon("check", 14)) + d("t", "Planned")),
+  ),
+  "filter-sheet": veil(
+    d(
+      "sheet",
+      d("handle") +
+        d("t", "Filters", "font-weight:600") +
+        d("r", d("t grow", "State") + icon("chevron-right", 14)) +
+        d("r", d("t grow", "Trip") + icon("chevron-right", 14)),
+    ),
+    true,
   ),
   popover: d(
     "col",

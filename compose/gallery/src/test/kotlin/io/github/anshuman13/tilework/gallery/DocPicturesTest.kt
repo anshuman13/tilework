@@ -61,7 +61,7 @@ private val EXAMPLE = Regex("""internal fun (\w+Sample)\(\) \{\n([\s\S]*?)\n\}\n
 private val WIDE = Regex(
     """\b(ListRow|SettingsRow|Group|SectionHeader|PageHeader|CloseHeader|NavBar|NavRail|Tabs|Breadcrumbs|Accordion|""" +
         """Tree|ButtonRow|ChipRow|SearchField|Steps|TimelineRow|KeyValueList|SkeletonRows|SwipeRow|LoadMore|""" +
-        """PageTitle|HintLine)\s*[({]"""
+        """PageTitle|HintLine|FloatingBar|ActionBar)\s*[({]"""
 )
 
 /** Pages with something over the full height, which are drawn on a low phone. */
@@ -73,8 +73,10 @@ private val SCREENS = setOf("app-scaffold", "side-drawer")
 /** What a finger does before the picture of this name is taken. */
 private val TOUCHES = mapOf<String, SemanticsNodeInteractionsProvider.() -> Unit>(
     "combobox-open-list" to { onNodeWithText("Blue").performClick() },
+    "filter-sheet-example" to { onNodeWithText("Filter").performClick() },
     "menu-behind-more" to { onNodeWithContentDescription("More").performClick() },
     "menu-in-a-row" to { onNodeWithContentDescription("More for Garden plan").performClick() },
+    "picker-example" to { onNodeWithText("Booked").performClick() },
     "select-example" to { onNodeWithText("Garden").performClick() },
     "side-drawer-example" to { onNodeWithContentDescription("Menu").performClick() },
     "swipe-row-example" to { pull("Shopping for the weekend") },

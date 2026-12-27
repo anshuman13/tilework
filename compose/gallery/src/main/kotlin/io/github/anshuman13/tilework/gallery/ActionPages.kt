@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import io.github.anshuman13.tilework.ActionBar
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ButtonRow
 import io.github.anshuman13.tilework.ButtonSize
@@ -71,6 +73,16 @@ val actionPages = listOf(
         Samples("With words", side = true) {
             Part("With an icon and words") { ExtendedFab("New note", {}, icon = "add") }
             Part("With words") { ExtendedFab("New note", {}) }
+        }
+    },
+    Page("Action bar", "ActionBar") {
+        Sample("Two rows chosen", wide = true) {
+            var count by held(0)
+            Button("Choose two", { count = 2 }, Modifier.padding(horizontal = Tokens.listPad).testTag(OPENER))
+            ActionBar(count, { count = 0 }) {
+                IconBtn("folder", "Move", {})
+                Button("Archive", { count = 0 }, variant = ButtonVariant.Filled)
+            }
         }
     },
     Page("Link", "Link") {

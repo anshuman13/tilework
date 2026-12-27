@@ -49,6 +49,8 @@ import io.github.anshuman13.tilework.Meter
 import io.github.anshuman13.tilework.MoreRow
 import io.github.anshuman13.tilework.OneLine
 import io.github.anshuman13.tilework.Panel
+import io.github.anshuman13.tilework.PropChip
+import io.github.anshuman13.tilework.PropPanel
 import io.github.anshuman13.tilework.PullToRefresh
 import io.github.anshuman13.tilework.ROW_TITLE_LINES
 import io.github.anshuman13.tilework.RailRow
@@ -210,6 +212,25 @@ val contentPages = listOf(
             }
             Part("A setting with a button") {
                 SettingsRow("Storage", hint = "212 MB in use") { Button("Clear", {}) }
+            }
+        }
+    },
+    Page("Property chip", "PropChip", "PropPanel") {
+        Sample("In a row", wide = true) {
+            ListRow("Night train to the coast", below = {
+                PropChip("Booked", icon = "mark-done", tint = palette.ok)
+                PropChip("Lofoten", icon = "hexagon")
+            })
+        }
+        Samples("Progress", side = true) {
+            listOf("0 of 4" to 0f, "1 of 4" to 0.25f, "4 of 4" to 1f).forEach { (words, done) ->
+                Part(words) { PropChip(words, done = done) }
+            }
+        }
+        Sample("On a page") {
+            PropPanel(onAdd = {}) {
+                PropChip("Booked", icon = "mark-done", tint = palette.ok, onClick = {})
+                PropChip("Day", icon = "calendar", set = false, onClick = {})
             }
         }
     },

@@ -26,11 +26,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.FirstBaseline
@@ -61,7 +66,9 @@ public data class TabItem(
     /** What the callback gets when this is tapped. */
     public val id: String,
     /** The name that shows. */
-    public val label: String
+    public val label: String,
+    /** How many things it holds; shows after the name in a pill. */
+    public val count: Int? = null
 )
 
 /**
@@ -72,6 +79,8 @@ public data class TabItem(
  * @param onSelect Gets the `id` of the tab that was tapped.
  * @param plain Marks the chosen tab with heavier text only, without lines.
  * @param pills Marks it with a fill, and puts what does not fit on a second line, so every view is in sight.
+ * @param filtered Whether a filter is on, which colours the button of [onFilter].
+ * @param onFilter Puts a filter button in the chosen pill; open a [FilterSheet] here.
  * @sample io.github.anshuman13.tilework.samples.TabsSample
  */
 @Composable
@@ -81,9 +90,11 @@ public fun Tabs(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
     plain: Boolean = false,
-    pills: Boolean = false
+    pills: Boolean = false,
+    filtered: Boolean = false,
+    onFilter: (() -> Unit)? = null
 ) {
-    if (pills) return PillTabs(items, selected, onSelect, modifier)
+    if (pills) return PillTabs(items, selected, onSelect, filtered, onFilter, modifier)
     val scroll = rememberScrollState()
     Column(modifier.fillMaxWidth()) {
         Row(
@@ -100,26 +111,60 @@ private fun PillTabs(
     items: List<TabItem>,
     selected: String?,
     onSelect: (String) -> Unit,
+    filtered: Boolean,
+    onFilter: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) =
     FlowRow(
         modifier.fillMaxWidth().selectableGroup().padding(horizontal = Tokens.sp4),
-        horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
-    ) { items.forEach { t -> PillTab(t.label, t.id == selected) { onSelect(t.id) } } }
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp2),
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        items.forEach { t ->
+            val on = t.id == selected
+            PillTab(t, on, filtered, onFilter.takeIf { on }) { onSelect(t.id) }
+        }
+    }
 
 @Composable
-private fun PillTab(label: String, on: Boolean, onClick: () -> Unit) = Box(
-    Modifier.heightIn(min = Tokens.touch).clip(CircleShape).selectable(on, role = Role.Tab, onClick = onClick),
-    contentAlignment = Alignment.Center
-) {
-    Box(
-        Modifier.heightIn(min = Tokens.controlMd).clip(CircleShape)
-            .background(if (on) palette.selected else Color.Transparent).padding(horizontal = Tokens.sp6),
-        contentAlignment = Alignment.Center
-    ) {
-        val style = if (on) Type.callout else Type.subheadline
-        M3Text(label, style = style, color = if (on) palette.fgStrong else palette.fgMuted, maxLines = 1)
+private fun PillTab(tab: TabItem, on: Boolean, filtered: Boolean, onFilter: (() -> Unit)?, onClick: () -> Unit) {
+    val fill = if (on) palette.selected else Color.Transparent
+    // The fill is lower than what a finger can hit.
+    val shape = Modifier.drawBehind {
+        val h = if (size.height > Tokens.touch.toPx()) size.height else Tokens.controlMd.toPx()
+        drawRoundRect(fill, Offset(0f, (size.height - h) / 2), Size(size.width, h), CornerRadius(h / 2))
     }
+    Row(shape, verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.heightIn(min = Tokens.touch).clip(CircleShape).selectable(on, role = Role.Tab, onClick = onClick)
+                .padding(horizontal = Tokens.sp6),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Tokens.sp3)
+        ) {
+            PillWords(tab, on)
+        }
+        if (onFilter != null) FilterPart(filtered, onFilter)
+    }
+}
+
+@Composable
+private fun PillWords(tab: TabItem, on: Boolean) {
+    val style = if (on) Type.callout else Type.subheadline
+    M3Text(tab.label, style = style, color = if (on) palette.fgStrong else palette.fgMuted, maxLines = 1)
+    if (tab.count != null) M3Text("${tab.count}", style = style, color = palette.fgMuted, maxLines = 1)
+}
+
+@Composable
+private fun FilterPart(filtered: Boolean, onFilter: () -> Unit) {
+    VerticalDivider(Modifier.height(Tokens.icon), Tokens.hairline, palette.borderStrong)
+    IconBtn(
+        "list-filter",
+        LocalStrings.current.filter,
+        onFilter,
+        on = filtered,
+        tint = if (filtered) palette.accentText else palette.fgStrong,
+        iconSize = Tokens.icon
+    )
 }
 
 @Composable
