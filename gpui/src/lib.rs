@@ -185,6 +185,7 @@ pub fn init_with(hooks: Hooks, cx: &mut gpui_kit::App) {
     keys::init(cx);
     toolbar::init(cx);
     search_menu::init(cx);
+    palette::init(cx);
     toast::init(cx);
     menu_keys::init(cx);
     select_keys::init(cx);

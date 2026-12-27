@@ -10,6 +10,10 @@ middle number and has a line that starts with "Breaking:".
 - The icons `fold-open` and `fold-shut`, small filled triangles.
 - `SearchMenu::nested` opens the entries of an `Entry::within` in a second menu at the side, with a field and check boxes of
   its own. `keys` shows the keys that open the menu, `open` and `on_open_change` open it from the app, and `anchor` places it.
+- `CommandPalette::about` says what the commands act on, such as "2 trips", in a chip that Backspace takes away. The
+  palette is wider then, with higher commands and a box for each key.
+- `Command::mark` gives the icon of a command a colour of its own.
+- The icon `backspace`.
 - `Entry::icon`, for an entry made with `within`.
 
 ### Changed

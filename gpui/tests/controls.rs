@@ -12627,3 +12627,36 @@ fn the_pointer_picks_in_the_menu_at_the_side(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(said(&page, cx), ["Waiting", "Lofoten"]);
 }
+
+#[gpui_kit::test]
+fn backspace_in_an_empty_palette_takes_away_what_it_acts_on(cx: &mut TestAppContext) {
+    let (page, cx) = shown(
+        |state, page| {
+            let (told, ran) = (page.clone(), page.clone());
+            let palette = CommandPalette::new("actions", |_, _| ())
+                .command(Command::new("Move", "", |_, _| ()))
+                .command(Command::new("Delete", "", move |_, cx| say(&ran, "delete", cx)));
+            if state.said.is_empty() {
+                palette
+                    .about("2 trips", move |_, cx| say(&told, "none", cx))
+                    .into_any_element()
+            } else {
+                palette.into_any_element()
+            }
+        },
+        cx,
+    );
+    cx.simulate_accessibility_activation();
+    cx.simulate_input("d");
+    // Held until the field is empty and longer.
+    cx.simulate_keystrokes("backspace backspace");
+    assert!(said(&page, cx).is_empty());
+    press("backspace", cx);
+    assert!(said(&page, cx).is_empty());
+    press("backspace", cx);
+    assert_eq!(said(&page, cx), ["none"]);
+    // The field keeps the keys.
+    cx.simulate_input("del");
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["none", "delete"]);
+}

@@ -795,6 +795,44 @@ pub fn kbd(keys: &str, c: &Colors) -> Div {
     keycap(c).child(key_hint(keys))
 }
 
+// The same with a frame around each key.
+pub(crate) fn kbd_each(keys: &str, c: &Colors) -> Div {
+    let text = signs(keys);
+    let boxes = apart_keys(&text);
+    div()
+        .flex()
+        .flex_none()
+        .gap(tokens::SPACE_2 + tokens::LINE)
+        .relative()
+        .child(
+            div()
+                .absolute()
+                .size_0()
+                .overflow_hidden()
+                .child(said("").words(key_names(keys, OS))),
+        )
+        .children(boxes.into_iter().map(|sign| keycap(c).child(SharedString::from(sign))))
+}
+
+// "⇧⌘M" and "Ctrl+Shift+M" as their keys.
+fn apart_keys(signs: &str) -> Vec<String> {
+    let mut keys = vec![];
+    for stroke in signs.split(' ') {
+        let rest = stroke.trim_start_matches(['⌃', '⌥', '⇧', '⌘']);
+        let lead = &stroke[..stroke.len() - rest.len()];
+        keys.extend(lead.chars().map(String::from));
+        if rest.len() > 1 && rest.contains('+') {
+            keys.extend(
+                rest.split('+')
+                    .map(|key| if key.is_empty() { "+" } else { key }.to_owned()),
+            );
+        } else if !rest.is_empty() {
+            keys.push(rest.to_owned());
+        }
+    }
+    keys
+}
+
 /// The frame around the signs of keys.
 pub(crate) fn keycap(c: &Colors) -> Div {
     div()
