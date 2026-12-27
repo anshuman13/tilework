@@ -9,7 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::test::TestEventExt;
 use gpui_kit::*;
 use image::RgbaImage;
-use tilework_gpui::{Mode, Theme, kit, themes, tokens};
+use tilework_gpui::{Mode, NamedTheme, Theme, kit, themes, tokens};
 
 use super::components::{self, Draw, Sample};
 use super::offscreen::Shot;
@@ -144,21 +144,37 @@ pub fn write(only: &[String]) {
         for sample in page.samples {
             for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
                 let file = format!("{}-{}-{name}.png", page.slug, sample.name);
-                picture(sample, mode).save(dir.join(file)).unwrap();
+                picture(sample, mode, themes::ALL[0]).save(dir.join(file)).unwrap();
             }
         }
     }
 }
 
-fn picture(sample: &Sample, mode: Mode) -> RgbaImage {
+/// The picture of each sample of the page `slug` in the theme `id`, to look at.
+pub fn write_samples(id: &str, slug: &str, dir: &str) {
+    let theme = themes::by_id(id).unwrap_or_else(|| panic!("no theme is called {id}"));
+    std::fs::create_dir_all(dir).unwrap();
+    for sample in components::Page::all()[place(slug)].samples {
+        for (mode, name) in [(Mode::Light, "light"), (Mode::Dark, "dark")] {
+            let file = format!("{slug}-{}-{id}-{name}.png", sample.name);
+            picture(sample, mode, theme).save(Path::new(dir).join(file)).unwrap();
+        }
+    }
+}
+
+fn picture(sample: &Sample, mode: Mode, theme: NamedTheme) -> RgbaImage {
     let stage = |h: Pixels| {
         let sample = *sample;
         let seen = Rc::new(Cell::default());
         let told = seen.clone();
-        let shot = Shot::open(size(px(SAMPLE_W), h), mode, move |_, _| Stage {
-            sample,
-            view: None,
-            seen,
+        let shot = Shot::open(size(px(SAMPLE_W), h), mode, move |window, cx| {
+            theme.apply(cx);
+            Theme::sync_components(window, cx);
+            Stage {
+                sample,
+                view: None,
+                seen,
+            }
         });
         (shot, told.get())
     };

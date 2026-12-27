@@ -11,6 +11,7 @@ wasted.
 cargo run --example gallery   # every component
 cargo run --example gallery -- --docs button   # the code, API and pictures of its page
 cargo run --example gallery -- --window button shots   # each tab of its page, drawn into the folder shots
+cargo run --example gallery -- --samples rose button shots   # each sample of the page in one theme
 cargo run --example gallery -- --narrow button shots   # the same from top to foot, as wide as in the smallest window
 ./check.sh                    # what a pull request has to pass
 ```

@@ -1,7 +1,8 @@
 //! The foundations, every component and the patterns, each on a page of its own: `cargo run --example gallery`.
 //! With `-- --docs` it writes the pictures, the code and the API of the pages in `docs` instead, and shows no window.
 //! With `-- --window button shots` it draws each tab of that page into a folder, with `--narrow` as wide as in the
-//! smallest window, and with `--themes` its first tab in every theme.
+//! smallest window, and with `--themes` its first tab in every theme. `-- --samples rose button shots` draws each of its
+//! samples in that theme.
 
 use std::collections::{HashMap, HashSet};
 
@@ -489,6 +490,7 @@ fn main() {
         }
         ["--window", page, dir] => shots::write_tabs(page, dir),
         ["--themes", page, dir] => shots::write_themes(page, dir),
+        ["--samples", theme, page, dir] => shots::write_samples(theme, page, dir),
         ["--narrow", page, dir] => shots::write_narrow(page, dir),
         // Only the pictures of these pages.
         ["--docs", ..] => {
@@ -497,7 +499,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "gallery [--docs [<page>...] | --window <page> <folder> | --themes <page> <folder> | --narrow <page> <folder>]"
+                "gallery [--docs [<page>...] | --window <page> <folder> | --themes <page> <folder> | --samples <theme> <page> <folder> | --narrow <page> <folder>]"
             );
             std::process::exit(2);
         }
