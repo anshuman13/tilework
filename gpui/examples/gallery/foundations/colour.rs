@@ -174,6 +174,11 @@ fn text(_: &mut Window, cx: &mut App) -> AnyElement {
         ),
         ("accent", c.accent, "Links and where the user is"),
         (
+            "list_selected_text",
+            c.list_selected_text,
+            "The chosen row of a sidebar",
+        ),
+        (
             "on_primary",
             c.on_primary,
             "Text on the main button, and its focus ring",

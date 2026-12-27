@@ -159,6 +159,7 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
         } else {
             c.accent_soft
         },
+        list_selected_text: follow(|c| c.list_selected_text, c.accent),
         text_primary: follow(|c| c.text_primary, c.accent),
         background_primary: follow(|c| c.background_primary, mixed(0.08)),
         background_strong_primary: follow(|c| c.background_strong_primary, chosen),
@@ -400,6 +401,7 @@ mod tests {
         assert_ne!(c.selection, dark().selection);
         assert_ne!(c.accent_soft, dark().accent_soft);
         assert_eq!([c.text_primary, c.border_strong_primary, c.border_focus], [accent; 3]);
+        assert_eq!(c.list_selected_text, accent);
         assert_eq!(c.background_primary, c.accent_soft);
         assert_eq!(c.background_strong_primary, c.list_selected);
         assert_eq!(c.background_selected, c.list_selected);

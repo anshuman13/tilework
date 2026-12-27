@@ -45,6 +45,7 @@ const words: Record<string, string> = {
   list_hover: "A row of a list or a quiet button under the pointer, and what is still loading.",
   list_selected: "The chosen row of a list.",
   list_focus_selected: "The chosen row while the list has the focus.",
+  list_selected_text: "Text and the icon of the chosen row of a `Sidebar`.",
   border: "Lines between rows and parts.",
   border_card: "The edge of a card.",
   border_strong: "The edge of a dialog or menu.",

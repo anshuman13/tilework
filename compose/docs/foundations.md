@@ -24,7 +24,7 @@ What every screen shares, whichever components it uses.
 
 ### Themes
 
-- `Themes` has seven ready themes: Violet, Rose, Blue, Teal, Orange, Graphite and the black and white Ink. Each has its own page, cards, fills, greys and accent. Pass one to `TileworkTheme`.
+- `Themes` has seven ready themes: Violet, Rose, Blue, Teal, Orange, Linear and the black and white Ink. Each has its own page, cards, fills, greys and accent. Pass one to `TileworkTheme`.
 - In the settings of your app keep the `id` of a theme, and get it back with `Themes.byId`.
 - `Themes.of` makes your own from two accents: a dark one for light and a light one for dark.
 - `withAccent` sets your accent on a palette you changed yourself, with the main button and the surfaces that go with it.

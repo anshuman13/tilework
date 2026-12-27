@@ -1161,8 +1161,8 @@ public final class io/github/anshuman13/tilework/colors/Themes {
 	public final fun byId (Ljava/lang/String;)Lio/github/anshuman13/tilework/colors/ThemeColors;
 	public final fun getAll ()Ljava/util/List;
 	public final fun getBlue ()Lio/github/anshuman13/tilework/colors/ThemeColors;
-	public final fun getGraphite ()Lio/github/anshuman13/tilework/colors/ThemeColors;
 	public final fun getInk ()Lio/github/anshuman13/tilework/colors/ThemeColors;
+	public final fun getLinear ()Lio/github/anshuman13/tilework/colors/ThemeColors;
 	public final fun getOrange ()Lio/github/anshuman13/tilework/colors/ThemeColors;
 	public final fun getRose ()Lio/github/anshuman13/tilework/colors/ThemeColors;
 	public final fun getTeal ()Lio/github/anshuman13/tilework/colors/ThemeColors;

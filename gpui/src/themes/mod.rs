@@ -65,8 +65,9 @@ impl PartialEq for NamedTheme {
 
 impl Eq for NamedTheme {}
 
-/// The theme with this id, or none when no version of the library has it.
+/// The theme with this id, or none when no version of the library has it. "graphite" gives [`LINEAR`], which took its place.
 pub fn by_id(id: &str) -> Option<NamedTheme> {
+    let id = if id == "graphite" { "linear" } else { id };
     ALL.into_iter().find(|t| t.id == id)
 }
 
@@ -87,8 +88,9 @@ mod tests {
     #[test]
     fn ids_find_their_theme() {
         let ids = ALL.map(|t| t.id());
-        assert_eq!(ids, ["violet", "rose", "blue", "teal", "orange", "graphite", "ink"]);
+        assert_eq!(ids, ["violet", "rose", "blue", "teal", "orange", "linear", "ink"]);
         assert!(ALL.iter().all(|t| by_id(t.id()) == Some(*t)));
+        assert_eq!(by_id("graphite"), Some(LINEAR));
         assert_eq!(by_id("Rose"), None);
     }
 

@@ -89,7 +89,7 @@ impl SideItem {
     fn draw(self, narrow: bool, to: Option<ScrollHandle>, cx: &App) -> AnyElement {
         let c = Theme::of(cx).c;
         let on = self.on;
-        let color = if on { c.accent } else { c.fg_muted };
+        let color = if on { c.list_selected_text } else { c.fg_muted };
         let mark = self.icon.map(|name| icon(&name, px(16.), color));
         // Without an icon a narrow row still says what it is.
         let first = (narrow && mark.is_none()).then(|| self.label.chars().take(1).collect::<String>());
@@ -111,7 +111,7 @@ impl SideItem {
             .map(|d| {
                 if on {
                     d.bg(c.list_selected)
-                        .text_color(c.accent)
+                        .text_color(c.list_selected_text)
                         .font_weight(FontWeight::MEDIUM)
                 } else {
                     d.text_color(c.fg)

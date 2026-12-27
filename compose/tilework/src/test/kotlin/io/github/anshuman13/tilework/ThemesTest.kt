@@ -10,9 +10,10 @@ import org.junit.Test
 
 class ThemesTest {
     @Test fun idsFindTheirTheme() {
-        val ids = listOf("violet", "rose", "blue", "teal", "orange", "graphite", "ink")
+        val ids = listOf("violet", "rose", "blue", "teal", "orange", "linear", "ink")
         assertEquals(ids, Themes.all.map { it.id })
         assertEquals(Themes.all, ids.map(Themes::byId))
+        assertEquals(Themes.Linear, Themes.byId("graphite"))
         assertEquals(null, Themes.byId("Rose"))
     }
 

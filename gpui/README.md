@@ -64,7 +64,7 @@ left out.
 
 ## Themes
 
-There are seven, each with every colour for light and dark: Violet, Rose, Blue, Teal, Orange, Graphite and Ink, which is black
+There are seven, each with every colour for light and dark: Violet, Rose, Blue, Teal, Orange, Linear and Ink, which is black
 and white. List `themes::ALL` by name where people pick one, and keep its id. Call this after `tilework_gpui::init`.
 
 ```rust,no_run

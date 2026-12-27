@@ -31,7 +31,7 @@ TileworkTheme(Themes.Blue) {
 
 ### Ready themes
 
-`Themes` has seven: Violet, Rose, Blue, Teal, Orange, Graphite and the black and white Ink. An app that picks none gets Violet. Each has a value of its own for the page, cards, fills, lines, text, chosen rows and buttons, in light and in dark. The colours of status, code and charts keep their meaning.
+`Themes` has seven: Violet, Rose, Blue, Teal, Orange, Linear and the black and white Ink. An app that picks none gets Violet. Each has a value of its own for the page, cards, fills, lines, text, chosen rows and buttons, in light and in dark. The colours of status, code and charts keep their meaning.
 
 Show `Themes.all` where people pick one, and keep its `id`: `Themes.byId` gives the theme back.
 
@@ -129,10 +129,10 @@ The ready themes. Each has every colour for light and dark, and all of them pass
 | `Blue` | `ThemeColors` | `none` | Blue links, marks and main button on greys with a little blue. |
 | `Teal` | `ThemeColors` | `none` | Teal links, marks and main button on greys with a little teal. |
 | `Orange` | `ThemeColors` | `none` | Orange links, marks and main button on greys with a little orange. |
-| `Graphite` | `ThemeColors` | `none` | Grey links, marks and main button on cool greys. |
+| `Linear` | `ThemeColors` | `none` | Indigo marks and main button on near-black or white, after the app Linear. |
 | `Ink` | `ThemeColors` | `none` | Black and white: no colour but for status, code and charts. |
 | `all` | `List<ThemeColors>` | `none` | Every theme, in the order a list shows them, `Violet` first. |
-| `byId` | `fun(id: String)` | `none` | The theme with this `id`, or null when no version of the library has it. |
+| `byId` | `fun(id: String)` | `none` | The theme with this `id`, or null when there is none. "graphite" gives `Linear`, which took its place. |
 | `of` | `fun(name: String, light: Color, dark: Color)` | `none` | * Your own theme from two accents: a dark one for the `light` theme and a light one for the `dark` theme. Its id is * its `name`. |
 
 ### ThemeMode
