@@ -516,6 +516,7 @@ pub struct IconButton {
     did: Option<SharedString>,
     round: bool,
     small: bool,
+    plain: bool,
     click: Option<Click>,
     focus: Option<FocusHandle>,
 }
@@ -545,6 +546,7 @@ impl IconButton {
             did: None,
             round: false,
             small: false,
+            plain: false,
             click: None,
             focus: None,
         }
@@ -583,6 +585,12 @@ impl IconButton {
     // A circle without a line, for the end of a line that is not much higher than it.
     pub(crate) fn small(mut self) -> Self {
         self.small = true;
+        self
+    }
+
+    // A circle without a line, between round buttons that have one.
+    pub(crate) fn plain(mut self) -> Self {
+        self.plain = true;
         self
     }
 
@@ -651,7 +659,7 @@ impl RenderOnce for IconButton {
             } else {
                 tokens::H_CONTROL
             })
-            .rounded(if self.round || self.small {
+            .rounded(if self.round || self.small || self.plain {
                 tokens::RADIUS_PILL
             } else {
                 tokens::R_CONTROL

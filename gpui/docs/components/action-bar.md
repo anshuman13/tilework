@@ -37,7 +37,7 @@ impl Render for Photos {
             cx.notify();
         });
         let bar = ActionBar::new("picked", self.picked.len(), none)
-            .child(Button::new("move", "Move").quiet().icon("folder").round())
+            .child(Button::new("move", "Move").icon("folder").round())
             .child(Button::new("archive", "Archive").primary().round());
         div()
             .relative()
@@ -85,7 +85,7 @@ A screen reader says how many rows are picked each time that changes.
 <!-- api -->
 ### ActionBar
 
-What can be done with the rows that are picked, in a bar that floats over the foot of the page. It says how many they are and shows only while there are any. Put it last in a `relative` area around the list. A `Selection` holds the picked rows.
+What can be done with the rows that are picked, in a bar that floats over the foot of the page. It says how many they are and shows only while there are any. Its ends are round, so give it `round` buttons. Put it last in a `relative` area around the list. A `Selection` holds the picked rows.
 
 | Name | What it does |
 | --- | --- |

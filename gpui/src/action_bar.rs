@@ -12,10 +12,15 @@ use crate::theme::Theme;
 use crate::tokens;
 use crate::toolbar::toolbar;
 
+// Its height with one line of actions, the room before its words and that under it.
+const BAR_H: Pixels = px(44.);
+const START: Pixels = px(20.);
+const FOOT: Pixels = px(16.5);
+
 type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 /// What can be done with the rows that are picked, in a bar that floats over the foot of the page. It says how many they
-/// are and shows only while there are any. Put it last in a `relative` area around the list. A
+/// are and shows only while there are any. Its ends are round, so give it [`round`](crate::Button::round) buttons. Put it last in a `relative` area around the list. A
 /// [`Selection`](crate::Selection) holds the picked rows.
 ///
 /// ```
@@ -23,8 +28,8 @@ type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// # use tilework_gpui::*;
 /// # fn example(picked: &Selection) -> impl IntoElement {
 /// ActionBar::new("picked", picked.len(), |_, _, _| println!("none"))
-///     .child(Button::new("move", "Move").quiet().icon("folder"))
-///     .child(Button::new("archive", "Archive").primary())
+///     .child(Button::new("move", "Move").icon("folder").round())
+///     .child(Button::new("archive", "Archive").primary().round())
 /// # }
 /// ```
 #[derive(IntoElement)]
@@ -81,27 +86,31 @@ impl RenderOnce for ActionBar {
             strings.pick_none,
             "close",
         )
+        .plain()
         .on_click(move |e, w, cx| none(e, w, cx));
         let bar = toolbar(self.id, words.clone(), &c)
             // It may take a second line, so its ends are as round as those of one line.
-            .rounded(tokens::H_CONTROL / 2. + tokens::SPACE_6)
+            .rounded(BAR_H / 2.)
+            .min_h(BAR_H)
             .border_1()
             .border_color(c.border_strong)
             .bg(c.surf_overlay)
             .shadow_lg()
             .occlude()
-            .p(tokens::SPACE_6)
-            .pl(tokens::SPACE_16)
-            .text_size(tokens::TEXT_SMALL)
+            .gap(tokens::SPACE_8)
+            .py(tokens::SPACE_6)
+            .pl(START)
+            .pr(tokens::SPACE_8)
+            .text_size(tokens::TEXT_META)
             .text_color(c.fg_strong)
-            .child(div().flex_none().pr(tokens::SPACE_8).child(news(words)))
+            .child(div().flex_none().font_weight(FontWeight::MEDIUM).child(news(words)))
             .children(self.actions)
             .child(cross);
         div()
             .absolute()
             .left_0()
             .right_0()
-            .bottom(tokens::SPACE_16)
+            .bottom(FOOT)
             .px(tokens::SPACE_16)
             .flex()
             .justify_center()
