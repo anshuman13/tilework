@@ -11,7 +11,8 @@ const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 fn colours_and_sizes_are_generated_from_the_token_files() {
     for (names, code) in [
         (&["colours"][..], include_str!("../src/colours.rs")),
-        (&["colours", "themes"], include_str!("../src/themes/named.rs")),
+        (&["colours", "themes", "shapes"], include_str!("../src/themes/named.rs")),
+        (&["shapes"], include_str!("../src/shape.rs")),
         (&["sizes"], include_str!("../src/sizes.rs")),
     ] {
         let read = |name: &&str| fs::read(format!("{ROOT}/tokens/{name}.json")).unwrap();

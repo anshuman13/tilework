@@ -36,7 +36,7 @@ Call `Theme::follow_system`, or `Theme::follow` and `Theme::sync_components` whe
 
 ## Your own accent
 
-The main button, chosen rows and tabs, the focus ring and selected text follow it.
+The main button, chosen rows, tabs, focus ring and selected text follow it.
 
 <details>
 <summary>Code</summary>
@@ -46,6 +46,25 @@ The main button, chosen rows and tabs, the focus ring and selected text follow i
 // The accent for dark, then the one for light.
 let teal = Palettes::accents(rgb(0x00bfa6).into(), rgb(0x0b574b).into());
 Theme::set(teal, cx);
+```
+<!-- end -->
+
+</details>
+
+## Shapes
+
+`Theme::set_shape` changes the sizes and looks of the parts.
+
+<details>
+<summary>Code</summary>
+
+<!-- code: shape -->
+```rust
+// After the colours, which set the default shape.
+let mut shape = Shape::default();
+shape.prop.height = tokens::HEIGHT_SMALL;
+shape.group_header.ground = |c| c.background_row_hover;
+Theme::set_shape(shape, cx);
 ```
 <!-- end -->
 
@@ -83,5 +102,5 @@ Start from `dark()` and `light()`, and replace the fields that differ.
 ## Do and don't
 
 - Do offer the ready themes before you make one.
-- Do take a light step of your colour for dark, and a dark one for light.
-- Don't choose red, amber or green as the accent. They show status.
+- Do take a light step of your colour for dark, and a dark one otherwise.
+- Don't choose red, amber or green, which show status.

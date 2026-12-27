@@ -79,6 +79,8 @@ fn pick(id: &str, cx: &mut App) {
 `Palettes::accents` makes a theme from an accent of your own. To change more, fill in a `Colors`, such as
 `Colors { card: rgb(0x202830).into(), ..dark() }`. `contrast::check(&colors)` lists the pairs that are hard to read; call it in a test of your app.
 
+A theme also has a `Shape`, the sizes and looks of its parts. `Theme::set_shape` gives your own.
+
 ## Icons
 
 Components take the name of a codicon: `Button::new("delete", "Delete").icon("trash")`, or `kit::icon` for the icon alone.

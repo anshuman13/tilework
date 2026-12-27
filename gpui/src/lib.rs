@@ -60,7 +60,8 @@
 //! }
 //! ```
 //!
-//! For colours of your own there is [`Palettes`], and [`contrast::check`] tells which pairs are hard to read.
+//! For colours of your own there is [`Palettes`], and [`contrast::check`] tells which pairs are hard to read. A theme has
+//! the sizes and looks of its parts too, its [`Shape`]; [`Theme::set_shape`] gives your own.
 //!
 //! # Features
 //!
@@ -119,6 +120,7 @@ mod said;
 mod search_menu;
 mod select_keys;
 mod selection;
+pub mod shape;
 mod sidebar;
 mod sizes;
 mod slider;
@@ -157,6 +159,7 @@ pub use prop::Prop;
 pub use rest::Rest;
 pub use search_menu::SearchMenu;
 pub use selection::Selection;
+pub use shape::Shape;
 pub use sidebar::{SideItem, Sidebar};
 pub use strings::Strings;
 pub use theme::{Mode, Palettes, Theme};

@@ -1,12 +1,13 @@
-// The colours in use, light or dark by the app's choice or the system's.
+// The colours and shapes in use, light or dark by the app's choice or the system's.
 use gpui_kit::{App, Global, Hsla, Window, WindowAppearance, linear_color_stop, linear_gradient};
 
 use crate::colours::{self, Colors};
 use crate::hooks::hooks;
 use crate::press::darker_or_lighter;
+use crate::shape::Shape;
 use crate::tokens;
 
-/// The colours in use. Read them with `Theme::of(cx).c` while drawing.
+/// The colours and shapes in use. Read them with `Theme::of(cx).c` and `Theme::of(cx).shape` while drawing.
 ///
 /// ```
 /// # use gpui_kit::*;
@@ -19,10 +20,12 @@ use crate::tokens;
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct Theme {
-    /// Whether they are the dark ones.
+    /// Whether the colours are the dark ones.
     pub dark: bool,
     /// The colours.
     pub c: Colors,
+    /// The sizes and looks of the parts.
+    pub shape: Shape,
     palettes: Palettes,
 }
 
@@ -193,9 +196,14 @@ impl Theme {
         if now.is_some_and(|t| t.dark == dark) {
             return false;
         }
-        let palettes = now.map_or_else(Palettes::default, |t| t.palettes);
+        let (palettes, shape) = now.map_or_else(Default::default, |t| (t.palettes, t.shape));
         let c = palettes.of(dark);
-        cx.set_global(Theme { dark, c, palettes });
+        cx.set_global(Theme {
+            dark,
+            c,
+            shape,
+            palettes,
+        });
         true
     }
 
@@ -214,6 +222,7 @@ impl Theme {
 
     /// Uses the app's own colours, from now on and in both modes. Call it after [`init`](crate::init). With another
     /// `accent` alone, the main button, the chosen rows and tabs, the focus ring, the selection and `accent_soft` go with it.
+    /// The parts get their default shape; for another one, call [`set_shape`](Self::set_shape) after it.
     ///
     /// # Panics
     ///
@@ -225,7 +234,22 @@ impl Theme {
         };
         let dark = Theme::of(cx).dark;
         let c = palettes.of(dark);
-        cx.set_global(Theme { dark, c, palettes });
+        cx.set_global(Theme {
+            dark,
+            c,
+            shape: Shape::default(),
+            palettes,
+        });
+        cx.refresh_windows();
+    }
+
+    /// Gives the parts these sizes and looks, from now on and in both modes. The colours stay.
+    ///
+    /// # Panics
+    ///
+    /// When [`init`](crate::init) has not run.
+    pub fn set_shape(shape: Shape, cx: &mut App) {
+        cx.global_mut::<Theme>().shape = shape;
         cx.refresh_windows();
     }
 
@@ -351,7 +375,7 @@ mod tests {
 
     use gpui_kit::base::text::TextViewDefaults;
     use gpui_kit::component::Theme as Components;
-    use gpui_kit::{Empty, TestAppContext};
+    use gpui_kit::{Empty, TestAppContext, px};
 
     use super::*;
     use crate::{Hooks, dark, light};
@@ -389,6 +413,35 @@ mod tests {
             assert_eq!(Theme::of(cx).c.accent, light().accent);
             Theme::follow(Mode::Dark, WindowAppearance::Light, cx);
             assert_eq!(Theme::of(cx).c.accent, accent);
+        });
+    }
+
+    #[gpui_kit::test]
+    fn a_shape_goes_with_its_theme(cx: &mut TestAppContext) {
+        start(cx);
+        cx.update(|cx| {
+            let heights = |cx: &App| {
+                let shape = Theme::of(cx).shape;
+                [
+                    shape.group_header.height,
+                    shape.prop.height,
+                    shape.search_menu.row_height,
+                ]
+                .map(f32::from)
+            };
+            let release = [32., 20., 33.03];
+            assert_eq!(heights(cx), release);
+            let own = crate::themes::ALL
+                .into_iter()
+                .find(|t| t.shape().prop.height != px(20.));
+            own.unwrap().apply(cx);
+            let changed = heights(cx);
+            assert_ne!(changed, release);
+            Theme::follow(Mode::Dark, WindowAppearance::Light, cx);
+            Theme::follow(Mode::Light, WindowAppearance::Light, cx);
+            assert_eq!(heights(cx), changed);
+            Theme::set(Palettes::default(), cx);
+            assert_eq!(heights(cx), release);
         });
     }
 

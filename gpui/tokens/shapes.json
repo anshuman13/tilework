@@ -1,0 +1,247 @@
+{
+  "note": "The shapes of the parts: their sizes, their type and which colour a part takes. `default` is what a theme has that says nothing. A theme changes values under `themes`, by its id. A size is a number of pixels or a name of src/tokens.rs, an ink is a name of colours.json with how much of it shows, or none. Run `bun tokens/generate.ts` after a change.",
+  "choices": {
+    "Tint": {
+      "use": "How the colour of a mark tints the ground of a header.",
+      "values": {
+        "Flat": "The same from side to side, in place of the ground.",
+        "Fading": "Over the ground, from the left to nothing at the right."
+      }
+    },
+    "Place": {
+      "use": "Where the arrow of a header that folds stands.",
+      "values": { "Start": "Before the mark.", "End": "After the name and the count." }
+    },
+    "Rules": {
+      "use": "Which parts of a menu have a line over them, and how wide it is.",
+      "values": {
+        "Unnamed": "Those without a name, as wide as an entry.",
+        "Every": "All but the first, from edge to edge."
+      }
+    }
+  },
+  "parts": {
+    "group_header": {
+      "use": "A [`GroupHeader`](crate::GroupHeader).",
+      "values": {
+        "height": { "use": "Its height.", "default": "h_list" },
+        "start": { "use": "Before its first part.", "default": "space_8" },
+        "gap": { "use": "Between its parts.", "default": "space_8" },
+        "end": { "use": "After the part that can be pressed, without a button.", "default": 0 },
+        "button_gap": { "use": "Before the button.", "default": "space_4" },
+        "button_end": { "use": "After the button.", "default": "space_4" },
+        "small_button": { "use": "Whether the button is a small circle.", "default": false },
+        "icon": { "use": "Side of the mark.", "default": "icon_row" },
+        "text": { "type": "ink", "use": "The name.", "default": "fg_strong" },
+        "ground": { "type": "ink", "use": "Its ground.", "default": "card" },
+        "hover": { "type": "ink", "use": "Over the ground while the pointer is on it.", "default": "list_hover" },
+        "tint": { "type": "Tint", "use": "How a tinted one has the colour of its mark.", "default": "Flat" },
+        "tint_part": { "type": "part", "use": "How much of that colour it has.", "default": "tint" },
+        "arrow": { "type": "Place", "use": "Where the arrow is.", "default": "End" },
+        "arrow_open": { "type": "icon", "use": "The arrow of an open group.", "default": "chevron-down" },
+        "arrow_shut": { "type": "icon", "use": "The arrow of a closed group.", "default": "chevron-right" },
+        "arrow_size": { "use": "Side of the arrow.", "default": "icon_small" },
+        "arrow_gap": { "use": "After the arrow, with the gap.", "default": 0 },
+        "arrow_rest": { "type": "part", "use": "How much of the arrow shows while the pointer is elsewhere.", "default": 1 }
+      }
+    },
+    "action_bar": {
+      "use": "An [`ActionBar`](crate::ActionBar).",
+      "values": {
+        "height": { "use": "Its height with one line of actions.", "default": 42 },
+        "radius": { "use": "Its corners.", "default": 20 },
+        "start": { "use": "Before its words.", "default": "space_16" },
+        "end": { "use": "After the cross.", "default": "space_6" },
+        "gap": { "use": "Between its actions.", "default": "space_4" },
+        "words_gap": { "use": "After its words, with the gap.", "default": "space_8" },
+        "text": { "use": "Size of its words.", "default": "text_small" },
+        "weight": { "type": "weight", "use": "Weight of its words. None is that of the text around it.", "default": null },
+        "round_cross": { "use": "Whether the cross is a circle.", "default": false },
+        "foot": { "use": "Under it.", "default": "space_16" }
+      }
+    },
+    "pill": {
+      "use": "A tab of [`Choices::pills`](crate::Choices::pills).",
+      "values": {
+        "inset": { "use": "At both sides of its text.", "default": "space_12" },
+        "text": { "use": "Size of its text.", "default": "text_small" },
+        "text_on": { "type": "ink", "use": "Text of the chosen one.", "default": "list_selected_text" },
+        "ground": { "type": "ink", "use": "Ground of the others.", "default": "none" },
+        "ground_on": { "type": "ink", "use": "Ground of the chosen one.", "default": "list_selected" },
+        "line": { "type": "ink", "use": "Edge of the others.", "default": "border" },
+        "line_on": { "type": "ink", "use": "Edge of the chosen one.", "default": "list_selected" }
+      }
+    },
+    "prop": {
+      "use": "A [`Prop`](crate::Prop).",
+      "values": {
+        "height": { "use": "Its height.", "default": "h_pill" },
+        "start": { "use": "Before its icon.", "default": "space_8" },
+        "gap": { "use": "Between its icon and its text.", "default": "space_4" },
+        "text": { "use": "Size of its text.", "default": "text_meta" },
+        "weight": { "type": "weight", "use": "Weight of its text. None is that of the text around it.", "default": null },
+        "icon": { "use": "Side of its icon and its ring.", "default": "icon_small" }
+      }
+    },
+    "filter_bar": {
+      "use": "A [`FilterBar::framed`](crate::FilterBar::framed).",
+      "values": {
+        "height": { "use": "Its height with one line of filters.", "default": "height_large" },
+        "inset": { "use": "At both sides of its filters.", "default": "space_8" },
+        "ground": { "type": "ink", "use": "Its ground.", "default": "card" },
+        "line": { "type": "ink", "use": "Edge of a filter and between its parts.", "default": "border_card" },
+        "filter_radius": { "use": "Corners of a filter.", "default": "radius_pill" },
+        "weight": { "type": "weight", "use": "Weight of what a filter looks at and of its values. None is that of the text around it.", "default": null }
+      }
+    },
+    "search_menu": {
+      "use": "A [`SearchMenu`](crate::SearchMenu).",
+      "values": {
+        "width": { "use": "Its width.", "default": 240 },
+        "nested_width": { "use": "Its width when it opens others at its side.", "default": 240 },
+        "side_min": { "use": "The least width of a menu at the side.", "default": 200 },
+        "side_max": { "use": "The most width of a menu at the side.", "default": 320 },
+        "max_height": { "use": "The most height of its entries, which scroll.", "default": 320 },
+        "radius": { "use": "Its corners.", "default": "r_menu" },
+        "edge": { "use": "Around the field and the entries together.", "default": "space_4" },
+        "inset": { "use": "Around the entries.", "default": "space_4" },
+        "scroll_bar": { "use": "Whether a bar shows while its entries scroll.", "default": true },
+        "head_height": { "use": "Height of the field with the line under it.", "default": 25 },
+        "head_start": { "use": "Before the field.", "default": "space_12" },
+        "head_icon": { "use": "Whether the field starts with a magnifying glass.", "default": true },
+        "head_text": { "use": "Size of the text in the field.", "default": "text_body" },
+        "row_height": { "use": "Height of an entry.", "default": 33.03 },
+        "row_gap": { "use": "Between the parts of an entry.", "default": "space_8" },
+        "row_radius": { "use": "Corners of an entry.", "default": 6 },
+        "side_row_end": { "use": "After an entry of a menu at the side.", "default": "space_8" },
+        "text_lit": { "type": "ink", "use": "Text of the marked entry.", "default": "fg" },
+        "icon_lit": { "type": "ink", "use": "Icon of the marked entry.", "default": "fg_muted" },
+        "note": { "type": "ink", "use": "The note of an entry, and the arrow of one with a menu at its side.", "default": "fg_muted" },
+        "box_size": { "use": "Side of a check box.", "default": "mark" },
+        "box_rest": { "use": "Whether the check box of an entry that is off shows while the entry is not marked.", "default": true },
+        "name_height": { "use": "Height of the name over a part.", "default": 31.42 },
+        "rule": { "type": "ink", "use": "The line under the field and between parts.", "default": "border" },
+        "rules": { "type": "Rules", "use": "Which parts have a line over them.", "default": "Unnamed" },
+        "rule_space": { "use": "Over and under a line between parts.", "default": "space_4" },
+        "nothing_centred": { "use": "Whether the words for no result stand in the middle.", "default": true }
+      }
+    },
+    "command_palette": {
+      "use": "A [`CommandPalette::about`](crate::CommandPalette::about).",
+      "values": {
+        "width": { "use": "Its width.", "default": "w_reading" },
+        "edge": { "use": "From its edge to a command. The least is 4.", "default": "space_4" },
+        "about_height": { "use": "Height of the chip that says what the commands act on.", "default": "height_small" },
+        "field_height": { "use": "Height of its field.", "default": "h_bar" },
+        "row_height": { "use": "Height of a command.", "default": "row_h" },
+        "row_space": { "use": "Under a command.", "default": 0 },
+        "row_gap": { "use": "Between the parts of a command.", "default": "space_8" }
+      }
+    },
+    "choose": {
+      "use": "A [`Choose`](crate::menu::Choose) with a width of its own.",
+      "values": {
+        "centred": { "use": "Whether its text stands in the middle.", "default": true }
+      }
+    }
+  },
+  "themes": {
+    "linear": {
+      "group_header": {
+        "height": 36,
+        "start": 10,
+        "gap": 9,
+        "end": "space_8",
+        "button_gap": 0,
+        "button_end": "space_8",
+        "small_button": true,
+        "icon": "icon",
+        "text": "fg",
+        "ground": "background_row_hover",
+        "hover": "none",
+        "tint": "Fading",
+        "tint_part": 0.045,
+        "arrow": "Start",
+        "arrow_open": "fold-open",
+        "arrow_shut": "fold-shut",
+        "arrow_size": "icon",
+        "arrow_gap": 1,
+        "arrow_rest": 0.25
+      },
+      "action_bar": {
+        "height": 44,
+        "radius": 22,
+        "start": 19,
+        "end": 7,
+        "gap": "space_8",
+        "words_gap": 0,
+        "text": "text_meta",
+        "weight": "medium",
+        "round_cross": true,
+        "foot": 16.5
+      },
+      "pill": {
+        "inset": 10,
+        "text": "text_meta",
+        "text_on": "fg_strong",
+        "ground": "field",
+        "ground_on": "background_hover",
+        "line": "border_card",
+        "line_on": "border_card"
+      },
+      "prop": {
+        "height": "height_small",
+        "start": 7,
+        "gap": "space_6",
+        "text": 12.5,
+        "weight": "medium",
+        "icon": "icon"
+      },
+      "filter_bar": {
+        "height": 44.5,
+        "inset": 10,
+        "ground": "background_row_hover",
+        "line": "border_strong",
+        "filter_radius": 6,
+        "weight": "medium"
+      },
+      "search_menu": {
+        "nested_width": 194,
+        "side_min": 201,
+        "max_height": 420,
+        "radius": "r_dialog",
+        "edge": 0,
+        "inset": "space_6",
+        "scroll_bar": false,
+        "head_height": 37,
+        "head_start": 14,
+        "head_icon": false,
+        "head_text": "text_small",
+        "row_height": "h_list",
+        "row_gap": 9,
+        "row_radius": "r_control",
+        "side_row_end": "space_12",
+        "text_lit": "fg_strong",
+        "icon_lit": "fg_strong",
+        "note": "fg_muted 55%",
+        "box_size": "icon",
+        "box_rest": false,
+        "name_height": "h_nav",
+        "rule": "border_strong 60%",
+        "rules": "Every",
+        "rule_space": "space_6",
+        "nothing_centred": false
+      },
+      "command_palette": {
+        "width": 720,
+        "edge": "space_6",
+        "about_height": 22,
+        "field_height": 52,
+        "row_height": 42,
+        "row_space": "space_4",
+        "row_gap": 9
+      },
+      "choose": { "centred": false }
+    }
+  }
+}

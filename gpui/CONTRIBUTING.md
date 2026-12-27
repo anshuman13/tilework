@@ -38,6 +38,7 @@ The pages in `docs/foundations` and `docs/patterns` work the same way, without a
 - Colours come from the theme and sizes from `tokens`. The words a component shows by itself come from `Strings`.
 - An icon button has a label.
 - A public item has documentation, and a component has an example in it and a page in the gallery. Tests check most of this.
+- What a theme can change in the size or look of a part is a value of `tokens/shapes.json`, with one default for all themes.
 - To change a colour or a shared size, edit `tokens/colours.json` or `tokens/sizes.json` and run `bun tokens/generate.ts`. The phone library has the same files, so run its generator too.
 - A font or icon from elsewhere needs a line in `NOTICES`.
 - One change per commit, with an imperative subject of 50 characters or fewer.

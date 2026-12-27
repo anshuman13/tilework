@@ -1,8 +1,9 @@
-//! The ready themes, each with a full set of colours for light and dark. An app lets people pick one by its name and
+//! The ready themes, each with a full set of colours for light and dark and the shapes of the parts. An app lets people pick one by its name and
 //! keeps the id.
 use gpui_kit::App;
 
 use crate::colours::Colors;
+use crate::shape::Shape;
 use crate::theme::{Palettes, Theme};
 
 mod named;
@@ -25,6 +26,7 @@ pub struct NamedTheme {
     name: &'static str,
     dark: fn() -> Colors,
     light: fn() -> Colors,
+    shape: fn() -> Shape,
 }
 
 impl NamedTheme {
@@ -46,7 +48,12 @@ impl NamedTheme {
         }
     }
 
-    /// Shows the app in this theme, from now on and in both modes. Call it after [`init`](crate::init), and
+    /// The sizes and looks of its parts, the same in dark and light.
+    pub fn shape(&self) -> Shape {
+        (self.shape)()
+    }
+
+    /// Shows the app in this theme, with its colours and its shape, from now on and in both modes. Call it after [`init`](crate::init), and
     /// [`Theme::sync_components`](crate::Theme::sync_components) after it.
     ///
     /// # Panics
@@ -54,6 +61,7 @@ impl NamedTheme {
     /// When [`init`](crate::init) has not run.
     pub fn apply(&self, cx: &mut App) {
         Theme::set(self.palettes(), cx);
+        Theme::set_shape(self.shape(), cx);
     }
 }
 

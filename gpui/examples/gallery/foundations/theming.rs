@@ -95,7 +95,7 @@ fn check(_: &mut Window, cx: &mut App) -> AnyElement {
 #[cfg(test)]
 mod tests {
     use gpui_kit::{TestAppContext, rgb};
-    use tilework_gpui::{Palettes, Theme, contrast, themes};
+    use tilework_gpui::{Palettes, Shape, Theme, contrast, themes, tokens};
 
     #[gpui_kit::test]
     fn the_colours_of_the_page_can_be_read(cx: &mut TestAppContext) {
@@ -111,6 +111,13 @@ mod tests {
             // The accent for dark, then the one for light.
             let teal = Palettes::accents(rgb(0x00bfa6).into(), rgb(0x0b574b).into());
             Theme::set(teal, cx);
+            // docs: end
+            // docs: shape
+            // After the colours, which set the default shape.
+            let mut shape = Shape::default();
+            shape.prop.height = tokens::HEIGHT_SMALL;
+            shape.group_header.ground = |c| c.background_row_hover;
+            Theme::set_shape(shape, cx);
             // docs: end
             assert_eq!(contrast::check(&teal.dark), []);
             assert_eq!(contrast::check(&teal.light), []);
