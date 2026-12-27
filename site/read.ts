@@ -72,6 +72,7 @@ const PHONE_GROUPS: Record<string, string> = {
   "nav-bar": "Navigation",
   "nav-rail": "Navigation",
   "floating-bar": "Navigation",
+  "floating-header": "Navigation",
   "side-drawer": "Navigation",
   "pull-to-refresh": "Navigation",
   "text-dialog": "Over the page",
@@ -82,6 +83,7 @@ const PHONE_GROUPS: Record<string, string> = {
   "stat-tile": "Content",
   "key-value-list": "Content",
   meter: "Content",
+  "round-card": "Content",
   markdown: "Content",
   carousel: "Content",
   steps: "Content",
@@ -93,6 +95,8 @@ const PHONE_GROUPS: Record<string, string> = {
 };
 /** What to take when a component is only in the other library. */
 export const INSTEAD: Record<string, string> = {
+  "floating-header": "page-header",
+  "round-card": "card",
   fab: "button",
   "inline-field": "text-field",
   "nav-bar": "sidebar",
