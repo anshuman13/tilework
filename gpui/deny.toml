@@ -3,6 +3,15 @@
 all-features = true
 targets = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
 
+[advisories]
+# Fails the check once an exception below is no longer needed, as a reminder to remove it.
+unused-ignored-advisory = "deny"
+ignore = [
+    # FIXME: remove when gpui_platform_linux no longer needs zbus 5, which has no fixed release.
+    # Until then a bad D-Bus message can cut a Linux app off from the bus.
+    { id = "RUSTSEC-2026-0724", reason = "zbus 5 has no fix; gpui_platform_linux 0.3.0 needs it" },
+]
+
 [licenses]
 allow = [
     "0BSD",
