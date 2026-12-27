@@ -18,6 +18,9 @@ type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 // The most a chip is wide before its text is cut, and the line of its ring.
 const MOST_W: Pixels = px(200.);
 const RING: Pixels = px(1.5);
+// Between the size of small text and that of a note.
+const TEXT: Pixels = px(12.5);
+const END: Pixels = px(9.);
 
 /// One thing that is known of a row or card, such as its project, in a small outlined chip. It only tells, until it has an
 /// `on_click` or opens a [`SearchMenu`](crate::SearchMenu) to change it.
@@ -117,7 +120,7 @@ impl Selectable for Prop {
 
 // A ring that is filled from the top, clockwise.
 fn ring(part: f32, line: Hsla, fill: Hsla) -> Div {
-    let size = tokens::ICON_SMALL;
+    let size = tokens::ICON;
     let whole = part > 0.995;
     let base = div()
         .flex_none()
@@ -163,20 +166,22 @@ impl RenderOnce for Prop {
             .flex()
             .flex_none()
             .items_center()
-            .gap(tokens::SPACE_4)
-            .h(tokens::H_PILL)
+            .gap(tokens::SPACE_6)
+            .h(tokens::HEIGHT_SMALL)
             .max_w(MOST_W)
-            .px(tokens::SPACE_8)
+            .pl(tokens::SPACE_8)
+            .pr(END)
             .rounded_full()
             .border_1()
             .border_color(c.border_card)
-            .text_size(tokens::TEXT_META)
+            .text_size(TEXT)
+            .font_weight(FontWeight::MEDIUM)
             .text_color(c.fg_muted)
             .when(lit, |d| d.bg(c.list_hover))
             .children(self.done.map(|part| ring(part, c.border_strong, c.accent)))
             .children(
                 self.icon
-                    .map(|(name, color)| icon(&name, tokens::ICON_SMALL, color.unwrap_or(c.fg_muted))),
+                    .map(|(name, color)| icon(&name, tokens::ICON, color.unwrap_or(c.fg_muted))),
             )
             .child(kit::name_in(self.text.clone(), &cut));
         if !presses {

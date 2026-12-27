@@ -26,6 +26,7 @@ middle number and has a line that starts with "Breaking:".
   shows only while the pointer or the keys are on it.
 - `ActionBar` is 44 high with one line of actions, and its cross is round.
 - `Choices::pills` has smaller text, and the chosen one is filled with grey in place of the accent.
+- `Prop` is 24 high, with medium text and a larger icon.
 
 ## [0.5.0] - 2026-12-27
 
