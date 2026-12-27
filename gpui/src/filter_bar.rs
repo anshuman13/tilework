@@ -21,10 +21,6 @@ type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 // The most the values of a filter are wide before they are cut.
 const MOST_W: Pixels = px(200.);
-// The box around a framed row, and the corners of the filters in it.
-const BOX_H: Pixels = px(44.5);
-const BOX_X: Pixels = px(11.);
-const BOX_CHIP_R: Pixels = px(6.);
 
 /// One filter of a [`FilterBar`]: what it looks at, how it compares and with which values.
 ///
@@ -97,7 +93,9 @@ impl Filter {
     }
 
     fn draw(self, framed: bool, window: &mut Window, cx: &mut App) -> AnyElement {
-        let c = Theme::of(cx).c;
+        let Theme { c, shape, .. } = *Theme::of(cx);
+        let s = shape.filter_bar;
+        let weight = s.weight.filter(|_| framed);
         let own = |part: &str| ElementId::from(SharedString::from(format!("{}-{part}", self.id)));
         let mut said = self.name.to_string();
         let mut parts = vec![
@@ -108,7 +106,7 @@ impl Filter {
                 .gap(tokens::SPACE_6)
                 .px(tokens::SPACE_8)
                 .text_color(c.fg_muted)
-                .when(framed, |d| d.font_weight(FontWeight::MEDIUM))
+                .when_some(weight, |d, weight| d.font_weight(weight))
                 .children(self.icon.map(|name| icon(&name, tokens::ICON_SMALL, c.fg_muted)))
                 .child(self.name.clone())
                 .into_any_element(),
@@ -124,7 +122,7 @@ impl Filter {
         }
         if let Some((now, entries)) = self.values {
             said = format!("{said} {now}");
-            let part = Part::new(own("values"), now, said.clone().into(), c.fg_strong).strong(framed);
+            let part = Part::new(own("values"), now, said.clone().into(), c.fg_strong).weight(weight);
             let menu = SearchMenu::new(own("values-menu"), part, entries);
             parts.push(menu.placeholder(self.name.clone()).several().into_any_element());
         }
@@ -139,7 +137,7 @@ impl Filter {
                 .on_click(move |e, w, cx| remove(e, w, cx));
             parts.push(tip_stop(cross, &id, Some(label.into()), None, false, window, cx).into_any_element());
         }
-        let line = if framed { c.border_strong } else { c.border_card };
+        let line = if framed { (s.line)(&c) } else { c.border_card };
         let last = parts.len() - 1;
         let parts = parts.into_iter().enumerate().map(|(i, part)| {
             div()
@@ -161,7 +159,7 @@ impl Filter {
             .rounded_full()
             .border_1()
             .border_color(line)
-            .when(framed, |d| d.rounded(BOX_CHIP_R).bg(c.field))
+            .when(framed, |d| d.rounded(s.filter_radius).bg(c.field))
             .text_size(tokens::TEXT_META)
             .children(parts)
             .into_any_element()
@@ -191,7 +189,7 @@ struct Part {
     text: SharedString,
     label: SharedString,
     color: Hsla,
-    strong: bool,
+    weight: Option<FontWeight>,
     open: bool,
 }
 
@@ -202,13 +200,13 @@ impl Part {
             text,
             label,
             color,
-            strong: false,
+            weight: None,
             open: false,
         }
     }
 
-    fn strong(mut self, strong: bool) -> Self {
-        self.strong = strong;
+    fn weight(mut self, weight: Option<FontWeight>) -> Self {
+        self.weight = weight;
         self
     }
 }
@@ -243,7 +241,7 @@ impl RenderOnce for Part {
             .max_w(MOST_W)
             .px(tokens::SPACE_8)
             .text_color(self.color)
-            .when(self.strong, |d| d.font_weight(FontWeight::MEDIUM))
+            .when_some(self.weight, |d, weight| d.font_weight(weight))
             .when(self.open, |d| d.bg(c.list_hover))
             .child(kit::name_in(self.text.clone(), &cut));
         let part = tip_stop(part, &self.id, None, None, false, window, cx);
@@ -325,7 +323,8 @@ impl FilterBar {
 
 impl RenderOnce for FilterBar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let c = Theme::of(cx).c;
+        let Theme { c, shape, .. } = *Theme::of(cx);
+        let s = shape.filter_bar;
         let strings = hooks().strings;
         let own = |part: &str| ElementId::from(SharedString::from(format!("{}-{part}", self.id)));
         let add = (!self.add.is_empty()).then(|| {
@@ -344,12 +343,12 @@ impl RenderOnce for FilterBar {
             .collect();
         let bar = toolbar(self.id.clone(), self.label, &c);
         let bar = if self.framed {
-            bar.min_h(BOX_H)
-                .px(BOX_X - tokens::LINE)
+            bar.min_h(s.height)
+                .px(s.inset)
                 .py(tokens::SPACE_6)
                 .gap(tokens::SPACE_8)
                 .rounded(tokens::R_CONTROL)
-                .bg(c.background_row_hover)
+                .bg((s.ground)(&c))
                 .border_1()
         } else {
             bar.p_0().min_h(tokens::H_CONTROL).bg(transparent_black()).border_b_0()

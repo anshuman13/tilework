@@ -12,15 +12,10 @@ use crate::theme::Theme;
 use crate::tokens;
 use crate::toolbar::toolbar;
 
-// Its height with one line of actions, the room before its words and that under it.
-const BAR_H: Pixels = px(44.);
-const START: Pixels = px(20.);
-const FOOT: Pixels = px(16.5);
-
 type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 /// What can be done with the rows that are picked, in a bar that floats over the foot of the page. It says how many they
-/// are and shows only while there are any. Its ends are round, so give it [`round`](crate::Button::round) buttons. Put it last in a `relative` area around the list. A
+/// are and shows only while there are any. Put it last in a `relative` area around the list. A
 /// [`Selection`](crate::Selection) holds the picked rows.
 ///
 /// ```
@@ -28,8 +23,8 @@ type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// # use tilework_gpui::*;
 /// # fn example(picked: &Selection) -> impl IntoElement {
 /// ActionBar::new("picked", picked.len(), |_, _, _| println!("none"))
-///     .child(Button::new("move", "Move").icon("folder").round())
-///     .child(Button::new("archive", "Archive").primary().round())
+///     .child(Button::new("move", "Move").quiet().icon("folder"))
+///     .child(Button::new("archive", "Archive").primary())
 /// # }
 /// ```
 #[derive(IntoElement)]
@@ -77,7 +72,8 @@ impl RenderOnce for ActionBar {
         if self.n == 0 {
             return div();
         }
-        let c = Theme::of(cx).c;
+        let Theme { c, shape, .. } = *Theme::of(cx);
+        let s = shape.action_bar;
         let strings = hooks().strings;
         let words = (strings.picked)(self.n);
         let none = self.none;
@@ -86,31 +82,37 @@ impl RenderOnce for ActionBar {
             strings.pick_none,
             "close",
         )
-        .plain()
         .on_click(move |e, w, cx| none(e, w, cx));
+        let cross = if s.round_cross { cross.plain() } else { cross };
         let bar = toolbar(self.id, words.clone(), &c)
             // It may take a second line, so its ends are as round as those of one line.
-            .rounded(BAR_H / 2.)
-            .min_h(BAR_H)
+            .rounded(s.radius)
+            .min_h(s.height)
             .border_1()
             .border_color(c.border_strong)
             .bg(c.surf_overlay)
             .shadow_lg()
             .occlude()
-            .gap(tokens::SPACE_8)
+            .gap(s.gap)
             .py(tokens::SPACE_6)
-            .pl(START - tokens::LINE)
-            .pr(tokens::SPACE_8 - tokens::LINE)
-            .text_size(tokens::TEXT_META)
+            .pl(s.start)
+            .pr(s.end)
+            .text_size(s.text)
             .text_color(c.fg_strong)
-            .child(div().flex_none().font_weight(FontWeight::MEDIUM).child(news(words)))
+            .child(
+                div()
+                    .flex_none()
+                    .pr(s.words_gap)
+                    .when_some(s.weight, |d, weight| d.font_weight(weight))
+                    .child(news(words)),
+            )
             .children(self.actions)
             .child(cross);
         div()
             .absolute()
             .left_0()
             .right_0()
-            .bottom(FOOT)
+            .bottom(s.foot)
             .px(tokens::SPACE_16)
             .flex()
             .justify_center()

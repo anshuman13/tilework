@@ -58,14 +58,34 @@ impl Render for Bookings {
 
 ### Tinted
 
-With `tinted`, the ground starts with a little of the colour of the mark at the left.
+For the one group to look at first, `tinted` gives the ground the colour of the mark.
 
-![Three headers, Under way, Waiting and Done, each with a trace of its colour at the left](images/group-header-tinted-light.png)
+![Waits for you 1 on a yellow ground](images/group-header-tinted-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: tinted -->
+```rust
+GroupHeader::new("asks", "Waits for you")
+    .mark("mark-question", c.warn)
+    .count(1)
+    .tinted()
+```
+<!-- end -->
+
+</details>
+
+### Closed
+
+With `on_fold`, an arrow shows whether the group is open. A [theme](../foundations/theming.md) says where it stands.
+
+![Three closed headers, Under way, Waiting and Done, each in the colour of its mark](images/group-header-folded-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: folded -->
 ```rust
 let states = [
     ("Under way", "mark-half", c.mark_going, 2),
@@ -95,7 +115,7 @@ let heads = states.map(|(name, mark, color, n)| {
 ## Do and don't
 
 - Do keep a group with no rows out of the list.
-- Do tint all headers of a list, or none.
+- Don't tint more than two groups, unless the tint of your theme is faint.
 
 ## Keyboard
 
@@ -123,9 +143,9 @@ The line over rows that have something in common, such as their state: its mark,
 | `GroupHeader::new(id, label)` | A line with this name. |
 | `.mark(name, color)` | The icon of what the rows have in common, in its colour. |
 | `.count(n)` | How many rows there are. A screen reader says it after the name. |
-| `.tinted()` | Starts the ground at the left with a little of the colour of the mark, which is gone at the right. |
+| `.tinted()` | Tints the ground in the colour of the mark, all of it or from the left, as the [shape] of the theme says. |
 | `.on_add(label, add)` | Adds a button at the end that makes a new row in this group. `label` is what it does, such as "New task". |
-| `.on_fold(open, fold)` | A press closes the group or opens it again. Draw its rows only while it is `open`. A triangle before the mark, faint until the pointer is on the header, shows which it is. |
+| `.on_fold(open, fold)` | A press closes the group or opens it again. Draw its rows only while it is `open`. An arrow shows which it is. |
 <!-- end -->
 
 </details>

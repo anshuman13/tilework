@@ -31,7 +31,7 @@ impl Render for Photos {
             cx.notify();
         });
         let bar = ActionBar::new("picked", self.picked.len(), none)
-            .child(Button::new("move", "Move").icon("folder").round())
+            .child(Button::new("move", "Move").quiet().icon("folder").round())
             .child(Button::new("archive", "Archive").primary().round());
         div()
             .relative()

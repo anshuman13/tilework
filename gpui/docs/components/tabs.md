@@ -80,7 +80,7 @@ Choices::tabs("many", "Parts of the trip", parts, 0)
 
 For views of one list, such as open and done, `Choices::pills` has round ends and no line.
 
-![Open with a 4 is filled, Done and All are plain, and all have a border](images/tabs-pills-light.png)
+![Open with a 4 is filled, Done and All have a border](images/tabs-pills-light.png)
 
 <details>
 <summary>Code</summary>

@@ -10,6 +10,7 @@ use gpui_kit::*;
 use crate::colours::Colors;
 use crate::kit::{self, icon};
 use crate::reveal::TabRow;
+use crate::shape::PillShape;
 use crate::theme::Theme;
 use crate::tip::tip_stop;
 use crate::tokens;
@@ -470,7 +471,7 @@ impl Choices {
     }
 
     // The choice at `i`. `here` is whether the keys are on it.
-    fn part(&self, i: usize, here: bool, ring: bool, c: &Colors) -> impl Element + use<> {
+    fn part(&self, i: usize, here: bool, ring: bool, c: &Colors, pills: &PillShape) -> impl Element + use<> {
         let item = &self.items[i];
         let on = self.at == Some(i);
         let off = self.disabled || item.disabled;
@@ -478,7 +479,7 @@ impl Choices {
         let part = match self.form {
             Form::Radio => radio(i, item, on, ring, c),
             Form::Tabs => tab(i, item, on, ring, c),
-            Form::Pills => pill(i, item, on, ring, c),
+            Form::Pills => pill(i, item, on, ring, c, pills),
             Form::Segments => kit::segment(i, item.label.clone(), on, c).when(ring, |d| d.border_color(c.focus)),
         };
         part.aria_label(kit::counted(&item.label, item.count))
@@ -564,11 +565,11 @@ fn tab(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<D
         )
 }
 
-fn pill(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<Div> {
-    let (ink, ground) = if on {
-        (c.fg_strong, c.background_hover)
+fn pill(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors, s: &PillShape) -> Stateful<Div> {
+    let (ink, ground, line) = if on {
+        ((s.text_on)(c), (s.ground_on)(c), (s.line_on)(c))
     } else {
-        (c.fg_muted, c.field)
+        (c.fg_muted, (s.ground)(c), (s.line)(c))
     };
     div()
         .id(id)
@@ -579,16 +580,19 @@ fn pill(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<
         .items_center()
         .gap(tokens::SPACE_6)
         .h(tokens::H_CONTROL)
-        .px(tokens::SPACE_12 - tokens::LINE * 2.)
+        .px(s.inset)
         .rounded_full()
         .border_1()
-        .border_color(if ring { c.focus } else { c.border_card })
+        .border_color(if ring { c.focus } else { line })
         .bg(ground)
-        .text_size(tokens::TEXT_META)
+        .text_size(s.text)
         .font_weight(FontWeight::MEDIUM)
         .text_color(ink)
         .child(item.label.clone())
-        .children(item.count.map(|n| div().child(n.to_string())))
+        .children(
+            item.count
+                .map(|n| div().text_size(tokens::TEXT_META).child(n.to_string())),
+        )
 }
 
 #[derive(Clone)]
@@ -599,7 +603,7 @@ struct Kept {
 
 impl RenderOnce for Choices {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let c = Theme::of(cx).c;
+        let Theme { c, shape, .. } = *Theme::of(cx);
         let (form, at, disabled) = (self.form, self.at, self.disabled);
         let kept = window.use_keyed_state(self.id.clone(), cx, |_, cx| Kept {
             focus: cx.focus_handle(),
@@ -614,7 +618,7 @@ impl RenderOnce for Choices {
         let parts: Vec<_> = (0..self.items.len())
             .map(|i| {
                 let here = focused && ring_at == Some(i);
-                self.part(i, here, here && keys, &c)
+                self.part(i, here, here && keys, &c, &shape.pill)
             })
             .collect();
         let Self {
@@ -692,7 +696,9 @@ mod tests {
         let told = |choices: Choices| {
             [0, 1, 2].map(|i| {
                 let mut node = Node::new(Role::Unknown);
-                choices.part(i, false, false, &dark()).write_a11y_info(&mut node);
+                choices
+                    .part(i, false, false, &dark(), &PillShape::default())
+                    .write_a11y_info(&mut node);
                 node.is_disabled()
             })
         };

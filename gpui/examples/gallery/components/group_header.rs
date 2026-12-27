@@ -5,7 +5,8 @@ use super::{Act, Sample};
 
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Bookings { open: true }).into()),
-    Sample::still("tinted", tinted).after(&[Act::Hover(200., 18.)], 0.),
+    Sample::still("tinted", tinted),
+    Sample::still("folded", folded).after(&[Act::Hover(200., 18.)], 0.),
 ];
 
 // docs: example
@@ -46,6 +47,17 @@ impl Render for Bookings {
 fn tinted(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: tinted
+    GroupHeader::new("asks", "Waits for you")
+        .mark("mark-question", c.warn)
+        .count(1)
+        .tinted()
+        // docs: end
+        .into_any_element()
+}
+
+fn folded(_: &mut Window, cx: &mut App) -> AnyElement {
+    let c = Theme::of(cx).c;
+    // docs: folded
     let states = [
         ("Under way", "mark-half", c.mark_going, 2),
         ("Waiting", "mark-empty", c.fg_muted, 5),

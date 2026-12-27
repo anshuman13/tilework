@@ -42,9 +42,9 @@ impl Render for Trip {
 
 ### Several at once
 
-With `several`, each entry has a check box and the menu stays open. A box that is off shows only while the pointer or the keys are on its entry.
+With `several`, each entry has a check box and the menu stays open.
 
-![Three trips, two of them with a ticked box](images/search-menu-several-light.png)
+![Three trips with check boxes, two of them ticked](images/search-menu-several-light.png)
 
 <details>
 <summary>Code</summary>
@@ -179,7 +179,7 @@ A menu with a search field over its entries, which opens at a `Button`, a `Prop`
 | `SearchMenu::new(id, trigger, entries)` | A menu at `trigger`. An entry that has others within it shows them under its name, or at its side with `nested`. |
 | `.placeholder(text)` | What the field says before anything is typed, such as "Find a project". |
 | `.keys(keys)` | The keys that open it, such as "f", as `kbd` takes them. They show at the right of the field; bind them in the app, with `open`. |
-| `.several()` | Several can be on together: each entry has a check box, and the menu stays open after a pick. The box of one that is off shows only while the pointer or the keys are on the entry. |
+| `.several()` | Several can be on together: each entry has a check box, and the menu stays open after a pick. |
 | `.nested()` | An entry made with `Entry::within` opens its entries in a second menu at its side, when the pointer is on it, with → or with Enter. That one has a search field of its own, and check boxes that keep it open. ← or Escape goes back. |
 | `.anchor(anchor)` | The corner of the menu that stands at the button. At first it is the top left, so the menu opens under the button. |
 | `.open(open)` | Opens and closes it from the app, such as with a key. Keep the value up to date with `on_open_change`. |

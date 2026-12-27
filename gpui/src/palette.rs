@@ -29,16 +29,8 @@ const LAYER: usize = 2;
 const WIDTH: Pixels = px(560.);
 const MOST_H: Pixels = px(360.);
 
-// One that says what its commands act on: its width, the height of its field and of a command, and what is under each.
-const ABOUT_W: Pixels = px(720.);
-const FIELD_H: Pixels = px(52.);
-const ROW_H: Pixels = px(42.);
-const UNDER: Pixels = tokens::SPACE_4;
-// From the edge to a command, and in it to its icon.
-const EDGE: Pixels = tokens::SPACE_6;
+// In a command of one that says what they act on, to its icon.
 const LEAD: Pixels = tokens::SPACE_12;
-const GAP: Pixels = px(9.);
-const CHIP_H: Pixels = px(22.);
 // What gpui-kit leaves around its rows and in them.
 const BASE_EDGE: Pixels = px(4.);
 const BASE_PAD: Point<Pixels> = point(px(8.), px(6.));
@@ -138,7 +130,8 @@ impl Command {
             ..
         } = self.clone();
         base::CommandItem::new().label(self.label.clone()).child(move |_, cx| {
-            let c = Theme::of(cx).c;
+            let Theme { c, shape, .. } = *Theme::of(cx);
+            let s = shape.command_palette;
             let size = if tall { tokens::ICON } else { tokens::ICON_ROW };
             div()
                 .relative()
@@ -147,10 +140,10 @@ impl Command {
                 .w_full()
                 .gap(tokens::SPACE_8)
                 .when(tall, |d| {
-                    d.h(ROW_H + UNDER - BASE_PAD.y * 2.)
-                        .pb(UNDER)
-                        .px(EDGE + LEAD - BASE_EDGE - BASE_PAD.x)
-                        .gap(GAP)
+                    d.h(s.row_height + s.row_space - BASE_PAD.y * 2.)
+                        .pb(s.row_space)
+                        .px(s.edge + LEAD - BASE_EDGE - BASE_PAD.x)
+                        .gap(s.row_gap)
                         .text_size(tokens::TEXT_SMALL)
                         .child(ground())
                 })
@@ -175,10 +168,14 @@ fn ground() -> impl IntoElement {
         |_, _, _| (),
         |row, (), window, cx| {
             let t = Base::global(cx);
+            let s = Theme::of(cx).shape.command_palette;
             window.paint_quad(fill(row, t.popover));
             if window.text_style().color == t.accent_foreground {
-                let side = point(EDGE - BASE_EDGE, px(0.));
-                let bounds = Bounds::from_corners(row.origin + side, row.bottom_right() - side - point(px(0.), UNDER));
+                let side = point(s.edge - BASE_EDGE, px(0.));
+                let bounds = Bounds::from_corners(
+                    row.origin + side,
+                    row.bottom_right() - side - point(px(0.), s.row_space),
+                );
                 window.paint_quad(fill(bounds, t.tokens.accent.background).corner_radii(tokens::R_CONTROL));
             }
         },
@@ -240,7 +237,7 @@ impl CommandPalette {
         self
     }
 
-    /// Says over the field what the commands act on, such as "2 trips", and makes the palette wider and its commands higher.
+    /// Says over the field what the commands act on, such as "2 trips", and makes the palette wider.
     /// `remove` runs when the user presses this text or Backspace in the empty field: draw the palette without it then, with
     /// the commands for no trips.
     pub fn about(mut self, text: impl Into<SharedString>, remove: impl Fn(&mut Window, &mut App) + 'static) -> Self {
@@ -317,7 +314,7 @@ impl Open {
 }
 
 // The text that says what the commands act on.
-fn chip(text: SharedString, remove: Act, c: &Colors) -> impl IntoElement {
+fn chip(text: SharedString, remove: Act, height: Pixels, c: &Colors) -> impl IntoElement {
     div()
         .id("about")
         .role(Role::Button)
@@ -326,7 +323,7 @@ fn chip(text: SharedString, remove: Act, c: &Colors) -> impl IntoElement {
         .flex_none()
         .items_center()
         .gap(tokens::SPACE_4)
-        .h(CHIP_H)
+        .h(height)
         .px(tokens::SPACE_6)
         .rounded(tokens::R_CONTROL)
         .bg(c.list_focus_selected)
@@ -341,7 +338,7 @@ fn chip(text: SharedString, remove: Act, c: &Colors) -> impl IntoElement {
 
 impl RenderOnce for CommandPalette {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let c = Theme::of(cx).c;
+        let Theme { c, shape, .. } = *Theme::of(cx);
         let strings = hooks().strings;
         let open = window.use_keyed_state(self.id.clone(), cx, Open::new);
         let (state, words, focus, layer) = {
@@ -382,7 +379,8 @@ impl RenderOnce for CommandPalette {
                     .child(said(strings.no_command))
             })
             .header(move |state, _, cx| {
-                let c = Theme::of(cx).c;
+                let Theme { c, shape, .. } = *Theme::of(cx);
+                let s = shape.command_palette;
                 let count = match state.matched_count() {
                     0 => strings.no_command.to_owned(),
                     n => (strings.commands)(n),
@@ -397,8 +395,8 @@ impl RenderOnce for CommandPalette {
                     .flex()
                     .flex_none()
                     .items_center()
-                    .px(if tall { EDGE + LEAD } else { tokens::SPACE_12 })
-                    .when(tall, |d| d.h(FIELD_H))
+                    .px(if tall { s.edge + LEAD } else { tokens::SPACE_12 })
+                    .when(tall, |d| d.h(s.field_height))
                     .when(!tall, |d| d.border_b_1().border_color(c.border))
                     .child(field);
                 div()
@@ -409,8 +407,8 @@ impl RenderOnce for CommandPalette {
                         div()
                             .flex()
                             .pt(tokens::SPACE_12)
-                            .px(EDGE + tokens::SPACE_8)
-                            .child(chip(text, remove, &c))
+                            .px(s.edge + tokens::SPACE_8)
+                            .child(chip(text, remove, s.about_height, &c))
                     }))
                     .child(row)
                     // It takes no room.
@@ -442,7 +440,7 @@ impl RenderOnce for CommandPalette {
             .bg(transparent_black());
         let card = div()
             .debug_selector(|| "palette-card".into())
-            .w(if tall { ABOUT_W } else { WIDTH })
+            .w(if tall { shape.command_palette.width } else { WIDTH })
             .max_w(size.width - tokens::SPACE_24 * 2.)
             .rounded(tokens::R_DIALOG)
             .border_1()

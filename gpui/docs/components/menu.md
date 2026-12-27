@@ -85,7 +85,7 @@ menu::choose("state", states)
 
 `round` is for a page header, `quiet` for a line of text, `width` for the value of a field, and `wide` for a small panel.
 
-![Five buttons: Oslo in a capsule, Every trip as muted text, Oslo as a value without an edge, a low Oslo, and Later](images/menu-looks-light.png)
+![Five buttons: Oslo in a capsule, Every trip as muted text, Oslo as a value without an edge, Later, and a low Oslo](images/menu-looks-light.png)
 
 <details>
 <summary>Code</summary>
@@ -107,9 +107,9 @@ let looks = div()
     .gap(tokens::SPACE_12)
     .child(menu::choose("round", trips(true)).round())
     .child(menu::choose("quiet", trips(false)).quiet())
-    .child(menu::choose("value", trips(true)).width(px(100.)))
-    .child(menu::choose("wide", trips(true)).wide(px(120.)))
-    .child(menu::choose("later", vec![Entry::new("Tomorrow", "", |_, _| println!("ok"))]).none("Later"));
+    .child(menu::choose("value", trips(true)).width(px(160.)))
+    .child(menu::choose("later", vec![Entry::new("Tomorrow", "", |_, _| println!("ok"))]).none("Later"))
+    .child(menu::choose("wide", trips(true)).wide(px(120.)));
 ```
 <!-- end -->
 

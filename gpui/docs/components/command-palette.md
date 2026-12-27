@@ -175,7 +175,7 @@ Finds and runs any command of the app by typing a part of its name. Draw it with
 | --- | --- |
 | `CommandPalette::new(id, close)` | An empty palette. `close` runs when the user leaves it or picks a command: stop drawing it then. |
 | `.placeholder(text)` | What the field says before anything is typed. |
-| `.about(text, remove)` | Says over the field what the commands act on, such as "2 trips", and makes the palette wider and its commands higher. `remove` runs when the user presses this text or Backspace in the empty field: draw the palette without it then, with the commands for no trips. |
+| `.about(text, remove)` | Says over the field what the commands act on, such as "2 trips", and makes the palette wider. `remove` runs when the user presses this text or Backspace in the empty field: draw the palette without it then, with the commands for no trips. |
 | `.command(command)` | One more command. |
 | `.commands(commands)` | Several more commands. |
 

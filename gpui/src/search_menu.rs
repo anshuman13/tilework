@@ -2,24 +2,25 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fmt;
-use std::ops::Range;
 use std::rc::Rc;
 use std::time::Duration;
 
 use gpui_kit::base::actions::{Cancel, Confirm, SelectDown, SelectUp};
 use gpui_kit::component::input::{Input, InputState};
-use gpui_kit::component::{ElementExt, Selectable, ThemeStyled};
+use gpui_kit::component::scroll::Scrollbar;
+use gpui_kit::component::{ElementExt, Icon, IconName, Selectable, ThemeStyled};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::colours::Colors;
 use crate::hooks::hooks;
 use crate::in_view::into_view;
-use crate::kit::{icon, tell};
+use crate::kit::{self, icon, tell};
 use crate::mark::kbd;
 use crate::menu::Entry;
 use crate::overlay::popover;
 use crate::said::said;
+use crate::shape::{Rules, SearchMenuShape};
 use crate::theme::Theme;
 use crate::tokens;
 
@@ -33,21 +34,6 @@ actions!(
     ]
 );
 
-const WIDTH: Pixels = px(240.);
-// One that opens others at its side, and the least and the most of those.
-const NESTED_W: Pixels = px(194.);
-const SIDE_W: Range<Pixels> = px(201.)..px(320.);
-// The most its list is high.
-const MOST_H: Pixels = px(420.);
-// The field with its line, and the parts of an entry.
-const HEAD_H: Pixels = px(37.);
-const HEAD_LEFT: Pixels = px(14.);
-const INSET: Pixels = tokens::SPACE_6;
-const GAP: Pixels = px(9.);
-const KEY: Pixels = tokens::MARK;
-// How much shows of a count and of the arrow to the side, and of a line in a menu.
-const FAINT: f32 = 0.55;
-const RULE: f32 = 0.6;
 // How long the pointer can cross other entries on its way to the side.
 const ON_THE_WAY: Duration = Duration::from_millis(120);
 // Over the popover, which gpui-kit draws at 100.
@@ -94,6 +80,7 @@ struct Opens {
     open: bool,
     anchor: Anchor,
     width: Pixels,
+    shape: SearchMenuShape,
     body: Body,
     change: Change,
 }
@@ -137,6 +124,7 @@ impl SearchMenu {
                     open,
                     anchor,
                     width,
+                    shape,
                     body,
                     change,
                 } = opens;
@@ -144,9 +132,9 @@ impl SearchMenu {
                     .anchor(anchor)
                     .open(open)
                     .on_open_change(move |open, window, cx| change(open, window, cx))
-                    .p_0()
+                    .p(shape.edge)
                     .w(width)
-                    .rounded(tokens::R_DIALOG)
+                    .rounded(shape.radius)
                     .into_any_element()
             }),
             anchor: Anchor::TopLeft,
@@ -176,8 +164,7 @@ impl SearchMenu {
         self
     }
 
-    /// Several can be on together: each entry has a check box, and the menu stays open after a pick. The box of one that is
-    /// off shows only while the pointer or the keys are on the entry.
+    /// Several can be on together: each entry has a check box, and the menu stays open after a pick.
     pub fn several(mut self) -> Self {
         self.model.several = true;
         self
@@ -485,7 +472,7 @@ impl Menu {
         }
     }
 
-    fn head(&self, in_side: bool, c: &Colors) -> impl IntoElement + use<> {
+    fn head(&self, in_side: bool, c: &Colors, s: &SearchMenuShape) -> impl IntoElement + use<> {
         let of = self.side.as_ref().and_then(|(at, _)| entry(&self.parts, *at));
         let label = match (in_side, of, &self.model.hint) {
             (true, Some(of), _) => of.label.clone(),
@@ -498,53 +485,51 @@ impl Menu {
             .flex_none()
             .items_center()
             .gap(tokens::SPACE_8)
-            .h(HEAD_H)
-            .pl(HEAD_LEFT)
+            .h(s.head_height)
+            .pl(s.head_start)
             .pr(tokens::SPACE_12)
             .border_b_1()
-            .border_color(c.border_strong.opacity(RULE))
+            .border_color((s.rule)(c))
             .child(
                 div().flex_1().min_w_0().child(
                     Input::new(&self.level(in_side).words)
                         .appearance(false)
                         .p_0()
-                        .text_size(tokens::TEXT_SMALL)
+                        .h(s.head_height - tokens::LINE)
+                        .gap(tokens::SPACE_4)
+                        .text_size(s.head_text)
+                        .when(s.head_icon, |field| {
+                            field.prefix(Icon::new(IconName::Search).text_color(c.fg_muted))
+                        })
                         .aria_label(label),
                 ),
             )
-            .children(keys.map(|keys| kbd(keys, c).h(KEY).min_w(KEY)))
+            .children(keys.map(|keys| kbd(keys, c).h(tokens::MARK).min_w(tokens::MARK)))
     }
 
-    fn row(&self, i: usize, entry: &Entry, in_side: bool, c: &Colors, cx: &mut Context<Self>) -> AnyElement {
+    fn row(&self, i: usize, entry: &Entry, in_side: bool, cx: &mut Context<Self>) -> AnyElement {
+        let Theme { c, shape, .. } = *Theme::of(cx);
+        let c = &c;
+        let s = shape.search_menu;
         let level = self.level(in_side);
         let open = !in_side && self.side.as_ref().is_some_and(|(at, _)| *at == i);
         let marked = !entry.off && level.mark == i;
         let lit = marked || open;
         let boxed = in_side || self.model.several;
         let opens = self.model.nested && !in_side && entry.within.is_some();
-        let faint = c.fg_muted.opacity(FAINT);
+        let faint = (s.note)(c);
         let ink = match (entry.is_danger(), lit) {
             (true, _) => c.err,
-            (_, true) => c.fg_strong,
+            (_, true) => (s.text_lit)(c),
             _ => c.fg,
         };
-        let sign = if lit { c.fg_strong } else { c.fg_muted };
+        let sign = if lit { (s.icon_lit)(c) } else { c.fg_muted };
         let scroll = level.scroll.clone();
         let due = marked && level.due;
         let places = self.places.clone();
-        let check = div()
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .size(tokens::ICON)
-            .rounded(tokens::R_ROW)
-            .border_1()
-            .border_color(if entry.on { c.primary } else { c.control })
-            .when(!marked && !entry.on, |d| d.invisible())
-            .when(entry.on, |d| {
-                d.bg(c.primary).child(icon("check", tokens::ICON_SMALL, c.on_primary))
-            });
+        let check = kit::pick_mark(entry.on, true, c)
+            .size(s.box_size)
+            .when(!s.box_rest && !marked && !entry.on, |d| d.invisible());
         div()
             .id(i)
             .debug_selector({
@@ -559,11 +544,11 @@ impl Menu {
             .flex()
             .flex_none()
             .items_center()
-            .gap(GAP)
-            .h(tokens::H_LIST)
+            .gap(s.row_gap)
+            .h(s.row_height)
             .px(tokens::SPACE_8)
-            .when(in_side, |d| d.pr(tokens::SPACE_12))
-            .rounded(tokens::R_CONTROL)
+            .when(in_side, |d| d.pr(s.side_row_end))
+            .rounded(s.row_radius)
             .text_color(ink)
             .when(lit, |d| d.bg(c.list_focus_selected))
             .when(entry.off, |d| d.opacity(tokens::OFF))
@@ -581,7 +566,11 @@ impl Menu {
             }))
             .children(entry.keys.map(|keys| kbd(keys, c)))
             .when(opens, |d| {
-                d.child(icon("fold-shut", tokens::ICON, if lit { c.fg_strong } else { faint }))
+                d.child(icon(
+                    "fold-shut",
+                    tokens::ICON,
+                    if lit { (s.icon_lit)(c) } else { faint },
+                ))
             })
             .when(entry.on && !boxed, |d| {
                 d.child(icon("check", tokens::ICON, c.fg_strong))
@@ -612,13 +601,20 @@ impl Menu {
     }
 
     // The field and the entries under it, in this height at most.
-    fn list(&self, parts: &Parts, in_side: bool, room: Pixels, c: &Colors, cx: &mut Context<Self>) -> Div {
+    fn list(&self, parts: &Parts, in_side: bool, room: Pixels, cx: &mut Context<Self>) -> Div {
+        let Theme { c, shape, .. } = *Theme::of(cx);
+        let c = &c;
+        let s = &shape.search_menu;
         let strings = hooks().strings;
         let level = self.level(in_side);
         let mut rows = vec![];
         let (mut i, mut n) = (0, 0);
+        let every = s.rules == Rules::Every;
+        // A line is due before the next part that shows.
+        let mut due = false;
         for (name, part) in parts {
             let from = i;
+            due |= every || name.is_none();
             i += part.len();
             let fits: Vec<_> = part
                 .iter()
@@ -628,9 +624,10 @@ impl Menu {
             if fits.is_empty() {
                 continue;
             }
-            if n > 0 {
-                let line = div().flex_none().h(tokens::LINE).my(INSET).mx(-INSET);
-                rows.push(line.bg(c.border_strong.opacity(RULE)).into_any_element());
+            if std::mem::take(&mut due) && n > 0 {
+                let line = div().flex_none().h(tokens::LINE).my(s.rule_space);
+                let line = line.when(every, |d| d.mx(-s.inset));
+                rows.push(line.bg((s.rule)(c)).into_any_element());
             }
             n += fits.len();
             rows.extend(name.clone().map(|name| {
@@ -638,7 +635,7 @@ impl Menu {
                     .flex()
                     .flex_none()
                     .items_center()
-                    .h(tokens::H_NAV)
+                    .h(s.name_height)
                     .px(tokens::SPACE_8)
                     .text_size(tokens::TEXT_META)
                     .font_weight(FontWeight::MEDIUM)
@@ -647,7 +644,7 @@ impl Menu {
                     .into_any_element()
             }));
             for (entry, i) in fits {
-                rows.push(self.row(i, entry, in_side, c, cx));
+                rows.push(self.row(i, entry, in_side, cx));
             }
         }
         let count = match n {
@@ -655,30 +652,43 @@ impl Menu {
             n => (strings.results)(n),
         };
         let search = in_side || self.model.search;
+        let area = div()
+            .id("list")
+            .role(Role::ListBox)
+            .flex()
+            .flex_col()
+            .min_h_0()
+            .max_h((room - s.head_height - s.edge * 2.).min(s.max_height))
+            .overflow_y_scroll()
+            .track_scroll(&level.scroll)
+            .p(s.inset)
+            .when(n == 0, |d| {
+                let none = div().text_color(c.fg_muted).map(|d| {
+                    if s.nothing_centred {
+                        d.p(tokens::SPACE_12).text_center()
+                    } else {
+                        d.p(tokens::SPACE_8)
+                    }
+                });
+                d.child(none.child(said(strings.no_result)))
+            })
+            .children(rows);
         div()
             .flex()
             .flex_col()
             .min_h_0()
             .text_size(tokens::TEXT_SMALL)
             .when(!search, |d| d.track_focus(&level.focus))
-            .when(search, |d| d.child(self.head(in_side, c)))
+            .when(search, |d| d.child(self.head(in_side, c, s)))
             .child(tell("count", count))
             .child(
                 div()
-                    .id("list")
-                    .role(Role::ListBox)
+                    .relative()
                     .flex()
                     .flex_col()
                     .min_h_0()
-                    .max_h((room - HEAD_H).min(MOST_H))
-                    .overflow_y_scroll()
-                    .track_scroll(&level.scroll)
-                    .p(INSET)
-                    .when(n == 0, |d| {
-                        let none = div().p(tokens::SPACE_8).text_color(c.fg_muted);
-                        d.child(none.child(said(strings.no_result)))
-                    })
-                    .children(rows),
+                    .child(area)
+                    .when(s.scroll_bar, |d| d.child(Scrollbar::vertical(&level.scroll))),
             )
     }
 
@@ -686,27 +696,29 @@ impl Menu {
     fn drawn_side(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (at, _) = self.side.as_ref()?;
         let place = *self.places.borrow().get(at)?;
-        let c = Theme::of(cx).c;
+        let s = Theme::of(cx).shape.search_menu;
+        let beside = s.edge + s.inset;
         let all = window.viewport_size();
         let room = all.height - tokens::SPACE_8 * 2.;
-        let fits = place.right() + INSET + SIDE_W.start + tokens::SPACE_8 <= all.width;
-        let top = place.top() - HEAD_H - INSET;
+        let fits = place.right() + beside + s.side_min + tokens::SPACE_8 <= all.width;
+        let top = place.top() - s.head_height - beside;
         let (anchor, corner) = if fits {
-            (Anchor::TopLeft, point(place.right() + INSET, top))
+            (Anchor::TopLeft, point(place.right() + beside, top))
         } else {
-            (Anchor::TopRight, point(place.left() - INSET, top))
+            (Anchor::TopRight, point(place.left() - beside, top))
         };
         let name = entry(&self.parts, *at)?.label.clone();
         let card = self
-            .list(&self.side_parts(*at), true, room, &c, cx)
+            .list(&self.side_parts(*at), true, room, cx)
             .id("side")
             .role(Role::Group)
             .aria_label(name)
             .occlude()
-            .min_w(SIDE_W.start)
-            .max_w(SIDE_W.end)
+            .min_w(s.side_min)
+            .max_w(s.side_max)
             .popover_style(cx)
-            .rounded(tokens::R_DIALOG)
+            .p(s.edge)
+            .rounded(s.radius)
             // The letters go to the menu that the pointer is in.
             .on_hover(cx.listener(|menu, on: &bool, window, cx| {
                 let Some((at, side)) = menu.side.as_ref().filter(|_| *on) else {
@@ -728,7 +740,6 @@ impl Menu {
 
 impl Render for Menu {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let c = Theme::of(cx).c;
         self.parts = parts(&self.model.entries, self.model.nested);
         self.main.settle(&self.parts, cx);
         let search = SharedString::from(hooks().strings.search);
@@ -744,7 +755,7 @@ impl Render for Menu {
         let room = window.viewport_size().height - tokens::SPACE_8 * 2.;
         let side = self.drawn_side(window, cx);
         let menu = self
-            .list(&self.parts, false, room, &c, cx)
+            .list(&self.parts, false, room, cx)
             // The keys of gpui-kit for a list with a field.
             .key_context("Command SearchMenu")
             .on_action(cx.listener(|menu, _: &SelectUp, window, cx| menu.step(false, window, cx)))
@@ -788,7 +799,12 @@ impl RenderOnce for SearchMenu {
                 told(now, window, cx);
             }
         });
-        let width = if self.model.nested { NESTED_W } else { WIDTH };
+        let shape = Theme::of(cx).shape.search_menu;
+        let width = if self.model.nested {
+            shape.nested_width
+        } else {
+            shape.width
+        };
         let state = ElementId::from((self.id.clone(), "menu"));
         let (model, close) = (self.model, change.clone());
         let body: Body = Rc::new(move |window, cx| {
@@ -806,6 +822,7 @@ impl RenderOnce for SearchMenu {
             open,
             anchor: self.anchor,
             width,
+            shape,
             body,
             change,
         })

@@ -656,6 +656,7 @@ pub fn select(id: impl Into<ElementId>, chosen: impl Into<SharedString>, entries
         whole: true,
         hover: |c| c.list_hover,
         anchor: Anchor::TopRight,
+        start: false,
         shape: Shape::default(),
         lead: None,
         name: None,
@@ -722,6 +723,8 @@ struct TextMenu {
     // Its fill under the pointer.
     hover: fn(&Colors) -> Hsla,
     anchor: Anchor,
+    // Whether the text starts at the left. A button centres what is in it.
+    start: bool,
     shape: Shape,
     entries: Rc<Vec<Entry>>,
 }
@@ -735,7 +738,6 @@ impl RenderOnce for TextMenu {
         let focus = focus.read(cx).clone();
         let tip = window.use_keyed_state(ElementId::from((self.id.clone(), "tip")), cx, |_, cx| Tipped::new(cx));
         let found = self.id.to_string();
-        let set_width = self.shape.min_w.is_some();
         let keys = MenuKeys::new(self.id, self.entries, self.shape, window, cx);
         let build = keys.clone();
         let (text, cut, opened) = (self.text, Cut::default(), self.opened);
@@ -748,8 +750,7 @@ impl RenderOnce for TextMenu {
             )
             .when(!text.is_empty(), |b| {
                 let label = kit::name_first(text.clone(), &cut, self.whole);
-                // A button centres what is in it. In one of a set width the text starts at the left.
-                if set_width {
+                if self.start {
                     b.child(div().flex().flex_1().min_w_0().child(label))
                 } else {
                     b.child(label)
@@ -926,6 +927,7 @@ impl RenderOnce for Choose {
             whole: true,
             hover: |c| c.list_hover,
             anchor: Anchor::TopLeft,
+            start: self.wide.is_some() || (self.width.is_some() && !Theme::of(cx).shape.choose.centred),
             shape: Shape {
                 min_w: self.width.or(self.wide),
                 ..Shape::scrolls()
@@ -964,6 +966,7 @@ pub(crate) fn status(
         whole: !icon_only,
         hover: |c| c.list_hover,
         anchor: Anchor::BottomRight,
+        start: false,
         shape: Shape {
             title: icon_only.then_some(label),
             ..Shape::scrolls()
@@ -997,6 +1000,7 @@ pub fn count(id: &'static str, label: String, tip: String, entries: Vec<Entry>, 
         whole: false,
         hover: |c| c.list_focus_selected,
         anchor: Anchor::TopLeft,
+        start: false,
         shape: Shape::scrolls(),
         lead: None,
         name: None,

@@ -7,28 +7,28 @@ middle number and has a line that starts with "Breaking:".
 
 ### Added
 
+- `Shape`, the sizes and looks of the parts, such as the height of a `GroupHeader`. Each `NamedTheme` has one, and `apply`
+  sets it. `Theme::set_shape` gives your own and `Theme::of(cx).shape` reads the one in use. `Theme::set` gives the default.
 - The icons `fold-open` and `fold-shut`, small filled triangles.
 - `SearchMenu::nested` opens the entries of an `Entry::within` in a second menu at the side, with a field and check boxes of
   its own. `keys` shows the keys that open the menu, `open` and `on_open_change` open it from the app, and `anchor` places it.
 - `CommandPalette::about` says what the commands act on, such as "2 trips", in a chip that Backspace takes away. The
-  palette is wider then, with higher commands and a box for each key.
+  palette is wider then, with a box for each key.
 - `Command::mark` gives the icon of a command a colour of its own.
-- `FilterBar::framed` puts the filters in a box, with less round ends.
+- `FilterBar::framed` puts the filters in a box.
 - The icons `backspace` and `layout-sidebar-right`.
 - `Entry::icon`, for an entry made with `within`.
 - `Choose::wide` and `Switch::quiet`, for a list of settings in a small panel.
 
 ### Changed
 
-- `GroupHeader` is 36 high and has a faint triangle before its mark that shows when the pointer is on the header.
-  `tinted` starts at the left with a little of the colour of the mark and ends in the plain ground, so every header of a list
-  can have it.
-- `SearchMenu` has a lower field without an icon, higher entries and quieter counts. The check box of an entry that is off
-  shows only while the pointer or the keys are on it.
-- `ActionBar` is 44 high with one line of actions, and its cross is round.
-- `Choices::pills` has smaller text, and the chosen one is filled with grey in place of the accent.
-- `Prop` is 24 high, with medium text and a larger icon.
-- The text of a `Choose` with a `width` starts at the left. It stood in the middle.
+- A theme has a shape beside its colours. Linear is the only one with a shape of its own: a `GroupHeader` 36 high with a
+  faint triangle before its mark and a tint that ends at the right, an `ActionBar` 44 high, grey `Choices::pills` with smaller
+  text, a `Prop` 24 high, and a `SearchMenu` with a taller field without an icon. The other themes look as in 0.5.0.
+
+### Fixed
+
+- The corners of `CommandPalette` are round. The ground of its list stood out of them.
 
 ## [0.5.0] - 2026-12-27
 
