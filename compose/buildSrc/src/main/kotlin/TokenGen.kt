@@ -69,6 +69,9 @@ object TokenGen {
 
     private class Role(val name: String, val others: List<String>, val dark: String, val light: String)
 
+    // They are a class of their own: Android takes at most 255 slots for a call, and a colour is two.
+    private fun isTerminal(name: String) = name.startsWith("ansi")
+
     private fun colour(role: String, theme: String, value: JsonElement): String {
         val text = value.text
         require(hex.matches(text)) { "$role: $theme is no #rrggbb or #rrggbbaa colour in lower case" }
@@ -96,11 +99,20 @@ object TokenGen {
             appendLine("import androidx.compose.runtime.Immutable")
             appendLine("import androidx.compose.ui.graphics.Color")
             appendLine()
+            val (terminal, rest) = roles.partition { isTerminal(it.name) }
+            appendLine("/** The sixteen colours of a terminal, by their numbers. */")
+            appendLine("@Immutable")
+            appendLine("public data class TerminalColors(")
+            terminal.forEach { appendLine("${doc(it.name)}    val ${it.name}: Color,") }
+            appendLine(")")
+            appendLine()
             appendLine("/** Every colour of a theme. Start from [DarkColors] or [LightColors] and `copy` what your app changes. */")
             appendLine("@Immutable")
             appendLine("public data class TileworkColors(")
-            roles.forEach { appendLine("${doc(it.name)}    val ${it.name}: Color,") }
+            rest.forEach { appendLine("${doc(it.name)}    val ${it.name}: Color,") }
+            appendLine("    /** The colours of a terminal. */\n    val terminal: TerminalColors,")
             appendLine(") {")
+            terminal.forEach { appendLine("${doc(it.name)}    val ${it.name}: Color get() = terminal.${it.name}") }
             roles.forEach { role -> role.others.forEach { appendLine("${doc(it)}    val $it: Color get() = ${role.name}") } }
             appendLine("}")
             palette("DarkColors", "dark", roles) { it.dark }
@@ -112,7 +124,11 @@ object TokenGen {
         appendLine()
         appendLine("/** The $theme palette; change single colours with `copy`. */")
         appendLine("public val $name: TileworkColors = TileworkColors(")
-        roles.forEach { appendLine("    ${it.name} = ${value(it)},") }
+        val (terminal, rest) = roles.partition { isTerminal(it.name) }
+        rest.forEach { appendLine("    ${it.name} = ${value(it)},") }
+        appendLine("    terminal = TerminalColors(")
+        terminal.forEach { appendLine("        ${it.name} = ${value(it)},") }
+        appendLine("    ),")
         appendLine(")")
     }
 
@@ -121,9 +137,11 @@ object TokenGen {
         if (mode == "dark") it.first() else it.last()
     }
 
-    // The value of a role in a theme: its own, else the one of its shade, else that of Violet.
+    // The value of a role in a theme: its own, the one for the phone first, else the one of its shade, else that of Violet.
     private fun value(theme: JsonObject, key: String, role: JsonObject, mode: String, keep: Set<String>): JsonElement {
-        theme["roles"]?.jsonObject?.get(key)?.let { return it.jsonObject.getValue(mode) }
+        listOf("phone", "roles").forEach { from ->
+            theme[from]?.jsonObject?.get(key)?.jsonObject?.get(mode)?.let { return it }
+        }
         val shade = theme["shades"]?.jsonObject?.get(shade(role, mode)).takeIf { key !in keep }
         return (shade as? JsonObject)?.getValue(mode) ?: shade ?: role.getValue(mode)
     }
@@ -139,7 +157,8 @@ object TokenGen {
             append("import androidx.compose.ui.graphics.Color")
             read(themes).getValue("themes").jsonArray.map { it.jsonObject }.forEach { theme ->
                 val id = theme.getValue("id").text
-                val own = theme["roles"]?.jsonObject?.keys.orEmpty() to theme["shades"]?.jsonObject?.keys.orEmpty()
+                val own = listOf("roles", "phone").flatMap { theme[it]?.jsonObject?.keys.orEmpty() } to
+                    theme["shades"]?.jsonObject?.keys.orEmpty()
                 require(roles.keys.containsAll(own.first) && shades.containsAll(own.second)) {
                     "the theme $id has a shade or role that colours.json lacks"
                 }
@@ -147,10 +166,18 @@ object TokenGen {
                 listOf("light", "dark").forEach { mode ->
                     val name = mode.replaceFirstChar { it.uppercase() }
                     appendLine("\n\ninternal val $id$name: TileworkColors = ${name}Colors.copy(")
-                    roles.forEach { (key, role) ->
-                        val field = (phone(role) + systematic(role).keys).firstOrNull() ?: return@forEach
+                    val changed = roles.mapNotNull { (key, role) ->
+                        val field = (phone(role) + systematic(role).keys).firstOrNull()
                         val value = value(theme, key, role, mode, keep)
-                        if (value != role.getValue(mode)) appendLine("    $field = ${colour("$id, $key", mode, value)},")
+                        if (field == null || value == role.getValue(mode)) return@mapNotNull null
+                        field to colour("$id, $key", mode, value)
+                    }
+                    val (terminal, rest) = changed.partition { isTerminal(it.first) }
+                    rest.forEach { (field, value) -> appendLine("    $field = $value,") }
+                    if (terminal.isNotEmpty()) {
+                        appendLine("    terminal = ${name}Colors.terminal.copy(")
+                        terminal.forEach { (field, value) -> appendLine("        $field = $value,") }
+                        appendLine("    ),")
                     }
                     append(")")
                 }

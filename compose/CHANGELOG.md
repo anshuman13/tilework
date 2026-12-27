@@ -4,6 +4,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- The colours `backgroundRowHover`, `backgroundPicked`, `backgroundPickedHover`, `borderPicked`, `markGoing` and `markDone`, and icons for tasks, projects and views.
+
+### Changed
+
+- Breaking: `copy` of `TileworkColors` takes the `ansi` colours as `terminal`, a `TerminalColors`.
+
 ## [0.5.0] - 2026-12-27
 
 ### Added
