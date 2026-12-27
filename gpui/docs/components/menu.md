@@ -213,6 +213,7 @@ One item of a menu and what it does.
 | `menu::Entry::new(label, icon, act)` | An item with a codicon before it, or none when `icon` is empty. |
 | `menu::Entry::toggle(label, on, act)` | An item of a filter menu. |
 | `menu::Entry::within(label, entries)` | An item that opens more items at its side. |
+| `.icon(icon)` | A codicon before it, such as for one made with `within`. |
 | `.on(on)` | The one of its menu that is chosen has a tick. |
 | `.mark(icon, color)` | An icon in a colour of its own that says what the item is, such as the state it stands for. |
 | `.note(text)` | Muted text at the right, such as when it was used last. |

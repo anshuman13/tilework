@@ -132,6 +132,12 @@ impl Entry {
         }
     }
 
+    /// A codicon before it, such as for one made with [`within`](Self::within).
+    pub fn icon(mut self, icon: &'static str) -> Self {
+        self.icon = icon;
+        self
+    }
+
     /// The one of its menu that is chosen has a tick.
     pub fn on(mut self, on: bool) -> Self {
         self.on = on;
@@ -301,7 +307,8 @@ pub(crate) fn filled(
         }
         if let Some(more) = e.within.as_ref().filter(|_| !e.off) {
             let (more, room) = (more.clone(), room.clone());
-            m = m.submenu(e.label.clone(), window, cx, move |m, window, cx| {
+            let icon = (!e.icon.is_empty()).then(|| lead(e));
+            m = m.submenu_with_icon(icon, e.label.clone(), window, cx, move |m, window, cx| {
                 filled(m.max_h(MOST_H).scrollable(true), &more, &room, window, cx)
             });
             continue;

@@ -18,6 +18,9 @@ pub const SAMPLES: &[Sample] = &[
     })
     .after(OPEN, 230.)
     .centred(),
+    Sample::view("nested", |_, cx| cx.new(|_| Filters { on: vec!["Booked"] }).into())
+        .after(&[Act::Click(30., 14.), Act::Hover(40., 90.)], 230.)
+        .centred(),
 ];
 
 // docs: example
@@ -58,6 +61,52 @@ impl Render for Trips {
             Entry::new(name, "", turn).on(self.on[i])
         });
         SearchMenu::new("trips", Button::new("open", "Trips"), entries.collect()).several()
+    }
+}
+// docs: end
+
+// docs: nested
+struct Filters {
+    on: Vec<&'static str>,
+}
+
+impl Render for Filters {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let value = |name: &'static str, trips: &'static str| {
+            let filters = cx.weak_entity();
+            let turn = move |_: &mut Window, cx: &mut App| {
+                let _ = filters.update(cx, |filters, cx| {
+                    filters.turn(name);
+                    cx.notify();
+                });
+            };
+            Entry::new(name, "", turn).on(self.on.contains(&name)).note(trips)
+        };
+        let states = vec![
+            value("Waiting", "2 trips").mark("mark-empty", c.fg_muted),
+            value("Under way", "1 trip").mark("mark-half", c.mark_going),
+            value("Booked", "3 trips").mark("mark-done", c.mark_done),
+        ];
+        let places = vec![value("Lofoten", "4 trips"), value("Copenhagen", "2 trips")];
+        let filters = vec![
+            Entry::within("State", states).icon("mark-half"),
+            Entry::within("Place", places).icon("hexagon"),
+        ];
+        SearchMenu::new("filters", Button::new("open", "Filter"), filters)
+            .placeholder("Add a filter")
+            .keys("f")
+            .nested()
+    }
+}
+
+impl Filters {
+    fn turn(&mut self, name: &'static str) {
+        let n = self.on.len();
+        self.on.retain(|other| *other != name);
+        if self.on.len() == n {
+            self.on.push(name);
+        }
     }
 }
 // docs: end

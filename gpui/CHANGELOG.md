@@ -8,12 +8,17 @@ middle number and has a line that starts with "Breaking:".
 ### Added
 
 - The icons `fold-open` and `fold-shut`, small filled triangles.
+- `SearchMenu::nested` opens the entries of an `Entry::within` in a second menu at the side, with a field and check boxes of
+  its own. `keys` shows the keys that open the menu, `open` and `on_open_change` open it from the app, and `anchor` places it.
+- `Entry::icon`, for an entry made with `within`.
 
 ### Changed
 
 - `GroupHeader` is 36 high and has a faint triangle before its mark that shows when the pointer is on the header.
   `tinted` starts at the left with a little of the colour of the mark and ends in the plain ground, so every header of a list
   can have it.
+- `SearchMenu` has a lower field without an icon, higher entries and quieter counts. The check box of an entry that is off
+  shows only while the pointer or the keys are on it.
 
 ## [0.5.0] - 2026-12-27
 

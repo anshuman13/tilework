@@ -30,9 +30,9 @@ use tilework_gpui::swipe::Swipe;
 use tilework_gpui::table::{self, Column, Row, Sort};
 use tilework_gpui::{
     Accordion, Banner, Breadcrumbs, Button, Checkbox, Choice, Choices, Command, CommandPalette, Divider, DocTab,
-    DocTabs, Field, FilePicker, Hooks, IconButton, Link, Modal, Moment, Pagination, Rest, Selection, SideItem, Sidebar,
-    Switch, Tag, Timeline, Toast, Toasts, Tone, code_block, dark, facts, in_view, kbd, keys, kit, nav, popover,
-    select_state, split, stat, status_bar, status_item, tokens, toolbar, window_bar,
+    DocTabs, Field, FilePicker, Hooks, IconButton, Link, Modal, Moment, Pagination, Rest, SearchMenu, Selection,
+    SideItem, Sidebar, Switch, Tag, Timeline, Toast, Toasts, Tone, code_block, dark, facts, in_view, kbd, keys, kit,
+    nav, popover, select_state, split, stat, status_bar, status_item, tokens, toolbar, window_bar,
 };
 
 type Draw = fn(&Page, &Entity<Page>) -> AnyElement;
@@ -12536,4 +12536,94 @@ fn a_question_rests_after_it_took_the_place_of_another(cx: &mut TestAppContext) 
         assert_eq!(yes(cx), answered);
         assert_eq!(yes(cx), answered);
     }
+}
+
+fn trip_filters(state: &Page, page: &Entity<Page>) -> AnyElement {
+    let turn = |word: &'static str| {
+        let page = page.clone();
+        Entry::new(word, "", move |_, cx| say(&page, word, cx)).on(state.said.iter().any(|s| s == word))
+    };
+    let filters = vec![
+        turn("Mine"),
+        Entry::within("State", vec![turn("Waiting"), turn("Booked")]).icon("mark-half"),
+        Entry::within("Place", vec![turn("Lofoten")]).icon("hexagon"),
+    ];
+    let told = page.clone();
+    SearchMenu::new("filters", Button::new("open", "Filter"), filters)
+        .nested()
+        .open(state.open)
+        .on_open_change(move |open, _, cx| {
+            let open = *open;
+            told.update(cx, |page, cx| {
+                page.open = open;
+                cx.notify();
+            });
+        })
+        .into_any_element()
+}
+
+#[gpui_kit::test]
+fn the_keys_go_into_the_menu_at_the_side_and_back(cx: &mut TestAppContext) {
+    let (page, cx) = shown(trip_filters, cx);
+    let open = |cx: &VisualTestContext| page.read_with(cx, |p, _| p.open);
+    cx.simulate_accessibility_activation();
+    press("tab", cx);
+    press("enter", cx);
+    assert!(open(cx));
+    assert_eq!(focused_name(cx), "Search");
+    for key in ["down", "right"] {
+        press(key, cx);
+    }
+    assert_eq!(focused_name(cx), "State");
+    for key in ["enter", "down", "enter"] {
+        press(key, cx);
+    }
+    assert_eq!(said(&page, cx), ["Waiting", "Booked"]);
+    assert!(open(cx), "a check box keeps it open");
+    // In a word, ← is for the field. Escape empties it first.
+    cx.simulate_input("wa");
+    press("left", cx);
+    assert_eq!(focused_name(cx), "State");
+    press("escape", cx);
+    press("left", cx);
+    assert_eq!(focused_name(cx), "Search");
+    press("down", cx);
+    press("enter", cx);
+    assert_eq!(focused_name(cx), "Place");
+    press("escape", cx);
+    assert_eq!(focused_name(cx), "Search");
+    // An entry without others does what it does and closes the menu.
+    cx.simulate_input("mi");
+    press("enter", cx);
+    assert_eq!(said(&page, cx), ["Waiting", "Booked", "Mine"]);
+    assert!(!open(cx));
+    assert_eq!(focused_name(cx), "Filter");
+    press("enter", cx);
+    press("escape", cx);
+    assert!(!open(cx));
+}
+
+#[gpui_kit::test]
+fn the_pointer_picks_in_the_menu_at_the_side(cx: &mut TestAppContext) {
+    let (page, cx) = shown(trip_filters, cx);
+    let middle = |name: &'static str, cx: &mut VisualTestContext| bounds_of(name, cx).center();
+    let at = middle("Filter", cx);
+    cx.simulate_click(at, Default::default());
+    let (state, place) = (middle("State", cx), middle("Place", cx));
+    move_to(state, cx);
+    let waiting = middle("Waiting", cx);
+    // Over another entry on the way there.
+    move_to(place, cx);
+    move_to(waiting, cx);
+    pass(1, cx);
+    cx.simulate_click(waiting, Default::default());
+    cx.run_until_parked();
+    assert_eq!(said(&page, cx), ["Waiting"]);
+    assert!(page.read_with(cx, |p, _| p.open));
+    move_to(place, cx);
+    pass(1, cx);
+    let lofoten = middle("Lofoten", cx);
+    cx.simulate_click(lofoten, Default::default());
+    cx.run_until_parked();
+    assert_eq!(said(&page, cx), ["Waiting", "Lofoten"]);
 }
