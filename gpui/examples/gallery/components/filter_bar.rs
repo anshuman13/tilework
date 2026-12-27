@@ -13,6 +13,7 @@ pub const SAMPLES: &[Sample] = &[
         .into()
     }),
     Sample::still("values", values).after(&[Act::Click(90., 14.)], 230.),
+    Sample::still("framed", framed),
 ];
 
 // docs: example
@@ -69,6 +70,25 @@ fn values(_: &mut Window, _: &mut App) -> AnyElement {
         .map(|trip| Entry::new(trip, "", move |_, _| println!("{trip}")).on(trip == "Lofoten"));
     FilterBar::new("bar", "Filters")
         .filter(Filter::new("trip", "Trip").values("Lofoten", trips.into()))
+        // docs: end
+        .into_any_element()
+}
+
+fn framed(_: &mut Window, _: &mut App) -> AnyElement {
+    let entries = |names: &[&'static str]| -> Vec<Entry> {
+        let entry = |(i, name): (usize, &&'static str)| Entry::new(*name, "", |_, _| ()).on(i == 0);
+        names.iter().enumerate().map(entry).collect()
+    };
+    let how = || entries(&["is", "is not"]);
+    let (trips, states) = (entries(&["Lofoten", "Visby"]), entries(&["Booked", "Paid"]));
+    // docs: framed
+    let trip = Filter::new("a-trip", "Trip").icon("hexagon").how("is", how());
+    let state = Filter::new("a-state", "Status").icon("mark-half").how("is", how());
+    FilterBar::new("framed", "Filters")
+        .framed()
+        .filter(trip.values("Lofoten", trips).on_remove(|_, _, _| println!("trip")))
+        .filter(state.values("Booked", states).on_remove(|_, _, _| println!("status")))
+        .on_clear(|_, _, _| println!("cleared"))
         // docs: end
         .into_any_element()
 }

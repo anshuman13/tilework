@@ -13,6 +13,7 @@ middle number and has a line that starts with "Breaking:".
 - `CommandPalette::about` says what the commands act on, such as "2 trips", in a chip that Backspace takes away. The
   palette is wider then, with higher commands and a box for each key.
 - `Command::mark` gives the icon of a command a colour of its own.
+- `FilterBar::framed` puts the filters in a box, with less round ends.
 - The icon `backspace`.
 - `Entry::icon`, for an entry made with `within`.
 

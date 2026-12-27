@@ -67,6 +67,31 @@ impl Search {
 
 </details>
 
+## Variants
+
+### In a box
+
+Over a long list, `framed` sets the filters apart from the rows with a box.
+
+![Two filters in a box, Trip is Lofoten and Status is Booked, with Clear at the right end](images/filter-bar-framed-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: framed -->
+```rust
+let trip = Filter::new("a-trip", "Trip").icon("hexagon").how("is", how());
+let state = Filter::new("a-state", "Status").icon("mark-half").how("is", how());
+FilterBar::new("framed", "Filters")
+    .framed()
+    .filter(trip.values("Lofoten", trips).on_remove(|_, _, _| println!("trip")))
+    .filter(state.values("Booked", states).on_remove(|_, _, _| println!("status")))
+    .on_clear(|_, _, _| println!("cleared"))
+```
+<!-- end -->
+
+</details>
+
 ## States
 
 ### Choosing values
@@ -131,6 +156,7 @@ The filters of a list in a row over it. Each can be changed or taken away where 
 | `.filter(filter)` | One more filter that is on. |
 | `.offer(entries)` | What can still be filtered by, in the menu of a button after the filters. |
 | `.on_clear(clear)` | Adds a button at the end that takes all filters away. |
+| `.framed()` | Puts the row in a box of its own, so that it stands out from the list under it. |
 
 ### Filter
 

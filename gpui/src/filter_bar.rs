@@ -21,6 +21,10 @@ type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 // The most the values of a filter are wide before they are cut.
 const MOST_W: Pixels = px(200.);
+// The box around a framed row, and the corners of the filters in it.
+const BOX_H: Pixels = px(44.5);
+const BOX_X: Pixels = px(11.);
+const BOX_CHIP_R: Pixels = px(6.);
 
 /// One filter of a [`FilterBar`]: what it looks at, how it compares and with which values.
 ///
@@ -92,7 +96,7 @@ impl Filter {
         self
     }
 
-    fn draw(self, window: &mut Window, cx: &mut App) -> AnyElement {
+    fn draw(self, framed: bool, window: &mut Window, cx: &mut App) -> AnyElement {
         let c = Theme::of(cx).c;
         let own = |part: &str| ElementId::from(SharedString::from(format!("{}-{part}", self.id)));
         let mut said = self.name.to_string();
@@ -104,6 +108,7 @@ impl Filter {
                 .gap(tokens::SPACE_6)
                 .px(tokens::SPACE_8)
                 .text_color(c.fg_muted)
+                .when(framed, |d| d.font_weight(FontWeight::MEDIUM))
                 .children(self.icon.map(|name| icon(&name, tokens::ICON_SMALL, c.fg_muted)))
                 .child(self.name.clone())
                 .into_any_element(),
@@ -119,7 +124,7 @@ impl Filter {
         }
         if let Some((now, entries)) = self.values {
             said = format!("{said} {now}");
-            let part = Part::new(own("values"), now, said.clone().into(), c.fg_strong);
+            let part = Part::new(own("values"), now, said.clone().into(), c.fg_strong).strong(framed);
             let menu = SearchMenu::new(own("values-menu"), part, entries);
             parts.push(menu.placeholder(self.name.clone()).several().into_any_element());
         }
@@ -134,13 +139,14 @@ impl Filter {
                 .on_click(move |e, w, cx| remove(e, w, cx));
             parts.push(tip_stop(cross, &id, Some(label.into()), None, false, window, cx).into_any_element());
         }
+        let line = if framed { c.border_strong } else { c.border_card };
         let last = parts.len() - 1;
         let parts = parts.into_iter().enumerate().map(|(i, part)| {
             div()
                 .flex()
                 .min_w_0()
                 .when(i == 0 || i == last, |d| d.flex_none())
-                .when(i > 0, |d| d.border_l_1().border_color(c.border_card))
+                .when(i > 0, |d| d.border_l_1().border_color(line))
                 .child(part)
         });
         div()
@@ -154,7 +160,8 @@ impl Filter {
             .h(tokens::HEIGHT_SMALL)
             .rounded_full()
             .border_1()
-            .border_color(c.border_card)
+            .border_color(line)
+            .when(framed, |d| d.rounded(BOX_CHIP_R).bg(c.field))
             .text_size(tokens::TEXT_META)
             .children(parts)
             .into_any_element()
@@ -184,6 +191,7 @@ struct Part {
     text: SharedString,
     label: SharedString,
     color: Hsla,
+    strong: bool,
     open: bool,
 }
 
@@ -194,8 +202,14 @@ impl Part {
             text,
             label,
             color,
+            strong: false,
             open: false,
         }
+    }
+
+    fn strong(mut self, strong: bool) -> Self {
+        self.strong = strong;
+        self
     }
 }
 
@@ -229,6 +243,7 @@ impl RenderOnce for Part {
             .max_w(MOST_W)
             .px(tokens::SPACE_8)
             .text_color(self.color)
+            .when(self.strong, |d| d.font_weight(FontWeight::MEDIUM))
             .when(self.open, |d| d.bg(c.list_hover))
             .child(kit::name_in(self.text.clone(), &cut));
         let part = tip_stop(part, &self.id, None, None, false, window, cx);
@@ -258,6 +273,7 @@ pub struct FilterBar {
     filters: Vec<Filter>,
     add: Vec<Entry>,
     clear: Option<Click>,
+    framed: bool,
 }
 
 impl fmt::Debug for FilterBar {
@@ -278,6 +294,7 @@ impl FilterBar {
             filters: vec![],
             add: vec![],
             clear: None,
+            framed: false,
         }
     }
 
@@ -298,6 +315,12 @@ impl FilterBar {
         self.clear = Some(Rc::new(clear));
         self
     }
+
+    /// Puts the row in a box of its own, so that it stands out from the list under it.
+    pub fn framed(mut self) -> Self {
+        self.framed = true;
+        self
+    }
 }
 
 impl RenderOnce for FilterBar {
@@ -314,13 +337,24 @@ impl RenderOnce for FilterBar {
                 .quiet()
                 .on_click(move |e, w, cx| clear(e, w, cx))
         });
-        let filters: Vec<_> = self.filters.into_iter().map(|f| f.draw(window, cx)).collect();
-        toolbar(self.id.clone(), self.label, &c)
-            .p_0()
-            .min_h(tokens::H_CONTROL)
-            .bg(transparent_black())
-            .border_b_0()
-            .children(filters)
+        let filters: Vec<_> = self
+            .filters
+            .into_iter()
+            .map(|f| f.draw(self.framed, window, cx))
+            .collect();
+        let bar = toolbar(self.id.clone(), self.label, &c);
+        let bar = if self.framed {
+            bar.min_h(BOX_H)
+                .px(BOX_X)
+                .py(tokens::SPACE_6)
+                .gap(tokens::SPACE_8)
+                .rounded(tokens::R_CONTROL)
+                .bg(c.background_row_hover)
+                .border_1()
+        } else {
+            bar.p_0().min_h(tokens::H_CONTROL).bg(transparent_black()).border_b_0()
+        };
+        bar.children(filters)
             .children(add)
             .child(div().flex_1())
             .children(clear)
