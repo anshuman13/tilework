@@ -5,6 +5,8 @@ middle number and has a line that starts with "Breaking:".
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
 ### Added
 
 - The colour `list_selected_text`, for the chosen row of a `Sidebar`, so a theme can set it apart from its links.
