@@ -1,8 +1,8 @@
 ---
 title: Theme
 group: Layout
-summary: The colours, words and text sizes that every component reads.
-names: [TileworkTheme, ThemeColors, Themes, ThemeMode, Strings, TextOptions, palette, withAccent, Contrast, LowContrast, motionOff, pushTransition, plural]
+summary: The colours, shapes, words and text sizes that every component reads.
+names: [TileworkTheme, ThemeColors, Themes, ThemeMode, TileworkShape, PillsShape, PropChipShape, PropFactShape, PropPanelShape, RingShape, InlineFieldShape, PickerShape, PickRows, CloseLook, themeShape, Strings, TextOptions, palette, withAccent, Contrast, LowContrast, motionOff, pushTransition, plural]
 related: [app-scaffold, text]
 since: 0.1.0
 ---
@@ -60,6 +60,27 @@ TileworkTheme(
 ```
 <!-- end -->
 
+### Shape
+
+A theme also decides sizes, corners and which colour a part takes. `TileworkShape` holds them, one group for each part that has them, and a theme from `Themes` brings its own. Pass `shape` to change some of them in any theme and leave out what stays. What you draw yourself reads them from `themeShape`.
+
+![Two low chips in a panel with large corners](images/theme-shape-light.png)
+
+<!-- code: ShapeSample -->
+```kotlin
+val round = TileworkShape(
+    chip = PropChipShape(height = 28.dp, fill = TileworkColors::accentSoft),
+    panel = PropPanelShape(corner = 24.dp)
+)
+TileworkTheme(Themes.Blue, shape = round) {
+    PropPanel(onAdd = {}) {
+        PropChip("Booked", icon = "mark-done", tint = palette.ok, onClick = {})
+        PropChip("Garden", icon = "project", onClick = {})
+    }
+}
+```
+<!-- end -->
+
 ### Light and dark
 
 `ThemeMode.System` follows the phone. Set `mode` to `Light` or `Dark` when people can choose in your app.
@@ -86,7 +107,7 @@ The words that components show by themselves, such as Cancel, are fields of `Str
 
 ### TileworkTheme
 
-Wrap the whole app in this once; every component reads its colours and words from it.
+Wrap the whole app in this once; every component reads its colours, shape and words from it.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
@@ -95,21 +116,23 @@ Wrap the whole app in this once; every component reads its colours and words fro
 | `mode` | `ThemeMode` | `ThemeMode.System` | Which of the two shows. |
 | `strings` | `Strings` | `Strings()` | The words that components show by themselves. |
 | `text` | `TextOptions` | `TextOptions()` | What people may set for long texts and code. |
+| `shape` | `TileworkShape` | `TileworkShape()` | The sizes, corners and looks of the parts. |
 | `content` | `@Composable () -> Unit` | required | The whole app. |
 
 The same with one of the ready themes, such as `Themes.Blue`, or one you made with `Themes.of`.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
-| `theme` | `ThemeColors` | required | The colours in light and dark. |
+| `theme` | `ThemeColors` | required | The colours in light and dark, and the shape. |
 | `mode` | `ThemeMode` | `ThemeMode.System` | Which of the two shows. |
 | `strings` | `Strings` | `Strings()` | The words that components show by themselves. |
 | `text` | `TextOptions` | `TextOptions()` | What people may set for long texts and code. |
+| `shape` | `TileworkShape` | `theme.shape` | The sizes, corners and looks of the parts; that of the theme when you leave it out. |
 | `content` | `@Composable () -> Unit` | required | The whole app. |
 
 ### ThemeColors
 
-The colours of an app in light and dark, for `TileworkTheme`. Take one of `Themes`.
+The colours of an app in light and dark and the shape of its parts, for `TileworkTheme`. Take one of `Themes`.
 
 | Name | Type | Default | What it does |
 |---|---|---|---|
@@ -117,6 +140,7 @@ The colours of an app in light and dark, for `TileworkTheme`. Take one of `Theme
 | `name` | `String` | required | The name people see where they pick a theme. |
 | `light` | `TileworkColors` | required | The colours of the light theme. |
 | `dark` | `TileworkColors` | required | The colours of the dark theme. |
+| `shape` | `TileworkShape` | `TileworkShape()` | The sizes, corners and looks of the parts, in light and dark. |
 
 ### Themes
 
@@ -129,7 +153,7 @@ The ready themes. Each has every colour for light and dark, and all of them pass
 | `Blue` | `ThemeColors` | `none` | Blue links, marks and main button on greys with a little blue. |
 | `Teal` | `ThemeColors` | `none` | Teal links, marks and main button on greys with a little teal. |
 | `Orange` | `ThemeColors` | `none` | Orange links, marks and main button on greys with a little orange. |
-| `Linear` | `ThemeColors` | `none` | Indigo marks and main button on near-black or white, after the app Linear. |
+| `Linear` | `ThemeColors` | `none` | Indigo marks and main button on near-black or white, after the app Linear, with a shape of its own. |
 | `Ink` | `ThemeColors` | `none` | Black and white: no colour but for status, code and charts. |
 | `all` | `List<ThemeColors>` | `none` | Every theme, in the order a list shows them, `Violet` first. |
 | `byId` | `fun(id: String)` | `none` | The theme with this `id`, or null when there is none. "graphite" gives `Linear`, which took its place. |
@@ -140,6 +164,139 @@ The ready themes. Each has every colour for light and dark, and all of them pass
 Which palette shows; `System` follows the phone's setting.
 
 Values: `System`, `Light`, `Dark`.
+
+### TileworkShape
+
+What a theme decides besides its colours: sizes, corners, and which colour a part takes. Without arguments it is the usual shape; name only what you change.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `pills` | `PillsShape` | `PillsShape()` | The pills of `Tabs`. |
+| `chip` | `PropChipShape` | `PropChipShape()` | A `PropChip` that a tap changes. |
+| `fact` | `PropFactShape` | `PropFactShape()` | A `PropChip` that only tells. |
+| `panel` | `PropPanelShape` | `PropPanelShape()` | A `PropPanel`. |
+| `ring` | `RingShape` | `RingShape()` | The ring of a `PropChip` and a `DoneRing`. |
+| `inlineField` | `InlineFieldShape` | `InlineFieldShape()` | An `InlineField`. |
+| `picker` | `PickerShape` | `PickerShape()` | A `Picker`. |
+
+### PillsShape
+
+The pills of `Tabs`. See `TileworkShape`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `side` | `Dp` | `8.dp` | Before the first pill and after the last. |
+| `gap` | `Dp` | `4.dp` | Between two pills. |
+| `height` | `Dp` | `40.dp` | The height of the chosen pill. What takes the tap stays 48dp. |
+| `minWidth` | `Dp` | `0.dp` | The least width of a pill. |
+| `fill` | `(TileworkColors) -> Color` | `TileworkColors::selected` | The fill of the chosen pill. |
+| `line` | `((TileworkColors) -> Color)?` | `null` | The line around the chosen pill; null for none. |
+| `chosenInk` | `(TileworkColors) -> Color` | `TileworkColors::fgStrong` | The name on the chosen pill. |
+| `restStyle` | `TextStyle` | `Type.subheadline` | The text style of the pills that are not chosen. |
+| `filterIcon` | `String` | `"list-filter"` | The name of the icon of the filter button. |
+| `filterIconSize` | `Dp` | `20.dp` | The size of that icon. |
+| `filterPad` | `Dp` | `14.dp` | On both sides of that icon. |
+| `dividerAlpha` | `Float` | `1f` | How strong the line before the filter button is, of 1. |
+
+### PropChipShape
+
+A `PropChip` that a tap changes. See `TileworkShape`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `height` | `Dp` | `32.dp` | The least height that is drawn. |
+| `touch` | `Dp` | `48.dp` | The room it keeps for a finger, also between two lines of chips. |
+| `padStart` | `Dp` | `12.dp` | Before the icon. |
+| `padEnd` | `Dp` | `12.dp` | After the text. |
+| `padVertical` | `Dp` | `4.dp` | Above and below the text. |
+| `gap` | `Dp` | `4.dp` | Between the icon and the text. |
+| `iconSize` | `Dp` | `18.dp` | The size of the icon. |
+| `fill` | `(TileworkColors) -> Color` | `TileworkColors::fill` | The fill. |
+| `ink` | `(TileworkColors) -> Color` | `TileworkColors::fg` | The text of a value that is set. |
+| `unsetInk` | `(TileworkColors) -> Color` | `TileworkColors::fgMuted` | The text of a value that is not set. |
+| `iconInk` | `(TileworkColors) -> Color` | `TileworkColors::fgMuted` | The icon of a value that is set, when it has no tint of its own. |
+| `unsetIconInk` | `(TileworkColors) -> Color` | `TileworkColors::fgMuted` | The icon of a value that is not set, when it has no tint of its own. |
+
+### PropFactShape
+
+A `PropChip` that only tells. See `TileworkShape`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `height` | `Dp` | `28.dp` | The least height. |
+| `padVertical` | `Dp` | `2.dp` | Above and below the text. |
+| `iconSize` | `Dp` | `18.dp` | The size of the icon. |
+| `line` | `(TileworkColors) -> Color` | `TileworkColors::border` | The line around it. |
+
+### PropPanelShape
+
+A `PropPanel`. See `TileworkShape`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `corner` | `Dp` | `16.dp` | Its corners. |
+| `padVertical` | `Dp` | `2.dp` | Above and below the chips. |
+| `fill` | `(TileworkColors) -> Color` | `TileworkColors::surface` | Its fill. |
+| `addIconSize` | `Dp` | `20.dp` | The size of the icon of the button that adds a property. |
+| `addFill` | `((TileworkColors) -> Color)?` | `null` | The fill of that button, which is then as high as a chip; null for the icon alone. |
+
+### RingShape
+
+The ring of a `PropChip` and a `DoneRing`. See `TileworkShape`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `track` | `(TileworkColors) -> Color` | `TileworkColors::borderStrong` | The whole ring. |
+| `fill` | `(TileworkColors) -> Color` | `TileworkColors::accent` | The part that is done. |
+
+### InlineFieldShape
+
+An `InlineField`. See `TileworkShape`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `placeholderInk` | `(TileworkColors) -> Color` | `TileworkColors::fgMuted` | The text that shows while it is empty. |
+
+### PickerShape
+
+A `Picker`. See `TileworkShape`.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `maxWidth` | `Dp?` | `null` | Its greatest width; null for as wide as the screen lets it be. |
+| `margin` | `Dp` | `24.dp` | The least room between it and the side of the screen. |
+| `corner` | `Dp` | `16.dp` | Its corners. |
+| `fill` | `(TileworkColors) -> Color` | `TileworkColors::raised` | Its fill. |
+| `titleInk` | `(TileworkColors) -> Color` | `TileworkColors::fg` | Its title. |
+| `side` | `Dp` | `16.dp` | Before the title, the headings and plain rows. |
+| `headTop` | `Dp` | `4.dp` | Above the title. |
+| `headEnd` | `Dp` | `4.dp` | After the button that closes it. |
+| `headBottom` | `Dp` | `0.dp` | Under the title. |
+| `close` | `CloseLook` | `CloseLook.Plain` | The button that closes it. |
+| `rows` | `PickRows` | `PickRows.List` | How its values show. |
+| `rowHeight` | `Dp` | `56.dp` | The least height of a plain row. |
+| `dim` | `Float?` | `null` | How dark the page behind it gets, of 1; null for what the phone does. |
+| `blur` | `Dp` | `0.dp` | How far the page behind it is blurred, on a phone that can; 0 for not. |
+
+### PickRows
+
+How the values of a `Picker` show.
+
+Values: `List`, `Plain`.
+
+### CloseLook
+
+The button that closes a `Picker`.
+
+Values: `Plain`, `Round`.
+
+### themeShape
+
+The shape of the theme around this element, for what your app draws itself.
+
+```kotlin
+val themeShape: TileworkShape @Composable get()
+```
 
 ### Strings
 

@@ -26,11 +26,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.window.Dialog as WindowDialog
@@ -78,36 +82,27 @@ public fun Picker(
 ) {
     var query by remember { mutableStateOf("") }
     val shown = remember(items, query) { items.filter { it.label.contains(query.trim(), ignoreCase = true) } }
+    val look = themeShape.picker
+    val c = palette
     WindowDialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
-        Behind()
+        Behind(look)
         Surface(
-            modifier.safeDrawingPadding().padding(Tokens.radiusRoundSheet).widthIn(max = Tokens.pickerW).fillMaxWidth(),
-            shape = RoundedCornerShape(Tokens.radiusRoundSheet),
-            color = palette.containerLow,
-            contentColor = palette.fg,
+            modifier.safeDrawingPadding().padding(look.margin).widthIn(max = look.maxWidth ?: Dp.Unspecified)
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(look.corner),
+            color = look.fill(c),
+            contentColor = c.fg,
             shadowElevation = Tokens.elev3
         ) {
             Column(Modifier.padding(bottom = Tokens.sp4)) {
-                Row(
-                    Modifier.fillMaxWidth().padding(start = Tokens.headPad, top = Tokens.sp6, end = Tokens.sp6)
-                        .padding(bottom = Tokens.sp6),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        title,
-                        Modifier.weight(1f).semantics { heading() },
-                        color = palette.fgStrong,
-                        style = Type.headline
-                    )
-                    RoundBtn("close", LocalStrings.current.close, onDismiss, filled = true)
-                }
+                PickHead(title, look, onDismiss)
                 if (search) SearchField(query, { query = it }, LocalStrings.current.search, raised = true)
                 if (shown.isEmpty()) EmptyState(LocalStrings.current.noMatches)
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = Tokens.scrollMax)) {
                     items(shown, key = { it.id }) { item ->
                         Column {
-                            item.heading?.let { PickHeading(it) }
-                            PickRow(item, item.id in selected, several) { onPick(item.id) }
+                            item.heading?.let { PickHeading(it, look.side) }
+                            PickRow(item, item.id in selected, several, look) { onPick(item.id) }
                         }
                     }
                 }
@@ -117,42 +112,81 @@ public fun Picker(
 }
 
 @Composable
-private fun PickHeading(text: String) = Text(
+private fun PickHead(title: String, look: PickerShape, onDismiss: () -> Unit) = Row(
+    Modifier.fillMaxWidth()
+        .padding(start = look.side, top = look.headTop, end = look.headEnd, bottom = look.headBottom),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Text(
+        title,
+        Modifier.weight(1f).semantics { heading() },
+        color = look.titleInk(palette),
+        style = Type.headline
+    )
+    val close = LocalStrings.current.close
+    when (look.close) {
+        CloseLook.Plain -> IconBtn("close", close, onDismiss)
+        CloseLook.Round -> RoundBtn("close", close, onDismiss, filled = true)
+    }
+}
+
+@Composable
+private fun PickHeading(text: String, side: Dp) = Text(
     text,
-    Modifier.padding(start = Tokens.headPad, top = Tokens.sp12, end = Tokens.headPad, bottom = Tokens.sp4)
-        .semantics { heading() },
+    Modifier.padding(start = side, top = Tokens.sp12, end = side, bottom = Tokens.sp4).semantics { heading() },
     style = Type.callout.copy(fontWeight = FontWeight.SemiBold),
     color = palette.fgQuiet
 )
 
-private const val DIM = 0.8f
-private const val BLUR = 60
-
 // The page behind is dimmed, and blurred where the phone can.
 @Composable
-private fun Behind() {
+private fun Behind(look: PickerShape) {
     val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
+    val blur = with(LocalDensity.current) { look.blur.roundToPx() }
     SideEffect {
-        window.setDimAmount(DIM)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        look.dim?.let { window.setDimAmount(it) }
+        if (blur > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            window.attributes = window.attributes.apply { blurBehindRadius = BLUR }
+            window.attributes = window.attributes.apply { blurBehindRadius = blur }
         }
     }
 }
 
 @Composable
-private fun PickRow(item: PickItem, on: Boolean, several: Boolean, onClick: () -> Unit) {
+private fun PickRow(item: PickItem, on: Boolean, several: Boolean, look: PickerShape, onClick: () -> Unit) {
     val lead: (@Composable () -> Unit)? =
         item.icon?.let { { TileworkIcon(it, null, Tokens.icon, tint = item.tint ?: palette.fgMuted) } }
+    when {
+        look.rows == PickRows.Plain -> PlainRow(item, on, several, look, lead, onClick)
+        several -> ListRow(
+            item.label,
+            item.hint,
+            lead,
+            trailing = { TickMark(on) },
+            selected = false,
+            onClick = onClick,
+            modifier = Modifier.semantics { toggleableState = ToggleableState(on) }
+        )
+        else -> ChoiceRow(item.label, item.hint, on, onClick, leading = lead)
+    }
+}
+
+@Composable
+private fun PlainRow(
+    item: PickItem,
+    on: Boolean,
+    several: Boolean,
+    look: PickerShape,
+    lead: (@Composable () -> Unit)?,
+    onClick: () -> Unit
+) {
     val act = if (several) {
         Modifier.toggleable(on, role = Role.Checkbox) { onClick() }
     } else {
         Modifier.selectable(on, role = Role.RadioButton, onClick = onClick)
     }
     Row(
-        act.fillMaxWidth().heightIn(min = Tokens.roundRow)
-            .padding(horizontal = Tokens.headPad, vertical = Tokens.sp2),
+        act.fillMaxWidth().heightIn(min = look.rowHeight).padding(horizontal = look.side, vertical = Tokens.sp2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
     ) {

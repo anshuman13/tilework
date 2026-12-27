@@ -11,16 +11,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `RoundCard`, `RoundRow` and `RoundChip`, the options of a list in a sheet with round corners.
 - `round` of `Sheet` and `Menu`, `opens` of `MenuItem`, `heading` of `PickItem`, `icon` of `SearchField` and `filters` of `Tabs`.
 - `DoneRing`, the ring of a `PropChip` alone.
-- `InlineField` has `inset`, the room above and below its text, and takes the colour of its `style`.
+- `InlineField` has `inset`, the room above and below its text, and `color`, the colour of its text.
 - The icons mark-dotted, mark-complete, compose, up-down, back, chain, pen, bin, sketch, picture, bubble and dots.
 - The colours `fgQuiet`, `markOpen` and `markPlain`.
+- A theme has a shape beside its colours: `TileworkShape` with the sizes, corners and looks of `Picker`, `PropChip`, `PropPanel`, `DoneRing`, `InlineField` and the pills of `Tabs`. It is `shape` of `TileworkTheme` and `ThemeColors`, and `themeShape` reads it. Without one, every part looks as before.
 
 ### Changed
 
-- `Picker` is rounder, dims and blurs the page behind it, and has its tick at the end.
-- `PropChip`, `PropPanel` and the pills of `Tabs` are lower and have an edge.
-- The dark colours of the Linear theme are those of the phone app.
-- Breaking: `copy` of `TileworkColors` takes the `ansi` colours as `terminal`, a `TerminalColors`.
+- The Linear theme has a shape of its own: low chips and pills with an edge, and a round `Picker` that dims and blurs the page behind it. No other theme changed.
+- The dark colours of the Linear theme are darker greys.
+- Breaking: `copy` and the constructor of `TileworkColors` take the `ansi` colours as `terminal`, a `TerminalColors`. Reading them, such as `palette.ansiRed`, works as before.
 
 ## [0.5.0] - 2026-12-27
 

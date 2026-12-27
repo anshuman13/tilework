@@ -4,7 +4,7 @@ Phone components for Jetpack Compose (Kotlin). They are meant for any app: nothi
 
 - Components, tokens and charts only. No network, storage, chat, session, account or server code.
 - Text a component shows by itself (Cancel, Close, Search) comes from one `Strings` value with English defaults.
-- An icon button cannot be made without a label. Colours come from the theme, sizes from the tokens; no typed values in components.
+- An icon button cannot be made without a label. Colours come from the theme, sizes from the tokens; no typed values in components. A look that only one theme has is a value in `tokens/shapes.json`, never a change of the component for all themes.
 - `tokens/colours.json` is a link to the one file of both libraries, `tokens/colours.json` at the root of the repo. After a change run the generator of each: `./gradlew generateTokens` in `compose`, `bun tokens/generate.ts` in `gpui`.
 - Every public component has a page in the gallery with its states; a test fails when one is missing.
 - Fonts and icons are shipped only with their licence in `NOTICES`.

@@ -1,0 +1,134 @@
+{
+  "note": "The shape of the parts: what a theme decides besides colours. Every value has a use, a kind and the default, which every theme draws unless themes overrides it by the id of the theme. A kind is dp, factor, bool, colour (a colour of TileworkColors), type (a style of Type), icon, or the name of an entry of choices. optional may be null. ./gradlew generateTokens writes Shape.kt and colors/ThemeShapes.kt from this file.",
+  "choices": {
+    "PickRows": {
+      "use": "How the values of a [Picker] show.",
+      "values": {
+        "List": "Rows of a list. Where several can be on, each has a box to tick.",
+        "Plain": "Low rows with a check mark at the end of what is on, also where several can be on."
+      }
+    },
+    "CloseLook": {
+      "use": "The button that closes a [Picker].",
+      "values": {
+        "Plain": "An [IconBtn].",
+        "Round": "A filled [RoundBtn]."
+      }
+    }
+  },
+  "parts": {
+    "pills": {
+      "name": "PillsShape",
+      "use": "The pills of [Tabs].",
+      "values": {
+        "side": { "use": "Before the first pill and after the last.", "kind": "dp", "default": 8 },
+        "gap": { "use": "Between two pills.", "kind": "dp", "default": 4 },
+        "height": { "use": "The height of the chosen pill. What takes the tap stays 48dp.", "kind": "dp", "default": 40 },
+        "minWidth": { "use": "The least width of a pill.", "kind": "dp", "default": 0 },
+        "fill": { "use": "The fill of the chosen pill.", "kind": "colour", "default": "selected" },
+        "line": { "use": "The line around the chosen pill; null for none.", "kind": "colour", "optional": true, "default": null },
+        "chosenInk": { "use": "The name on the chosen pill.", "kind": "colour", "default": "fgStrong" },
+        "restStyle": { "use": "The text style of the pills that are not chosen.", "kind": "type", "default": "subheadline" },
+        "filterIcon": { "use": "The name of the icon of the filter button.", "kind": "icon", "default": "list-filter" },
+        "filterIconSize": { "use": "The size of that icon.", "kind": "dp", "default": 20 },
+        "filterPad": { "use": "On both sides of that icon.", "kind": "dp", "default": 14 },
+        "dividerAlpha": { "use": "How strong the line before the filter button is, of 1.", "kind": "factor", "default": 1 }
+      }
+    },
+    "chip": {
+      "name": "PropChipShape",
+      "use": "A [PropChip] that a tap changes.",
+      "values": {
+        "height": { "use": "The least height that is drawn.", "kind": "dp", "default": 32 },
+        "touch": { "use": "The room it keeps for a finger, also between two lines of chips.", "kind": "dp", "default": 48 },
+        "padStart": { "use": "Before the icon.", "kind": "dp", "default": 12 },
+        "padEnd": { "use": "After the text.", "kind": "dp", "default": 12 },
+        "padVertical": { "use": "Above and below the text.", "kind": "dp", "default": 4 },
+        "gap": { "use": "Between the icon and the text.", "kind": "dp", "default": 4 },
+        "iconSize": { "use": "The size of the icon.", "kind": "dp", "default": 18 },
+        "fill": { "use": "The fill.", "kind": "colour", "default": "fill" },
+        "ink": { "use": "The text of a value that is set.", "kind": "colour", "default": "fg" },
+        "unsetInk": { "use": "The text of a value that is not set.", "kind": "colour", "default": "fgMuted" },
+        "iconInk": { "use": "The icon of a value that is set, when it has no tint of its own.", "kind": "colour", "default": "fgMuted" },
+        "unsetIconInk": { "use": "The icon of a value that is not set, when it has no tint of its own.", "kind": "colour", "default": "fgMuted" }
+      }
+    },
+    "fact": {
+      "name": "PropFactShape",
+      "use": "A [PropChip] that only tells.",
+      "values": {
+        "height": { "use": "The least height.", "kind": "dp", "default": 28 },
+        "padVertical": { "use": "Above and below the text.", "kind": "dp", "default": 2 },
+        "iconSize": { "use": "The size of the icon.", "kind": "dp", "default": 18 },
+        "line": { "use": "The line around it.", "kind": "colour", "default": "border" }
+      }
+    },
+    "panel": {
+      "name": "PropPanelShape",
+      "use": "A [PropPanel].",
+      "values": {
+        "corner": { "use": "Its corners.", "kind": "dp", "default": 16 },
+        "padVertical": { "use": "Above and below the chips.", "kind": "dp", "default": 2 },
+        "fill": { "use": "Its fill.", "kind": "colour", "default": "surface" },
+        "addIconSize": { "use": "The size of the icon of the button that adds a property.", "kind": "dp", "default": 20 },
+        "addFill": { "use": "The fill of that button, which is then as high as a chip; null for the icon alone.", "kind": "colour", "optional": true, "default": null }
+      }
+    },
+    "ring": {
+      "name": "RingShape",
+      "use": "The ring of a [PropChip] and a [DoneRing].",
+      "values": {
+        "track": { "use": "The whole ring.", "kind": "colour", "default": "borderStrong" },
+        "fill": { "use": "The part that is done.", "kind": "colour", "default": "accent" }
+      }
+    },
+    "inlineField": {
+      "name": "InlineFieldShape",
+      "use": "An [InlineField].",
+      "values": {
+        "placeholderInk": { "use": "The text that shows while it is empty.", "kind": "colour", "default": "fgMuted" }
+      }
+    },
+    "picker": {
+      "name": "PickerShape",
+      "use": "A [Picker].",
+      "values": {
+        "maxWidth": { "use": "Its greatest width; null for as wide as the screen lets it be.", "kind": "dp", "optional": true, "default": null },
+        "margin": { "use": "The least room between it and the side of the screen.", "kind": "dp", "default": 24 },
+        "corner": { "use": "Its corners.", "kind": "dp", "default": 16 },
+        "fill": { "use": "Its fill.", "kind": "colour", "default": "raised" },
+        "titleInk": { "use": "Its title.", "kind": "colour", "default": "fg" },
+        "side": { "use": "Before the title, the headings and plain rows.", "kind": "dp", "default": 16 },
+        "headTop": { "use": "Above the title.", "kind": "dp", "default": 4 },
+        "headEnd": { "use": "After the button that closes it.", "kind": "dp", "default": 4 },
+        "headBottom": { "use": "Under the title.", "kind": "dp", "default": 0 },
+        "close": { "use": "The button that closes it.", "kind": "CloseLook", "default": "Plain" },
+        "rows": { "use": "How its values show.", "kind": "PickRows", "default": "List" },
+        "rowHeight": { "use": "The least height of a plain row.", "kind": "dp", "default": 56 },
+        "dim": { "use": "How dark the page behind it gets, of 1; null for what the phone does.", "kind": "factor", "optional": true, "default": null },
+        "blur": { "use": "How far the page behind it is blurred, on a phone that can; 0 for not.", "kind": "dp", "default": 0 }
+      }
+    }
+  },
+  "themes": {
+    "linear": {
+      "pills": {
+        "side": 16, "gap": 8, "height": 36, "minWidth": 72, "fill": "surface", "line": "borderCard", "chosenInk": "fg",
+        "restStyle": "callout", "filterIcon": "funnel-lines", "filterIconSize": 16, "filterPad": 10, "dividerAlpha": 0.4
+      },
+      "chip": {
+        "height": 24, "touch": 40, "padStart": 4, "padEnd": 8, "padVertical": 0, "gap": 2, "iconSize": 16,
+        "fill": "backgroundStrongNeutral", "unsetInk": "fgFaint", "iconInk": "fg", "unsetIconInk": "fgFaint"
+      },
+      "fact": { "height": 26, "padVertical": 0, "iconSize": 16, "line": "borderCard" },
+      "panel": { "corner": 20, "padVertical": 0, "fill": "raised", "addIconSize": 16, "addFill": "backgroundStrongNeutral" },
+      "ring": { "track": "backgroundStrongNeutral", "fill": "markDone" },
+      "inlineField": { "placeholderInk": "fgQuiet" },
+      "picker": {
+        "maxWidth": 376, "margin": 36, "corner": 36, "fill": "containerLow", "titleInk": "fgStrong", "side": 20,
+        "headTop": 12, "headEnd": 12, "headBottom": 12, "close": "Round", "rows": "Plain", "rowHeight": 52,
+        "dim": 0.8, "blur": 20
+      }
+    }
+  }
+}

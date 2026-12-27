@@ -15,6 +15,7 @@ It runs everything a pull request is checked with.
 ## Rules
 
 - Colours come from `palette`, sizes from `Tokens`. To change one, edit the files in `tokens/` and run `./gradlew :tilework:generateTokens`. The desktop library has the same `colours.json` and `shared-sizes.json`, so run its generator too.
+- What one theme draws differently is a value of its shape in `tokens/shapes.json`: a general name, a use and the usual value, which stays as it is, and under `themes` the value of that theme. A component reads it from `themeShape` and never asks which theme it has.
 - Text that a component shows by itself is a field of `Strings`.
 - A new component has a page in `gallery`, and an example with a preview in `tilework/src/samples` that its documentation links to with `@sample`. Tests fail without them.
 - It also has a page in `docs/components`, listed in `index.json`. Write the text by hand, describe each parameter with `@param` in the code, and run `./gradlew :tilework:generateDocs`, which fills in the example and the API part.

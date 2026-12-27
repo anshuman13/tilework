@@ -71,7 +71,7 @@ A ring shows how far something is. Say it in words too.
 ## Accessibility
 
 - The icon is not read out, so the text has to say enough.
-- In a panel each chip has a touch area of 40dp.
+- In a panel each chip has a touch area of 48dp. A theme with lower chips can set less between two lines with `touch` of its shape.
 
 ## API
 

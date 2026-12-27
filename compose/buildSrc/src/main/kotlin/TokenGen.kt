@@ -3,6 +3,7 @@ package io.github.anshuman13.tilework.tokens
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -10,7 +11,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.security.MessageDigest
 
-// Turns the files in tokens/ into Kotlin: colours.json with themes.json, shared-sizes.json with sizes.json, and
+// Turns the files in tokens/ into Kotlin: colours.json with themes.json, shared-sizes.json with sizes.json, shapes.json, and
 // codicon.css with lucide.json and icons.json.
 object TokenGen {
     private const val PKG = "io.github.anshuman13.tilework"
@@ -20,7 +21,9 @@ object TokenGen {
     private const val THEMES = "$DIR/colors/Palettes.kt"
     private const val SIZES = "$DIR/Tokens.kt"
     private const val ICONS = "$DIR/Codicons.kt"
-    val OUTPUTS = listOf(COLOURS, CONTRAST, THEMES, SIZES, ICONS)
+    private const val SHAPE = "$DIR/Shape.kt"
+    private const val THEME_SHAPES = "$DIR/colors/ThemeShapes.kt"
+    val OUTPUTS = listOf(COLOURS, CONTRAST, THEMES, SIZES, ICONS, SHAPE, THEME_SHAPES)
 
     private val hex = Regex("#[0-9a-f]{6}([0-9a-f]{2})?")
     private val codicon = Regex("""\.codicon-([a-z0-9-]+):before\s*\{\s*content:\s*"\\([0-9a-f]+)"""")
@@ -32,6 +35,8 @@ object TokenGen {
         THEMES to themes(tokens.resolve("colours.json"), tokens.resolve("themes.json")),
         SIZES to sizes(tokens.resolve("sizes.json"), tokens.resolve("shared-sizes.json"), tokens.resolve("docs.json")),
         ICONS to icons(tokens.resolve("codicon.css"), tokens.resolve("lucide.json"), tokens.resolve("icons.json")),
+        SHAPE to shape(tokens.resolve("shapes.json")),
+        THEME_SHAPES to themeShapes(tokens.resolve("shapes.json"), tokens.resolve("themes.json")),
     )
 
     fun sha256(vararg files: File): String {
@@ -279,6 +284,115 @@ object TokenGen {
                 )
             }
             appendLine("}")
+        }
+    }
+
+    private fun JsonObject.part(name: String): JsonObject = getValue(name).jsonObject
+
+    private fun shapeType(value: JsonObject): String = when (val kind = value.getValue("kind").text) {
+        "dp" -> "Dp"
+        "factor" -> "Float"
+        "bool" -> "Boolean"
+        "colour" -> "(TileworkColors) -> Color"
+        "type" -> "TextStyle"
+        "icon" -> "String"
+        else -> kind
+    }.let { if ("optional" !in value) it else if ("->" in it) "($it)?" else "$it?" }
+
+    // [value] as Kotlin, for the entry of shapes.json that [of] is.
+    private fun shapeValue(name: String, of: JsonObject, value: JsonElement, choices: JsonObject): String {
+        if (value is JsonNull) return "null".also { require("optional" in of) { "$name may not be null" } }
+        return when (val kind = of.getValue("kind").text) {
+            "dp" -> "${value.text}.dp"
+            "factor" -> "${value.text}f"
+            "bool" -> value.text
+            "colour" -> "TileworkColors::${value.text}"
+            "type" -> "Type.${value.text}"
+            "icon" -> "\"${value.text}\""
+            else -> {
+                require(value.text in choices.part(kind).part("values")) { "$name: $kind has no ${value.text}" }
+                "$kind.${value.text}"
+            }
+        }
+    }
+
+    private fun shape(file: File): String {
+        val source = read(file)
+        val choices = source.part("choices")
+        val parts = source.part("parts").mapValues { it.value.jsonObject }
+        return buildString {
+            append(header(PKG, file))
+            appendLine("import androidx.compose.runtime.Immutable")
+            appendLine("import androidx.compose.ui.graphics.Color")
+            appendLine("import androidx.compose.ui.text.TextStyle")
+            appendLine("import androidx.compose.ui.unit.Dp")
+            appendLine("import androidx.compose.ui.unit.dp")
+            appendLine("import $PKG.colors.TileworkColors")
+            appendLine()
+            appendLine("/**")
+            appendLine(" * What a theme decides besides its colours: sizes, corners, and which colour a part takes. Without arguments it is the")
+            appendLine(" * usual shape; name only what you change.")
+            appendLine(" *")
+            appendLine(" * @sample $PKG.samples.ShapeSample")
+            appendLine(" */")
+            appendLine("@Immutable")
+            appendLine("public data class TileworkShape(")
+            parts.forEach { (name, part) ->
+                val type = part.getValue("name").text
+                appendLine("    /** ${part.getValue("use").text} */\n    public val $name: $type = $type(),")
+            }
+            appendLine(")")
+            parts.values.forEach { part ->
+                appendLine("\n/** ${part.getValue("use").text} See [TileworkShape]. */")
+                appendLine("@Immutable")
+                appendLine("public data class ${part.getValue("name").text}(")
+                part.part("values").forEach { (name, v) ->
+                    val value = v.jsonObject
+                    val default = shapeValue(name, value, value.getValue("default"), choices)
+                    appendLine("    /** ${value.getValue("use").text} */")
+                    appendLine("    public val $name: ${shapeType(value)} = $default,")
+                }
+                appendLine(")")
+            }
+            choices.forEach { (name, choice) ->
+                appendLine("\n/** ${choice.jsonObject.getValue("use").text} */")
+                appendLine("public enum class $name {")
+                choice.jsonObject.part("values").forEach { (entry, use) -> appendLine("    /** ${use.text} */\n    $entry,") }
+                appendLine("}")
+            }
+        }
+    }
+
+    // The shape of every theme that has one of its own.
+    private fun themeShapes(file: File, themes: File): String {
+        val source = read(file)
+        val parts = source.part("parts")
+        val own = source.part("themes")
+        val ids = read(themes).getValue("themes").jsonArray.map { it.jsonObject.getValue("id").text }
+        require(ids.containsAll(own.keys)) { "shapes.json has a theme that themes.json lacks" }
+        val body = own.entries.joinToString("\n") { (id, changed) ->
+            buildString {
+                appendLine("internal val ${id}Shape: TileworkShape = TileworkShape(")
+                changed.jsonObject.forEach { (name, values) ->
+                    val part = parts.part(name)
+                    appendLine("    $name = ${part.getValue("name").text}(")
+                    values.jsonObject.forEach { (key, value) ->
+                        val of = part.part("values").part(key)
+                        appendLine("        $key = ${shapeValue("$id, $name, $key", of, value, source.part("choices"))},")
+                    }
+                    appendLine("    ),")
+                }
+                appendLine(")")
+            }
+        }
+        val names = Regex("""= ([A-Z]\w+)\.""").findAll(body).map { it.groupValues[1] }.toSet()
+        val classes = own.values.flatMap { it.jsonObject.keys }.map { parts.part(it).getValue("name").text }
+        return buildString {
+            append(header("$PKG.colors", file))
+            appendLine("import androidx.compose.ui.unit.dp")
+            (names + classes + "TileworkShape").toSortedSet().forEach { appendLine("import $PKG.$it") }
+            appendLine()
+            append(body)
         }
     }
 

@@ -46,6 +46,11 @@ internal val LocalPalette = staticCompositionLocalOf { DarkColors }
 /** The colours of the theme around this element, for what your app draws itself. */
 public val palette: TileworkColors @Composable get() = LocalPalette.current
 
+internal val LocalShape = staticCompositionLocalOf { TileworkShape() }
+
+/** The shape of the theme around this element, for what your app draws itself. */
+public val themeShape: TileworkShape @Composable get() = LocalShape.current
+
 @OptIn(ExperimentalTextApi::class)
 private fun variable(res: Int, vararg weights: Int) = FontFamily(
     weights.map {
@@ -55,13 +60,16 @@ private fun variable(res: Int, vararg weights: Int) = FontFamily(
 internal val AppFont = variable(R.font.tilework_inter, FONT_LIGHT, FONT_REGULAR, FONT_MEDIUM, FONT_SEMIBOLD, FONT_BOLD)
 internal val MonoFont = variable(R.font.tilework_jetbrains_mono, FONT_REGULAR, FONT_MEDIUM, FONT_BOLD)
 
-private val typography = Typography(
-    displayLarge = Type.largeTitle, displayMedium = Type.display, displaySmall = Type.title,
-    headlineLarge = Type.largeTitle, headlineMedium = Type.display, headlineSmall = Type.title,
-    titleLarge = Type.title, titleMedium = Type.headline, titleSmall = Type.headline,
-    bodyLarge = Type.body, bodyMedium = Type.meta, bodySmall = Type.caption,
-    labelLarge = Type.callout, labelMedium = Type.label, labelSmall = Type.label,
-)
+// Made when it is first used: Type takes its font from this file, so it may be what starts it.
+private val typography by lazy {
+    Typography(
+        displayLarge = Type.largeTitle, displayMedium = Type.display, displaySmall = Type.title,
+        headlineLarge = Type.largeTitle, headlineMedium = Type.display, headlineSmall = Type.title,
+        titleLarge = Type.title, titleMedium = Type.headline, titleSmall = Type.headline,
+        bodyLarge = Type.body, bodyMedium = Type.meta, bodySmall = Type.caption,
+        labelLarge = Type.callout, labelMedium = Type.label, labelSmall = Type.label,
+    )
+}
 
 /** Which palette shows; [System] follows the phone's setting. */
 public enum class ThemeMode { System, Light, Dark }
@@ -83,13 +91,14 @@ public data class TextOptions(
 internal val LocalTextOptions = staticCompositionLocalOf { TextOptions() }
 
 /**
- * Wrap the whole app in this once; every component reads its colours and words from it.
+ * Wrap the whole app in this once; every component reads its colours, shape and words from it.
  *
  * @param dark The colours of the dark theme.
  * @param light The colours of the light theme.
  * @param mode Which of the two shows.
  * @param strings The words that components show by themselves.
  * @param text What people may set for long texts and code.
+ * @param shape The sizes, corners and looks of the parts.
  * @param content The whole app.
  * @sample io.github.anshuman13.tilework.samples.TileworkThemeSample
  */
@@ -100,6 +109,7 @@ public fun TileworkTheme(
     mode: ThemeMode = ThemeMode.System,
     strings: Strings = Strings(),
     text: TextOptions = TextOptions(),
+    shape: TileworkShape = TileworkShape(),
     content: @Composable () -> Unit
 ) {
     val isDark = when (mode) {
@@ -138,6 +148,7 @@ public fun TileworkTheme(
     val selection = TextSelectionColors(handleColor = c.accent, backgroundColor = c.accentSoft)
     CompositionLocalProvider(
         LocalPalette provides c,
+        LocalShape provides shape,
         LocalContentColor provides c.fg,
         LocalStrings provides strings,
         LocalTextOptions provides text,
@@ -150,10 +161,11 @@ public fun TileworkTheme(
 /**
  * The same with one of the ready themes, such as `Themes.Blue`, or one you made with `Themes.of`.
  *
- * @param theme The colours in light and dark.
+ * @param theme The colours in light and dark, and the shape.
  * @param mode Which of the two shows.
  * @param strings The words that components show by themselves.
  * @param text What people may set for long texts and code.
+ * @param shape The sizes, corners and looks of the parts; that of the theme when you leave it out.
  * @param content The whole app.
  * @sample io.github.anshuman13.tilework.samples.ThemesSample
  */
@@ -163,9 +175,10 @@ public fun TileworkTheme(
     mode: ThemeMode = ThemeMode.System,
     strings: Strings = Strings(),
     text: TextOptions = TextOptions(),
+    shape: TileworkShape = theme.shape,
     content: @Composable () -> Unit
 ) {
-    TileworkTheme(theme.dark, theme.light, mode, strings, text, content)
+    TileworkTheme(theme.dark, theme.light, mode, strings, text, shape, content)
 }
 
 private tailrec fun Context.activity(): Activity? = when (this) {

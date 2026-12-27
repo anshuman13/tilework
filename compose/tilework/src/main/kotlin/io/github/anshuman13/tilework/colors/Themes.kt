@@ -2,8 +2,9 @@ package io.github.anshuman13.tilework.colors
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import io.github.anshuman13.tilework.TileworkShape
 
-/** The colours of an app in light and dark, for `TileworkTheme`. Take one of [Themes]. */
+/** The colours of an app in light and dark and the shape of its parts, for `TileworkTheme`. Take one of [Themes]. */
 @Immutable
 public data class ThemeColors(
     /** What an app keeps in its settings, such as "rose". It stays the same in later versions, on the desktop too. */
@@ -13,7 +14,9 @@ public data class ThemeColors(
     /** The colours of the light theme. */
     public val light: TileworkColors,
     /** The colours of the dark theme. */
-    public val dark: TileworkColors
+    public val dark: TileworkColors,
+    /** The sizes, corners and looks of the parts, in light and dark. */
+    public val shape: TileworkShape = TileworkShape()
 )
 
 /**
@@ -37,8 +40,14 @@ public object Themes {
     /** Orange links, marks and main button on greys with a little orange. */
     public val Orange: ThemeColors = ThemeColors("orange", "Orange", orangeLight, orangeDark)
 
-    /** Indigo marks and main button on near-black or white, after the app Linear. */
-    public val Linear: ThemeColors = ThemeColors("linear", "Linear", linearLight, linearDark)
+    /** Indigo marks and main button on near-black or white, after the app Linear, with a shape of its own. */
+    public val Linear: ThemeColors = ThemeColors(
+        "linear",
+        "Linear",
+        linearLight,
+        linearDark,
+        linearShape
+    )
 
     /** Black and white: no colour but for status, code and charts. */
     public val Ink: ThemeColors = ThemeColors("ink", "Ink", inkLight, inkDark)

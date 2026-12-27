@@ -66,9 +66,6 @@ private val CUT_ON_PURPOSE = setOf(
     "Home and garden"
 )
 
-// They share one pill of 44dp, so each takes the taps of its own half and no more.
-private val TIGHT_ON_PURPOSE = setOf("Tabs" to "Filter", "Floating header" to "New bed", "Floating header" to "More")
-
 // The button of the page that the open drawer lies over.
 private val BEHIND_THE_DRAWER = "Side drawer" to "Open"
 
@@ -185,7 +182,7 @@ class LargestTextTest(private val look: String, private val opened: Boolean) {
     private fun lookAtTap(place: String, node: SemanticsNode, others: List<SemanticsNode>) {
         if (node.words().isBlank()) note(place, "no name at ${node.boundsInRoot}")
         val least = with(node.layoutInfo.density) { LEAST_TOUCH.toPx() } - SLACK
-        if (minOf(node.size.width, node.size.height) >= least || place to node.words() in TIGHT_ON_PURPOSE) return
+        if (minOf(node.size.width, node.size.height) >= least) return
         // Compose widens a small one, but not into its neighbour.
         others.filter { !it.surrounds(node) && over(node.touchBoundsInRoot, it.touchBoundsInRoot) }
             .forEach { note(place, "\"${node.words()}\" is too small beside \"${it.words()}\"") }

@@ -42,7 +42,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -210,13 +209,14 @@ private fun CaretInView(
  * @param onValueChange Gets the text after every change.
  * @param label What the text is. TalkBack reads it; it does not show.
  * @param placeholder Shows while the field is empty.
- * @param style The size, weight and colour of the text.
+ * @param style The size and weight of the text.
  * @param singleLine Keeps the text on one line.
  * @param keyboardOptions Which keyboard opens, and its action key.
  * @param keyboardActions What the action key does.
  * @param maxLines The greatest height; longer text scrolls.
  * @param onCaret Gets the place of the caret after every change, for a menu that follows what is typed.
  * @param inset The room above and below the text.
+ * @param color The colour of the text; null for the usual one.
  * @sample io.github.anshuman13.tilework.samples.InlineFieldSample
  */
 @Composable
@@ -232,7 +232,8 @@ public fun InlineField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     onCaret: (Int) -> Unit = {},
-    inset: Dp = Tokens.sp6
+    inset: Dp = Tokens.sp6,
+    color: Color? = null
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -250,7 +251,7 @@ public fun InlineField(
         },
         modifier.fillMaxWidth().heightIn(min = Tokens.touch).bringIntoViewRequester(bring),
         onTextLayout = { layout = it },
-        textStyle = style.copy(color = style.color.takeOrElse { palette.fg }),
+        textStyle = style.copy(color = color ?: palette.fg),
         cursorBrush = SolidColor(palette.accent),
         singleLine = singleLine,
         maxLines = maxLines,
@@ -259,7 +260,8 @@ public fun InlineField(
         interactionSource = interaction,
         decorationBox = { inner ->
             Box(Modifier.readAs(label).padding(vertical = inset), contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text(placeholder, style = style, color = palette.fgQuiet)
+                val quiet = themeShape.inlineField.placeholderInk(palette)
+                if (value.isEmpty()) Text(placeholder, style = style, color = quiet)
                 inner()
             }
         }

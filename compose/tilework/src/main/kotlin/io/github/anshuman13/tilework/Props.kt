@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -25,10 +24,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import kotlin.math.roundToInt
 
 private const val TOP = -90f
 private const val TURN = 360f
@@ -55,30 +55,47 @@ public fun PropChip(
     set: Boolean = true,
     onClick: (() -> Unit)? = null
 ) {
-    val shape = CircleShape
-    val tells = onClick == null
-    val ink = if (tells) palette.fgMuted else if (set) palette.fg else palette.fgFaint
-    val look = if (tells) {
-        Modifier.border(Tokens.hairline, palette.borderCard, shape).padding(horizontal = Tokens.sp4)
-    } else {
-        Modifier.background(palette.backgroundStrongNeutral).padding(start = Tokens.sp2, end = Tokens.sp3)
-    }
-    // The touch area is higher than the chip.
-    val press = if (onClick == null) Modifier else Modifier.clip(shape).clickable(role = Role.Button, onClick = onClick)
+    if (onClick == null) return PropFact(text, icon, tint, done, modifier)
+    val look = themeShape.chip
+    val c = palette
+    val iconInk = tint ?: if (set) look.iconInk(c) else look.unsetIconInk(c)
     Row(
-        modifier.then(press).heightIn(min = if (tells) Tokens.fact else Tokens.controlMd)
-            .wrapContentHeight().heightIn(min = if (tells) Tokens.fact else Tokens.prop).clip(shape).then(look),
+        modifier.keepRoom(look.touch).heightIn(min = look.height).clip(CircleShape).background(look.fill(c))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = look.padStart, end = look.padEnd).padding(vertical = look.padVertical),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (tells) Tokens.sp2 else Tokens.gapXs)
+        horizontalArrangement = Arrangement.spacedBy(look.gap)
     ) {
-        PropLead(done, icon, tint ?: ink)
-        Text(text, style = Type.callout, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        PropWords(text, if (set) look.ink(c) else look.unsetInk(c), icon, look.iconSize, iconInk, done)
     }
 }
 
 @Composable
-private fun PropLead(done: Float?, icon: String?, tint: Color) {
-    if (done != null) DoneRing(done) else if (icon != null) TileworkIcon(icon, null, Tokens.stateIcon, tint = tint)
+private fun PropFact(text: String, icon: String?, tint: Color?, done: Float?, modifier: Modifier = Modifier) {
+    val look = themeShape.fact
+    val c = palette
+    Row(
+        modifier.heightIn(min = look.height).clip(CircleShape).border(Tokens.hairline, look.line(c), CircleShape)
+            .padding(horizontal = Tokens.sp4, vertical = look.padVertical),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
+    ) { PropWords(text, c.fgMuted, icon, look.iconSize, tint ?: c.fgMuted, done) }
+}
+
+@Composable
+private fun PropWords(text: String, ink: Color, icon: String?, iconSize: Dp, iconInk: Color, done: Float?) {
+    if (done != null) DoneRing(done) else if (icon != null) TileworkIcon(icon, null, iconSize, tint = iconInk)
+    Text(text, style = Type.callout, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+// Room for a finger around something that is drawn smaller, in the middle of it.
+private fun Modifier.keepRoom(least: Dp) = layout { measurable, room ->
+    val drawn = measurable.measure(room)
+    val w = maxOf(drawn.width, least.roundToPx())
+    val h = maxOf(drawn.height, least.roundToPx())
+    layout(w, h) {
+        drawn.place(((w - drawn.width) / 2f).roundToInt(), ((h - drawn.height) / 2f).roundToInt())
+    }
 }
 
 /**
@@ -89,8 +106,8 @@ private fun PropLead(done: Float?, icon: String?, tint: Color) {
  */
 @Composable
 public fun DoneRing(done: Float, modifier: Modifier = Modifier) {
-    val track = palette.backgroundStrongNeutral
-    val fill = palette.markDone
+    val track = themeShape.ring.track(palette)
+    val fill = themeShape.ring.fill(palette)
     Canvas(modifier.size(Tokens.stateIcon)) {
         val w = Tokens.strokeBold.toPx()
         val box = Size(size.width - w, size.height - w)
@@ -115,9 +132,10 @@ public fun PropPanel(
     onAdd: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit
 ) {
+    val look = themeShape.panel
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(Tokens.headPad)).background(palette.raised)
-            .padding(horizontal = Tokens.sp4),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(look.corner)).background(look.fill(palette))
+            .padding(horizontal = Tokens.sp4, vertical = look.padVertical),
         verticalAlignment = Alignment.Top
     ) {
         FlowRow(
@@ -126,21 +144,24 @@ public fun PropPanel(
             itemVerticalAlignment = Alignment.CenterVertically,
             content = content
         )
-        if (onAdd != null) AddProp(onAdd)
+        if (onAdd != null) AddProp(look, onAdd)
     }
 }
 
 @Composable
-private fun AddProp(onClick: () -> Unit) {
+private fun AddProp(look: PropPanelShape, onClick: () -> Unit) {
     val name = LocalStrings.current.addProperty
+    val fill = look.addFill ?: return IconBtn("add", name, onClick, iconSize = look.addIconSize)
+    val chip = themeShape.chip
+    // The mark stands at the end of what takes the tap.
     Box(
-        Modifier.heightIn(min = Tokens.controlMd).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = name },
-        contentAlignment = Alignment.Center
+        Modifier.size(Tokens.touch, chip.touch).clip(CircleShape)
+            .clickable(enabled = !resting, onClickLabel = name, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.CenterEnd
     ) {
         Box(
-            Modifier.size(Tokens.prop).clip(CircleShape).background(palette.backgroundStrongNeutral),
+            Modifier.size(chip.height).clip(CircleShape).background(fill(palette)),
             contentAlignment = Alignment.Center
-        ) { TileworkIcon("add", null, Tokens.stateIcon, tint = palette.fgMuted) }
+        ) { TileworkIcon("add", name, look.addIconSize, tint = palette.fgMuted) }
     }
 }

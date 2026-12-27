@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,10 +29,12 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -110,6 +112,8 @@ public fun Tabs(
     }
 }
 
+private const val DISABLED_ALPHA = 0.38f
+
 private class FilterButton(val on: Boolean, val count: Int, val open: (() -> Unit)?)
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -120,65 +124,103 @@ private fun PillTabs(
     onSelect: (String) -> Unit,
     filter: FilterButton,
     modifier: Modifier = Modifier
-) =
+) {
+    val look = themeShape.pills
     FlowRow(
-        modifier.fillMaxWidth().selectableGroup().padding(horizontal = Tokens.listPad),
-        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4),
+        modifier.fillMaxWidth().selectableGroup().padding(horizontal = look.side),
+        horizontalArrangement = Arrangement.spacedBy(look.gap),
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
         items.forEach { t ->
             val on = t.id == selected
-            PillTab(t, on, filter) { onSelect(t.id) }
+            PillTab(t, on, look, filter) { onSelect(t.id) }
         }
     }
+}
 
 // The fill is lower than what a finger can hit.
-private fun Modifier.pill(fill: Color, line: Color) = drawBehind {
-    val h = if (size.height > Tokens.touch.toPx()) size.height else Tokens.viewTab.toPx()
+private fun Modifier.pill(fill: Color, line: Color?, height: Dp) = drawBehind {
+    val h = if (size.height > Tokens.touch.toPx()) size.height else height.toPx()
     val top = Offset(0f, (size.height - h) / 2)
     val (box, round) = Size(size.width, h) to CornerRadius(h / 2)
     drawRoundRect(fill, top, box, round)
-    drawRoundRect(line, top, box, round, style = Stroke(Tokens.hairline.toPx()))
+    if (line != null) drawRoundRect(line, top, box, round, style = Stroke(Tokens.hairline.toPx()))
 }
 
 @Composable
-private fun PillTab(tab: TabItem, on: Boolean, filter: FilterButton, onClick: () -> Unit) {
+private fun PillTab(tab: TabItem, on: Boolean, look: PillsShape, filter: FilterButton, onClick: () -> Unit) {
+    val c = palette
     Row(
-        if (on) Modifier.pill(palette.surface, palette.borderCard) else Modifier,
+        if (on) Modifier.pill(look.fill(c), look.line?.invoke(c), look.height) else Modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
-            Modifier.heightIn(min = Tokens.touch).widthIn(min = Tokens.rowTwo).clip(CircleShape)
+            Modifier.heightIn(min = Tokens.touch).widthIn(min = look.minWidth).clip(CircleShape)
                 .selectable(on, role = Role.Tab, onClick = onClick).padding(horizontal = Tokens.sp6),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp3, Alignment.CenterHorizontally)
         ) {
-            val ink = if (on) palette.fg else palette.fgMuted
-            M3Text(tab.label, style = Type.callout, color = ink, maxLines = 1)
-            if (tab.count != null) M3Text("${tab.count}", style = Type.callout, color = palette.fgMuted, maxLines = 1)
+            PillWords(tab, if (on) Type.callout else look.restStyle, if (on) look.chosenInk(c) else c.fgMuted)
         }
-        if (on && filter.open != null) FilterPart(filter, filter.open)
+        if (on && filter.open != null) {
+            val line = c.borderStrong
+            VerticalDivider(
+                Modifier.height(Tokens.icon),
+                Tokens.hairline,
+                line.copy(alpha = line.alpha * look.dividerAlpha)
+            )
+            FilterPart(filter, look, filter.open)
+        }
     }
 }
 
 @Composable
-private fun RowScope.FilterPart(filter: FilterButton, onClick: () -> Unit) {
-    VerticalDivider(Modifier.height(Tokens.icon), Tokens.hairline, palette.borderStrong.copy(alpha = FAINT_LINE))
+private fun PillWords(tab: TabItem, style: TextStyle, ink: Color) {
+    M3Text(tab.label, style = style, color = ink, maxLines = 1)
+    if (tab.count != null) M3Text("${tab.count}", style = style, color = palette.fgMuted, maxLines = 1)
+}
+
+@Composable
+private fun FilterPart(filter: FilterButton, look: PillsShape, onClick: () -> Unit) {
     val name = LocalStrings.current.filter
-    val ink = palette.fgStrong
-    Row(
-        Modifier.heightIn(min = Tokens.touch).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)
-            .chosen(filter.on).semantics { contentDescription = name }.padding(horizontal = Tokens.sp4 + Tokens.gapXs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
-    ) {
-        val tint = if (filter.on && filter.count == 0) palette.accentText else ink
-        TileworkIcon("funnel-lines", null, Tokens.stateIcon, tint = tint)
-        if (filter.count > 0) M3Text("${filter.count}", style = Type.callout, color = ink, maxLines = 1)
+    Box(contentAlignment = Alignment.Center) {
+        FilterMark(filter, look)
+        Box(
+            Modifier.matchParentSize().reach(look.gap).clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(bounded = false, radius = Tokens.controlMd / 2),
+                enabled = !resting,
+                onClickLabel = name,
+                role = Role.Button,
+                onClick = onClick
+            ).chosen(filter.on).semantics {
+                contentDescription = if (filter.count > 0) "$name ${filter.count}" else name
+            }
+        )
     }
 }
 
-private const val FAINT_LINE = 0.4f
+@Composable
+private fun FilterMark(filter: FilterButton, look: PillsShape) = Row(
+    Modifier.heightIn(min = Tokens.touch).clearAndSetSemantics {}
+        .alpha(if (resting) DISABLED_ALPHA else 1f).padding(horizontal = look.filterPad),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
+) {
+    val ink = palette.fgStrong
+    val tint = if (filter.on && filter.count == 0) palette.accentText else ink
+    TileworkIcon(look.filterIcon, null, look.filterIconSize, tint = tint)
+    if (filter.count > 0) M3Text("${filter.count}", style = Type.callout, color = ink, maxLines = 1)
+}
+
+// Takes the taps of 48dp where less is drawn: first those of the free room [after] it, then those of what is before it.
+private fun Modifier.reach(after: Dp) = layout { measurable, room ->
+    val more = (Tokens.touch.roundToPx() - room.maxWidth).coerceAtLeast(0)
+    val button = measurable.measure(Constraints.fixed(room.maxWidth + more, room.maxHeight))
+    layout(room.maxWidth, room.maxHeight) {
+        button.placeRelative(-(more - after.roundToPx()).coerceAtLeast(0), 0)
+    }
+}
 
 @Composable
 private fun OneTab(t: TabItem, on: Boolean, plain: Boolean, onClick: () -> Unit) {

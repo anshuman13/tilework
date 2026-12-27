@@ -3,24 +3,32 @@ package io.github.anshuman13.tilework
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -28,9 +36,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.center
+import androidx.compose.ui.unit.toOffset
+import kotlin.math.roundToInt
 
 private const val FAINT = 0.4f
 private const val FADE_FROM = 0.6f
@@ -60,13 +76,25 @@ public fun RoundBtn(
         Modifier.background(palette.surface).border(Tokens.hairline, palette.borderCard, CircleShape)
     }
     Box(
-        modifier.size(Tokens.buttonMd).clip(CircleShape).then(look)
-            .clickable(enabled = enabled && !resting, onClickLabel = label, role = Role.Button, onClick = onClick),
+        modifier.size(Tokens.buttonMd).requiredSize(Tokens.touch).roundPress(label, enabled, onClick),
         contentAlignment = Alignment.Center
     ) {
-        TileworkIcon(icon, label, Tokens.iconMd, Modifier.alpha(if (enabled) 1f else FAINT), palette.fgStrong)
+        Box(Modifier.size(Tokens.buttonMd).clip(CircleShape).then(look), contentAlignment = Alignment.Center) {
+            TileworkIcon(icon, label, Tokens.iconMd, Modifier.alpha(if (enabled) 1f else FAINT), palette.fgStrong)
+        }
     }
 }
+
+// It takes the taps of 48dp, and shows them on what is drawn.
+@Composable
+private fun Modifier.roundPress(label: String, enabled: Boolean, onClick: () -> Unit) = clickable(
+    interactionSource = remember { MutableInteractionSource() },
+    indication = ripple(bounded = false, radius = Tokens.buttonMd / 2),
+    enabled = enabled && !resting,
+    onClickLabel = label,
+    role = Role.Button,
+    onClick = onClick
+)
 
 /**
  * The buttons over a page that scrolls under them: Back in a round button, the actions together in a pill, and between
@@ -108,12 +136,27 @@ public fun FloatingHeader(
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
         ) { if (titled) title?.invoke(this) }
         if (actions != null) {
-            Row(
-                Modifier.height(Tokens.buttonMd).clip(CircleShape).background(palette.surface)
-                    .border(Tokens.hairline, palette.borderCard, CircleShape),
-                content = actions
-            )
+            ActionPill(actions)
         }
+    }
+}
+
+// Where the pill lies, for the actions in it.
+private class PillPlace {
+    var at: LayoutCoordinates? = null
+}
+
+private val LocalPill = staticCompositionLocalOf<PillPlace?> { null }
+
+@Composable
+private fun ActionPill(actions: @Composable RowScope.() -> Unit) {
+    val pill = remember { PillPlace() }
+    CompositionLocalProvider(LocalPill provides pill) {
+        Row(
+            Modifier.background(palette.surface, CircleShape).border(Tokens.hairline, palette.borderCard, CircleShape)
+                .onPlaced { pill.at = it },
+            content = actions
+        )
     }
 }
 
@@ -126,11 +169,26 @@ public fun FloatingHeader(
  * @sample io.github.anshuman13.tilework.samples.FloatingHeaderSample
  */
 @Composable
-public fun RoundAction(icon: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier): Unit = Box(
-    modifier.size(Tokens.buttonMd).clip(CircleShape)
-        .clickable(enabled = !resting, onClickLabel = label, role = Role.Button, onClick = onClick),
-    contentAlignment = Alignment.Center
-) { TileworkIcon(icon, label, Tokens.iconMd, tint = palette.fgStrong) }
+public fun RoundAction(icon: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val pill = LocalPill.current
+    // What takes the tap is wider than what is drawn. It moves outwards, over the edge of the pill, so the next
+    // action has as much.
+    var outwards by remember { mutableFloatStateOf(0f) }
+    Box(
+        modifier.size(Tokens.buttonMd).onPlaced { me ->
+            val row = pill?.at ?: return@onPlaced
+            val middle = row.localPositionOf(me, me.size.center.toOffset()).x
+            outwards = (middle - row.size.width / 2f) * (Tokens.touch / Tokens.buttonMd - 1)
+        },
+        contentAlignment = Alignment.Center
+    ) {
+        TileworkIcon(icon, null, Tokens.iconMd, tint = palette.fgStrong)
+        Box(
+            Modifier.absoluteOffset { IntOffset(outwards.roundToInt(), 0) }.requiredSize(Tokens.touch)
+                .roundPress(label, true, onClick).semantics { contentDescription = label }
+        )
+    }
+}
 
 /**
  * The top of a page that fades under its [FloatingHeader]. Put it over the list, in the same `Box`.

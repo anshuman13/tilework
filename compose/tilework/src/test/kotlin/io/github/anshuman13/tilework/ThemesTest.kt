@@ -35,6 +35,10 @@ class ThemesTest {
         }
     }
 
+    @Test fun onlyThisThemeHasAShapeOfItsOwn() {
+        assertEquals(listOf(Themes.Linear), Themes.all.filter { it.shape != TileworkShape() })
+    }
+
     @Test fun violetIsTheDefault() {
         assertEquals(LightColors, Themes.Violet.light)
         assertEquals(DarkColors, Themes.Violet.dark)

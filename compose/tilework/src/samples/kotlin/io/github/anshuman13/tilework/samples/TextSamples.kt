@@ -13,6 +13,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ButtonVariant
 import io.github.anshuman13.tilework.CodeBlock
@@ -28,17 +29,23 @@ import io.github.anshuman13.tilework.Markdown
 import io.github.anshuman13.tilework.OneLine
 import io.github.anshuman13.tilework.PageTitle
 import io.github.anshuman13.tilework.Panel
+import io.github.anshuman13.tilework.PropChip
+import io.github.anshuman13.tilework.PropChipShape
+import io.github.anshuman13.tilework.PropPanel
+import io.github.anshuman13.tilework.PropPanelShape
 import io.github.anshuman13.tilework.RowLabel
 import io.github.anshuman13.tilework.SectionHeader
 import io.github.anshuman13.tilework.SlotText
 import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TextRole
+import io.github.anshuman13.tilework.TileworkShape
 import io.github.anshuman13.tilework.TileworkTheme
 import io.github.anshuman13.tilework.Tokens
 import io.github.anshuman13.tilework.WithinPadding
 import io.github.anshuman13.tilework.colors.DarkColors
 import io.github.anshuman13.tilework.colors.LightColors
 import io.github.anshuman13.tilework.colors.Themes
+import io.github.anshuman13.tilework.colors.TileworkColors
 import io.github.anshuman13.tilework.colors.withAccent
 import io.github.anshuman13.tilework.palette
 
@@ -76,6 +83,24 @@ internal fun ThemesSample() {
 @PreviewLightDark
 @Composable
 private fun ThemesPreview() = Framed { ThemesSample() }
+
+@Composable
+internal fun ShapeSample() {
+    val round = TileworkShape(
+        chip = PropChipShape(height = 28.dp, fill = TileworkColors::accentSoft),
+        panel = PropPanelShape(corner = 24.dp)
+    )
+    TileworkTheme(Themes.Blue, shape = round) {
+        PropPanel(onAdd = {}) {
+            PropChip("Booked", icon = "mark-done", tint = palette.ok, onClick = {})
+            PropChip("Garden", icon = "project", onClick = {})
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ShapePreview() = Framed { ShapeSample() }
 
 @Composable
 internal fun TextSample() {

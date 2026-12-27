@@ -29,6 +29,7 @@ What every screen shares, whichever components it uses.
 - `Themes.of` makes your own from two accents: a dark one for light and a light one for dark.
 - `withAccent` sets your accent on a palette you changed yourself, with the main button and the surfaces that go with it.
 - `ThemeMode.System` follows the phone.
+- A theme has a shape too: the sizes, corners and looks of pills, property chips and the `Picker`. Pass your own as `shape` to `TileworkTheme`, with what differs from the usual one.
 - Run `Contrast.check` on your own colours in a test.
 
 ## Text
