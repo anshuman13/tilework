@@ -60,15 +60,15 @@ tilework-gpui = { git = <i class="s">&quot;https://github.com/anshuman13/tilewor
     });
 }</code></pre></div><p>In a copy of this repository, <code>cargo run --example gallery</code> shows every component and <code>cargo run --example notes</code> a small app
 with a list, a form, a question and a chart. <code>cargo doc --open</code> has an example for each component.</p>
-<h2 id="your-own-colours">Your own colours</h2><p>Call this after <code>tilework_gpui::init</code>. The first accent is for dark, the second for light; the focus ring and the selection
-follow it.</p>
-<div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code><i class="k">use</i> gpui_kit::{<i class="t">App</i>, rgb};
-<i class="k">use</i> tilework_gpui::{<i class="t">Palettes</i>, <i class="t">Theme</i>};
+<h2 id="themes">Themes</h2><p>There are seven, each with every colour for light and dark: Violet, Rose, Blue, Teal, Orange, Linear and Ink, which is black
+and white. List <code>themes::ALL</code> by name where people pick one, and keep its id. Call this after <code>tilework_gpui::init</code>.</p>
+<div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code><i class="k">use</i> gpui_kit::<i class="t">App</i>;
+<i class="k">use</i> tilework_gpui::themes;
 
-<i class="k">fn</i> blue(cx: &amp;<i class="k">mut</i> <i class="t">App</i>) {
-    <i class="t">Theme</i>::set(<i class="t">Palettes</i>::accents(rgb(0x8ec5ff).into(), rgb(0x1447e6).into()), cx);
-}</code></pre></div><p>To change more, fill in a <code>Colors</code>, such as <code>Colors { card: rgb(0x202830).into(), ..dark() }</code>. <code>contrast::check(&amp;colors)</code>
-lists the pairs that are hard to read; call it in a test of your app.</p>
+<i class="k">fn</i> pick(id: &amp;str, cx: &amp;<i class="k">mut</i> <i class="t">App</i>) {
+    themes::by_id(id).unwrap_or(themes::<i class="t">VIOLET</i>).apply(cx);
+}</code></pre></div><p><code>Palettes::accents</code> makes a theme from an accent of your own. To change more, fill in a <code>Colors</code>, such as
+<code>Colors { card: rgb(0x202830).into(), ..dark() }</code>. <code>contrast::check(&amp;colors)</code> lists the pairs that are hard to read; call it in a test of your app.</p>
 <h2 id="icons">Icons</h2><p>Components take the name of a codicon: <code>Button::new(&quot;delete&quot;, &quot;Delete&quot;).icon(&quot;trash&quot;)</code>, or <code>kit::icon</code> for the icon alone.
 The names are the files in <a href="https://github.com/anshuman13/tilework/tree/main/gpui/assets/codicons">assets/codicons</a>, and a
 wrong name draws nothing. <code>Assets</code> also has the Lucide icons of gpui-kit, for <code>svg().path(&quot;icons/plus.svg&quot;)</code>.</p>
@@ -80,7 +80,7 @@ does not know.</p>
 <tr><th>Feature</th><th>What it adds</th></tr>
 </thead>
 <tbody>
-<tr><td><code>charts</code></td><td>the line chart and the small line of a table row</td></tr>
+<tr><td><code>charts</code></td><td>the line chart, the small line of a table row, bars and the heat map</td></tr>
 <tr><td><code>fonts</code></td><td>Inter, built into the app (3 MB)</td></tr>
 <tr><td><code>file-icons</code></td><td>coloured icons for files and folders</td></tr>
 </tbody>
@@ -91,7 +91,7 @@ does not know.</p>
 <div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code>./gradlew :tilework:publish</code></pre></div><h3 id="phone-2-add-it-to-your-app"><ol start="2">
 <li>Add it to your app</li>
 </ol></h3><p>Put that folder in the repositories of your <code>settings.gradle.kts</code>, and the library in your dependencies:</p>
-<div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code>maven(<i class="s">&quot;path/to/tilework/compose/build/maven&quot;</i>)</code></pre></div><div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code>implementation(<i class="s">&quot;io.github.anshuman13:tilework-compose:0.1.0&quot;</i>)</code></pre></div><h3 id="phone-3-wrap-the-app-in-a-theme"><ol start="3">
+<div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code>maven(<i class="s">&quot;path/to/tilework/compose/build/maven&quot;</i>)</code></pre></div><div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code>implementation(<i class="s">&quot;io.github.anshuman13:tilework-compose:0.4.0&quot;</i>)</code></pre></div><h3 id="phone-3-wrap-the-app-in-a-theme"><ol start="3">
 <li>Wrap the app in a theme</li>
 </ol></h3><div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code>setContent {
     <i class="t">TileworkTheme</i>(<i class="t">Themes</i>.<i class="t">Blue</i>) {
@@ -99,7 +99,7 @@ does not know.</p>
             <i class="t">Button</i>(<i class="s">&quot;Save&quot;</i>, onClick = {}, <i class="t">Modifier</i>.padding(inset))
         }
     }
-}</code></pre></div><p>There are <a href="/tilework/foundations/theming/">six themes</a>, and you can make your own.</p>
+}</code></pre></div><p>There are <a href="/tilework/foundations/theming/">seven themes</a>, and you can make your own.</p>
 <h2 id="phone-icons">Icons</h2><p>Components take an icon by its name, such as <code>TileworkIcon(&quot;calendar&quot;)</code> or <code>IconBtn(&quot;trash&quot;, &quot;Delete&quot;, onClick = {})</code>. The names are those of <a href="https://microsoft.github.io/vscode-codicons/dist/codicon.html">Codicons</a>; common ones such as <code>search</code> and <code>copy</code> are drawn with <a href="https://lucide.dev">Lucide</a> icons. An unknown name draws nothing.</p>
 <h2 id="phone-change-the-library-and-your-app-together">Change the library and your app together</h2><p>Put the path of this folder in the <code>local.properties</code> of your app:</p>
 <div class="code"><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button><pre tabindex="0"><code>tilework=../tilework/compose</code></pre></div><p>and this at the end of its <code>settings.gradle.kts</code>. Gradle then builds the library from source in place of the published one:</p>
@@ -115,7 +115,7 @@ local.getProperty(<i class="s">&quot;tilework&quot;</i>)?.<i class="k">let</i> {
 </div>
 
 </article>
-<nav class="toc" aria-label="On this page"><a href="#install" data-only="desktop">Install</a><a href="#your-own-colours" data-only="desktop">Your own colours</a><a href="#icons" data-only="desktop">Icons</a><a href="#features" data-only="desktop">Features</a><a href="#phone-install" data-only="phone">Install</a><a href="#phone-icons" data-only="phone">Icons</a><a href="#phone-change-the-library-and-your-app-together" data-only="phone">Change the library and your app together</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#install" data-only="desktop">Install</a><a href="#themes" data-only="desktop">Themes</a><a href="#icons" data-only="desktop">Icons</a><a href="#features" data-only="desktop">Features</a><a href="#phone-install" data-only="phone">Install</a><a href="#phone-icons" data-only="phone">Icons</a><a href="#phone-change-the-library-and-your-app-together" data-only="phone">Change the library and your app together</a></nav>
 </main>
 </div>
 <footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>

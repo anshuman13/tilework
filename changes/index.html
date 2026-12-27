@@ -28,7 +28,62 @@
 <h1>Changes</h1><p class="lead">What is new in each version.</p>
 
 
-<div data-only="desktop"><h2 id="unreleased">Unreleased</h2><h3>Added</h3><ul>
+<div data-only="desktop"><h2 id="unreleased">Unreleased</h2><h2 id="0-4-0-2026-12-27">0.4.0 - 2026-12-27</h2><h3>Added</h3><ul>
+<li>The colour <code>list_selected_text</code>, for the chosen row of a <code>Sidebar</code>, so a theme can set it apart from its links.</li>
+<li><code>Board</code> shows cards in columns, each a <code>Lane</code> of <code>BoardCard</code>s that can be dragged to another.</li>
+<li><code>FilterBar</code> shows the filters of a list, and each <code>Filter</code> can be changed where it stands.</li>
+<li><code>SearchMenu</code> is a menu with a search field, for one entry or <code>several</code>. It opens at any button.</li>
+<li><code>ActionBar</code> floats over a list and says what can be done with the rows that are picked.</li>
+<li><code>GroupHeader</code> names the rows of one state in a long list, with a mark, a count and a button.</li>
+<li><code>Prop</code> tells one thing about a row or card in a small chip, with an icon or a ring for how far it is.</li>
+<li><code>Choices::pills</code>, tabs with round ends, and <code>round</code> of <code>Button</code> and <code>IconButton</code>.</li>
+<li><code>SideItem::within</code> lists the pages inside a page.</li>
+<li><code>Strings</code> has <code>add_filter</code>, <code>clear</code>, <code>picked</code>, <code>pick_none</code> and <code>chosen</code>.</li>
+</ul>
+<h3>Changed</h3><ul>
+<li>Breaking: the theme Linear, near-black or white with indigo, takes the place of Graphite. The id &quot;graphite&quot; still finds it.</li>
+<li>The heat map of the light themes shows a small rise in a softer green, as soft as the red of a small fall.</li>
+</ul>
+<h2 id="0-3-0-2026-12-26">0.3.0 - 2026-12-26</h2><h3>Added</h3><ul>
+<li><code>Button::menu</code> and <code>menu_above</code> open entries from the whole button, <code>back_to</code> says what has the focus after that, <code>note</code> puts
+muted text after the label and <code>wide</code> fills the width. <code>Button::focus</code> is public.</li>
+<li><code>Entry::within</code> opens more entries at its side, <code>about</code> puts a second line under the label and <code>disabled</code> turns one off.</li>
+<li><code>menu::icon</code> is a menu behind an icon of your own.</li>
+<li><code>RowMenu::in_place_of</code> shows something else, such as the time, until the row's menu button shows.</li>
+<li><code>chart::heat_map</code> shows many things by size and change, with <code>chart::heat_legend</code>.</li>
+<li><code>chart::bar</code> compares the rows of a list on one <code>chart::Scale</code>. <code>chart::split_bar</code> and <code>chart::split_legend</code> show how a whole is
+split.</li>
+<li>Tests find a button, a menu button and a step of <code>Breadcrumbs</code> by its id or name.</li>
+</ul>
+<h3>Changed</h3><ul>
+<li>Breaking: <code>menu::fill</code> takes the window as <code>&amp;mut Window</code> and the menu's context, as the closure of a gpui-kit menu gets them.</li>
+</ul>
+<h2 id="0-2-0-2026-12-26">0.2.0 - 2026-12-26</h2><h3>Added</h3><ul>
+<li>Icons of our own beside the codicons: <code>mark-empty</code>, <code>mark-dashed</code>, <code>mark-working</code>, <code>mark-half</code>, <code>mark-question</code>, <code>mark-done</code>,
+<code>mark-failed</code>, <code>mark-minus</code> and <code>mark-dot</code> for the state of one thing, <code>hexagon</code> to <code>hexagon-done</code> for how far a project is, and
+<code>panels</code>. <code>kit::hexagon</code> gives the hexagon for a percentage.</li>
+<li>The codicon <code>screen-full</code>.</li>
+<li>Sizes: <code>TEXT_PAGE_TITLE</code>, <code>LINE_SMALL</code> to <code>LINE_TITLE</code>, <code>H_LIST</code>, <code>H_BAR</code>, <code>H_ROW_TWO</code>, <code>ICON_ROW</code>, <code>W_LIST</code>, <code>W_READING</code>,
+<code>W_COLUMN</code> and <code>RADIUS_XLARGE</code>.</li>
+<li><code>menu::choose</code> shows the entry that is on, in one of a few looks. An <code>Entry</code> takes a <code>mark</code> in a colour, a muted <code>note</code> at the
+right and <code>on</code>, and <code>run</code> does what it does. <code>menu::more_small</code> stands in a row of small buttons, and <code>menu::fill</code> puts entries in
+a menu of your own.</li>
+<li>An open menu shows its entries of now when they change.</li>
+<li><code>StatusItem::menu</code>, <code>on_open</code> and <code>icon_only</code>, for an item that opens a menu.</li>
+<li><code>Dialog::for_good</code>, where Enter cancels, <code>careful</code>, where Enter alone does not press the button, <code>files</code>, <code>note</code> and <code>off</code>. With an
+empty <code>act</code> there is only Cancel.</li>
+<li><code>Rest</code> holds the buttons of a card for half a second after it took the place of another.</li>
+<li><code>kit::versions</code> shows two versions of a text side by side with the words that differ, and <code>Strings::no_text</code> is what it says for an
+empty one.</li>
+<li>Parts of a page: <code>kit::page_bar</code>, <code>item_title</code>, <code>search_small</code>, <code>loading_lines</code>, <code>notice</code>, <code>hint_line</code>, <code>error_line</code> and <code>pick_mark</code>.</li>
+<li><code>kit::Dragged</code>, what follows the pointer while a row is dragged.</li>
+<li><code>Toasts::above</code> lifts the toasts over a bar at the bottom.</li>
+<li>Seven ready themes, the same as in the phone library: <code>themes::VIOLET</code> (the default), <code>ROSE</code>, <code>BLUE</code>, <code>TEAL</code>, <code>ORANGE</code>, <code>GRAPHITE</code>
+and the black and white <code>INK</code>. Each is a <code>NamedTheme</code> with an <code>id</code>, a <code>name</code> and every colour for light and dark. <code>themes::ALL</code> lists
+them, <code>themes::by_id</code> finds one and <code>apply</code> puts it on.</li>
+<li>The colours <code>background_quiet</code>, a filled surface that shows on the page, <code>background_lane</code> and <code>background_lane_card</code> for a board,
+and <code>scrim</code>.</li>
+<li><code>contrast::check</code> also tests that a chosen row and a quiet surface show on what is under them.</li>
 <li>Systematic names for colours and sizes, the same as in the phone library: seven colours with six parts each, such as
 <code>text_success</code>, names for text, backgrounds and borders, and <code>SPACE_*</code>, <code>HEIGHT_*</code>, <code>RADIUS_*</code> and <code>ICON_*</code> by step.</li>
 <li><code>Modal::focus</code> puts the focus in a field as the dialog opens.</li>
@@ -100,6 +155,9 @@ once the typing pauses, or the number of results of a combobox over a <code>Sear
 <li><code>tokens::even_digits</code> gives digits of one width, for numbers that stand under each other or change in place.</li>
 </ul>
 <h3>Changed</h3><ul>
+<li>What lies behind a dialog and the command palette is darkened by the new <code>scrim</code>. It was washed out in the page's colour.</li>
+<li><code>card</code> is a little lighter in dark, so it shows on the side bar too, and <code>card_hover</code> with it.</li>
+<li>The chosen row of <code>Palettes::accents</code> takes as much of the accent as it needs to show.</li>
 <li>The colours come from one file for both libraries, desktop and phone. In the light theme the terminal colours 0, 8 and 15
 are darker, so that all sixteen differ.</li>
 <li>Breaking: <code>kit::page</code> returns a <code>kit::Page</code>. You style it and add children as before, but a function that returns it as
@@ -223,6 +281,7 @@ text that take over a fifth of the window's height scroll with the content of a 
 differ only in capitals now have a fixed order, where they were equal.</li>
 </ul>
 <h3>Fixed</h3><ul>
+<li><code>kit::primary</code> and <code>kit::action</code> without an icon, with &quot;&quot; as its name, have no gap before the label.</li>
 <li>A chart cuts a line at the ends of <code>within</code>, with an arrow where it goes past one. It was drawn over what stands around the
 chart. A <code>baseline</code> past an end is not drawn.</li>
 <li><code>Chart::within</code> works on a <code>log</code> chart when both ends are above 0. With an end at or under 0 the scale is even.</li>
@@ -333,9 +392,54 @@ of your own colours are hard to read.</li>
 <li>The features <code>charts</code>, <code>fonts</code> and <code>file-icons</code>, on by default.</li>
 <li>A gallery with every component: <code>cargo run --example gallery</code>.</li>
 </ul>
-</div><div data-only="phone"><h2 id="phone-unreleased">Unreleased</h2><h3>Added</h3><ul>
+</div><div data-only="phone"><h2 id="phone-unreleased">Unreleased</h2><h2 id="phone-0-4-0-2026-12-27">0.4.0 - 2026-12-27</h2><h3>Added</h3><ul>
+<li><code>FloatingBar</code>, the main pages as icons in a bar over the page, with the other pages behind its last button.</li>
+<li><code>ActionBar</code> says how many rows are chosen and what can be done with them.</li>
+<li><code>PropChip</code> tells one thing about a row, with an icon or a ring, and a <code>PropPanel</code> of them changes what is known of a page.</li>
+<li><code>Picker</code> picks one value or <code>several</code> in a card over the page, with a search field for a long list.</li>
+<li><code>FilterSheet</code> shows all that a list can be filtered by and what is on.</li>
+<li><code>count</code> of <code>TabItem</code>, and <code>onFilter</code> of <code>Tabs</code> for a filter button in the chosen pill.</li>
+<li><code>Strings</code> has <code>filters</code>, <code>clearAll</code>, <code>addProperty</code>, <code>chooseNone</code> and <code>morePages</code>.</li>
+</ul>
+<h3>Fixed</h3><ul>
+<li><code>Breadcrumbs</code> that do not fit show their end again when the way changes.</li>
+</ul>
+<h3>Changed</h3><ul>
+<li>Breaking: the theme Linear, near-black or white with indigo, takes the place of Graphite. The id &quot;graphite&quot; still finds it.</li>
+<li>The heat map of the light themes shows a small rise in a softer green, as soft as the red of a small fall.</li>
+</ul>
+<h2 id="phone-0-3-0-2026-12-26">0.3.0 - 2026-12-26</h2><h3>Added</h3><ul>
+<li><code>found</code> of <code>Markdown</code> and <code>CodeBlock</code> marks what a search found and scrolls there. <code>FoundText</code> does it for a plain text.</li>
+<li>New words of a <code>streaming</code> <code>Markdown</code> fade in, and <code>fresh</code> fades in the first ones too. <code>atOnce</code> gives a short text its height before it is drawn.</li>
+<li><code>PageTitle</code>, a title that scrolls away with the page, and <code>HintLine</code>, a line of help or of what went wrong.</li>
+<li><code>WithinPadding</code> and <code>edgePad</code>, for a <code>SectionHeader</code> in a box that has its own space at the sides.</li>
+<li><code>snack</code> of <code>PageSheet</code>, for messages above its buttons, and <code>onLongClick</code> of <code>CoverCard</code>.</li>
+</ul>
+<h3>Changed</h3><ul>
+<li>Breaking: <code>codeBlock</code> of <code>Markdown</code> gets a fourth value, <code>found</code>.</li>
+</ul>
+<h2 id="phone-0-2-0-2026-12-26">0.2.0 - 2026-12-26</h2><h3>Added</h3><ul>
+<li>Icons of our own, the same as in the desktop library: nine round marks such as <code>mark-working</code> and <code>mark-done</code>, five hexagons that fill up from <code>hexagon</code> to <code>hexagon-done</code>, and <code>panels</code>. <code>hexagonOf</code> gives the hexagon for a percentage.</li>
+<li><code>ButtonVariant.Raised</code> for a card, <code>ButtonSize.Slim</code> for three in a card, and <code>opens</code> for a button that opens choices.</li>
+<li><code>ButtonsAcross</code> for answers of different lengths, <code>Rest</code> to hold the buttons of a card that took the place of another, and <code>noTaps</code>.</li>
+<li><code>RowTime</code>, <code>MarkButton</code> and <code>stateLine</code> for the ends and the second line of a <code>ListRow</code>, with its <code>menuButton</code> and <code>metaClamp</code>.</li>
+<li><code>SwipeRow</code> draws what is behind the row from the <code>icon</code> and name of a <code>SwipeAction</code>, so <code>background</code> can be left out.</li>
+<li><code>CoverCard</code> and <code>CardGrid</code>, for things people know by a picture.</li>
+<li><code>lazyGroup</code> takes a <code>limit</code>, <code>SectionHeader</code> a <code>menu</code>, <code>MoreRow</code> an <code>icon</code> and <code>ChoiceRow</code> a <code>leading</code>.</li>
+<li><code>LocalMenuDot</code>, a dot on the menu button of every <code>PageHeader</code>.</li>
+<li><code>Loading(small = false)</code> fills a page, and <code>action</code> of <code>ErrorState</code> names its button.</li>
+<li><code>foot</code> of <code>Sheet</code>, which also takes a null <code>title</code>. <code>PageSheet</code> takes <code>onBack</code>, <code>end</code>, <code>color</code> and <code>scroll</code>.</li>
+<li><code>forGood</code> of <code>ConfirmDialog</code>, for what cannot be undone, and <code>FullPage</code>, a page over everything.</li>
+<li><code>raised</code>, <code>focus</code> and <code>onFilter</code> of <code>SearchField</code>, and <code>maxLines</code> and <code>onCaret</code> of <code>InlineField</code>.</li>
+<li><code>TickMark</code> and <code>RadioMark</code>, the box and the circle for a row of your own.</li>
+<li><code>pills</code> of <code>Tabs</code>: every view is in sight, on two lines when needed.</li>
+<li><code>rememberNow</code>, <code>edgeFade</code>, <code>bottomFade</code>, the colour of a <code>StatTone</code> and <code>rememberCopyText(quiet = true)</code>.</li>
+<li>The sizes <code>cardW</code> and <code>phoneW</code>.</li>
+<li><code>Tokens.radiusXlarge</code>, and the text styles <code>Type.pageTitle</code> and <code>Type.lead</code>.</li>
 <li>Systematic names for colours and sizes, the same as in the desktop library: seven colours with six parts each, such as <code>textSuccess</code>, names for text, backgrounds and borders, and <code>space</code>, <code>height</code>, <code>radius</code> and <code>icon</code> sizes in <code>Tokens</code> by step.</li>
-<li>Six ready themes in <code>Themes</code>: Violet (the default), Rose, Blue, Teal, Orange and Graphite. <code>TileworkTheme</code> takes one, and <code>Themes.of</code> makes your own from two accents.</li>
+<li>Seven ready themes in <code>Themes</code>, the same as in the desktop library: Violet (the default), Rose, Blue, Teal, Orange, Graphite and the black and white Ink. Each has its own value for every colour in light and dark. <code>TileworkTheme</code> takes one, <code>Themes.all</code> lists them, <code>Themes.byId</code> finds one by the <code>id</code> an app keeps, and <code>Themes.of</code> makes your own from two accents.</li>
+<li>The colours <code>backgroundQuiet</code>, a filled surface that shows on the page, <code>backgroundLane</code> and <code>backgroundLaneCard</code> for a board, and <code>scrim</code>, the veil behind a dialog.</li>
+<li><code>Contrast.check</code> also tests that a chosen row and a quiet surface show on what is under them.</li>
 <li>A website of the docs in <code>site</code>, with an overview in seven groups and a search.</li>
 <li>A page for every component in <code>docs/components</code>: when to use it, a picture of its example, its variants, states and parameters.</li>
 <li>The pages say how each component behaves with TalkBack and long text, and every example compiles as it stands.</li>
@@ -354,6 +458,8 @@ of your own colours are hard to read.</li>
 <li><code>highlight</code> marks the words of a search in a text.</li>
 </ul>
 <h3>Changed</h3><ul>
+<li>Breaking: <code>ButtonVariant</code> and <code>ButtonSize</code> have a value more, so a <code>when</code> over them needs it.</li>
+<li><code>fill</code> is a little lighter in dark, so it shows on the page.</li>
 <li>Breaking: the colours are the violet and greys of the desktop library, from one file for both. The main button is violet in place of black or white.</li>
 <li><code>withAccent</code> and <code>Themes.of</code> also colour the main button, what is on and the chosen row. A pale accent takes dark text.</li>
 <li>The <code>primary</code> of Material is <code>primary</code> in place of <code>accent</code>, so a plain Material button looks like a <code>Btn</code>.</li>
@@ -452,7 +558,7 @@ of your own colours are hard to read.</li>
 </div>
 
 </article>
-<nav class="toc" aria-label="On this page"><a href="#unreleased" data-only="desktop">Unreleased</a><a href="#0-1-0-2026-12-23" data-only="desktop">0.1.0 - 2026-12-23</a><a href="#phone-unreleased" data-only="phone">Unreleased</a><a href="#phone-0-1-0-2026-12-23" data-only="phone">0.1.0 - 2026-12-23</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#unreleased" data-only="desktop">Unreleased</a><a href="#0-4-0-2026-12-27" data-only="desktop">0.4.0 - 2026-12-27</a><a href="#0-3-0-2026-12-26" data-only="desktop">0.3.0 - 2026-12-26</a><a href="#0-2-0-2026-12-26" data-only="desktop">0.2.0 - 2026-12-26</a><a href="#0-1-0-2026-12-23" data-only="desktop">0.1.0 - 2026-12-23</a><a href="#phone-unreleased" data-only="phone">Unreleased</a><a href="#phone-0-4-0-2026-12-27" data-only="phone">0.4.0 - 2026-12-27</a><a href="#phone-0-3-0-2026-12-26" data-only="phone">0.3.0 - 2026-12-26</a><a href="#phone-0-2-0-2026-12-26" data-only="phone">0.2.0 - 2026-12-26</a><a href="#phone-0-1-0-2026-12-23" data-only="phone">0.1.0 - 2026-12-23</a></nav>
 </main>
 </div>
 <footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
