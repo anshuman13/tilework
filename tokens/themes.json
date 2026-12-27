@@ -1,5 +1,5 @@
 {
-  "note": "The themes of both libraries, in the order a list shows them. Violet is colours.json itself. Another theme names the shades it replaces, as from in colours.json writes them: a role takes the new shade in place of the old one. Its shades have the hue of the theme, the greys a little of it, and each has the luminance of the shade it replaces, so text is as readable as in Violet. roles gives a role a value of its own. keep are the roles that mean violet itself and stay. Status, code, terminal, chart and heat colours are the same in every theme, but Ink has softer ones where they pass. After a change run bun tokens/generate.ts in gpui and ./gradlew generateTokens in compose.",
+  "note": "The themes of both libraries, in the order a list shows them. Violet is colours.json itself. Another theme names the shades it replaces, as from in colours.json writes them: a role takes the new shade in place of the old one. Its shades have the hue of the theme, the greys a little of it, and each has the luminance of the shade it replaces, so text is as readable as in Violet. roles gives a role a value of its own, and phone another one on the phone only. keep are the roles that mean violet itself and stay. Status, code, terminal, chart and heat colours are the same in every theme, but Ink has softer ones where they pass. After a change run bun tokens/generate.ts in gpui and ./gradlew generateTokens in compose.",
   "keep": ["violet", "synKeyword", "chart1"],
   "themes": [
     {
@@ -258,6 +258,31 @@
         "done": { "dark": "#40ba56", "light": "#19573b" },
         "waiting": { "dark": "#f1bf00", "light": "#805300" },
         "backgroundStrongNeutral": { "dark": "#343437", "light": "#d9d9db" }
+      },
+      "phone": {
+        "side": { "dark": "#0d0d0d" },
+        "page": { "dark": "#181818" },
+        "panel": { "dark": "#171717" },
+        "groupCard": { "dark": "#1e1e1e" },
+        "card": { "dark": "#292929" },
+        "selected": { "dark": "#323232" },
+        "hover": { "dark": "#262626" },
+        "border": { "dark": "#171717" },
+        "cardBorder": { "dark": "#232323" },
+        "text": { "dark": "#e4e4e4" },
+        "strong": { "dark": "#ffffff" },
+        "muted": { "dark": "#9a9a9a" },
+        "faint": { "dark": "#7b7b7b" },
+        "quiet": { "dark": "#5b5b5b" },
+        "openMark": { "dark": "#aeb1b6" },
+        "plainMark": { "dark": "#8b94a2" },
+        "primary": { "dark": "#606acb" },
+        "stateGoing": { "dark": "#d7b95c" },
+        "stateDone": { "dark": "#5e67c5" },
+        "green": { "dark": "#4c9a52" },
+        "red": { "dark": "#da615c" },
+        "backgroundStrongSuccess": { "dark": "#122715" },
+        "backgroundStrongNeutral": { "dark": "#323232" }
       }
     },
     {
