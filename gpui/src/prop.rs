@@ -20,7 +20,6 @@ const MOST_W: Pixels = px(200.);
 const RING: Pixels = px(1.5);
 // Between the size of small text and that of a note.
 const TEXT: Pixels = px(12.5);
-const END: Pixels = px(9.);
 
 /// One thing that is known of a row or card, such as its project, in a small outlined chip. It only tells, until it has an
 /// `on_click` or opens a [`SearchMenu`](crate::SearchMenu) to change it.
@@ -169,8 +168,8 @@ impl RenderOnce for Prop {
             .gap(tokens::SPACE_6)
             .h(tokens::HEIGHT_SMALL)
             .max_w(MOST_W)
-            .pl(tokens::SPACE_8)
-            .pr(END)
+            .pl(tokens::SPACE_8 - tokens::LINE)
+            .pr(tokens::SPACE_8)
             .rounded_full()
             .border_1()
             .border_color(c.border_card)

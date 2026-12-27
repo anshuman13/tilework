@@ -345,7 +345,7 @@ impl RenderOnce for FilterBar {
         let bar = toolbar(self.id.clone(), self.label, &c);
         let bar = if self.framed {
             bar.min_h(BOX_H)
-                .px(BOX_X)
+                .px(BOX_X - tokens::LINE)
                 .py(tokens::SPACE_6)
                 .gap(tokens::SPACE_8)
                 .rounded(tokens::R_CONTROL)

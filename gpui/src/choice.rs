@@ -542,9 +542,6 @@ fn tab(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<D
         )
 }
 
-// The room beside the text of a pill.
-const PILL_X: Pixels = px(11.);
-
 fn pill(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<Div> {
     let (ink, ground) = if on {
         (c.fg_strong, c.background_hover)
@@ -560,7 +557,7 @@ fn pill(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<
         .items_center()
         .gap(tokens::SPACE_6)
         .h(tokens::H_CONTROL)
-        .px(PILL_X)
+        .px(tokens::SPACE_12 - tokens::LINE * 2.)
         .rounded_full()
         .border_1()
         .border_color(if ring { c.focus } else { c.border_card })
