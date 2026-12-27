@@ -103,6 +103,7 @@ A menu at the element it opens from; fill it with `MenuItem`, `MenuLabel` and `M
 | `onDismiss` | `() -> Unit` | required | Runs when it is closed with Back or a tap outside; take it off the page here. |
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `keepKeyboard` | `Boolean` | `false` | Leaves the keyboard open, for a menu that belongs to a text field. |
+| `round` | `Boolean` | `false` | Rounder corners and lower lines, for the menu of a round button. |
 | `content` | `@Composable ColumnScope.() -> Unit` | required | What stands inside it. |
 
 ### MenuItem
@@ -119,6 +120,7 @@ One action or pick in a `Menu`; `danger` is for an action that deletes.
 | `enabled` | `Boolean` | `true` | Off when false: faded, and it takes no taps. |
 | `checked` | `Boolean` | `false` | Shows a check mark in place of the icon. |
 | `value` | `String` | `""` | A muted word at the end, such as the current setting. |
+| `opens` | `Boolean` | `false` | Shows an arrow at the end in a round menu: it opens more choices. |
 
 ### MenuLabel
 

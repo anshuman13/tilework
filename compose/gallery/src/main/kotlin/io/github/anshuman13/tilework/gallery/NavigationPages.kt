@@ -1,6 +1,7 @@
 package io.github.anshuman13.tilework.gallery
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +21,8 @@ import io.github.anshuman13.tilework.Breadcrumbs
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.CloseHeader
 import io.github.anshuman13.tilework.FloatingBar
+import io.github.anshuman13.tilework.FloatingHeader
+import io.github.anshuman13.tilework.HeaderFade
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.LocalMenuDot
@@ -28,11 +31,15 @@ import io.github.anshuman13.tilework.NavRail
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.PageTitle
 import io.github.anshuman13.tilework.RailItem
+import io.github.anshuman13.tilework.RoundAction
+import io.github.anshuman13.tilework.RoundBtn
 import io.github.anshuman13.tilework.SideDrawer
 import io.github.anshuman13.tilework.SlotText
 import io.github.anshuman13.tilework.TabItem
 import io.github.anshuman13.tilework.Tabs
+import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TileworkIcon
+import io.github.anshuman13.tilework.Type
 import io.github.anshuman13.tilework.rememberSideDrawer
 import kotlinx.coroutines.launch
 
@@ -74,6 +81,28 @@ val navigationPages = listOf(
         Sample("Title under the bar", wide = true) {
             PageHeader("", onBack = {})
             PageTitle("Garden plan")
+        }
+    },
+    Page("Floating header", "FloatingHeader", "RoundAction", "RoundBtn", "HeaderFade") {
+        Sample("On a page", wide = true) {
+            FloatingHeader(onBack = {}, shown = { 1f }, title = { Text("Garden plan", style = Type.headline) }) {
+                RoundAction("add", "New bed", {})
+                RoundAction("dots", "More", {})
+            }
+        }
+        Samples("Buttons", side = true) {
+            Part("On a page") { RoundBtn("back", "Back", {}) }
+            Part("In a card") { RoundBtn("close", "Close", {}, filled = true) }
+            Part("Off") { RoundBtn("arrow-up", "Send", {}, enabled = false) }
+        }
+        Sample("Over a list", wide = true) {
+            Box {
+                Column {
+                    ListRow("Garden plan")
+                    ListRow("Seeds to order")
+                }
+                HeaderFade({ 1f })
+            }
         }
     },
     Page("Navigation bar", "NavBar") { Sample("Three pages", wide = true) { NavBar(mainPages()) } },

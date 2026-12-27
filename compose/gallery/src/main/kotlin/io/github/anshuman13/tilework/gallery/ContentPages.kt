@@ -32,6 +32,7 @@ import io.github.anshuman13.tilework.Chip
 import io.github.anshuman13.tilework.CodeBlock
 import io.github.anshuman13.tilework.ColumnAlign
 import io.github.anshuman13.tilework.ContentColor
+import io.github.anshuman13.tilework.DoneRing
 import io.github.anshuman13.tilework.DragSwipeRow
 import io.github.anshuman13.tilework.Found
 import io.github.anshuman13.tilework.FoundText
@@ -54,6 +55,9 @@ import io.github.anshuman13.tilework.PropPanel
 import io.github.anshuman13.tilework.PullToRefresh
 import io.github.anshuman13.tilework.ROW_TITLE_LINES
 import io.github.anshuman13.tilework.RailRow
+import io.github.anshuman13.tilework.RoundCard
+import io.github.anshuman13.tilework.RoundChip
+import io.github.anshuman13.tilework.RoundRow
 import io.github.anshuman13.tilework.RowLabel
 import io.github.anshuman13.tilework.RowTime
 import io.github.anshuman13.tilework.SettingsRow
@@ -215,7 +219,7 @@ val contentPages = listOf(
             }
         }
     },
-    Page("Property chip", "PropChip", "PropPanel") {
+    Page("Property chip", "PropChip", "PropPanel", "DoneRing") {
         Sample("In a row", wide = true) {
             ListRow("Night train to the coast", below = {
                 PropChip("Booked", icon = "mark-done", tint = palette.ok)
@@ -227,11 +231,25 @@ val contentPages = listOf(
                 Part(words) { PropChip(words, done = done) }
             }
         }
+        Sample("Ring") { DoneRing(0.5f) }
         Sample("On a page") {
             PropPanel(onAdd = {}) {
                 PropChip("Booked", icon = "mark-done", tint = palette.ok, onClick = {})
                 PropChip("Day", icon = "calendar", set = false, onClick = {})
             }
+        }
+    },
+    Page("Round card", "RoundCard", "RoundRow", "RoundChip") {
+        Sample("Options", wide = true) {
+            var weekends by held(true)
+            RoundCard {
+                RoundRow("Grouping", value = "Day", line = false, onClick = {})
+                RoundRow("Show weekends", on = weekends, onToggle = { weekends = it })
+            }
+        }
+        Samples("Chips", side = true) {
+            Part("On") { RoundChip("Time", true, {}) }
+            Part("Off") { RoundChip("Place", false, {}) }
         }
     },
     Page("Swipe row", "SwipeRow", "DragSwipeRow", "SwipeLabel") {

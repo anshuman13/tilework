@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -41,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -208,12 +210,13 @@ private fun CaretInView(
  * @param onValueChange Gets the text after every change.
  * @param label What the text is. TalkBack reads it; it does not show.
  * @param placeholder Shows while the field is empty.
- * @param style The size and weight of the text.
+ * @param style The size, weight and colour of the text.
  * @param singleLine Keeps the text on one line.
  * @param keyboardOptions Which keyboard opens, and its action key.
  * @param keyboardActions What the action key does.
  * @param maxLines The greatest height; longer text scrolls.
  * @param onCaret Gets the place of the caret after every change, for a menu that follows what is typed.
+ * @param inset The room above and below the text.
  * @sample io.github.anshuman13.tilework.samples.InlineFieldSample
  */
 @Composable
@@ -228,7 +231,8 @@ public fun InlineField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    onCaret: (Int) -> Unit = {}
+    onCaret: (Int) -> Unit = {},
+    inset: Dp = Tokens.sp6
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -246,7 +250,7 @@ public fun InlineField(
         },
         modifier.fillMaxWidth().heightIn(min = Tokens.touch).bringIntoViewRequester(bring),
         onTextLayout = { layout = it },
-        textStyle = style.copy(color = palette.fg),
+        textStyle = style.copy(color = style.color.takeOrElse { palette.fg }),
         cursorBrush = SolidColor(palette.accent),
         singleLine = singleLine,
         maxLines = maxLines,
@@ -254,8 +258,8 @@ public fun InlineField(
         keyboardActions = keyboardActions,
         interactionSource = interaction,
         decorationBox = { inner ->
-            Box(Modifier.readAs(label).padding(vertical = Tokens.sp6), contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text(placeholder, style = style, color = palette.fgMuted)
+            Box(Modifier.readAs(label).padding(vertical = inset), contentAlignment = Alignment.CenterStart) {
+                if (value.isEmpty()) Text(placeholder, style = style, color = palette.fgQuiet)
                 inner()
             }
         }
@@ -375,6 +379,7 @@ private fun FieldFrame(
  * @param focus Puts the cursor in it when it opens empty, for a page that is there to search.
  * @param raised Lifts it off the page with a light fill and an edge, for a long list.
  * @param filtered Shows the filter button as on.
+ * @param icon The name of the icon before the text, when it searches something else than the list under it.
  * @param onFilter Adds a filter button beside it, and runs after a tap on that.
  * @sample io.github.anshuman13.tilework.samples.SearchFieldSample
  */
@@ -387,13 +392,14 @@ public fun SearchField(
     focus: Boolean = false,
     raised: Boolean = false,
     filtered: Boolean = false,
+    icon: String = "search",
     onFilter: (() -> Unit)? = null
 ) {
     val asks = remember { FocusRequester() }
     if (focus) LaunchedEffect(Unit) { if (value.isEmpty()) asks.requestFocus() }
     val box: @Composable (Modifier) -> Unit = {
         CompositionLocalProvider(LocalRaisedField provides raised) {
-            SearchBox(value, onValueChange, placeholder, it.focusRequester(asks))
+            SearchBox(value, onValueChange, placeholder, icon, it.focusRequester(asks))
         }
     }
     if (onFilter == null) return box(modifier)
@@ -406,7 +412,13 @@ public fun SearchField(
 private val LocalRaisedField = staticCompositionLocalOf { false }
 
 @Composable
-private fun SearchBox(value: String, onValueChange: (String) -> Unit, placeholder: String, modifier: Modifier) {
+private fun SearchBox(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    icon: String,
+    modifier: Modifier
+) {
     TextField(
         value,
         onValueChange,
@@ -416,7 +428,7 @@ private fun SearchBox(value: String, onValueChange: (String) -> Unit, placeholde
         placeholder = placeholder,
         singleLine = true,
         pill = true,
-        leading = { TileworkIcon("search") },
+        leading = { TileworkIcon(icon, tint = if (icon == "search") LocalContentColor.current else palette.fg) },
         trailing = if (value.isNotEmpty()) {
             { IconBtn("close", LocalStrings.current.clear, { onValueChange("") }) }
         } else {
@@ -552,14 +564,12 @@ public fun Switch(
     modifier,
     Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
     trailing = true
-) {
-    M3Switch(
-        checked,
-        null,
-        enabled = enabled,
-        colors = switchColors(faded = true)
-    )
-}
+) { SwitchMark(checked, enabled) }
+
+// The switch by itself, in a row that is the control.
+@Composable
+internal fun SwitchMark(on: Boolean, enabled: Boolean = true) =
+    M3Switch(on, null, enabled = enabled, colors = switchColors(faded = true))
 
 // Filled with the same colour as the main button when it is on.
 // [faded] is for a row that is faded as a whole when it is off.

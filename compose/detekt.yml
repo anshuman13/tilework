@@ -61,10 +61,11 @@ Compose:
     # LocalStrings and LocalTextOptions hold what TileworkTheme gets, LocalPalette its colours. LocalSwipeActions gives a row
     # the actions of the swipe row around it, and LocalNotice shows a message of the app. LocalMenuDot is the dot on every
     # menu button, LocalResting holds the buttons of a Rest, and LocalRaisedField lifts the box of a SearchField.
+    # LocalRoundMenu tells the lines of a Menu that it is round.
     # LocalFoundHere is what a search found in a Markdown, LocalStreamFade and LocalFreshBlock say which words fade in.
     allowedCompositionLocals: ['LocalRowEnd', 'LocalSheetPadded', 'LocalFlatGroups', 'LocalRowFill', 'LocalPalette',
       'LocalStrings', 'LocalTextOptions', 'LocalSwipeActions', 'LocalNotice', 'LocalMenuDot', 'LocalResting',
-      'LocalRaisedField', 'LocalFoundHere', 'LocalStreamFade', 'LocalFreshBlock']
+      'LocalRaisedField', 'LocalFoundHere', 'LocalStreamFade', 'LocalFreshBlock', 'LocalRoundMenu']
   ContentEmitterReturningValues:
     active: true
   DefaultsVisibility:

@@ -1,6 +1,7 @@
 package io.github.anshuman13.tilework
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,8 +69,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -81,11 +84,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -111,6 +116,7 @@ import kotlin.math.roundToInt
  * @param motion Opens and closes it at the speed of the tokens.
  * @param foot Stays at the bottom while the rest scrolls, such as a field or a button; the sheet then fills most of the
  *   screen.
+ * @param round Larger corners and no title line, for a sheet of [RoundCard]s.
  * @sample io.github.anshuman13.tilework.samples.SheetSample
  */
 @Composable
@@ -126,13 +132,14 @@ public fun Sheet(
     scroll: ScrollState = rememberScrollState(),
     motion: Boolean = false,
     foot: (@Composable () -> Unit)? = null,
+    round: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     if (!motion) {
-        return SheetBody(onDismiss, title, modifier, padded, full, count, action, onBack, scroll, foot, content)
+        return SheetBody(onDismiss, title, modifier, padded, full, count, action, onBack, scroll, foot, round, content)
     }
     SheetMotion { keep ->
-        SheetBody(onDismiss, title, modifier, padded, full, count, action, onBack, scroll, foot) {
+        SheetBody(onDismiss, title, modifier, padded, full, count, action, onBack, scroll, foot, round) {
             val col = this
             keep { col.content() }
         }
@@ -152,9 +159,11 @@ private fun SheetBody(
     onBack: (() -> Unit)?,
     scroll: ScrollState,
     foot: (@Composable () -> Unit)?,
+    round: Boolean,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val c = palette
+    val corner = if (round) Tokens.radiusRoundSheet else Tokens.radiusSheet
     val handle = LocalStrings.current.dragHandle
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -164,11 +173,11 @@ private fun SheetBody(
         containerColor = c.containerLow,
         contentColor = c.fg,
         scrimColor = c.scrim,
-        shape = RoundedCornerShape(topStart = Tokens.radiusSheet, topEnd = Tokens.radiusSheet),
+        shape = RoundedCornerShape(topStart = corner, topEnd = corner),
         tonalElevation = 0.dp,
         dragHandle = {
             Box(
-                Modifier.fillMaxWidth().height(Tokens.sp24).semantics {
+                Modifier.fillMaxWidth().height(if (round) Tokens.sp12 else Tokens.sp24).semantics {
                     contentDescription = handle
                 },
                 contentAlignment = Alignment.Center
@@ -177,7 +186,8 @@ private fun SheetBody(
                     Modifier.size(
                         Tokens.handleWidth,
                         Tokens.handleHeight
-                    ).clip(RoundedCornerShape(Tokens.radiusSm)).background(c.borderStrong)
+                    ).clip(RoundedCornerShape(Tokens.radiusSm))
+                        .background(if (round) c.backgroundStrongNeutral else c.borderStrong)
                 )
             }
         },
@@ -436,6 +446,7 @@ private class DragOnlyToSheet : NestedScrollConnection {
  *
  * @param expanded Whether it is open.
  * @param keepKeyboard Leaves the keyboard open, for a menu that belongs to a text field.
+ * @param round Rounder corners and lower lines, for the menu of a round button.
  * @sample io.github.anshuman13.tilework.samples.MenuSample
  */
 @Composable
@@ -444,18 +455,54 @@ public fun Menu(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     keepKeyboard: Boolean = false,
+    round: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     DropdownMenu(
         expanded,
         onDismiss,
+        offset = DpOffset(0.dp, if (round) Tokens.sp4 else 0.dp),
         properties = PopupProperties(focusable = !keepKeyboard),
         modifier = modifier.widthIn(min = Tokens.menuMin),
-        shape = RoundedCornerShape(Tokens.radiusLg),
-        containerColor = palette.raised,
+        shape = RoundedCornerShape(if (round) Tokens.radiusRound else Tokens.radiusLg),
+        containerColor = if (round) palette.bg else palette.raised,
         tonalElevation = 0.dp,
         shadowElevation = Tokens.elev3,
-    ) { CompositionLocalProvider(LocalRowEnd provides false) { DisableSelection { content() } } }
+        border = if (round) BorderStroke(Tokens.hairline, palette.borderCard) else null,
+    ) {
+        CompositionLocalProvider(LocalRowEnd provides false, LocalRoundMenu provides round) {
+            DisableSelection { content() }
+        }
+    }
+}
+
+private const val DISABLED_ALPHA = 0.38f
+
+private val LocalRoundMenu = staticCompositionLocalOf { false }
+
+private class LineState(val danger: Boolean, val enabled: Boolean, val checked: Boolean, val opens: Boolean)
+
+// A line of a round menu.
+@Composable
+private fun RoundLine(
+    text: String,
+    icon: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    state: LineState
+) = Row(
+    modifier.fillMaxWidth().chosen(state.checked)
+        .clickable(enabled = state.enabled, role = Role.Button, onClick = onClick)
+        .alpha(if (state.enabled) 1f else DISABLED_ALPHA)
+        .heightIn(min = Tokens.buttonMd).padding(horizontal = Tokens.sp8),
+    horizontalArrangement = Arrangement.spacedBy(Tokens.sp6),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    val ink = if (state.danger) palette.hueRed else palette.fg
+    val shown = if (state.checked) "check" else icon
+    Box(Modifier.size(Tokens.icon)) { if (shown.isNotEmpty()) TileworkIcon(shown, null, Tokens.icon, tint = ink) }
+    Text(text, Modifier.weight(1f, fill = state.opens), style = Type.body, color = ink)
+    if (state.opens) TileworkIcon("chevron-right", null, Tokens.stateIcon, Modifier.turned(), palette.fgQuiet)
 }
 
 /**
@@ -466,6 +513,7 @@ public fun Menu(
  * @param danger The colour of an action that deletes.
  * @param checked Shows a check mark in place of the icon.
  * @param value A muted word at the end, such as the current setting.
+ * @param opens Shows an arrow at the end in a round menu: it opens more choices.
  * @sample io.github.anshuman13.tilework.samples.MenuSample
  */
 @Composable
@@ -477,8 +525,9 @@ public fun MenuItem(
     danger: Boolean = false,
     enabled: Boolean = true,
     checked: Boolean = false,
-    value: String = ""
-): Unit = MenuLine(text, icon, onClick, modifier, danger, enabled, checked, value)
+    value: String = "",
+    opens: Boolean = false
+): Unit = MenuLine(text, icon, onClick, modifier, danger, enabled, checked, value, opens = opens)
 
 // Without an [icon] of its own a line keeps the place empty, unless no line of the menu has one ([bare]).
 @Composable
@@ -491,8 +540,12 @@ private fun MenuLine(
     enabled: Boolean = true,
     checked: Boolean = false,
     value: String = "",
-    bare: Boolean = false
+    bare: Boolean = false,
+    opens: Boolean = false
 ) {
+    if (LocalRoundMenu.current) {
+        return RoundLine(text, icon, onClick, modifier, LineState(danger, enabled, checked, opens))
+    }
     val color = if (danger) palette.err else palette.fg
     DropdownMenuItem(
         text = { MenuItemText(text, if (checked) "check" else icon, value, bare) },
@@ -612,7 +665,7 @@ public fun MenuLabel(
  */
 @Composable
 public fun MenuSeparator(modifier: Modifier = Modifier): Unit = HorizontalDivider(
-    modifier.padding(vertical = Tokens.sp2),
+    modifier.padding(horizontal = if (LocalRoundMenu.current) Tokens.sp8 else 0.dp, vertical = Tokens.sp2),
     color = palette.border,
     thickness = Tokens.hairline
 )

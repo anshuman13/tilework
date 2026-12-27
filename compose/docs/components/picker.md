@@ -86,3 +86,4 @@ One value of a `Picker`.
 | `icon` | `String?` | `null` | The name of an icon before it. |
 | `tint` | `Color?` | `null` | The colour of the icon, such as that of a state. |
 | `hint` | `String?` | `null` | A muted line under the name. |
+| `heading` | `String?` | `null` | A heading over it, for a list of unlike things. |

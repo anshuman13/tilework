@@ -101,6 +101,7 @@ The search box above a list, with a clear button once there is text.
 | `focus` | `Boolean` | `false` | Puts the cursor in it when it opens empty, for a page that is there to search. |
 | `raised` | `Boolean` | `false` | Lifts it off the page with a light fill and an edge, for a long list. |
 | `filtered` | `Boolean` | `false` | Shows the filter button as on. |
+| `icon` | `String` | `"search"` | The name of the icon before the text, when it searches something else than the list under it. |
 | `onFilter` | `(() -> Unit)?` | `null` | Adds a filter button beside it, and runs after a tap on that. |
 
 ### highlight

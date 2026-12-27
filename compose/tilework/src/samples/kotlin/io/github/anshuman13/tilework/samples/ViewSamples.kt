@@ -1,5 +1,6 @@
 package io.github.anshuman13.tilework.samples
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,9 +11,12 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.anshuman13.tilework.ActionBar
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ButtonVariant
+import io.github.anshuman13.tilework.DoneRing
 import io.github.anshuman13.tilework.FilterItem
 import io.github.anshuman13.tilework.FilterSheet
 import io.github.anshuman13.tilework.FloatingBar
+import io.github.anshuman13.tilework.FloatingHeader
+import io.github.anshuman13.tilework.HeaderFade
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.PickItem
@@ -20,10 +24,17 @@ import io.github.anshuman13.tilework.Picker
 import io.github.anshuman13.tilework.PropChip
 import io.github.anshuman13.tilework.PropPanel
 import io.github.anshuman13.tilework.RailItem
+import io.github.anshuman13.tilework.RoundAction
+import io.github.anshuman13.tilework.RoundBtn
+import io.github.anshuman13.tilework.RoundCard
+import io.github.anshuman13.tilework.RoundChip
+import io.github.anshuman13.tilework.RoundRow
 import io.github.anshuman13.tilework.TabItem
 import io.github.anshuman13.tilework.Tabs
+import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TickMark
 import io.github.anshuman13.tilework.TileworkIcon
+import io.github.anshuman13.tilework.Type
 import io.github.anshuman13.tilework.palette
 
 @Composable
@@ -137,3 +148,68 @@ internal fun TabsFilterSample() {
 @PreviewLightDark
 @Composable
 private fun TabsFilterPreview() = Framed { TabsFilterSample() }
+
+@Composable
+internal fun FloatingHeaderSample() {
+    FloatingHeader(onBack = {}, shown = { 1f }, title = { Text("Garden plan", style = Type.headline) }) {
+        RoundAction("add", "New bed", {})
+        RoundAction("dots", "More", {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun FloatingHeaderPreview() = Framed { FloatingHeaderSample() }
+
+@Composable
+internal fun HeaderFadeSample() {
+    Box {
+        ListRow("Seeds to order", "Before the summer")
+        HeaderFade({ 1f })
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun HeaderFadePreview() = Framed { HeaderFadeSample() }
+
+@Composable
+internal fun RoundBtnSample() {
+    RoundBtn("back", "Back", {})
+}
+
+@PreviewLightDark
+@Composable
+private fun RoundBtnPreview() = Framed { RoundBtnSample() }
+
+@Composable
+internal fun DoneRingSample() {
+    DoneRing(0.5f)
+}
+
+@PreviewLightDark
+@Composable
+private fun DoneRingPreview() = Framed { DoneRingSample() }
+
+@Composable
+internal fun RoundCardSample() {
+    var weekends by remember { mutableStateOf(true) }
+    RoundCard {
+        RoundRow("Grouping", value = "Day", line = false, onClick = {})
+        RoundRow("Show weekends", on = weekends, onToggle = { weekends = it })
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun RoundCardPreview() = Framed { RoundCardSample() }
+
+@Composable
+internal fun RoundChipSample() {
+    var time by remember { mutableStateOf(true) }
+    RoundChip("Time", time, { time = it })
+}
+
+@PreviewLightDark
+@Composable
+private fun RoundChipPreview() = Framed { RoundChipSample() }

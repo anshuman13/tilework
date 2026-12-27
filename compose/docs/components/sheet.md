@@ -100,6 +100,7 @@ A sheet that rises over the screen, for picks and details that keep the screen b
 | `scroll` | `ScrollState` | `rememberScrollState()` | The scroll position of the content. |
 | `motion` | `Boolean` | `false` | Opens and closes it at the speed of the tokens. |
 | `foot` | `(@Composable () -> Unit)?` | `null` | Stays at the bottom while the rest scrolls, such as a field or a button; the sheet then fills most of the screen. |
+| `round` | `Boolean` | `false` | Larger corners and no title line, for a sheet of `RoundCard`s. |
 | `content` | `@Composable ColumnScope.() -> Unit` | required | What stands inside it. |
 
 ### keepScrollInside

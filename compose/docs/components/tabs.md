@@ -118,6 +118,7 @@ Switches between views of one page; the row scrolls when the tabs do not fit.
 | `plain` | `Boolean` | `false` | Marks the chosen tab with heavier text only, without lines. |
 | `pills` | `Boolean` | `false` | Marks it with a fill, and puts what does not fit on a second line, so every view is in sight. |
 | `filtered` | `Boolean` | `false` | Whether a filter is on, which colours the button of `onFilter`. |
+| `filters` | `Int` | `0` | How many filters are on; shows after that button. |
 | `onFilter` | `(() -> Unit)?` | `null` | Puts a filter button in the chosen pill; open a `FilterSheet` here. |
 
 ### TabItem

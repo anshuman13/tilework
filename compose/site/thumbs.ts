@@ -69,6 +69,11 @@ const THUMBS: Record<string, string> = {
     "width:210px",
   ),
   "property-chip": d("chip", "Booked", "border-radius:99px") + d("chip", "Lofoten", "border-radius:99px"),
+  "round-card": d(
+    "card",
+    row("Order", "", d("m", "Day")) + row("Notes", "", d("sw on", "<i></i>")),
+    "width:200px;border-radius:24px",
+  ),
   "swipe-row": d("swipe", d("ok", icon("check", 16)) + d("over", "Garden plan")),
   "pull-to-refresh": ph(
     d("col", d("spin", "", "margin:auto") + ln("100%") + ln("100%") + ln("70%"), "gap:12px;padding:16px"),
@@ -84,6 +89,13 @@ const THUMBS: Record<string, string> = {
     d("r tight", icon("chevron-down", 14) + icon("folder", 16) + d("t", "Garden")) +
       d("r tight", icon("file", 15) + d("t", "Seeds"), "padding-left:34px") +
       d("r tight", icon("file", 15) + d("t", "Watering"), "padding-left:34px"),
+  ),
+  "floating-header": d(
+    "r",
+    d("chip", icon("back", 16), "border-radius:99px;padding:6px") +
+      d("t grow", "Garden plan") +
+      d("chip", icon("add", 16) + icon("dots", 16), "border-radius:99px;padding:6px 10px;gap:10px"),
+    "width:210px;gap:10px",
   ),
   "page-header": ph(
     d("bar", icon("arrow-left", 17) + d("t grow", "Garden plan", "font-weight:600") + icon("kebab-vertical", 17)) +

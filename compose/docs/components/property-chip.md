@@ -2,7 +2,7 @@
 title: Property chip
 group: Content
 summary: What is known of a row or a page, such as its project.
-names: [PropChip, PropPanel]
+names: [PropChip, PropPanel, DoneRing]
 related: [tag, picker, list-row]
 since: 0.4.0
 ---
@@ -56,6 +56,12 @@ A ring shows how far something is. Say it in words too.
 
 ![Rings that are empty, a quarter and wholly filled](images/property-chip-progress-light.png)
 
+### Ring
+
+`DoneRing` is the ring alone, beside a count of your own.
+
+![A ring that is half filled](images/property-chip-ring-light.png)
+
 ## Do and don't
 
 - Do put them in the same order everywhere.
@@ -65,7 +71,7 @@ A ring shows how far something is. Say it in words too.
 ## Accessibility
 
 - The icon is not read out, so the text has to say enough.
-- In a panel each chip has a touch area of 48dp.
+- In a panel each chip has a touch area of 40dp.
 
 ## API
 
@@ -92,3 +98,12 @@ What is known of the one thing a page shows, under its title: `PropChip`s that a
 | `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
 | `onAdd` | `(() -> Unit)?` | `null` | Adds a button at the end for the properties that do not show. |
 | `content` | `@Composable RowScope.() -> Unit` | required | The `PropChip`s, the most important first. |
+
+### DoneRing
+
+How far something is, as a small ring beside a count or a name.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `done` | `Float` | required | The part that is done, of 1. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |

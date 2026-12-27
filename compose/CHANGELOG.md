@@ -7,9 +7,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Added
 
 - The colours `backgroundRowHover`, `backgroundPicked`, `backgroundPickedHover`, `borderPicked`, `markGoing` and `markDone`, and icons for tasks, projects and views.
+- `FloatingHeader` with `RoundAction`, `RoundBtn` and `HeaderFade`, for a page whose large title scrolls under its buttons.
+- `RoundCard`, `RoundRow` and `RoundChip`, the options of a list in a sheet with round corners.
+- `round` of `Sheet` and `Menu`, `opens` of `MenuItem`, `heading` of `PickItem`, `icon` of `SearchField` and `filters` of `Tabs`.
+- `DoneRing`, the ring of a `PropChip` alone.
+- `InlineField` has `inset`, the room above and below its text, and takes the colour of its `style`.
+- The icons mark-dotted, mark-complete, compose, up-down, back, chain, pen, bin, sketch, picture, bubble and dots.
+- The colours `fgQuiet`, `markOpen` and `markPlain`.
 
 ### Changed
 
+- `Picker` is rounder, dims and blurs the page behind it, and has its tick at the end.
+- `PropChip`, `PropPanel` and the pills of `Tabs` are lower and have an edge.
+- The dark colours of the Linear theme are those of the phone app.
 - Breaking: `copy` of `TileworkColors` takes the `ansi` colours as `terminal`, a `TerminalColors`.
 
 ## [0.5.0] - 2026-12-27

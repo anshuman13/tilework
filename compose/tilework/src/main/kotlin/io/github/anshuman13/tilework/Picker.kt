@@ -1,5 +1,8 @@
 package io.github.anshuman13.tilework
 
+import android.os.Build
+import android.view.WindowManager
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,10 +12,13 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,11 +26,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.window.Dialog as WindowDialog
 
 /** One value of a [Picker]. */
@@ -39,7 +47,9 @@ public class PickItem(
     /** The colour of the icon, such as that of a state. */
     public val tint: Color? = null,
     /** A muted line under the name. */
-    public val hint: String? = null
+    public val hint: String? = null,
+    /** A heading over it, for a list of unlike things. */
+    public val heading: String? = null
 )
 
 /**
@@ -69,27 +79,64 @@ public fun Picker(
     var query by remember { mutableStateOf("") }
     val shown = remember(items, query) { items.filter { it.label.contains(query.trim(), ignoreCase = true) } }
     WindowDialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+        Behind()
         Surface(
-            modifier.safeDrawingPadding().padding(Tokens.sp12).fillMaxWidth().widthIn(max = Tokens.fieldW),
-            shape = RoundedCornerShape(Tokens.radiusSheet),
-            color = palette.raised,
+            modifier.safeDrawingPadding().padding(Tokens.radiusRoundSheet).widthIn(max = Tokens.pickerW).fillMaxWidth(),
+            shape = RoundedCornerShape(Tokens.radiusRoundSheet),
+            color = palette.containerLow,
             contentColor = palette.fg,
             shadowElevation = Tokens.elev3
         ) {
             Column(Modifier.padding(bottom = Tokens.sp4)) {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = Tokens.listPad, top = Tokens.sp2, end = Tokens.sp2),
+                    Modifier.fillMaxWidth().padding(start = Tokens.headPad, top = Tokens.sp6, end = Tokens.sp6)
+                        .padding(bottom = Tokens.sp6),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(title, Modifier.weight(1f).semantics { heading() }, style = Type.headline)
-                    IconBtn("close", LocalStrings.current.close, onDismiss)
+                    Text(
+                        title,
+                        Modifier.weight(1f).semantics { heading() },
+                        color = palette.fgStrong,
+                        style = Type.headline
+                    )
+                    RoundBtn("close", LocalStrings.current.close, onDismiss, filled = true)
                 }
                 if (search) SearchField(query, { query = it }, LocalStrings.current.search, raised = true)
                 if (shown.isEmpty()) EmptyState(LocalStrings.current.noMatches)
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = Tokens.scrollMax)) {
-                    items(shown, key = { it.id }) { PickRow(it, it.id in selected, several) { onPick(it.id) } }
+                    items(shown, key = { it.id }) { item ->
+                        Column {
+                            item.heading?.let { PickHeading(it) }
+                            PickRow(item, item.id in selected, several) { onPick(item.id) }
+                        }
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PickHeading(text: String) = Text(
+    text,
+    Modifier.padding(start = Tokens.headPad, top = Tokens.sp12, end = Tokens.headPad, bottom = Tokens.sp4)
+        .semantics { heading() },
+    style = Type.callout.copy(fontWeight = FontWeight.SemiBold),
+    color = palette.fgQuiet
+)
+
+private const val DIM = 0.8f
+private const val BLUR = 60
+
+// The page behind is dimmed, and blurred where the phone can.
+@Composable
+private fun Behind() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
+    SideEffect {
+        window.setDimAmount(DIM)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.attributes = window.attributes.apply { blurBehindRadius = BLUR }
         }
     }
 }
@@ -98,18 +145,23 @@ public fun Picker(
 private fun PickRow(item: PickItem, on: Boolean, several: Boolean, onClick: () -> Unit) {
     val lead: (@Composable () -> Unit)? =
         item.icon?.let { { TileworkIcon(it, null, Tokens.icon, tint = item.tint ?: palette.fgMuted) } }
-    if (several) {
-        ListRow(
-            item.label,
-            item.hint,
-            lead,
-            trailing = { TickMark(on) },
-            selected = false,
-            onClick = onClick,
-            modifier = Modifier.semantics { toggleableState = ToggleableState(on) }
-        )
+    val act = if (several) {
+        Modifier.toggleable(on, role = Role.Checkbox) { onClick() }
     } else {
-        ChoiceRow(item.label, item.hint, on, onClick, leading = lead)
+        Modifier.selectable(on, role = Role.RadioButton, onClick = onClick)
+    }
+    Row(
+        act.fillMaxWidth().heightIn(min = Tokens.roundRow)
+            .padding(horizontal = Tokens.headPad, vertical = Tokens.sp2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)
+    ) {
+        lead?.invoke()
+        Column(Modifier.weight(1f)) {
+            Text(item.label, style = Type.body)
+            if (item.hint != null) Text(item.hint, style = Type.subheadline, color = palette.fgMuted)
+        }
+        if (on) TileworkIcon("check", null, Tokens.icon, tint = palette.fgStrong)
     }
 }
 
