@@ -1,11 +1,11 @@
 use gpui_kit::*;
 use tilework_gpui::prelude::*;
 
-use super::Sample;
+use super::{Act, Sample};
 
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Bookings { open: true }).into()),
-    Sample::still("tinted", tinted),
+    Sample::still("tinted", tinted).after(&[Act::Hover(200., 18.)], 0.),
 ];
 
 // docs: example
@@ -17,7 +17,7 @@ impl Render for Bookings {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let head = GroupHeader::new("booked", "Booked")
-            .mark("mark-done", c.ok)
+            .mark("mark-done", c.mark_done)
             .count(2)
             .on_add("New booking", |_, _, _| println!("new"))
             .on_fold(
@@ -46,10 +46,23 @@ impl Render for Bookings {
 fn tinted(_: &mut Window, cx: &mut App) -> AnyElement {
     let c = Theme::of(cx).c;
     // docs: tinted
-    GroupHeader::new("asks", "Waits for you")
-        .mark("mark-question", c.warn)
-        .count(1)
-        .tinted()
-        // docs: end
+    let states = [
+        ("Under way", "mark-half", c.mark_going, 2),
+        ("Waiting", "mark-empty", c.fg_muted, 5),
+        ("Done", "mark-done", c.mark_done, 3),
+    ];
+    let heads = states.map(|(name, mark, color, n)| {
+        GroupHeader::new(name, name)
+            .mark(mark, color)
+            .count(n)
+            .tinted()
+            .on_fold(false, |_, _, _| println!("open"))
+    });
+    // docs: end
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::SPACE_2)
+        .children(heads)
         .into_any_element()
 }

@@ -5,6 +5,16 @@ middle number and has a line that starts with "Breaking:".
 
 ## [Unreleased]
 
+### Added
+
+- The icons `fold-open` and `fold-shut`, small filled triangles.
+
+### Changed
+
+- `GroupHeader` is 36 high and has a faint triangle before its mark that shows when the pointer is on the header.
+  `tinted` starts at the left with a little of the colour of the mark and ends in the plain ground, so every header of a list
+  can have it.
+
 ## [0.5.0] - 2026-12-27
 
 ### Added

@@ -14,6 +14,15 @@ use crate::tokens;
 
 type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
+const HIGH: Pixels = px(36.);
+// Before the mark or the triangle, and between the parts.
+const LEAD: Pixels = px(11.);
+const GAP: Pixels = px(9.);
+// How much of the mark's colour a tinted ground starts with.
+const TINT: f32 = 0.045;
+// How much of the triangle shows while the pointer is elsewhere.
+const FAINT: f32 = 0.25;
+
 /// The line over rows that have something in common, such as their state: its mark, its name and how many they are, on a
 /// quiet ground. In a long list without cards it parts the groups better than a [`kit::section`](crate::kit::section).
 ///
@@ -75,7 +84,7 @@ impl GroupHeader {
         self
     }
 
-    /// Tints the ground in the colour of the mark, for the one or two groups to look at first.
+    /// Starts the ground at the left with a little of the colour of the mark, which is gone at the right.
     pub fn tinted(mut self) -> Self {
         self.tinted = true;
         self
@@ -91,7 +100,8 @@ impl GroupHeader {
         self
     }
 
-    /// A press closes the group or opens it again. Draw its rows only while it is `open`.
+    /// A press closes the group or opens it again. Draw its rows only while it is `open`. A triangle before the mark, faint
+    /// until the pointer is on the header, shows which it is.
     pub fn on_fold(mut self, open: bool, fold: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.fold = Some((open, Rc::new(fold)));
         self
@@ -101,12 +111,23 @@ impl GroupHeader {
 impl RenderOnce for GroupHeader {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let c = Theme::of(cx).c;
-        let ground = match &self.mark {
-            Some((_, color)) if self.tinted => color.opacity(tokens::TINT),
-            _ => c.card,
-        };
+        let ground = c.background_row_hover;
         let cut = Cut::default();
         let id = ElementId::from(self.id.clone());
+        let around = SharedString::from(format!("{}-around", self.id));
+        let tint = self.mark.as_ref().filter(|_| self.tinted).map(|(_, color)| {
+            let from = linear_color_stop(ground.blend(color.opacity(TINT)), 0.);
+            linear_gradient(90., from, linear_color_stop(ground, 1.))
+        });
+        let arrow = self.fold.as_ref().map(|(open, _)| {
+            let name = if *open { "fold-open" } else { "fold-shut" };
+            div()
+                .flex_none()
+                .mr(tokens::LINE)
+                .opacity(FAINT)
+                .group_hover(around.clone(), |d| d.opacity(1.))
+                .child(icon(name, tokens::ICON, c.fg_muted))
+        });
         let name = div()
             .id(id.clone())
             .aria_label(kit::counted(&self.label, self.count))
@@ -114,17 +135,19 @@ impl RenderOnce for GroupHeader {
             .flex_1()
             .min_w_0()
             .items_center()
-            .gap(tokens::SPACE_8)
-            .h(tokens::H_LIST)
-            .px(tokens::SPACE_8)
+            .gap(GAP)
+            .h_full()
+            .pl(LEAD - tokens::LINE)
+            .pr(tokens::SPACE_8)
             .rounded(tokens::R_CONTROL)
             .border_1()
             .border_color(transparent_black())
-            .children(self.mark.map(|(name, color)| icon(&name, tokens::ICON_ROW, color)))
+            .children(arrow)
+            .children(self.mark.map(|(name, color)| icon(&name, tokens::ICON, color)))
             .child(
                 kit::name_in(self.label.clone(), &cut)
                     .font_weight(FontWeight::MEDIUM)
-                    .text_color(c.fg_strong),
+                    .text_color(c.fg),
             )
             .children(
                 self.count
@@ -134,33 +157,33 @@ impl RenderOnce for GroupHeader {
         let name = match self.fold {
             None => name.role(Role::Heading).into_any_element(),
             Some((open, fold)) => {
-                let arrow = if open { "chevron-down" } else { "chevron-right" };
                 let name = name
                     .role(Role::Button)
                     .aria_expanded(open)
                     .cursor_pointer()
-                    .hover(|d| d.bg(c.list_hover))
-                    .active(pressed(c.list_hover, &c))
+                    .active(pressed(transparent_black(), &c))
                     .focus_visible(move |d| d.border_color(c.focus))
-                    .child(icon(arrow, tokens::ICON_SMALL, c.fg_muted))
                     .on_click(move |e, w, cx| fold(e, w, cx));
                 tip_stop(name, &id, None, None, false, window, cx).into_any_element()
             }
         };
         let add = self.add.map(|(label, add)| {
             IconButton::new(SharedString::from(format!("{}-add", self.id)), label, "add")
+                .small()
                 .on_click(move |e, w, cx| add(e, w, cx))
         });
         div()
+            .group(around)
             .flex()
             .flex_none()
             .items_center()
             .w_full()
             .min_w_0()
-            .gap(tokens::SPACE_4)
-            .when(add.is_some(), |d| d.pr(tokens::SPACE_4))
+            .h(HIGH)
+            .pr(tokens::SPACE_8)
             .rounded(tokens::R_CONTROL)
             .bg(ground)
+            .when_some(tint, |d, tint| d.bg(tint))
             .text_size(tokens::TEXT_SMALL)
             .child(name)
             .children(add)

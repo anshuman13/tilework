@@ -515,6 +515,7 @@ pub struct IconButton {
     // What a press just did.
     did: Option<SharedString>,
     round: bool,
+    small: bool,
     click: Option<Click>,
     focus: Option<FocusHandle>,
 }
@@ -543,6 +544,7 @@ impl IconButton {
             expanded: None,
             did: None,
             round: false,
+            small: false,
             click: None,
             focus: None,
         }
@@ -575,6 +577,12 @@ impl IconButton {
     /// What a press does.
     pub fn on_click(mut self, click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.click = Some(Rc::new(click));
+        self
+    }
+
+    // A circle without a line, for the end of a line that is not much higher than it.
+    pub(crate) fn small(mut self) -> Self {
+        self.small = true;
         self
     }
 
@@ -638,8 +646,12 @@ impl RenderOnce for IconButton {
             .flex_none()
             .items_center()
             .justify_center()
-            .size(tokens::H_CONTROL)
-            .rounded(if self.round {
+            .size(if self.small {
+                tokens::HEIGHT_SMALL
+            } else {
+                tokens::H_CONTROL
+            })
+            .rounded(if self.round || self.small {
                 tokens::RADIUS_PILL
             } else {
                 tokens::R_CONTROL

@@ -25,7 +25,7 @@ impl Render for Bookings {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let c = Theme::of(cx).c;
         let head = GroupHeader::new("booked", "Booked")
-            .mark("mark-done", c.ok)
+            .mark("mark-done", c.mark_done)
             .count(2)
             .on_add("New booking", |_, _, _| println!("new"))
             .on_fold(
@@ -58,19 +58,27 @@ impl Render for Bookings {
 
 ### Tinted
 
-For the one group to look at first, `tinted` gives the ground the colour of the mark.
+With `tinted`, the ground starts with a little of the colour of the mark at the left.
 
-![Waits for you 1 on a yellow ground](images/group-header-tinted-light.png)
+![Three headers, Under way, Waiting and Done, each with a trace of its colour at the left](images/group-header-tinted-light.png)
 
 <details>
 <summary>Code</summary>
 
 <!-- code: tinted -->
 ```rust
-GroupHeader::new("asks", "Waits for you")
-    .mark("mark-question", c.warn)
-    .count(1)
-    .tinted()
+let states = [
+    ("Under way", "mark-half", c.mark_going, 2),
+    ("Waiting", "mark-empty", c.fg_muted, 5),
+    ("Done", "mark-done", c.mark_done, 3),
+];
+let heads = states.map(|(name, mark, color, n)| {
+    GroupHeader::new(name, name)
+        .mark(mark, color)
+        .count(n)
+        .tinted()
+        .on_fold(false, |_, _, _| println!("open"))
+});
 ```
 <!-- end -->
 
@@ -87,7 +95,7 @@ GroupHeader::new("asks", "Waits for you")
 ## Do and don't
 
 - Do keep a group with no rows out of the list.
-- Don't tint more than two groups.
+- Do tint all headers of a list, or none.
 
 ## Keyboard
 
@@ -115,9 +123,9 @@ The line over rows that have something in common, such as their state: its mark,
 | `GroupHeader::new(id, label)` | A line with this name. |
 | `.mark(name, color)` | The icon of what the rows have in common, in its colour. |
 | `.count(n)` | How many rows there are. A screen reader says it after the name. |
-| `.tinted()` | Tints the ground in the colour of the mark, for the one or two groups to look at first. |
+| `.tinted()` | Starts the ground at the left with a little of the colour of the mark, which is gone at the right. |
 | `.on_add(label, add)` | Adds a button at the end that makes a new row in this group. `label` is what it does, such as "New task". |
-| `.on_fold(open, fold)` | A press closes the group or opens it again. Draw its rows only while it is `open`. |
+| `.on_fold(open, fold)` | A press closes the group or opens it again. Draw its rows only while it is `open`. A triangle before the mark, faint until the pointer is on the header, shows which it is. |
 <!-- end -->
 
 </details>
