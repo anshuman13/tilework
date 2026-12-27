@@ -735,6 +735,7 @@ impl RenderOnce for TextMenu {
         let focus = focus.read(cx).clone();
         let tip = window.use_keyed_state(ElementId::from((self.id.clone(), "tip")), cx, |_, cx| Tipped::new(cx));
         let found = self.id.to_string();
+        let set_width = self.shape.min_w.is_some();
         let keys = MenuKeys::new(self.id, self.entries, self.shape, window, cx);
         let build = keys.clone();
         let (text, cut, opened) = (self.text, Cut::default(), self.opened);
@@ -746,7 +747,13 @@ impl RenderOnce for TextMenu {
                     .map(|(name, color)| kit::icon(&name, tokens::ICON, color).flex_none()),
             )
             .when(!text.is_empty(), |b| {
-                b.child(kit::name_first(text.clone(), &cut, self.whole))
+                let label = kit::name_first(text.clone(), &cut, self.whole);
+                // A button centres what is in it. In one of a set width the text starts at the left.
+                if set_width {
+                    b.child(div().flex().flex_1().min_w_0().child(label))
+                } else {
+                    b.child(label)
+                }
             })
             .active(pressed((self.hover)(&c), &c))
             .track_focus(&focus);
@@ -786,6 +793,7 @@ pub struct Choose {
     look: Look,
     tall: bool,
     width: Option<Pixels>,
+    wide: Option<Pixels>,
 }
 
 impl fmt::Debug for Choose {
@@ -821,6 +829,7 @@ pub fn choose(id: impl Into<ElementId>, entries: Vec<Entry>) -> Choose {
         look: Look::default(),
         tall: false,
         width: None,
+        wide: None,
     }
 }
 
@@ -855,6 +864,12 @@ impl Choose {
         self.width = Some(width);
         self
     }
+
+    /// As wide as this and low, with its arrow at the right, for a list of settings in a small panel.
+    pub fn wide(mut self, width: Pixels) -> Self {
+        self.wide = Some(width);
+        self
+    }
 }
 
 impl RenderOnce for Choose {
@@ -872,6 +887,7 @@ impl RenderOnce for Choose {
         let lead = lead.or_else(|| (none && field).then(|| ("add".into(), ink)));
         let text = chosen.map_or(self.none, |e| e.label.clone());
         let (high, corner) = match self.look {
+            _ if self.wide.is_some() => (tokens::H_TREE, tokens::R_CONTROL),
             _ if self.tall || field => (tokens::H_LIST, tokens::R_CONTROL),
             Look::Round => (tokens::H_CONTROL, tokens::H_CONTROL / 2.),
             Look::Edged => (tokens::H_CONTROL, tokens::R_CONTROL),
@@ -888,13 +904,18 @@ impl RenderOnce for Choose {
             })
             .rounded(ButtonRounded::Size(corner))
             .h(high)
-            .px(if edged { tokens::SPACE_12 } else { tokens::SPACE_8 })
+            .px(if edged && self.wide.is_none() {
+                tokens::SPACE_12
+            } else {
+                tokens::SPACE_8
+            })
             .text_size(tokens::TEXT_SMALL)
             .text_color(ink)
             .map(|b| match self.width {
                 Some(width) => b.w(width).justify_start(),
                 None => b.max_w(MOST_CHOSEN).dropdown_caret(true),
-            });
+            })
+            .when_some(self.wide, |b, wide| b.w(wide).bg(c.field));
         TextMenu {
             id: self.id,
             button,
@@ -906,7 +927,7 @@ impl RenderOnce for Choose {
             hover: |c| c.list_hover,
             anchor: Anchor::TopLeft,
             shape: Shape {
-                min_w: self.width,
+                min_w: self.width.or(self.wide),
                 ..Shape::scrolls()
             },
             entries: Rc::new(self.entries),

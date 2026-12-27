@@ -79,7 +79,8 @@ fn looks(_: &mut Window, cx: &mut App) -> AnyElement {
         .gap(tokens::SPACE_12)
         .child(menu::choose("round", trips(true)).round())
         .child(menu::choose("quiet", trips(false)).quiet())
-        .child(menu::choose("value", trips(true)).width(px(160.)))
+        .child(menu::choose("value", trips(true)).width(px(100.)))
+        .child(menu::choose("wide", trips(true)).wide(px(120.)))
         .child(menu::choose("later", vec![Entry::new("Tomorrow", "", |_, _| println!("ok"))]).none("Later"));
     // docs: end
     looks.into_any_element()

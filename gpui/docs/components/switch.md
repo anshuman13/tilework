@@ -59,6 +59,28 @@ kit::list(rows.into(), kit::ROW_PAD, &c)
 
 </details>
 
+### In a small panel
+
+In a small panel of settings, `quiet` gives the switch small muted text and no room around it.
+
+![Past trips switched on and Empty months switched off, in small grey text](images/switch-quiet-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: quiet -->
+```rust
+div()
+    .flex()
+    .flex_col()
+    .gap(tokens::SPACE_8)
+    .child(Switch::new("past", "Past trips", true).quiet())
+    .child(Switch::new("empty", "Empty months", false).quiet())
+```
+<!-- end -->
+
+</details>
+
 ## States
 
 ### Off and disabled
@@ -124,6 +146,7 @@ A switch with its text at the left, for a setting that works at once.
 | `.help(text)` | A muted line under the text. |
 | `.disabled(disabled)` | Cannot be changed now. Tab passes it. If it has the focus by then, it keeps it. |
 | `.on_change(set)` | What a press does, with the new value. |
+| `.quiet()` | Small muted text from edge to edge, for a list of settings in a small panel. |
 
 ### Functions
 

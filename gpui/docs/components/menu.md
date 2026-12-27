@@ -83,9 +83,9 @@ menu::choose("state", states)
 
 ### Looks
 
-`round` is for a page header, `quiet` for a line of text, and `width` for the value of a field.
+`round` is for a page header, `quiet` for a line of text, `width` for the value of a field, and `wide` for a small panel.
 
-![Four buttons: Oslo in a capsule, Every trip as muted text, Oslo as a value without an edge, and Later](images/menu-looks-light.png)
+![Five buttons: Oslo in a capsule, Every trip as muted text, Oslo as a value without an edge, a low Oslo, and Later](images/menu-looks-light.png)
 
 <details>
 <summary>Code</summary>
@@ -107,7 +107,8 @@ let looks = div()
     .gap(tokens::SPACE_12)
     .child(menu::choose("round", trips(true)).round())
     .child(menu::choose("quiet", trips(false)).quiet())
-    .child(menu::choose("value", trips(true)).width(px(160.)))
+    .child(menu::choose("value", trips(true)).width(px(100.)))
+    .child(menu::choose("wide", trips(true)).wide(px(120.)))
     .child(menu::choose("later", vec![Entry::new("Tomorrow", "", |_, _| println!("ok"))]).none("Later"));
 ```
 <!-- end -->
@@ -236,6 +237,7 @@ A button that shows which of its entries is on and opens them, made with `choose
 | `.quiet()` | Muted text without an edge, for a line of text. |
 | `.tall()` | As high as a small search field, to stand beside one. |
 | `.width(width)` | The value of a field in a column of this width, without an edge. Its menu is as wide. |
+| `.wide(width)` | As wide as this and low, with its arrow at the right, for a list of settings in a small panel. |
 <!-- end -->
 
 </details>

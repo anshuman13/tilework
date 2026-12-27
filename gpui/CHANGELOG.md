@@ -16,6 +16,7 @@ middle number and has a line that starts with "Breaking:".
 - `FilterBar::framed` puts the filters in a box, with less round ends.
 - The icons `backspace` and `layout-sidebar-right`.
 - `Entry::icon`, for an entry made with `within`.
+- `Choose::wide` and `Switch::quiet`, for a list of settings in a small panel.
 
 ### Changed
 
@@ -27,6 +28,7 @@ middle number and has a line that starts with "Breaking:".
 - `ActionBar` is 44 high with one line of actions, and its cross is round.
 - `Choices::pills` has smaller text, and the chosen one is filled with grey in place of the accent.
 - `Prop` is 24 high, with medium text and a larger icon.
+- The text of a `Choose` with a `width` starts at the left. It stood in the middle.
 
 ## [0.5.0] - 2026-12-27
 

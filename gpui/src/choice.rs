@@ -178,6 +178,7 @@ pub struct Switch {
     help: Option<SharedString>,
     on: bool,
     disabled: bool,
+    quiet: bool,
     set: Option<Set>,
 }
 
@@ -200,6 +201,7 @@ impl Switch {
             help: None,
             on,
             disabled: false,
+            quiet: false,
             set: None,
         }
     }
@@ -221,6 +223,12 @@ impl Switch {
         self.set = Some(Rc::new(set));
         self
     }
+
+    /// Small muted text from edge to edge, for a list of settings in a small panel.
+    pub fn quiet(mut self) -> Self {
+        self.quiet = true;
+        self
+    }
 }
 
 impl RenderOnce for Switch {
@@ -228,7 +236,21 @@ impl RenderOnce for Switch {
         let c = Theme::of(cx).c;
         let (on, disabled) = (self.on, self.disabled);
         let mark = kit::toggle_mark(on, &c);
-        let [mark, text] = labelled(mark, self.label.clone(), self.help.clone(), disabled, &c);
+        let [mark, text] = if self.quiet {
+            let part = || div().when(disabled, |d| d.opacity(tokens::OFF));
+            let text = part()
+                .min_w_0()
+                .text_size(tokens::TEXT_META)
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(c.fg_muted)
+                .child(self.label.clone());
+            [
+                part().flex_none().child(mark).into_any_element(),
+                text.into_any_element(),
+            ]
+        } else {
+            labelled(mark, self.label.clone(), self.help.clone(), disabled, &c)
+        };
         let control = div()
             .id(self.id.clone())
             .role(Role::Switch)
@@ -240,7 +262,7 @@ impl RenderOnce for Switch {
             .items_center()
             .justify_between()
             .gap(tokens::SPACE_12)
-            .p(tokens::SPACE_2)
+            .when(!self.quiet, |d| d.p(tokens::SPACE_2))
             .rounded(tokens::R_ROW)
             .border_1()
             .border_color(transparent_black())

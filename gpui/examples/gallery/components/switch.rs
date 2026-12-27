@@ -6,6 +6,7 @@ use super::Sample;
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Settings { alerts: true }).into()).narrow(),
     Sample::still("bare", bare).narrow(),
+    Sample::still("quiet", quiet).narrow(),
     Sample::still("states", states).narrow(),
 ];
 
@@ -46,6 +47,18 @@ fn bare(_: &mut Window, cx: &mut App) -> AnyElement {
             .into_any_element()
     });
     kit::list(rows.into(), kit::ROW_PAD, &c)
+        // docs: end
+        .into_any_element()
+}
+
+fn quiet(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: quiet
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::SPACE_8)
+        .child(Switch::new("past", "Past trips", true).quiet())
+        .child(Switch::new("empty", "Empty months", false).quiet())
         // docs: end
         .into_any_element()
 }
