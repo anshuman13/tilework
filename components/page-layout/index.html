@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page layout · Tilework</title>
+<meta name="description" content="Lays out a whole page for a list, a board, one thing or settings.">
+<link rel="icon" href="/tilework/mark.svg">
+<link rel="stylesheet" href="/tilework/style.css">
+<script>(d=>{d.theme=localStorage.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");const q=new URLSearchParams(location.search).get("lib");d.lib=/^(desktop|phone)$/.test(q)?localStorage.lib=q:localStorage.lib||"desktop"})(document.documentElement.dataset)</script>
+<script src="/tilework/script.js" defer data-base="/tilework"></script>
+</head>
+<body>
+<a class="skip" href="#main">Go to the content</a>
+<header class="top">
+<a class="brand" href="/tilework/"><svg class="logo" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3"/><rect x="12" width="10" height="10" rx="5"/><rect y="12" width="10" height="10" rx="5"/><rect class="v" x="12" y="12" width="10" height="10" rx="3"/></svg>Tilework</a>
+<nav aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/" aria-current="page">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/">Changes</a></nav>
+<div class="libs " role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<button type="button" class="find" id="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+<button type="button" class="round" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg></button>
+<button type="button" class="round" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
+</header>
+<div class="shell">
+<aside id="side"><nav class="small" aria-label="Main"><a href="/tilework/start/">Get started</a><a href="/tilework/foundations/">Foundations</a><a href="/tilework/components/" aria-current="page">Components</a><a href="/tilework/patterns/">Patterns</a><a href="/tilework/changes/">Changes</a></nav><nav aria-label="Components"><a href="/tilework/components/">Overview</a><details><summary>Controls<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/button/">Button</a><a href="/tilework/components/icon-button/">Icon button</a><a href="/tilework/components/link/">Link</a><a href="/tilework/components/checkbox/">Checkbox</a><a href="/tilework/components/radio-group/">Radio group</a><a href="/tilework/components/switch/">Switch</a><a href="/tilework/components/segmented-control/">Segmented control</a><a href="/tilework/components/chip/">Chip</a><a href="/tilework/components/filter-bar/" data-only="desktop">Filter bar</a><a href="/tilework/components/toolbar/" data-only="desktop">Toolbar</a><a href="/tilework/components/action-bar/">Action bar</a><a href="/tilework/components/fab/" data-only="phone">Floating button</a><a href="/tilework/components/swipe-row/" data-only="phone">Swipe row</a></details><details><summary>Fields<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/text-field/">Text field</a><a href="/tilework/components/text-area/">Text area</a><a href="/tilework/components/number-field/">Number field</a><a href="/tilework/components/search-field/">Search field</a><a href="/tilework/components/one-time-code/">One-time code</a><a href="/tilework/components/select/">Select</a><a href="/tilework/components/combobox/">Combobox</a><a href="/tilework/components/date-field/">Date field</a><a href="/tilework/components/time-field/">Time field</a><a href="/tilework/components/slider/">Slider</a><a href="/tilework/components/file-picker/" data-only="desktop">File picker</a><a href="/tilework/components/inline-field/" data-only="phone">Inline field</a></details><details><summary>Navigation<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/tabs/">Tabs</a><a href="/tilework/components/sidebar/" data-only="desktop">Sidebar</a><a href="/tilework/components/document-tabs/" data-only="desktop">Document tabs</a><a href="/tilework/components/breadcrumbs/">Breadcrumbs</a><a href="/tilework/components/pagination/" data-only="desktop">Pagination</a><a href="/tilework/components/load-more/">Load more</a><a href="/tilework/components/accordion/">Accordion</a><a href="/tilework/components/tree/">Tree</a><a href="/tilework/components/swipe-back/" data-only="desktop">Swipe back</a><a href="/tilework/components/nav-bar/" data-only="phone">Navigation bar</a><a href="/tilework/components/floating-bar/" data-only="phone">Floating bar</a><a href="/tilework/components/nav-rail/" data-only="phone">Navigation rail</a><a href="/tilework/components/side-drawer/" data-only="phone">Side drawer</a><a href="/tilework/components/pull-to-refresh/" data-only="phone">Pull to refresh</a></details><details><summary>Over the page<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/dialog/">Dialog</a><a href="/tilework/components/confirm-dialog/">Confirm dialog</a><a href="/tilework/components/sheet/">Sheet</a><a href="/tilework/components/popover/">Popover</a><a href="/tilework/components/hover-card/" data-only="desktop">Hover card</a><a href="/tilework/components/tooltip/">Tooltip</a><a href="/tilework/components/menu/">Menu</a><a href="/tilework/components/search-menu/" data-only="desktop">Search menu</a><a href="/tilework/components/command-palette/" data-only="desktop">Command palette</a><a href="/tilework/components/toast/">Toast</a><a href="/tilework/components/note/" data-only="desktop">Note</a><a href="/tilework/components/text-dialog/" data-only="phone">Text dialog</a><a href="/tilework/components/page-sheet/" data-only="phone">Page sheet</a><a href="/tilework/components/form-sheet/" data-only="phone">Form sheet</a><a href="/tilework/components/picker/" data-only="phone">Picker</a><a href="/tilework/components/filter-sheet/" data-only="phone">Filter sheet</a></details><details><summary>Content<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/banner/">Banner</a><a href="/tilework/components/badge/">Badge</a><a href="/tilework/components/tag/">Tag</a><a href="/tilework/components/property-chip/">Property chip</a><a href="/tilework/components/avatar/">Avatar</a><a href="/tilework/components/icon/">Icon</a><a href="/tilework/components/divider/">Divider</a><a href="/tilework/components/progress/">Progress</a><a href="/tilework/components/spinner/">Spinner</a><a href="/tilework/components/skeleton/">Skeleton</a><a href="/tilework/components/empty-state/">Empty state</a><a href="/tilework/components/error-state/">Error state</a><a href="/tilework/components/changed-elsewhere/" data-only="desktop">Changed elsewhere</a><a href="/tilework/components/keyboard-hint/" data-only="desktop">Keyboard hint</a><a href="/tilework/components/code-block/">Code block</a><a href="/tilework/components/description-list/" data-only="desktop">Description list</a><a href="/tilework/components/stat/" data-only="desktop">Stat</a><a href="/tilework/components/timeline/">Timeline</a><a href="/tilework/components/table/">Table</a><a href="/tilework/components/board/" data-only="desktop">Board</a><a href="/tilework/components/charts/">Charts</a><a href="/tilework/components/bars/" data-only="desktop">Bars</a><a href="/tilework/components/heat-map/" data-only="desktop">Heat map</a><a href="/tilework/components/text/">Text</a><a href="/tilework/components/stat-tile/" data-only="phone">Stat tile</a><a href="/tilework/components/key-value-list/" data-only="phone">Key-value list</a><a href="/tilework/components/meter/" data-only="phone">Meter</a><a href="/tilework/components/markdown/" data-only="phone">Markdown</a><a href="/tilework/components/carousel/" data-only="phone">Carousel</a><a href="/tilework/components/steps/" data-only="phone">Steps</a><a href="/tilework/components/status-dot/" data-only="phone">Status dot</a></details><details open><summary>Layout<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></summary><a href="/tilework/components/page-layout/" aria-current="page">Page layout</a><a href="/tilework/components/page/" data-only="desktop">Page</a><a href="/tilework/components/window-bar/" data-only="desktop">Window bar</a><a href="/tilework/components/status-bar/" data-only="desktop">Status bar</a><a href="/tilework/components/split/" data-only="desktop">Split</a><a href="/tilework/components/section/">Section</a><a href="/tilework/components/group-header/" data-only="desktop">Group header</a><a href="/tilework/components/card/">Card</a><a href="/tilework/components/setting-row/" data-only="desktop">Setting row</a><a href="/tilework/components/list-row/">List row</a><a href="/tilework/components/long-list/" data-only="desktop">Long list</a><a href="/tilework/components/selection/" data-only="desktop">Selection</a><a href="/tilework/components/page-header/" data-only="phone">Page header</a><a href="/tilework/components/theme/" data-only="phone">Theme</a><a href="/tilework/components/app-scaffold/" data-only="phone">App scaffold</a></details></nav></aside>
+<main id="main" class="">
+<article>
+<nav class="path" aria-label="Path"><a href="/tilework/components/">Components</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><a href="/tilework/components/#layout">Layout</a><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg><span>Page layout</span></nav>
+<h1>Page layout</h1><p class="lead" data-only="desktop">Lays out a whole page for a list, a board, one thing or settings.</p><p class="lead" data-only="phone">Whole screens for a list, a board, one thing and settings.</p>
+<div class="libs under" role="group" aria-label="Library"><button type="button" data-lib="desktop">Desktop</button><button type="button" data-lib="phone">Phone</button></div>
+<nav class="tabs" aria-label="Page layout"><a href="/tilework/components/page-layout/" aria-current="page">Overview</a><a href="/tilework/components/page-layout/guidelines/">Guidelines</a><a href="/tilework/components/page-layout/api/">API</a></nav>
+<div data-only="desktop"><div class="first"><p>A list fills the page from edge to edge, without cards. Its views and filters stand in one line under the bar.</p>
+<div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/360"><img src="/tilework/pictures/gpui/page-layout-example-light.png" alt="Tasks with three views and a filter, over rows in the groups Waits for you, Started and Done" style="width:108.108%;left:-4.054%;top:-6.667%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/360"><img src="/tilework/pictures/gpui/page-layout-example-dark.png" alt="Tasks with three views and a filter, over rows in the groups Waits for you, Started and Done" style="width:108.108%;left:-4.054%;top:-6.667%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">let</i> row = |name: &amp;'<i class="k">static</i> str, trip: &amp;'<i class="k">static</i> str, day: &amp;'<i class="k">static</i> str| {
+    kit::row(name, &amp;c)
+        .min_h(tokens::<i class="t">H_LIST</i>)
+        .rounded(tokens::<i class="t">R_CONTROL</i>)
+        .child(kit::lines(name, <i class="t">None</i>, &amp;c))
+        .child(<i class="t">Prop</i>::new(<i class="t">SharedString</i>::from(format!(<i class="s">&quot;{name} trip&quot;</i>)), trip).icon(<i class="s">&quot;hexagon&quot;</i>))
+        .child(kit::end(day, c.fg_muted))
+        .on_click(<i class="k">move</i> |_, _, _| println!(<i class="s">&quot;{name}&quot;</i>))
+};
+<i class="k">let</i> trip = <i class="t">Filter</i>::new(<i class="s">&quot;trip&quot;</i>, <i class="s">&quot;Trip&quot;</i>)
+    .values(<i class="s">&quot;Lofoten, Oslo&quot;</i>, vec![<i class="t">Entry</i>::new(<i class="s">&quot;Lofoten&quot;</i>, <i class="s">&quot;&quot;</i>, |_, _| ()).on(<i class="k">true</i>)])
+    .on_remove(|_, _, _| println!(<i class="s">&quot;all trips&quot;</i>));
+<i class="k">let</i> page = <i class="t">PageLayout</i>::list(<i class="s">&quot;tasks&quot;</i>, <i class="s">&quot;Tasks&quot;</i>)
+    .action(<i class="t">IconButton</i>::new(<i class="s">&quot;find&quot;</i>, <i class="s">&quot;Find a task&quot;</i>, <i class="s">&quot;search&quot;</i>))
+    .action(<i class="t">Button</i>::new(<i class="s">&quot;new&quot;</i>, <i class="s">&quot;New task&quot;</i>).primary())
+    .tool(<i class="t">Choices</i>::pills(<i class="s">&quot;view&quot;</i>, <i class="s">&quot;View&quot;</i>, [<i class="s">&quot;All&quot;</i>, <i class="s">&quot;Mine&quot;</i>, <i class="s">&quot;Done&quot;</i>], <i class="n">0</i>))
+    .tool(<i class="t">FilterBar</i>::new(<i class="s">&quot;filters&quot;</i>, <i class="s">&quot;Filters&quot;</i>).filter(trip))
+    .child(
+        <i class="t">GroupHeader</i>::new(<i class="s">&quot;asks&quot;</i>, <i class="s">&quot;Waits for you&quot;</i>)
+            .mark(<i class="s">&quot;mark-question&quot;</i>, c.warn)
+            .count(<i class="n">1</i>)
+            .tinted(),
+    )
+    .child(row(<i class="s">&quot;Pay for the cabin&quot;</i>, <i class="s">&quot;Lofoten&quot;</i>, <i class="s">&quot;Today&quot;</i>))
+    .child(
+        <i class="t">GroupHeader</i>::new(<i class="s">&quot;started&quot;</i>, <i class="s">&quot;Started&quot;</i>)
+            .mark(<i class="s">&quot;mark-half&quot;</i>, c.fg_muted)
+            .count(<i class="n">2</i>),
+    )
+    .child(row(<i class="s">&quot;Find a ferry&quot;</i>, <i class="s">&quot;Lofoten&quot;</i>, <i class="s">&quot;3 May&quot;</i>))
+    .child(row(<i class="s">&quot;Rent bicycles&quot;</i>, <i class="s">&quot;Oslo&quot;</i>, <i class="s">&quot;12 May&quot;</i>))
+    .child(<i class="t">GroupHeader</i>::new(<i class="s">&quot;done&quot;</i>, <i class="s">&quot;Done&quot;</i>).mark(<i class="s">&quot;mark-done&quot;</i>, c.ok).count(<i class="n">1</i>))
+    .child(row(<i class="s">&quot;Book the night train&quot;</i>, <i class="s">&quot;Oslo&quot;</i>, <i class="s">&quot;28 April&quot;</i>));</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div></div><h2 id="when-to-use">When to use</h2><div class="use"><div><h3>Use it</h3><ul><li>Once for each page of an app, beside its <a href="/tilework/components/sidebar/">sidebar</a></li><li>To know which one, see Choosing a layout.</li></ul></div><div><h3>Use something else</h3><ul><li>For a short task over a page, use a <a href="/tilework/components/dialog/">dialog</a>.</li><li>For numbers and charts, see <a href="/tilework/patterns/dashboards/">Dashboards</a>.</li></ul></div></div><h2 id="variants">Variants</h2><h3 id="board">Board</h3><p>For work that moves from one state to the next.</p>
+<div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/340"><img src="/tilework/pictures/gpui/page-layout-board-light.png" alt="Tasks in the columns Planned, Started and Done" style="width:108.108%;left:-4.054%;top:-7.059%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/340"><img src="/tilework/pictures/gpui/page-layout-board-dark.png" alt="Tasks in the columns Planned, Started and Done" style="width:108.108%;left:-4.054%;top:-7.059%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">let</i> card = |name: &amp;'<i class="k">static</i> str, trip: &amp;'<i class="k">static</i> str| {
+    <i class="t">BoardCard</i>::new(name, name)
+        .prop(<i class="t">Prop</i>::new(<i class="t">SharedString</i>::from(format!(<i class="s">&quot;{name} trip&quot;</i>)), trip).icon(<i class="s">&quot;hexagon&quot;</i>))
+        .on_click(<i class="k">move</i> |_, _, _| println!(<i class="s">&quot;{name}&quot;</i>))
+};
+<i class="k">let</i> lane = |name: &amp;'<i class="k">static</i> str, mark: &amp;'<i class="k">static</i> str, color, cards: <i class="t">Vec</i>&lt;<i class="t">BoardCard</i>>| {
+    <i class="t">Lane</i>::new(name, name).mark(mark, color).cards(cards)
+};
+<i class="k">let</i> tasks = <i class="t">Board</i>::new(<i class="s">&quot;tasks&quot;</i>, <i class="s">&quot;Tasks&quot;</i>)
+    .lane(lane(
+        <i class="s">&quot;Planned&quot;</i>,
+        <i class="s">&quot;mark-empty&quot;</i>,
+        c.fg_muted,
+        vec![card(<i class="s">&quot;Buy a map&quot;</i>, <i class="s">&quot;Lofoten&quot;</i>), card(<i class="s">&quot;Pack&quot;</i>, <i class="s">&quot;Oslo&quot;</i>)],
+    ))
+    .lane(lane(
+        <i class="s">&quot;Started&quot;</i>,
+        <i class="s">&quot;mark-half&quot;</i>,
+        c.fg_muted,
+        vec![card(<i class="s">&quot;Find a ferry&quot;</i>, <i class="s">&quot;Lofoten&quot;</i>)],
+    ))
+    .lane(lane(<i class="s">&quot;Done&quot;</i>, <i class="s">&quot;mark-done&quot;</i>, c.ok, vec![card(<i class="s">&quot;Book the train&quot;</i>, <i class="s">&quot;Oslo&quot;</i>)]));
+<i class="k">let</i> page = <i class="t">PageLayout</i>::board(<i class="s">&quot;board&quot;</i>, <i class="s">&quot;Tasks&quot;</i>)
+    .action(<i class="t">Button</i>::new(<i class="s">&quot;new&quot;</i>, <i class="s">&quot;New task&quot;</i>).primary())
+    .tool(<i class="t">Choices</i>::pills(<i class="s">&quot;view&quot;</i>, <i class="s">&quot;View&quot;</i>, [<i class="s">&quot;All&quot;</i>, <i class="s">&quot;Mine&quot;</i>], <i class="n">0</i>))
+    .child(tasks);</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><h3 id="detail">Detail</h3><p>For one thing. The facts people change stand beside what they read, or under the title when there is little room, as here.</p>
+<div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/360"><img src="/tilework/pictures/gpui/page-layout-detail-light.png" alt="Find a ferry with its state, trip and date under the title, then a text and steps" style="width:108.108%;left:-4.054%;top:-6.667%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/360"><img src="/tilework/pictures/gpui/page-layout-detail-dark.png" alt="Find a ferry with its state, trip and date under the title, then a text and steps" style="width:108.108%;left:-4.054%;top:-6.667%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">let</i> steps = [<i class="s">&quot;Compare the two ferries&quot;</i>, <i class="s">&quot;Ask about bicycles&quot;</i>].map(|name| {
+    kit::row(name, &amp;c)
+        .child(<i class="t">Checkbox</i>::new(name, name, <i class="k">false</i>))
+        .into_any_element()
+});
+<i class="k">let</i> page = <i class="t">PageLayout</i>::detail(<i class="s">&quot;ferry&quot;</i>, <i class="s">&quot;Find a ferry&quot;</i>)
+    .way(<i class="t">Breadcrumbs</i>::new(<i class="s">&quot;way&quot;</i>).step(<i class="s">&quot;Tasks&quot;</i>, |_, _| println!(<i class="s">&quot;back&quot;</i>)).here(<i class="s">&quot;Find a ferry&quot;</i>))
+    .action(<i class="t">IconButton</i>::new(<i class="s">&quot;more&quot;</i>, <i class="s">&quot;More&quot;</i>, <i class="s">&quot;ellipsis&quot;</i>))
+    .action(<i class="t">Button</i>::new(<i class="s">&quot;done&quot;</i>, <i class="s">&quot;Mark as done&quot;</i>).primary())
+    .fact(<i class="s">&quot;State&quot;</i>, <i class="t">Prop</i>::new(<i class="s">&quot;state&quot;</i>, <i class="s">&quot;Started&quot;</i>).mark(<i class="s">&quot;mark-half&quot;</i>, c.fg_muted).on_click(|_, _, _| ()))
+    .fact(<i class="s">&quot;Trip&quot;</i>, <i class="t">Prop</i>::new(<i class="s">&quot;trip&quot;</i>, <i class="s">&quot;Lofoten&quot;</i>).icon(<i class="s">&quot;hexagon&quot;</i>).on_click(|_, _, _| ()))
+    .fact(<i class="s">&quot;Before&quot;</i>, <i class="t">Prop</i>::new(<i class="s">&quot;before&quot;</i>, <i class="s">&quot;3 May&quot;</i>).icon(<i class="s">&quot;calendar&quot;</i>).on_click(|_, _, _| ()))
+    .child(<i class="s">&quot;The last ferry in the evening leaves at 21:30. The one in the morning takes longer and has room for bicycles.&quot;</i>)
+    .child(kit::group(kit::section(<i class="s">&quot;Steps&quot;</i>, &amp;c), kit::list(steps.into(), kit::<i class="t">ROW_PAD</i>, &amp;c)));</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><h3 id="settings">Settings</h3><p>For groups of settings, in a column in the middle.</p>
+<div class="demo"><div class="stage" style="--light:rgb(255,255,255);--dark:rgb(18,17,19)"><span class="pic light" style="width:592px;aspect-ratio:592/360"><img src="/tilework/pictures/gpui/page-layout-settings-light.png" alt="Settings with the groups Messages and Units, each in a card" style="width:108.108%;left:-4.054%;top:-6.667%" loading="lazy"></span><span class="pic dark" style="width:592px;aspect-ratio:592/360"><img src="/tilework/pictures/gpui/page-layout-settings-dark.png" alt="Settings with the groups Messages and Units, each in a card" style="width:108.108%;left:-4.054%;top:-6.667%" loading="lazy"></span></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">let</i> news = kit::list(
+    [<i class="s">&quot;Mail before a trip&quot;</i>, <i class="s">&quot;Tell me about delays&quot;</i>]
+        .map(|name| {
+            <i class="k">let</i> inset = kit::<i class="t">ROW_PAD</i> - tokens::<i class="t">SPACE_4</i>;
+            <i class="k">let</i> news = <i class="t">Switch</i>::new(name, name, <i class="k">true</i>);
+            div().px(inset).py(tokens::<i class="t">SPACE_8</i>).child(news).into_any_element()
+        })
+        .into(),
+    kit::<i class="t">ROW_PAD</i>,
+    &amp;c,
+);
+<i class="k">let</i> units = kit::setting(
+    <i class="s">&quot;Money&quot;</i>,
+    <i class="t">None</i>,
+    <i class="t">Choices</i>::segments(<i class="s">&quot;currency&quot;</i>, <i class="s">&quot;Money&quot;</i>, [<i class="s">&quot;kr&quot;</i>, <i class="s">&quot;€&quot;</i>], <i class="n">0</i>),
+    &amp;c,
+);
+<i class="k">let</i> page = <i class="t">PageLayout</i>::settings(<i class="s">&quot;settings&quot;</i>, <i class="s">&quot;Settings&quot;</i>)
+    .child(kit::group(kit::section(<i class="s">&quot;Messages&quot;</i>, &amp;c), news))
+    .child(kit::group(
+        kit::section(<i class="s">&quot;Units&quot;</i>, &amp;c),
+        kit::list(vec![units.into_any_element()], kit::<i class="t">ROW_PAD</i>, &amp;c),
+    ));</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div></div><div data-only="phone"><div class="first"><p>The views and filters scroll away with the rows, so the list gets the screen.</p>
+<div class="demo"><div class="stage phones"><div class="screen" style="--light:rgb(247,246,250);--dark:rgb(30,28,32)"><span class="pic light" style="width:291px;aspect-ratio:393/755"><img src="/tilework/pictures/compose/page-layout-example-light.png" alt="Tasks in three groups under two pills, with a floating bar at the bottom" style="width:100%;left:-0%;top:-0%" loading="lazy"></span><span class="pic dark" style="width:291px;aspect-ratio:393/755"><img src="/tilework/pictures/compose/page-layout-example-dark.png" alt="Tasks in three groups under two pills, with a floating bar at the bottom" style="width:100%;left:-0%;top:-0%" loading="lazy"></span></div></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">var</i> view <i class="k">by</i> remember { mutableStateOf(<i class="s">&quot;all&quot;</i>) }
+<i class="k">val</i> pages = listOf(<i class="s">&quot;Tasks&quot;</i> to <i class="s">&quot;checklist&quot;</i>, <i class="s">&quot;Week&quot;</i> to <i class="s">&quot;calendar&quot;</i>, <i class="s">&quot;Trips&quot;</i> to <i class="s">&quot;globe&quot;</i>)
+<i class="k">val</i> waits = listOf(<i class="s">&quot;Pay for the cabin&quot;</i> to <i class="s">&quot;Lofoten&quot;</i>)
+<i class="k">val</i> started = listOf(<i class="s">&quot;Find a ferry&quot;</i> to <i class="s">&quot;Lofoten&quot;</i>, <i class="s">&quot;Rent bicycles&quot;</i> to <i class="s">&quot;Oslo&quot;</i>, <i class="s">&quot;Ask Ida about the tent&quot;</i> to <i class="s">&quot;Oslo&quot;</i>)
+<i class="k">val</i> later = listOf(<i class="s">&quot;Buy a map&quot;</i> to <i class="s">&quot;Lofoten&quot;</i>, <i class="s">&quot;Pack the stove&quot;</i> to <i class="s">&quot;Oslo&quot;</i>)
+<i class="t">ListLayout</i>(
+    <i class="s">&quot;Tasks&quot;</i>,
+    actions = {
+        <i class="t">IconBtn</i>(<i class="s">&quot;search&quot;</i>, label = <i class="s">&quot;Search&quot;</i>, onClick = {})
+        <i class="t">IconBtn</i>(<i class="s">&quot;add&quot;</i>, label = <i class="s">&quot;New task&quot;</i>, onClick = {})
+    },
+    tools = {
+        <i class="t">Tabs</i>(listOf(<i class="t">TabItem</i>(<i class="s">&quot;all&quot;</i>, <i class="s">&quot;All&quot;</i>), <i class="t">TabItem</i>(<i class="s">&quot;mine&quot;</i>, <i class="s">&quot;Mine&quot;</i>)), view, { view = it }, pills = <i class="k">true</i>)
+    },
+    bottomBar = {
+        <i class="t">FloatingBar</i>(pages.map { (name, icon) -> <i class="t">RailItem</i>(name, name == <i class="s">&quot;Tasks&quot;</i>, {}) { <i class="t">TileworkIcon</i>(icon) } })
+    }
+) {
+    item { <i class="t">SectionHeader</i>(<i class="s">&quot;Waits for you&quot;</i>, count = <i class="s">&quot;1&quot;</i>) }
+    items(waits.size) { i ->
+        <i class="k">val</i> (name, trip) = waits[i]
+        <i class="t">ListRow</i>(name, trip, leading = { <i class="t">TileworkIcon</i>(<i class="s">&quot;mark-question&quot;</i>, tint = palette.warn) }, state = {
+            <i class="t">RowLabel</i>(<i class="s">&quot;Today&quot;</i>)
+        }, onClick = {})
+    }
+    item { <i class="t">SectionHeader</i>(<i class="s">&quot;Started&quot;</i>, count = <i class="s">&quot;3&quot;</i>) }
+    items(started.size) { i ->
+        <i class="k">val</i> (name, trip) = started[i]
+        <i class="t">ListRow</i>(name, trip, leading = { <i class="t">TileworkIcon</i>(<i class="s">&quot;mark-half&quot;</i>) }, onClick = {})
+    }
+    item { <i class="t">SectionHeader</i>(<i class="s">&quot;Later&quot;</i>, count = <i class="s">&quot;2&quot;</i>) }
+    items(later.size) { i ->
+        <i class="k">val</i> (name, trip) = later[i]
+        <i class="t">ListRow</i>(name, trip, leading = { <i class="t">TileworkIcon</i>(<i class="s">&quot;mark-empty&quot;</i>) }, onClick = {})
+    }
+}</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div></div><h2 id="phone-when-to-use">When to use</h2><div class="use"><div><h3>Use it</h3><ul><li><code>ListLayout</code>, to find one of many and open it.</li><li><code>BoardLayout</code>, for work that moves from one state to the next.</li><li><code>DetailLayout</code>, to read and change one thing.</li><li><code>SettingsLayout</code>, to set how something works.</li></ul></div><div><h3>Use something else</h3><ul><li>For a short task over the page, use a <a href="/tilework/components/sheet/">sheet</a>.</li><li>For a form with several fields, use a <a href="/tilework/components/form-sheet/">form sheet</a>.</li><li>For a page that has none of these shapes, use an <a href="/tilework/components/app-scaffold/">app scaffold</a>.</li></ul></div></div><h2 id="phone-variants">Variants</h2><h3 id="phone-board">Board</h3><p>A phone has room for one state at a time. The pills count the others.</p>
+<div class="demo"><div class="stage phones"><div class="screen" style="--light:rgb(247,246,250);--dark:rgb(30,28,32)"><span class="pic light" style="width:393px;aspect-ratio:393/324"><img src="/tilework/pictures/compose/page-layout-board-light.png" alt="The three tasks that are started, under pills for Planned, Started and Done" style="width:100%;left:-0%;top:-0%" loading="lazy"></span><span class="pic dark" style="width:393px;aspect-ratio:393/324"><img src="/tilework/pictures/compose/page-layout-board-dark.png" alt="The three tasks that are started, under pills for Planned, Started and Done" style="width:100%;left:-0%;top:-0%" loading="lazy"></span></div></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">var</i> state <i class="k">by</i> remember { mutableStateOf(<i class="s">&quot;started&quot;</i>) }
+<i class="k">val</i> tasks = mapOf(
+    <i class="s">&quot;planned&quot;</i> to listOf(<i class="s">&quot;Buy a map&quot;</i> to <i class="s">&quot;Lofoten&quot;</i>, <i class="s">&quot;Pack the stove&quot;</i> to <i class="s">&quot;Oslo&quot;</i>),
+    <i class="s">&quot;started&quot;</i> to listOf(<i class="s">&quot;Find a ferry&quot;</i> to <i class="s">&quot;Lofoten&quot;</i>, <i class="s">&quot;Rent bicycles&quot;</i> to <i class="s">&quot;Oslo&quot;</i>, <i class="s">&quot;Ask Ida about the tent&quot;</i> to <i class="s">&quot;Oslo&quot;</i>),
+    <i class="s">&quot;done&quot;</i> to listOf(<i class="s">&quot;Book the night train&quot;</i> to <i class="s">&quot;Oslo&quot;</i>)
+)
+<i class="k">val</i> names = mapOf(<i class="s">&quot;planned&quot;</i> to <i class="s">&quot;Planned&quot;</i>, <i class="s">&quot;started&quot;</i> to <i class="s">&quot;Started&quot;</i>, <i class="s">&quot;done&quot;</i> to <i class="s">&quot;Done&quot;</i>)
+<i class="k">val</i> mark = mapOf(<i class="s">&quot;planned&quot;</i> to <i class="s">&quot;mark-empty&quot;</i>, <i class="s">&quot;started&quot;</i> to <i class="s">&quot;mark-half&quot;</i>, <i class="s">&quot;done&quot;</i> to <i class="s">&quot;mark-done&quot;</i>).getValue(state)
+<i class="k">val</i> color = <i class="k">if</i> (state == <i class="s">&quot;done&quot;</i>) palette.ok <i class="k">else</i> palette.fgMuted
+<i class="t">BoardLayout</i>(
+    <i class="s">&quot;Summer trips&quot;</i>,
+    states = names.map { (id, name) -> <i class="t">TabItem</i>(id, name, tasks.getValue(id).size) },
+    selected = state,
+    onSelect = { state = it },
+    onBack = {},
+    actions = { <i class="t">IconBtn</i>(<i class="s">&quot;add&quot;</i>, label = <i class="s">&quot;New task&quot;</i>, onClick = {}) }
+) {
+    items(tasks.getValue(state).size) { i ->
+        <i class="k">val</i> (name, trip) = tasks.getValue(state)[i]
+        <i class="t">ListRow</i>(name, trip, leading = { <i class="t">TileworkIcon</i>(mark, tint = color) }, onClick = {})
+    }
+}</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><h3 id="phone-detail">Detail</h3><p>What is known stands under the title, and the main button at the bottom, where the thumb reaches it.</p>
+<div class="demo"><div class="stage phones"><div class="screen" style="--light:rgb(247,246,250);--dark:rgb(30,28,32)"><span class="pic light" style="width:293px;aspect-ratio:393/752"><img src="/tilework/pictures/compose/page-layout-detail-light.png" alt="Find a ferry with three chips, a text, its steps and a button at the bottom" style="width:100%;left:-0%;top:-0%" loading="lazy"></span><span class="pic dark" style="width:293px;aspect-ratio:393/752"><img src="/tilework/pictures/compose/page-layout-detail-dark.png" alt="Find a ferry with three chips, a text, its steps and a button at the bottom" style="width:100%;left:-0%;top:-0%" loading="lazy"></span></div></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">var</i> steps <i class="k">by</i> remember { mutableStateOf(setOf(<i class="s">&quot;Compare the two ferries&quot;</i>)) }
+<i class="t">DetailLayout</i>(
+    <i class="s">&quot;Find a ferry&quot;</i>,
+    onBack = {},
+    facts = {
+        <i class="t">PropChip</i>(<i class="s">&quot;Started&quot;</i>, icon = <i class="s">&quot;mark-half&quot;</i>, onClick = {})
+        <i class="t">PropChip</i>(<i class="s">&quot;Lofoten&quot;</i>, icon = <i class="s">&quot;hexagon&quot;</i>, onClick = {})
+        <i class="t">PropChip</i>(<i class="s">&quot;Before 3 May&quot;</i>, icon = <i class="s">&quot;calendar&quot;</i>, onClick = {})
+    },
+    actions = { <i class="t">IconBtn</i>(<i class="s">&quot;ellipsis&quot;</i>, label = <i class="s">&quot;More&quot;</i>, onClick = {}) },
+    button = { <i class="t">Button</i>(<i class="s">&quot;Mark as done&quot;</i>, onClick = {}, variant = <i class="t">ButtonVariant</i>.<i class="t">Filled</i>) }
+) {
+    <i class="t">Text</i>(
+        <i class="s">&quot;The evening ferry leaves at 21:30. The one in the morning takes longer and has room for bicycles.&quot;</i>,
+        <i class="t">Modifier</i>.padding(horizontal = <i class="t">Tokens</i>.listPad, vertical = <i class="t">Tokens</i>.sp6)
+    )
+    <i class="t">SectionHeader</i>(<i class="s">&quot;Steps&quot;</i>)
+    listOf(<i class="s">&quot;Compare the two ferries&quot;</i>, <i class="s">&quot;Ask about bicycles&quot;</i>, <i class="s">&quot;Book the seats&quot;</i>).forEach { step ->
+        <i class="k">val</i> done = step <i class="k">in</i> steps
+        <i class="t">ListRow</i>(step, muted = done, leading = { <i class="t">TickMark</i>(done) }, onClick = {
+            steps = <i class="k">if</i> (done) steps - step <i class="k">else</i> steps + step
+        })
+    }
+}</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div><h3 id="phone-settings">Settings</h3><p>Settings of one kind share a group.</p>
+<div class="demo"><div class="stage phones"><div class="screen" style="--light:rgb(247,246,250);--dark:rgb(30,28,32)"><span class="pic light" style="width:393px;aspect-ratio:393/426"><img src="/tilework/pictures/compose/page-layout-settings-light.png" alt="Two groups with switches and values" style="width:100%;left:-0%;top:-0%" loading="lazy"></span><span class="pic dark" style="width:393px;aspect-ratio:393/426"><img src="/tilework/pictures/compose/page-layout-settings-dark.png" alt="Two groups with switches and values" style="width:100%;left:-0%;top:-0%" loading="lazy"></span></div></div><details><summary><span class="show">Show code</span><span class="hide">Hide code</span></summary><pre tabindex="0"><code><i class="k">var</i> mail <i class="k">by</i> remember { mutableStateOf(<i class="k">true</i>) }
+<i class="k">var</i> late <i class="k">by</i> remember { mutableStateOf(<i class="k">false</i>) }
+<i class="t">SettingsLayout</i>(<i class="s">&quot;Settings&quot;</i>, onBack = {}) {
+    <i class="t">SectionHeader</i>(<i class="s">&quot;Messages&quot;</i>)
+    <i class="t">Group</i> {
+        <i class="t">SettingsRow</i>(<i class="s">&quot;Mail before a trip&quot;</i>, toggle = <i class="t">Toggle</i>(mail) { mail = it })
+        <i class="t">Hairline</i>()
+        <i class="t">SettingsRow</i>(<i class="s">&quot;Tell me about delays&quot;</i>, toggle = <i class="t">Toggle</i>(late) { late = it })
+    }
+    <i class="t">SectionHeader</i>(<i class="s">&quot;Units&quot;</i>)
+    <i class="t">Group</i> {
+        <i class="t">SettingsRow</i>(<i class="s">&quot;Money&quot;</i>, value = <i class="s">&quot;Kroner&quot;</i>, onClick = {})
+        <i class="t">Hairline</i>()
+        <i class="t">SettingsRow</i>(<i class="s">&quot;Distance&quot;</i>, value = <i class="s">&quot;Kilometres&quot;</i>, onClick = {})
+    }
+}</code></pre></details><button type="button" class="copy" aria-label="Copy the code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="2.5" width="8" height="8" rx="1.5"/><path d="M10.5 13.5h-6a2 2 0 0 1-2-2v-6"/></svg><span>Copy</span></button></div></div>
+<nav class="turn" aria-label="Pages" data-only="desktop"><a class="before" href="/tilework/components/text/"><small>Previous</small><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Text</b></a><a class="after" href="/tilework/components/page/"><small>Next</small><b>Page<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></b></a></nav><nav class="turn" aria-label="Pages" data-only="phone"><a class="before" href="/tilework/components/status-dot/"><small>Previous</small><b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>Status dot</b></a><a class="after" href="/tilework/components/section/"><small>Next</small><b>Section<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></b></a></nav>
+</article>
+<nav class="toc" aria-label="On this page"><a href="#when-to-use" data-only="desktop">When to use</a><a href="#variants" data-only="desktop">Variants</a><a href="#board" class="under" data-only="desktop">Board</a><a href="#detail" class="under" data-only="desktop">Detail</a><a href="#settings" class="under" data-only="desktop">Settings</a><a href="#phone-when-to-use" data-only="phone">When to use</a><a href="#phone-variants" data-only="phone">Variants</a><a href="#phone-board" class="under" data-only="phone">Board</a><a href="#phone-detail" class="under" data-only="phone">Detail</a><a href="#phone-settings" class="under" data-only="phone">Settings</a></nav>
+</main>
+</div>
+<footer class="foot"><span>Tilework is open source under the MIT licence.</span><a href="/tilework/licences/">Licences</a></footer>
+<dialog id="find" aria-label="Search">
+<div class="ask"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input type="search" placeholder="Find a component, guide or pattern" aria-label="Search" autocomplete="off" spellcheck="false"><button type="button">Close</button></div>
+<div class="found"></div><p role="status"></p>
+</dialog>
+</body>
+</html>
