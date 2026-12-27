@@ -5,6 +5,8 @@ middle number and has a line that starts with "Breaking:".
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
 ### Added
 
 - `PageLayout`, whole pages for a list, a board, one thing and settings, with a place for the title, actions, views and facts.
