@@ -8,10 +8,12 @@ use gpui_kit::*;
 mod docs;
 
 mod accordion;
+mod action_bar;
 mod avatar;
 mod badge;
 mod banner;
 mod bars;
+mod board;
 mod breadcrumbs;
 mod button;
 mod card;
@@ -31,6 +33,8 @@ mod document_tabs;
 mod empty_state;
 mod error_state;
 mod file_picker;
+mod filter_bar;
+mod group_header;
 mod heat_map;
 mod hover_card;
 mod icon;
@@ -48,8 +52,10 @@ mod page;
 mod pagination;
 mod popover;
 mod progress;
+mod property_chip;
 mod radio_group;
 mod search_field;
+mod search_menu;
 mod section;
 mod segmented_control;
 mod select;
@@ -91,7 +97,9 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("switch", switch::SAMPLES),
     ("segmented-control", segmented_control::SAMPLES),
     ("chip", chip::SAMPLES),
+    ("filter-bar", filter_bar::SAMPLES),
     ("toolbar", toolbar::SAMPLES),
+    ("action-bar", action_bar::SAMPLES),
     ("text-field", text_field::SAMPLES),
     ("text-area", text_area::SAMPLES),
     ("number-field", number_field::SAMPLES),
@@ -119,12 +127,14 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("hover-card", hover_card::SAMPLES),
     ("tooltip", tooltip::SAMPLES),
     ("menu", menu::SAMPLES),
+    ("search-menu", search_menu::SAMPLES),
     ("command-palette", command_palette::SAMPLES),
     ("toast", toast::SAMPLES),
     ("note", note::SAMPLES),
     ("banner", banner::SAMPLES),
     ("badge", badge::SAMPLES),
     ("tag", tag::SAMPLES),
+    ("property-chip", property_chip::SAMPLES),
     ("avatar", avatar::SAMPLES),
     ("icon", icon::SAMPLES),
     ("divider", divider::SAMPLES),
@@ -140,6 +150,7 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("stat", stat::SAMPLES),
     ("timeline", timeline::SAMPLES),
     ("table", table::SAMPLES),
+    ("board", board::SAMPLES),
     ("charts", charts::SAMPLES),
     ("bars", bars::SAMPLES),
     ("heat-map", heat_map::SAMPLES),
@@ -149,6 +160,7 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("status-bar", status_bar::SAMPLES),
     ("split", split::SAMPLES),
     ("section", section::SAMPLES),
+    ("group-header", group_header::SAMPLES),
     ("card", card::SAMPLES),
     ("setting-row", setting_row::SAMPLES),
     ("list-row", list_row::SAMPLES),

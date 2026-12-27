@@ -8,6 +8,15 @@ middle number and has a line that starts with "Breaking:".
 ### Added
 
 - The colour `list_selected_text`, for the chosen row of a `Sidebar`, so a theme can set it apart from its links.
+- `Board` shows cards in columns, each a `Lane` of `BoardCard`s that can be dragged to another.
+- `FilterBar` shows the filters of a list, and each `Filter` can be changed where it stands.
+- `SearchMenu` is a menu with a search field, for one entry or `several`. It opens at any button.
+- `ActionBar` floats over a list and says what can be done with the rows that are picked.
+- `GroupHeader` names the rows of one state in a long list, with a mark, a count and a button.
+- `Prop` tells one thing about a row or card in a small chip, with an icon or a ring for how far it is.
+- `Choices::pills`, tabs with round ends, and `round` of `Button` and `IconButton`.
+- `SideItem::within` lists the pages inside a page.
+- `Strings` has `add_filter`, `clear`, `picked`, `pick_none` and `chosen`.
 
 ### Changed
 

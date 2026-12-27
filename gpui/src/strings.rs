@@ -14,6 +14,14 @@ pub struct Strings {
     pub more_of: fn(&str) -> String,
     /// The button that opens the filters of a page.
     pub filter: &'static str,
+    /// The button of a `FilterBar` that adds one more filter.
+    pub add_filter: &'static str,
+    /// The button of a `FilterBar` that takes all filters away.
+    pub clear: &'static str,
+    /// What an `ActionBar` says of the number of rows that are picked.
+    pub picked: fn(usize) -> String,
+    /// What a screen reader calls the button of an `ActionBar` that picks none.
+    pub pick_none: &'static str,
     /// Shows the raw reason of a failure.
     pub details: &'static str,
     /// Hides that reason again.
@@ -80,6 +88,8 @@ pub struct Strings {
     pub no_result: &'static str,
     /// What a screen reader says of the list of a combobox when the number of entries in it changes.
     pub results: fn(usize) -> String,
+    /// What a screen reader says of an entry of a `SearchMenu` that is on.
+    pub chosen: &'static str,
     /// What a screen reader says of the table heading that sorts, with the smallest or A first.
     pub sorted_up: &'static str,
     /// The same with the largest or Z first.
@@ -122,6 +132,10 @@ pub(crate) const ENGLISH: Strings = Strings {
     more: "More",
     more_of: |name| format!("More for {name}"),
     filter: "Filter",
+    add_filter: "Add a filter",
+    clear: "Clear",
+    picked: |n| format!("{n} picked"),
+    pick_none: "Pick none",
     details: "Details",
     hide: "Hide",
     load_failed: "Could not load this",
@@ -164,6 +178,7 @@ pub(crate) const ENGLISH: Strings = Strings {
         1 => "1 result".to_owned(),
         n => format!("{n} results"),
     },
+    chosen: "chosen",
     sorted_up: "sorted ascending",
     sorted_down: "sorted descending",
     unsaved: "not saved",

@@ -6,6 +6,7 @@ pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Trip { part: 0 }).into()),
     Sample::still("count", count),
     Sample::still("many", many).narrow(),
+    Sample::still("pills", pills),
     Sample::still("states", states),
 ];
 
@@ -40,6 +41,14 @@ fn many(_: &mut Window, _: &mut App) -> AnyElement {
     // docs: many
     let parts = ["Overview", "Bookings", "Travellers", "Documents", "Costs"].map(Choice::new);
     Choices::tabs("many", "Parts of the trip", parts, 0)
+        // docs: end
+        .into_any_element()
+}
+
+fn pills(_: &mut Window, _: &mut App) -> AnyElement {
+    // docs: pills
+    let parts = [Choice::new("Open").count(4), Choice::new("Done"), Choice::new("All")];
+    Choices::pills("pills", "Bookings", parts, 0)
         // docs: end
         .into_any_element()
 }

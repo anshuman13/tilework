@@ -120,7 +120,7 @@ Field::new("Room", Choices::radio("left", "Room", sizes, 0))
 <!-- api -->
 ### Choices
 
-One of a few, as radio buttons, segments or tabs. Tab reaches the group, and the arrow keys, Home and End choose in it.
+One of a few, as radio buttons, segments, tabs or pills. Tab reaches the group, and the arrow keys, Home and End choose in it.
 
 | Name | What it does |
 | --- | --- |

@@ -186,6 +186,7 @@ A button with a text: bordered, or `primary`, `danger` or `quiet`. Tab reaches i
 | `.on_click(click)` | What a press does. |
 | `.others(entries)` | Splits the button: a part with an arrow at its end opens other ways to do the same. |
 | `.wide()` | As wide as what it is in, for the main action of a narrow pane. |
+| `.round()` | With round ends, for a page whose tabs and chips are round too. Give all buttons of the page the same ends. |
 | `.menu(entries)` | A press opens a menu under the button instead. An arrow at its end says so. |
 | `.menu_above(entries)` | The same with the menu over the button, for one at the foot of the window. |
 | `.back_to(field)` | What has the focus once the menu closes, such as the field that the button belongs to. Else the button keeps it. |

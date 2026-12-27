@@ -3,7 +3,7 @@ title: Sidebar
 group: Navigation
 summary: Lists the pages of an app at the left of its window.
 names: [Sidebar, SideItem]
-also: [side nav, nav list, navigation drawer, navigation rail, navigation menu]
+also: [nested nav, side nav, nav list, navigation drawer, navigation rail, navigation menu]
 related: [document-tabs, tree, split, page]
 since: 0.2.0
 ---
@@ -58,6 +58,30 @@ impl Render for Pages {
 </details>
 
 ## Variants
+
+### Pages inside a page
+
+Use `within` for one level more, such as the projects of a board. Give them to the open page only when the list gets long.
+
+![Trips with Lofoten and Visby under it, beside a line. Visby is chosen](images/sidebar-within-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: within -->
+```rust
+let trips = ["Lofoten", "Visby"].map(|name| SideItem::new(name, name).icon("hexagon").on(name == "Visby"));
+let side = Sidebar::new("deep", "Pages").group(
+    "",
+    [
+        SideItem::new("deep-trips", "Trips").icon("calendar").within(trips),
+        SideItem::new("deep-map", "Map").icon("globe"),
+    ],
+);
+```
+<!-- end -->
+
+</details>
 
 ### Groups that close
 
@@ -162,6 +186,7 @@ A row of a `Sidebar`, which can also be used alone in its foot. A name that is c
 | `.icon(name)` | A codicon before the text. Give all rows of a group one, or none. |
 | `.count(n)` | How many things wait there. 0 shows nothing. A screen reader says it after the text. |
 | `.on(on)` | Whether this is the page that shows. |
+| `.within(items)` | The pages inside this one, in a list under it with a line at their left. Leave them out of a page that does not show, if the list gets long. They have no pages of their own. |
 | `.on_click(click)` | What a press does: open the page. |
 <!-- end -->
 

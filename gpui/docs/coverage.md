@@ -47,7 +47,8 @@ page, because people work in a window all day and want to see much at once.
 | Clipboard button | K E | left out, because `IconButton` with `cx.write_to_clipboard` is two lines | |
 | Toolbar | K M | added | `toolbar` |
 | Floating action button, its menu | M | left out, because it is for a thumb; on a desktop the action is `kit::primary` in the title bar | |
-| Filter group, filter chip | E M | have | `kit::chip` in a row; as a menu `menu::filter` |
+| Filter group, filter chip | E M | have | `kit::chip` in a row; as a menu `menu::filter`; each to be changed in place `FilterBar` |
+| Bulk actions | | added | `ActionBar` |
 | Key pad menu | E | left out, because it starts apps from large tiles; `kit::row` in a card takes less room | |
 
 ## Fields
@@ -112,6 +113,7 @@ page, because people work in a window all day and want to see much at once.
 | Menu, dropdown menu | K S E M | have | `menu` |
 | Context menu | K S E | have | `menu::on_right_click` |
 | Native menu | K | left out, because it is the system's; gpui-kit's `native_menu` works | |
+| Menu with a search field | | added | `SearchMenu` |
 | Command palette | K S E | added | `CommandPalette` |
 | Toast, notification, sonner | K S E M | added | `Toasts`; one line of a page `kit::note` |
 | Banner, alert | K S E | added | `Banner` |
@@ -123,13 +125,13 @@ page, because people work in a window all day and want to see much at once.
 | Component | From | Status | Here |
 | --- | --- | --- | --- |
 | Badge | K S E M | added | `Badge`: a count or a dot |
-| Tag | K E M | added | `Tag`; without a remove button `kit::pill` |
+| Tag | K E M | added | `Tag`; without a remove button `kit::pill`; what is known of a row `Prop` |
 | Avatar, avatar group | K S E | added | `Avatar`, `avatars` |
 | Icon | K E M | have | `kit::icon`, `kit::tile`, `file_icon` |
 | Keyboard hint | K S | added | `kbd` |
 | Divider, separator | K S E M | added | `Divider` |
 | Progress bar | K S E M | added | `Progress` |
-| Progress circle | K E M | left out, because `Progress` and `Spinner` cover it | |
+| Progress circle | K E M | added | small, in a `Prop` |
 | Spinner | K S E M | added | `Spinner` |
 | Skeleton, shimmer | K S E | added | `Skeleton`; for a list `kit::loading` |
 | Empty state | K S E | have | `kit::empty`, `kit::empty_state` |
@@ -143,7 +145,8 @@ page, because people work in a window all day and want to see much at once.
 | Illustration | E | left out, because pictures give an app its own face; `kit::empty_state` takes an icon | |
 | Card, group box | K S E M | have | `kit::card` |
 | List, list row, item | K S E M | have | `kit::list`, `kit::row`, `in_view::LongList` |
-| Section | | have | `kit::section`, `kit::group` |
+| Section | | have | `kit::section`, `kit::group`; in a long list `GroupHeader` |
+| Board | | added | `Board` with `Lane`s |
 | Table, data table | K S E | have | `table` |
 | Data grid | E | left out, because it is a spreadsheet; `table` sorts, and `in_view` draws long ones | |
 | Charts, plot | K S E | have | `chart`: lines, bars, a split bar and a heat map |

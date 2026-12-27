@@ -102,7 +102,7 @@ The label is only read out, so choose words that are clear without it.
 <!-- api -->
 ### Choices
 
-One of a few, as radio buttons, segments or tabs. Tab reaches the group, and the arrow keys, Home and End choose in it.
+One of a few, as radio buttons, segments, tabs or pills. Tab reaches the group, and the arrow keys, Home and End choose in it.
 
 | Name | What it does |
 | --- | --- |

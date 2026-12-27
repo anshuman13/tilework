@@ -1,0 +1,168 @@
+// The line over the rows that have the same state.
+use std::fmt;
+use std::rc::Rc;
+
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use crate::button::IconButton;
+use crate::kit::{self, icon};
+use crate::press::pressed;
+use crate::theme::Theme;
+use crate::tip::{Cut, tip_if, tip_stop};
+use crate::tokens;
+
+type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
+/// The line over rows that have something in common, such as their state: its mark, its name and how many they are, on a
+/// quiet ground. In a long list without cards it parts the groups better than a [`kit::section`](crate::kit::section).
+///
+/// ```
+/// # use gpui_kit::*;
+/// # use tilework_gpui::*;
+/// # fn example(c: &Colors) -> impl IntoElement {
+/// GroupHeader::new("booked", "Booked")
+///     .mark("mark-done", c.ok)
+///     .count(3)
+///     .on_add("New booking", |_, _, _| println!("new"))
+/// # }
+/// ```
+#[derive(IntoElement)]
+#[must_use]
+pub struct GroupHeader {
+    id: SharedString,
+    label: SharedString,
+    mark: Option<(SharedString, Hsla)>,
+    count: Option<usize>,
+    tinted: bool,
+    add: Option<(SharedString, Click)>,
+    fold: Option<(bool, Click)>,
+}
+
+impl fmt::Debug for GroupHeader {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("GroupHeader")
+            .field("id", &self.id)
+            .field("label", &self.label)
+            .field("count", &self.count)
+            .finish_non_exhaustive()
+    }
+}
+
+impl GroupHeader {
+    /// A line with this name.
+    pub fn new(id: impl Into<SharedString>, label: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            mark: None,
+            count: None,
+            tinted: false,
+            add: None,
+            fold: None,
+        }
+    }
+
+    /// The icon of what the rows have in common, in its colour.
+    pub fn mark(mut self, name: impl Into<SharedString>, color: Hsla) -> Self {
+        self.mark = Some((name.into(), color));
+        self
+    }
+
+    /// How many rows there are. A screen reader says it after the name.
+    pub fn count(mut self, n: usize) -> Self {
+        self.count = Some(n);
+        self
+    }
+
+    /// Tints the ground in the colour of the mark, for the one or two groups to look at first.
+    pub fn tinted(mut self) -> Self {
+        self.tinted = true;
+        self
+    }
+
+    /// Adds a button at the end that makes a new row in this group. `label` is what it does, such as "New task".
+    pub fn on_add(
+        mut self,
+        label: impl Into<SharedString>,
+        add: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.add = Some((label.into(), Rc::new(add)));
+        self
+    }
+
+    /// A press closes the group or opens it again. Draw its rows only while it is `open`.
+    pub fn on_fold(mut self, open: bool, fold: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+        self.fold = Some((open, Rc::new(fold)));
+        self
+    }
+}
+
+impl RenderOnce for GroupHeader {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let c = Theme::of(cx).c;
+        let ground = match &self.mark {
+            Some((_, color)) if self.tinted => color.opacity(tokens::TINT),
+            _ => c.card,
+        };
+        let cut = Cut::default();
+        let id = ElementId::from(self.id.clone());
+        let name = div()
+            .id(id.clone())
+            .aria_label(kit::counted(&self.label, self.count))
+            .flex()
+            .flex_1()
+            .min_w_0()
+            .items_center()
+            .gap(tokens::SPACE_8)
+            .h(tokens::H_LIST)
+            .px(tokens::SPACE_8)
+            .rounded(tokens::R_CONTROL)
+            .border_1()
+            .border_color(transparent_black())
+            .children(self.mark.map(|(name, color)| icon(&name, tokens::ICON_ROW, color)))
+            .child(
+                kit::name_in(self.label.clone(), &cut)
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(c.fg_strong),
+            )
+            .children(
+                self.count
+                    .map(|n| div().flex_none().text_color(c.fg_muted).child(n.to_string())),
+            );
+        let name = tip_if(name, self.label, cut);
+        let name = match self.fold {
+            None => name.role(Role::Heading).into_any_element(),
+            Some((open, fold)) => {
+                let arrow = if open { "chevron-down" } else { "chevron-right" };
+                let name = name
+                    .role(Role::Button)
+                    .aria_expanded(open)
+                    .cursor_pointer()
+                    .hover(|d| d.bg(c.list_hover))
+                    .active(pressed(c.list_hover, &c))
+                    .focus_visible(move |d| d.border_color(c.focus))
+                    .child(icon(arrow, tokens::ICON_SMALL, c.fg_muted))
+                    .on_click(move |e, w, cx| fold(e, w, cx));
+                tip_stop(name, &id, None, None, false, window, cx).into_any_element()
+            }
+        };
+        let add = self.add.map(|(label, add)| {
+            IconButton::new(SharedString::from(format!("{}-add", self.id)), label, "add")
+                .on_click(move |e, w, cx| add(e, w, cx))
+        });
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .w_full()
+            .min_w_0()
+            .gap(tokens::SPACE_4)
+            .when(add.is_some(), |d| d.pr(tokens::SPACE_4))
+            .rounded(tokens::R_CONTROL)
+            .bg(ground)
+            .text_size(tokens::TEXT_SMALL)
+            .child(name)
+            .children(add)
+    }
+}

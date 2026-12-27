@@ -2,8 +2,8 @@
 title: Tabs
 group: Navigation
 summary: Switches between the parts of one page.
-names: [Choices::tabs, Choice]
-also: [underline nav, underline panels, tab nav, tab bar]
+names: [Choices::tabs, Choices::pills, Choice]
+also: [pill tabs, view switcher, underline nav, underline panels, tab nav, tab bar]
 related: [segmented-control, accordion, breadcrumbs]
 since: 0.1.0
 ---
@@ -76,6 +76,24 @@ Choices::tabs("many", "Parts of the trip", parts, 0)
 
 </details>
 
+### Pills
+
+For views of one list, such as open and done, `Choices::pills` has round ends and no line.
+
+![Open with a 4 is filled, Done and All have a border](images/tabs-pills-light.png)
+
+<details>
+<summary>Code</summary>
+
+<!-- code: pills -->
+```rust
+let parts = [Choice::new("Open").count(4), Choice::new("Done"), Choice::new("All")];
+Choices::pills("pills", "Bookings", parts, 0)
+```
+<!-- end -->
+
+</details>
+
 ## States
 
 ### Chosen and disabled
@@ -131,11 +149,12 @@ A screen reader says the count after the name.
 <!-- api -->
 ### Choices
 
-One of a few, as radio buttons, segments or tabs. Tab reaches the group, and the arrow keys, Home and End choose in it.
+One of a few, as radio buttons, segments, tabs or pills. Tab reaches the group, and the arrow keys, Home and End choose in it.
 
 | Name | What it does |
 | --- | --- |
 | `Choices::tabs(id, label, items, at)` | The parts of a page over a line. More tabs than fit scroll sideways, with a shade at the side where more are. |
+| `Choices::pills(id, label, items, at)` | Tabs with round ends and no line, for the views of one list, such as Open and Done. More than fit scroll sideways. |
 | `.disabled(disabled)` | Nothing can be chosen now. |
 | `.on_pick(pick)` | What a choice does, with its place in the list. |
 

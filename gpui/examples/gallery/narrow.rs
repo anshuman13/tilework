@@ -34,8 +34,9 @@ const GROUND_PAD: Pixels = tokens::SPACE_24;
 // Room beside a sample in its test, for what would stand out.
 const BESIDE: Pixels = px(200.);
 
-// What is wider than its place on purpose, and scrolls sideways: all tabs, a line of code, all columns.
-const SCROLLS: [(&str, &str); 5] = [
+// What is wider than its place on purpose, and scrolls sideways: all columns of a board, all tabs, a line of code, all columns.
+const SCROLLS: [(&str, &str); 6] = [
+    ("board", "example"),
     ("tabs", "many"),
     ("code-block", "example"),
     ("code-block", "wide"),

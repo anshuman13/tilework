@@ -60,18 +60,18 @@ const ABOUT_W: Pixels = px(400.);
 pub struct Entry {
     /// What the item says.
     pub label: SharedString,
-    icon: &'static str,
+    pub(crate) icon: &'static str,
     // The colour of the icon, where it tells what the item is.
-    mark: Option<Hsla>,
+    pub(crate) mark: Option<Hsla>,
     danger: bool,
-    apart: bool,
-    group: Option<SharedString>,
-    note: Option<SharedString>,
-    keys: Option<&'static str>,
-    on: bool,
+    pub(crate) apart: bool,
+    pub(crate) group: Option<SharedString>,
+    pub(crate) note: Option<SharedString>,
+    pub(crate) keys: Option<&'static str>,
+    pub(crate) on: bool,
     pub(crate) off: bool,
     about: Option<SharedString>,
-    within: Option<Rc<Vec<Entry>>>,
+    pub(crate) within: Option<Rc<Vec<Entry>>>,
     act: Act,
 }
 
@@ -166,6 +166,11 @@ impl Entry {
     /// Does what the item does, for a button beside the menu that repeats it.
     pub fn run(&self, window: &mut Window, cx: &mut App) {
         (self.act)(window, cx);
+    }
+
+    // Whether it is one that `Entry::danger` marked.
+    pub(crate) fn is_danger(&self) -> bool {
+        self.danger
     }
 
     /// Marks an item that deletes or drops something: it is red, under a line.

@@ -4,6 +4,7 @@ use tilework_gpui::prelude::*;
 use super::Sample;
 pub const SAMPLES: &[Sample] = &[
     Sample::view("example", |_, cx| cx.new(|_| Pages { at: "Trips" }).into()),
+    Sample::still("within", within).centred(),
     Sample::still("folds", folds).centred(),
     Sample::still("narrow", narrow).centred(),
 ];
@@ -45,6 +46,20 @@ impl Render for Pages {
     }
 }
 // docs: end
+
+fn within(_: &mut Window, cx: &mut App) -> AnyElement {
+    // docs: within
+    let trips = ["Lofoten", "Visby"].map(|name| SideItem::new(name, name).icon("hexagon").on(name == "Visby"));
+    let side = Sidebar::new("deep", "Pages").group(
+        "",
+        [
+            SideItem::new("deep-trips", "Trips").icon("calendar").within(trips),
+            SideItem::new("deep-map", "Map").icon("globe"),
+        ],
+    );
+    // docs: end
+    framed(px(150.), side, cx).into_any_element()
+}
 
 fn folds(_: &mut Window, cx: &mut App) -> AnyElement {
     // docs: folds

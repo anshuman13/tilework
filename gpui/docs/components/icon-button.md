@@ -113,6 +113,7 @@ A button with only an icon. Its label is what a screen reader says, and the tool
 | --- | --- |
 | `IconButton::new(id, label, icon)` | A button that shows the codicon `icon`. |
 | `.on(on)` | Makes it a toggle, filled while it is on. |
+| `.round()` | A circle with a line around it, beside round tabs and buttons. |
 | `.tip(text)` | Text in the tooltip in place of the label. Tab reaches a disabled button that has one, so say there why it is disabled. |
 | `.disabled(disabled)` | Cannot be pressed now. Tab passes it, unless it has a `tip`. If it has the focus by then, it keeps it. |
 | `.on_click(click)` | What a press does. |

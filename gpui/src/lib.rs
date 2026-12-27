@@ -74,6 +74,8 @@
 #![deny(missing_docs, missing_debug_implementations)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
+mod action_bar;
+mod board;
 mod button;
 #[cfg(feature = "charts")]
 pub mod chart;
@@ -86,8 +88,10 @@ mod field;
 #[cfg(feature = "file-icons")]
 pub mod file_icon;
 mod file_picker;
+mod filter_bar;
 mod fonts;
 mod frame;
+mod group_header;
 mod held;
 mod highlight;
 mod hooks;
@@ -106,10 +110,12 @@ mod overlay;
 mod palette;
 pub mod prelude;
 mod press;
+mod prop;
 mod rest;
 mod results;
 mod reveal;
 mod said;
+mod search_menu;
 mod select_keys;
 mod selection;
 mod sidebar;
@@ -127,21 +133,27 @@ pub mod tokens;
 mod tone;
 mod toolbar;
 
+pub use action_bar::ActionBar;
+pub use board::{Board, BoardCard, Lane};
 pub use button::{Button, IconButton, Link};
 pub use choice::{Checkbox, Choice, Choices, Switch};
 pub use colours::{Colors, dark, light};
 pub use field::{Field, select_state};
 pub use file_picker::FilePicker;
+pub use filter_bar::{Filter, FilterBar};
 pub use frame::{DocTab, DocTabs, Split, StatusItem, code_block, split, status_bar, status_item, window_bar};
 /// The version of gpui-kit this crate is built on, for apps that want the same one.
 pub use gpui_kit;
+pub use group_header::GroupHeader;
 pub use hooks::{DateForm, Hooks};
 pub use icons::Assets;
 pub use mark::{Avatar, Badge, Divider, Progress, Skeleton, Spinner, Tag, avatars, facts, kbd, stat};
 pub use nav::{Accordion, Breadcrumbs, Pagination};
 pub use overlay::{Modal, Popover, hover_card, popover};
 pub use palette::{Command, CommandPalette};
+pub use prop::Prop;
 pub use rest::Rest;
+pub use search_menu::SearchMenu;
 pub use selection::Selection;
 pub use sidebar::{SideItem, Sidebar};
 pub use strings::Strings;

@@ -35,6 +35,7 @@ pub struct SideItem {
     icon: Option<SharedString>,
     count: Option<usize>,
     on: bool,
+    within: Vec<SideItem>,
     click: Option<Click>,
 }
 
@@ -57,6 +58,7 @@ impl SideItem {
             icon: None,
             count: None,
             on: false,
+            within: vec![],
             click: None,
         }
     }
@@ -79,16 +81,35 @@ impl SideItem {
         self
     }
 
+    /// The pages inside this one, in a list under it with a line at their left. Leave them out of a page that does not
+    /// show, if the list gets long. They have no pages of their own.
+    pub fn within(mut self, items: impl IntoIterator<Item = SideItem>) -> Self {
+        self.within = items.into_iter().collect();
+        self
+    }
+
     /// What a press does: open the page.
     pub fn on_click(mut self, click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.click = Some(Rc::new(click));
         self
     }
 
-    // `to` is the scroll that brings the row into view as it is drawn.
-    fn draw(self, narrow: bool, to: Option<ScrollHandle>, cx: &App) -> AnyElement {
+    // The row of the page that shows: this one or one inside it.
+    fn chosen(&self) -> Option<&SideItem> {
+        let within = || self.within.iter().find(|item| item.on);
+        if self.on { Some(self) } else { within() }
+    }
+
+    // `to` is the page to bring into view as it is drawn, and the scroll that does it.
+    fn draw(mut self, narrow: bool, to: Option<&(ElementId, ScrollHandle)>, cx: &App) -> AnyElement {
         let c = Theme::of(cx).c;
-        let on = self.on;
+        // A narrow list has only this row for the pages inside it.
+        let shown = if narrow { self.chosen() } else { Some(&self) };
+        let deeper = to.cloned();
+        let to = to.filter(|(id, _)| shown.is_some_and(|item| item.id == *id));
+        let to = to.map(|(_, scroll)| scroll.clone());
+        let on = self.on || (narrow && self.chosen().is_some());
+        let within = std::mem::take(&mut self.within);
         let color = if on { c.list_selected_text } else { c.fg_muted };
         let mark = self.icon.map(|name| icon(&name, px(16.), color));
         // Without an icon a narrow row still says what it is.
@@ -139,10 +160,31 @@ impl SideItem {
         let row = kit::stop_on(row, on, &c, cx).when_some(to, |d, scroll| {
             d.on_prepaint(move |b, window, cx| into_view(&scroll, b, window, cx))
         });
-        match self.click {
+        let row = match self.click {
             Some(click) => row.on_click(move |e, w, cx| click(e, w, cx)).into_any_element(),
             None => row.into_any_element(),
+        };
+        if narrow || within.is_empty() {
+            return row;
         }
+        // The line stands under the middle of the icon.
+        let inside = div()
+            .flex()
+            .flex_col()
+            .gap(tokens::SPACE_2)
+            .ml(tokens::SPACE_16 - tokens::LINE)
+            .pl(tokens::SPACE_8)
+            .border_l_1()
+            .border_color(c.border)
+            .children(within.into_iter().map(|item| item.draw(false, deeper.as_ref(), cx)));
+        div()
+            .flex()
+            .flex_col()
+            .flex_none()
+            .gap(tokens::SPACE_2)
+            .child(row)
+            .child(inside)
+            .into_any_element()
     }
 }
 
@@ -269,17 +311,18 @@ impl RenderOnce for Sidebar {
         });
         let groups: Vec<_> = groups.collect();
         let chosen = groups.iter().find_map(|(name, items)| {
-            let item = items.iter().find(|item| item.on)?;
+            let item = items.iter().find_map(SideItem::chosen)?;
             Some((name.clone(), item.id.clone()))
         });
         let id = chosen.as_ref().map(|(_, id)| id.clone());
-        let mut fresh = chosen.filter(|_| *last.read(cx) != id);
+        let fresh = chosen.filter(|_| *last.read(cx) != id);
         last.update(cx, |last, _| *last = id);
         if let Some((name, _)) = &fresh
             && turned.read(cx).get(name) == Some(&false)
         {
             turned.update(cx, |turned, _| turned.remove(name));
         }
+        let to = fresh.as_ref().map(|(_, id)| (id.clone(), scroll.clone()));
         let mut rows = div()
             .id("rows")
             .flex()
@@ -293,7 +336,7 @@ impl RenderOnce for Sidebar {
             .track_scroll(&scroll);
         for (at, (name, items)) in groups.into_iter().enumerate() {
             let title = name.0.clone();
-            let has = items.iter().any(|item| item.on);
+            let has = items.iter().any(|item| item.chosen().is_some());
             let open = !self.folds || narrow || turned.read(cx).get(&name).copied().unwrap_or(has);
             // A closed group reads as a row, and the name over open rows steps back.
             let (gap, size, color) = if open {
@@ -352,10 +395,7 @@ impl RenderOnce for Sidebar {
                 });
             }
             if open {
-                rows = rows.children(items.into_iter().map(|item| {
-                    let to = fresh.take_if(|(_, id)| *id == item.id).map(|_| scroll.clone());
-                    item.draw(narrow, to, cx)
-                }));
+                rows = rows.children(items.into_iter().map(|item| item.draw(narrow, to.as_ref(), cx)));
             }
         }
         let side = div()

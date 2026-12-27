@@ -316,9 +316,17 @@ enum Form {
     Radio,
     Segments,
     Tabs,
+    Pills,
 }
 
-/// One of a few, as radio buttons, segments or tabs. Tab reaches the group, and the arrow keys, Home and End choose in
+impl Form {
+    // The parts of a page, in a row that scrolls.
+    fn is_tabs(self) -> bool {
+        matches!(self, Self::Tabs | Self::Pills)
+    }
+}
+
+/// One of a few, as radio buttons, segments, tabs or pills. Tab reaches the group, and the arrow keys, Home and End choose in
 /// it.
 ///
 /// ```
@@ -417,6 +425,16 @@ impl Choices {
         Self::new(Form::Tabs, id, label, items, at)
     }
 
+    /// Tabs with round ends and no line, for the views of one list, such as Open and Done. More than fit scroll sideways.
+    pub fn pills<T: Into<Choice>>(
+        id: impl Into<ElementId>,
+        label: impl Into<SharedString>,
+        items: impl IntoIterator<Item = T>,
+        at: impl Into<Option<usize>>,
+    ) -> Self {
+        Self::new(Form::Pills, id, label, items, at)
+    }
+
     /// Nothing can be chosen now.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
@@ -438,6 +456,7 @@ impl Choices {
         let part = match self.form {
             Form::Radio => radio(i, item, on, ring, c),
             Form::Tabs => tab(i, item, on, ring, c),
+            Form::Pills => pill(i, item, on, ring, c),
             Form::Segments => kit::segment(i, item.label.clone(), on, c).when(ring, |d| d.border_color(c.focus)),
         };
         part.aria_label(kit::counted(&item.label, item.count))
@@ -523,6 +542,33 @@ fn tab(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<D
         )
 }
 
+fn pill(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors) -> Stateful<Div> {
+    let ink = if on { c.list_selected_text } else { c.fg_muted };
+    let line = if on { c.list_selected } else { c.border };
+    div()
+        .id(id)
+        .role(Role::Tab)
+        .aria_selected(on)
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(tokens::SPACE_6)
+        .h(tokens::H_CONTROL)
+        .px(tokens::SPACE_12)
+        .rounded_full()
+        .border_1()
+        .border_color(if ring { c.focus } else { line })
+        .when(on, |d| d.bg(c.list_selected))
+        .text_size(tokens::TEXT_SMALL)
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(ink)
+        .child(item.label.clone())
+        .children(
+            item.count
+                .map(|n| div().text_size(tokens::TEXT_META).child(n.to_string())),
+        )
+}
+
 #[derive(Clone)]
 struct Kept {
     focus: FocusHandle,
@@ -564,13 +610,13 @@ impl RenderOnce for Choices {
             ],
             Form::Segments => vec![kit::track(kit::parts_row().children(parts), &c).into_any_element()],
             // The scroll handle knows the places of direct children only.
-            Form::Tabs => (0..)
+            Form::Tabs | Form::Pills => (0..)
                 .zip(parts)
                 .map(|(i, part)| row.tab(i, items.len(), at == Some(i), part))
                 .collect(),
         };
         let role = match form {
-            Form::Tabs => Role::TabList,
+            Form::Tabs | Form::Pills => Role::TabList,
             _ => Role::RadioGroup,
         };
         let group = div()
@@ -585,9 +631,8 @@ impl RenderOnce for Choices {
             .track_focus(&focus)
             .when(form != Form::Radio, |d| d.flex())
             .when(form == Form::Segments, |d| d.flex_none().max_w_full())
-            .when(form == Form::Tabs, |d| {
-                row.scrolls(d).gap(tokens::SPACE_4).border_b_1().border_color(c.border)
-            })
+            .when(form.is_tabs(), |d| row.scrolls(d).gap(tokens::SPACE_4))
+            .when(form == Form::Tabs, |d| d.border_b_1().border_color(c.border))
             .when(disabled, |d| d.opacity(tokens::OFF))
             .when_some(pick.filter(|_| !disabled), |d, pick| {
                 d.on_key_down(move |e, w, cx| {
@@ -603,7 +648,7 @@ impl RenderOnce for Choices {
             .children(inside)
             .a11y_disabled(disabled);
         match form {
-            Form::Tabs => row.draw(group, at, names, &c).into_any_element(),
+            Form::Tabs | Form::Pills => row.draw(group, at, names, &c).into_any_element(),
             _ => group.into_any_element(),
         }
     }
@@ -629,7 +674,7 @@ mod tests {
                 node.is_disabled()
             })
         };
-        for form in [Form::Radio, Form::Segments, Form::Tabs] {
+        for form in [Form::Radio, Form::Segments, Form::Tabs, Form::Pills] {
             // Before and after an arrow key.
             for at in [0, 2] {
                 let items = || [Choice::new("Day"), Choice::new("Week").disabled(true), "Month".into()];

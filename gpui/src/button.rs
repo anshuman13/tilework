@@ -66,6 +66,7 @@ pub struct Button {
     click: Option<Click>,
     others: Vec<Entry>,
     wide: bool,
+    round: bool,
     // What the whole button opens, from which of its corners.
     menu: Option<(Vec<Entry>, Anchor)>,
     note: Option<SharedString>,
@@ -99,6 +100,7 @@ impl Button {
             click: None,
             others: vec![],
             wide: false,
+            round: false,
             menu: None,
             note: None,
             back: None,
@@ -165,6 +167,12 @@ impl Button {
     /// As wide as what it is in, for the main action of a narrow pane.
     pub fn wide(mut self) -> Self {
         self.wide = true;
+        self
+    }
+
+    /// With round ends, for a page whose tabs and chips are round too. Give all buttons of the page the same ends.
+    pub fn round(mut self) -> Self {
+        self.round = true;
         self
     }
 
@@ -292,6 +300,11 @@ impl Button {
                 .map(|name| icon(&name, tokens::ICON, icon_color).into_any_element())
         };
         let split = !self.others.is_empty();
+        let corner = if self.round {
+            tokens::RADIUS_PILL
+        } else {
+            tokens::R_CONTROL
+        };
         let main = div()
             .id(self.id.clone())
             .debug_selector({
@@ -311,7 +324,7 @@ impl Button {
             .max_w_full()
             .when(self.wide, |d| d.flex_1().min_w_0())
             .px(tokens::SPACE_12)
-            .rounded(tokens::R_CONTROL)
+            .rounded(corner)
             .when(split, |d| d.rounded_r_none())
             .border_1()
             .border_color(line)
@@ -371,7 +384,7 @@ impl Button {
                 .items_center()
                 .justify_center()
                 .size(tokens::H_CONTROL)
-                .rounded(tokens::R_CONTROL)
+                .rounded(corner)
                 .rounded_l_none()
                 .border_1()
                 .border_color(line)
@@ -501,6 +514,7 @@ pub struct IconButton {
     expanded: Option<bool>,
     // What a press just did.
     did: Option<SharedString>,
+    round: bool,
     click: Option<Click>,
     focus: Option<FocusHandle>,
 }
@@ -528,6 +542,7 @@ impl IconButton {
             open: false,
             expanded: None,
             did: None,
+            round: false,
             click: None,
             focus: None,
         }
@@ -536,6 +551,12 @@ impl IconButton {
     /// Makes it a toggle, filled while it is on.
     pub fn on(mut self, on: bool) -> Self {
         self.on = Some(on);
+        self
+    }
+
+    /// A circle with a line around it, beside round tabs and buttons.
+    pub fn round(mut self) -> Self {
+        self.round = true;
         self
     }
 
@@ -618,9 +639,13 @@ impl RenderOnce for IconButton {
             .items_center()
             .justify_center()
             .size(tokens::H_CONTROL)
-            .rounded(tokens::R_CONTROL)
+            .rounded(if self.round {
+                tokens::RADIUS_PILL
+            } else {
+                tokens::R_CONTROL
+            })
             .border_1()
-            .border_color(transparent_black())
+            .border_color(if self.round { c.border } else { transparent_black() })
             .when(lit, |d| d.bg(faded(c.list_selected, self.disabled)))
             .child(icon(sign, tokens::ICON, color))
             .focus_visible(move |d| d.border_color(c.focus))

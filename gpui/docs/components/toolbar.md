@@ -3,8 +3,8 @@ title: Toolbar
 group: Controls
 summary: Shows a row of tools above the content they work on.
 names: [toolbar, Toolbar]
-also: [action bar, app bar, button bar]
-related: [icon-button, divider, window-bar]
+also: [app bar, button bar]
+related: [action-bar, icon-button, divider, window-bar]
 since: 0.2.0
 ---
 
