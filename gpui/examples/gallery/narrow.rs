@@ -35,7 +35,9 @@ const GROUND_PAD: Pixels = tokens::SPACE_24;
 const BESIDE: Pixels = px(200.);
 
 // What is wider than its place on purpose, and scrolls sideways: all columns of a board, all tabs, a line of code, all columns.
-const SCROLLS: [(&str, &str); 6] = [
+const SCROLLS: [(&str, &str); 8] = [
+    ("page-layout", "board"),
+    ("choosing-a-layout", "same"),
     ("board", "example"),
     ("tabs", "many"),
     ("code-block", "example"),

@@ -4,6 +4,7 @@
 pub use super::components::{Act, Sample};
 
 mod accessibility;
+mod choosing_a_layout;
 mod colour;
 mod keyboard;
 mod layout;
@@ -20,6 +21,7 @@ pub const SAMPLES: &[(&str, &[Sample])] = &[
     ("colour", colour::SAMPLES),
     ("typography", typography::SAMPLES),
     ("layout", layout::SAMPLES),
+    ("choosing-a-layout", choosing_a_layout::SAMPLES),
     ("surfaces", surfaces::SAMPLES),
     ("motion", motion::SAMPLES),
     ("writing", writing::SAMPLES),

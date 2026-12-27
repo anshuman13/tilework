@@ -61,14 +61,14 @@ private val EXAMPLE = Regex("""internal fun (\w+Sample)\(\) \{\n([\s\S]*?)\n\}\n
 private val WIDE = Regex(
     """\b(ListRow|SettingsRow|Group|SectionHeader|PageHeader|CloseHeader|NavBar|NavRail|Tabs|Breadcrumbs|Accordion|""" +
         """Tree|ButtonRow|ChipRow|SearchField|Steps|TimelineRow|KeyValueList|SkeletonRows|SwipeRow|LoadMore|""" +
-        """PageTitle|HintLine|FloatingBar|ActionBar)\s*[({]"""
+        """PageTitle|HintLine|FloatingBar|ActionBar|\w+Layout)\s*[({]"""
 )
 
 /** Pages with something over the full height, which are drawn on a low phone. */
 private val LOW = setOf("app-scaffold", "form-sheet", "page-sheet", "side-drawer")
 
 /** Pages whose example is a screen of its own, up to the edges. */
-private val SCREENS = setOf("app-scaffold", "side-drawer")
+private val SCREENS = setOf("app-scaffold", "page-layout", "side-drawer")
 
 /** What a finger does before the picture of this name is taken. */
 private val TOUCHES = mapOf<String, SemanticsNodeInteractionsProvider.() -> Unit>(

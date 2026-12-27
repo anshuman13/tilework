@@ -8,6 +8,6 @@ pub use crate::kit::{self, Tip};
 pub use crate::{
     Accordion, ActionBar, Avatar, Badge, Banner, Board, BoardCard, Breadcrumbs, Button, Checkbox, Choice, Choices,
     Colors, Command, CommandPalette, Divider, DocTab, DocTabs, Field, FilePicker, Filter, FilterBar, GroupHeader,
-    IconButton, Lane, Link, Modal, Moment, Pagination, Progress, Prop, SearchMenu, Selection, SideItem, Sidebar,
-    Skeleton, Spinner, Switch, Tag, Theme, Timeline, Toast, Toasts, Tone, tokens,
+    IconButton, Lane, Link, Modal, Moment, PageLayout, Pagination, Progress, Prop, SearchMenu, Selection, SideItem,
+    Sidebar, Skeleton, Spinner, Switch, Tag, Theme, Timeline, Toast, Toasts, Tone, tokens,
 };

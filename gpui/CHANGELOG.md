@@ -5,6 +5,11 @@ middle number and has a line that starts with "Breaking:".
 
 ## [Unreleased]
 
+### Added
+
+- `PageLayout`, whole pages for a list, a board, one thing and settings, with a place for the title, actions, views and facts.
+- The page "Choosing a layout" in Foundations says whether to take a list, a table, a board or cards, and where colour goes.
+
 ## [0.4.0] - 2026-12-27
 
 ### Added

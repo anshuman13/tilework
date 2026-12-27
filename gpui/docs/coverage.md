@@ -145,6 +145,7 @@ page, because people work in a window all day and want to see much at once.
 | Illustration | E | left out, because pictures give an app its own face; `kit::empty_state` takes an icon | |
 | Card, group box | K S E M | have | `kit::card` |
 | List, list row, item | K S E M | have | `kit::list`, `kit::row`, `in_view::LongList` |
+| Page layout, page template | | added | `PageLayout` for a list, a board, one thing and settings |
 | Section | | have | `kit::section`, `kit::group`; in a long list `GroupHeader` |
 | Board | | added | `Board` with `Lane`s |
 | Table, data table | K S E | have | `table` |

@@ -268,6 +268,11 @@ const THUMBS: Record<string, string> = {
     "gap:12px",
   ),
   theme: d("thm", d("", "Aa", two("light")) + d("", "Aa", two("dark"))),
+  "page-layout": ph(
+    d("bar", ln(60)) +
+      d("r", d("chip", "All", "border-radius:99px") + d("t", "Mine"), "padding:10px 12px 0;gap:10px") +
+      d("col grow", lines, "padding:12px;gap:9px"),
+  ),
   "app-scaffold": d(
     "ph full",
     d("bar", ln(60)) +

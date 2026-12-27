@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- `ListLayout`, `BoardLayout`, `DetailLayout` and `SettingsLayout`, whole screens with a place for the title, the actions and the content.
+
 ## [0.4.0] - 2026-12-27
 
 ### Added

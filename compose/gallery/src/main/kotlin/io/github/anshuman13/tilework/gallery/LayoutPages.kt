@@ -23,28 +23,37 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import io.github.anshuman13.tilework.Accordion
 import io.github.anshuman13.tilework.AppScaffold
+import io.github.anshuman13.tilework.BoardLayout
 import io.github.anshuman13.tilework.Button
 import io.github.anshuman13.tilework.ButtonSize
 import io.github.anshuman13.tilework.ButtonVariant
 import io.github.anshuman13.tilework.Card
 import io.github.anshuman13.tilework.CardGrid
 import io.github.anshuman13.tilework.CoverCard
+import io.github.anshuman13.tilework.DetailLayout
 import io.github.anshuman13.tilework.Divider
 import io.github.anshuman13.tilework.Group
 import io.github.anshuman13.tilework.Hairline
 import io.github.anshuman13.tilework.HintLine
 import io.github.anshuman13.tilework.IconBtn
+import io.github.anshuman13.tilework.ListLayout
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.LocalFlatGroups
 import io.github.anshuman13.tilework.MenuItem
 import io.github.anshuman13.tilework.NavBar
 import io.github.anshuman13.tilework.PageHeader
 import io.github.anshuman13.tilework.Panel
+import io.github.anshuman13.tilework.PropChip
 import io.github.anshuman13.tilework.SectionHeader
+import io.github.anshuman13.tilework.SettingsLayout
+import io.github.anshuman13.tilework.SettingsRow
 import io.github.anshuman13.tilework.SnackFloor
 import io.github.anshuman13.tilework.SnackState
+import io.github.anshuman13.tilework.TabItem
+import io.github.anshuman13.tilework.Tabs
 import io.github.anshuman13.tilework.Text
 import io.github.anshuman13.tilework.TextRole
 import io.github.anshuman13.tilework.ThemeMode
@@ -99,6 +108,56 @@ val layoutPages = listOf(
                         Text("Garden plan", Modifier.weight(1f))
                         Button("Save", {}, variant = ButtonVariant.Filled)
                     }
+                }
+            }
+        }
+    },
+    Page("Page layout", "ListLayout", "BoardLayout", "DetailLayout", "SettingsLayout") {
+        Sample("List", wide = true) {
+            val items = mainPages()
+            var view by held("all")
+            Box(Modifier.height(TALL_FRAME)) {
+                ListLayout(
+                    "Notes",
+                    actions = { IconBtn("search", "Search", {}) },
+                    tools = {
+                        Tabs(listOf(TabItem("all", "All"), TabItem("mine", "Mine")), view, { view = it }, pills = true)
+                    },
+                    bottomBar = { NavBar(items) }
+                ) {
+                    item { SectionHeader("Today") }
+                    item { ListRow("Garden plan", "Changed at 9:12", onClick = {}) }
+                    item { SectionHeader("This week") }
+                    item { ListRow("Shopping", onClick = {}) }
+                }
+            }
+        }
+        Sample("Board", wide = true) {
+            var state by held("Planned")
+            val beds = mapOf("Planned" to listOf("Beans", "Peas"), "Sown" to listOf("Carrots"), "Up" to emptyList())
+            Box(Modifier.height(TALL_FRAME)) {
+                BoardLayout("Beds", beds.map { (name, rows) -> TabItem(name, name, rows.size) }, state, {
+                    state = it
+                }) {
+                    items(beds.getValue(state).size) { ListRow(beds.getValue(state)[it], onClick = {}) }
+                }
+            }
+        }
+        Sample("Detail", wide = true) {
+            Box(Modifier.height(TALL_FRAME)) {
+                DetailLayout("Garden plan", {}, facts = {
+                    PropChip("Shared", icon = "person", onClick = {})
+                    PropChip("Due in May", icon = "calendar", onClick = {})
+                }, button = { Button("Share", {}, variant = ButtonVariant.Filled) }) {
+                    HintLine("Beans along the south wall, and carrots behind them.")
+                }
+            }
+        }
+        Sample("Settings", wide = true) {
+            Box(Modifier.height(TALL_FRAME)) {
+                SettingsLayout("Settings", onBack = {}) {
+                    SectionHeader("Notes")
+                    Group { SettingsRow("Sort by", value = "Name", onClick = {}) }
                 }
             }
         }
@@ -210,6 +269,8 @@ val layoutPages = listOf(
         }
     },
 )
+
+private val TALL_FRAME = 480.dp
 
 private val COLOUR_ROLES = listOf<Pair<String, (TileworkColors) -> Color>>(
     "bg" to { it.bg },

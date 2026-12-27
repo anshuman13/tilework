@@ -49,6 +49,7 @@ mod note;
 mod number_field;
 mod one_time_code;
 mod page;
+mod page_layout;
 mod pagination;
 mod popover;
 mod progress;
@@ -155,6 +156,7 @@ const SAMPLES: &[(&str, &[Sample])] = &[
     ("bars", bars::SAMPLES),
     ("heat-map", heat_map::SAMPLES),
     ("text", text::SAMPLES),
+    ("page-layout", page_layout::SAMPLES),
     ("page", page::SAMPLES),
     ("window-bar", window_bar::SAMPLES),
     ("status-bar", status_bar::SAMPLES),

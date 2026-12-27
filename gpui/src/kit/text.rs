@@ -405,6 +405,11 @@ pub(crate) fn cut_named(text: SharedString) -> Stateful<Div> {
     cut_as(text.clone(), text)
 }
 
+/// [`cut`] for the title of a page, which a screen reader finds as a heading of level 1.
+pub(crate) fn cut_heading(text: SharedString) -> Stateful<Div> {
+    cut_as(text.clone(), crate::said::heading(text, 1))
+}
+
 fn cut_as(text: SharedString, shown: impl IntoElement) -> Stateful<Div> {
     shortened(ElementId::Name(text.clone()), text, shown, too_wide).whitespace_nowrap()
 }

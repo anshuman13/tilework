@@ -14,12 +14,13 @@ work together, such as in a form: an example and three rules on each page.
 - Take spaces from `tokens::SPACE_*`: 4 to 8 inside a control, 8 between controls, 24 between sections.
 - When there is little room, text wraps and its row grows. Icons, counts and buttons keep their size.
 
-Most pages have one of these shapes:
+`PageLayout` has these shapes ready. [Choosing a layout](foundations/choosing-a-layout.md) says which one to take.
 
 | Page | What is on it |
 | --- | --- |
-| List | the title with at most one action, a search field when the list can pass 20 rows, then groups of rows |
-| Detail | the title, one muted line, one primary action, then sections in a fixed order |
+| List | the title and its actions, a line with views and filters, then rows from edge to edge under group headers |
+| Board | the same bar, then a column of cards for each state |
+| Detail | the way back and its actions, the title, what there is to read, and the facts beside it |
 | Settings | groups of rows with a title and its value; a `Switch` or `Choices::segments` where one fits |
 | Dialog or side panel | a title, one form or list, and one primary action at the end |
 

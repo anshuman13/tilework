@@ -478,6 +478,13 @@ public final class io/github/anshuman13/tilework/LayoutKt {
 	public static final fun textStyle (Lio/github/anshuman13/tilework/TextRole;)Landroidx/compose/ui/text/TextStyle;
 }
 
+public final class io/github/anshuman13/tilework/LayoutsKt {
+	public static final fun BoardLayout (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lio/github/anshuman13/tilework/SnackState;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun DetailLayout (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lio/github/anshuman13/tilework/SnackState;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ListLayout (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lio/github/anshuman13/tilework/SnackState;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun SettingsLayout (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lio/github/anshuman13/tilework/SnackState;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class io/github/anshuman13/tilework/LowContrast {
 	public static final field $stable I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;DD)V

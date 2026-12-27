@@ -89,6 +89,7 @@ const PHONE_GROUPS: Record<string, string> = {
   "page-header": "Layout",
   theme: "Layout",
   "app-scaffold": "Layout",
+  "page-layout": "Layout",
 };
 /** What to take when a component is only in the other library. */
 export const INSTEAD: Record<string, string> = {
