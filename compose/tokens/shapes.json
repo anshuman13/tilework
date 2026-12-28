@@ -25,9 +25,13 @@
         "gap": { "use": "Between two pills.", "kind": "dp", "default": 4 },
         "height": { "use": "The height of the chosen pill. What takes the tap stays 48dp.", "kind": "dp", "default": 40 },
         "minWidth": { "use": "The least width of a pill.", "kind": "dp", "default": 0 },
+        "corner": { "use": "The corners of a pill.", "kind": "dp", "default": 999 },
         "fill": { "use": "The fill of the chosen pill.", "kind": "colour", "default": "selected" },
         "line": { "use": "The line around the chosen pill; null for none.", "kind": "colour", "optional": true, "default": null },
         "chosenInk": { "use": "The name on the chosen pill.", "kind": "colour", "default": "fgStrong" },
+        "countInk": { "use": "The count on the chosen pill.", "kind": "colour", "default": "fgMuted" },
+        "filterInk": { "use": "The icon of the filter button and its count.", "kind": "colour", "default": "fgStrong" },
+        "filterOnInk": { "use": "That icon while a filter is on and nothing counts them.", "kind": "colour", "default": "accentText" },
         "restStyle": { "use": "The text style of the pills that are not chosen.", "kind": "type", "default": "subheadline" },
         "filterIcon": { "use": "The name of the icon of the filter button.", "kind": "icon", "default": "list-filter" },
         "filterIconSize": { "use": "The size of that icon.", "kind": "dp", "default": 20 },
@@ -45,6 +49,8 @@
         "padEnd": { "use": "After the text.", "kind": "dp", "default": 12 },
         "padVertical": { "use": "Above and below the text.", "kind": "dp", "default": 4 },
         "gap": { "use": "Between the icon and the text.", "kind": "dp", "default": 4 },
+        "corner": { "use": "Its corners.", "kind": "dp", "default": 999 },
+        "line": { "use": "The line around it; null for none.", "kind": "colour", "optional": true, "default": null },
         "iconSize": { "use": "The size of the icon.", "kind": "dp", "default": 18 },
         "fill": { "use": "The fill.", "kind": "colour", "default": "fill" },
         "ink": { "use": "The text of a value that is set.", "kind": "colour", "default": "fg" },
@@ -58,6 +64,7 @@
       "use": "A [PropChip] that only tells.",
       "values": {
         "height": { "use": "The least height.", "kind": "dp", "default": 28 },
+        "corner": { "use": "Its corners.", "kind": "dp", "default": 999 },
         "padVertical": { "use": "Above and below the text.", "kind": "dp", "default": 2 },
         "iconSize": { "use": "The size of the icon.", "kind": "dp", "default": 18 },
         "line": { "use": "The line around it.", "kind": "colour", "default": "border" }
@@ -111,6 +118,36 @@
     }
   },
   "themes": {
+    "rose": {
+      "pills": { "side": 12, "gap": 6, "fill": "accentSoft", "chosenInk": "accent" },
+      "chip": { "padStart": 12, "padEnd": 14, "gap": 6, "fill": "accentSoft" },
+      "panel": { "corner": 28, "padVertical": 6 },
+      "picker": { "corner": 32, "side": 20, "headTop": 12, "headEnd": 12, "headBottom": 8, "close": "Round" }
+    },
+    "blue": {
+      "pills": { "height": 36, "corner": 8 },
+      "chip": { "height": 28, "touch": 44, "padStart": 8, "padEnd": 10, "padVertical": 2, "iconSize": 16, "corner": 6 },
+      "fact": { "height": 24, "padVertical": 0, "iconSize": 16, "corner": 6 },
+      "panel": { "corner": 12, "padVertical": 0 },
+      "picker": { "corner": 12, "rows": "Plain", "rowHeight": 48 }
+    },
+    "teal": {
+      "pills": { "gap": 8, "fill": "surface", "line": "accent", "chosenInk": "accent", "corner": 12 },
+      "chip": { "height": 34, "gap": 6, "corner": 10 },
+      "fact": { "corner": 8 },
+      "panel": { "corner": 20, "padVertical": 6 },
+      "picker": { "corner": 24, "side": 20, "headTop": 8, "headBottom": 4 }
+    },
+    "orange": {
+      "pills": {
+        "gap": 6, "fill": "primary", "chosenInk": "onPrimary", "restStyle": "callout", "corner": 10,
+        "countInk": "onPrimary", "filterInk": "onPrimary", "filterOnInk": "onPrimary"
+      },
+      "chip": { "height": 34, "corner": 8, "iconInk": "accent" },
+      "fact": { "corner": 8 },
+      "panel": { "corner": 14 },
+      "picker": { "corner": 18, "titleInk": "fgStrong" }
+    },
     "linear": {
       "pills": {
         "side": 16, "gap": 8, "height": 36, "minWidth": 72, "fill": "surface", "line": "borderCard", "chosenInk": "fg",
@@ -129,6 +166,14 @@
         "headTop": 12, "headEnd": 12, "headBottom": 12, "close": "Round", "rows": "Plain", "rowHeight": 52,
         "dim": 0.8, "blur": 20
       }
+    },
+    "ink": {
+      "pills": { "gap": 8, "height": 36, "fill": "surface", "line": "fgStrong", "corner": 2 },
+      "chip": { "height": 30, "padStart": 10, "padEnd": 10, "fill": "surface", "corner": 2, "line": "borderStrong" },
+      "fact": { "line": "borderStrong", "corner": 2 },
+      "panel": { "corner": 4 },
+      "ring": { "fill": "fgStrong" },
+      "picker": { "corner": 4, "titleInk": "fgStrong", "headBottom": 4, "rows": "Plain", "rowHeight": 52 }
     }
   }
 }

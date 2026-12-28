@@ -581,7 +581,7 @@ fn pill(id: usize, item: &Choice, on: bool, ring: bool, c: &Colors, s: &PillShap
         .gap(tokens::SPACE_6)
         .h(tokens::H_CONTROL)
         .px(s.inset)
-        .rounded_full()
+        .rounded(s.radius)
         .border_1()
         .border_color(if ring { c.focus } else { line })
         .bg(ground)

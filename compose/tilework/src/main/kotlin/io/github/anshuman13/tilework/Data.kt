@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -139,10 +140,10 @@ private fun PillTabs(
 }
 
 // The fill is lower than what a finger can hit.
-private fun Modifier.pill(fill: Color, line: Color?, height: Dp) = drawBehind {
+private fun Modifier.pill(fill: Color, line: Color?, height: Dp, corner: Dp) = drawBehind {
     val h = if (size.height > Tokens.touch.toPx()) size.height else height.toPx()
     val top = Offset(0f, (size.height - h) / 2)
-    val (box, round) = Size(size.width, h) to CornerRadius(h / 2)
+    val (box, round) = Size(size.width, h) to CornerRadius(minOf(h / 2, corner.toPx()))
     drawRoundRect(fill, top, box, round)
     if (line != null) drawRoundRect(line, top, box, round, style = Stroke(Tokens.hairline.toPx()))
 }
@@ -151,16 +152,20 @@ private fun Modifier.pill(fill: Color, line: Color?, height: Dp) = drawBehind {
 private fun PillTab(tab: TabItem, on: Boolean, look: PillsShape, filter: FilterButton, onClick: () -> Unit) {
     val c = palette
     Row(
-        if (on) Modifier.pill(look.fill(c), look.line?.invoke(c), look.height) else Modifier,
+        if (on) Modifier.pill(look.fill(c), look.line?.invoke(c), look.height, look.corner) else Modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
-            Modifier.heightIn(min = Tokens.touch).widthIn(min = look.minWidth).clip(CircleShape)
+            Modifier.heightIn(min = Tokens.touch).widthIn(min = look.minWidth).clip(RoundedCornerShape(look.corner))
                 .selectable(on, role = Role.Tab, onClick = onClick).padding(horizontal = Tokens.sp6),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Tokens.sp3, Alignment.CenterHorizontally)
         ) {
-            PillWords(tab, if (on) Type.callout else look.restStyle, if (on) look.chosenInk(c) else c.fgMuted)
+            if (on) {
+                PillWords(tab, Type.callout, look.chosenInk(c), look.countInk(c))
+            } else {
+                PillWords(tab, look.restStyle, c.fgMuted, c.fgMuted)
+            }
         }
         if (on && filter.open != null) {
             val line = c.borderStrong
@@ -175,9 +180,9 @@ private fun PillTab(tab: TabItem, on: Boolean, look: PillsShape, filter: FilterB
 }
 
 @Composable
-private fun PillWords(tab: TabItem, style: TextStyle, ink: Color) {
+private fun PillWords(tab: TabItem, style: TextStyle, ink: Color, countInk: Color) {
     M3Text(tab.label, style = style, color = ink, maxLines = 1)
-    if (tab.count != null) M3Text("${tab.count}", style = style, color = palette.fgMuted, maxLines = 1)
+    if (tab.count != null) M3Text("${tab.count}", style = style, color = countInk, maxLines = 1)
 }
 
 @Composable
@@ -207,8 +212,8 @@ private fun FilterMark(filter: FilterButton, look: PillsShape) = Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
 ) {
-    val ink = palette.fgStrong
-    val tint = if (filter.on && filter.count == 0) palette.accentText else ink
+    val ink = look.filterInk(palette)
+    val tint = if (filter.on && filter.count == 0) look.filterOnInk(palette) else ink
     TileworkIcon(look.filterIcon, null, look.filterIconSize, tint = tint)
     if (filter.count > 0) M3Text("${filter.count}", style = Type.callout, color = ink, maxLines = 1)
 }

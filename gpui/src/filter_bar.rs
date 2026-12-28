@@ -347,7 +347,7 @@ impl RenderOnce for FilterBar {
                 .px(s.inset)
                 .py(tokens::SPACE_6)
                 .gap(tokens::SPACE_8)
-                .rounded(tokens::R_CONTROL)
+                .rounded(s.radius)
                 .bg((s.ground)(&c))
                 .border_1()
         } else {

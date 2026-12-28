@@ -59,8 +59,10 @@ public fun PropChip(
     val look = themeShape.chip
     val c = palette
     val iconInk = tint ?: if (set) look.iconInk(c) else look.unsetIconInk(c)
+    val shape = RoundedCornerShape(look.corner)
+    val edge = look.line?.let { Modifier.border(Tokens.hairline, it(c), shape) } ?: Modifier
     Row(
-        modifier.keepRoom(look.touch).heightIn(min = look.height).clip(CircleShape).background(look.fill(c))
+        modifier.keepRoom(look.touch).heightIn(min = look.height).clip(shape).background(look.fill(c)).then(edge)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = look.padStart, end = look.padEnd).padding(vertical = look.padVertical),
         verticalAlignment = Alignment.CenterVertically,
@@ -74,8 +76,9 @@ public fun PropChip(
 private fun PropFact(text: String, icon: String?, tint: Color?, done: Float?, modifier: Modifier = Modifier) {
     val look = themeShape.fact
     val c = palette
+    val shape = RoundedCornerShape(look.corner)
     Row(
-        modifier.heightIn(min = look.height).clip(CircleShape).border(Tokens.hairline, look.line(c), CircleShape)
+        modifier.heightIn(min = look.height).clip(shape).border(Tokens.hairline, look.line(c), shape)
             .padding(horizontal = Tokens.sp4, vertical = look.padVertical),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Tokens.sp2)
@@ -160,7 +163,7 @@ private fun AddProp(look: PropPanelShape, onClick: () -> Unit) {
         contentAlignment = Alignment.CenterEnd
     ) {
         Box(
-            Modifier.size(chip.height).clip(CircleShape).background(fill(palette)),
+            Modifier.size(chip.height).clip(RoundedCornerShape(chip.corner)).background(fill(palette)),
             contentAlignment = Alignment.Center
         ) { TileworkIcon("add", name, look.addIconSize, tint = palette.fgMuted) }
     }
