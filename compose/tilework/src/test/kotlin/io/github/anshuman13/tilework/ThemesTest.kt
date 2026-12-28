@@ -35,8 +35,8 @@ class ThemesTest {
         }
     }
 
-    @Test fun onlyThisThemeHasAShapeOfItsOwn() {
-        assertEquals(listOf(Themes.Linear), Themes.all.filter { it.shape != TileworkShape() })
+    @Test fun onlyTheFirstThemeHasTheUsualShape() {
+        assertEquals(listOf(Themes.Violet), Themes.all.filter { it.shape == TileworkShape() })
     }
 
     @Test fun violetIsTheDefault() {

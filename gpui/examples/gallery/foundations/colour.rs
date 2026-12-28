@@ -149,6 +149,9 @@ fn surfaces(_: &mut Window, cx: &mut App) -> AnyElement {
         ("card_hover", c.card_hover, "The heading of a table in a text"),
         ("list_hover", c.list_hover, "A row or a button under the pointer"),
         ("list_selected", c.list_selected, "The chosen row"),
+        ("nav_selected", c.nav_selected, "The open row of a sidebar"),
+        ("nav_hover", c.nav_hover, "Another row there under the pointer"),
+        ("tab_selected", c.tab_selected, "The open tab of a bar"),
         (
             "list_focus_selected",
             c.list_focus_selected,

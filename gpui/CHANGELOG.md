@@ -19,15 +19,22 @@ middle number and has a line that starts with "Breaking:".
 - The icons `backspace` and `layout-sidebar-right`.
 - `Entry::icon`, for an entry made with `within`.
 - `Choose::wide` and `Switch::quiet`, for a list of settings in a small panel.
+- The colours `nav_selected` and `nav_hover`, for the open row of a `Sidebar` and one under the pointer, and `tab_selected`,
+  for the open tab of a bar. They can be quieter than `list_selected`, and follow it until a theme gives them a value.
+- `radius` and `line` of `GroupHeaderShape`, `radius` of `PillShape` and `FilterBarShape`, and `radius`, `ground` and `line` of
+  `PropShape`.
 
 ### Changed
 
-- A theme has a shape beside its colours. Linear is the only one with a shape of its own: a `GroupHeader` 36 high with a
-  faint triangle before its mark and a tint that ends at the right, an `ActionBar` 44 high, grey `Choices::pills` with smaller
-  text, a `Prop` 24 high, and a `SearchMenu` with a taller field without an icon. The other themes look as in 0.5.0.
+- A theme has a shape beside its colours. Linear has a `GroupHeader` 36 high with a faint triangle before its mark
+  and a tint that ends at the right, an `ActionBar` 44 high, grey `Choices::pills` with smaller text, a `Prop` 24 high, and a `SearchMenu` with a taller field without an icon.
+- Rose, Blue, Teal, Orange and Ink have a shape of their own too. Rose is round and tinted, Blue low with small corners, Teal
+  has more room and an outlined tab, Orange a solid tab, and Ink is square with lines. Violet looks as in 0.5.0.
+- The open row of a `Sidebar` is quieter in the dark colours of Linear.
 
 ### Fixed
 
+- A build after `cargo package` in the same target folder looks for the icons in the right folder.
 - The corners of `CommandPalette` are round. The ground of its list stood out of them.
 
 ## [0.5.0] - 2026-12-27

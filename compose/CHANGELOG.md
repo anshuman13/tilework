@@ -15,10 +15,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The icons mark-dotted, mark-complete, compose, up-down, back, chain, pen, bin, sketch, picture, bubble and dots.
 - The colours `fgQuiet`, `markOpen` and `markPlain`.
 - A theme has a shape beside its colours: `TileworkShape` with the sizes, corners and looks of `Picker`, `PropChip`, `PropPanel`, `DoneRing`, `InlineField` and the pills of `Tabs`. It is `shape` of `TileworkTheme` and `ThemeColors`, and `themeShape` reads it. Without one, every part looks as before.
+- `FileIcon`, the coloured icon of a file or folder by its name, with `fileKindOf` and `folderColor`. The names, colours and drawings are those of the desktop library.
+- `corner`, `countInk`, `filterInk` and `filterOnInk` of `PillsShape`, `corner` and `line` of `PropChipShape`, and `corner` of `PropFactShape`.
 
 ### Changed
 
-- The Linear theme has a shape of its own: low chips and pills with an edge, and a round `Picker` that dims and blurs the page behind it. No other theme changed.
+- The Linear theme has a shape of its own: low chips and pills with an edge, and a round `Picker` that dims and blurs the page behind it.
+- Rose, Blue, Teal, Orange and Ink have a shape of their own. Rose is round and tinted, Blue low with small corners, Teal has more room and an outlined pill, Orange a solid pill, and Ink is square with lines. Violet looks as before.
 - The dark colours of the Linear theme are darker greys.
 - Breaking: `copy` and the constructor of `TileworkColors` take the `ansi` colours as `terminal`, a `TerminalColors`. Reading them, such as `palette.ansiRed`, works as before.
 

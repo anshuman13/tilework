@@ -32,6 +32,8 @@
         "button_end": { "use": "After the button.", "default": "space_4" },
         "small_button": { "use": "Whether the button is a small circle.", "default": false },
         "icon": { "use": "Side of the mark.", "default": "icon_row" },
+        "radius": { "use": "Its corners.", "default": "r_control" },
+        "line": { "type": "ink", "use": "The line at its foot.", "default": "none" },
         "text": { "type": "ink", "use": "The name.", "default": "fg_strong" },
         "ground": { "type": "ink", "use": "Its ground.", "default": "card" },
         "hover": { "type": "ink", "use": "Over the ground while the pointer is on it.", "default": "list_hover" },
@@ -64,6 +66,7 @@
       "use": "A tab of [`Choices::pills`](crate::Choices::pills).",
       "values": {
         "inset": { "use": "At both sides of its text.", "default": "space_12" },
+        "radius": { "use": "Its corners.", "default": "radius_pill" },
         "text": { "use": "Size of its text.", "default": "text_small" },
         "text_on": { "type": "ink", "use": "Text of the chosen one.", "default": "list_selected_text" },
         "ground": { "type": "ink", "use": "Ground of the others.", "default": "none" },
@@ -80,7 +83,10 @@
         "gap": { "use": "Between its icon and its text.", "default": "space_4" },
         "text": { "use": "Size of its text.", "default": "text_meta" },
         "weight": { "type": "weight", "use": "Weight of its text. None is that of the text around it.", "default": null },
-        "icon": { "use": "Side of its icon and its ring.", "default": "icon_small" }
+        "icon": { "use": "Side of its icon and its ring.", "default": "icon_small" },
+        "radius": { "use": "Its corners.", "default": "radius_pill" },
+        "ground": { "type": "ink", "use": "Its ground.", "default": "none" },
+        "line": { "type": "ink", "use": "Its edge.", "default": "border_card" }
       }
     },
     "filter_bar": {
@@ -88,6 +94,7 @@
       "values": {
         "height": { "use": "Its height with one line of filters.", "default": "height_large" },
         "inset": { "use": "At both sides of its filters.", "default": "space_8" },
+        "radius": { "use": "Its corners.", "default": "r_control" },
         "ground": { "type": "ink", "use": "Its ground.", "default": "card" },
         "line": { "type": "ink", "use": "Edge of a filter and between its parts.", "default": "border_card" },
         "filter_radius": { "use": "Corners of a filter.", "default": "radius_pill" },
@@ -146,6 +153,48 @@
     }
   },
   "themes": {
+    "rose": {
+      "group_header": { "height": 36, "start": 12, "radius": 18, "ground": "card", "tint": "Fading" },
+      "action_bar": { "height": 48, "radius": 24, "start": 20, "end": 8, "gap": 6, "round_cross": true },
+      "pill": {
+        "inset": 14, "text_on": "accent", "ground": "card", "ground_on": "accent_soft", "line": "none",
+        "line_on": "none"
+      },
+      "prop": { "height": 22, "start": 8, "ground": "accent_soft", "line": "none" },
+      "filter_bar": { "height": 44, "inset": 10, "radius": 22 },
+      "search_menu": { "radius": 16, "inset": 6, "row_radius": 10, "row_height": 34, "head_height": 32 }
+    },
+    "blue": {
+      "group_header": { "height": 28, "radius": 4, "gap": 6, "icon": 14, "arrow": "Start" },
+      "action_bar": { "height": 38, "radius": 8, "start": 12, "end": 4, "text": 12 },
+      "pill": { "inset": 10, "text": 12, "radius": 4 },
+      "prop": { "start": 6, "radius": 4 },
+      "filter_bar": { "height": 36, "inset": 6, "radius": 4, "filter_radius": 4 },
+      "search_menu": {
+        "radius": 6, "row_radius": 4, "row_height": 28, "row_gap": 6, "head_text": 13, "text_lit": "fg_strong"
+      }
+    },
+    "teal": {
+      "group_header": { "height": 36, "start": 4, "gap": 10, "ground": "none", "tint": "Fading" },
+      "action_bar": { "height": 46, "radius": 12, "start": 18, "end": 8, "gap": 8 },
+      "pill": {
+        "inset": 12, "text_on": "accent", "ground_on": "none", "line": "none", "line_on": "accent", "radius": 8
+      },
+      "prop": { "height": 22, "gap": 6, "ground": "card", "line": "none", "radius": 6 },
+      "filter_bar": { "height": 44, "ground": "none", "line": "border", "filter_radius": 8 },
+      "search_menu": { "radius": 12, "inset": 6, "row_radius": 8, "row_height": 36, "row_gap": 10, "head_height": 34 }
+    },
+    "orange": {
+      "group_header": { "height": 34, "start": 10, "radius": 6, "ground": "card" },
+      "action_bar": { "height": 46, "radius": 10, "weight": "medium", "gap": 6 },
+      "pill": {
+        "inset": 14, "text_on": "on_primary", "ground": "card", "ground_on": "primary", "line": "none",
+        "line_on": "primary", "radius": 6
+      },
+      "prop": { "height": 22, "weight": "medium", "ground": "card", "line": "none", "radius": 6 },
+      "filter_bar": { "height": 42, "radius": 6, "filter_radius": 6, "weight": "medium" },
+      "search_menu": { "radius": 10, "row_radius": 6, "row_height": 34, "text_lit": "fg_strong", "icon_lit": "accent" }
+    },
     "linear": {
       "group_header": {
         "height": 36,
@@ -242,6 +291,23 @@
         "row_gap": 9
       },
       "choose": { "centred": false }
+    },
+    "ink": {
+      "group_header": {
+        "height": 34, "start": 0, "radius": 0, "ground": "none", "line": "border_strong", "arrow": "Start"
+      },
+      "action_bar": { "height": 42, "radius": 4, "start": 14, "text": 12, "weight": "medium" },
+      "pill": {
+        "inset": 12, "text_on": "fg_strong", "ground_on": "none", "line": "none", "line_on": "fg_strong",
+        "radius": 2
+      },
+      "prop": { "radius": 2, "line": "border_strong" },
+      "filter_bar": { "height": 40, "radius": 2, "ground": "none", "line": "border_strong", "filter_radius": 2 },
+      "search_menu": {
+        "radius": 4, "edge": 0, "inset": 0, "row_radius": 0, "row_height": 32, "head_height": 36,
+        "head_icon": false, "rule": "border_strong", "rules": "Every", "text_lit": "fg_strong",
+        "nothing_centred": false
+      }
     }
   }
 }

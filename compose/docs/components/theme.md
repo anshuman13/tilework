@@ -189,9 +189,13 @@ The pills of `Tabs`. See `TileworkShape`.
 | `gap` | `Dp` | `4.dp` | Between two pills. |
 | `height` | `Dp` | `40.dp` | The height of the chosen pill. What takes the tap stays 48dp. |
 | `minWidth` | `Dp` | `0.dp` | The least width of a pill. |
+| `corner` | `Dp` | `999.dp` | The corners of a pill. |
 | `fill` | `(TileworkColors) -> Color` | `TileworkColors::selected` | The fill of the chosen pill. |
 | `line` | `((TileworkColors) -> Color)?` | `null` | The line around the chosen pill; null for none. |
 | `chosenInk` | `(TileworkColors) -> Color` | `TileworkColors::fgStrong` | The name on the chosen pill. |
+| `countInk` | `(TileworkColors) -> Color` | `TileworkColors::fgMuted` | The count on the chosen pill. |
+| `filterInk` | `(TileworkColors) -> Color` | `TileworkColors::fgStrong` | The icon of the filter button and its count. |
+| `filterOnInk` | `(TileworkColors) -> Color` | `TileworkColors::accentText` | That icon while a filter is on and nothing counts them. |
 | `restStyle` | `TextStyle` | `Type.subheadline` | The text style of the pills that are not chosen. |
 | `filterIcon` | `String` | `"list-filter"` | The name of the icon of the filter button. |
 | `filterIconSize` | `Dp` | `20.dp` | The size of that icon. |
@@ -210,6 +214,8 @@ A `PropChip` that a tap changes. See `TileworkShape`.
 | `padEnd` | `Dp` | `12.dp` | After the text. |
 | `padVertical` | `Dp` | `4.dp` | Above and below the text. |
 | `gap` | `Dp` | `4.dp` | Between the icon and the text. |
+| `corner` | `Dp` | `999.dp` | Its corners. |
+| `line` | `((TileworkColors) -> Color)?` | `null` | The line around it; null for none. |
 | `iconSize` | `Dp` | `18.dp` | The size of the icon. |
 | `fill` | `(TileworkColors) -> Color` | `TileworkColors::fill` | The fill. |
 | `ink` | `(TileworkColors) -> Color` | `TileworkColors::fg` | The text of a value that is set. |
@@ -224,6 +230,7 @@ A `PropChip` that only tells. See `TileworkShape`.
 | Name | Type | Default | What it does |
 |---|---|---|---|
 | `height` | `Dp` | `28.dp` | The least height. |
+| `corner` | `Dp` | `999.dp` | Its corners. |
 | `padVertical` | `Dp` | `2.dp` | Above and below the text. |
 | `iconSize` | `Dp` | `18.dp` | The size of the icon. |
 | `line` | `(TileworkColors) -> Color` | `TileworkColors::border` | The line around it. |

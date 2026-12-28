@@ -34,6 +34,7 @@ import io.github.anshuman13.tilework.ColumnAlign
 import io.github.anshuman13.tilework.ContentColor
 import io.github.anshuman13.tilework.DoneRing
 import io.github.anshuman13.tilework.DragSwipeRow
+import io.github.anshuman13.tilework.FileIcon
 import io.github.anshuman13.tilework.Found
 import io.github.anshuman13.tilework.FoundText
 import io.github.anshuman13.tilework.Heading
@@ -425,7 +426,7 @@ val contentPages = listOf(
             CodeBlock("copy photos/summer/coast to the album of the garden club")
         }
     },
-    Page("Icon", "TileworkIcon") {
+    Page("Icon", "TileworkIcon", "FileIcon") {
         Samples("Sizes", side = true) {
             Part("Small") { TileworkIcon("calendar", size = Tokens.iconSm) }
             Part("Medium") { TileworkIcon("calendar", size = Tokens.icon) }
@@ -433,6 +434,13 @@ val contentPages = listOf(
         }
         Sample("Some of the icons") { Side { ICONS.forEach { TileworkIcon(it, size = Tokens.iconMd) } } }
         Sample("Marks") { Side { MARKS.forEach { TileworkIcon(it, size = Tokens.iconMd) } } }
+        Sample("Files and folders") {
+            Side {
+                FileIcon("docs", folder = true, size = Tokens.iconMd)
+                FileIcon("src", folder = true, open = true, size = Tokens.iconMd)
+                FILE_NAMES.forEach { FileIcon(it, size = Tokens.iconMd) }
+            }
+        }
     },
     Page("Carousel", "Carousel") {
         Sample("Three pages") { Carousel(TIPS.size) { i -> Panel(Modifier.fillMaxWidth()) { Text(TIPS[i]) } } }
@@ -467,6 +475,10 @@ private fun SwipeBack(start: Boolean) = if (start) {
 
 @Composable
 private fun RailText(text: String) = Box(Modifier.height(railRowH), Alignment.CenterStart) { Text(text) }
+
+private val FILE_NAMES = listOf(
+    "garden.kt", "main.py", "page.html", "list.json", "photo.png", "map.pdf", "notes.md", "photos.zip", "other"
+)
 
 private val MARKS = listOf(
     "mark-dashed",

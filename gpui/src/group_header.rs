@@ -113,8 +113,13 @@ impl RenderOnce for GroupHeader {
             match s.tint {
                 Tint::Flat => Background::from(color),
                 Tint::Fading => {
-                    let from = linear_color_stop(ground.blend(color), 0.);
-                    linear_gradient(90., from, linear_color_stop(ground, 1.))
+                    // Without a ground the tint fades to nothing.
+                    let (from, to) = if ground.is_transparent() {
+                        (color, color.opacity(0.))
+                    } else {
+                        (ground.blend(color), ground)
+                    };
+                    linear_gradient(90., linear_color_stop(from, 0.), linear_color_stop(to, 1.))
                 }
             }
         });
@@ -142,7 +147,7 @@ impl RenderOnce for GroupHeader {
             .h_full()
             .pl(s.start)
             .pr(tokens::SPACE_8)
-            .rounded(tokens::R_CONTROL)
+            .rounded(s.radius)
             .border_1()
             .border_color(transparent_black())
             .children(first)
@@ -177,8 +182,16 @@ impl RenderOnce for GroupHeader {
             let button = IconButton::new(SharedString::from(format!("{}-add", self.id)), label, "add");
             if s.small_button { button.small() } else { button }.on_click(move |e, w, cx| add(e, w, cx))
         });
+        let line = div()
+            .absolute()
+            .bottom_0()
+            .left_0()
+            .right_0()
+            .h(tokens::LINE)
+            .bg((s.line)(&c));
         div()
             .group(around)
+            .relative()
             .flex()
             .flex_none()
             .items_center()
@@ -187,11 +200,12 @@ impl RenderOnce for GroupHeader {
             .gap(s.button_gap)
             .h(s.height)
             .pr(if add.is_some() { s.button_end } else { s.end })
-            .rounded(tokens::R_CONTROL)
+            .rounded(s.radius)
             .bg(ground)
             .when_some(tint, |d, tint| d.bg(tint))
             .text_size(tokens::TEXT_SMALL)
             .child(name)
             .children(add)
+            .child(line)
     }
 }

@@ -24,6 +24,7 @@ import io.github.anshuman13.tilework.ChipRow
 import io.github.anshuman13.tilework.ChipTone
 import io.github.anshuman13.tilework.ExtendedFab
 import io.github.anshuman13.tilework.Fab
+import io.github.anshuman13.tilework.FileIcon
 import io.github.anshuman13.tilework.IconBtn
 import io.github.anshuman13.tilework.ListRow
 import io.github.anshuman13.tilework.Panel
@@ -61,6 +62,22 @@ internal fun TileworkIconSample() {
 @PreviewLightDark
 @Composable
 private fun TileworkIconPreview() = Framed { TileworkIconSample() }
+
+@Composable
+internal fun FileIconSample() {
+    Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+        listOf("docs/", "Garden.kt", "photo.png", "notes.md").forEach { name ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+                FileIcon(name.removeSuffix("/"), folder = name.endsWith("/"))
+                Text(name.removeSuffix("/"))
+            }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun FileIconPreview() = Framed { FileIconSample() }
 
 @Composable
 internal fun IconBtnSample() {
