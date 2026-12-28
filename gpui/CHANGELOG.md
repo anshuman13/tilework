@@ -28,6 +28,7 @@ middle number and has a line that starts with "Breaking:".
 
 ### Fixed
 
+- A build after `cargo package` in the same target folder looks for the icons in the right folder.
 - The corners of `CommandPalette` are round. The ground of its list stood out of them.
 
 ## [0.5.0] - 2026-12-27
