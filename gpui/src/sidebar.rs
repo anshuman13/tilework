@@ -131,13 +131,13 @@ impl SideItem {
             .text_size(tokens::TEXT_BODY)
             .map(|d| {
                 if on {
-                    d.bg(c.list_selected)
+                    d.bg(c.nav_selected)
                         .text_color(c.list_selected_text)
                         .font_weight(FontWeight::MEDIUM)
                 } else {
                     d.text_color(c.fg)
-                        .hover(|d| d.bg(c.list_hover).text_color(c.fg_strong))
-                        .active(pressed(c.list_hover, &c))
+                        .hover(|d| d.bg(c.nav_hover).text_color(c.fg_strong))
+                        .active(pressed(c.nav_hover, &c))
                 }
             })
             .children(mark)
@@ -375,8 +375,8 @@ impl RenderOnce for Sidebar {
                         .relative()
                         .cursor_pointer()
                         .group(HEAD)
-                        .hover(|d| d.bg(c.list_hover))
-                        .active(pressed(c.list_hover, &c))
+                        .hover(|d| d.bg(c.nav_hover))
+                        .active(pressed(c.nav_hover, &c))
                         .child(
                             div()
                                 .flex_none()

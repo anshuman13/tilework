@@ -116,6 +116,14 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
     }
     let shipped = [colours::dark(), colours::light()];
     let ours = |of: fn(&Colors) -> Hsla| shipped.iter().any(|s| of(s) == of(c));
+    // The open tab and row are as the chosen row until they have a colour of their own.
+    let follow = |of: fn(&Colors) -> Hsla, new| if ours(of) { new } else { of(c) };
+    let c = &Colors {
+        tab_selected: follow(|c| c.tab_selected, c.list_selected),
+        nav_selected: follow(|c| c.nav_selected, c.list_selected),
+        nav_hover: follow(|c| c.nav_hover, c.list_hover),
+        ..*c
+    };
     if ours(|c| c.accent) {
         return *c;
     }
@@ -126,7 +134,7 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
         .map(|percent| mixed(f32::from(percent) / 100.))
         .find(|row| under.iter().all(|s| crate::contrast::shows(*row, *s)))
         .unwrap_or_else(|| mixed(0.25));
-    let follow = |of: fn(&Colors) -> Hsla, new| if ours(of) { new } else { of(c) };
+    let selected = follow(|c| c.list_selected, chosen);
     Colors {
         primary: if ours(|c| c.primary) { c.accent } else { c.primary },
         // A pale accent takes dark text.
@@ -140,11 +148,7 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
         } else {
             c.knob
         },
-        list_selected: if ours(|c| c.list_selected) {
-            chosen
-        } else {
-            c.list_selected
-        },
+        list_selected: selected,
         list_focus_selected: if ours(|c| c.list_focus_selected) {
             chosen
         } else {
@@ -162,6 +166,8 @@ pub(crate) fn follow_accent(c: &Colors) -> Colors {
         } else {
             c.accent_soft
         },
+        tab_selected: follow(|c| c.tab_selected, selected),
+        nav_selected: follow(|c| c.nav_selected, selected),
         list_selected_text: follow(|c| c.list_selected_text, c.accent),
         text_primary: follow(|c| c.text_primary, c.accent),
         background_primary: follow(|c| c.background_primary, mixed(0.08)),
@@ -460,7 +466,14 @@ mod tests {
         assert_eq!(c.background_selected, c.list_selected);
         assert_eq!(c.border_primary, c.selection);
         assert_eq!(c.background_success, dark().background_success);
+        assert_eq!([c.nav_selected, c.tab_selected], [c.list_selected; 2]);
         let own = dark().hue_magenta;
+        let c = follow_accent(&Colors {
+            list_selected: own,
+            list_hover: accent,
+            ..dark()
+        });
+        assert_eq!([c.nav_selected, c.tab_selected, c.nav_hover], [own, own, accent]);
         let focus = follow_accent(&Colors {
             accent,
             focus: own,
