@@ -17,7 +17,7 @@ tag=$lib-v$version
 
 git fetch -q origin main
 if [ -n "$(git status --porcelain)" ] || [ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]; then
-    echo "commit and push to main first" >&2
+    echo "merge to main with a pull request and check out that commit first" >&2
     exit 1
 fi
 notes=$(mktemp)
