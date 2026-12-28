@@ -2,7 +2,7 @@
 title: Icon
 group: Content
 summary: A picture for an action or a thing, by its name.
-names: [TileworkIcon, hexagonOf]
+names: [TileworkIcon, hexagonOf, FileIcon, FileKind, fileKindOf, folderColor]
 related: [icon-button, badge]
 since: 0.1.0
 ---
@@ -49,6 +49,25 @@ Tilework has some of its own: a `mark` for the state of one thing, such as `mark
 
 ![Nine round marks, five hexagons that fill up and a drawing of panels](images/icon-marks-light.png)
 
+### Files and folders
+
+In a list of files, `FileIcon` finds the icon and its colour by the name. A folder can be open.
+
+![A folder, a Kotlin file, a photo and a note, each with its own icon and colour](images/icon-files-light.png)
+
+<!-- code: FileIconSample -->
+```kotlin
+Column(verticalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+    listOf("docs/", "Garden.kt", "photo.png", "notes.md").forEach { name ->
+        Row(horizontalArrangement = Arrangement.spacedBy(Tokens.sp4)) {
+            FileIcon(name.removeSuffix("/"), folder = name.endsWith("/"))
+            Text(name.removeSuffix("/"))
+        }
+    }
+}
+```
+<!-- end -->
+
 ### Sizes
 
 Small beside small text, large when it stands alone. Set `size` to `Tokens.iconSm`, `Tokens.icon` or `Tokens.iconMd`.
@@ -86,4 +105,43 @@ The name of the hexagon icon that shows how far a project is, 0 to 100; only 100
 
 ```kotlin
 fun hexagonOf(percent: Int): String
+```
+
+### FileIcon
+
+The coloured icon of a file or folder, by its name. The colours are the same in every theme.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `name` | `String` | required | The name or path of the file, or the name of the folder. |
+| `modifier` | `Modifier` | `Modifier` | Size, place and semantics from the outside. |
+| `folder` | `Boolean` | `false` | Whether it is a folder. |
+| `open` | `Boolean` | `false` | Whether the folder is open. |
+| `size` | `Dp` | `Tokens.icon` | The width and height. It does not grow with the text size. |
+| `desc` | `String?` | `null` | What TalkBack reads; null when text beside it says the same. |
+
+### FileKind
+
+The icon of a file, without drawing it.
+
+| Name | Type | Default | What it does |
+|---|---|---|---|
+| `icon` | `String` | required | The name of a drawing for files, such as "kotlin", or of a `TileworkIcon`. |
+| `color` | `Color` | required | Its colour, the same in every theme. |
+| `glyph` | `Boolean` | required | Whether it is a drawing that only `FileIcon` has. |
+
+### fileKindOf
+
+The icon of a file by its name or path.
+
+```kotlin
+fun fileKindOf(name: String): FileKind
+```
+
+### folderColor
+
+The colour of a folder by its name.
+
+```kotlin
+fun folderColor(name: String): Color
 ```

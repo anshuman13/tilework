@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - The icons mark-dotted, mark-complete, compose, up-down, back, chain, pen, bin, sketch, picture, bubble and dots.
 - The colours `fgQuiet`, `markOpen` and `markPlain`.
 - A theme has a shape beside its colours: `TileworkShape` with the sizes, corners and looks of `Picker`, `PropChip`, `PropPanel`, `DoneRing`, `InlineField` and the pills of `Tabs`. It is `shape` of `TileworkTheme` and `ThemeColors`, and `themeShape` reads it. Without one, every part looks as before.
+- `FileIcon`, the coloured icon of a file or folder by its name, with `fileKindOf` and `folderColor`. The names, colours and drawings are those of the desktop library.
 - `corner`, `countInk`, `filterInk` and `filterOnInk` of `PillsShape`, `corner` and `line` of `PropChipShape`, and `corner` of `PropFactShape`.
 
 ### Changed

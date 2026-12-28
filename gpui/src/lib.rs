@@ -88,6 +88,8 @@ pub mod dialog;
 mod field;
 #[cfg(feature = "file-icons")]
 pub mod file_icon;
+#[cfg(feature = "file-icons")]
+mod file_names;
 mod file_picker;
 mod filter_bar;
 mod fonts;
